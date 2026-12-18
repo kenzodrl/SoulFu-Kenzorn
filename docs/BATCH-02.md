@@ -128,3 +128,12 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - A reconstrução também incorporou, em diffs únicos e coerentes, as alterações de recuperação do Carrion, proteção contra afogamento, navegação do Tranch, ordens de conversa/porta e busca de corações.
 - **Validação local:** o diff recém-gerado passou por `git apply --check` em uma cópia limpa de original + gameplay; os arquivos resultantes foram comparados com a árvore de trabalho. O compilador `ssc` recompilou os scripts sem erros, gerando 256 arquivos `.RUN`.
 - A versão consolidada do patch auxiliar foi atualizada no repositório. Ainda não foi iniciado novo build Windows; ele continua reservado para o fechamento do lote.
+
+
+### Montaria Tanke — interrupção do movimento ao desmontar
+- O TODO original registra que o Tanke às vezes continua se movendo depois que o personagem desmonta, e levanta a possibilidade de o problema afetar outras montarias.
+- A inspeção do evento `EVENT_DISMOUNTED` mostrou que o Tanke já redefinia seu destino para a posição atual, mas não limpava velocidade horizontal, alvo e botões de direção/ação.
+- Ao desmontar, o script agora zera `vx` e `vy`, fixa o destino na posição atual, limpa o alvo e o valor de carga, e libera os quatro botões de controle. A velocidade vertical não é alterada, preservando gravidade e quedas.
+- A alteração é localizada em `CTANKE.SRC`; não modifica a física geral nem o comportamento de outras montarias.
+- **Validação:** compilação local concluída sem erros (256 scripts `.RUN`). O patch auxiliar regenerado com a alteração foi aplicado em cópia limpa de original + gameplay; os sete scripts alterados ficaram byte a byte idênticos à árvore de trabalho. A cópia limpa também compilou sem erros com o compilador `ssc`.
+- **Pendente:** confirmar em jogo se o Tanke para imediatamente após desmontar, inclusive depois de disparar ou receber impulso. A hipótese sobre outras montarias permanece aberta; não foi aplicada uma alteração genérica sem evidência.
