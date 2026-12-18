@@ -875,6 +875,11 @@ jobs:
           for key in ("SystemGet(SYS_KEYDOWN, 82, 0)", "SystemGet(SYS_KEYDOWN, 81, 0)", "SystemGet(SYS_KEYDOWN, 40, 0)"):
               if key not in main:
                   raise SystemExit("Missing keyboard navigation binding: " + key)
+          keyboard_helper = main[main.index("KenzornMenuKeyboard()"):main.index("Spawn()")]
+          for action in ("button1 = 250", "button8 = 250", "button2 = 250", "button3 = 250",
+                         "button4 = 250", "button5 = 250", "button6 = 250", "button7 = 250"):
+              if action not in keyboard_helper:
+                  raise SystemExit("Keyboard confirmation does not trigger the original action state: " + action)
           expected_hitboxes = [
               "button1, 11.08, 9.88, 1.86, 0.38",
               "button8, 11.08, 10.35, 1.86, 0.38",
