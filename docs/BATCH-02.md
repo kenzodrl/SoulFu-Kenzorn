@@ -43,6 +43,17 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 3. **Ordens de companheiros:** conferir a interação entre “Hey!”, “Follow”, “Charge”, “Stand” e “Through”, evitando estados duplicados ou comandos que se sobreponham.
 4. **Recuperação de obstáculos:** avaliar portas, passagens estreitas e situações em que ajudantes ficam presos, sem alterar o comportamento de monstros que não sejam ajudantes.
 
+### Resultado da revisão de navegação
+- A rotina `AIIsStuck()` é um detector geométrico simples: verifica a altura do terreno à frente e em dois pontos laterais, e recomenda um salto quando encontra uma elevação acima do limite.
+- Ela não mede há quanto tempo o personagem permanece sem avançar e não distingue de forma confiável parede, corredor estreito, porta fechada ou destino inalcançável.
+- **Decisão:** não ampliar o salto automático neste lote. Aplicá-lo indiscriminadamente em corredores ou perto de portas pode piorar o aprisionamento e interromper movimentos válidos. A correção segura depende de medir progresso real do personagem e testar vários mapas; fica como investigação, sem patch especulativo.
+
+## Validação técnica mais recente
+- O patch auxiliar foi regenerado como diff unificado diretamente a partir da árvore original já contendo o patch de gameplay, em vez de manter hunks escritos manualmente.
+- O patch regenerado foi aplicado com `git apply --check` em uma cópia limpa preparada a partir do código original; os três arquivos alterados ficaram idênticos à cópia de trabalho validada.
+- O compilador `ssc` concluiu a compilação dos scripts e gerou 256 arquivos `.RUN` sem erros.
+- Isso comprova aplicação e compilação dos scripts, mas não substitui teste dentro do jogo. As rotinas de navegação e as ordens dos companheiros continuam pendentes de teste em runtime.
+
 ## Critérios antes da compilação conjunta
 - Patches aplicam-se à árvore original sem conflitos.
 - Todos os scripts afetados compilam com o compilador do projeto.
