@@ -6,6 +6,7 @@ on:
     branches:
       - lote-3-gameplay-review
       - lote-4-ai-combat-review
+      - lote-5-stability-audit
 
 permissions:
   contents: read
@@ -88,6 +89,14 @@ jobs:
           else:
               raise SystemExit("Lote 4 aborted: unexpected Apprentice state line: " + repr(old_line))
           PY
+
+      - name: Apply SoulFu Kenzorn Lote 5 stability fix
+        run: |
+          set -euo pipefail
+          git -C source-tree apply --check ../patches/kenzorn-lote5.patch
+          git -C source-tree apply ../patches/kenzorn-lote5.patch
+          grep -nF 'main_window_data[i]+j' source-tree/source/object.c
+          echo 'Kenzorn Lote 5 window-memory initialization fix applied and verified.'
 
       - name: Prepare Windows libraries
         working-directory: source-tree
