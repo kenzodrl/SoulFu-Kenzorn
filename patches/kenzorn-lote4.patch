@@ -1,6 +1,12 @@
 diff --git a/datadir/CSQUIRE.SRC b/datadir/CSQUIRE.SRC
 --- a/datadir/CSQUIRE.SRC
 +++ b/datadir/CSQUIRE.SRC
-@@ -895 +895 @@
+@@ -892,7 +892,7 @@
+ 
+   // Do not rush without a shield...
+   if (self.aistate == STANDARD_AISTATE_ATTACK && (self.eqleft & 248) != ITEM_SHIELD)
 -    self.aistate == STANDARD_AISTATE_ATTACK_FOLLOW
 +    self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW
+ 
+   if (AIUseBow())
+     return 0
