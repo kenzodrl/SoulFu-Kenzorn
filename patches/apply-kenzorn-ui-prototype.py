@@ -131,7 +131,7 @@ loader_path.write_text(loader, encoding="latin-1")
 
 # Give every standard menu/dialog button the same Kenzorn visual treatment.
 # Keep the vertical list controls on their native specialized renderer.
-for filename in ("WSETTING.SRC", "WCONTROL.SRC", "WHISCORE.SRC", "WSPAWN.SRC", "WLEAVE.SRC"):
+for filename in ("WSETTING.SRC", "WHISCORE.SRC", "WSPAWN.SRC", "WLEAVE.SRC"):
     path = root / filename
     source = path.read_text(encoding="latin-1")
     calls = source.count("ButtonImage(")
