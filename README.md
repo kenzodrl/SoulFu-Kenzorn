@@ -40,5 +40,6 @@ The pixel-art menu renderer uses Pillow constants available in the Ubuntu 22.04 
 - Branch isolada: `feature/kenzorn-ui-system-rewrite`.
 - Protótipo inicial: renderizador compartilhado de botões para menu principal e navegador de saves, mantendo os handlers e o fluxo original de carregamento.
 - Empacotamento previsto: instalador Windows por usuário, com atalhos e desinstalação que preserva arquivos de dados não pertencentes ao pacote.
-- O menu foi reconstruído para usar um único espaço de coordenadas sem painel opaco, com arte medieval detalhada e oito ações interativas preservadas.
+- O menu utiliza uma composição única de arte medieval aprovada, com botões desenhados na própria cena e oito hitboxes invisíveis que preservam as ações originais.
+- O workflow publica uma prévia `KMENU.JPG` para inspeção visual antes da aceitação do instalador.
 - A compilação automatizada valida a substituição do renderizador; a validação visual e de entrada ainda depende de executar o jogo em uma sessão gráfica do Windows.
