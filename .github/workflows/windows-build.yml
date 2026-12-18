@@ -110,9 +110,9 @@ jobs:
 
           old_spawn = '  picked_flag = FileReadByte("FILE:CONFIG.DAT", 67) + 1'
           new_spawn = '''  // Kenzorn initial release: English only. Portuguese can be added later.
-  picked_flag = 1
-  FileWriteByte("FILE:CONFIG.DAT", 67, 0)
-  SystemSet(SYS_USERLANGUAGE, 0, 0, 0)'''
+            picked_flag = 1
+            FileWriteByte("FILE:CONFIG.DAT", 67, 0)
+            SystemSet(SYS_USERLANGUAGE, 0, 0, 0)'''
           if text.count(old_spawn) != 1:
               raise SystemExit("Branding aborted: expected exactly one main-menu language initialization.")
           text = text.replace(old_spawn, new_spawn, 1)
@@ -124,17 +124,17 @@ jobs:
           start = text.index(start_marker)
           end = text.index(end_marker, start)
           english_only = '''  // Language selection - English only for the Kenzorn initial release.
-  y = 11.0
-  flag1 = WindowImage(-5.00, y, 4.00, 2.00, "FILE:=AMERICA.RGB", "English", flag1)
-  if(flag1 == 255)
-    ButtonSound()
-    picked_flag = 1
-    FileWriteByte("FILE:CONFIG.DAT", 67, 0)
-    SystemSet(SYS_USERLANGUAGE, 0, 0, 0)
-    flag1 = 254
-
-
-  '''
+            y = 11.0
+            flag1 = WindowImage(-5.00, y, 4.00, 2.00, "FILE:=AMERICA.RGB", "English", flag1)
+            if(flag1 == 255)
+              ButtonSound()
+              picked_flag = 1
+              FileWriteByte("FILE:CONFIG.DAT", 67, 0)
+              SystemSet(SYS_USERLANGUAGE, 0, 0, 0)
+              flag1 = 254
+          
+          
+            '''
           text = text[:start] + english_only + text[end:]
 
           old_title = '  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))'
@@ -145,7 +145,7 @@ jobs:
 
           old_web = '  WindowString(WHITE, 0.0, 0.1, "www.AaronBishopGames.com")'
           new_web = '''  WindowString(WHITE, 0.0, 0.1, "SOULFU: KENZORN - COMMUNITY EDITION")
-  WindowString(WHITE, 0.0, 1.0, "www.AaronBishopGames.com")'''
+            WindowString(WHITE, 0.0, 1.0, "www.AaronBishopGames.com")'''
           if text.count(old_web) != 1:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
           text = text.replace(old_web, new_web, 1)
