@@ -77,7 +77,8 @@ keyboard = '''KenzornMenuKeyboard()
   int up, down, confirm
   up = SystemGet(SYS_KEYDOWN, 82, 0)
   down = SystemGet(SYS_KEYDOWN, 81, 0)
-  confirm = SystemGet(SYS_KEYDOWN, 40, 0) | SystemGet(SYS_KEYDOWN, 44, 0)
+  confirm = SystemGet(SYS_KEYDOWN, 40, 0)
+  if(SystemGet(SYS_KEYDOWN, 44, 0)) confirm = 1
 
   if(up && !menu_up_last)
     if(menu_selection > 0)
