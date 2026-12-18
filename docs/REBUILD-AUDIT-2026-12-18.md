@@ -100,3 +100,11 @@ A imagem de referência foi inspecionada em sua resolução integral (1672×941)
 A geometria está expressa na área virtual 16×16 usada pela cena e é verificada no workflow. Os valores são uma primeira calibração a partir da referência estática; o ajuste final depende da prévia renderizada em runtime e deve ser conferido em 16:9 e 4:3. Não se declara ainda que o clique esteja validado.
 
 O PR de validação #7 foi mantido separado da `main`; o conector não retornou uma execução de Actions associada ao commit atual. Portanto, o novo ajuste ainda não tem compilação comprovada.
+
+## Sistema compartilhado de botões nas telas secundárias
+
+O primeiro passo de unificação visual foi estendido para os fluxos originais de Load Game, Settings, Controls, High Scores, seleção de personagem e saída/continuação. Os botões padrão dessas telas agora são direcionados ao helper `KenzornButtonImage`, mantendo IDs, condições e handlers existentes. Os controles verticais especializados permanecem no renderer nativo.
+
+O workflow verifica a presença do helper nas seis telas secundárias e falha se encontrar chamadas padrão antigas sem o prefixo Kenzorn. Isso unifica a aparência dos botões, mas não representa ainda uma reconstrução completa dos painéis, fundos, tipografia e navegação dessas telas.
+
+A compilação continua pendente: o conector GitHub não forneceu uma execução Actions para os commits atuais. A geometria dos hitboxes do menu principal também aguarda inspeção de runtime.
