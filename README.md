@@ -15,9 +15,9 @@ Este repositório é independente. O repositório original de SoulFu é tratado 
 
 - **Base estável (`main`):** `a35c78d8ae2038166748d7a4a4b718333abb839f`. O Lote 2 foi compilado e o usuário confirmou que o jogo abre e funciona normalmente no Windows 11.
 - **Lotes 3, 4 e 5:** os patches estão presentes na linha de desenvolvimento avançada. O Lote 4 teve a correção de IA confirmada pelo usuário em teste prático. O Lote 5 foi aplicado e compilado no build #158; sua validação de gameplay em runtime continua pendente.
-- **Menu atual:** ainda experimental e não aceito visualmente. A prévia gerada pelo workflow não corresponde ao nível de detalhe da referência aprovada.
-- **Reconstrução integral:** em andamento na branch `rebuild/kenzorn-ui-from-zero`.
-- **Último build experimental identificado:** workflow Windows 64-bit build #158, commit `ba293ab2f85d16d82ab60a1e4d75ecde13df4418`; compilação e instalador concluídos. Isso não comprova teste visual/funcional em runtime.
+- **Menu atual:** ainda experimental e não aceito visualmente. A arte SVG atual permanece abaixo do nível de detalhe da referência aprovada; a reconstrução das telas secundárias também está pendente.
+- **Reconstrução integral:** em andamento na branch `rebuild/kenzorn-ui-from-zero`. O primeiro passe do menu adiciona estados de hover/foco/pressionado e navegação por teclado; ainda não foi compilado/validado em runtime.
+- **Último build experimental comprovado:** workflow Windows 64-bit build #158, commit `ba293ab2f85d16d82ab60a1e4d75ecde13df4418`; compilação e instalador concluídos. As alterações posteriores da branch de reconstrução ainda não têm um novo run/status associado e não devem ser consideradas compiladas.
 
 ## Diretrizes
 - Manter cópias de segurança e registrar as alterações.
@@ -37,3 +37,5 @@ A compilação usa o projeto comunitário [SoulFu: Back From The Dead](https://g
 A especificação, o diagnóstico do pipeline e os critérios de aceite estão em [docs/REBUILD-AUDIT-2026-12-18.md](docs/REBUILD-AUDIT-2026-12-18.md). A referência visual oficial é a imagem de quatro telas aprovada na conversa, cujo painel inferior direito define a composição do menu principal.
 
 A arquitetura nova deverá separar apresentação, estados, navegação e handlers originais. A arte estática aprovada poderá ser preservada como composição deliberada, mas os controles deverão manter estados e feedback visual independentes. As telas secundárias deverão manter os formatos e side effects originais de gameplay e save/load.
+
+O workflow da branch de reconstrução também prepara um pacote portátil Windows x64 e valida os oito handlers e a navegação por teclado. Esses artefatos só serão considerados disponíveis depois de uma execução de CI bem-sucedida.
