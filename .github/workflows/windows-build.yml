@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   windows-portable:
-    name: Compile portable Windows x64 build
+    name: Compile Windows x64 and create installer
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
@@ -907,10 +907,10 @@ jobs:
           test -s dist/SDL2_net.dll
 
       - name: Compile per-user Windows installer
-        working-directory: .
+        working-directory: packaging
         run: |
           set -euo pipefail
-          makensis -V3 packaging/SoulFu-Kenzorn.nsi
+          makensis -V3 SoulFu-Kenzorn.nsi
           test -s source-tree/dist/SoulFu-Kenzorn-Setup.exe
           file source-tree/dist/SoulFu-Kenzorn-Setup.exe
 
