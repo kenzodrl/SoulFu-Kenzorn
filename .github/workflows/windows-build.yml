@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - lote-3-gameplay-review
+      - lote-4-ai-combat-review
 
 permissions:
   contents: read
@@ -45,6 +46,13 @@ jobs:
           git -C source-tree apply --unidiff-zero --check ../patches/kenzorn-lote3.patch
           git -C source-tree apply --unidiff-zero ../patches/kenzorn-lote3.patch
           echo 'Kenzorn Lote 3 patch applied successfully.'
+
+      - name: Apply SoulFu Kenzorn Lote 4 AI combat fix
+        run: |
+          set -euo pipefail
+          git -C source-tree apply --unidiff-zero --check ../patches/kenzorn-lote4.patch
+          git -C source-tree apply --unidiff-zero ../patches/kenzorn-lote4.patch
+          echo 'Kenzorn Lote 4 patch applied successfully.'
 
       - name: Prepare Windows libraries
         working-directory: source-tree
