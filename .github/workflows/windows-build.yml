@@ -348,8 +348,8 @@ jobs:
           bubble_text = bubble_path.read_text(encoding="latin-1")
           old_gradient = '  WindowMegaImage(-40.0,-6.0,    7.0,-6.0,    7.0,28.0,   -40.0,28.0,   0.02,0.02,  0.98,0.98,  GREEN_COLOR,   ALPHA_NONE,  "FILE:GRADIENT.RGB")'
           new_gradient = '''  WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
-  WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
-  WindowBorder(FALSE, -5.0+val, -6.0, 10, 14, BORDER_NONE)'''
+            WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
+            WindowBorder(FALSE, -5.0+val, -6.0, 10, 14, BORDER_NONE)'''
           if bubble_text.count(old_gradient) != 1:
               raise SystemExit("Could not identify the unique legacy gradient behind the mascot.")
           bubble_text = bubble_text.replace(old_gradient, new_gradient, 1)
