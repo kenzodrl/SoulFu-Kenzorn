@@ -108,6 +108,12 @@ jobs:
           path = Path("source-tree/datadir/WMAIN.SRC")
           text = path.read_text(encoding="latin-1")
 
+          old_refresh_decl = "  int    i, self\\n  float  y, yadd, xpos, xadd\\n"
+          new_refresh_decl = "  int    i, self, background_scale\\n  float  y, yadd, xpos, xadd\\n"
+          if text.count(old_refresh_decl) != 1:
+              raise SystemExit("Branding aborted: could not identify the unique WMAIN refresh declaration.")
+          text = text.replace(old_refresh_decl, new_refresh_decl, 1)
+
           old_spawn = '  picked_flag = FileReadByte("FILE:CONFIG.DAT", 67) + 1'
           new_spawn = '''  // Kenzorn initial release: English only. Portuguese can be added later.
             picked_flag = 1
@@ -147,8 +153,11 @@ jobs:
           if text.count(old_web) != 1:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
           old_background = '  // Title bar (no drag)'
-          new_background = '''    // Kenzorn medieval background, rendered behind the original interactive menu.
+          new_background = '''  // Draw the background at full-screen scale, then restore the user's menu scale.
+            background_scale = FileReadByte("FILE:CONFIG.DAT", 64)<<8
+            SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
             WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
+            SystemSet(SYS_WINDOWSCALE, 0, 0, (background_scale&768)<<2)
 
             // Title bar (no drag)'''
           if text.count(old_background) != 1:
