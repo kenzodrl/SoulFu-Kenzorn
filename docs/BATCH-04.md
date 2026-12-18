@@ -6,6 +6,10 @@ Auditar a IA de combate dos companheiros e corrigir defeitos de lógica comprov�
 
 Branch de trabalho: `lote-4-ai-combat-review`, derivada de `lote-3-gameplay-review`. A branch `main` e o pacote do Lote 3 permanecem preservados.
 
+## Origem de código fixada
+
+A compilação usa o projeto comunitário SoulFu: Back From The Dead, mantido em `soulfu-dev/soulfu`, não uma cópia limpa do lançamento original de Aaron Bishop. A base foi fixada no commit `ac6840327d61d279305f12a135e84678626677c8` para impedir que futuras compilações mudem silenciosamente de código-base. Essa linhagem inclui o sistema de salvamento comunitário de Xuln e suas correções para evitar perda de progresso, conforme documentado no README upstream.
+
 ## Investigação realizada
 
 ### Apprentice — transição de ATTACK para ATTACK_FOLLOW
