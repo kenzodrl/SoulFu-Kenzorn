@@ -236,6 +236,70 @@ jobs:
           print("Kenzorn main menu now uses its own logo, serif typeface and interactive enamel buttons.")
           PY
 
+      - name: Rebuild the Kenzorn main menu layout and pixel-art presentation
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("source-tree/datadir")
+          main_path = root / "WMAIN.SRC"
+          main = main_path.read_text(encoding="latin-1")
+
+          old_title = '  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)\\n    KenzornString("MAIN MENU", 1.85, 0.0, 0.82, WHITE)'
+          new_title = '  WindowBorder(FALSE, 5.7, -1.35, 6.2, 1.05, BORDER_TITLE)\\n  KenzornString("MAIN MENU", 1.75, 0.05, 0.78, WHITE)'
+          if main.count(old_title) != 1:
+              raise SystemExit("Kenzorn rebuild: could not find the unique previous menu title.")
+          main = main.replace(old_title, new_title, 1)
+
+          old_panel = '  WindowBorder(FALSE, -8.0, -7.0, 16, 16, BORDER_FULL)'
+          new_panel = '  WindowBorder(FALSE, 5.7, -0.15, 6.2, 8.2, BORDER_FULL)'
+          if main.count(old_panel) != 1:
+              raise SystemExit("Kenzorn rebuild: could not find the original main menu panel.")
+          main = main.replace(old_panel, new_panel, 1)
+
+          positions = {0.0:0.45, 2.0:1.35, 4.0:2.25, 6.0:3.15,
+                       8.0:4.05, 10.0:4.95, 12.0:5.85, 14.0:6.75}
+          pattern = re.compile(r'(KenzornButtonImage\\(button(?:1|2|3|4|5|6|7|8), )0\\.0, ([0-9]+(?:\\.0)?), 16\\.0, 2\\.0,')
+          def move_button(match):
+              old_y = float(match.group(2))
+              if old_y not in positions:
+                  raise SystemExit("Unexpected original button Y coordinate: " + match.group(2))
+              return match.group(1) + "0.25, " + str(positions[old_y]) + ", 5.7, 0.78,"
+          main, changed = pattern.subn(move_button, main)
+          if changed != 13:
+              raise SystemExit("Expected to reposition all 13 interactive button call sites; changed " + str(changed))
+
+          main_path.write_text(main, encoding="latin-1")
+
+          generic_path = root / "GENERIC.SRC"
+          generic = generic_path.read_text(encoding="latin-1")
+          start = generic.find("int KenzornString(")
+          end = generic.find("int KenzornButtonImage(", start)
+          if start < 0 or end < 0:
+              raise SystemExit("Kenzorn rebuild: custom text and button helpers are missing.")
+          text_helper = '''int KenzornString(int tag, float x, float y, float scale, int tint)
+            // Use the engine's native string renderer: unlike a JPEG glyph atlas,
+            // it has no opaque black cell backgrounds and remains crisp at all scales.
+            WindowString(tint, x, y, tag)
+            return TRUE
+
+
+          //-----------------------------------------------------------------------
+          '''
+          generic = generic[:start] + text_helper + generic[end:]
+          generic = generic.replace(
+              'label_x = x + (w-(length*0.72*0.92))*0.5',
+              'label_x = x + (w-length)*0.5', 1)
+          generic = generic.replace(
+              'label_y = y + (h-0.92)*0.5',
+              'label_y = y + (h-1.0)*0.5', 1)
+          generic_path.write_text(generic, encoding="latin-1")
+
+          print("Kenzorn menu layout rebuilt: compact right-side panel, native text rendering, eight centered button rows.")
+          PY
+
       - name: Render Kenzorn screens using the detailed menu scene
         run: |
           set -euo pipefail
@@ -274,7 +338,16 @@ jobs:
           # Use the more detailed standalone menu artwork instead of the simplified
           # menu quadrant in the four-screen sheet. WKENZBG samples the central
           # 16:9 band (V=0.21875..0.78125), preserving the same viewport framing.
-          detailed_menu.save(out / "KMENU.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
+          # Convert the scene to a restrained pixel-art presentation. Work only on
+          # the 16:9 viewport band; keep the source artwork and its framing intact.
+          menu_band = detailed_menu.crop((0, 112, 512, 400))
+          menu_band = menu_band.resize((256, 144), Image.Resampling.NEAREST)
+          menu_band = menu_band.quantize(colors=112, method=Image.Quantize.MEDIANCUT,
+                                         dither=Image.Dither.NONE).convert("RGB")
+          menu_band = menu_band.resize((512, 288), Image.Resampling.NEAREST)
+          pixel_menu = Image.new("RGB", (512, 512), (0, 0, 0))
+          pixel_menu.paste(menu_band, (0, 112))
+          pixel_menu.save(out / "KMENU.JPG", "JPEG", quality=97, optimize=True, subsampling=0)
 
           logo_art = Image.open("/tmp/kenzorn-logo.png").convert("RGB")
           if logo_art.size != (512, 192):
