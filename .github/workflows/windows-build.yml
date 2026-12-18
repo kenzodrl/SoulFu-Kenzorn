@@ -170,8 +170,8 @@ jobs:
               raise SystemExit("Branding verification failed: English selector is missing.")
           # Replace the main-menu buttons without changing their original click targets.
           button_calls = text.count(" = ButtonImage(")
-          if button_calls != 8:
-              raise SystemExit("Expected 8 interactive main-menu ButtonImage calls; found " + str(button_calls))
+          if button_calls != 13:
+              raise SystemExit("Expected 13 interactive main-menu ButtonImage call sites; found " + str(button_calls))
           text = text.replace(" = ButtonImage(", " = KenzornButtonImage(")
           text = text.replace('"FILE:=GREEN.RGB"', '"FILE:KBTN.RGB"')
           text = text.replace('"FILE:=RED.RGB"', '"FILE:KBTN.RGB"')
