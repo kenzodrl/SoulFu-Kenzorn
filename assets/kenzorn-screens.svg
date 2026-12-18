@@ -136,94 +136,200 @@
   <path d="M0 268Q92 249 160 271T300 266T512 267V288H0Z" fill="#101728"/>
  </g>
 </g>
-<!-- MAIN MENU SCREEN -->
+<!-- MAIN MENU SCREEN: rebuilt to match the approved full-scene RPG reference -->
 <g transform="translate(512 512)">
  <rect width="512" height="512" fill="#090b1b"/>
  <g transform="translate(0 112)">
-  <rect width="512" height="288" fill="url(#sky)"/>
-  <circle cx="257" cy="143" r="85" fill="url(#sun)" opacity=".74"/>
-  <path d="M0 144L42 119 74 137 111 103 150 137 188 110 225 137 264 107 306 138 343 103 383 137 419 108 460 138 512 111V223H0Z" fill="#382748"/>
-  <path d="M0 183L37 152 78 176 119 145 159 178 202 149 244 178 285 148 327 179 371 147 412 178 456 148 512 182V243H0Z" fill="#1d1e35"/>
-  <path d="M331 195V145H342V124H355V145H365V111H378V129H391V88H409V126H420V107H435V144H449V195Z" fill="#16172a" stroke="#564052" stroke-width="3"/>
-  <g fill="#ffd07a"><rect x="351" y="153" width="5" height="10"/><rect x="382" y="136" width="5" height="10"/><rect x="407" y="105" width="5" height="10"/><rect x="430" y="150" width="5" height="10"/></g>
-  <!-- arch top and thick stone surround -->
-  <path d="M0 0H512V63Q451 8 397 48L369 76 341 47 311 29 283 43 256 27 228 43 198 29 170 49 143 76 110 47 76 27 0 58Z" fill="#1b182a" stroke="#5d405c" stroke-width="28"/>
-  <path d="M0 0H512V63Q451 8 397 48L369 76 341 47 311 29 283 43 256 27 228 43 198 29 170 49 143 76 110 47 76 27 0 58Z" fill="none" stroke="#a57876" stroke-width="5"/>
-  <path d="M0 0H61V288H0ZM451 0H512V288H451Z" fill="url(#stone)"/>
-  <path d="M0 0H61V288H0ZM451 0H512V288H451Z" fill="url(#brick)" opacity=".76"/>
-  <g fill="#73566b" stroke="#19182a" stroke-width="4">
-   <path d="M0 0H64V38H0Z"/><path d="M0 47H64V89H0Z"/><path d="M0 97H64V141H0Z"/><path d="M0 148H64V193H0Z"/><path d="M0 200H64V246H0Z"/>
-   <path d="M448 0H512V38H448Z"/><path d="M448 47H512V89H448Z"/><path d="M448 97H512V141H448Z"/><path d="M448 148H512V193H448Z"/><path d="M448 200H512V246H448Z"/>
-  </g>
-  <!-- red banners -->
-  <path d="M69 24H126L118 165 98 191 80 165Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
-  <path d="M81 45H115L110 153 98 174 86 153Z" fill="none" stroke="#f0c46d" stroke-width="2"/>
-  <path d="M98 67L111 85 98 103 85 85Z M98 103V137" fill="none" stroke="#f7d489" stroke-width="4"/>
-  <path d="M385 24H442L430 165 412 191 396 165Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
-  <path d="M397 45H431L424 153 412 174 402 153Z" fill="none" stroke="#f0c46d" stroke-width="2"/>
-  <path d="M414 67L427 85 414 103 401 85Z M414 103V137" fill="none" stroke="#f7d489" stroke-width="4"/>
-  <!-- torches -->
-  <g>
-   <path d="M18 102H50L45 122H22Z" fill="#392833" stroke="url(#gold)" stroke-width="3"/>
-   <path d="M27 106Q12 81 33 51Q39 78 51 98Q48 118 32 119Z" fill="#f25b29"/><path d="M30 105Q24 80 37 65Q43 88 42 105Z" fill="#ffde79"/>
-   <path d="M462 102H494L490 122H467Z" fill="#392833" stroke="url(#gold)" stroke-width="3"/>
-   <path d="M470 106Q455 81 476 51Q483 78 495 98Q491 118 475 119Z" fill="#f25b29"/><path d="M473 105Q468 80 480 65Q487 88 485 105Z" fill="#ffde79"/>
-  </g>
-  <ellipse cx="256" cy="194" rx="135" ry="47" fill="#0b1025" opacity=".35"/>
-  <!-- stone floor -->
-  <path d="M0 226Q100 206 190 229Q315 207 512 226V288H0Z" fill="#272136"/>
-  <path d="M0 226Q100 206 190 229Q315 207 512 226V288H0Z" fill="url(#cobble)"/>
-  <!-- sword and coins on left -->
-  <path d="M0 221L36 150 51 144 39 238Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
-  <path d="M31 150L38 98 46 90 49 151Z" fill="url(#steel)" stroke="#4a4656" stroke-width="2"/>
-  <path d="M17 155L54 144 59 154 22 167Z" fill="url(#gold)" stroke="#6f3e22" stroke-width="3"/>
-  <path d="M38 98L33 74 42 61 49 101Z" fill="#8b542a" stroke="url(#gold)" stroke-width="3"/>
-  <g fill="#f3bf55" stroke="#84471f" stroke-width="2"><ellipse cx="64" cy="267" rx="12" ry="5"/><ellipse cx="84" cy="281" rx="11" ry="5"/><ellipse cx="104" cy="270" rx="12" ry="5"/></g>
-  <!-- potion and chest -->
-  <path d="M389 223H406V236L414 252V276Q398 287 380 276V252L389 236Z" fill="#2f91c8" stroke="#c5e7f2" stroke-width="3"/>
-  <rect x="389" y="214" width="17" height="10" fill="#ae752e" stroke="#f2c86a" stroke-width="2"/>
-  <path d="M383 252Q398 243 412 252V272Q398 279 383 272Z" fill="#77dcff" opacity=".6"/>
-  <path d="M438 239Q448 206 481 210Q507 216 509 242V278H436Z" fill="#78391f" stroke="url(#gold)" stroke-width="5"/>
-  <path d="M438 239Q450 204 481 210Q505 214 509 241L494 251H447Z" fill="#c98633" stroke="#f3c15c" stroke-width="3"/>
-  <rect x="446" y="244" width="55" height="33" fill="#6a301b" stroke="#d99b43" stroke-width="3"/>
-  <path d="M472 246V276" stroke="#d99b43" stroke-width="3"/>
-  <rect x="466" y="252" width="13" height="15" fill="#e9bd59" stroke="#74361e" stroke-width="2"/>
-  <g fill="#efb846" stroke="#84421c" stroke-width="2"><ellipse cx="415" cy="282" rx="10" ry="4"/><ellipse cx="437" cy="284" rx="11" ry="4"/></g>
+  <defs>
+   <linearGradient id="menuSky" x2="0" y2="1"><stop stop-color="#100d25"/><stop offset=".38" stop-color="#292044"/><stop offset=".7" stop-color="#813c63"/><stop offset="1" stop-color="#f18b49"/></linearGradient>
+   <linearGradient id="menuGold" x2="0" y2="1"><stop stop-color="#fff6b6"/><stop offset=".22" stop-color="#f4d06f"/><stop offset=".5" stop-color="#d18b32"/><stop offset=".78" stop-color="#8c4a1e"/><stop offset="1" stop-color="#ffe28b"/></linearGradient>
+   <linearGradient id="menuRed" x2="0" y2="1"><stop stop-color="#e0443d"/><stop offset=".45" stop-color="#9a1f30"/><stop offset="1" stop-color="#420d20"/></linearGradient>
+   <linearGradient id="menuLeather" x2="0" y2="1"><stop stop-color="#ed7c29"/><stop offset=".5" stop-color="#b8491e"/><stop offset="1" stop-color="#6d241b"/></linearGradient>
+   <linearGradient id="menuParchment" x2="0" y2="1"><stop stop-color="#fff5dc"/><stop offset="1" stop-color="#dfc08a"/></linearGradient>
+   <linearGradient id="menuSteel" x2="1" y2="1"><stop stop-color="#e4e8ed"/><stop offset=".4" stop-color="#7b91a2"/><stop offset="1" stop-color="#283a55"/></linearGradient>
+   <linearGradient id="menuPotion" x2="0" y2="1"><stop stop-color="#a9edff"/><stop offset=".45" stop-color="#39a5d8"/><stop offset="1" stop-color="#15558d"/></linearGradient>
+   <pattern id="menuStone" width="64" height="42" patternUnits="userSpaceOnUse">
+    <path d="M1 2H29L32 18H0ZM34 2H63V19H34ZM1 22H29L31 40H0ZM34 22H63V40H34Z" fill="#65506b" stroke="#171629" stroke-width="4"/>
+    <path d="M5 6H22M39 7H57M5 27H23" stroke="#b17e7a" stroke-opacity=".48" stroke-width="2"/>
+   </pattern>
+   <filter id="menuShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
 
-  <!-- Kenzorn adventurer and speech parchment, integrated into the scene. -->
-  <g transform="translate(462 134) scale(0.72)" stroke="#171323" stroke-width="3" stroke-linejoin="round">
-   <path d="M7 7L20 0 34 7 39 23 31 39 11 39 2 23Z" fill="#d9c4a0"/>
-   <path d="M9 9L20 3 31 9 34 20 26 29 12 27 6 19Z" fill="#b88b58" stroke="#f1d18a" stroke-width="2"/>
-   <path d="M13 18Q19 11 27 18L25 25H14Z" fill="#f5e6bd" stroke="#332333" stroke-width="2"/>
-   <path d="M12 31L31 31 37 57 28 70 7 65 2 51Z" fill="#8f2632" stroke="#e7b85f" stroke-width="3"/>
-   <path d="M13 35L28 35 26 54 14 54Z" fill="#d6b56e" stroke="#5b3428" stroke-width="2"/>
-   <path d="M5 39L-3 56 4 62 12 48M34 39L43 55 36 63 28 48" fill="#c49a63"/>
-   <path d="M10 64L8 82 1 91 16 92 21 72M28 65L31 82 39 90 24 92 20 72" fill="#5a3940"/>
-   <path d="M0 91H17L20 98H-3ZM22 91H40L44 98H21Z" fill="#d0b17a"/>
-   <path d="M2 11L-4 3 7 -4 15 1" fill="#7d1e2c" stroke="#e6b55b" stroke-width="2"/>
+  <!-- Deep sunset valley and distant fortress -->
+  <rect width="512" height="288" fill="url(#menuSky)"/>
+  <circle cx="339" cy="151" r="104" fill="#ffad62" opacity=".22" filter="url(#menuShadow)"/>
+  <circle cx="339" cy="151" r="65" fill="#ffb45c" opacity=".24"/>
+  <path d="M0 140L32 117 62 136 98 101 132 134 169 107 205 137 242 105 276 135 313 101 351 132 388 106 425 139 463 108 512 135V232H0Z" fill="#382747"/>
+  <path d="M0 176L36 145 70 173 111 140 148 174 188 144 229 178 271 145 309 177 350 143 392 175 435 145 475 176 512 157V250H0Z" fill="#211d38"/>
+  <path d="M0 211L45 177 81 207 123 173 162 210 204 175 246 211 288 176 328 211 370 177 410 208 452 176 512 205V270H0Z" fill="#15192f"/>
+  <g fill="#13172a" stroke="#4b3852" stroke-width="2.5">
+   <path d="M328 194V143H340V124H352V143H362V109H376V127H389V83H407V122H420V103H434V141H447V194Z"/>
+   <path d="M360 144V121H370V144ZM389 128V103H398V128ZM413 146V125H422V146Z" fill="#1a1b32"/>
   </g>
+  <g fill="#ffd47a"><rect x="337" y="153" width="5" height="9"/><rect x="369" y="133" width="5" height="9"/><rect x="394" y="108" width="5" height="9"/><rect x="425" y="148" width="5" height="9"/></g>
+  <path d="M0 224Q82 194 151 223T285 219T420 214T512 222V288H0Z" fill="#171a2f"/>
+  <path d="M0 235Q110 202 207 235T384 225T512 233V288H0Z" fill="#202039"/>
+  <path d="M0 257Q80 235 152 257T300 250T512 256V288H0Z" fill="url(#menuStone)" opacity=".52"/>
+
+  <!-- Arched stone keep and red standards -->
+  <path d="M0 0H512V65Q450 8 399 48L369 77 340 46 310 27 282 42 256 25 227 42 198 27 170 49 142 78 110 47 76 26 0 58Z" fill="#1a1728" stroke="#4f3955" stroke-width="28"/>
+  <path d="M0 0H512V65Q450 8 399 48L369 77 340 46 310 27 282 42 256 25 227 42 198 27 170 49 142 78 110 47 76 26 0 58Z" fill="none" stroke="#a77979" stroke-width="4"/>
+  <path d="M0 0H57V288H0ZM455 0H512V288H455Z" fill="url(#menuStone)"/>
+  <path d="M0 0H57V288H0ZM455 0H512V288H455Z" fill="url(#brick)" opacity=".45"/>
+  <g fill="#71566d" stroke="#181729" stroke-width="4">
+   <path d="M0 0H59V35H0Z"/><path d="M0 42H59V82H0Z"/><path d="M0 89H59V130H0Z"/><path d="M0 138H59V179H0Z"/><path d="M0 187H59V228H0Z"/><path d="M0 237H59V288H0Z"/>
+   <path d="M453 0H512V35H453Z"/><path d="M453 42H512V82H453Z"/><path d="M453 89H512V130H453Z"/><path d="M453 138H512V179H453Z"/><path d="M453 187H512V228H453Z"/><path d="M453 237H512V288H453Z"/>
+  </g>
+  <path d="M62 20H111L105 155 87 181 70 155Z" fill="url(#menuRed)" stroke="url(#menuGold)" stroke-width="3.5"/>
+  <path d="M71 38H102L98 146 87 165 77 146Z" fill="none" stroke="#f1d080" stroke-width="2"/>
+  <path d="M87 58L100 76 87 94 74 76Z M87 94V128" fill="none" stroke="#ffdc91" stroke-width="3.5"/>
+  <path d="M397 20H446L435 155 417 181 401 155Z" fill="url(#menuRed)" stroke="url(#menuGold)" stroke-width="3.5"/>
+  <path d="M406 38H437L429 146 417 165 408 146Z" fill="none" stroke="#f1d080" stroke-width="2"/>
+  <path d="M421 58L434 76 421 94 408 76Z M421 94V128" fill="none" stroke="#ffdc91" stroke-width="3.5"/>
+
+  <!-- Torchlight -->
   <g>
-   <path d="M350 76Q350 68 361 68H496Q507 68 507 79V112Q507 121 496 121H392L378 134 380 121H361Q350 121 350 110Z"
-         fill="#fff4d9" stroke="#171323" stroke-width="4" stroke-linejoin="round"/>
-   <path d="M359 77H498V111H359Z" fill="none" stroke="#c18a4d" stroke-width="1.5"/>
-   <text x="365" y="91" font-family="DejaVu Serif,serif" font-size="7" font-weight="bold" fill="#241a27">A COMMUNITY BUILT</text>
-   <text x="365" y="101" font-family="DejaVu Serif,serif" font-size="7" font-weight="bold" fill="#241a27">FOR ADVENTURE.</text>
-   <text x="365" y="113" font-family="DejaVu Serif,serif" font-size="5.5" fill="#6c3a2b">— SOULFU: KENZORN</text>
+   <path d="M14 92H45L41 111H18Z" fill="#392633" stroke="url(#menuGold)" stroke-width="3"/>
+   <path d="M21 96Q7 70 28 42Q33 68 47 87Q43 107 28 108Z" fill="#ed5429"/>
+   <path d="M26 96Q22 71 34 55Q39 78 38 97Z" fill="#ffdf80"/>
+   <path d="M467 92H498L494 111H471Z" fill="#392633" stroke="url(#menuGold)" stroke-width="3"/>
+   <path d="M474 96Q460 70 481 42Q486 68 500 87Q496 107 481 108Z" fill="#ed5429"/>
+   <path d="M479 96Q475 71 487 55Q492 78 491 97Z" fill="#ffdf80"/>
   </g>
 
-  <!-- Community edition badge and integrated copyright footer. -->
-  <g transform="translate(8 226)">
-   <path d="M0 0H42V52H0Z" fill="#151426" stroke="#d9ad5b" stroke-width="3"/>
-   <path d="M5 5H37V47H5Z" fill="#eee0b6" stroke="#5b4350" stroke-width="2"/>
-   <path d="M8 8H34V14H8Z" fill="#a22c35"/>
-   <text x="21" y="37" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="25" font-weight="bold" fill="#21192a">Z</text>
-   <text x="21" y="45" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="4.5" font-weight="bold" fill="#6b3540">KENZORN</text>
+  <!-- Single English-language indicator -->
+  <g transform="translate(157 130)">
+   <path d="M0 3Q13 -2 27 3V20Q13 15 0 20Z" fill="#f4f0e7" stroke="#2b1c2b" stroke-width="2"/>
+   <path d="M0 3Q13 -2 27 3V7Q13 2 0 7ZM0 10Q13 5 27 10V14Q13 9 0 14ZM0 17Q13 12 27 17V20Q13 15 0 20Z" fill="#c82c3c"/>
+   <path d="M0 3Q7 0 14 1V11Q7 9 0 11Z" fill="#23457b"/>
+   <g fill="#fff2c7"><circle cx="3" cy="4" r=".7"/><circle cx="7" cy="3" r=".7"/><circle cx="11" cy="4" r=".7"/><circle cx="5" cy="7" r=".7"/><circle cx="9" cy="7" r=".7"/></g>
   </g>
-  <g transform="translate(145 258)">
-   <path d="M0 0H224L218 26H6Z" fill="#351b2c" stroke="#d5a34e" stroke-width="2"/>
-   <path d="M6 4H218L214 22H10Z" fill="none" stroke="#8b5a38" stroke-width="1"/>
-   <text x="112" y="11" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="6.2" fill="#f1d28c">Copyright 2007, Aaron Bishop</text>
-   <text x="112" y="19" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="6.2" fill="#f1d28c">SoulFu: Kenzorn v0.5.0 • A Community Edition</text>
+
+  <!-- Main menu plaque, eight large integrated buttons -->
+  <g>
+   <rect x="181" y="67" width="151" height="137" rx="4" fill="#130f20" stroke="#6c4027" stroke-width="5"/>
+   <rect x="184" y="69" width="145" height="132" rx="3" fill="#321b2b" stroke="url(#menuGold)" stroke-width="3"/>
+   <path d="M190 75H323V196H190Z" fill="none" stroke="#b67839" stroke-width="1.5"/>
+   <path d="M197 63H316L311 84H202Z" fill="#351b2b" stroke="url(#menuGold)" stroke-width="3"/>
+   <path d="M203 67H310L306 80H207Z" fill="none" stroke="#e3b85d" stroke-width="1"/>
+   <text x="256" y="78" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="8" font-weight="bold" letter-spacing="1.2" fill="#fff1c6" stroke="#4a271b" stroke-width=".6" paint-order="stroke">MAIN MENU</text>
+
+   <g>
+    <rect x="195" y="87" width="126" height="13.5" rx="2" fill="#35151c" stroke="#f3d37b" stroke-width="1.8"/>
+    <rect x="197" y="88" width="122" height="11.5" rx="1.5" fill="url(#menuLeather)" stroke="#a85c2c" stroke-width=".8"/>
+    <path d="M201 90H315" stroke="#ffcf7a" stroke-opacity=".65" stroke-width=".8"/>
+    <text x="258" y="96.8" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" letter-spacing="1" fill="#fff3dc" stroke="#54251c" stroke-width=".7" paint-order="stroke">LOCAL GAME</text>
+
+    <rect x="195" y="102" width="126" height="13.5" rx="2" fill="#35151c" stroke="#f3d37b" stroke-width="1.8"/>
+    <rect x="197" y="103" width="122" height="11.5" rx="1.5" fill="url(#menuLeather)" stroke="#a85c2c" stroke-width=".8"/>
+    <path d="M201 105H315" stroke="#ffcf7a" stroke-opacity=".65" stroke-width=".8"/>
+    <text x="258" y="111.8" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" letter-spacing="1" fill="#fff3dc" stroke="#54251c" stroke-width=".7" paint-order="stroke">LOAD GAME</text>
+
+    <rect x="195" y="117" width="126" height="13.5" rx="2" fill="#35151c" stroke="#f3d37b" stroke-width="1.8"/>
+    <rect x="197" y="118" width="122" height="11.5" rx="1.5" fill="url(#menuLeather)" stroke="#a85c2c" stroke-width=".8"/>
+    <path d="M201 120H315" stroke="#ffcf7a" stroke-opacity=".65" stroke-width=".8"/>
+    <text x="258" y="126.8" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" letter-spacing=".8" fill="#fff3dc" stroke="#54251c" stroke-width=".7" paint-order="stroke">NETWORK GAME</text>
+
+    <rect x="194" y="132" width="128" height="14" rx="2" fill="#fff1a0" stroke="#fff2a6" stroke-width="2"/>
+    <rect x="197" y="134" width="122" height="10.5" rx="1.5" fill="#d77a28" stroke="#8f441c" stroke-width=".8"/>
+    <path d="M201 135H315" stroke="#fff4a2" stroke-width="1.2"/>
+    <text x="258" y="142" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.4" font-weight="bold" letter-spacing="1" fill="#fffbe8" stroke="#69301c" stroke-width=".8" paint-order="stroke">SETTINGS</text>
+    <path d="M307 137L315 143 307 150 305 145 299 145Z" fill="#fff" stroke="#141322" stroke-width="1.2"/>
+
+    <rect x="195" y="147" width="126" height="13.5" rx="2" fill="#35151c" stroke="#f3d37b" stroke-width="1.8"/>
+    <rect x="197" y="148" width="122" height="11.5" rx="1.5" fill="url(#menuLeather)" stroke="#a85c2c" stroke-width=".8"/>
+    <path d="M201 150H315" stroke="#ffcf7a" stroke-opacity=".65" stroke-width=".8"/>
+    <text x="258" y="156.8" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" letter-spacing="1" fill="#fff3dc" stroke="#54251c" stroke-width=".7" paint-order="stroke">CONTROLS</text>
+
+    <rect x="195" y="162" width="126" height="13.5" rx="2" fill="#35151c" stroke="#f3d37b" stroke-width="1.8"/>
+    <rect x="197" y="163" width="122" height="11.5" rx="1.5" fill="url(#menuLeather)" stroke="#a85c2c" stroke-width=".8"/>
+    <path d="M201 165H315" stroke="#ffcf7a" stroke-opacity=".65" stroke-width=".8"/>
+    <text x="258" y="171.8" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" letter-spacing="1" fill="#fff3dc" stroke="#54251c" stroke-width=".7" paint-order="stroke">IT'S FREE!</text>
+
+    <rect x="195" y="177" width="126" height="13.5" rx="2" fill="#35151c" stroke="#f3d37b" stroke-width="1.8"/>
+    <rect x="197" y="178" width="122" height="11.5" rx="1.5" fill="url(#menuLeather)" stroke="#a85c2c" stroke-width=".8"/>
+    <path d="M201 180H315" stroke="#ffcf7a" stroke-opacity=".65" stroke-width=".8"/>
+    <text x="258" y="186.8" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" letter-spacing="1" fill="#fff3dc" stroke="#54251c" stroke-width=".7" paint-order="stroke">HIGH SCORES</text>
+
+    <rect x="195" y="192" width="126" height="13.5" rx="2" fill="#35151c" stroke="#f3d37b" stroke-width="1.8"/>
+    <rect x="197" y="193" width="122" height="11.5" rx="1.5" fill="url(#menuLeather)" stroke="#a85c2c" stroke-width=".8"/>
+    <path d="M201 195H315" stroke="#ffcf7a" stroke-opacity=".65" stroke-width=".8"/>
+    <text x="258" y="201.8" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" letter-spacing="1" fill="#fff3dc" stroke="#54251c" stroke-width=".7" paint-order="stroke">QUIT</text>
+   </g>
+   <path d="M181 69L190 60 199 69M314 69L323 60 332 69M181 201L190 210 199 201M314 201L323 210 332 201" fill="none" stroke="url(#menuGold)" stroke-width="3"/>
+  </g>
+
+  <!-- Quote balloon and Kenzorn adventurer -->
+  <g>
+   <path d="M337 13Q337 7 346 7H497Q505 7 505 16V52Q505 61 496 61H380L368 73 370 61H346Q337 61 337 52Z" fill="#100d18" stroke="#171323" stroke-width="3"/>
+   <path d="M341 13Q341 10 348 10H494Q501 10 501 17V50Q501 57 494 57H379L368 67 371 57H348Q341 57 341 50Z" fill="url(#menuParchment)" stroke="#e9c982" stroke-width="1.5"/>
+   <path d="M347 16H494V51H347Z" fill="none" stroke="#a87849" stroke-width="1"/>
+   <text x="350" y="25" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">“ALL ANIMALS ARE EQUAL, BUT</text>
+   <text x="350" y="34" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">SOME ANIMALS ARE MORE EQUAL</text>
+   <text x="350" y="43" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">THAN OTHERS.” — GEORGE ORWELL</text>
+  </g>
+  <g transform="translate(469 78)" stroke="#171323" stroke-width="2.4" stroke-linejoin="round">
+   <path d="M5 4L22 -2 38 6 42 24 34 39 11 38 0 22Z" fill="#d7bf91"/>
+   <path d="M8 8L22 1 35 8 37 21 28 30 12 28 4 19Z" fill="#c49c62" stroke="#f5d58b" stroke-width="1.5"/>
+   <path d="M11 18Q20 10 30 18L28 26H12Z" fill="#f5e7c8"/>
+   <path d="M12 31L33 31 40 58 31 73 7 68 1 49Z" fill="#4e6d47" stroke="#e5b85d" stroke-width="2.5"/>
+   <path d="M14 35L29 35 27 54 14 54Z" fill="#d4b16b" stroke="#6e4528" stroke-width="1.5"/>
+   <path d="M4 39L-4 57 4 63 13 47M36 39L45 55 38 64 29 48" fill="#c69a61"/>
+   <path d="M10 66L8 84 0 94 16 95 21 73M30 67L33 84 42 93 26 95 21 74" fill="#3a3b45"/>
+   <path d="M-1 94H17L20 101H-4ZM24 94H43L47 101H22Z" fill="#d2b77a"/>
+   <path d="M2 9L-4 2 8 -5 18 0" fill="#8d2731" stroke="#e7bb63" stroke-width="1.5"/>
+  </g>
+
+  <!-- Left foreground sword, red shield and rating emblem -->
+  <g transform="translate(0 178)">
+   <path d="M9 73L42 8 55 0 50 82Z" fill="url(#menuSteel)" stroke="#30243a" stroke-width="3"/>
+   <path d="M37 9L43 -10 50 -18 53 13Z" fill="#dbe2eb" stroke="#777f91" stroke-width="1.5"/>
+   <path d="M17 72L58 60 64 71 21 86Z" fill="url(#menuGold)" stroke="#75401e" stroke-width="3"/>
+   <path d="M32 -2L37 -23 47 -31 53 -4Z" fill="#8b532a" stroke="url(#menuGold)" stroke-width="2.5"/>
+   <path d="M0 98L60 91 73 171 8 176Z" fill="url(#menuRed)" stroke="url(#menuGold)" stroke-width="4"/>
+   <path d="M7 105L54 101 63 165 13 168Z" fill="none" stroke="#e7bc68" stroke-width="2"/>
+   <path d="M18 120L48 118 50 145 20 147Z" fill="#6e1928" stroke="#dca34e" stroke-width="2"/>
+  </g>
+  <g transform="translate(8 222)">
+   <rect width="43" height="54" fill="#171426" stroke="url(#menuGold)" stroke-width="3"/>
+   <rect x="4" y="4" width="35" height="46" fill="#f5e9c8" stroke="#6e4c42" stroke-width="1.5"/>
+   <rect x="7" y="7" width="29" height="6" fill="#9f2936"/>
+   <text x="21.5" y="18" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="4.2" font-weight="bold" fill="#f6e8ca">ZUCCHINI</text>
+   <text x="21.5" y="42" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="25" font-weight="bold" fill="#20182a">Z</text>
+   <text x="21.5" y="48" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="3.7" font-weight="bold" fill="#4a3540">I DON'T GOT 1940</text>
+  </g>
+
+  <!-- Treasure, potion and coins on the stone floor -->
+  <path d="M0 256Q84 245 166 258T322 253T512 255V288H0Z" fill="url(#menuStone)"/>
+  <path d="M0 264Q75 252 154 268T310 262T512 264V288H0Z" fill="url(#cobble)" opacity=".9"/>
+  <g fill="#f3b849" stroke="#82421c" stroke-width="1.5">
+   <ellipse cx="62" cy="270" rx="11" ry="4"/><ellipse cx="82" cy="278" rx="12" ry="4"/><ellipse cx="102" cy="267" rx="11" ry="4"/>
+   <ellipse cx="370" cy="281" rx="11" ry="4"/><ellipse cx="394" cy="278" rx="12" ry="4"/><ellipse cx="415" cy="284" rx="11" ry="4"/>
+  </g>
+  <g transform="translate(375 220)">
+   <path d="M10 0H28V14L37 31V62Q20 72 2 62V31L10 14Z" fill="url(#menuPotion)" stroke="#d6f5ff" stroke-width="3"/>
+   <path d="M10 0H28V13H10Z" fill="#d09b43" stroke="#f4d27a" stroke-width="2"/>
+   <path d="M5 42Q20 34 34 42V60Q20 66 5 60Z" fill="#77dcff" opacity=".6"/>
+  </g>
+  <g transform="translate(431 213)">
+   <path d="M0 27Q5 0 37 0Q70 0 76 27V74H0Z" fill="#7b3b22" stroke="url(#menuGold)" stroke-width="4"/>
+   <path d="M3 28Q8 5 37 5Q66 5 73 28L62 36H13Z" fill="#c77d31" stroke="#f1c15d" stroke-width="2"/>
+   <rect x="8" y="34" width="60" height="39" fill="#65301d" stroke="#d99c49" stroke-width="2"/>
+   <path d="M37 34V73" stroke="#d99c49" stroke-width="2"/>
+   <rect x="32" y="43" width="10" height="14" fill="#edc15b" stroke="#79411f" stroke-width="1.5"/>
+  </g>
+
+  <!-- Copyright and community-edition plaques -->
+  <g>
+   <path d="M117 218H379L373 246H123Z" fill="#351a2a" stroke="url(#menuGold)" stroke-width="2.8"/>
+   <path d="M124 222H372L368 242H128Z" fill="none" stroke="#9e633d" stroke-width="1"/>
+   <text x="248" y="230" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="6.4" font-weight="bold" letter-spacing=".55" fill="#f4d79c">© COPYRIGHT 2007, AARON BISHOP</text>
+   <text x="248" y="239" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="6.1" font-weight="bold" letter-spacing=".6" fill="#f4d79c">ALL RIGHTS RESERVED</text>
+   <path d="M137 248H359L354 259H142Z" fill="#271827" stroke="url(#menuGold)" stroke-width="2"/>
+   <text x="248" y="256" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="5.5" font-weight="bold" letter-spacing="1" fill="#f6dfaa">www.AaronBishopGames.com</text>
+   <path d="M160 263Q181 251 205 255H290Q314 251 337 263L327 279H172Z" fill="url(#menuRed)" stroke="url(#menuGold)" stroke-width="2.5"/>
+   <text x="248" y="269" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" fill="#fff0c5" stroke="#4c211b" stroke-width=".5" paint-order="stroke">SOULFU: KENZORN v0.5.0</text>
+   <text x="248" y="277" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="5.8" font-weight="bold" fill="#f5d89d">A COMMUNITY EDITION OF SOULFU</text>
   </g>
  </g>
 </g>
