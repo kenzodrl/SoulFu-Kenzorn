@@ -319,7 +319,7 @@ jobs:
           echo "Building the Kenzorn pixel-art menu with Ubuntu 22.04-compatible Pillow operations."
           test -s assets/kenzorn-screens.svg
           test -s assets/kenzorn-logo.svg
-          test -s assets/kenzorn-menu-background.jpg
+          test -s assets/kenzorn-menu-background.svg
           rsvg-convert -w 1024 -h 1024 assets/kenzorn-screens.svg -o /tmp/kenzorn-screens.png
           rsvg-convert -w 512 -h 512 assets/kenzorn-menu.svg -o /tmp/kenzorn-menu.png
           rsvg-convert -w 512 -h 192 assets/kenzorn-logo.svg -o /tmp/kenzorn-logo.png
@@ -352,7 +352,8 @@ jobs:
           # Use the new dedicated, text-free Kenzorn scene. It replaces the old
           # menu illustration rather than layering a new panel over the legacy art.
           # WKENZBG samples exactly this 512x288 16:9 band from the 512x512 canvas.
-          menu_background = Image.open("assets/kenzorn-menu-background.jpg").convert("RGB")
+          rsvg-convert -w 512 -h 288 assets/kenzorn-menu-background.svg -o /tmp/kenzorn-menu-background.png
+          menu_background = Image.open("/tmp/kenzorn-menu-background.png").convert("RGB")
           if menu_background.size != (512, 288):
               raise SystemExit("The new Kenzorn menu background must be exactly 512x288.")
           pixel_menu = Image.new("RGB", (512, 512), (0, 0, 0))
