@@ -139,7 +139,7 @@ jobs:
 
           old_title = '  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))'
           new_title = '''  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
-  KenzornString("MAIN MENU", -3.3, -7.9, 0.72, WHITE)'''
+            KenzornString("MAIN MENU", -3.3, -7.9, 0.72, WHITE)'''
           if text.count(old_title) != 1:
               raise SystemExit("Branding aborted: expected original main-menu title bar exactly once.")
           text = text.replace(old_title, new_title, 1)
@@ -157,9 +157,9 @@ jobs:
           text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", -3.8, 1.0, 0.55, WHITE)', 1)
           old_background = '  // Title bar (no drag)'
           new_background = '''  // Independent title artwork; scenery is rendered by WKENZBG below this menu.
-  WindowMegaImage(-9.0,-15.2, 9.0,-15.2, 9.0,-8.6, -9.0,-8.6, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
+            WindowMegaImage(-9.0,-15.2, 9.0,-15.2, 9.0,-8.6, -9.0,-8.6, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
-  // Title bar (no drag)'''
+            // Title bar (no drag)'''
           if text.count(old_background) != 1:
               raise SystemExit("Branding aborted: expected one main-menu title-bar anchor.")
           text = text.replace(old_background, new_background, 1)
@@ -177,7 +177,7 @@ jobs:
           text = text.replace('"FILE:=RED.RGB"', '"FILE:KBTN.RGB"')
 
           # Add a compact version label beneath the retained Aaron Bishop credits.
-          version_line = '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)\\n  KenzornString("SOULFU: KENZORN V0.5.0", -4.0, 0.15, 0.46, WHITE)'
+          version_line = '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)\n  KenzornString("SOULFU: KENZORN V0.5.0", -4.0, 0.15, 0.46, WHITE)'
           if version_line not in text:
               text = text.replace('  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)',
                                   '  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)\n' + version_line, 1)
