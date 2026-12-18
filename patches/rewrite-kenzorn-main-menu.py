@@ -28,9 +28,11 @@ legacy_pre_render = [
     '  KenzornString("SOULFU: KENZORN V0.5.0", 3.4, 0.1, 0.70, WHITE)',
 ]
 for old in legacy_pre_render:
-    if main.count(old) != 1:
-        raise SystemExit("Menu rewrite aborted: legacy pre-render overlay not unique: " + old)
-    main = main.replace(old, "", 1)
+    count = main.count(old)
+    if count > 1:
+        raise SystemExit("Menu rewrite aborted: duplicate legacy pre-render overlay: " + old)
+    if count == 1:
+        main = main.replace(old, "", 1)
 
 render_anchor = "  // Title bar (no drag)"
 flash_anchor = "  // Highlight controls menu if we don't have any players setup..."
