@@ -189,6 +189,42 @@
   <path d="M472 246V276" stroke="#d99b43" stroke-width="3"/>
   <rect x="466" y="252" width="13" height="15" fill="#e9bd59" stroke="#74361e" stroke-width="2"/>
   <g fill="#efb846" stroke="#84421c" stroke-width="2"><ellipse cx="415" cy="282" rx="10" ry="4"/><ellipse cx="437" cy="284" rx="11" ry="4"/></g>
+
+  <!-- Kenzorn adventurer and speech parchment, integrated into the scene. -->
+  <g transform="translate(454 142)" stroke="#171323" stroke-width="3" stroke-linejoin="round">
+   <path d="M7 7L20 0 34 7 39 23 31 39 11 39 2 23Z" fill="#d9c4a0"/>
+   <path d="M9 9L20 3 31 9 34 20 26 29 12 27 6 19Z" fill="#b88b58" stroke="#f1d18a" stroke-width="2"/>
+   <path d="M13 18Q19 11 27 18L25 25H14Z" fill="#f5e6bd" stroke="#332333" stroke-width="2"/>
+   <path d="M12 31L31 31 37 57 28 70 7 65 2 51Z" fill="#8f2632" stroke="#e7b85f" stroke-width="3"/>
+   <path d="M13 35L28 35 26 54 14 54Z" fill="#d6b56e" stroke="#5b3428" stroke-width="2"/>
+   <path d="M5 39L-3 56 4 62 12 48M34 39L43 55 36 63 28 48" fill="#c49a63"/>
+   <path d="M10 64L8 82 1 91 16 92 21 72M28 65L31 82 39 90 24 92 20 72" fill="#5a3940"/>
+   <path d="M0 91H17L20 98H-3ZM22 91H40L44 98H21Z" fill="#d0b17a"/>
+   <path d="M2 11L-4 3 7 -4 15 1" fill="#7d1e2c" stroke="#e6b55b" stroke-width="2"/>
+  </g>
+  <g>
+   <path d="M350 76Q350 68 361 68H496Q507 68 507 79V112Q507 121 496 121H392L378 134 380 121H361Q350 121 350 110Z"
+         fill="#fff4d9" stroke="#171323" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M359 77H498V111H359Z" fill="none" stroke="#c18a4d" stroke-width="1.5"/>
+   <text x="365" y="91" font-family="DejaVu Serif,serif" font-size="7" font-weight="bold" fill="#241a27">A COMMUNITY BUILT</text>
+   <text x="365" y="101" font-family="DejaVu Serif,serif" font-size="7" font-weight="bold" fill="#241a27">FOR ADVENTURE.</text>
+   <text x="365" y="113" font-family="DejaVu Serif,serif" font-size="5.5" fill="#6c3a2b">— SOULFU: KENZORN</text>
+  </g>
+
+  <!-- Community edition badge and integrated copyright footer. -->
+  <g transform="translate(8 226)">
+   <path d="M0 0H42V52H0Z" fill="#151426" stroke="#d9ad5b" stroke-width="3"/>
+   <path d="M5 5H37V47H5Z" fill="#eee0b6" stroke="#5b4350" stroke-width="2"/>
+   <path d="M8 8H34V14H8Z" fill="#a22c35"/>
+   <text x="21" y="37" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="25" font-weight="bold" fill="#21192a">Z</text>
+   <text x="21" y="45" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="4.5" font-weight="bold" fill="#6b3540">KENZORN</text>
+  </g>
+  <g transform="translate(145 258)">
+   <path d="M0 0H224L218 26H6Z" fill="#351b2c" stroke="#d5a34e" stroke-width="2"/>
+   <path d="M6 4H218L214 22H10Z" fill="none" stroke="#8b5a38" stroke-width="1"/>
+   <text x="112" y="11" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="6.2" fill="#f1d28c">Copyright 2007, Aaron Bishop</text>
+   <text x="112" y="19" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="6.2" fill="#f1d28c">SoulFu: Kenzorn v0.5.0 • A Community Edition</text>
+  </g>
  </g>
 </g>
 </svg>
