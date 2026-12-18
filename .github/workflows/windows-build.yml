@@ -801,32 +801,34 @@ jobs:
           generic = generic[:start] + helpers + generic[end:]
           generic_path.write_text(generic, encoding="latin-1")
 
-          # Return to a centered 16-unit menu panel and full-width button hitboxes.
+          # Preserve the approved compact right-side menu; do not restore the original centered panel.
           main_path = root / "WMAIN.SRC"
           main = main_path.read_text(encoding="latin-1")
-          old_title = """  WindowBorder(FALSE, 6.5, 2.6, 9.0, 1.05, BORDER_TITLE)
-            KenzornString("MAIN MENU", 0.5, 0.05, 0.78, WHITE)"""
-          new_title = """  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
+          old_title = """  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
             KenzornString("MAIN MENU", 1.85, 0.0, 0.82, WHITE)"""
+          new_title = """  WindowBorder(FALSE, 6.5, 2.6, 9.0, 1.05, BORDER_TITLE)
+            KenzornString("MAIN MENU", 0.5, 0.05, 0.78, WHITE)"""
           if main.count(old_title) != 1:
-              raise SystemExit("Could not locate the shifted Kenzorn menu title.")
+              raise SystemExit("Could not locate the legacy main-menu title before applying the Kenzorn layout.")
           main = main.replace(old_title, new_title, 1)
 
-          old_panel = "  WindowBorder(FALSE, 6.5, 3.8, 9.0, 10.0, BORDER_FULL)"
-          new_panel = "  WindowBorder(FALSE, -8.0, -7.0, 16, 16, BORDER_FULL)"
+          old_panel = "  WindowBorder(FALSE, -8.0, -7.0, 16, 16, BORDER_FULL)"
+          new_panel = "  WindowBorder(FALSE, 6.5, 3.8, 9.0, 10.0, BORDER_FULL)"
           if main.count(old_panel) != 1:
-              raise SystemExit("Could not locate the shifted Kenzorn menu panel.")
+              raise SystemExit("Could not locate the legacy main-menu panel before applying the Kenzorn layout.")
           main = main.replace(old_panel, new_panel, 1)
 
-          y_by_button = {"1":"0.0", "8":"2.0", "2":"4.0", "3":"6.0",
-                         "4":"8.0", "5":"10.0", "6":"12.0", "7":"14.0"}
-          pattern = re.compile(r'(KenzornButtonImage\(button(\d+),\s*)[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,')
-          def restore_button(match):
+          y_by_button = {"1":"0.35", "8":"1.5", "2":"2.65", "3":"3.8",
+                         "4":"4.95", "5":"6.1", "6":"7.25", "7":"8.4"}
+          pattern = re.compile(r'(KenzornButtonImage\\(button(\\d+),\\s*)[^,]+,\\s*[^,]+,\\s*[^,]+,\\s*[^,]+,')
+          def place_button(match):
               button_id = match.group(2)
-              return match.group(1) + "0.0, " + y_by_button[button_id] + ", 16.0, 2.0,"
-          main, count = pattern.subn(restore_button, main)
+              if button_id not in y_by_button:
+                  raise SystemExit("Unexpected Kenzorn main-menu button ID: " + button_id)
+              return match.group(1) + "0.35, " + y_by_button[button_id] + ", 8.3, 1.05,"
+          main, count = pattern.subn(place_button, main)
           if count != 13:
-              raise SystemExit("Expected 13 menu button call sites; restored " + str(count))
+              raise SystemExit("Expected 13 Kenzorn menu button call sites; placed " + str(count))
           # The reference artwork already contains the English flag, Zucchini badge
           # and footer. Remove their legacy overlays so none are drawn twice.
           start_flags = "  // Language selection - English only for the Kenzorn initial release."
