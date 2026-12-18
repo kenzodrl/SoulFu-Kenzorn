@@ -1,0 +1,65 @@
+name: Windows 64-bit build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'build/**'
+      - 'patches/**'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: project
+      - uses: actions/checkout@v4
+        with:
+          repository: szymor/soulfu
+          ref: master
+          path: upstream
+          submodules: recursive
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 cmake wget curl zip unzip pkg-config autoconf automake libtool
+      - name: Prepare source
+        run: |
+          set -euo pipefail
+          mkdir work
+          cp -a upstream/. work/
+          rm -rf work/.git work/.github
+          cp project/build/Makefile.mingw64 work/Makefile.mingw64
+          cp project/build/build_win64.sh work/packaging/build_win64.sh
+          cp project/build/setup_win64_sysroot.sh work/packaging/setup_win64_sysroot.sh
+          chmod +x work/packaging/*.sh
+          if compgen -G "project/patches/*.patch" > /dev/null; then
+            for p in project/patches/*.patch; do patch --directory=work --strip=1 --forward < "$p"; done
+          fi
+      - name: Build game data
+        working-directory: work
+        run: make data
+      - name: Prepare Windows libraries
+        working-directory: work
+        run: ./packaging/setup_win64_sysroot.sh
+      - name: Compile and package
+        working-directory: work
+        env:
+          VERSION: kenzorn-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          ./packaging/build_win64.sh
+          test -s packaging/bin/SoulFu-Kenzorn-Windows-x64-${VERSION}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-Windows-x64
+          path: work/packaging/bin/*.zip
+          if-no-files-found: error
+          retention-days: 30
