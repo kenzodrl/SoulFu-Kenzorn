@@ -31,7 +31,7 @@ jobs:
       - name: Install cross-compilation dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make
+          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make librsvg2-bin
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
@@ -144,11 +144,16 @@ jobs:
           text = text.replace(old_title, new_title, 1)
 
           old_web = '  WindowString(WHITE, 0.0, 0.1, "www.AaronBishopGames.com")'
-          new_web = '''  WindowString(WHITE, 0.0, 0.1, "SOULFU: KENZORN - COMMUNITY EDITION")
-            WindowString(WHITE, 0.0, 1.0, "www.AaronBishopGames.com")'''
           if text.count(old_web) != 1:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
-          text = text.replace(old_web, new_web, 1)
+          old_background = '  // Title bar (no drag)'
+          new_background = '''  // Kenzorn medieval background, rendered behind the original interactive menu.
+          WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:KENZORN.JPG")
+
+          // Title bar (no drag)'''
+          if text.count(old_background) != 1:
+              raise SystemExit("Branding aborted: expected one main-menu title-bar anchor.")
+          text = text.replace(old_background, new_background, 1)
 
           if any(name in text for name in ("FILE:=FRANCE.RGB", "FILE:=SPAIN.RGB", "FILE:=ITALY.RGB", "FILE:=GERMANY.RGB", "FILE:=POLAND.RGB")):
               raise SystemExit("Branding verification failed: non-English language flags remain in WMAIN.SRC.")
@@ -157,6 +162,14 @@ jobs:
           path.write_text(text, encoding="latin-1")
           print("Kenzorn menu branding applied; English is the only selectable language.")
           PY
+
+      - name: Render Kenzorn medieval menu background
+        run: |
+          set -euo pipefail
+          test -s assets/kenzorn-menu.svg
+          rsvg-convert -w 1280 -h 720 assets/kenzorn-menu.svg -o source-tree/datadir/KENZORN.JPG
+          test -s source-tree/datadir/KENZORN.JPG
+          file source-tree/datadir/KENZORN.JPG
 
       - name: Prepare Windows libraries
         working-directory: source-tree
