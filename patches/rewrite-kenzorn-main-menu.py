@@ -122,11 +122,15 @@ for token in [
     "if(button1 == 250)", "if(button8 == 250)", "if(button2 == 250)",
     "if(button3 == 250)", "if(button4 == 250)", "if(button5 == 250)",
     "if(button6 == 250)", "if(button7 == 250)",
-    'Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WLOADER.RUN")',
+    'Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLOADER.RUN")',
     "MAPGEN.Setup()", "SystemSet(SYS_QUITGAME, 0, 0, TRUE)",
 ]:
     if token not in main:
         raise SystemExit("Menu rewrite verification failed; original action route missing: " + token)
 
 main_path.write_text(main, encoding="latin-1")
-print("Kenzorn main menu rewritten: centered frame, independent wordmark, eight aligned action rows, original action routes preserved.")
+if main.count("KenzornMainMenuActions()") != 2:
+    raise SystemExit("Menu rewrite verification failed; the controller must be defined and called exactly once.")
+if "Refresh()\n  int self\n  self = FindSelf()\n  KenzornMainMenuActions()" not in main:
+    raise SystemExit("Menu rewrite verification failed; Refresh() is not presentation-only.")
+print("Kenzorn main menu rewritten: isolated action controller, centered frame, independent wordmark, eight aligned action rows, original action routes preserved.")
