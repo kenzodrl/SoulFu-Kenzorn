@@ -7,7 +7,6 @@
  <linearGradient id="red" x2="0" y2="1"><stop stop-color="#b52a32"/><stop offset=".4" stop-color="#7b111f"/><stop offset="1" stop-color="#310a18"/></linearGradient>
  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#55415a"/><stop offset="1" stop-color="#171522"/></linearGradient>
  <radialGradient id="sun"><stop stop-color="#fff0a1"/><stop offset=".45" stop-color="#ffc05d"/><stop offset="1" stop-color="#f07a45" stop-opacity="0"/></radialGradient>
- <radialGradient id="logoGlow"><stop stop-color="#ff9b4e" stop-opacity=".35"/><stop offset="1" stop-color="#ff9b4e" stop-opacity="0"/></radialGradient>
  <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
  <filter id="shadow"><feGaussianBlur stdDeviation="3"/></filter>
  <pattern id="stoneNoise" width="32" height="24" patternUnits="userSpaceOnUse">
@@ -112,19 +111,7 @@
  <g fill="#e9ad3e" stroke="#7b3c22" stroke-width="1">
   <ellipse cx="406" cy="274" rx="9" ry="4"/><ellipse cx="420" cy="280" rx="10" ry="4"/><ellipse cx="441" cy="282" rx="10" ry="4"/><ellipse cx="463" cy="282" rx="9" ry="4"/>
  </g>
- <!-- dark translucent backing behind interactive menu -->
- <ellipse cx="256" cy="181" rx="120" ry="109" fill="#080b18" opacity=".37"/>
- <rect x="132" y="87" width="248" height="152" fill="url(#logoGlow)"/>
- <!-- logo -->
- <g text-anchor="middle" font-family="Georgia, 'DejaVu Serif', serif" font-weight="bold">
-  <text x="256" y="74" font-size="49" letter-spacing="-3" fill="#120b10" stroke="#130b0d" stroke-width="8" paint-order="stroke">SoulFu</text>
-  <text x="256" y="72" font-size="49" letter-spacing="-3" fill="url(#gold)" stroke="#5b2b17" stroke-width="2" paint-order="stroke">SoulFu</text>
-  <path d="M142 83L370 83 347 111Q256 131 165 111Z" fill="url(#red)" stroke="url(#gold)" stroke-width="3"/>
-  <path d="M160 89L352 89" stroke="#f7ca62" stroke-width="2"/>
-  <text x="256" y="108" font-size="29" letter-spacing="2" fill="#ffe5a2" stroke="#4a1b14" stroke-width="2" paint-order="stroke">KENZORN</text>
-  <path d="M246 119L256 110 266 119 256 129Z" fill="#f7c85b" stroke="#7a281c" stroke-width="2"/>
-  <circle cx="256" cy="119" r="3.5" fill="#bd2736"/>
- </g>
+ <!-- Logo is rendered separately in the interactive menu layer. -->
  <!-- dark side vignette and stone pixel glints -->
  <g fill="#f0a15a" opacity=".35"><rect x="14" y="31" width="5" height="4"/><rect x="38" y="52" width="4" height="3"/><rect x="476" y="29" width="5" height="4"/><rect x="491" y="66" width="4" height="3"/><rect x="14" y="180" width="4" height="4"/><rect x="491" y="190" width="4" height="4"/></g>
 </g>
