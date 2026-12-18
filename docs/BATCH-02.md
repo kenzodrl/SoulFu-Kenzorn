@@ -137,3 +137,15 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - A alteração é localizada em `CTANKE.SRC`; não modifica a física geral nem o comportamento de outras montarias.
 - **Validação:** compilação local concluída sem erros (256 scripts `.RUN`). O patch auxiliar regenerado com a alteração foi aplicado em cópia limpa de original + gameplay; os sete scripts alterados ficaram byte a byte idênticos à árvore de trabalho. A cópia limpa também compilou sem erros com o compilador `ssc`.
 - **Pendente:** confirmar em jogo se o Tanke para imediatamente após desmontar, inclusive depois de disparar ou receber impulso. A hipótese sobre outras montarias permanece aberta; não foi aplicada uma alteração genérica sem evidência.
+
+
+## Fechamento técnico do Lote 2 — pronto para build Windows
+- Revisão das montarias: o TODO original identifica especificamente o Tanke como caso em que o veículo pode continuar se movendo após a desmontagem. A correção ficou restrita ao Tanke, onde o evento de desmontagem agora interrompe velocidade horizontal e comandos residuais.
+- A inspeção comparativa não justificou aplicar a mesma alteração indiscriminadamente às demais montarias: o Copter já libera os botões e limpa o alvo; o MiniGon zera a velocidade horizontal no ciclo normal; Dragon, Tranch, Wuff, Kitten e Whelp retomam seus próprios ciclos de IA; o Rowboat segue uma lógica própria de objeto flutuante. Não foi feita alteração especulativa nesses comportamentos.
+- O Kart mantém um modelo de condução/física próprio. A revisão não encontrou evidência suficiente para zerar sua inércia ao desmontar sem potencialmente mudar a condução pretendida; permanece sem alteração.
+- **Patch auxiliar final:** regenerado como diff unificado diretamente entre a árvore original com o patch de gameplay aplicado e a árvore de trabalho consolidada. Contém sete arquivos modificados: `CCARRION.SRC`, `CKITTEN.SRC`, `CSQUIRE.SRC`, `CTRANCH.SRC`, `ITALK.SRC`, `STANDARD.SRC` e `CTANKE.SRC`. A rotina `AIUseGonne()` aparece uma única vez.
+- **Aplicação real do patch:** `git apply --check` e `git apply` foram executados em uma cópia limpa do código original + patch de gameplay. Os sete arquivos resultantes foram comparados byte a byte com a árvore de trabalho consolidada.
+- **Compilação dos scripts:** o compilador oficial `ssc` concluiu sem erros, gerando 256 arquivos `.RUN` a partir de 256 arquivos `.SRC`.
+- **Workflow:** permanece manual (`workflow_dispatch`), aplica primeiro o patch de gameplay e depois o patch auxiliar, e mantém a compilação serial para evitar a condição de corrida já identificada no compilador de scripts.
+- **Limite da validação:** não houve teste de execução do jogo nesta etapa. Disparo da Gonne, navegação de ajudantes, comportamento de água/lava, voo do Carrion e desmontagem do Tanke continuam precisando de validação em jogo.
+- **Status:** lote fechado do ponto de vista de preparação de código; patches aplicáveis e scripts compilados. O projeto está pronto para iniciar a compilação Windows x64 consolidada quando solicitado.
