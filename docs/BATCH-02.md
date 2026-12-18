@@ -63,3 +63,12 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 
 ## Fora do escopo deste lote
 Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e modernização visual ampla. Essas frentes ficam separadas para evitar misturar riscos diferentes.
+
+
+### Revisão complementar: rotas, água e lava
+- O motor implementa `FindPath()` por uma tabela de waypoints pré-calculada no arquivo da sala. A rotina escolhe os waypoints mais próximos da posição atual e do destino e consulta a próxima ligação da tabela; se os pontos estiverem em cadeias desconectadas, retorna falha. Quando a sala não possui waypoints, encaminha diretamente ao destino.
+- Essa rotina não faz, por si só, uma verificação contínua de colisão ou de segurança do trajeto. Portanto, um retorno positivo significa que existe uma sequência de waypoints registrada, não que o personagem necessariamente conseguirá atravessar cada trecho sem ficar preso.
+- A rotina de prevenção de lava (`AILavaAvoidance()`) verifica o destino imediato e amostras à frente do personagem, depois tenta deslocá-lo para os lados ou para trás. O código original contém um TODO explícito para considerar resistência ao fogo; o patch de gameplay já limita a evasão de lava a personagens com resistência abaixo do limiar definido, evitando tratar todos os personagens como igualmente vulneráveis.
+- A prevenção de buracos (`AIPitAvoidance()`) é uma verificação geométrica separada e não equivale a um cálculo completo de rota segura. As rotinas de água também não redirecionam a navegação: a proteção NO_DROWN evita dano de afogamento, mas não garante que Kittens/Puppies encontrem uma saída da água.
+- **Decisão:** manter a prevenção de lava e buracos no escopo atual, sem tentar reescrever o algoritmo de waypoints. Uma alteração ampla no motor de navegação exigiria validar dados de salas e comportamento em diversos mapas, o que não pode ser comprovado apenas pela compilação dos scripts.
+- **Teste pendente:** confirmar em jogo, em mapas com portas, corredores estreitos, água e lava, se os companheiros chegam aos destinos e se conseguem sair de áreas alagadas. A limitação de acesso atual ao mapa inicial impede essa validação completa.
