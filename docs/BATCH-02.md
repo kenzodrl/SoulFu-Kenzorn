@@ -12,10 +12,14 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 - A correção foi registrada no workflow, sem iniciar uma nova compilação.
 
 ### Comando “Hey!”
-- O comando padrão de conversa (`EXPR_ASK`) foi implementado em `ITALK.SRC` para enviar os ajudantes ativos ao jogador, usando o estado de reunião (`STANDARD_AISTATE_RALLY`).
-- A lógica usa o mesmo mecanismo de formação já empregado pelo comando direcional de seguir.
+- O comando padrão de conversa (`EXPR_ASK`, “Hey!”) e o comando `EXPR_FOLLOW` agora compartilham a mesma rotina de formação (`STANDARD_AISTATE_RALLY`), evitando lógica duplicada.
+- Ambos enviam os ajudantes ativos para a formação ao redor do jogador.
 - O patch aplica-se à árvore de código com as melhorias anteriores e a compilação local dos scripts com `ssc` terminou sem erros.
 - **Pendente:** validar em jogo com companheiros ativos. A compilação do script, isoladamente, não comprova o comportamento em runtime.
+
+### Comando “Through” — destino na porta
+- Corrigido um caso de borda em `ITALK.SRC`: quando o jogador está exatamente sobre a porta mais próxima, a distância é zero e a implementação anterior não enviava a ordem.
+- O índice da porta também recebe um valor inicial inválido explícito, evitando usar uma variável sem correspondência caso nenhuma porta seja encontrada.
 
 ### Sobrevivência de Kittens e Puppies na água
 - Aaron lista explicitamente no README que Kittens/Puppies poderiam parar de se afogar tão facilmente.
@@ -23,7 +27,7 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 - O script compartilhado `CKITTEN.SRC` agora atribui essa flag tanto ao Kitten quanto ao Puppy.
 - O patch combinado aplica-se sem conflitos e os scripts foram compilados localmente com `ssc`, sem erros.
 - **Pendente:** validar em jogo a navegação e o comportamento na água. A flag evita dano por afogamento, mas não garante que a IA escolha rotas seguras.
-- **Validação técnica concluída:** gameplay patch + helper patch aplicados juntos, sem conflitos, em uma cópia limpa do código original; compilação completa dos scripts com `ssc` concluída sem erros.
+- **Validação técnica concluída:** gameplay patch + helper patch atualizados aplicados juntos, sem conflitos, em uma cópia limpa do código original; compilação completa dos scripts com `ssc` concluída sem erros.
 
 ## Investigação para este lote
 
