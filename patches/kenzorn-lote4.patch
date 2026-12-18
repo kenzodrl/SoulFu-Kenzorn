@@ -1,0 +1,6 @@
+diff --git a/datadir/CSQUIRE.SRC b/datadir/CSQUIRE.SRC
+--- a/datadir/CSQUIRE.SRC
++++ b/datadir/CSQUIRE.SRC
+@@ -895 +895 @@
+-    self.aistate == STANDARD_AISTATE_ATTACK_FOLLOW
++    self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW
