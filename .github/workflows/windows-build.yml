@@ -147,10 +147,10 @@ jobs:
           if text.count(old_web) != 1:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
           old_background = '  // Title bar (no drag)'
-          new_background = '''  // Kenzorn medieval background, rendered behind the original interactive menu.
-          WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:KENZORN.JPG")
+          new_background = '''    // Kenzorn medieval background, rendered behind the original interactive menu.
+            WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:KENZORN.JPG")
 
-          // Title bar (no drag)'''
+            // Title bar (no drag)'''
           if text.count(old_background) != 1:
               raise SystemExit("Branding aborted: expected one main-menu title-bar anchor.")
           text = text.replace(old_background, new_background, 1)
