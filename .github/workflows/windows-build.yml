@@ -372,7 +372,7 @@ jobs:
 
           screen_path = root / "WSCREEN.SRC"
           screen_text = screen_path.read_text(encoding="latin-1")
-          pattern = re.compile(r'(?m)^(\s*)Spawn\(WINDOW, midx, 150\.0, 1\.0, "FILE:WMAIN\.RUN"\)
+          pattern = re.compile(r'(?m)^(\s*)Spawn\(WINDOW, midx, 150\.0, 1\.0, "FILE:WMAIN\.RUN"\)$')
           screen_text, replacements = pattern.subn(
               lambda m: m.group(1) + 'Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WKENZBG.RUN")\n' + m.group(0),
               screen_text
