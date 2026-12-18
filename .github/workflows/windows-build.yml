@@ -911,8 +911,8 @@ jobs:
         run: |
           set -euo pipefail
           makensis -V3 SoulFu-Kenzorn.nsi
-          test -s source-tree/dist/SoulFu-Kenzorn-Setup.exe
-          file source-tree/dist/SoulFu-Kenzorn-Setup.exe
+          test -s ../source-tree/dist/SoulFu-Kenzorn-Setup.exe
+          file ../source-tree/dist/SoulFu-Kenzorn-Setup.exe
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
