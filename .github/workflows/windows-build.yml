@@ -425,6 +425,14 @@ jobs:
           file source-tree/datadir/KTITLE.JPG source-tree/datadir/KCREDITS.JPG source-tree/datadir/KLOAD.JPG source-tree/datadir/KMENU.JPG source-tree/datadir/=KLOGO.JPG source-tree/datadir/=KFONT.JPG source-tree/datadir/KBTN.JPG
 
 
+      - name: Upload Kenzorn menu preview for visual verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kenzorn-Menu-Preview
+          path: source-tree/datadir/KMENU.JPG
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Apply Kenzorn startup sequence and layered menu background
         run: |
           set -euo pipefail
