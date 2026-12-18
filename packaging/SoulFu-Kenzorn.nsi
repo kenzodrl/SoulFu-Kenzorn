@@ -45,13 +45,13 @@ Section "Jogo" SEC_GAME
   CreateShortCut "$SMPROGRAMS\SoulFu Kenzorn\Desinstalar.lnk" "$INSTDIR\Uninstall.exe"
   CreateShortCut "$DESKTOP\SoulFu - Kenzorn.lnk" "$INSTDIR\soulfu.exe" "" "$INSTDIR\Chest.ico"
 
-  WriteRegStr HKCU "Software\SoulFuKenzorn\Uninstall" "DisplayName" "SoulFu: Kenzorn"
-  WriteRegStr HKCU "Software\SoulFuKenzorn\Uninstall" "DisplayVersion" "0.1.0"
-  WriteRegStr HKCU "Software\SoulFuKenzorn\Uninstall" "Publisher" "Kenzorn"
-  WriteRegStr HKCU "Software\SoulFuKenzorn\Uninstall" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "Software\SoulFuKenzorn\Uninstall" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  WriteRegDWORD HKCU "Software\SoulFuKenzorn\Uninstall" "NoModify" 1
-  WriteRegDWORD HKCU "Software\SoulFuKenzorn\Uninstall" "NoRepair" 1
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoulFuKenzorn" "DisplayName" "SoulFu: Kenzorn"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoulFuKenzorn" "DisplayVersion" "0.1.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoulFuKenzorn" "Publisher" "Kenzorn"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoulFuKenzorn" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoulFuKenzorn" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoulFuKenzorn" "NoModify" 1
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoulFuKenzorn" "NoRepair" 1
 SectionEnd
 
 Section "Uninstall"
@@ -70,7 +70,7 @@ Section "Uninstall"
   Delete "$INSTDIR\SDL2_net.dll"
   Delete "$INSTDIR\Uninstall.exe"
 
-  DeleteRegKey HKCU "Software\SoulFuKenzorn\Uninstall"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoulFuKenzorn"
   DeleteRegKey HKCU "Software\SoulFuKenzorn"
 
   ; Deliberately do not recursively delete $INSTDIR: save/config files are user data.
