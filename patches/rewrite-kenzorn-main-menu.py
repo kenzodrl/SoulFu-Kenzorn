@@ -19,42 +19,43 @@ render = r'''  // KENZORN FRONT-END: independent presentation layer.
   // All coordinates are relative to the centered main-menu window.
 
   // Main frame and title plate.
-  WindowBorder(FALSE, -8.6, -7.35, 17.2, 14.7, BORDER_FULL)
-  WindowBorder(FALSE, -4.5, -7.25, 9.0, 1.05, BORDER_TITLE)
-  KenzornString("MAIN MENU", -2.15, -6.98, 0.78, WHITE)
-
-  // Wordmark: rendered independently from the background artwork.
+  // Wordmark uses its own origin so it never inherits the menu panel offset.
   WindowBorder(FALSE, -5.2, -10.75, 10.4, 2.8, BORDER_NONE)
-  KenzornString("SOULFU", -2.45, -10.45, 1.35, WHITE)
-  KenzornString("KENZORN", -2.05, -9.05, 0.82, WHITE)
-  KenzornString("A COMMUNITY EDITION", -2.55, -8.25, 0.48, WHITE)
+  KenzornString("SOULFU", 2.28, 0.30, 1.35, WHITE)
+  KenzornString("KENZORN", 3.13, 1.70, 0.82, WHITE)
+  KenzornString("A COMMUNITY EDITION", 1.74, 2.48, 0.48, WHITE)
 
-  // Eight stable action IDs. Layout is intentionally symmetric and centered.
-  button1 = KenzornButtonImage(button1, -7.5, -5.55, 15.0, 1.25, StringLanguage(15))   // Local Game
-  button8 = KenzornButtonImage(button8, -7.5, -4.10, 15.0, 1.25, StringLanguage(180))  // Load Game
-  button2 = KenzornButtonImage(button2, -7.5, -2.65, 15.0, 1.25, StringLanguage(16))  // Network Game
-  button3 = KenzornButtonImage(button3, -7.5, -1.20, 15.0, 1.25, StringLanguage(2))    // Settings
-  button4 = KenzornButtonImage(button4, -7.5,  0.25, 15.0, 1.25, StringLanguage(17))   // Controls
+  // Separate title plate and menu body; each has an explicit local origin.
+  WindowBorder(FALSE, -8.6, -7.35, 17.2, 1.05, BORDER_TITLE)
+  KenzornString("MAIN MENU", 6.07, 0.15, 0.78, WHITE)
+  WindowBorder(FALSE, -8.6, -6.30, 17.2, 13.65, BORDER_FULL)
+
+  // Eight stable action IDs. Button coordinates are local to the centered panel.
+  button1 = KenzornButtonImage(button1, 1.1, 0.70, 15.0, 1.25, StringLanguage(15))   // Local Game
+  button8 = KenzornButtonImage(button8, 1.1, 2.15, 15.0, 1.25, StringLanguage(180))  // Load Game
+  button2 = KenzornButtonImage(button2, 1.1, 3.60, 15.0, 1.25, StringLanguage(16))  // Network Game
+  button3 = KenzornButtonImage(button3, 1.1, 5.05, 15.0, 1.25, StringLanguage(2))    // Settings
+  button4 = KenzornButtonImage(button4, 1.1, 6.50, 15.0, 1.25, StringLanguage(17))   // Controls
 
   if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
-    button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(181)) // Tools
+    button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(181)) // Tools
   else
     if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
-      button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(182)) // Thanks!
+      button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(182)) // Thanks!
     else
       if(timer & 128)
         if(timer & 64)
-          button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(183)) // Want More?
+          button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(183)) // Want More?
         else
-          button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(184)) // Be Nice!
+          button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(184)) // Be Nice!
       else
         if(timer & 64)
-          button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(185)) // It's Free!
+          button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(185)) // It's Free!
         else
-          button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(184)) // Be Nice!
+          button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(184)) // Be Nice!
 
-  button6 = KenzornButtonImage(button6, -7.5, 3.15, 15.0, 1.25, StringLanguage(186)) // High Scores
-  button7 = KenzornButtonImage(button7, -7.5, 4.60, 15.0, 1.25, StringLanguage(19))  // Quit
+  button6 = KenzornButtonImage(button6, 1.1, 9.40, 15.0, 1.25, StringLanguage(186)) // High Scores
+  button7 = KenzornButtonImage(button7, 1.1, 10.85, 15.0, 1.25, StringLanguage(19))  // Quit
 
   // English-only build: language selection and legacy footer are not overlaid.
 '''
@@ -73,13 +74,13 @@ for obsolete in [
         raise SystemExit("Menu rewrite verification failed; legacy layout remains: " + obsolete)
 
 expected = [
-    'KenzornButtonImage(button1, -7.5, -5.55, 15.0, 1.25',
-    'KenzornButtonImage(button8, -7.5, -4.10, 15.0, 1.25',
-    'KenzornButtonImage(button2, -7.5, -2.65, 15.0, 1.25',
-    'KenzornButtonImage(button3, -7.5, -1.20, 15.0, 1.25',
-    'KenzornButtonImage(button4, -7.5,  0.25, 15.0, 1.25',
-    'KenzornButtonImage(button6, -7.5, 3.15, 15.0, 1.25',
-    'KenzornButtonImage(button7, -7.5, 4.60, 15.0, 1.25',
+    'KenzornButtonImage(button1, 1.1, 0.70, 15.0, 1.25',
+    'KenzornButtonImage(button8, 1.1, 2.15, 15.0, 1.25',
+    'KenzornButtonImage(button2, 1.1, 3.60, 15.0, 1.25',
+    'KenzornButtonImage(button3, 1.1, 5.05, 15.0, 1.25',
+    'KenzornButtonImage(button4, 1.1, 6.50, 15.0, 1.25',
+    'KenzornButtonImage(button6, 1.1, 9.40, 15.0, 1.25',
+    'KenzornButtonImage(button7, 1.1, 10.85, 15.0, 1.25',
 ]
 for token in expected:
     if token not in main:
