@@ -9,29 +9,36 @@ end = generic.find("int ButtonImage(", start)
 if start < 0 or end < 0:
     raise SystemExit("Kenzorn UI prototype: shared button helper not found.")
 helper = '''int KenzornButtonImage(int value, float x, float y, float w, float h, int tag)
-  float label_x, label_y, label_width, scale
-  scale = 0.78
-  label_width = StringLength(tag)*scale*0.72
+  float length
+  length = StringLength(tag)
   if(value < 250)
     value = WindowImage(x, y, w, h, "FILE:KBTN.RGB", NULL, 0)
+    WindowString(WHITE, x+(w-length)*0.5, y+((h-1.0)*0.5), tag)
   else
     WindowImage(x+w, y+h, -w, -h, "FILE:KBTN.RGB", NULL, 0)
+    WindowString(WHITE, x+((w-length)*0.5)+0.2, y+((h-0.6)*0.5), tag)
     value--
-  label_x = x + (w-label_width)*0.5
-  label_y = y + (h-scale)*0.5
-  KenzornString(tag, label_x, label_y, scale, WHITE)
   return value
 
 
-// Invisible image-backed hitbox for the artwork-based Kenzorn main menu.
-// The labels and button frames are baked into KMENU.JPG; this helper only
-// preserves the original WindowImage mouse/keyboard interaction state.
-int KenzornMenuHitbox(int value, float x, float y, float w, float h)
+// Main-menu hitbox with independent normal, hover, focus and pressed feedback.
+// The approved scene supplies the static pixel-art button artwork.
+int KenzornMenuHitbox(int value, float x, float y, float w, float h, int focused)
+  int alpha
+  alpha = 0
   if(value < 250)
     value = WindowImage(x, y, w, h, NULL, NULL, 0)
+    if(value > 0)
+      alpha = 90 + (value*2)
+    else
+      if(focused)
+        alpha = 72
   else
     WindowImage(x+w, y+h, -w, -h, NULL, NULL, 0)
     value--
+    alpha = 176
+  if(alpha > 0)
+    WindowMegaImage(x,y, x+w,y, x+w,y+h, x,y+h, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_LIGHT | alpha, "FILE:=RED.RGB")
   return value
 
 
@@ -46,12 +53,68 @@ main_path = root / "WMAIN.SRC"
 main = main_path.read_text(encoding="latin-1")
 positions = {"1":"0.0", "8":"2.0", "2":"4.0", "3":"6.0",
              "4":"8.0", "5":"10.0", "6":"12.0", "7":"14.0"}
-pattern = re.compile(r'(KenzornButtonImage\(button(1|2|3|4|5|6|7|8),\s*)[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,')
+pattern = re.compile(r'(KenzornButtonImage\\(button(1|2|3|4|5|6|7|8),\\s*)[^,]+,\\s*[^,]+,\\s*[^,]+,\\s*[^,]+,')
 def place_button(match):
     return match.group(1) + "0.0, " + positions[match.group(2)] + ", 16.0, 2.0,"
 main, count = pattern.subn(place_button, main)
 if count != 13:
     raise SystemExit(f"Kenzorn UI prototype: expected 13 main-menu button call sites, found {count}.")
+
+# Keep keyboard focus and edge-trigger state in unused WMAIN window properties.
+defines = """#define menu_selection self.stat19l
+#define menu_up_last self.stat19h
+#define menu_down_last self.stat20l
+#define menu_confirm_last self.stat20h
+
+"""
+if main.count("#define menu_selection") == 0:
+    marker = "#define FLASH_RATE 300"
+    if main.count(marker) != 1:
+        raise SystemExit("Kenzorn UI prototype: main-menu state insertion point not unique.")
+    main = main.replace(marker, defines + marker, 1)
+
+keyboard = '''KenzornMenuKeyboard()
+  int up, down, confirm
+  up = SystemGet(SYS_KEYDOWN, 82, 0)
+  down = SystemGet(SYS_KEYDOWN, 81, 0)
+  confirm = SystemGet(SYS_KEYDOWN, 40, 0) | SystemGet(SYS_KEYDOWN, 44, 0)
+
+  if(up && !menu_up_last)
+    if(menu_selection > 0)
+      menu_selection--
+    else
+      menu_selection = 7
+  if(down && !menu_down_last)
+    if(menu_selection < 7)
+      menu_selection++
+    else
+      menu_selection = 0
+
+  if(confirm && !menu_confirm_last)
+    if(menu_selection == 0) button1 = 255
+    if(menu_selection == 1) button8 = 255
+    if(menu_selection == 2) button2 = 255
+    if(menu_selection == 3) button3 = 255
+    if(menu_selection == 4) button4 = 255
+    if(menu_selection == 5) button5 = 255
+    if(menu_selection == 6) button6 = 255
+    if(menu_selection == 7) button7 = 255
+
+  menu_up_last = up
+  menu_down_last = down
+  menu_confirm_last = confirm
+
+
+'''
+if main.count("KenzornMenuKeyboard()") == 0:
+    marker = "Spawn()\n"
+    if main.count(marker) != 1:
+        raise SystemExit("Kenzorn UI prototype: keyboard helper insertion point not unique.")
+    main = main.replace(marker, keyboard + marker, 1)
+spawn_init = "  ticker_alpha = 0"
+if main.count(spawn_init) != 1:
+    raise SystemExit("Kenzorn UI prototype: menu state initialization point not unique.")
+main = main.replace(spawn_init, spawn_init + "\n  menu_selection = 0\n  menu_up_last = 0\n  menu_down_last = 0\n  menu_confirm_last = 0", 1)
 main_path.write_text(main, encoding="latin-1")
 
 loader_path = root / "WLOADER.SRC"
@@ -73,4 +136,7 @@ for token in [
 ]:
     if token not in loader:
         raise SystemExit("Kenzorn UI prototype: load-flow invariant missing: " + token)
-print("Kenzorn UI prototype applied: shared button renderer, normalized main-menu hitboxes, and matching save-slot browser buttons.")
+for token in ["KenzornMenuKeyboard()", "menu_selection = 0", "SystemGet(SYS_KEYDOWN, 82, 0)", "SystemGet(SYS_KEYDOWN, 81, 0)"]:
+    if token not in main:
+        raise SystemExit("Kenzorn UI prototype: keyboard navigation invariant missing: " + token)
+print("Kenzorn shared controls applied: mouse hover/focus/pressed feedback, keyboard navigation and original save/load flow preserved.")
