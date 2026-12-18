@@ -1,0 +1,68 @@
+name: Windows 64-bit build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-portable:
+    name: Compile portable Windows x64 build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout project configuration
+        uses: actions/checkout@v4
+
+      - name: Checkout original SoulFu source and tools
+        run: |
+          git clone --recurse-submodules --depth 1 https://github.com/szymor/soulfu.git source-tree
+
+      - name: Install cross-compilation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make
+
+      - name: Prepare Windows libraries
+        working-directory: source-tree
+        run: bash packaging/setup_win64_sysroot.sh
+
+      - name: Build Windows executable and game data
+        working-directory: source-tree
+        run: |
+          set -euo pipefail
+          make -f Makefile.mingw64 -j2
+          test -s soulfu.exe
+          test -s datafile.sdf
+
+      - name: Assemble portable package
+        working-directory: source-tree
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
+          cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
+          cat > dist/LEIA-ME.txt <<'EOF'
+          SoulFu: Kenzorn — pacote de teste Windows 64-bit
+
+          Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
+          Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
+          precisam permanecer ao lado dele.
+
+          Este pacote é uma compilação de teste. A execução em diferentes
+          computadores Windows ainda precisa ser validada.
+          Créditos e licença do projeto original permanecem aplicáveis.
+          EOF
+          cd dist
+          zip -9 -r ../SoulFu-Kenzorn-Windows-x64.zip .
+
+      - name: Upload Windows portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-Windows-x64
+          path: source-tree/SoulFu-Kenzorn-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
