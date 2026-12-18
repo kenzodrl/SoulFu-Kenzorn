@@ -36,7 +36,7 @@ jobs:
         working-directory: source-tree
         run: |
           set -euo pipefail
-          make -f Makefile.mingw64 -j2
+          make -f Makefile.mingw64
           test -s soulfu.exe
           test -s datafile.sdf
 
