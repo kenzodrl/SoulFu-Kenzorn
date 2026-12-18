@@ -1,7 +1,7 @@
 --- a/datadir/CCARRION.SRC
 +++ b/datadir/CCARRION.SRC
 @@ -13,6 +13,13 @@
- 
+
    self = FindSelf()
    event = self.event & 7
 +  // A non-flight button can interrupt the flying animation. Clear hover
@@ -29,7 +29,7 @@
    self.timer = 1
 --- a/datadir/CSQUIRE.SRC
 +++ b/datadir/CSQUIRE.SRC
-@@ -587,4 +587,53 @@
+@@ -587,6 +587,55 @@
      return 0
  
    return 1
@@ -82,6 +82,8 @@
 +  return FALSE
 +
 +//-----------------------------------------------------------------------
+ 
+ //-----------------------------------------------------------------------
  
 @@ -937,6 +986,8 @@
    if (self.aistate == STANDARD_AISTATE_ATTACK && (self.eqleft & 248) != ITEM_SHIELD)
@@ -143,7 +145,7 @@
 --- a/datadir/STANDARD.SRC
 +++ b/datadir/STANDARD.SRC
 @@ -1864,6 +1864,12 @@
- 
+
      self.gotox = heart.x
      self.gotoy = heart.y
 +    // Do not abandon the current companion behavior for an unreachable heart.
@@ -166,7 +168,7 @@
  
    if(self.aistate == STANDARD_AISTATE_DOOR)
      target = FindTarget()
-@@ -2172,8 +2182,10 @@
+@@ -2172,7 +2182,9 @@
            // Try to jump if we are stuck, and not at the destination yet
            ButtonPress(BUTTON_PRESS, BUTTON_SPECIAL1, 0)
      else
@@ -177,7 +179,6 @@
  
  
    // Seek recovery after normal movement decisions. Keep the safety checks
- 
 --- a/datadir/CTANKE.SRC
 +++ b/datadir/CTANKE.SRC
 @@ -216,8 +216,17 @@
