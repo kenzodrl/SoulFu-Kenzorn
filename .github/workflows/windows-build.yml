@@ -900,7 +900,7 @@ jobs:
               if "KenzornButtonImage(" not in source:
                   raise SystemExit("Shared Kenzorn button renderer missing from " + filename)
               import re
-              if re.search(r"(?<!Kenzorn)ButtonImage\\(", source):
+              if re.search(r"(?<!Kenzorn)ButtonImage\(", source):
                   raise SystemExit("Legacy standard button renderer remains in " + filename)
           print("Verified: secondary screens use the shared Kenzorn button renderer.")
           PY
