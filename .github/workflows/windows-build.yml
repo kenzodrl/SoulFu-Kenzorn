@@ -2,6 +2,9 @@ name: Windows 64-bit build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - lote-3-gameplay-review
 
 permissions:
   contents: read
