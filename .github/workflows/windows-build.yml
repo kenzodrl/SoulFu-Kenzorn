@@ -355,10 +355,10 @@ jobs:
           # Convert the scene to a restrained pixel-art presentation. Work only on
           # the 16:9 viewport band; keep the source artwork and its framing intact.
           menu_band = detailed_menu.crop((0, 112, 512, 400))
-          menu_band = menu_band.resize((256, 144), Image.NEAREST)
-          menu_band = menu_band.quantize(colors=112, method=Image.MEDIANCUT,
+          # Keep the authored 512x288 scene resolution. The old 256x144
+          # downsample/upsample pass blurred the castle, banners and stonework.
+          menu_band = menu_band.quantize(colors=192, method=Image.MEDIANCUT,
                                          dither=Image.NONE).convert("RGB")
-          menu_band = menu_band.resize((512, 288), Image.NEAREST)
           pixel_menu = Image.new("RGB", (512, 512), (0, 0, 0))
           pixel_menu.paste(menu_band, (0, 112))
           pixel_menu.save(out / "KMENU.JPG", "JPEG", quality=97, optimize=True, subsampling=0)
