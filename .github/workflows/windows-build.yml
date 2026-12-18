@@ -138,7 +138,8 @@ jobs:
           text = text[:start] + english_only + text[end:]
 
           old_title = '  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))'
-          new_title = '  TitleBar(FALSE, 0.0, -7.0, "Main Menu")'
+          new_title = '''  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
+            KenzornString("MAIN MENU", -3.3, -7.9, 0.72, WHITE)'''
           if text.count(old_title) != 1:
               raise SystemExit("Branding aborted: expected original main-menu title bar exactly once.")
           text = text.replace(old_title, new_title, 1)
@@ -146,13 +147,17 @@ jobs:
           old_web = '  WindowString(WHITE, 0.0, 0.1, "www.AaronBishopGames.com")'
           if text.count(old_web) != 1:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
+          text = text.replace(old_web, '  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)', 1)
+
+          copyright_line = next((line for line in text.splitlines() if "Copyright 2007, Aaron Bishop" in line), None)
+          rights_line = next((line for line in text.splitlines() if "StringLanguage(62)" in line and "WindowString" in line), None)
+          if not copyright_line or not rights_line:
+              raise SystemExit("Branding aborted: could not locate both original copyright lines.")
+          text = text.replace(copyright_line, '  KenzornString("COPYRIGHT 2007 AARON BISHOP", -5.5, 0.0, 0.55, WHITE)', 1)
+          text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", -3.8, 1.0, 0.55, WHITE)', 1)
           old_background = '  // Title bar (no drag)'
-          new_background = '''  // Draw the background at full-screen scale, then restore the user's menu scale.
-            i = FileReadByte("FILE:CONFIG.DAT", 64)<<8
-            SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
-            WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
-            WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
-            SystemSet(SYS_WINDOWSCALE, 0, 0, (i&768)<<2)
+          new_background = '''  // Independent title artwork; scenery is rendered by WKENZBG below this menu.
+            WindowMegaImage(-9.0,-15.2, 9.0,-15.2, 9.0,-8.6, -9.0,-8.6, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
             // Title bar (no drag)'''
           if text.count(old_background) != 1:
@@ -163,8 +168,71 @@ jobs:
               raise SystemExit("Branding verification failed: non-English language flags remain in WMAIN.SRC.")
           if text.count('"English"') != 1 or "picked_flag = 1" not in text:
               raise SystemExit("Branding verification failed: English selector is missing.")
+          # Replace the main-menu buttons without changing their original click targets.
+          button_calls = text.count(" = ButtonImage(")
+          if button_calls != 8:
+              raise SystemExit("Expected 8 interactive main-menu ButtonImage calls; found " + str(button_calls))
+          text = text.replace(" = ButtonImage(", " = KenzornButtonImage(")
+          text = text.replace('"FILE:=GREEN.RGB"', '"FILE:KBTN.RGB"')
+          text = text.replace('"FILE:=RED.RGB"', '"FILE:KBTN.RGB"')
+
+          # Add a compact version label beneath the retained Aaron Bishop credits.
+          version_line = '  KenzornString("SOULFU: KENZORN V0.5.0", -4.0, 16.0, 0.46, WHITE)'
+          if version_line not in text:
+              text = text.replace('  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)',
+                                  '  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)\\n' + version_line, 1)
+
           path.write_text(text, encoding="latin-1")
-          print("Kenzorn menu branding applied; English is the only selectable language.")
+
+          # Use the same custom serif font in the speech bubble, while retaining dark ink.
+          bubble_path = Path("source-tree/datadir/WBUBBLE.SRC")
+          bubble_text = bubble_path.read_text(encoding="latin-1")
+          old_bubble = "    WindowString(BLACK, 1.0, y+1, String(y))"
+          if bubble_text.count(old_bubble) != 1:
+              raise SystemExit("Could not identify the unique WBUBBLE text drawing call.")
+          bubble_text = bubble_text.replace(old_bubble, "    KenzornString(String(y), 1.0, y+1, 0.78, BLACK)", 1)
+          bubble_path.write_text(bubble_text, encoding="latin-1")
+
+          # Shared custom typeface and interactive main-menu button renderer.
+          generic_path = Path("source-tree/datadir/GENERIC.SRC")
+          generic_text = generic_path.read_text(encoding="latin-1")
+          generic_marker = "int ButtonImage(int value, float x, float y, float w, float h, int tag)"
+          if generic_text.count(generic_marker) != 1:
+              raise SystemExit("Could not identify the shared ButtonImage helper.")
+          helpers = '''int KenzornString(int tag, float x, float y, float scale, int tint)
+            int i, charcode
+            float tx, ty
+            i = 0
+            while(i < StringLength(tag))
+              charcode = StringGetValue(tag, i)
+              tx = (charcode&15)*0.0625
+              ty = (charcode>>4)*0.0625
+              WindowMegaImage(x+scale, y, x+scale, y+scale, x, y+scale, x, y, tx, ty, tx+0.0625, ty+0.0625, tint, ALPHA_NONE, "FILE:=KFONT.RGB")
+              x = x + scale*0.72
+              i++
+            return TRUE
+
+
+          //-----------------------------------------------------------------------
+          int KenzornButtonImage(int value, float x, float y, float w, float h, int tag)
+            float label_x, label_y, length
+            length = StringLength(tag)
+            if(value < 250)
+              value = WindowImage(x, y, w, h, "FILE:KBTN.RGB", NULL, 0)
+            else
+              WindowImage(x+w, y+h, -w, -h, "FILE:KBTN.RGB", NULL, 0)
+              value--
+            label_x = x + (w-(length*0.72*0.92))*0.5
+            label_y = y + (h-0.92)*0.5
+            KenzornString(tag, label_x, label_y, 0.92, WHITE)
+            return value
+
+
+          //-----------------------------------------------------------------------
+          '''
+          generic_text = generic_text.replace(generic_marker, helpers + generic_marker, 1)
+          generic_path.write_text(generic_text, encoding="latin-1")
+          print("Kenzorn main menu now uses its own logo, serif typeface and interactive enamel buttons.")
           PY
 
       - name: Render Kenzorn background, logo, buttons and typography
