@@ -23,6 +23,18 @@ helper = '''int KenzornButtonImage(int value, float x, float y, float w, float h
   return value
 
 
+// Invisible image-backed hitbox for the artwork-based Kenzorn main menu.
+// The labels and button frames are baked into KMENU.JPG; this helper only
+// preserves the original WindowImage mouse/keyboard interaction state.
+int KenzornMenuHitbox(int value, float x, float y, float w, float h)
+  if(value < 250)
+    value = WindowImage(x, y, w, h, NULL, NULL, 0)
+  else
+    WindowImage(x+w, y+h, -w, -h, NULL, NULL, 0)
+    value--
+  return value
+
+
 // Kenzorn shared UI prototype: used by the main menu and load browser.
 
 
