@@ -259,8 +259,7 @@ jobs:
 
           old_logo = '''  WindowBorder(FALSE, -10.0, -18.0, 20, 8, BORDER_NONE)
             WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,8.0, 0.0,8.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")'''
-          new_logo = '''  WindowBorder(FALSE, 6.2, -9.5, 9.6, 3.6, BORDER_NONE)
-            WindowMegaImage(0.0,0.0, 9.6,0.0, 9.6,3.6, 0.0,3.6, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")'''
+          new_logo = '  // Kenzorn wordmark is baked into KMENU.JPG to avoid an opaque logo rectangle.'
           if main.count(old_logo) != 1:
               raise SystemExit("Kenzorn rebuild: could not find the unique logo placement.")
           main = main.replace(old_logo, new_logo, 1)
