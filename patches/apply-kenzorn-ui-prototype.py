@@ -92,14 +92,14 @@ keyboard = '''KenzornMenuKeyboard()
       menu_selection = 0
 
   if(confirm && !menu_confirm_last)
-    if(menu_selection == 0) button1 = 255
-    if(menu_selection == 1) button8 = 255
-    if(menu_selection == 2) button2 = 255
-    if(menu_selection == 3) button3 = 255
-    if(menu_selection == 4) button4 = 255
-    if(menu_selection == 5) button5 = 255
-    if(menu_selection == 6) button6 = 255
-    if(menu_selection == 7) button7 = 255
+    if(menu_selection == 0) button1 = 250
+    if(menu_selection == 1) button8 = 250
+    if(menu_selection == 2) button2 = 250
+    if(menu_selection == 3) button3 = 250
+    if(menu_selection == 4) button4 = 250
+    if(menu_selection == 5) button5 = 250
+    if(menu_selection == 6) button6 = 250
+    if(menu_selection == 7) button7 = 250
 
   menu_up_last = up
   menu_down_last = down
