@@ -2,7 +2,7 @@ Unicode true
 !include "MUI2.nsh"
 
 Name "SoulFu: Kenzorn"
-OutFile "source-tree/dist/SoulFu-Kenzorn-Setup.exe"
+OutFile "../source-tree/dist/SoulFu-Kenzorn-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\SoulFu Kenzorn"
 InstallDirRegKey HKCU "Software\SoulFuKenzorn" "InstallDir"
 RequestExecutionLevel user
@@ -29,13 +29,13 @@ VIAddVersionKey "FileVersion" "0.1.0"
 Section "Jogo" SEC_GAME
   SetShellVarContext current
   SetOutPath "$INSTDIR"
-  File "source-tree/dist/soulfu.exe"
-  File "source-tree/dist/datafile.sdf"
-  File "source-tree/dist/Manual.htm"
-  File "source-tree/dist/soulfu.jpg"
-  File "source-tree/dist/Chest.ico"
-  File "source-tree/dist/SDL2.dll"
-  File "source-tree/dist/SDL2_net.dll"
+  File "../source-tree/dist/soulfu.exe"
+  File "../source-tree/dist/datafile.sdf"
+  File "../source-tree/dist/Manual.htm"
+  File "../source-tree/dist/soulfu.jpg"
+  File "../source-tree/dist/Chest.ico"
+  File "../source-tree/dist/SDL2.dll"
+  File "../source-tree/dist/SDL2_net.dll"
 
   WriteRegStr HKCU "Software\SoulFuKenzorn" "InstallDir" "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
