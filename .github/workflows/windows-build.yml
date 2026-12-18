@@ -139,7 +139,7 @@ jobs:
 
           old_title = '  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))'
           new_title = '''  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
-            KenzornString("MAIN MENU", 2.15, 0.0, 0.72, WHITE)'''
+            KenzornString("MAIN MENU", 1.85, 0.0, 0.82, WHITE)'''
           if text.count(old_title) != 1:
               raise SystemExit("Branding aborted: expected original main-menu title bar exactly once.")
           text = text.replace(old_title, new_title, 1)
@@ -147,18 +147,18 @@ jobs:
           old_web = '  WindowString(WHITE, 0.0, 0.1, "www.AaronBishopGames.com")'
           if text.count(old_web) != 1:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
-          text = text.replace(old_web, '  KenzornString("WWW.AARONBISHOPGAMES.COM", 7.7, 0.1, 0.48, WHITE)', 1)
+          text = text.replace(old_web, '  KenzornString("WWW.AARONBISHOPGAMES.COM", 6.65, 0.1, 0.62, WHITE)', 1)
 
           copyright_line = next((line for line in text.splitlines() if "Copyright 2007, Aaron Bishop" in line), None)
           rights_line = next((line for line in text.splitlines() if "StringLanguage(62)" in line and "WindowString" in line), None)
           if not copyright_line or not rights_line:
               raise SystemExit("Branding aborted: could not locate both original copyright lines.")
-          text = text.replace(copyright_line, '  KenzornString("COPYRIGHT 2007 AARON BISHOP", 9.6, 0.1, 0.55, WHITE)', 1)
-          text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", 11.2, 1.0, 0.55, WHITE)', 1)
+          text = text.replace(copyright_line, '  KenzornString("COPYRIGHT 2007 AARON BISHOP", 8.5, 0.1, 0.72, WHITE)', 1)
+          text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", 10.0, 1.0, 0.72, WHITE)', 1)
           old_background = '  // Title bar (no drag)'
           new_background = '''  // Place the Kenzorn logo using its own border origin.
-            WindowBorder(FALSE, -10.0, -18.0, 20, 6, BORDER_NONE)
-            WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,6.0, 0.0,6.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
+            WindowBorder(FALSE, -10.0, -18.0, 20, 8, BORDER_NONE)
+            WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,8.0, 0.0,8.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
             // Title bar (no drag)'''
           if text.count(old_background) != 1:
@@ -178,7 +178,7 @@ jobs:
           text = text.replace('"FILE:=RED.RGB"', '"FILE:KBTN.RGB"')
 
           # Add a compact version label beneath the retained Aaron Bishop credits.
-          version_line = '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)\n  KenzornString("SOULFU: KENZORN V0.5.0", 5.4, 0.1, 0.46, WHITE)'
+          version_line = '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)\n  KenzornString("SOULFU: KENZORN V0.5.0", 3.4, 0.1, 0.70, WHITE)'
           if version_line not in text:
               text = text.replace('  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)',
                                   '  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)\n' + version_line, 1)
@@ -341,8 +341,21 @@ jobs:
 
           root = Path("source-tree/datadir")
 
-          # Create a dedicated full-screen background at the virtual screen centre.
-          # WBUBBLE is left to draw only the mascot and speech balloon above it.
+          # Remove the legacy green/black gradient from the speech-bubble window.
+          bubble_path = root / "WBUBBLE.SRC"
+          bubble_text = bubble_path.read_text(encoding="latin-1")
+          old_gradient = '  WindowMegaImage(-40.0,-6.0,    7.0,-6.0,    7.0,28.0,   -40.0,28.0,   0.02,0.02,  0.98,0.98,  GREEN_COLOR,   ALPHA_NONE,  "FILE:GRADIENT.RGB")'
+          if bubble_text.count(old_gradient) != 1:
+              raise SystemExit("Could not identify the original WBUBBLE green gradient exactly once.")
+          bubble_text = bubble_text.replace(old_gradient, "  // Full-screen Kenzorn scenery is rendered by WKENZBG.", 1)
+
+          # Narrow the existing quote balloon so it sits at the upper right.
+          if bubble_text.count("if(length > 30)") != 1:
+              raise SystemExit("Could not locate the WBUBBLE line-wrap threshold.")
+          bubble_text = bubble_text.replace("if(length > 30)", "if(length > 18)", 1)
+          bubble_path.write_text(bubble_text, encoding="latin-1")
+
+          # Independent full-screen menu scene, centred in virtual screen space.
           background_script = r'''Spawn()
             int self
             self = FindSelf()
@@ -359,33 +372,31 @@ jobs:
             texture_w = virtual_w / 9.413333
             texture_h = virtual_h / 9.413333
             WindowBorder(FALSE, -texture_w*0.5, -texture_h*0.5, 0, 0, BORDER_NONE)
-            WindowMegaImage(0.0,0.0, texture_w,0.0, texture_w,texture_h, 0.0,texture_h, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
+            WindowMegaImage(0.0,0.0, texture_w,0.0, texture_w,texture_h, 0.0,texture_h, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KMENU.RGB")
             SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
 
 
           //-----------------------------------------------------------------------
           '''
-          background_path = root / "WKENZBG.SRC"
-          background_path.write_text(background_script, encoding="latin-1")
+          (root / "WKENZBG.SRC").write_text(background_script, encoding="latin-1")
 
+          # Spawn the background behind WMAIN in all three WSCREEN startup paths.
           screen_path = root / "WSCREEN.SRC"
           screen_text = screen_path.read_text(encoding="latin-1")
           pattern = re.compile(r'(?m)^(\s*)Spawn\(WINDOW, midx, 150\.0, 1\.0, "FILE:WMAIN\.RUN"\)$')
-          screen_text, replacements = pattern.subn(
+          screen_text, count = pattern.subn(
               lambda m: m.group(1) + 'Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WKENZBG.RUN")\n' + m.group(0),
               screen_text
           )
-          if replacements != 3:
-              raise SystemExit("Expected 3 WSCREEN main-menu spawn paths for the background layer; found " + str(replacements))
-
+          if count != 3:
+              raise SystemExit("Expected 3 WSCREEN menu spawn paths; found " + str(count))
           old_skip = "  skip_intro = (FileReadByte(file, 71)>>1)&1"
-          new_skip = "  skip_intro = FALSE  // Always show the Kenzorn opening sequence."
           if screen_text.count(old_skip) != 1:
               raise SystemExit("Expected exactly one legacy skip-intro setting.")
-          screen_text = screen_text.replace(old_skip, new_skip, 1)
+          screen_text = screen_text.replace(old_skip, "  skip_intro = FALSE  // Always show the Kenzorn opening sequence.", 1)
           screen_path.write_text(screen_text, encoding="latin-1")
 
-          # Intro screen 1: creator credit. Intro screen 2: Kenzorn edition/version.
+          # Two distinct intro scenes with live type and logo overlays.
           splash = r'''#define mode  self.stat00l
           #define timer self.stat01w
 
@@ -420,19 +431,19 @@ jobs:
               texture_w = virtual_w / 9.413333
               texture_h = virtual_h / 9.413333
               WindowBorder(FALSE, -texture_w*0.5, -texture_h*0.5, 0, 0, BORDER_NONE)
-              WindowMegaImage(0.0,0.0, texture_w,0.0, texture_w,texture_h, 0.0,texture_h, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
-              WindowBorder(FALSE, -13.5, -8.5, 27, 10, BORDER_NONE)
-              WindowMegaImage(0.0,0.0, 27.0,0.0, 27.0,10.0, 0.0,10.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
               if(mode == 0)
-                WindowBorder(FALSE, -16.0, 3.0, 32, 4, BORDER_BOX)
-                KenzornString("A GAME BY", 13.6, 0.5, 0.82, WHITE)
-                KenzornString("AARON BISHOP", 11.7, 1.8, 1.0, WHITE)
+                WindowMegaImage(0.0,0.0, texture_w,0.0, texture_w,texture_h, 0.0,texture_h, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KTITLE.RGB")
+                WindowBorder(FALSE, -10.0, -17.0, 20, 8, BORDER_NONE)
+                WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,8.0, 0.0,8.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
+                WindowBorder(FALSE, -13.0, 10.0, 26, 2, BORDER_TITLE)
+                KenzornString("A COMMUNITY EDITION OF SOULFU", 6.2, 0.35, 0.65, WHITE)
 
               if(mode == 1)
-                WindowBorder(FALSE, -18.0, 3.0, 36, 4, BORDER_BOX)
-                KenzornString("SOULFU: KENZORN V0.5.0", 11.5, 0.5, 0.82, WHITE)
-                KenzornString("A COMMUNITY EDITION OF SOULFU", 9.9, 1.8, 0.72, WHITE)
+                WindowMegaImage(0.0,0.0, texture_w,0.0, texture_w,texture_h, 0.0,texture_h, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KCREDITS.RGB")
+                WindowBorder(FALSE, -13.0, -6.0, 26, 7, BORDER_NONE)
+                KenzornString("A GAME BY", 10.1, 1.4, 0.9, BLACK)
+                KenzornString("AARON BISHOP", 7.4, 3.2, 1.2, BLACK)
 
               timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)
               if(timer >= 225)
@@ -450,8 +461,7 @@ jobs:
           '''
           (root / "WSPLASH.SRC").write_text(splash, encoding="latin-1")
 
-          # The loader runs before the ordinary SDF decoder, so it decodes the
-          # background, logo and custom glyph atlas once and retains their GL IDs.
+          # Loading screen uses its own sunset/castle illustration.
           display_path = Path("source-tree/source/display.c")
           display_text = display_path.read_text(encoding="latin-1")
           start_marker = "void display_loadin(float amount_done)"
@@ -476,10 +486,10 @@ jobs:
 
               if(!loading_assets_loaded)
               {
-                  index = sdf_find_index("KENZORN.JPG");
-                  if(index && decode_jpg(index, "KENZORN"))
+                  index = sdf_find_index("KLOAD.JPG");
+                  if(index && decode_jpg(index, "KLOAD"))
                   {
-                      index = sdf_find_index("KENZORN.RGB");
+                      index = sdf_find_index("KLOAD.RGB");
                       if(index && display_load_texture(index))
                       {
                           data = sdf_index_get_data(index);
@@ -535,10 +545,10 @@ jobs:
               if(loading_logo_texture)
               {
                   display_blend_trans();
-                  logo_left = (virtual_x-240.0f)*0.5f;
-                  logo_right = logo_left+240.0f;
-                  logo_top = 55.0f;
-                  logo_bottom = 145.0f;
+                  logo_left = (virtual_x-180.0f)*0.5f;
+                  logo_right = logo_left+180.0f;
+                  logo_top = 42.0f;
+                  logo_bottom = 110.0f;
                   display_texture_on();
                   display_pick_texture(loading_logo_texture);
                   display_color(white);
@@ -549,6 +559,7 @@ jobs:
                       display_texpos_xy(0.0f, 1.0f); display_vertex_xy(logo_left, logo_bottom);
                   display_end();
                   display_texture_off();
+                  display_blend_off();
               }
 
               if(loading_font_texture)
@@ -557,8 +568,7 @@ jobs:
                   display_texture_on();
                   display_pick_texture(loading_font_texture);
                   display_color(white);
-                  display_string("LOADING SOULFU KENZORN",
-                                 (virtual_x-(22.0f*8.0f))*0.5f, 205.0f, 8.0f);
+                  display_string("LOADING...", (virtual_x-(10.0f*10.0f))*0.5f, 211.0f, 10.0f);
                   display_texture_off();
                   display_blend_off();
               }
@@ -592,7 +602,6 @@ jobs:
                   display_vertex_xy(bar_right, bar_bottom);
                   display_vertex_xy(bar_left, bar_bottom);
               display_end();
-
               if(fill_right > bar_left)
               {
                   glColor3ub(156, 31, 36);
@@ -616,7 +625,7 @@ jobs:
 
           display_text = display_text[:start] + new_function + display_text[end:]
           display_path.write_text(display_text, encoding="latin-1")
-          print("Layered Kenzorn backdrop, title screens and custom logo/font loader applied.")
+          print("Four separate Kenzorn scenes, slim upper-right quote bubble and custom loading screen applied.")
           PY
 
 
