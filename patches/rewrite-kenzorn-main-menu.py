@@ -10,8 +10,39 @@ flash_anchor = "  // Highlight controls menu if we don't have any players setup.
 if main.count(render_anchor) != 1 or main.count(flash_anchor) != 1:
     raise SystemExit("Menu rewrite aborted: expected unique rendering and focus-feedback anchors.")
 
-# Preserve the original game-action handlers above this point and the existing
-# no-controller feedback below it. Replace the complete legacy presentation.
+# Refactor the legacy monolithic Refresh() into a dedicated action controller
+# plus a presentation-only Refresh(). Keep the engine side effects verbatim.
+refresh_signature = "Refresh()\\n  int    i, self\\n  float  y, yadd, xpos, xadd\\n  float screenx"
+if main.count(refresh_signature) != 1:
+    raise SystemExit("Menu rewrite aborted: original Refresh() signature was not unique.")
+refresh_start = main.index(refresh_signature)
+action_marker = "  // Allow us to save data in the window's properties..."
+if main.count(action_marker) != 1:
+    raise SystemExit("Menu rewrite aborted: action-controller boundary was not unique.")
+action_init = main.index("  self = FindSelf()\\n", main.index(action_marker)) + len("  self = FindSelf()\\n")
+render_start = main.index(render_anchor, action_init)
+action_body = main[action_init:render_start]
+controller = """KenzornMainMenuActions()
+  int i, self
+  float xpos, xadd, screenx
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  xadd = screenx / 2
+  xpos = xadd / 2
+  self = FindSelf()
+""" + action_body + """
+
+
+//-----------------------------------------------------------------------
+"""
+refresh = """Refresh()
+  int self
+  self = FindSelf()
+  KenzornMainMenuActions()
+
+"""
+main = main[:refresh_start] + controller + refresh + main[render_start:]
+
+# Replace the complete legacy presentation with the new independent layout.
 start = main.index(render_anchor)
 end = main.index(flash_anchor, start)
 render = r'''  // KENZORN FRONT-END: independent presentation layer.
