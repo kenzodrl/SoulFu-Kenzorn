@@ -327,6 +327,7 @@ jobs:
           from pathlib import Path
           from PIL import Image, ImageDraw, ImageFont
           import random
+          import subprocess
 
           out = Path("source-tree/datadir")
           out.mkdir(parents=True, exist_ok=True)
@@ -352,7 +353,7 @@ jobs:
           # Use the new dedicated, text-free Kenzorn scene. It replaces the old
           # menu illustration rather than layering a new panel over the legacy art.
           # WKENZBG samples exactly this 512x288 16:9 band from the 512x512 canvas.
-          rsvg-convert -w 512 -h 288 assets/kenzorn-menu-background.svg -o /tmp/kenzorn-menu-background.png
+          subprocess.run(["rsvg-convert", "-w", "512", "-h", "288", "assets/kenzorn-menu-background.svg", "-o", "/tmp/kenzorn-menu-background.png"], check=True)
           menu_background = Image.open("/tmp/kenzorn-menu-background.png").convert("RGB")
           if menu_background.size != (512, 288):
               raise SystemExit("The new Kenzorn menu background must be exactly 512x288.")
