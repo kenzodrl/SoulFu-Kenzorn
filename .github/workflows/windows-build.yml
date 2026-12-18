@@ -858,6 +858,11 @@ jobs:
           set -euo pipefail
           python3 patches/apply-kenzorn-ui-prototype.py
 
+      - name: Rewrite the Kenzorn main menu from a clean presentation layer
+        run: |
+          set -euo pipefail
+          python3 patches/rewrite-kenzorn-main-menu.py
+
       - name: Prepare Windows libraries
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
