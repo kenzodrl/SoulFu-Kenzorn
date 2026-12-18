@@ -859,7 +859,7 @@ jobs:
           set -euo pipefail
           python3 patches/rewrite-kenzorn-main-menu.py
           grep -nF 'KenzornMainMenuActions()' source-tree/datadir/WMAIN.SRC
-          grep -nF 'WindowBorder(FALSE, -8.6, -6.30, 17.2, 13.65, BORDER_FULL)' source-tree/datadir/WMAIN.SRC
+          grep -nF 'WindowBorder(FALSE, -7.0, -5.2, 14.0, 11.5, BORDER_FULL)' source-tree/datadir/WMAIN.SRC
 
       - name: Prepare Windows libraries
         working-directory: source-tree
@@ -885,8 +885,6 @@ jobs:
         run: |
           set -euo pipefail
           make --version
-          echo "Inspecting generated WMAIN controller around compiler diagnostics."
-          nl -ba datadir/WMAIN.SRC | sed -n '300,335p'
           make -f Makefile.mingw64
           test -s soulfu.exe
           test -s datafile.sdf
