@@ -30,3 +30,7 @@ A compilação do Lote 4 utiliza o projeto comunitário [SoulFu: Back From The D
 
 
 <!-- Lote 5 patch-context correction: rebuild trigger. -->
+
+
+## Interface build pipeline
+The pixel-art menu renderer uses Pillow constants available in the Ubuntu 22.04 runner image, preserving compatibility with the system-provided Pillow release. The menu scene is processed at a low native pixel resolution and enlarged with nearest-neighbor sampling.
