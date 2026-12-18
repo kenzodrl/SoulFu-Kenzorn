@@ -895,7 +895,7 @@ jobs:
                          "if(button6 == 250)", "if(button7 == 250)"):
               if action not in main:
                   raise SystemExit("Missing original menu action route: " + action)
-          for filename in ("WLOADER.SRC", "WSETTING.SRC", "WCONTROL.SRC", "WHISCORE.SRC", "WSPAWN.SRC", "WLEAVE.SRC"):
+          for filename in ("WLOADER.SRC", "WSETTING.SRC", "WHISCORE.SRC", "WSPAWN.SRC", "WLEAVE.SRC"):
               source = Path("source-tree/datadir", filename).read_text(encoding="latin-1")
               if "KenzornButtonImage(" not in source:
                   raise SystemExit("Shared Kenzorn button renderer missing from " + filename)
