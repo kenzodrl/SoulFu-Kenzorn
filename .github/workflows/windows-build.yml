@@ -34,8 +34,8 @@ jobs:
           base64 -d patches/kenzorn-gameplay.patch.gz.b64 | gzip -dc > /tmp/kenzorn-gameplay.patch
           git -C source-tree apply --check /tmp/kenzorn-gameplay.patch
           git -C source-tree apply /tmp/kenzorn-gameplay.patch
-          git -C source-tree apply --check ../SoulFu-Kenzorn/patches/kenzorn-helpers.patch
-          git -C source-tree apply ../SoulFu-Kenzorn/patches/kenzorn-helpers.patch
+          git -C source-tree apply --check patches/kenzorn-helpers.patch
+          git -C source-tree apply patches/kenzorn-helpers.patch
           echo 'Kenzorn gameplay and helper-command patches applied successfully.'
 
       - name: Prepare Windows libraries
