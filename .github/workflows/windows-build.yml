@@ -156,7 +156,7 @@ jobs:
           text = text.replace(copyright_line, '  KenzornString("COPYRIGHT 2007 AARON BISHOP", -5.5, 0.0, 0.55, WHITE)', 1)
           text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", -3.8, 1.0, 0.55, WHITE)', 1)
           old_background = '  // Title bar (no drag)'
-          new_background = '''  // Independent title artwork; scenery is rendered by WKENZBG below this menu.
+          new_background = '''  // Independent title artwork; scenery is rendered behind the menu elements.
             WindowMegaImage(-10.0,-17.0, 10.0,-17.0, 10.0,-7.0, -10.0,-7.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
             // Title bar (no drag)'''
@@ -342,39 +342,22 @@ jobs:
 
           root = Path("source-tree/datadir")
 
-          # A dedicated lower window owns only the scenic backdrop. The menu,
-          # mascot and quote bubble render in higher layers and stay unobscured.
-          background_script = r'''Spawn()
-            int self
-            self = FindSelf()
-
-
-          //-----------------------------------------------------------------------
-          Refresh()
-            int scaling
-            scaling = FileReadByte("FILE:CONFIG.DAT", 64)<<8
-            SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
-            WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
+          # WBUBBLE owns the background behind the mascot and quotation.
+          # Replace its original green/black gradient in-place to preserve z-order.
+          bubble_path = root / "WBUBBLE.SRC"
+          bubble_text = bubble_path.read_text(encoding="latin-1")
+          old_gradient = '  WindowMegaImage(-40.0,-6.0,    7.0,-6.0,    7.0,28.0,   -40.0,28.0,   0.02,0.02,  0.98,0.98,  GREEN_COLOR,   ALPHA_NONE,  "FILE:GRADIENT.RGB")'
+          new_gradient = '''  WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
             WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
-            SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
+            WindowBorder(FALSE, -5.0+val, -6.0, 10, 14, BORDER_NONE)'''
+          if bubble_text.count(old_gradient) != 1:
+              raise SystemExit("Could not identify the unique legacy gradient behind the mascot.")
+          bubble_text = bubble_text.replace(old_gradient, new_gradient, 1)
+          bubble_path.write_text(bubble_text, encoding="latin-1")
 
-
-          //-----------------------------------------------------------------------
-          '''
-          (root / "WKENZBG.SRC").write_text(background_script, encoding="latin-1")
-
-          # Spawn the background before WMAIN in every startup path. WMAIN still
-          # promotes itself above the background and preserves all click targets.
+          # Always show the Kenzorn opening sequence, including with old CONFIG.DAT files.
           screen_path = root / "WSCREEN.SRC"
           screen_text = screen_path.read_text(encoding="latin-1")
-          pattern = re.compile(r'(?m)^(\s*)Spawn\(WINDOW, midx, 150\.0, 1\.0, "FILE:WMAIN\.RUN"\)$')
-          screen_text, replacements = pattern.subn(
-              lambda m: m.group(1) + 'Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WKENZBG.RUN")\n'
-                      + m.group(1) + 'Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WMAIN.RUN")',
-              screen_text
-          )
-          if replacements != 3:
-              raise SystemExit("Expected 3 WSCREEN main-menu spawn paths; found " + str(replacements))
           old_skip = "  skip_intro = (FileReadByte(file, 71)>>1)&1"
           new_skip = "  skip_intro = FALSE  // Always show the Kenzorn opening sequence."
           if screen_text.count(old_skip) != 1:
