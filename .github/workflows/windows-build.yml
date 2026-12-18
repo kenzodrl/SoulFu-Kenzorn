@@ -250,7 +250,7 @@ jobs:
 
           old_title = """  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
             KenzornString("MAIN MENU", 1.85, 0.0, 0.82, WHITE)"""
-          new_title = """  WindowBorder(FALSE, 6.5, -6.45, 9.0, 1.05, BORDER_TITLE)
+          new_title = """  WindowBorder(FALSE, 6.5, 2.6, 9.0, 1.05, BORDER_TITLE)
             KenzornString("MAIN MENU", 0.5, 0.05, 0.78, WHITE)"""
 
           if main.count(old_title) != 1:
@@ -265,19 +265,19 @@ jobs:
           main = main.replace(old_logo, new_logo, 1)
 
           old_panel = '  WindowBorder(FALSE, -8.0, -7.0, 16, 16, BORDER_FULL)'
-          new_panel = '  WindowBorder(FALSE, 6.5, -5.3, 9.0, 13.0, BORDER_FULL)'
+          new_panel = '  WindowBorder(FALSE, 6.5, 3.8, 9.0, 10.0, BORDER_FULL)'
           if main.count(old_panel) != 1:
               raise SystemExit("Kenzorn rebuild: could not find the original main menu panel.")
           main = main.replace(old_panel, new_panel, 1)
 
-          positions = {0.0:5.75, 2.0:6.65, 4.0:7.55, 6.0:8.45,
-                       8.0:9.35, 10.0:10.25, 12.0:11.15, 14.0:12.05}
+          positions = {0.0:0.35, 2.0:1.5, 4.0:2.65, 6.0:3.8,
+                       8.0:4.95, 10.0:6.1, 12.0:7.25, 14.0:8.4}
           pattern = re.compile(r'(KenzornButtonImage\(button(?:1|2|3|4|5|6|7|8), )\s*0\.0,\s*([0-9]+(?:\.0)?),\s*16\.0,\s*2\.0,')
           def move_button(match):
               old_y = float(match.group(2))
               if old_y not in positions:
                   raise SystemExit("Unexpected original button Y coordinate: " + match.group(2))
-              return match.group(1) + "0.35, " + str(positions[old_y]) + ", 8.3, 0.78,"
+              return match.group(1) + "0.35, " + str(positions[old_y]) + ", 8.3, 1.05,"
           main, changed = pattern.subn(move_button, main)
           if changed != 13:
               raise SystemExit("Expected to reposition all 13 interactive button call sites; changed " + str(changed))
