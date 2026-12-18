@@ -94,3 +94,20 @@
 +    self.vspin = 1024
    if((self.event & 8))
      ButtonHandled()
+--- a/datadir/CTRANCH.SRC
++++ b/datadir/CTRANCH.SRC
+@@ -154,9 +154,14 @@
+   if(target)
+     self.gotox = target.x
+     self.gotoy = target.y
+-    FindPath()
+-    self.gotox = self.gotox + (RollDice(1, 5)-3)
+-    self.gotoy = self.gotoy + (RollDice(1, 5)-3)
++    // Do not wander toward an enemy when the room has no route to it.
++    if(FindPath())
++      // Keep small variation around the selected waypoint, not the raw target.
++      self.gotox = self.gotox + (RollDice(1, 5)-3)
++      self.gotoy = self.gotoy + (RollDice(1, 5)-3)
++    else
++      self.gotox = self.x
++      self.gotoy = self.y
