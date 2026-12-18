@@ -9,6 +9,7 @@ on:
       - lote-5-stability-audit
       - feature/kenzorn-branding
       - feature/kenzorn-ui-system-rewrite
+      - rebuild/kenzorn-ui-from-zero
       - feature/kenzorn-menu-rebuild-2
       - fix/kenzorn-menu-root-cause
 
@@ -424,14 +425,6 @@ jobs:
           PY
           file source-tree/datadir/KTITLE.JPG source-tree/datadir/KCREDITS.JPG source-tree/datadir/KLOAD.JPG source-tree/datadir/KMENU.JPG source-tree/datadir/=KLOGO.JPG source-tree/datadir/=KFONT.JPG source-tree/datadir/KBTN.JPG
 
-
-      - name: Upload Kenzorn menu preview for visual verification
-        uses: actions/upload-artifact@v4
-        with:
-          name: Kenzorn-Menu-Preview
-          path: source-tree/datadir/KMENU.JPG
-          if-no-files-found: error
-          retention-days: 7
 
       - name: Apply Kenzorn startup sequence and layered menu background
         run: |
@@ -868,6 +861,14 @@ jobs:
           python3 patches/rewrite-kenzorn-main-menu.py
           grep -nF 'KenzornMainMenuActions()' source-tree/datadir/WMAIN.SRC
           grep -nF 'WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)' source-tree/datadir/WMAIN.SRC
+
+      - name: Upload Kenzorn menu preview for visual verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kenzorn-Menu-Preview
+          path: source-tree/datadir/KMENU.JPG
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Prepare Windows libraries
         working-directory: source-tree
