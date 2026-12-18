@@ -23,6 +23,7 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 - O script compartilhado `CKITTEN.SRC` agora atribui essa flag tanto ao Kitten quanto ao Puppy.
 - O patch combinado aplica-se sem conflitos e os scripts foram compilados localmente com `ssc`, sem erros.
 - **Pendente:** validar em jogo a navegação e o comportamento na água. A flag evita dano por afogamento, mas não garante que a IA escolha rotas seguras.
+- **Validação técnica concluída:** gameplay patch + helper patch aplicados juntos, sem conflitos, em uma cópia limpa do código original; compilação completa dos scripts com `ssc` concluída sem erros.
 
 ## Investigação para este lote
 
