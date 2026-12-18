@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="192" viewBox="0 0 512 192">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff9c5"/><stop offset=".18" stop-color="#ffe58a"/><stop offset=".43" stop-color="#f5b52f"/><stop offset=".67" stop-color="#a95117"/><stop offset=".84" stop-color="#ffcf57"/><stop offset="1" stop-color="#fff2b2"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#b71f32"/><stop offset=".5" stop-color="#6c0c20"/><stop offset="1" stop-color="#260713"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<rect width="512" height="192" fill="#000000"/>
+<ellipse cx="256" cy="83" rx="210" ry="82" fill="#ff9a2d" opacity=".18" filter="url(#shadow)"/>
+<g text-anchor="middle" font-family="DejaVu Serif, Georgia, serif" font-weight="bold">
+ <text x="256" y="93" font-size="91" letter-spacing="-5" fill="#14080b" stroke="#15070a" stroke-width="15" paint-order="stroke">SoulFu</text>
+ <text x="256" y="86" font-size="91" letter-spacing="-5" fill="url(#gold)" stroke="#5b2811" stroke-width="3" paint-order="stroke">SoulFu</text>
+ <path d="M76 101Q256 127 436 101L409 151Q256 190 103 151Z" fill="url(#red)" stroke="url(#gold)" stroke-width="6"/>
+ <path d="M99 111Q256 133 413 111" fill="none" stroke="#ffe89a" stroke-width="3"/>
+ <text x="256" y="151" font-size="48" letter-spacing="3" fill="#fff0b5" stroke="#4a160d" stroke-width="3" paint-order="stroke">KENZORN</text>
+ <path d="M245 165L256 154 267 165 256 178Z" fill="url(#gold)" stroke="#5b1c12" stroke-width="2"/>
+ <path d="M256 155L256 178" stroke="#fff1ad" stroke-width="2"/>
+ <path d="M70 145L96 139 83 158Z M442 145L416 139 429 158Z" fill="#9f1727" stroke="url(#gold)" stroke-width="3"/>
+</g>
+</svg>
