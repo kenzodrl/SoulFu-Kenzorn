@@ -8,6 +8,7 @@ on:
       - lote-4-ai-combat-review
       - lote-5-stability-audit
       - feature/kenzorn-branding
+      - feature/kenzorn-menu-rebuild-2
 
 permissions:
   contents: read
