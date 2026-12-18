@@ -250,8 +250,8 @@ jobs:
 
           old_title = """  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
             KenzornString("MAIN MENU", 1.85, 0.0, 0.82, WHITE)"""
-          new_title = """  WindowBorder(FALSE, 5.7, -6.45, 6.2, 1.05, BORDER_TITLE)
-  KenzornString("MAIN MENU", 1.75, 0.05, 0.78, WHITE)"""
+          new_title = """  WindowBorder(FALSE, 6.5, -6.45, 9.0, 1.05, BORDER_TITLE)
+  KenzornString("MAIN MENU", 0.5, 0.05, 0.78, WHITE)"""
 
           if main.count(old_title) != 1:
               raise SystemExit("Kenzorn rebuild: could not find the unique previous menu title.")
@@ -259,14 +259,14 @@ jobs:
 
           old_logo = '''  WindowBorder(FALSE, -10.0, -18.0, 20, 8, BORDER_NONE)
             WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,8.0, 0.0,8.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")'''
-          new_logo = '''  WindowBorder(FALSE, 5.4, -9.5, 6.8, 2.55, BORDER_NONE)
-            WindowMegaImage(0.0,0.0, 6.8,0.0, 6.8,2.55, 0.0,2.55, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")'''
+          new_logo = '''  WindowBorder(FALSE, 6.2, -9.5, 9.6, 3.6, BORDER_NONE)
+            WindowMegaImage(0.0,0.0, 9.6,0.0, 9.6,3.6, 0.0,3.6, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")'''
           if main.count(old_logo) != 1:
               raise SystemExit("Kenzorn rebuild: could not find the unique logo placement.")
           main = main.replace(old_logo, new_logo, 1)
 
           old_panel = '  WindowBorder(FALSE, -8.0, -7.0, 16, 16, BORDER_FULL)'
-          new_panel = '  WindowBorder(FALSE, 5.7, -5.3, 6.2, 13.0, BORDER_FULL)'
+          new_panel = '  WindowBorder(FALSE, 6.5, -5.3, 9.0, 13.0, BORDER_FULL)'
           if main.count(old_panel) != 1:
               raise SystemExit("Kenzorn rebuild: could not find the original main menu panel.")
           main = main.replace(old_panel, new_panel, 1)
@@ -278,7 +278,7 @@ jobs:
               old_y = float(match.group(2))
               if old_y not in positions:
                   raise SystemExit("Unexpected original button Y coordinate: " + match.group(2))
-              return match.group(1) + "0.25, " + str(positions[old_y]) + ", 5.7, 0.78,"
+              return match.group(1) + "0.35, " + str(positions[old_y]) + ", 8.3, 0.78,"
           main, changed = pattern.subn(move_button, main)
           if changed != 13:
               raise SystemExit("Expected to reposition all 13 interactive button call sites; changed " + str(changed))
