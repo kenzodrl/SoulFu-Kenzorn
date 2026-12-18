@@ -157,7 +157,7 @@ jobs:
           text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", -3.8, 1.0, 0.55, WHITE)', 1)
           old_background = '  // Title bar (no drag)'
           new_background = '''  // Independent title artwork; scenery is rendered by WKENZBG below this menu.
-            WindowMegaImage(-9.0,-15.2, 9.0,-15.2, 9.0,-8.6, -9.0,-8.6, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
+            WindowMegaImage(-10.0,-17.0, 10.0,-17.0, 10.0,-7.0, -10.0,-7.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
             // Title bar (no drag)'''
           if text.count(old_background) != 1:
@@ -207,7 +207,7 @@ jobs:
               charcode = StringGetValue(tag, i)
               tx = (charcode&15)*0.0625
               ty = (charcode>>4)*0.0625
-              WindowMegaImage(x+scale, y, x+scale, y+scale, x, y+scale, x, y, tx, ty, tx+0.0625, ty+0.0625, tint, ALPHA_NONE, "FILE:=KFONT.RGB")
+              WindowMegaImage(x, y, x+scale, y, x+scale, y+scale, x, y+scale, tx, ty, tx+0.0625, ty+0.0625, tint, ALPHA_NONE, "FILE:=KFONT.RGB")
               x = x + scale*0.72
               i++
             return TRUE
@@ -255,9 +255,12 @@ jobs:
               raise SystemExit("Kenzorn background must be exactly 512x512.")
           background.save(out / "KENZORN.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
 
-          logo = Image.open("/tmp/kenzorn-logo.png").convert("RGB")
-          if logo.size != (512, 192):
-              raise SystemExit("Kenzorn logo dimensions are invalid.")
+          logo_art = Image.open("/tmp/kenzorn-logo.png").convert("RGB")
+          if logo_art.size != (512, 192):
+              raise SystemExit("Kenzorn logo source dimensions are invalid.")
+          # SoulFu only accepts power-of-two texture dimensions.
+          logo = Image.new("RGB", (512, 256), (0, 0, 0))
+          logo.paste(logo_art, (0, 32))
           logo.save(out / "=KLOGO.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
 
           # A custom 16x16 glyph atlas. The engine addresses each character in a
