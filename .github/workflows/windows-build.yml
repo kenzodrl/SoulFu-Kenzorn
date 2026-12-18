@@ -28,6 +28,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make
 
+      - name: Apply SoulFu Kenzorn gameplay improvements
+        run: |
+          set -euo pipefail
+          base64 -d patches/kenzorn-gameplay.patch.gz.b64 | gzip -dc > /tmp/kenzorn-gameplay.patch
+          git -C source-tree apply --check /tmp/kenzorn-gameplay.patch
+          git -C source-tree apply /tmp/kenzorn-gameplay.patch
+          echo 'Kenzorn gameplay patch applied successfully.'
+
       - name: Prepare Windows libraries
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
