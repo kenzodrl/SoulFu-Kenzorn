@@ -12,7 +12,9 @@ Projeto pessoal independente de preservação, correção e aprimoramento do jog
 Este repositório é independente. O repositório original de SoulFu é tratado apenas como fonte de referência; nenhuma alteração será publicada nele.
 
 ## Estado atual
-Este repositório foi criado e está privado. A preparação da base de código e da compilação automatizada ainda está em andamento. Nenhum executável Windows foi validado até o momento.
+- **Base estável (`main`):** a compilação Windows x64 do Lote 2 foi concluída no workflow #13 e o usuário confirmou que o jogo abre e funciona normalmente no Windows 11.
+- **Lote 3 (`lote-3-gameplay-review`):** correções de IA, navegação e desmontagem do Wuff foram integradas. O patch foi aplicado sem conflitos em uma cópia composta dos patches anteriores e os 256 scripts foram compilados com sucesso.
+- **Próxima etapa:** executar a compilação Windows x64 manual selecionando a branch `lote-3-gameplay-review`. As novas alterações ainda precisam de testes de runtime em mapas com companheiros e montarias.
 
 ## Diretrizes
 - Manter cópias de segurança e registrar as alterações.
