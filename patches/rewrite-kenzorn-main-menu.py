@@ -92,28 +92,28 @@ render = r'''  // The approved Kenzorn artwork contains the complete menu compos
 
   // Hitboxes are mapped to the eight parchment buttons in the approved 16:9 scene.
   // The scene fills a 16x16 virtual viewport; each row is independently clickable.
-  button1 = KenzornMenuHitbox(button1, 11.08, 9.88, 1.86, 0.38, menu_selection == 0)
+  button1 = KenzornMenuHitbox(button1, 6.05, 4.60, 4.10, 0.78, menu_selection == 0)
   if(button1 > 0 && button1 < 250)
     menu_selection = 0
-  button8 = KenzornMenuHitbox(button8, 11.08, 10.35, 1.86, 0.38, menu_selection == 1)
+  button8 = KenzornMenuHitbox(button8, 6.05, 5.49, 4.10, 0.78, menu_selection == 1)
   if(button8 > 0 && button8 < 250)
     menu_selection = 1
-  button2 = KenzornMenuHitbox(button2, 11.08, 10.82, 1.86, 0.38, menu_selection == 2)
+  button2 = KenzornMenuHitbox(button2, 6.05, 6.38, 4.10, 0.78, menu_selection == 2)
   if(button2 > 0 && button2 < 250)
     menu_selection = 2
-  button3 = KenzornMenuHitbox(button3, 11.08, 11.29, 1.86, 0.38, menu_selection == 3)
+  button3 = KenzornMenuHitbox(button3, 6.05, 7.27, 4.10, 0.78, menu_selection == 3)
   if(button3 > 0 && button3 < 250)
     menu_selection = 3
-  button4 = KenzornMenuHitbox(button4, 11.08, 11.76, 1.86, 0.38, menu_selection == 4)
+  button4 = KenzornMenuHitbox(button4, 6.05, 8.16, 4.10, 0.78, menu_selection == 4)
   if(button4 > 0 && button4 < 250)
     menu_selection = 4
-  button5 = KenzornMenuHitbox(button5, 11.08, 12.23, 1.86, 0.38, menu_selection == 5)
+  button5 = KenzornMenuHitbox(button5, 6.05, 9.05, 4.10, 0.78, menu_selection == 5)
   if(button5 > 0 && button5 < 250)
     menu_selection = 5
-  button6 = KenzornMenuHitbox(button6, 11.08, 12.70, 1.86, 0.38, menu_selection == 6)
+  button6 = KenzornMenuHitbox(button6, 6.05, 9.94, 4.10, 0.78, menu_selection == 6)
   if(button6 > 0 && button6 < 250)
     menu_selection = 6
-  button7 = KenzornMenuHitbox(button7, 11.08, 13.17, 1.86, 0.38, menu_selection == 7)
+  button7 = KenzornMenuHitbox(button7, 6.05, 10.83, 4.10, 0.78, menu_selection == 7)
   if(button7 > 0 && button7 < 250)
     menu_selection = 7
 '''
@@ -143,14 +143,14 @@ for obsolete in [
         raise SystemExit("Menu rewrite verification failed; legacy overlay remains: " + obsolete)
 
 expected = [
-    'KenzornMenuHitbox(button1, 11.08, 9.88, 1.86, 0.38, menu_selection == 0',
-    'KenzornMenuHitbox(button8, 11.08, 10.35, 1.86, 0.38, menu_selection == 1',
-    'KenzornMenuHitbox(button2, 11.08, 10.82, 1.86, 0.38, menu_selection == 2',
-    'KenzornMenuHitbox(button3, 11.08, 11.29, 1.86, 0.38, menu_selection == 3',
-    'KenzornMenuHitbox(button4, 11.08, 11.76, 1.86, 0.38, menu_selection == 4',
-    'KenzornMenuHitbox(button5, 11.08, 12.23, 1.86, 0.38, menu_selection == 5',
-    'KenzornMenuHitbox(button6, 11.08, 12.70, 1.86, 0.38, menu_selection == 6',
-    'KenzornMenuHitbox(button7, 11.08, 13.17, 1.86, 0.38, menu_selection == 7',
+    'KenzornMenuHitbox(button1, 6.05, 4.60, 4.10, 0.78, menu_selection == 0',
+    'KenzornMenuHitbox(button8, 6.05, 5.49, 4.10, 0.78, menu_selection == 1',
+    'KenzornMenuHitbox(button2, 6.05, 6.38, 4.10, 0.78, menu_selection == 2',
+    'KenzornMenuHitbox(button3, 6.05, 7.27, 4.10, 0.78, menu_selection == 3',
+    'KenzornMenuHitbox(button4, 6.05, 8.16, 4.10, 0.78, menu_selection == 4',
+    'KenzornMenuHitbox(button5, 6.05, 9.05, 4.10, 0.78, menu_selection == 5',
+    'KenzornMenuHitbox(button6, 6.05, 9.94, 4.10, 0.78, menu_selection == 6',
+    'KenzornMenuHitbox(button7, 6.05, 10.83, 4.10, 0.78, menu_selection == 7',
 ]
 for token in expected:
     if token not in main:
