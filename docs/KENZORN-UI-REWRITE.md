@@ -64,13 +64,13 @@ Keep source artwork at its authored resolution. Generate runtime textures determ
 
 ## Rewritten main-menu milestone
 
-The previous right-anchored prototype is superseded by `patches/rewrite-kenzorn-main-menu.py`. This pass replaces the complete legacy rendering section of `WMAIN.SRC` with a centered presentation layer: a framed title panel, independent SoulFu/Kenzorn wordmark, and eight aligned action rows. It preserves the original action handlers and engine routes for local play, loading, networking, settings, controls, scores, and quit. The asset pipeline also retains the full 512x288 authored menu-scene resolution instead of reducing it to 256x144 and enlarging it again.
+The previous right-anchored prototype is superseded by `patches/rewrite-kenzorn-main-menu.py`. This pass replaces the complete legacy rendering section of `WMAIN.SRC` with a centered presentation layer: a transparent coordinate origin, wordmark composited into the scene artwork, and eight aligned action rows without an opaque panel. It preserves the original action handlers and engine routes for local play, loading, networking, settings, controls, scores, and quit. The asset pipeline also retains the full 512x288 authored menu-scene resolution instead of reducing it to 256x144 and enlarging it again.
 
 This milestone is still subject to a successful script compilation and runtime visual/input verification. A successful build is not proof that the menu has been visually accepted.
 
 ## Complete main-menu rebuild
 
-The main-menu presentation is now replaced by a dedicated 512x288 text-free castle scene (`assets/kenzorn-menu-background.svg`) and a newly composed foreground UI. The foreground contains a centered framed panel, SoulFu/Kenzorn wordmark, and eight aligned actions. The legacy quote-bubble window is no longer spawned from the main menu; legacy title/footer/language-flag overlays are removed. The fifth action is relabeled to match its existing support/developer/thank-you behavior. The original action handlers are isolated in `KenzornMainMenuActions()`; `Refresh()` delegates to that controller and draws the presentation. The no-player focus animation is retargeted to the new Controls row.
+The main-menu presentation is now replaced by a detailed castle scene cropped from the lower-right panel of `assets/kenzorn-screens.svg` and a newly composed foreground UI. The foreground contains a centered framed panel, SoulFu/Kenzorn wordmark, and eight aligned actions. The legacy quote-bubble window is no longer spawned from the main menu; legacy title/footer/language-flag overlays are removed. The fifth action is relabeled to match its existing support/developer/thank-you behavior. The original action handlers are isolated in `KenzornMainMenuActions()`; `Refresh()` delegates to that controller and draws the presentation. The no-player focus animation is retargeted to the new Controls row.
 
 The build must validate the menu rewrite and compile all scripts before the installer is considered deliverable. Runtime visual and input testing still requires launching the build in a Windows graphical session.
 
