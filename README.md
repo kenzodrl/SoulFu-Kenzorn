@@ -14,7 +14,8 @@ Este repositório é independente. O repositório original de SoulFu é tratado 
 ## Estado atual
 - **Base estável (`main`):** a compilação Windows x64 do Lote 2 foi concluída no workflow #13 e o usuário confirmou que o jogo abre e funciona normalmente no Windows 11.
 - **Lote 3 (`lote-3-gameplay-review`):** correções de IA, navegação por waypoints e desmontagem do Wuff foram integradas. A compilação Windows x64 concluiu com sucesso no workflow #14; gameplay ainda aguarda validação do usuário.
-- **Lote 4 (`lote-4-ai-combat-review`):** corrigida uma falha lógica na transição do Apprentice sem escudo, que comparava o estado desejado em vez de atribuí-lo. Patch isolado e documentação adicionados; aguardando validação pelo workflow Windows x64.
+- **Lote 4 (`lote-4-ai-combat-review`):** correção da transição de estado do Apprentice sem escudo. Build #25 concluída com sucesso e usuário confirmou funcionamento correto nos testes práticos.
+- **Lote 5 (`lote-5-stability-audit`):** auditoria de estabilidade identificou uma inicialização de memória de janelas que escrevia por engano no array de personagens. Correção isolada preparada; aguardando compilação Windows x64.
 
 ## Diretrizes
 - Manter cópias de segurança e registrar as alterações.
