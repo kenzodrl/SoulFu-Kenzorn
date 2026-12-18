@@ -31,7 +31,7 @@ jobs:
       - name: Install cross-compilation dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make librsvg2-bin
+          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make librsvg2-bin python3-pil
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
@@ -148,7 +148,7 @@ jobs:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
           old_background = '  // Title bar (no drag)'
           new_background = '''    // Kenzorn medieval background, rendered behind the original interactive menu.
-            WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:KENZORN.JPG")
+            WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
 
             // Title bar (no drag)'''
           if text.count(old_background) != 1:
@@ -163,13 +163,224 @@ jobs:
           print("Kenzorn menu branding applied; English is the only selectable language.")
           PY
 
-      - name: Render Kenzorn medieval menu background
+      - name: Render Kenzorn pixel-art background texture
         run: |
           set -euo pipefail
           test -s assets/kenzorn-menu.svg
-          rsvg-convert -w 1280 -h 720 assets/kenzorn-menu.svg -o source-tree/datadir/KENZORN.JPG
+          rsvg-convert -w 512 -h 512 assets/kenzorn-menu.svg -o /tmp/kenzorn-menu.png
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          image = Image.open("/tmp/kenzorn-menu.png").convert("RGB")
+          if image.size != (512, 512):
+              raise SystemExit("Kenzorn texture must be exactly 512x512 for the SoulFu renderer.")
+          output = Path("source-tree/datadir/KENZORN.JPG")
+          image.save(output, "JPEG", quality=92, optimize=True, subsampling=0)
+          print("Created KENZORN.JPG:", image.size, output.stat().st_size, "bytes")
+          PY
           test -s source-tree/datadir/KENZORN.JPG
           file source-tree/datadir/KENZORN.JPG
+
+      - name: Apply Kenzorn intro screens and illustrated loading screen
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          # Replace the original two-part SoulFu splash with two Kenzorn intro cards.
+          splash = r'''#define mode  self.stat00l
+          #define timer self.stat01w
+
+          //-----------------------------------------------------------------------
+          Spawn()
+            int self
+            self = FindSelf()
+            mode = 0
+            timer = 0
+            SystemSet(SYS_CURSORDRAW, 0, 0, FALSE)
+            PlayMusic("FILE:GOODNITE.MUS", FileReadByte("FILE:GOODNITE.MUS", 26), MUSIC_ONCE)
+
+
+          //-----------------------------------------------------------------------
+          Refresh()
+            int self, scaling, i
+            self = FindSelf()
+
+            if(mode < 2)
+              i = 0
+              while(i < 256)
+                if(SystemGet(SYS_KEYPRESSED, i, 0))
+                  mode = 2
+                  i = 256
+                i++
+              SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
+              SystemSet(SYS_TOPWINDOW, 0, 0, 0)
+              WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
+              WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
+
+              if(mode == 0)
+                WindowBorder(FALSE, -17.0, -2.5, 34, 5, BORDER_FULL)
+                WindowString(WHITE, -StringLength("ORIGINAL GAME BY")*0.5, -1.2, "ORIGINAL GAME BY")
+                WindowString(WHITE, -StringLength("AARON BISHOP")*0.5, 0.0, "AARON BISHOP")
+                WindowString(WHITE, -StringLength("CREATOR OF THE ORIGINAL SOULFU")*0.5, 1.2, "CREATOR OF THE ORIGINAL SOULFU")
+
+              if(mode == 1)
+                WindowBorder(FALSE, -19.0, -2.5, 38, 5, BORDER_FULL)
+                WindowString(WHITE, -StringLength("SOULFU: KENZORN v0.5.0")*0.5, -1.2, "SOULFU: KENZORN v0.5.0")
+                WindowString(WHITE, -StringLength("A COMMUNITY EDITION OF SOULFU")*0.5, 0.0, "A COMMUNITY EDITION OF SOULFU")
+
+              timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)
+              if(timer >= 225)
+                mode++
+                timer = 0
+              return 0
+
+            scaling = FileReadByte("FILE:CONFIG.DAT", 64)<<8
+            SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
+            SystemSet(SYS_CURSORDRAW, 0, 0, TRUE)
+            GoPoof(POOF_SELF)
+
+
+          //-----------------------------------------------------------------------
+          '''
+          splash_path = Path("source-tree/datadir/WSPLASH.SRC")
+          splash_path.write_text(splash, encoding="latin-1")
+
+          # Predecode the Kenzorn background and ASCII font so the very first loading
+          # frame can use them before the normal bulk datafile decode begins.
+          display_path = Path("source-tree/source/display.c")
+          display_text = display_path.read_text(encoding="latin-1")
+          start_marker = "void display_loadin(float amount_done)"
+          end_marker = "\n//-----------------------------------------------------------------------------------------------"
+          if display_text.count(start_marker) != 1:
+              raise SystemExit("Expected exactly one display_loadin() implementation.")
+          start = display_text.index(start_marker)
+          end = display_text.find(end_marker, start)
+          if end < 0:
+              raise SystemExit("Could not locate the end of display_loadin().")
+
+          new_function = r'''void display_loadin(float amount_done)
+          {
+              // Branded Kenzorn loader. The texture is decoded here because this is
+              // called before the normal bulk decode has loaded any images.
+              static unsigned int loading_background_texture = 0;
+              static unsigned char loading_assets_loaded = FALSE;
+              unsigned char* index;
+              unsigned char* data;
+              float bar_left, bar_right, bar_top, bar_bottom, fill_right;
+              float text_scale;
+
+              if(!loading_assets_loaded)
+              {
+                  index = sdf_find_index("KENZORN.JPG");
+                  if(index && decode_jpg(index, "KENZORN"))
+                  {
+                      index = sdf_find_index("KENZORN.RGB");
+                      if(index && display_load_texture(index))
+                      {
+                          data = sdf_index_get_data(index);
+                          loading_background_texture = *((unsigned int*)(data+2));
+                      }
+                  }
+
+                  index = sdf_find_index("=ASCII.PCX");
+                  if(index && decode_pcx(index, "=ASCII"))
+                  {
+                      index = sdf_find_index("=ASCII.RGB");
+                      if(index) display_load_texture(index);
+                  }
+                  loading_assets_loaded = TRUE;
+              }
+
+              display_blend_off();
+              display_shade_off();
+              display_zbuffer_off();
+              display_cull_on();
+              display_clear_buffers();
+              glLoadMatrixf(window_camera_matrix);
+
+              if(loading_background_texture)
+              {
+                  display_texture_on();
+                  display_pick_texture(loading_background_texture);
+                  display_color(white);
+                  display_start_fan();
+                      display_texpos_xy(0.0f, 0.21875f); display_vertex_xy(0.0f, 0.0f);
+                      display_texpos_xy(1.0f, 0.21875f); display_vertex_xy(virtual_x, 0.0f);
+                      display_texpos_xy(1.0f, 0.78125f); display_vertex_xy(virtual_x, virtual_y);
+                      display_texpos_xy(0.0f, 0.78125f); display_vertex_xy(0.0f, virtual_y);
+                  display_end();
+                  display_texture_off();
+              }
+
+              // Loading label, using the game's own ASCII font.
+              if(texture_ascii)
+              {
+                  text_scale = 8.0f;
+                  display_texture_on();
+                  display_pick_texture(texture_ascii);
+                  display_color(white);
+                  display_string("LOADING SOULFU KENZORN", (virtual_x-(22.0f*text_scale))*0.5f, 205.0f, text_scale);
+                  display_texture_off();
+              }
+
+              if(amount_done < 0.0f) amount_done = 0.0f;
+              if(amount_done > 1.0f) amount_done = 1.0f;
+              bar_left = 100.0f;
+              bar_right = virtual_x-100.0f;
+              bar_top = 250.0f;
+              bar_bottom = 275.0f;
+              fill_right = bar_left + ((bar_right-bar_left)*amount_done);
+
+              // Dark inset, antique-gold frame and red progress fill.
+              glColor3ub(12, 8, 18);
+              display_start_fan();
+                  display_vertex_xy(bar_left-5.0f, bar_top-5.0f);
+                  display_vertex_xy(bar_right+5.0f, bar_top-5.0f);
+                  display_vertex_xy(bar_right+5.0f, bar_bottom+5.0f);
+                  display_vertex_xy(bar_left-5.0f, bar_bottom+5.0f);
+              display_end();
+              glColor3ub(231, 174, 67);
+              display_start_fan();
+                  display_vertex_xy(bar_left-2.0f, bar_top-2.0f);
+                  display_vertex_xy(bar_right+2.0f, bar_top-2.0f);
+                  display_vertex_xy(bar_right+2.0f, bar_bottom+2.0f);
+                  display_vertex_xy(bar_left-2.0f, bar_bottom+2.0f);
+              display_end();
+              glColor3ub(48, 14, 24);
+              display_start_fan();
+                  display_vertex_xy(bar_left, bar_top);
+                  display_vertex_xy(bar_right, bar_top);
+                  display_vertex_xy(bar_right, bar_bottom);
+                  display_vertex_xy(bar_left, bar_bottom);
+              display_end();
+
+              if(fill_right > bar_left)
+              {
+                  glColor3ub(156, 31, 36);
+                  display_start_fan();
+                      display_vertex_xy(bar_left+1.0f, bar_top+1.0f);
+                      display_vertex_xy(fill_right, bar_top+1.0f);
+                      display_vertex_xy(fill_right, bar_bottom-1.0f);
+                      display_vertex_xy(bar_left+1.0f, bar_bottom-1.0f);
+                  display_end();
+                  glColor3ub(255, 174, 77);
+                  display_start_fan();
+                      display_vertex_xy(bar_left+1.0f, bar_top+1.0f);
+                      display_vertex_xy(fill_right, bar_top+1.0f);
+                      display_vertex_xy(fill_right, bar_top+3.0f);
+                      display_vertex_xy(bar_left+1.0f, bar_top+3.0f);
+                  display_end();
+              }
+
+              display_swap();
+              display_texture_on();
+          }'''
+
+          display_text = display_text[:start] + new_function + display_text[end:]
+          display_path.write_text(display_text, encoding="latin-1")
+          print("Kenzorn Aaron Bishop and version splash screens plus custom loading display applied.")
+          PY
 
       - name: Prepare Windows libraries
         working-directory: source-tree
