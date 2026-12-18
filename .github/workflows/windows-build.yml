@@ -110,9 +110,9 @@ jobs:
 
           old_spawn = '  picked_flag = FileReadByte("FILE:CONFIG.DAT", 67) + 1'
           new_spawn = '''  // Kenzorn initial release: English only. Portuguese can be added later.
-            picked_flag = 1
-            FileWriteByte("FILE:CONFIG.DAT", 67, 0)
-            SystemSet(SYS_USERLANGUAGE, 0, 0, 0)'''
+  picked_flag = 1
+  FileWriteByte("FILE:CONFIG.DAT", 67, 0)
+  SystemSet(SYS_USERLANGUAGE, 0, 0, 0)'''
           if text.count(old_spawn) != 1:
               raise SystemExit("Branding aborted: expected exactly one main-menu language initialization.")
           text = text.replace(old_spawn, new_spawn, 1)
