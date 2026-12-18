@@ -1,0 +1,85 @@
+# Kenzorn UI System Rewrite
+
+## Goal
+
+Replace the stacked, patch-based menu/loading presentation with a small, coherent UI layer for the private Kenzorn build. Keep the SoulFu gameplay/runtime and existing game data formats intact.
+
+## Non-goals
+
+- Do not rewrite the 3D renderer, world simulation, networking, character creation rules, or save-file format.
+- Do not change the semantics of Local Game, Load Game, Network Game, Settings, Controls, High Scores, Be Nice/Thanks, or Quit.
+- Do not discard the existing save slots or player bindings.
+- Do not patch the upstream community repository or the `main` branch.
+
+## Proposed structure
+
+### 1. UI state and navigation
+
+Use one explicit screen-state owner for the front-end flow:
+
+- Boot / intro
+- Main menu
+- Local-game player setup
+- Load-slot selection
+- Loading transition
+- Settings
+- Controls
+- High scores
+- Confirmation / error overlays
+
+Every transition must have one entry and exit path. Returning from a child screen restores the prior screen instead of recreating the main menu ad hoc. Escape/back behavior is consistent.
+
+### 2. Rendering
+
+Separate presentation from behavior. UI panels, typography, buttons, focus/hover/pressed states, modal overlays, and transitions are drawn by shared helpers. Background artwork is a separate scene layer and must not contain baked-in UI labels, copyright text, menu buttons, language badges, or interactive indicators.
+
+Use the engine's existing input/window APIs first. If they cannot support a required behavior, add a narrow rendering/input abstraction in the engine rather than adding more per-screen coordinate patches.
+
+### 3. Main menu
+
+Create a dedicated Kenzorn main-menu screen with a single background scene and eight functional actions. Each button has one stable action ID; visual layout is independent from the action handler. The menu is responsive to the engine's virtual screen dimensions and aspect ratio.
+
+### 4. Load flow
+
+Keep save-slot discovery and save data handling compatible with the existing `SYS_LOAD` and `MAPGEN` mechanisms. Replace only the presentation/navigation around them:
+
+1. Load Game opens a dedicated slot browser.
+2. Slot selection previews availability and player data without starting the game.
+3. Confirm validates the slot, restores the expected local-player setup, and enters the loading transition.
+4. Cancel returns to the previous screen.
+5. Missing/corrupt slots show an in-app message and never leave the user on a blank screen.
+
+### 5. Loading screen
+
+Replace the current one-off `display_loadin()` art routine with a dedicated loading renderer that:
+- draws one background with correct aspect-ratio handling;
+- draws the Kenzorn mark and progress indicator as independent layers;
+- clamps progress to 0..1 and handles unknown progress gracefully;
+- releases/reloads texture resources safely across display changes;
+- does not assume that a JPEG has already been decoded by an unrelated window script.
+
+### 6. Asset pipeline
+
+Keep source artwork at its authored resolution. Generate runtime textures deterministically and validate dimensions, alpha/transparency, color depth, and expected filenames during the build. Never bake live UI into the background image. Avoid JPEG for pixel-art UI where compression artifacts are visible; use a lossless format supported by the engine or convert to its native texture format.
+
+## Implementation sequence
+
+1. Map all existing front-end transitions and save/load side effects.
+2. Introduce shared UI helpers and explicit screen IDs/state.
+3. Rebuild main menu with preserved action handlers.
+4. Rebuild save-slot browser and confirmation/cancel behavior.
+5. Replace loading renderer and asset lifecycle.
+6. Remove legacy overlays and old patch-generated menu/loading code.
+7. Add build-time checks for assets, scripts, and transitions.
+8. Produce a portable Windows build and inspect runtime screenshots before declaring completion.
+
+## Acceptance criteria
+
+- No overlapping or duplicated scene/UI elements at 16:9 and 4:3.
+- No black/empty background due to missing texture conversion or ordering.
+- All main-menu actions retain their original behavior.
+- Load slots can be selected, cancelled, confirmed, and loaded.
+- Missing slots produce a clear error state.
+- Loading progress remains visible and correctly scaled.
+- UI labels remain crisp at supported display scales.
+- Runtime screenshot review is required; compilation success alone is not acceptance.
