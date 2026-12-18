@@ -111,3 +111,65 @@
 +    else
 +      self.gotox = self.x
 +      self.gotoy = self.y
+--- a/datadir/CSQUIRE.SRC
++++ b/datadir/CSQUIRE.SRC
+@@ -590,6 +590,50 @@
+ 
+ //-----------------------------------------------------------------------
+ 
++int AIUseGonne()
++  int self, target, i, found
++  float x, y, dist
++
++  self = FindSelf()
++  if(FindByIndex(self.mount))
++    return FALSE
++
++  // The Gonne is a right-hand weapon and consumes ammunition from inventory.
++  if(self.eqright != ITEM_GONNE || self.rrtimer != 0)
++    return FALSE
++
++  if(self.aistate != STANDARD_AISTATE_CHARGE && self.aistate != STANDARD_AISTATE_ATTACK && self.aistate != STANDARD_AISTATE_ATTACK_FOLLOW)
++    return FALSE
++
++  found = FALSE
++  i = 224
++  while(i < 246)
++    if(i != 240 && i != 241)
++      target = FileReadByte(self, i)
++      if(target >= ITEM_AMMO_10 && target <= ITEM_AMMO_1)
++        found = TRUE
++        i = 255
++    i++
++
++  if(!found)
++    return FALSE
++
++  // Prefer a visible enemy in front and avoid firing at point-blank range.
++  self.target = AcquireTarget(ACQUIRE_SEE_BEHIND | ACQUIRE_SEE_ENEMY, NULL, 120.0)
++  target = FindTarget()
++  if(target)
++    if(target.team != self.team && target.daction != ACTION_KNOCK_OUT && GetDirection(target.x, target.y) == DIRECTION_FRONT)
++      x = self.x - target.x
++      y = self.y - target.y
++      dist = x*x + y*y
++      if(dist > 100.0)
++        ButtonPress(BUTTON_PRESS, BUTTON_RIGHT, 0)
++        self.aitimer = 10
++        return TRUE
++
++  return FALSE
++
++//-----------------------------------------------------------------------
+ int AIUseBow()
+   int self, target, mount, i, found, bow_item, bow_button
+   float dist, x, y
+@@ -937,6 +981,8 @@
+   if (self.aistate == STANDARD_AISTATE_ATTACK && (self.eqleft & 248) != ITEM_SHIELD)
+     self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW
+ 
++  if (AIUseGonne())
++    return 0
+   if (AIUseBow())
+     return 0
+   if (AIUseSpells())
