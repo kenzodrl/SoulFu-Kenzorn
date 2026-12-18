@@ -32,10 +32,26 @@ jobs:
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
 
+      - name: Make script compilation a single grouped target
+        working-directory: source-tree
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('common.mk')
+          s = p.read_text()
+          old = '$(SCRIPTRUN): $(SCRIPTSRC) | $(SSC)'
+          new = '$(SCRIPTRUN) &: $(SCRIPTSRC) | $(SSC)'
+          if old not in s:
+              raise SystemExit('Expected script rule not found in common.mk')
+          p.write_text(s.replace(old, new, 1))
+          PY
+
       - name: Build Windows executable and game data
         working-directory: source-tree
         run: |
           set -euo pipefail
+          make --version
           make -f Makefile.mingw64
           test -s soulfu.exe
           test -s datafile.sdf
