@@ -80,3 +80,10 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - Quando existe rota, `FindPath()` também define o próximo waypoint; por isso a verificação foi feita antes de iniciar o temporizador de busca.
 - **Validação:** a alteração foi aplicada sobre a árvore que já continha os patches de gameplay e auxiliares; o diff passou por `git apply --check`, e o compilador `ssc` compilou os scripts sem erros (256 arquivos `.RUN`).
 - **Pendente:** observar em jogo a coleta de corações em salas com caminhos desconectados e em salas sem waypoints. A compilação não comprova o resultado visual nem o comportamento final da IA.
+
+
+### Recuperação de voo do Carrion
+- O TODO original aponta que o Carrion pode interromper a animação de voo ao receber outra ação (por exemplo, uso de arma ou conversa), mas permanecer com `CHAR_HOVER_ON`, sem voltar corretamente à gravidade.
+- No tratamento de pressionamento de botões diferente do botão de voo, o script agora limpa `CHAR_HOVER_ON`, reativa `CHAR_GRAVITY_ON` e restaura a rotação padrão antes de encaminhar a ação normal.
+- **Validação:** os scripts foram recompilados com `ssc` sem erros (256 arquivos `.RUN`); o patch auxiliar foi regenerado como diff e aplicado com `git apply --check` em uma cópia de validação.
+- **Pendente:** confirmar no jogo o voo interrompido por arma, conversa e demais ações. A mudança foi validada por compilação, não por teste de execução.
