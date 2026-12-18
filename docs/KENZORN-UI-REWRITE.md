@@ -74,6 +74,19 @@ The main-menu presentation is now replaced by a dedicated 512x288 text-free cast
 
 The build must validate the menu rewrite and compile all scripts before the installer is considered deliverable. Runtime visual and input testing still requires launching the build in a Windows graphical session.
 
+## Root-cause correction: single coordinate space and scene ownership
+
+The failed screenshot exposed two concrete implementation defects: the main-menu script positioned its controls relative to a WindowBorder origin but supplied already-offset negative coordinates, so the menu shifted a second time; and the workflow replaced the detailed four-scene menu artwork with a much simpler geometric placeholder. The corrected implementation now:
+
+- Uses one borderless 16x16 WindowBorder solely to establish the menu coordinate origin.
+- Removes the opaque full panel; the background scene owns the entire 16:9 composition.
+- Places all eight hit-tested actions in one centered column inside that coordinate space.
+- Retargets the no-player focus animation to the actual Controls row.
+- Uses the detailed lower-right Kenzorn scene from kenzorn-screens.svg instead of overwriting it with the flat placeholder.
+- Composites the transparent SoulFu/Kenzorn wordmark into the menu scene and integrates the adventurer, quote, community badge, and copyright footer into the artwork.
+- Keeps the original menu action handlers and navigation routes in KenzornMainMenuActions().
+
+The build is required to reject any remaining opaque menu panel or old coordinate origin. A successful compile still does not replace runtime screenshot and input validation.
 ## Implementation sequence
 
 1. Map all existing front-end transitions and save/load side effects.
