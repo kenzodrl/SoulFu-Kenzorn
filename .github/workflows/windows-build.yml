@@ -76,17 +76,17 @@ jobs:
               raise SystemExit("Lote 4 aborted: expected exactly one Apprentice state line below shield rule; found " + str(len(candidates)) + ". Block: " + repr(block))
 
           old_line = candidates[0]
-          if "==" not in old_line:
-              raise SystemExit("Lote 4 aborted: target state line is not a comparison: " + repr(old_line))
-          new_line = old_line.replace("==", "=", 1)
-          if new_line == old_line or "self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW" not in new_line:
-              raise SystemExit("Lote 4 verification failed while creating assignment.")
-
-          text = text.replace(old_line, new_line, 1)
-          if text.count(new_line) != 1:
-              raise SystemExit("Lote 4 verification failed: corrected assignment is not unique.")
-          path.write_text(text)
-          print("Lote 4 Apprentice shield-rule state assignment applied and verified.")
+          if "self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW" in old_line:
+              print("Lote 4 Apprentice shield-rule assignment already correct; no edit needed.")
+          elif "self.aistate == STANDARD_AISTATE_ATTACK_FOLLOW" in old_line:
+              new_line = old_line.replace("==", "=", 1)
+              text = text.replace(old_line, new_line, 1)
+              if text.count(new_line) != 1:
+                  raise SystemExit("Lote 4 verification failed: corrected assignment is not unique.")
+              path.write_text(text)
+              print("Lote 4 Apprentice shield-rule state assignment applied and verified.")
+          else:
+              raise SystemExit("Lote 4 aborted: unexpected Apprentice state line: " + repr(old_line))
           PY
 
       - name: Prepare Windows libraries
