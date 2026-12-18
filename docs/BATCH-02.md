@@ -1,0 +1,35 @@
+# SoulFu: Kenzorn — Lote 2
+
+## Regra de entrega
+As melhorias serão reunidas e revisadas em lote. A compilação Windows só será iniciada quando o lote estiver fechado e os patches tiverem passado pela validação estática e pela compilação dos scripts.
+
+O workflow do Windows permanece manual (workflow_dispatch); alterações no repositório não devem iniciar builds automaticamente.
+
+## Estado atual
+
+### Correção de integração
+- Corrigido o caminho do patch auxiliar no workflow: como `git -C source-tree apply` interpreta o caminho a partir de `source-tree`, o arquivo externo deve ser referenciado como `../patches/kenzorn-helpers.patch`.
+- A correção foi registrada no workflow, sem iniciar uma nova compilação.
+
+### Comando “Hey!”
+- O comando padrão de conversa (`EXPR_ASK`) foi implementado em `ITALK.SRC` para enviar os ajudantes ativos ao jogador, usando o estado de reunião (`STANDARD_AISTATE_RALLY`).
+- A lógica usa o mesmo mecanismo de formação já empregado pelo comando direcional de seguir.
+- A compilação local dos scripts com `ssc` terminou sem erros.
+- **Pendente:** validar em jogo com companheiros ativos. A compilação do script, isoladamente, não comprova o comportamento em runtime.
+
+## Investigação para este lote
+
+1. **Água e afogamento de ajudantes:** estudar o comportamento de Kitten/Puppy e a navegação da IA em salas com água. Aaron cita explicitamente que Kittens/Puppies poderiam parar de se afogar com tanta facilidade.
+2. **Segurança de navegação:** revisar em conjunto a detecção de buracos, lava e água, verificando se as verificações atuais cobrem destinos e rotas — não apenas o ponto imediatamente à frente.
+3. **Ordens de companheiros:** conferir a interação entre “Hey!”, “Follow”, “Charge”, “Stand” e “Through”, evitando estados duplicados ou comandos que se sobreponham.
+4. **Recuperação de obstáculos:** avaliar portas, passagens estreitas e situações em que ajudantes ficam presos, sem alterar o comportamento de monstros que não sejam ajudantes.
+
+## Critérios antes da compilação conjunta
+- Patches aplicam-se à árvore original sem conflitos.
+- Todos os scripts afetados compilam com o compilador do projeto.
+- Nenhum arquivo original é sobrescrito na cópia de referência.
+- Cada alteração tem uma justificativa ligada ao TODO original ou a um defeito observado.
+- Itens sem teste em jogo permanecem marcados como pendentes, mesmo que compilem.
+
+## Fora do escopo deste lote
+Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e modernização visual ampla. Essas frentes ficam separadas para evitar misturar riscos diferentes.
