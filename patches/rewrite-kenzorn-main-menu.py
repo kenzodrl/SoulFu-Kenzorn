@@ -35,7 +35,7 @@ controller = """KenzornMainMenuActions()
 //-----------------------------------------------------------------------
 """
 refresh = """Refresh()
-  int self
+  int i, self
   self = FindSelf()
   KenzornMainMenuActions()
 
