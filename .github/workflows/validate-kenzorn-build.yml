@@ -1,0 +1,46 @@
+name: Validate Kenzorn Windows build workflow
+
+on:
+  push:
+    branches:
+      - feature/kenzorn-branding
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Parse and validate Windows build workflow
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          path = Path(".github/workflows/windows-build.yml")
+          try:
+              data = yaml.safe_load(path.read_text(encoding="utf-8"))
+          except yaml.YAMLError as exc:
+              print(exc)
+              raise SystemExit("windows-build.yml is not valid YAML.")
+
+          if not isinstance(data, dict):
+              raise SystemExit("Workflow root must be a YAML mapping.")
+          jobs = data.get("jobs")
+          if not isinstance(jobs, dict) or "windows-portable" not in jobs:
+              raise SystemExit("Expected top-level jobs.windows-portable.")
+          steps = jobs["windows-portable"].get("steps")
+          if not isinstance(steps, list) or len(steps) < 10:
+              raise SystemExit("Build job steps are missing or malformed.")
+
+          print("YAML parsed successfully.")
+          print("Workflow keys:", list(data.keys()))
+          print("Build steps:", len(steps))
+          for step in steps:
+              if "name" in step:
+                  print("-", step["name"])
+          PY
