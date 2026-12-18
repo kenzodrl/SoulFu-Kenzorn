@@ -1,8 +1,9 @@
 --- a/datadir/ITALK.SRC
 +++ b/datadir/ITALK.SRC
 @@ -105,6 +105,23 @@
-
-
+ 
+ 
+ 
 +    // "Hey!" (the default ASK expression) now calls every active helper
 +    // to the player. This implements the original TODO without changing
 +    // the directional FOLLOW command or its formation behavior.
@@ -19,6 +20,7 @@
 +            target.target = FindIndex(self)
 +            count++
 +        i++
-
++
      // Call a rally!
      if(expression == EXPR_FOLLOW)
+       count = 1
