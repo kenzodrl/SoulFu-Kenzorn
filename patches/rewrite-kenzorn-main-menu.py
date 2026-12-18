@@ -12,14 +12,14 @@ if main.count(render_anchor) != 1 or main.count(flash_anchor) != 1:
 
 # Refactor the legacy monolithic Refresh() into a dedicated action controller
 # plus a presentation-only Refresh(). Keep the engine side effects verbatim.
-refresh_signature = "Refresh()\\n  int    i, self\\n  float  y, yadd, xpos, xadd\\n  float screenx"
+refresh_signature = "Refresh()\n  int    i, self\n  float  y, yadd, xpos, xadd\n  float screenx"
 if main.count(refresh_signature) != 1:
     raise SystemExit("Menu rewrite aborted: original Refresh() signature was not unique.")
 refresh_start = main.index(refresh_signature)
 action_marker = "  // Allow us to save data in the window's properties..."
 if main.count(action_marker) != 1:
     raise SystemExit("Menu rewrite aborted: action-controller boundary was not unique.")
-action_init = main.index("  self = FindSelf()\\n", main.index(action_marker)) + len("  self = FindSelf()\\n")
+action_init = main.index("  self = FindSelf()\n", main.index(action_marker)) + len("  self = FindSelf()\n")
 render_start = main.index(render_anchor, action_init)
 action_body = main[action_init:render_start]
 controller = """KenzornMainMenuActions()
