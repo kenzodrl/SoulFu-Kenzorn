@@ -4,7 +4,7 @@
  <linearGradient id="red" x2="0" y2="1"><stop stop-color="#b71f32"/><stop offset=".5" stop-color="#6c0c20"/><stop offset="1" stop-color="#260713"/></linearGradient>
  <filter id="shadow"><feGaussianBlur stdDeviation="4"/></filter>
 </defs>
-<rect width="512" height="192" fill="#000000"/>
+
 <ellipse cx="256" cy="83" rx="210" ry="82" fill="#ff9a2d" opacity=".18" filter="url(#shadow)"/>
 <g text-anchor="middle" font-family="DejaVu Serif, Georgia, serif" font-weight="bold">
  <text x="256" y="93" font-size="91" letter-spacing="-5" fill="#14080b" stroke="#15070a" stroke-width="15" paint-order="stroke">SoulFu</text>
