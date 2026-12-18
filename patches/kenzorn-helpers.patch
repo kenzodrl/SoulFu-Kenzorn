@@ -1,7 +1,7 @@
 --- a/datadir/CCARRION.SRC
 +++ b/datadir/CCARRION.SRC
 @@ -13,6 +13,13 @@
-
+ 
    self = FindSelf()
    event = self.event & 7
 +  // A non-flight button can interrupt the flying animation. Clear hover
@@ -29,9 +29,9 @@
    self.timer = 1
 --- a/datadir/CSQUIRE.SRC
 +++ b/datadir/CSQUIRE.SRC
-@@ -587,6 +587,55 @@
+@@ -587,4 +587,53 @@
      return 0
-
+ 
    return 1
 +
 +//-----------------------------------------------------------------------
@@ -82,11 +82,11 @@
 +  return FALSE
 +
 +//-----------------------------------------------------------------------
-
+ 
 @@ -937,6 +986,8 @@
    if (self.aistate == STANDARD_AISTATE_ATTACK && (self.eqleft & 248) != ITEM_SHIELD)
      self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW
-
+ 
 +  if (AIUseGonne())
 +    return 0
    if (AIUseBow())
@@ -109,14 +109,14 @@
 +    else
 +      self.gotox = self.x
 +      self.gotoy = self.y
-
+ 
      x = self.x - target.x
      y = self.y - target.y
 --- a/datadir/ITALK.SRC
 +++ b/datadir/ITALK.SRC
 @@ -106,7 +106,7 @@
-
-
+ 
+ 
      // Call a rally!
 -    if(expression == EXPR_FOLLOW)
 +    if(expression == EXPR_FOLLOW || expression == EXPR_ASK)
@@ -133,7 +133,7 @@
          target = FindByIndex(i)
 @@ -163,7 +164,7 @@
          i++
-
+ 
        // issue command
 -      if (mindist > 0.0)
 +      if (mindist >= 0.0 && door != 65535)
@@ -143,7 +143,7 @@
 --- a/datadir/STANDARD.SRC
 +++ b/datadir/STANDARD.SRC
 @@ -1864,6 +1864,12 @@
-
+ 
      self.gotox = heart.x
      self.gotoy = heart.y
 +    // Do not abandon the current companion behavior for an unreachable heart.
@@ -153,7 +153,7 @@
 +      self.gotoy = self.y
 +      return FALSE
      self.aitimer = 1
-
+ 
      if(!FindByIndex(self.mount) && AIIsStuck())
 @@ -2150,6 +2156,10 @@
          if(!mount && AIIsStuck())
@@ -163,10 +163,10 @@
 +      // The rally target disappeared; resume normal companion following.
 +      self.aistate = STANDARD_AISTATE_FOLLOW
 +      self.aitimer = 1
-
+ 
    if(self.aistate == STANDARD_AISTATE_DOOR)
      target = FindTarget()
-@@ -2172,7 +2182,9 @@
+@@ -2172,8 +2182,10 @@
            // Try to jump if we are stuck, and not at the destination yet
            ButtonPress(BUTTON_PRESS, BUTTON_SPECIAL1, 0)
      else
@@ -174,6 +174,7 @@
 +      // The door target is no longer available; resume companion following.
 +      self.aistate = STANDARD_AISTATE_FOLLOW
 +      self.aitimer = 1
-
-
+ 
+ 
    // Seek recovery after normal movement decisions. Keep the safety checks
+ 
