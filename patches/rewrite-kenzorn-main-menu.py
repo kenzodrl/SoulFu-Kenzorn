@@ -19,6 +19,19 @@ for old, new in highlight_positions:
         raise SystemExit("Menu rewrite aborted: could not relocate legacy focus pulse: " + old)
     main = main.replace(old, new, 1)
 
+# Remove the two legacy overlays inserted before the old render-section anchor.
+# These survived earlier rewrites because they sat just above the replaced block.
+legacy_pre_render = [
+    '  WindowBorder(FALSE, 6.5, 2.6, 9.0, 1.05, BORDER_TITLE)',
+    '  KenzornString("MAIN MENU", 0.5, 0.05, 0.78, WHITE)',
+    '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)',
+    '  KenzornString("SOULFU: KENZORN V0.5.0", 3.4, 0.1, 0.70, WHITE)',
+]
+for old in legacy_pre_render:
+    if main.count(old) != 1:
+        raise SystemExit("Menu rewrite aborted: legacy pre-render overlay not unique: " + old)
+    main = main.replace(old, "", 1)
+
 render_anchor = "  // Title bar (no drag)"
 flash_anchor = "  // Highlight controls menu if we don't have any players setup..."
 if main.count(render_anchor) != 1 or main.count(flash_anchor) != 1:
@@ -111,6 +124,8 @@ main = main[:start] + render + "\n\n" + main[end:]
 for obsolete in [
     'Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:WBUBBLE.RUN")',
     "TitleBar(FALSE", "www.AaronBishopGames.com",
+    "WindowBorder(FALSE, 6.5, 2.6, 9.0, 1.05, BORDER_TITLE)",
+    "SOULFU: KENZORN V0.5.0",
     "Copyright 2007, Aaron Bishop", "FILE:=FRANCE.RGB",
     "FILE:=SPAIN.RGB", "FILE:=ITALY.RGB", "FILE:=GERMANY.RGB",
     "FILE:=POLAND.RGB", "KenzornString(\"COPYRIGHT",
