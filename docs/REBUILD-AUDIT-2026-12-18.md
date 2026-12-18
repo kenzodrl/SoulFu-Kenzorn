@@ -108,3 +108,7 @@ O primeiro passo de unificação visual foi estendido para os fluxos originais d
 O workflow verifica a presença do helper nas seis telas secundárias e falha se encontrar chamadas padrão antigas sem o prefixo Kenzorn. Isso unifica a aparência dos botões, mas não representa ainda uma reconstrução completa dos painéis, fundos, tipografia e navegação dessas telas.
 
 A compilação continua pendente: o conector GitHub não forneceu uma execução Actions para os commits atuais. A geometria dos hitboxes do menu principal também aguarda inspeção de runtime.
+
+## Correção adicional de navegação por teclado
+
+Na revisão do fluxo de ações, foi identificado que o motor verifica o estado de ativação `250` antes de desenhar os controles. A primeira implementação de Enter/Espaço atribuía `255`, o que não acionaria os handlers originais. O helper foi corrigido para atribuir `250` aos oito IDs originais, e o workflow agora valida explicitamente essa condição. Esta correção é estática; ainda depende de compilação e teste de runtime.
