@@ -2,8 +2,6 @@ name: Windows 64-bit build
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
