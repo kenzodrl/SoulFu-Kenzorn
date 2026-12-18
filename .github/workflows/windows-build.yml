@@ -247,8 +247,11 @@ jobs:
           main_path = root / "WMAIN.SRC"
           main = main_path.read_text(encoding="latin-1")
 
-          old_title = '  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)\\n    KenzornString("MAIN MENU", 1.85, 0.0, 0.82, WHITE)'
-          new_title = '  WindowBorder(FALSE, 5.7, -1.35, 6.2, 1.05, BORDER_TITLE)\\n  KenzornString("MAIN MENU", 1.75, 0.05, 0.78, WHITE)'
+          old_title = """  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
+            KenzornString("MAIN MENU", 1.85, 0.0, 0.82, WHITE)"""
+          new_title = """  WindowBorder(FALSE, 5.7, -1.35, 6.2, 1.05, BORDER_TITLE)
+  KenzornString("MAIN MENU", 1.75, 0.05, 0.78, WHITE)"""
+
           if main.count(old_title) != 1:
               raise SystemExit("Kenzorn rebuild: could not find the unique previous menu title.")
           main = main.replace(old_title, new_title, 1)
@@ -261,7 +264,7 @@ jobs:
 
           positions = {0.0:0.45, 2.0:1.35, 4.0:2.25, 6.0:3.15,
                        8.0:4.05, 10.0:4.95, 12.0:5.85, 14.0:6.75}
-          pattern = re.compile(r'(KenzornButtonImage\\(button(?:1|2|3|4|5|6|7|8), )0\\.0, ([0-9]+(?:\\.0)?), 16\\.0, 2\\.0,')
+          pattern = re.compile(r'(KenzornButtonImage\(button(?:1|2|3|4|5|6|7|8), )0\.0, ([0-9]+(?:\.0)?), 16\.0, 2\.0,')
           def move_button(match):
               old_y = float(match.group(2))
               if old_y not in positions:
