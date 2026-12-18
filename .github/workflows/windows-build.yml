@@ -138,7 +138,7 @@ jobs:
           text = text[:start] + english_only + text[end:]
 
           old_title = '  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))'
-          new_title = '  TitleBar(FALSE, 0.0, -7.0, "SoulFu: Kenzorn - Main Menu")'
+          new_title = '  TitleBar(FALSE, 0.0, -7.0, "Main Menu")'
           if text.count(old_title) != 1:
               raise SystemExit("Branding aborted: expected original main-menu title bar exactly once.")
           text = text.replace(old_title, new_title, 1)
