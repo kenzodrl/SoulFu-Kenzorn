@@ -23,7 +23,7 @@ for old, new in highlight_positions:
 # These survived earlier rewrites because they sat just above the replaced block.
 legacy_pre_render = [
     '  WindowBorder(FALSE, 6.5, 2.6, 9.0, 1.05, BORDER_TITLE)',
-    '  KenzornString("MAIN MENU", 0.5, 0.05, 0.78, WHITE)',
+    'KenzornString("MAIN MENU", 0.5, 0.05, 0.78, WHITE)',
     '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)',
     '  KenzornString("SOULFU: KENZORN V0.5.0", 3.4, 0.1, 0.70, WHITE)',
 ]
