@@ -14,8 +14,15 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 ### Comando “Hey!”
 - O comando padrão de conversa (`EXPR_ASK`) foi implementado em `ITALK.SRC` para enviar os ajudantes ativos ao jogador, usando o estado de reunião (`STANDARD_AISTATE_RALLY`).
 - A lógica usa o mesmo mecanismo de formação já empregado pelo comando direcional de seguir.
-- A compilação local dos scripts com `ssc` terminou sem erros.
+- O patch aplica-se à árvore de código com as melhorias anteriores e a compilação local dos scripts com `ssc` terminou sem erros.
 - **Pendente:** validar em jogo com companheiros ativos. A compilação do script, isoladamente, não comprova o comportamento em runtime.
+
+### Sobrevivência de Kittens e Puppies na água
+- Aaron lista explicitamente no README que Kittens/Puppies poderiam parar de se afogar tão facilmente.
+- O código do motor confirma que `VIRTUE_FLAG_NO_DROWN` impede dano por submersão em água; a exceção do motor mantém o dano de lava ativo.
+- O script compartilhado `CKITTEN.SRC` agora atribui essa flag tanto ao Kitten quanto ao Puppy.
+- O patch combinado aplica-se sem conflitos e os scripts foram compilados localmente com `ssc`, sem erros.
+- **Pendente:** validar em jogo a navegação e o comportamento na água. A flag evita dano por afogamento, mas não garante que a IA escolha rotas seguras.
 
 ## Investigação para este lote
 
