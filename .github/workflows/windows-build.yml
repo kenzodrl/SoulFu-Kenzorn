@@ -362,7 +362,7 @@ jobs:
           # Compose the wordmark into the detailed menu background itself.
           # WKENZBG samples the y=112..400 strip as a full-screen 16:9 scene.
           menu_scene = Image.open(out / "KMENU.JPG").convert("RGBA")
-          menu_logo = logo_art.resize((220, 82), Image.LANCZOS)
+          menu_logo = logo_art.resize((220, 64), Image.LANCZOS)
           menu_scene.alpha_composite(menu_logo, (146, 114))
           menu_scene.convert("RGB").save(out / "KMENU.JPG", "JPEG", quality=97, optimize=True, subsampling=0)
 
