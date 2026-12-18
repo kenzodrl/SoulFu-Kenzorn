@@ -53,7 +53,7 @@ main_path = root / "WMAIN.SRC"
 main = main_path.read_text(encoding="latin-1")
 positions = {"1":"0.0", "8":"2.0", "2":"4.0", "3":"6.0",
              "4":"8.0", "5":"10.0", "6":"12.0", "7":"14.0"}
-pattern = re.compile(r'(KenzornButtonImage\\(button(1|2|3|4|5|6|7|8),\\s*)[^,]+,\\s*[^,]+,\\s*[^,]+,\\s*[^,]+,')
+pattern = re.compile(r'(KenzornButtonImage\(button(1|2|3|4|5|6|7|8),\s*)[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,')
 def place_button(match):
     return match.group(1) + "0.0, " + positions[match.group(2)] + ", 16.0, 2.0,"
 main, count = pattern.subn(place_button, main)
