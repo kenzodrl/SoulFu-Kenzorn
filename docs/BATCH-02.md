@@ -72,3 +72,11 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - A prevenção de buracos (`AIPitAvoidance()`) é uma verificação geométrica separada e não equivale a um cálculo completo de rota segura. As rotinas de água também não redirecionam a navegação: a proteção NO_DROWN evita dano de afogamento, mas não garante que Kittens/Puppies encontrem uma saída da água.
 - **Decisão:** manter a prevenção de lava e buracos no escopo atual, sem tentar reescrever o algoritmo de waypoints. Uma alteração ampla no motor de navegação exigiria validar dados de salas e comportamento em diversos mapas, o que não pode ser comprovado apenas pela compilação dos scripts.
 - **Teste pendente:** confirmar em jogo, em mapas com portas, corredores estreitos, água e lava, se os companheiros chegam aos destinos e se conseguem sair de áreas alagadas. A limitação de acesso atual ao mapa inicial impede essa validação completa.
+
+
+### Recuperação de corações sem rota
+- A busca de corações agora consulta `FindPath()` antes de assumir o coração como destino. Se a sala indicar que não há caminho entre o companheiro e o item, o ajudante não abandona seu comportamento atual para perseguir um destino inalcançável.
+- A implementação nativa de `room_findpath()` confirma que o retorno falso ocorre quando os waypoints de origem e destino pertencem a cadeias desconectadas. Quando não há waypoints na sala, o motor mantém o deslocamento direto já previsto pelo jogo.
+- Quando existe rota, `FindPath()` também define o próximo waypoint; por isso a verificação foi feita antes de iniciar o temporizador de busca.
+- **Validação:** a alteração foi aplicada sobre a árvore que já continha os patches de gameplay e auxiliares; o diff passou por `git apply --check`, e o compilador `ssc` compilou os scripts sem erros (256 arquivos `.RUN`).
+- **Pendente:** observar em jogo a coleta de corações em salas com caminhos desconectados e em salas sem waypoints. A compilação não comprova o resultado visual nem o comportamento final da IA.
