@@ -157,10 +157,10 @@ jobs:
           text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", 11.2, 1.0, 0.55, WHITE)', 1)
           old_background = '  // Title bar (no drag)'
           new_background = '''  // Place the Kenzorn logo using its own border origin.
-  WindowBorder(FALSE, -10.0, -18.0, 20, 6, BORDER_NONE)
-  WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,6.0, 0.0,6.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
+            WindowBorder(FALSE, -10.0, -18.0, 20, 6, BORDER_NONE)
+            WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,6.0, 0.0,6.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
-  // Title bar (no drag)'''
+            // Title bar (no drag)'''
           if text.count(old_background) != 1:
               raise SystemExit("Branding aborted: expected one main-menu title-bar anchor.")
           text = text.replace(old_background, new_background, 1)
