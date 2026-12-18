@@ -36,6 +36,13 @@ jobs:
           git -C source-tree apply --unidiff-zero ../patches/kenzorn-helpers.patch
           echo 'Kenzorn gameplay and helper-command patches applied successfully.'
 
+      - name: Apply SoulFu Kenzorn Lote 3 gameplay refinements
+        run: |
+          set -euo pipefail
+          git -C source-tree apply --unidiff-zero --check ../patches/kenzorn-lote3.patch
+          git -C source-tree apply --unidiff-zero ../patches/kenzorn-lote3.patch
+          echo 'Kenzorn Lote 3 patch applied successfully.'
+
       - name: Prepare Windows libraries
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
