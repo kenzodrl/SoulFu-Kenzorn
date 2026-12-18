@@ -10,7 +10,7 @@ diff --git a/source/object.c b/source/object.c
                          j+=4;
                      }
  
-@@ -469,7 +469,7 @@
+@@ -469,6 +469,6 @@
                      j = 256;
                      while(j < 616)
                      {
