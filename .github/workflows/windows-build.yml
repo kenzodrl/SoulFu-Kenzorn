@@ -314,6 +314,7 @@ jobs:
       - name: Render Kenzorn screens using the detailed menu scene
         run: |
           set -euo pipefail
+          echo "Building the Kenzorn pixel-art menu with Ubuntu 22.04-compatible Pillow operations."
           test -s assets/kenzorn-screens.svg
           test -s assets/kenzorn-menu.svg
           test -s assets/kenzorn-logo.svg
