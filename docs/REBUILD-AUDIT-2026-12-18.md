@@ -77,3 +77,18 @@ A reconstrução só será considerada concluída quando todas as telas e transi
 ## Validação isolada
 
 O workflow também está habilitado para o evento `pull_request` com destino exclusivo a `validation/kenzorn-ui-rebuild`. Essa branch temporária de validação foi criada a partir da mesma base da reconstrução; o PR de validação não será mesclado em `main`.
+
+## Implementação inicial da reconstrução
+
+- O renderizador compartilhado de hitboxes foi atualizado para distinguir hover, foco e pressionamento usando o retorno de estado do `WindowImage`.
+- O menu principal recebeu navegação por teclado: setas para cima/baixo, Enter e Espaço; a seleção de teclado também recebe realce visual.
+- A associação dos oito comandos continua apontando para os handlers originais: Local Game, Load Game, Network Game, Settings, Be Nice / Thanks, Controls, High Scores e Quit.
+- O navegador de saves mantém as rotas originais; a alteração visual do botão não altera `SYS_LOAD`, `MAPGEN` ou a confirmação de carregamento.
+- O workflow foi ajustado para publicar a prévia depois da última transformação do menu, verificar os scripts Python e a presença dos oito handlers, e gerar um ZIP portátil Windows x64 além do instalador.
+- Essas alterações ainda não têm resultado de compilação próprio. O conector não retornou workflow run nem status de commit para os novos commits; portanto, não se declara que os novos scripts compilam.
+- A arte atual continua baseada no SVG simplificado. A referência aprovada foi recuperada e comparada: o asset atual ainda não alcança sua riqueza visual. A substituição da arte e a reconstrução das telas secundárias permanecem pendentes.
+- PR draft #7 foi aberto para validação isolada, com base em `validation/kenzorn-ui-rebuild`; não foi mesclado e não altera `main`.
+
+## Estado de limpeza remota
+
+As oito branches experimentais têm referências de arquivo verificadas. As branches originais continuam no GitHub porque não há uma ação de exclusão de branch disponível nesta integração. A exclusão não foi simulada por force push nem por exclusão de arquivos.
