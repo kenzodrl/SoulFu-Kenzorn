@@ -875,6 +875,21 @@ jobs:
           for key in ("SystemGet(SYS_KEYDOWN, 82, 0)", "SystemGet(SYS_KEYDOWN, 81, 0)", "SystemGet(SYS_KEYDOWN, 40, 0)"):
               if key not in main:
                   raise SystemExit("Missing keyboard navigation binding: " + key)
+          expected_hitboxes = [
+              "button1, 11.08, 9.88, 1.86, 0.38",
+              "button8, 11.08, 10.35, 1.86, 0.38",
+              "button2, 11.08, 10.82, 1.86, 0.38",
+              "button3, 11.08, 11.29, 1.86, 0.38",
+              "button4, 11.08, 11.76, 1.86, 0.38",
+              "button5, 11.08, 12.23, 1.86, 0.38",
+              "button6, 11.08, 12.70, 1.86, 0.38",
+              "button7, 11.08, 13.17, 1.86, 0.38",
+          ]
+          for geometry in expected_hitboxes:
+              if geometry not in main:
+                  raise SystemExit("Hitbox no longer matches approved menu artwork: " + geometry)
+          if "-0.3, 0.9, 17.0, 2.0" in main:
+              raise SystemExit("Legacy full-width menu hitbox geometry is still present.")
           for action in ("if(button1 == 250)", "if(button8 == 250)", "if(button2 == 250)",
                          "if(button3 == 250)", "if(button4 == 250)", "if(button5 == 250)",
                          "if(button6 == 250)", "if(button7 == 250)"):
