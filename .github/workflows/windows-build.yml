@@ -739,21 +739,22 @@ jobs:
           # script requests KMENU.RGB. Decode the JPEG before WKENZBG is spawned.
           display_path = Path("source-tree/source/display.c")
           display = display_path.read_text(encoding="latin-1")
-          anchor = '              index = sdf_find_index("KLOAD.JPG");'
-          if display.count(anchor) != 1:
+          match = re.search(r'(?m)^(\\s*)index = sdf_find_index\\("KLOAD\\.JPG"\\);', display)
+          if not match:
               raise SystemExit("Could not locate the unique loading asset initialization.")
-          decode = '''              index = sdf_find_index("KMENU.JPG");
-              if(index && decode_jpg(index, "KMENU"))
-              {
-                  index = sdf_find_index("KMENU.RGB");
-                  if(index) display_load_texture(index);
-              }
+          indent = match.group(1)
+          decode = f'''{indent}index = sdf_find_index("KMENU.JPG");
+          {indent}if(index && decode_jpg(index, "KMENU"))
+          {indent}{{
+          {indent}    index = sdf_find_index("KMENU.RGB");
+          {indent}    if(index) display_load_texture(index);
+          {indent}}}
 
-              index = sdf_find_index("KBTN.JPG");
-              if(index) decode_jpg(index, "KBTN");
+          {indent}index = sdf_find_index("KBTN.JPG");
+          {indent}if(index) decode_jpg(index, "KBTN");
 
           '''
-          display = display.replace(anchor, decode + anchor, 1)
+          display = display[:match.start()] + decode + display[match.start():]
           display_path.write_text(display, encoding="latin-1")
 
           # Restore the pixel-atlas renderer. The previous pass replaced it with
