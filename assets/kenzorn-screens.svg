@@ -264,11 +264,12 @@
    <path d="M365 13Q365 7 374 7H497Q505 7 505 16V52Q505 61 496 61H405L392 73 394 61H374Q365 61 365 52Z" fill="#100d18" stroke="#171323" stroke-width="3"/>
    <path d="M369 13Q369 10 376 10H494Q501 10 501 17V50Q501 57 494 57H404L392 67 395 57H376Q369 57 369 50Z" fill="url(#menuParchment)" stroke="#e9c982" stroke-width="1.5"/>
    <path d="M375 16H494V51H375Z" fill="none" stroke="#a87849" stroke-width="1"/>
-   <text x="378" y="25" font-family="DejaVu Serif,serif" font-size="5.0" font-weight="bold" letter-spacing=".12" fill="#201b25">“ALL ANIMALS ARE EQUAL, BUT</text>
-   <text x="378" y="34" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">SOME ANIMALS ARE MORE EQUAL</text>
-   <text x="378" y="43" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">THAN OTHERS.” — GEORGE ORWELL</text>
+   <text x="378" y="21" font-family="DejaVu Serif,serif" font-size="5.1" font-weight="bold" letter-spacing=".1" fill="#201b25">“ALL ANIMALS ARE EQUAL,”</text>
+   <text x="378" y="30" font-family="DejaVu Serif,serif" font-size="5.1" font-weight="bold" letter-spacing=".1" fill="#201b25">SOME ARE MORE EQUAL</text>
+   <text x="378" y="39" font-family="DejaVu Serif,serif" font-size="5.1" font-weight="bold" letter-spacing=".1" fill="#201b25">THAN OTHERS.</text>
+   <text x="378" y="48" font-family="DejaVu Serif,serif" font-size="5.1" font-weight="bold" letter-spacing=".1" fill="#6c3a2b">— GEORGE ORWELL</text>
   </g>
-  <g transform="translate(469 78)" stroke="#171323" stroke-width="2.4" stroke-linejoin="round">
+  <g transform="translate(460 78)" stroke="#171323" stroke-width="2.4" stroke-linejoin="round">
    <path d="M5 4L22 -2 38 6 42 24 34 39 11 38 0 22Z" fill="#d7bf91"/>
    <path d="M8 8L22 1 35 8 37 21 28 30 12 28 4 19Z" fill="#c49c62" stroke="#f5d58b" stroke-width="1.5"/>
    <path d="M11 18Q20 10 30 18L28 26H12Z" fill="#f5e7c8"/>
