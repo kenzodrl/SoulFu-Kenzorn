@@ -83,3 +83,7 @@ Keep source artwork at its authored resolution. Generate runtime textures determ
 - Loading progress remains visible and correctly scaled.
 - UI labels remain crisp at supported display scales.
 - Runtime screenshot review is required; compilation success alone is not acceptance.
+
+
+## Prototype milestone
+The first implementation milestone shares one Kenzorn button renderer between the main menu and save-slot browser while preserving original menu action handlers and save/load engine operations. This is a visual/interaction prototype, not yet the complete state-machine replacement described above. The full navigation and loading lifecycle remains subsequent work after the prototype is compiled and inspected.
