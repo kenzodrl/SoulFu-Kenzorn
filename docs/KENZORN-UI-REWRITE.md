@@ -62,6 +62,12 @@ Replace the current one-off `display_loadin()` art routine with a dedicated load
 
 Keep source artwork at its authored resolution. Generate runtime textures deterministically and validate dimensions, alpha/transparency, color depth, and expected filenames during the build. Never bake live UI into the background image. Avoid JPEG for pixel-art UI where compression artifacts are visible; use a lossless format supported by the engine or convert to its native texture format.
 
+## Rewritten main-menu milestone
+
+The previous right-anchored prototype is superseded by `patches/rewrite-kenzorn-main-menu.py`. This pass replaces the complete legacy rendering section of `WMAIN.SRC` with a centered presentation layer: a framed title panel, independent SoulFu/Kenzorn wordmark, and eight aligned action rows. It preserves the original action handlers and engine routes for local play, loading, networking, settings, controls, scores, and quit. The asset pipeline also retains the full 512x288 authored menu-scene resolution instead of reducing it to 256x144 and enlarging it again.
+
+This milestone is still subject to a successful script compilation and runtime visual/input verification. A successful build is not proof that the menu has been visually accepted.
+
 ## Implementation sequence
 
 1. Map all existing front-end transitions and save/load side effects.
