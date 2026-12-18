@@ -103,8 +103,8 @@ main = main[:start] + render + "\n\n" + main[end:]
 # The reference artwork already contains the static Settings highlight and cursor.
 # Do not paint the old animated no-player highlight over the baked menu buttons.
 flash_start = main.index(flash_anchor)
-flash_end = main.index("\\n\\n\\n//-----------------------------------------------------------------------", flash_start)
-main = main[:flash_start] + "  timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)\\n" + main[flash_end:]
+flash_end = main.index("\n\n\n//-----------------------------------------------------------------------", flash_start)
+main = main[:flash_start] + "  timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)\n" + main[flash_end:]
 
 # Guardrails: fail if old presentation layers or duplicate windows survive.
 if main.count("WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)") != 1:
