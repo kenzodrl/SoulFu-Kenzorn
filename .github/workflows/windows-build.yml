@@ -9,6 +9,7 @@ on:
       - lote-5-stability-audit
       - feature/kenzorn-branding
       - feature/kenzorn-menu-rebuild-2
+      - fix/kenzorn-menu-root-cause
 
 permissions:
   contents: read
