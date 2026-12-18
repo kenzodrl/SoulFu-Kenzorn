@@ -261,12 +261,12 @@
 
   <!-- Quote balloon and Kenzorn adventurer -->
   <g>
-   <path d="M337 13Q337 7 346 7H497Q505 7 505 16V52Q505 61 496 61H380L368 73 370 61H346Q337 61 337 52Z" fill="#100d18" stroke="#171323" stroke-width="3"/>
-   <path d="M341 13Q341 10 348 10H494Q501 10 501 17V50Q501 57 494 57H379L368 67 371 57H348Q341 57 341 50Z" fill="url(#menuParchment)" stroke="#e9c982" stroke-width="1.5"/>
-   <path d="M347 16H494V51H347Z" fill="none" stroke="#a87849" stroke-width="1"/>
-   <text x="350" y="25" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">“ALL ANIMALS ARE EQUAL, BUT</text>
-   <text x="350" y="34" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">SOME ANIMALS ARE MORE EQUAL</text>
-   <text x="350" y="43" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">THAN OTHERS.” — GEORGE ORWELL</text>
+   <path d="M365 13Q365 7 374 7H497Q505 7 505 16V52Q505 61 496 61H405L392 73 394 61H374Q365 61 365 52Z" fill="#100d18" stroke="#171323" stroke-width="3"/>
+   <path d="M369 13Q369 10 376 10H494Q501 10 501 17V50Q501 57 494 57H404L392 67 395 57H376Q369 57 369 50Z" fill="url(#menuParchment)" stroke="#e9c982" stroke-width="1.5"/>
+   <path d="M375 16H494V51H375Z" fill="none" stroke="#a87849" stroke-width="1"/>
+   <text x="378" y="25" font-family="DejaVu Serif,serif" font-size="5.0" font-weight="bold" letter-spacing=".12" fill="#201b25">“ALL ANIMALS ARE EQUAL, BUT</text>
+   <text x="378" y="34" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">SOME ANIMALS ARE MORE EQUAL</text>
+   <text x="378" y="43" font-family="DejaVu Serif,serif" font-size="5.7" font-weight="bold" letter-spacing=".35" fill="#201b25">THAN OTHERS.” — GEORGE ORWELL</text>
   </g>
   <g transform="translate(469 78)" stroke="#171323" stroke-width="2.4" stroke-linejoin="round">
    <path d="M5 4L22 -2 38 6 42 24 34 39 11 38 0 22Z" fill="#d7bf91"/>
@@ -294,9 +294,9 @@
    <rect width="43" height="54" fill="#171426" stroke="url(#menuGold)" stroke-width="3"/>
    <rect x="4" y="4" width="35" height="46" fill="#f5e9c8" stroke="#6e4c42" stroke-width="1.5"/>
    <rect x="7" y="7" width="29" height="6" fill="#9f2936"/>
-   <text x="21.5" y="18" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="4.2" font-weight="bold" fill="#f6e8ca">ZUCCHINI</text>
+   <text x="21.5" y="18" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="4.2" font-weight="bold" fill="#f6e8ca">KENZORN</text>
    <text x="21.5" y="42" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="25" font-weight="bold" fill="#20182a">Z</text>
-   <text x="21.5" y="48" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="3.7" font-weight="bold" fill="#4a3540">I DON'T GOT 1940</text>
+   <text x="21.5" y="48" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="3.7" font-weight="bold" fill="#4a3540">COMMUNITY</text>
   </g>
 
   <!-- Treasure, potion and coins on the stone floor -->
