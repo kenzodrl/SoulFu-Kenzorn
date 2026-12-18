@@ -117,6 +117,10 @@ render = r'''  // SOULFU: KENZORN - rebuilt main-menu presentation.
 main = main[:start] + render + "\n\n" + main[end:]
 
 # Guardrails: fail if old presentation layers or duplicate windows survive.
+if main.count("WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)") != 1:
+    raise SystemExit("Menu rewrite verification failed; the single borderless coordinate origin is missing.")
+if "BORDER_FULL" in main or "WindowBorder(FALSE, -7.0, -5.2" in main or "WindowBorder(FALSE, 6.5, 3.8" in main:
+    raise SystemExit("Menu rewrite verification failed; an opaque legacy/menu panel is still being drawn.")
 for obsolete in [
     'Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:WBUBBLE.RUN")',
     "TitleBar(FALSE", "www.AaronBishopGames.com",
