@@ -177,3 +177,70 @@
 
 
   // Seek recovery after normal movement decisions. Keep the safety checks
+--- a/datadir/CSQUIRE.SRC
++++ b/datadir/CSQUIRE.SRC
+@@ -587,6 +587,55 @@
+     return 0
+ 
+   return 1
++
++//-----------------------------------------------------------------------
++// Let Apprentices use G'nome's Gonne when it is equipped and loaded.
++int AIUseGonne()
++  int self, target, i, item_type, found
++  float x, y, dist
++
++  self = FindSelf()
++  if(FindByIndex(self.mount))
++    return FALSE
++
++  if(self.eqright != ITEM_GONNE || self.rrtimer != 0)
++    return FALSE
++
++  if(self.aistate != STANDARD_AISTATE_CHARGE && self.aistate != STANDARD_AISTATE_ATTACK && self.aistate != STANDARD_AISTATE_ATTACK_FOLLOW)
++    return FALSE
++
++  // IGONNE.Event() only starts a shot from these action states.
++  if(self.action != ACTION_WALK && self.action != ACTION_STAND && self.action != ACTION_JUMP && self.action != ACTION_DOUBLE)
++    return FALSE
++
++  found = FALSE
++  i = 224
++  while(i < 246)
++    if(i != 240 && i != 241)
++      item_type = FileReadByte(self, i)
++      if(item_type >= ITEM_AMMO_10 && item_type <= ITEM_AMMO_1)
++        found = TRUE
++        i = 255
++    i++
++
++  if(!found)
++    return FALSE
++
++  self.target = AcquireTarget(ACQUIRE_SEE_BEHIND | ACQUIRE_SEE_ENEMY, NULL, 120.0)
++  target = FindTarget()
++  if(target)
++    if(target.team != self.team && target.team != TEAM_NEUTRAL && target.daction != ACTION_KNOCK_OUT && GetDirection(target.x, target.y) == DIRECTION_FRONT)
++      x = self.x - target.x
++      y = self.y - target.y
++      dist = x*x + y*y
++      if(dist > 100.0)
++        ButtonPress(BUTTON_PRESS, BUTTON_RIGHT, 0)
++        self.aitimer = 10
++        return TRUE
++
++  return FALSE
++
++//-----------------------------------------------------------------------
+ 
+ //-----------------------------------------------------------------------
+ 
+@@ -937,6 +986,8 @@
+   if (self.aistate == STANDARD_AISTATE_ATTACK && (self.eqleft & 248) != ITEM_SHIELD)
+     self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW
+ 
++  if (AIUseGonne())
++    return 0
+   if (AIUseBow())
+     return 0
+   if (AIUseSpells())
