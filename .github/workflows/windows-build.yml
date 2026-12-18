@@ -150,6 +150,7 @@ jobs:
           new_background = '''  // Draw the background at full-screen scale, then restore the user's menu scale.
             i = FileReadByte("FILE:CONFIG.DAT", 64)<<8
             SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
+            WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
             WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
             SystemSet(SYS_WINDOWSCALE, 0, 0, (i&768)<<2)
 
