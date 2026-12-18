@@ -60,6 +60,7 @@ controller = """KenzornMainMenuActions()
   xadd = screenx / 2
   xpos = xadd / 2
   self = FindSelf()
+  KenzornMenuKeyboard()
 """ + action_body + """
 
 
@@ -89,14 +90,22 @@ render = r'''  // The approved Kenzorn artwork contains the complete menu compos
   // Keep only invisible WindowImage hitboxes so the original actions stay live.
   WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)
 
-  button1 = KenzornMenuHitbox(button1, -0.3, 0.9, 17.0, 2.0)
-  button8 = KenzornMenuHitbox(button8, -0.3, 3.1, 17.0, 2.0)
-  button2 = KenzornMenuHitbox(button2, -0.3, 5.3, 17.0, 2.0)
-  button3 = KenzornMenuHitbox(button3, -0.3, 7.5, 17.0, 2.0)
-  button4 = KenzornMenuHitbox(button4, -0.3, 9.7, 17.0, 2.0)
-  button5 = KenzornMenuHitbox(button5, -0.3, 11.9, 17.0, 2.0)
-  button6 = KenzornMenuHitbox(button6, -0.3, 14.1, 17.0, 2.0)
-  button7 = KenzornMenuHitbox(button7, -0.3, 16.3, 17.0, 2.0)
+  button1 = KenzornMenuHitbox(button1, -0.3, 0.9, 17.0, 2.0, menu_selection == 0)
+  if(button1 > 0 && button1 < 250) menu_selection = 0
+  button8 = KenzornMenuHitbox(button8, -0.3, 3.1, 17.0, 2.0, menu_selection == 1)
+  if(button8 > 0 && button8 < 250) menu_selection = 1
+  button2 = KenzornMenuHitbox(button2, -0.3, 5.3, 17.0, 2.0, menu_selection == 2)
+  if(button2 > 0 && button2 < 250) menu_selection = 2
+  button3 = KenzornMenuHitbox(button3, -0.3, 7.5, 17.0, 2.0, menu_selection == 3)
+  if(button3 > 0 && button3 < 250) menu_selection = 3
+  button4 = KenzornMenuHitbox(button4, -0.3, 9.7, 17.0, 2.0, menu_selection == 4)
+  if(button4 > 0 && button4 < 250) menu_selection = 4
+  button5 = KenzornMenuHitbox(button5, -0.3, 11.9, 17.0, 2.0, menu_selection == 5)
+  if(button5 > 0 && button5 < 250) menu_selection = 5
+  button6 = KenzornMenuHitbox(button6, -0.3, 14.1, 17.0, 2.0, menu_selection == 6)
+  if(button6 > 0 && button6 < 250) menu_selection = 6
+  button7 = KenzornMenuHitbox(button7, -0.3, 16.3, 17.0, 2.0, menu_selection == 7)
+  if(button7 > 0 && button7 < 250) menu_selection = 7
 '''
 main = main[:start] + render + "\n\n" + main[end:]
 
@@ -124,20 +133,25 @@ for obsolete in [
         raise SystemExit("Menu rewrite verification failed; legacy overlay remains: " + obsolete)
 
 expected = [
-    'KenzornMenuHitbox(button1, -0.3, 0.9, 17.0, 2.0',
-    'KenzornMenuHitbox(button8, -0.3, 3.1, 17.0, 2.0',
-    'KenzornMenuHitbox(button2, -0.3, 5.3, 17.0, 2.0',
-    'KenzornMenuHitbox(button3, -0.3, 7.5, 17.0, 2.0',
-    'KenzornMenuHitbox(button4, -0.3, 9.7, 17.0, 2.0',
-    'KenzornMenuHitbox(button5, -0.3, 11.9, 17.0, 2.0',
-    'KenzornMenuHitbox(button6, -0.3, 14.1, 17.0, 2.0',
-    'KenzornMenuHitbox(button7, -0.3, 16.3, 17.0, 2.0',
+    'KenzornMenuHitbox(button1, -0.3, 0.9, 17.0, 2.0, menu_selection == 0',
+    'KenzornMenuHitbox(button8, -0.3, 3.1, 17.0, 2.0, menu_selection == 1',
+    'KenzornMenuHitbox(button2, -0.3, 5.3, 17.0, 2.0, menu_selection == 2',
+    'KenzornMenuHitbox(button3, -0.3, 7.5, 17.0, 2.0, menu_selection == 3',
+    'KenzornMenuHitbox(button4, -0.3, 9.7, 17.0, 2.0, menu_selection == 4',
+    'KenzornMenuHitbox(button5, -0.3, 11.9, 17.0, 2.0, menu_selection == 5',
+    'KenzornMenuHitbox(button6, -0.3, 14.1, 17.0, 2.0, menu_selection == 6',
+    'KenzornMenuHitbox(button7, -0.3, 16.3, 17.0, 2.0, menu_selection == 7',
 ]
 for token in expected:
     if token not in main:
         raise SystemExit("Menu rewrite verification failed; missing invisible action hitbox: " + token)
 if main.count("KenzornMenuHitbox(button") != 8:
     raise SystemExit("Menu rewrite verification failed; expected exactly eight invisible action hitboxes.")
+if "KenzornMenuKeyboard()" not in main:
+    raise SystemExit("Menu rewrite verification failed; keyboard navigation controller is missing.")
+for token in ["SystemGet(SYS_KEYDOWN, 82, 0)", "SystemGet(SYS_KEYDOWN, 81, 0)", "SystemGet(SYS_KEYDOWN, 40, 0)"]:
+    if token not in main:
+        raise SystemExit("Menu rewrite verification failed; keyboard navigation key binding missing: " + token)
 for token in [
     "if(button1 == 250)", "if(button8 == 250)", "if(button2 == 250)",
     "if(button3 == 250)", "if(button4 == 250)", "if(button5 == 250)",
