@@ -89,14 +89,14 @@ render = r'''  // The approved Kenzorn artwork contains the complete menu compos
   // Keep only invisible WindowImage hitboxes so the original actions stay live.
   WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)
 
-  button1 = KenzornMenuHitbox(button1, -0.1, 0.9, 16.2, 2.0)
-  button8 = KenzornMenuHitbox(button8, -0.1, 3.1, 16.2, 2.0)
-  button2 = KenzornMenuHitbox(button2, -0.1, 5.3, 16.2, 2.0)
-  button3 = KenzornMenuHitbox(button3, -0.1, 7.5, 16.2, 2.0)
-  button4 = KenzornMenuHitbox(button4, -0.1, 9.7, 16.2, 2.0)
-  button5 = KenzornMenuHitbox(button5, -0.1, 11.9, 16.2, 2.0)
-  button6 = KenzornMenuHitbox(button6, -0.1, 14.1, 16.2, 2.0)
-  button7 = KenzornMenuHitbox(button7, -0.1, 16.3, 16.2, 2.0)
+  button1 = KenzornMenuHitbox(button1, -0.5, 0.75, 17.0, 2.0)
+  button8 = KenzornMenuHitbox(button8, -0.5, 2.95, 17.0, 2.0)
+  button2 = KenzornMenuHitbox(button2, -0.5, 5.15, 17.0, 2.0)
+  button3 = KenzornMenuHitbox(button3, -0.5, 7.35, 17.0, 2.0)
+  button4 = KenzornMenuHitbox(button4, -0.5, 9.55, 17.0, 2.0)
+  button5 = KenzornMenuHitbox(button5, -0.5, 11.75, 17.0, 2.0)
+  button6 = KenzornMenuHitbox(button6, -0.5, 13.95, 17.0, 2.0)
+  button7 = KenzornMenuHitbox(button7, -0.5, 16.15, 17.0, 2.0)
 '''
 main = main[:start] + render + "\n\n" + main[end:]
 
@@ -124,14 +124,14 @@ for obsolete in [
         raise SystemExit("Menu rewrite verification failed; legacy overlay remains: " + obsolete)
 
 expected = [
-    'KenzornMenuHitbox(button1, -0.1, 0.9, 16.2, 2.0',
-    'KenzornMenuHitbox(button8, -0.1, 3.1, 16.2, 2.0',
-    'KenzornMenuHitbox(button2, -0.1, 5.3, 16.2, 2.0',
-    'KenzornMenuHitbox(button3, -0.1, 7.5, 16.2, 2.0',
-    'KenzornMenuHitbox(button4, -0.1, 9.7, 16.2, 2.0',
-    'KenzornMenuHitbox(button5, -0.1, 11.9, 16.2, 2.0',
-    'KenzornMenuHitbox(button6, -0.1, 14.1, 16.2, 2.0',
-    'KenzornMenuHitbox(button7, -0.1, 16.3, 16.2, 2.0',
+    'KenzornMenuHitbox(button1, -0.5, 0.75, 17.0, 2.0',
+    'KenzornMenuHitbox(button8, -0.5, 2.95, 17.0, 2.0',
+    'KenzornMenuHitbox(button2, -0.5, 5.15, 17.0, 2.0',
+    'KenzornMenuHitbox(button3, -0.5, 7.35, 17.0, 2.0',
+    'KenzornMenuHitbox(button4, -0.5, 9.55, 17.0, 2.0',
+    'KenzornMenuHitbox(button5, -0.5, 11.75, 17.0, 2.0',
+    'KenzornMenuHitbox(button6, -0.5, 13.95, 17.0, 2.0',
+    'KenzornMenuHitbox(button7, -0.5, 16.15, 17.0, 2.0',
 ]
 for token in expected:
     if token not in main:
