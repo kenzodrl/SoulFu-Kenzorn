@@ -68,6 +68,12 @@ The previous right-anchored prototype is superseded by `patches/rewrite-kenzorn-
 
 This milestone is still subject to a successful script compilation and runtime visual/input verification. A successful build is not proof that the menu has been visually accepted.
 
+## Complete main-menu rebuild
+
+The main-menu presentation is now replaced by a dedicated 512x288 text-free castle scene (`assets/kenzorn-menu-background.svg`) and a newly composed foreground UI. The foreground contains a centered framed panel, SoulFu/Kenzorn wordmark, and eight aligned actions. The legacy quote-bubble window is no longer spawned from the main menu; legacy title/footer/language-flag overlays are removed. The fifth action is relabeled to match its existing support/developer/thank-you behavior. The original action handlers are isolated in `KenzornMainMenuActions()`; `Refresh()` delegates to that controller and draws the presentation. The no-player focus animation is retargeted to the new Controls row.
+
+The build must validate the menu rewrite and compile all scripts before the installer is considered deliverable. Runtime visual and input testing still requires launching the build in a Windows graphical session.
+
 ## Implementation sequence
 
 1. Map all existing front-end transitions and save/load side effects.
