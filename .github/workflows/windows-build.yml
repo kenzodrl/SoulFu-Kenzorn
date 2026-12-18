@@ -728,6 +728,7 @@ jobs:
       - name: Fix Kenzorn menu asset loading and restore native menu geometry
         run: |
           set -euo pipefail
+          echo "Validating decoded Kenzorn background, atlas text and centered interactive controls."
           python3 - <<'PY'
           from pathlib import Path
           import re
