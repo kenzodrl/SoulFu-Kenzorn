@@ -230,11 +230,11 @@
     <path d="M201 116.2H315" stroke="#ffcf7a" stroke-opacity=".65" stroke-width=".8"/>
     <text x="258" y="123.0" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.3" font-weight="bold" letter-spacing=".8" fill="#fff3dc" stroke="#54251c" stroke-width=".7" paint-order="stroke">NETWORK GAME</text>
 
-    <rect x="194" y="132" width="128" height="14" rx="2" fill="#fff1a0" stroke="#fff2a6" stroke-width="2"/>
-    <rect x="197" y="134" width="122" height="10.5" rx="1.5" fill="#d77a28" stroke="#8f441c" stroke-width=".8"/>
+    <rect x="194" y="127.3" width="128" height="14" rx="2" fill="#fff1a0" stroke="#fff2a6" stroke-width="2"/>
+    <rect x="197" y="128.3" width="122" height="10.5" rx="1.5" fill="#d77a28" stroke="#8f441c" stroke-width=".8"/>
     <path d="M201 130.3H315" stroke="#fff4a2" stroke-width="1.2"/>
     <text x="258" y="137.1" text-anchor="middle" font-family="DejaVu Serif,serif" font-size="7.4" font-weight="bold" letter-spacing="1" fill="#fffbe8" stroke="#69301c" stroke-width=".8" paint-order="stroke">SETTINGS</text>
-    <path d="M307 137L315 143 307 150 305 145 299 145Z" fill="#fff" stroke="#141322" stroke-width="1.2"/>
+    <path d="M307 132.3L315 138.3 307 145.3 305 140.3 299 140.3Z" fill="#fff" stroke="#141322" stroke-width="1.2"/>
 
     <rect x="195" y="141.4" width="126" height="13.5" rx="2" fill="#35151c" stroke="#f3d37b" stroke-width="1.8"/>
     <rect x="197" y="142.4" width="122" height="11.5" rx="1.5" fill="url(#menuLeather)" stroke="#a85c2c" stroke-width=".8"/>
