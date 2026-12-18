@@ -246,6 +246,18 @@ jobs:
           splash_path = Path("source-tree/datadir/WSPLASH.SRC")
           splash_path.write_text(splash, encoding="latin-1")
 
+          # Older CONFIG.DAT files may contain the legacy skip-intro bit. Always
+          # show the new Kenzorn sequence at startup; any key still skips it.
+          screen_path = Path("source-tree/datadir/WSCREEN.SRC")
+          screen_text = screen_path.read_text(encoding="latin-1")
+          old_skip = "  skip_intro = (FileReadByte(file, 71)>>1)&1"
+          new_skip = "  skip_intro = FALSE  // Kenzorn branded intro is shown on startup."
+          if screen_text.count(old_skip) != 1:
+              raise SystemExit("Expected exactly one legacy skip-intro setting in WSCREEN.SRC.")
+          screen_text = screen_text.replace(old_skip, new_skip, 1)
+          screen_path.write_text(screen_text, encoding="latin-1")
+
+
           # Predecode the Kenzorn background and ASCII font so the very first loading
           # frame can use them before the normal bulk datafile decode begins.
           display_path = Path("source-tree/source/display.c")
