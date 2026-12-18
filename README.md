@@ -22,3 +22,7 @@ Este repositório é independente. O repositório original de SoulFu é tratado 
 - Validar aplicação dos patches, compilação dos scripts e integridade do pacote antes de declarar uma versão pronta para testes.
 - Não declarar comportamento de gameplay como validado apenas com base na compilação.
 - Uso pessoal; verificar licenças e permissões antes de qualquer redistribuição pública.
+
+
+## Base de código do Lote 4
+A compilação do Lote 4 utiliza o projeto comunitário [SoulFu: Back From The Dead](https://github.com/soulfu-dev/soulfu), fixado no commit `ac6840327d61d279305f12a135e84678626677c8`. Essa base preserva as melhorias comunitárias, incluindo o sistema de salvamento e correções de perda de progresso documentadas no projeto upstream.
