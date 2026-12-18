@@ -6,7 +6,7 @@ Projeto pessoal independente de preservação, correção e aprimoramento do jog
 - Preservar a identidade visual e a jogabilidade clássica.
 - Corrigir problemas identificados no código e nos scripts.
 - Recuperar e concluir conteúdos previstos no TODO original, quando tecnicamente viável.
-- Preparar uma compilação nativa para Windows 11, distribuída em pacote portátil.
+- Preparar uma compilação nativa para Windows 11, distribuída por instalador Windows por usuário.
 
 ## Relação com o projeto original
 Este repositório é independente. O repositório original de SoulFu é tratado apenas como fonte de referência; nenhuma alteração será publicada nele.
@@ -34,3 +34,10 @@ A compilação do Lote 4 utiliza o projeto comunitário [SoulFu: Back From The D
 
 ## Interface build pipeline
 The pixel-art menu renderer uses Pillow constants available in the Ubuntu 22.04 runner image, preserving compatibility with the system-provided Pillow release. The menu scene is processed at a low native pixel resolution and enlarged with nearest-neighbor sampling.
+
+
+## Kenzorn UI prototype
+- Branch isolada: `feature/kenzorn-ui-system-rewrite`.
+- Protótipo inicial: renderizador compartilhado de botões para menu principal e navegador de saves, mantendo os handlers e o fluxo original de carregamento.
+- Empacotamento previsto: instalador Windows por usuário, com atalhos e desinstalação que preserva arquivos de dados não pertencentes ao pacote.
+- A compilação automatizada e a validação em runtime ainda são necessárias antes da entrega para teste.
