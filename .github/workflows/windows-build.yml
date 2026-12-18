@@ -19,7 +19,9 @@ jobs:
 
       - name: Checkout original SoulFu source and tools
         run: |
-          git clone --recurse-submodules --depth 1 https://github.com/szymor/soulfu.git source-tree
+          git clone --depth 1 https://github.com/szymor/soulfu.git source-tree
+          cd source-tree
+          git submodule update --init --depth 1 ssc sdp slc s3mc sbca mus2xm
 
       - name: Install cross-compilation dependencies
         run: |
