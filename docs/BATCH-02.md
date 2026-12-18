@@ -87,3 +87,11 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - No tratamento de pressionamento de botões diferente do botão de voo, o script agora limpa `CHAR_HOVER_ON`, reativa `CHAR_GRAVITY_ON` e restaura a rotação padrão antes de encaminhar a ação normal.
 - **Validação:** os scripts foram recompilados com `ssc` sem erros (256 arquivos `.RUN`); o patch auxiliar foi regenerado como diff e aplicado com `git apply --check` em uma cópia de validação.
 - **Pendente:** confirmar no jogo o voo interrompido por arma, conversa e demais ações. A mudança foi validada por compilação, não por teste de execução.
+
+
+### IA do Tranch — perseguição sem caminho
+- O Tranch adquiria um inimigo, chamava `FindPath()` mas ignorava o resultado e ainda aplicava um pequeno deslocamento aleatório ao destino. Em salas com waypoints desconectados, isso podia manter o monstro tentando avançar para um alvo inalcançável.
+- Agora o Tranch só aplica a variação aleatória depois que `FindPath()` confirma uma rota. Se não houver caminho, mantém o destino na posição atual e aguarda o próximo ciclo de IA.
+- A mudança é localizada no script do Tranch; não altera a aquisição de alvos nem o comportamento de ataque quando existe caminho.
+- **Validação:** compilação completa dos scripts com `ssc` concluída sem erros, gerando 256 arquivos `.RUN`. O diff isolado foi aplicado e comparado com a cópia de trabalho.
+- **Pendente:** observar Tranch em salas com rotas desconectadas e corredores estreitos durante o jogo.
