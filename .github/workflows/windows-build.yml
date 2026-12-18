@@ -330,13 +330,56 @@ jobs:
           test -s source-tree/datadir/KBTN.JPG
           file source-tree/datadir/KENZORN.JPG source-tree/datadir/=KLOGO.JPG source-tree/datadir/=KFONT.JPG source-tree/datadir/KBTN.JPG
 
-      - name: Apply Kenzorn intro screens and illustrated loading screen
+      - name: Apply Kenzorn startup sequence and layered menu background
         run: |
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
-          # Replace the original two-part SoulFu splash with two Kenzorn intro cards.
+          root = Path("source-tree/datadir")
+
+          # A dedicated lower window owns only the scenic backdrop. The menu,
+          # mascot and quote bubble render in higher layers and stay unobscured.
+          background_script = r'''Spawn()
+            int self
+            self = FindSelf()
+
+
+          //-----------------------------------------------------------------------
+          Refresh()
+            int scaling
+            scaling = FileReadByte("FILE:CONFIG.DAT", 64)<<8
+            SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
+            WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
+            WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
+            SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
+
+
+          //-----------------------------------------------------------------------
+          '''
+          (root / "WKENZBG.SRC").write_text(background_script, encoding="latin-1")
+
+          # Spawn the background before WMAIN in every startup path. WMAIN still
+          # promotes itself above the background and preserves all click targets.
+          screen_path = root / "WSCREEN.SRC"
+          screen_text = screen_path.read_text(encoding="latin-1")
+          pattern = re.compile(r'(?m)^(\\s*)Spawn\\(WINDOW, midx, 150\\.0, 1\\.0, "FILE:WMAIN\\.RUN"\\)$')
+          screen_text, replacements = pattern.subn(
+              lambda m: m.group(1) + 'Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WKENZBG.RUN")\\n'
+                      + m.group(1) + 'Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WMAIN.RUN")',
+              screen_text
+          )
+          if replacements != 3:
+              raise SystemExit("Expected 3 WSCREEN main-menu spawn paths; found " + str(replacements))
+          old_skip = "  skip_intro = (FileReadByte(file, 71)>>1)&1"
+          new_skip = "  skip_intro = FALSE  // Always show the Kenzorn opening sequence."
+          if screen_text.count(old_skip) != 1:
+              raise SystemExit("Expected exactly one legacy skip-intro setting.")
+          screen_text = screen_text.replace(old_skip, new_skip, 1)
+          screen_path.write_text(screen_text, encoding="latin-1")
+
+          # Intro screen 1: creator credit. Intro screen 2: Kenzorn edition/version.
           splash = r'''#define mode  self.stat00l
           #define timer self.stat01w
 
@@ -362,21 +405,22 @@ jobs:
                   mode = 2
                   i = 256
                 i++
+
               SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
               SystemSet(SYS_TOPWINDOW, 0, 0, 0)
               WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
               WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
+              WindowMegaImage(-13.5,-8.5, 13.5,-8.5, 13.5,1.6, -13.5,1.6, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
               if(mode == 0)
-                WindowBorder(FALSE, -17.0, -2.5, 34, 5, BORDER_FULL)
-                WindowString(WHITE, -StringLength("ORIGINAL GAME BY")*0.5, -1.2, "ORIGINAL GAME BY")
-                WindowString(WHITE, -StringLength("AARON BISHOP")*0.5, 0.0, "AARON BISHOP")
-                WindowString(WHITE, -StringLength("CREATOR OF THE ORIGINAL SOULFU")*0.5, 1.2, "CREATOR OF THE ORIGINAL SOULFU")
+                WindowBorder(FALSE, -16.0, 3.0, 32, 4, BORDER_BOX)
+                KenzornString("A GAME BY", -3.0, 3.8, 0.82, WHITE)
+                KenzornString("AARON BISHOP", -5.2, 5.0, 1.0, WHITE)
 
               if(mode == 1)
-                WindowBorder(FALSE, -19.0, -2.5, 38, 5, BORDER_FULL)
-                WindowString(WHITE, -StringLength("SOULFU: KENZORN v0.5.0")*0.5, -1.2, "SOULFU: KENZORN v0.5.0")
-                WindowString(WHITE, -StringLength("A COMMUNITY EDITION OF SOULFU")*0.5, 0.0, "A COMMUNITY EDITION OF SOULFU")
+                WindowBorder(FALSE, -18.0, 3.0, 36, 4, BORDER_BOX)
+                KenzornString("SOULFU: KENZORN V0.5.0", -7.1, 3.8, 0.82, WHITE)
+                KenzornString("A COMMUNITY EDITION OF SOULFU", -10.5, 5.0, 0.72, WHITE)
 
               timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)
               if(timer >= 225)
@@ -392,27 +436,14 @@ jobs:
 
           //-----------------------------------------------------------------------
           '''
-          splash_path = Path("source-tree/datadir/WSPLASH.SRC")
-          splash_path.write_text(splash, encoding="latin-1")
+          (root / "WSPLASH.SRC").write_text(splash, encoding="latin-1")
 
-          # Older CONFIG.DAT files may contain the legacy skip-intro bit. Always
-          # show the new Kenzorn sequence at startup; any key still skips it.
-          screen_path = Path("source-tree/datadir/WSCREEN.SRC")
-          screen_text = screen_path.read_text(encoding="latin-1")
-          old_skip = "  skip_intro = (FileReadByte(file, 71)>>1)&1"
-          new_skip = "  skip_intro = FALSE  // Kenzorn branded intro is shown on startup."
-          if screen_text.count(old_skip) != 1:
-              raise SystemExit("Expected exactly one legacy skip-intro setting in WSCREEN.SRC.")
-          screen_text = screen_text.replace(old_skip, new_skip, 1)
-          screen_path.write_text(screen_text, encoding="latin-1")
-
-
-          # Predecode the Kenzorn background and ASCII font so the very first loading
-          # frame can use them before the normal bulk datafile decode begins.
+          # The loader runs before the ordinary SDF decoder, so it decodes the
+          # background, logo and custom glyph atlas once and retains their GL IDs.
           display_path = Path("source-tree/source/display.c")
           display_text = display_path.read_text(encoding="latin-1")
           start_marker = "void display_loadin(float amount_done)"
-          end_marker = "\n//-----------------------------------------------------------------------------------------------"
+          end_marker = "\\n//-----------------------------------------------------------------------------------------------"
           if display_text.count(start_marker) != 1:
               raise SystemExit("Expected exactly one display_loadin() implementation.")
           start = display_text.index(start_marker)
@@ -422,14 +453,14 @@ jobs:
 
           new_function = r'''void display_loadin(float amount_done)
           {
-              // Branded Kenzorn loader. The texture is decoded here because this is
-              // called before the normal bulk decode has loaded any images.
               static unsigned int loading_background_texture = 0;
+              static unsigned int loading_logo_texture = 0;
+              static unsigned int loading_font_texture = 0;
               static unsigned char loading_assets_loaded = FALSE;
               unsigned char* index;
               unsigned char* data;
               float bar_left, bar_right, bar_top, bar_bottom, fill_right;
-              float text_scale;
+              float logo_left, logo_right, logo_top, logo_bottom;
 
               if(!loading_assets_loaded)
               {
@@ -444,11 +475,26 @@ jobs:
                       }
                   }
 
-                  index = sdf_find_index("=ASCII.PCX");
-                  if(index && decode_pcx(index, "=ASCII"))
+                  index = sdf_find_index("=KLOGO.JPG");
+                  if(index && decode_jpg(index, "=KLOGO"))
                   {
-                      index = sdf_find_index("=ASCII.RGB");
-                      if(index) display_load_texture(index);
+                      index = sdf_find_index("=KLOGO.RGB");
+                      if(index && display_load_texture(index))
+                      {
+                          data = sdf_index_get_data(index);
+                          loading_logo_texture = *((unsigned int*)(data+2));
+                      }
+                  }
+
+                  index = sdf_find_index("=KFONT.JPG");
+                  if(index && decode_jpg(index, "=KFONT"))
+                  {
+                      index = sdf_find_index("=KFONT.RGB");
+                      if(index && display_load_texture(index))
+                      {
+                          data = sdf_index_get_data(index);
+                          loading_font_texture = *((unsigned int*)(data+2));
+                      }
                   }
                   loading_assets_loaded = TRUE;
               }
@@ -474,14 +520,31 @@ jobs:
                   display_texture_off();
               }
 
-              // Loading label, using the game's own ASCII font.
-              if(texture_ascii)
+              if(loading_logo_texture)
               {
-                  text_scale = 8.0f;
+                  logo_left = (virtual_x-240.0f)*0.5f;
+                  logo_right = logo_left+240.0f;
+                  logo_top = 55.0f;
+                  logo_bottom = 145.0f;
                   display_texture_on();
-                  display_pick_texture(texture_ascii);
+                  display_pick_texture(loading_logo_texture);
                   display_color(white);
-                  display_string("LOADING SOULFU KENZORN", (virtual_x-(22.0f*text_scale))*0.5f, 205.0f, text_scale);
+                  display_start_fan();
+                      display_texpos_xy(0.0f, 0.0f); display_vertex_xy(logo_left, logo_top);
+                      display_texpos_xy(1.0f, 0.0f); display_vertex_xy(logo_right, logo_top);
+                      display_texpos_xy(1.0f, 1.0f); display_vertex_xy(logo_right, logo_bottom);
+                      display_texpos_xy(0.0f, 1.0f); display_vertex_xy(logo_left, logo_bottom);
+                  display_end();
+                  display_texture_off();
+              }
+
+              if(loading_font_texture)
+              {
+                  display_texture_on();
+                  display_pick_texture(loading_font_texture);
+                  display_color(white);
+                  display_string("LOADING SOULFU KENZORN",
+                                 (virtual_x-(22.0f*8.0f))*0.5f, 205.0f, 8.0f);
                   display_texture_off();
               }
 
@@ -493,7 +556,6 @@ jobs:
               bar_bottom = 275.0f;
               fill_right = bar_left + ((bar_right-bar_left)*amount_done);
 
-              // Dark inset, antique-gold frame and red progress fill.
               glColor3ub(12, 8, 18);
               display_start_fan();
                   display_vertex_xy(bar_left-5.0f, bar_top-5.0f);
@@ -533,15 +595,15 @@ jobs:
                       display_vertex_xy(bar_left+1.0f, bar_top+3.0f);
                   display_end();
               }
-
               display_swap();
               display_texture_on();
           }'''
 
           display_text = display_text[:start] + new_function + display_text[end:]
           display_path.write_text(display_text, encoding="latin-1")
-          print("Kenzorn Aaron Bishop and version splash screens plus custom loading display applied.")
+          print("Layered Kenzorn backdrop, title screens and custom logo/font loader applied.")
           PY
+
 
       - name: Prepare Windows libraries
         working-directory: source-tree
