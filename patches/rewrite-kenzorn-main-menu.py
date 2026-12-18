@@ -61,32 +61,32 @@ render = r'''  // SOULFU: KENZORN — complete main-menu composition.
   // The menu UI is a single foreground layer with no legacy overlays.
 
   // Wordmark and edition label.
-  KenzornString("SOULFU", -8.3, -8.55, 1.20, WHITE)
-  KenzornString("KENZORN", -7.65, -7.25, 0.90, WHITE)
-  KenzornString("A COMMUNITY EDITION", -8.35, -6.30, 0.50, WHITE)
+  KenzornString("SOULFU", -2.5, -7.75, 1.20, WHITE)
+  KenzornString("KENZORN", -2.5, -6.85, 0.90, WHITE)
+  KenzornString("A COMMUNITY EDITION", -4.0, -5.95, 0.50, WHITE)
 
   // Main panel and title.
-  WindowBorder(FALSE, -12.5, -5.45, 13.5, 12.2, BORDER_FULL)
-  KenzornString("MAIN MENU", -8.25, -5.05, 0.72, WHITE)
+  WindowBorder(FALSE, -7.0, -5.2, 14.0, 11.5, BORDER_FULL)
+  KenzornString("MAIN MENU", -2.0, -4.85, 0.72, WHITE)
 
   // Eight consistently sized, keyboard/mouse hit-tested actions.
-  button1 = KenzornButtonImage(button1, -11.7, -4.15, 11.9, 1.05, "LOCAL GAME")
-  button8 = KenzornButtonImage(button8, -11.7, -2.80, 11.9, 1.05, "LOAD GAME")
-  button2 = KenzornButtonImage(button2, -11.7, -1.45, 11.9, 1.05, "NETWORK GAME")
-  button3 = KenzornButtonImage(button3, -11.7, -0.10, 11.9, 1.05, "SETTINGS")
-  button4 = KenzornButtonImage(button4, -11.7,  1.25, 11.9, 1.05, "CONTROLS")
+  button1 = KenzornButtonImage(button1, -6.2, -3.90, 12.4, 0.95, "LOCAL GAME")
+  button8 = KenzornButtonImage(button8, -6.2, -2.65, 12.4, 0.95, "LOAD GAME")
+  button2 = KenzornButtonImage(button2, -6.2, -1.40, 12.4, 0.95, "NETWORK GAME")
+  button3 = KenzornButtonImage(button3, -6.2, -0.15, 12.4, 0.95, "SETTINGS")
+  button4 = KenzornButtonImage(button4, -6.2,  1.10, 12.4, 0.95, "CONTROLS")
 
   // Preserve the original fifth action but give it an accurate, non-promotional label.
   if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
-    button5 = KenzornButtonImage(button5, -11.7, 2.60, 11.9, 1.05, "DEVELOPER TOOLS")
+    button5 = KenzornButtonImage(button5, -6.2, 2.35, 12.4, 0.95, "DEVELOPER TOOLS")
   else
     if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
-      button5 = KenzornButtonImage(button5, -11.7, 2.60, 11.9, 1.05, "THANK YOU")
+      button5 = KenzornButtonImage(button5, -6.2, 2.35, 12.4, 0.95, "THANK YOU")
     else
-      button5 = KenzornButtonImage(button5, -11.7, 2.60, 11.9, 1.05, "SUPPORT THE GAME")
+      button5 = KenzornButtonImage(button5, -6.2, 2.35, 12.4, 0.95, "SUPPORT THE GAME")
 
-  button6 = KenzornButtonImage(button6, -11.7, 3.95, 11.9, 1.05, "HIGH SCORES")
-  button7 = KenzornButtonImage(button7, -11.7, 5.30, 11.9, 1.05, "QUIT")
+  button6 = KenzornButtonImage(button6, -6.2, 3.60, 12.4, 0.95, "HIGH SCORES")
+  button7 = KenzornButtonImage(button7, -6.2, 4.85, 12.4, 0.95, "QUIT")
 
   // All legacy title bars, copyright strips, language flags and duplicated
   // artwork have been removed from this screen.
@@ -105,13 +105,13 @@ for obsolete in [
         raise SystemExit("Menu rewrite verification failed; legacy overlay remains: " + obsolete)
 
 expected = [
-    'KenzornButtonImage(button1, -11.7, -4.15, 11.9, 1.05',
-    'KenzornButtonImage(button8, -11.7, -2.80, 11.9, 1.05',
-    'KenzornButtonImage(button2, -11.7, -1.45, 11.9, 1.05',
-    'KenzornButtonImage(button3, -11.7, -0.10, 11.9, 1.05',
-    'KenzornButtonImage(button4, -11.7,  1.25, 11.9, 1.05',
-    'KenzornButtonImage(button6, -11.7, 3.95, 11.9, 1.05',
-    'KenzornButtonImage(button7, -11.7, 5.30, 11.9, 1.05',
+    'KenzornButtonImage(button1, -6.2, -3.90, 12.4, 0.95',
+    'KenzornButtonImage(button8, -6.2, -2.65, 12.4, 0.95',
+    'KenzornButtonImage(button2, -6.2, -1.40, 12.4, 0.95',
+    'KenzornButtonImage(button3, -6.2, -0.15, 12.4, 0.95',
+    'KenzornButtonImage(button4, -6.2,  1.10, 12.4, 0.95',
+    'KenzornButtonImage(button6, -6.2, 3.60, 12.4, 0.95',
+    'KenzornButtonImage(button7, -6.2, 4.85, 12.4, 0.95',
 ]
 for token in expected:
     if token not in main:
