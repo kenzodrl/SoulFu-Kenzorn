@@ -859,7 +859,7 @@ jobs:
           set -euo pipefail
           python3 patches/rewrite-kenzorn-main-menu.py
           grep -nF 'KenzornMainMenuActions()' source-tree/datadir/WMAIN.SRC
-          grep -nF 'WindowBorder(FALSE, -7.0, -5.2, 14.0, 11.5, BORDER_FULL)' source-tree/datadir/WMAIN.SRC
+          grep -nF 'WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)' source-tree/datadir/WMAIN.SRC
 
       - name: Prepare Windows libraries
         working-directory: source-tree
