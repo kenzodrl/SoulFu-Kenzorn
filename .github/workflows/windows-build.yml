@@ -64,7 +64,7 @@ jobs:
           start = anchors[0]
           window = lines[start:start + 5]
           target = "    self.aistate == STANDARD_AISTATE_ATTACK_FOLLOW"
-          matches = [i for i, line in enumerate(window) if line.rstrip("\\r\\n") == target]
+          matches = [i for i, line in enumerate(window) if line.strip() == target.strip()]
           if len(matches) != 1:
               raise SystemExit(f"Lote 4 aborted: expected one state comparison under shield rule, found {len(matches)}.")
 
