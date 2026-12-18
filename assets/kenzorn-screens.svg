@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100d28"/><stop offset=".38" stop-color="#30234d"/><stop offset=".72" stop-color="#9d385d"/><stop offset="1" stop-color="#f4a24e"/></linearGradient>
+ <linearGradient id="sky2" x2="0" y2="1"><stop stop-color="#0b1027"/><stop offset=".48" stop-color="#34264e"/><stop offset=".82" stop-color="#d45a52"/><stop offset="1" stop-color="#ffc16a"/></linearGradient>
+ <linearGradient id="stone" x2=".9" y2="1"><stop stop-color="#826179"/><stop offset=".35" stop-color="#54405e"/><stop offset=".72" stop-color="#322b45"/><stop offset="1" stop-color="#171c30"/></linearGradient>
+ <linearGradient id="stoneDark" x2="1" y2="1"><stop stop-color="#55435d"/><stop offset="1" stop-color="#171728"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff3a7"/><stop offset=".22" stop-color="#f6d16d"/><stop offset=".52" stop-color="#c27a2b"/><stop offset=".77" stop-color="#83421b"/><stop offset="1" stop-color="#f1c35c"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#c4313c"/><stop offset=".48" stop-color="#851727"/><stop offset="1" stop-color="#3c0b1c"/></linearGradient>
+ <linearGradient id="parchment" x2="0" y2="1"><stop stop-color="#ffe4a1"/><stop offset=".42" stop-color="#dbab65"/><stop offset="1" stop-color="#9d5f35"/></linearGradient>
+ <linearGradient id="steel" x2="1" y2="1"><stop stop-color="#f1f0df"/><stop offset=".3" stop-color="#9eabc2"/><stop offset=".65" stop-color="#46516a"/><stop offset="1" stop-color="#d6d4c5"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff1a0"/><stop offset=".34" stop-color="#ffbd55"/><stop offset="1" stop-color="#f16b49" stop-opacity="0"/></radialGradient>
+ <radialGradient id="fire"><stop stop-color="#fff2a6"/><stop offset=".34" stop-color="#ffb339"/><stop offset=".7" stop-color="#ee5729"/><stop offset="1" stop-color="#d33c20" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+ <pattern id="brick" width="74" height="42" patternUnits="userSpaceOnUse">
+  <path d="M1 1H72V40H1Z" fill="none" stroke="#171729" stroke-width="5"/>
+  <path d="M5 5H66M6 8H33" stroke="#b17c79" stroke-opacity=".38" stroke-width="3"/>
+  <path d="M37 23H67" stroke="#e2a17a" stroke-opacity=".2" stroke-width="2"/>
+ </pattern>
+ <pattern id="cobble" width="88" height="48" patternUnits="userSpaceOnUse">
+  <path d="M2 4L39 1 44 20 3 24Z M48 2L85 6 82 25 49 20Z M4 28L40 27 44 46 0 47Z M48 27L85 28 88 47 49 46Z" fill="#665066" stroke="#171726" stroke-width="4"/>
+  <path d="M8 8L32 6M54 8L77 11M9 33L33 32" stroke="#b27e70" stroke-opacity=".5" stroke-width="3"/>
+ </pattern>
+</defs>
+<!-- TITLE / FIRST SPLASH -->
+<g transform="translate(0 0)">
+ <rect width="512" height="512" fill="#0b0a1b"/>
+ <g transform="translate(0 112)">
+  <rect width="512" height="288" fill="url(#sky)"/>
+  <circle cx="257" cy="153" r="120" fill="url(#sun)"/>
+  <path d="M0 155L44 125 78 139 121 105 158 137 199 112 231 133 271 106 310 133 351 103 385 131 428 108 468 135 512 106V230H0Z" fill="#31243e"/>
+  <path d="M0 189L38 155 77 177 116 145 151 178 190 153 231 182 273 148 311 179 354 145 394 175 440 147 482 175 512 155V238H0Z" fill="#201d35"/>
+  <path d="M331 197V147H343V126H356V147H368V114H383V132H395V100H412V132H425V114H439V151H452V197Z" fill="#171729" stroke="#5c3a51" stroke-width="3"/>
+  <g fill="#ffc16b"><rect x="352" y="150" width="5" height="10"/><rect x="388" y="139" width="5" height="10"/><rect x="416" y="148" width="5" height="10"/></g>
+  <!-- castle arch and stone framing -->
+  <path d="M0 0H512V66Q448 9 395 53L369 82 340 48 311 31 282 44 256 28 227 44 199 31 170 50 143 81 111 51 76 31 0 62Z" fill="#201b2e" stroke="#4e3a56" stroke-width="28"/>
+  <path d="M0 0H512V66Q448 9 395 53L369 82 340 48 311 31 282 44 256 28 227 44 199 31 170 50 143 81 111 51 76 31 0 62Z" fill="none" stroke="#9a6b6d" stroke-width="5"/>
+  <path d="M0 0H62V288H0ZM450 0H512V288H450Z" fill="url(#stone)"/>
+  <path d="M0 0H62V288H0ZM450 0H512V288H450Z" fill="url(#brick)" opacity=".72"/>
+  <g fill="#71556c" stroke="#1a192b" stroke-width="4">
+   <path d="M0 0H64V37H0Z"/><path d="M0 43H64V83H0Z"/><path d="M0 91H64V132H0Z"/><path d="M0 140H64V181H0Z"/><path d="M0 188H64V231H0Z"/><path d="M0 239H64V288H0Z"/>
+   <path d="M448 0H512V37H448Z"/><path d="M448 43H512V83H448Z"/><path d="M448 91H512V132H448Z"/><path d="M448 140H512V181H448Z"/><path d="M448 188H512V231H448Z"/><path d="M448 239H512V288H448Z"/>
+  </g>
+  <!-- standards -->
+  <path d="M67 28H123L116 156 96 184 77 156Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M77 47H113L108 148 95 167 83 147Z" fill="none" stroke="#edc56e" stroke-width="2"/>
+  <path d="M95 65L108 83 95 101 82 83Z M95 101V135" fill="none" stroke="#ffd88a" stroke-width="4"/>
+  <path d="M390 28H446L435 156 415 184 398 156Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M400 47H436L429 148 415 167 405 147Z" fill="none" stroke="#edc56e" stroke-width="2"/>
+  <path d="M418 65L431 83 418 101 405 83Z M418 101V135" fill="none" stroke="#ffd88a" stroke-width="4"/>
+  <!-- torches -->
+  <g>
+   <path d="M16 103H48L43 122H21Z" fill="#3b2934" stroke="url(#gold)" stroke-width="3"/>
+   <path d="M27 104Q10 80 31 51Q39 77 50 97Q48 116 32 119Z" fill="#f15a29"/>
+   <path d="M30 104Q22 80 35 64Q42 86 41 104Z" fill="#ffdb79"/>
+   <path d="M464 103H496L491 122H469Z" fill="#3b2934" stroke="url(#gold)" stroke-width="3"/>
+   <path d="M470 104Q453 80 474 51Q482 77 493 97Q491 116 475 119Z" fill="#f15a29"/>
+   <path d="M474 104Q466 80 479 64Q486 86 485 104Z" fill="#ffdb79"/>
+   <ellipse cx="34" cy="87" rx="34" ry="45" fill="url(#fire)" opacity=".62" filter="url(#soft)"/>
+   <ellipse cx="478" cy="87" rx="34" ry="45" fill="url(#fire)" opacity=".62" filter="url(#soft)"/>
+  </g>
+  <!-- floor -->
+  <path d="M0 226Q110 208 205 229Q330 207 512 226V288H0Z" fill="#252035"/>
+  <path d="M0 226Q110 208 205 229Q330 207 512 226V288H0Z" fill="url(#cobble)"/>
+  <!-- sword, coins, chest -->
+  <path d="M16 225L42 142 56 137 47 230Z" fill="#b71d2c" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M39 143L48 94 54 88 55 144Z" fill="url(#steel)" stroke="#543648" stroke-width="2"/>
+  <path d="M27 151L64 140 68 150 31 164Z" fill="url(#gold)" stroke="#704021" stroke-width="3"/>
+  <path d="M46 94L42 73 49 61 56 96Z" fill="#9b5526" stroke="url(#gold)" stroke-width="3"/>
+  <g fill="#f4c35b" stroke="#8c4a24" stroke-width="2"><ellipse cx="57" cy="269" rx="12" ry="5"/><ellipse cx="75" cy="279" rx="13" ry="5"/><ellipse cx="97" cy="269" rx="11" ry="5"/><ellipse cx="111" cy="281" rx="10" ry="4"/></g>
+  <path d="M416 229Q423 199 459 205Q493 204 502 230V271H415Z" fill="#7e3b1d" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M415 231Q423 199 459 205Q493 204 502 230L490 241H426Z" fill="#c48333" stroke="#f2c25c" stroke-width="3"/>
+  <rect x="424" y="235" width="67" height="36" fill="#6a2b1b" stroke="#d89d4a" stroke-width="3"/>
+  <path d="M457 237V270" stroke="#d89d4a" stroke-width="3"/><rect x="450" y="247" width="15" height="15" fill="#f2c25c" stroke="#69361c" stroke-width="2"/>
+  <g fill="#eeb34c" stroke="#84401f" stroke-width="1"><ellipse cx="391" cy="277" rx="10" ry="4"/><ellipse cx="405" cy="283" rx="9" ry="4"/><ellipse cx="489" cy="284" rx="12" ry="4"/></g>
+ </g>
+</g>
+<!-- CREDITS SCREEN -->
+<g transform="translate(512 0)">
+ <rect width="512" height="512" fill="#0b0a1b"/>
+ <g transform="translate(0 112)">
+  <rect width="512" height="288" fill="url(#sky2)"/>
+  <path d="M0 171L44 134 81 157 121 122 157 156 195 128 231 152 264 127 300 156 340 120 383 153 421 121 464 155 512 125V230H0Z" fill="#241d37"/>
+  <path d="M0 202L42 177 89 191 127 164 169 192 214 164 257 191 303 162 345 189 389 161 431 187 474 163 512 184V238H0Z" fill="#17182e"/>
+  <path d="M0 0H512V74Q448 8 393 52L365 80 341 51 310 28 281 43 255 27 227 44 197 29 170 52 140 79 110 51 75 30 0 62Z" fill="#1d182c" stroke="#564057" stroke-width="30"/>
+  <path d="M0 0H512V74Q448 8 393 52L365 80 341 51 310 28 281 43 255 27 227 44 197 29 170 52 140 79 110 51 75 30 0 62Z" fill="none" stroke="#a47770" stroke-width="5"/>
+  <path d="M0 0H61V288H0ZM451 0H512V288H451Z" fill="url(#stone)"/>
+  <path d="M0 0H61V288H0ZM451 0H512V288H451Z" fill="url(#brick)" opacity=".76"/>
+  <g fill="#6a5064" stroke="#1b182a" stroke-width="4">
+   <path d="M0 0H64V40H0Z"/><path d="M0 49H64V94H0Z"/><path d="M0 102H64V148H0Z"/><path d="M0 156H64V204H0Z"/><path d="M0 211H64V255H0Z"/>
+   <path d="M448 0H512V40H448Z"/><path d="M448 49H512V94H448Z"/><path d="M448 102H512V148H448Z"/><path d="M448 156H512V204H448Z"/><path d="M448 211H512V255H448Z"/>
+  </g>
+  <path d="M75 26H125L119 157 100 181 82 157Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M387 26H438L430 157 410 181 394 157Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M100 55L112 75 100 95 88 75Z M410 55L422 75 410 95 398 75Z" fill="none" stroke="#f6cd77" stroke-width="4"/>
+  <g>
+   <path d="M19 103H50L46 121H23Z" fill="#392633" stroke="url(#gold)" stroke-width="3"/>
+   <path d="M26 103Q12 79 34 50Q40 78 52 96Q47 119 32 118Z" fill="#f15a29"/><path d="M30 104Q26 80 37 65Q43 86 42 105Z" fill="#ffe08a"/>
+   <path d="M463 103H494L490 121H467Z" fill="#392633" stroke="url(#gold)" stroke-width="3"/>
+   <path d="M470 103Q456 79 478 50Q484 78 496 96Q491 119 476 118Z" fill="#f15a29"/><path d="M474 104Q470 80 481 65Q487 86 486 105Z" fill="#ffe08a"/>
+  </g>
+  <!-- large blank parchment reserved for credit -->
+  <path d="M101 68L119 56 137 64 154 56 172 66 191 56 210 67 230 56 252 67 273 56 293 66 313 56 332 65 350 56 369 66 389 58 410 71 402 205 385 215 365 207 346 217 326 207 306 216 285 207 265 217 245 207 225 216 205 207 184 217 164 207 144 216 124 206 108 215Z" fill="#8b5332" opacity=".8" stroke="#4b2d29" stroke-width="6"/>
+  <path d="M109 69L128 62 146 68 166 61 184 70 203 62 222 70 242 61 261 70 282 61 301 70 321 61 341 70 361 61 381 70 400 64 392 198 373 205 354 197 334 205 314 197 294 205 275 197 255 205 235 197 215 205 195 197 175 205 155 197 135 205 119 195Z" fill="url(#parchment)" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M128 89Q255 80 379 90M133 184Q252 194 376 184" stroke="#9a5a30" stroke-width="3" opacity=".7"/>
+  <path d="M151 105H361M159 169H355" stroke="#b77a42" stroke-width="2" opacity=".6"/>
+  <path d="M240 88L255 103 270 88" fill="none" stroke="#8a4a29" stroke-width="4"/>
+  <!-- book and quill still lifes -->
+  <path d="M10 231L82 215 120 250 38 272Z" fill="#6e1b2a" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M15 228L77 215 111 248 42 263Z" fill="#9c3b31" stroke="#e7b25f" stroke-width="2"/>
+  <path d="M30 242L86 230" stroke="#f4d58b" stroke-width="2"/>
+  <path d="M444 240Q457 201 482 204Q473 224 454 251Z" fill="#e5d9ae" stroke="#7a533a" stroke-width="2"/>
+  <path d="M451 245L483 199" stroke="#593f30" stroke-width="3"/>
+  <path d="M410 270H493V284H410Z" fill="#6d3c24" stroke="url(#gold)" stroke-width="2"/>
+  <path d="M415 268H487L482 277H419Z" fill="#b17a42"/>
+  <path d="M0 259H512V288H0Z" fill="url(#cobble)" opacity=".8"/>
+ </g>
+</g>
+<!-- LOADING SCREEN -->
+<g transform="translate(0 512)">
+ <rect width="512" height="512" fill="#0a0b1a"/>
+ <g transform="translate(0 112)">
+  <rect width="512" height="288" fill="url(#sky2)"/>
+  <circle cx="253" cy="139" r="102" fill="url(#sun)"/>
+  <circle cx="253" cy="157" r="25" fill="#ffc768" opacity=".85"/>
+  <path d="M0 151L40 126 78 142 115 109 151 140 190 112 225 139 259 110 295 138 337 108 374 136 415 107 456 140 512 109V225H0Z" fill="#45304c"/>
+  <path d="M0 183L47 151 90 176 132 143 173 171 214 142 253 172 293 144 337 174 377 143 420 174 464 145 512 177V235H0Z" fill="#241e37"/>
+  <path d="M0 213L53 181 101 211 147 181 190 213 235 181 283 210 329 180 374 208 421 181 466 210 512 183V264H0Z" fill="#171a30"/>
+  <!-- distant castle on right -->
+  <path d="M322 188V140H335V120H346V140H357V98H371V116H382V82H400V117H413V98H427V137H441V188Z" fill="#171527" stroke="#4b334b" stroke-width="3"/>
+  <g fill="#ffc56d"><rect x="349" y="149" width="5" height="10"/><rect x="374" y="127" width="5" height="10"/><rect x="401" y="107" width="5" height="10"/><rect x="424" y="146" width="5" height="10"/></g>
+  <!-- layered valley cliffs and pine silhouettes -->
+  <path d="M0 181L23 141 37 175 53 124 69 174 84 146 99 201Z" fill="#14192e"/>
+  <path d="M411 214L430 152 443 183 461 127 479 185 492 154 512 213Z" fill="#12182b"/>
+  <path d="M0 226Q90 184 169 224T332 216T512 219V288H0Z" fill="#171b30"/>
+  <path d="M0 233Q120 196 227 232T512 228V288H0Z" fill="url(#cobble)" opacity=".55"/>
+  <path d="M0 268Q92 249 160 271T300 266T512 267V288H0Z" fill="#101728"/>
+ </g>
+</g>
+<!-- MAIN MENU SCREEN -->
+<g transform="translate(512 512)">
+ <rect width="512" height="512" fill="#090b1b"/>
+ <g transform="translate(0 112)">
+  <rect width="512" height="288" fill="url(#sky)"/>
+  <circle cx="257" cy="143" r="85" fill="url(#sun)" opacity=".74"/>
+  <path d="M0 144L42 119 74 137 111 103 150 137 188 110 225 137 264 107 306 138 343 103 383 137 419 108 460 138 512 111V223H0Z" fill="#382748"/>
+  <path d="M0 183L37 152 78 176 119 145 159 178 202 149 244 178 285 148 327 179 371 147 412 178 456 148 512 182V243H0Z" fill="#1d1e35"/>
+  <path d="M331 195V145H342V124H355V145H365V111H378V129H391V88H409V126H420V107H435V144H449V195Z" fill="#16172a" stroke="#564052" stroke-width="3"/>
+  <g fill="#ffd07a"><rect x="351" y="153" width="5" height="10"/><rect x="382" y="136" width="5" height="10"/><rect x="407" y="105" width="5" height="10"/><rect x="430" y="150" width="5" height="10"/></g>
+  <!-- arch top and thick stone surround -->
+  <path d="M0 0H512V63Q451 8 397 48L369 76 341 47 311 29 283 43 256 27 228 43 198 29 170 49 143 76 110 47 76 27 0 58Z" fill="#1b182a" stroke="#5d405c" stroke-width="28"/>
+  <path d="M0 0H512V63Q451 8 397 48L369 76 341 47 311 29 283 43 256 27 228 43 198 29 170 49 143 76 110 47 76 27 0 58Z" fill="none" stroke="#a57876" stroke-width="5"/>
+  <path d="M0 0H61V288H0ZM451 0H512V288H451Z" fill="url(#stone)"/>
+  <path d="M0 0H61V288H0ZM451 0H512V288H451Z" fill="url(#brick)" opacity=".76"/>
+  <g fill="#73566b" stroke="#19182a" stroke-width="4">
+   <path d="M0 0H64V38H0Z"/><path d="M0 47H64V89H0Z"/><path d="M0 97H64V141H0Z"/><path d="M0 148H64V193H0Z"/><path d="M0 200H64V246H0Z"/>
+   <path d="M448 0H512V38H448Z"/><path d="M448 47H512V89H448Z"/><path d="M448 97H512V141H448Z"/><path d="M448 148H512V193H448Z"/><path d="M448 200H512V246H448Z"/>
+  </g>
+  <!-- red banners -->
+  <path d="M69 24H126L118 165 98 191 80 165Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M81 45H115L110 153 98 174 86 153Z" fill="none" stroke="#f0c46d" stroke-width="2"/>
+  <path d="M98 67L111 85 98 103 85 85Z M98 103V137" fill="none" stroke="#f7d489" stroke-width="4"/>
+  <path d="M385 24H442L430 165 412 191 396 165Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M397 45H431L424 153 412 174 402 153Z" fill="none" stroke="#f0c46d" stroke-width="2"/>
+  <path d="M414 67L427 85 414 103 401 85Z M414 103V137" fill="none" stroke="#f7d489" stroke-width="4"/>
+  <!-- torches -->
+  <g>
+   <path d="M18 102H50L45 122H22Z" fill="#392833" stroke="url(#gold)" stroke-width="3"/>
+   <path d="M27 106Q12 81 33 51Q39 78 51 98Q48 118 32 119Z" fill="#f25b29"/><path d="M30 105Q24 80 37 65Q43 88 42 105Z" fill="#ffde79"/>
+   <path d="M462 102H494L490 122H467Z" fill="#392833" stroke="url(#gold)" stroke-width="3"/>
+   <path d="M470 106Q455 81 476 51Q483 78 495 98Q491 118 475 119Z" fill="#f25b29"/><path d="M473 105Q468 80 480 65Q487 88 485 105Z" fill="#ffde79"/>
+  </g>
+  <ellipse cx="256" cy="194" rx="135" ry="47" fill="#0b1025" opacity=".35"/>
+  <!-- stone floor -->
+  <path d="M0 226Q100 206 190 229Q315 207 512 226V288H0Z" fill="#272136"/>
+  <path d="M0 226Q100 206 190 229Q315 207 512 226V288H0Z" fill="url(#cobble)"/>
+  <!-- sword and coins on left -->
+  <path d="M0 221L36 150 51 144 39 238Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M31 150L38 98 46 90 49 151Z" fill="url(#steel)" stroke="#4a4656" stroke-width="2"/>
+  <path d="M17 155L54 144 59 154 22 167Z" fill="url(#gold)" stroke="#6f3e22" stroke-width="3"/>
+  <path d="M38 98L33 74 42 61 49 101Z" fill="#8b542a" stroke="url(#gold)" stroke-width="3"/>
+  <g fill="#f3bf55" stroke="#84471f" stroke-width="2"><ellipse cx="64" cy="267" rx="12" ry="5"/><ellipse cx="84" cy="281" rx="11" ry="5"/><ellipse cx="104" cy="270" rx="12" ry="5"/></g>
+  <!-- potion and chest -->
+  <path d="M389 223H406V236L414 252V276Q398 287 380 276V252L389 236Z" fill="#2f91c8" stroke="#c5e7f2" stroke-width="3"/>
+  <rect x="389" y="214" width="17" height="10" fill="#ae752e" stroke="#f2c86a" stroke-width="2"/>
+  <path d="M383 252Q398 243 412 252V272Q398 279 383 272Z" fill="#77dcff" opacity=".6"/>
+  <path d="M438 239Q448 206 481 210Q507 216 509 242V278H436Z" fill="#78391f" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M438 239Q450 204 481 210Q505 214 509 241L494 251H447Z" fill="#c98633" stroke="#f3c15c" stroke-width="3"/>
+  <rect x="446" y="244" width="55" height="33" fill="#6a301b" stroke="#d99b43" stroke-width="3"/>
+  <path d="M472 246V276" stroke="#d99b43" stroke-width="3"/>
+  <rect x="466" y="252" width="13" height="15" fill="#e9bd59" stroke="#74361e" stroke-width="2"/>
+  <g fill="#efb846" stroke="#84421c" stroke-width="2"><ellipse cx="415" cy="282" rx="10" ry="4"/><ellipse cx="437" cy="284" rx="11" ry="4"/></g>
+ </g>
+</g>
+</svg>
