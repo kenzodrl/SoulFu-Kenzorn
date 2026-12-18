@@ -834,7 +834,7 @@ jobs:
               raise SystemExit("Could not isolate the legacy language flag block.")
           fs = main.index(start_flags)
           fe = main.index(end_flags, fs)
-          main = main[:fs] + "  // English flag is integrated into the approved menu artwork.\\n" + main[fe:]
+          main = main[:fs] + "  // English flag is integrated into the approved menu artwork.\n" + main[fe:]
 
           legacy_lines = [
               '  WindowBorder(FALSE, -12.0, 14.3, 24, 1, BORDER_LOW_TITLE)',
@@ -851,7 +851,7 @@ jobs:
 
           bubble_path = root / "WBUBBLE.SRC"
           bubble = bubble_path.read_text(encoding="latin-1")
-          zucchini = re.compile(r'(?m)^\\s*// Draw the Zucchini thing\\.\\.\\.\\n\\s*WindowBorder\\([^\\n]+\\)\\n\\s*WindowMegaImage\\([^\\n]+ZUCCHINI\\.RGB"\\)\\n?')
+          zucchini = re.compile(r'(?m)^\s*// Draw the Zucchini thing\.\.\.\n\s*WindowBorder\([^\n]+\)\n\s*WindowMegaImage\([^\n]+ZUCCHINI\.RGB"\)\n?')
           bubble, removed = zucchini.subn("", bubble)
           if removed != 1:
               raise SystemExit("Could not remove the duplicate Zucchini badge overlay.")
