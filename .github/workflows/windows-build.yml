@@ -889,6 +889,8 @@ jobs:
         run: |
           set -euo pipefail
           make --version
+          echo "Inspecting generated WMAIN controller around compiler diagnostics."
+          nl -ba datadir/WMAIN.SRC | sed -n '300,335p'
           make -f Makefile.mingw64
           test -s soulfu.exe
           test -s datafile.sdf
