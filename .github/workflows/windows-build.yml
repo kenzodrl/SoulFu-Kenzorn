@@ -8,6 +8,7 @@ on:
       - lote-4-ai-combat-review
       - lote-5-stability-audit
       - feature/kenzorn-branding
+      - feature/kenzorn-ui-system-rewrite
       - feature/kenzorn-menu-rebuild-2
       - fix/kenzorn-menu-root-cause
 
@@ -33,7 +34,7 @@ jobs:
       - name: Install cross-compilation dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make librsvg2-bin python3-pil fonts-dejavu-core
+          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make librsvg2-bin python3-pil fonts-dejavu-core nsis
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
@@ -860,6 +861,11 @@ jobs:
           print("Menu assets decode before use; atlas text, centered controls and single-copy artwork restored.")
           PY
 
+      - name: Apply unified Kenzorn UI prototype
+        run: |
+          set -euo pipefail
+          python3 patches/apply-kenzorn-ui-prototype.py
+
       - name: Prepare Windows libraries
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
@@ -888,31 +894,30 @@ jobs:
           test -s soulfu.exe
           test -s datafile.sdf
 
-      - name: Assemble portable package
+      - name: Assemble Windows installer payload
         working-directory: source-tree
         run: |
           set -euo pipefail
           mkdir -p dist
           cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
-          cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn — pacote de teste Windows 64-bit
+          test -s dist/soulfu.exe
+          test -s dist/datafile.sdf
+          test -s dist/SDL2.dll
+          test -s dist/SDL2_net.dll
 
-          Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
-          Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
-          precisam permanecer ao lado dele.
+      - name: Compile per-user Windows installer
+        working-directory: .
+        run: |
+          set -euo pipefail
+          makensis -V3 packaging/SoulFu-Kenzorn.nsi
+          test -s source-tree/dist/SoulFu-Kenzorn-Setup.exe
+          file source-tree/dist/SoulFu-Kenzorn-Setup.exe
 
-          Este pacote é uma compilação de teste. A execução em diferentes
-          computadores Windows ainda precisa ser validada.
-          Créditos e licença do projeto original permanecem aplicáveis.
-          EOF
-          cd dist
-          zip -9 -r ../SoulFu-Kenzorn-Windows-x64.zip .
-
-      - name: Upload Windows portable package
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-Windows-x64
-          path: source-tree/SoulFu-Kenzorn-Windows-x64.zip
+          name: SoulFu-Kenzorn-Setup
+          path: source-tree/dist/SoulFu-Kenzorn-Setup.exe
           if-no-files-found: error
           retention-days: 30
