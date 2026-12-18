@@ -85,36 +85,26 @@ main = main.replace(bubble_spawn, "  // Kenzorn menu scene has no legacy quote-b
 # remain unchanged.
 start = main.index(render_anchor)
 end = main.index(flash_anchor, start)
-render = r'''  // SOULFU: KENZORN - rebuilt main-menu presentation.
-  // WKENZBG owns the full-screen castle artwork and baked-in wordmark.
-  // This borderless window establishes one consistent 16x16 UI coordinate space.
+render = r'''  // The approved Kenzorn artwork contains the complete menu composition.
+  // Keep only invisible WindowImage hitboxes so the original actions stay live.
   WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)
 
-  // Menu heading sits below the logo; no opaque legacy panel is drawn.
-  KenzornString("MAIN MENU", 6.2, 0.85, 0.55, WHITE)
-
-  // Eight centered, evenly spaced, interactive actions.
-  button1 = KenzornButtonImage(button1, 2.6, 2.00, 10.8, 0.95, "LOCAL GAME")
-  button8 = KenzornButtonImage(button8, 2.6, 3.20, 10.8, 0.95, "LOAD GAME")
-  button2 = KenzornButtonImage(button2, 2.6, 4.40, 10.8, 0.95, "NETWORK GAME")
-  button3 = KenzornButtonImage(button3, 2.6, 5.60, 10.8, 0.95, "SETTINGS")
-  button4 = KenzornButtonImage(button4, 2.6, 6.80, 10.8, 0.95, "CONTROLS")
-
-  // Keep the original fifth action route and its account-dependent behavior.
-  if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
-    button5 = KenzornButtonImage(button5, 2.6, 8.00, 10.8, 0.95, "DEVELOPER TOOLS")
-  else
-    if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
-      button5 = KenzornButtonImage(button5, 2.6, 8.00, 10.8, 0.95, "THANK YOU")
-    else
-      button5 = KenzornButtonImage(button5, 2.6, 8.00, 10.8, 0.95, "SUPPORT THE GAME")
-
-  button6 = KenzornButtonImage(button6, 2.6, 9.20, 10.8, 0.95, "HIGH SCORES")
-  button7 = KenzornButtonImage(button7, 2.6, 10.40, 10.8, 0.95, "QUIT")
-
-  // No title panel, footer window, language flag, or legacy artwork overlays.
+  button1 = KenzornMenuHitbox(button1, -0.1, 0.9, 16.2, 2.0)
+  button8 = KenzornMenuHitbox(button8, -0.1, 3.1, 16.2, 2.0)
+  button2 = KenzornMenuHitbox(button2, -0.1, 5.3, 16.2, 2.0)
+  button3 = KenzornMenuHitbox(button3, -0.1, 7.5, 16.2, 2.0)
+  button4 = KenzornMenuHitbox(button4, -0.1, 9.7, 16.2, 2.0)
+  button5 = KenzornMenuHitbox(button5, -0.1, 11.9, 16.2, 2.0)
+  button6 = KenzornMenuHitbox(button6, -0.1, 14.1, 16.2, 2.0)
+  button7 = KenzornMenuHitbox(button7, -0.1, 16.3, 16.2, 2.0)
 '''
 main = main[:start] + render + "\n\n" + main[end:]
+
+# The reference artwork already contains the static Settings highlight and cursor.
+# Do not paint the old animated no-player highlight over the baked menu buttons.
+flash_start = main.index(flash_anchor)
+flash_end = main.index("\\n\\n\\n//-----------------------------------------------------------------------", flash_start)
+main = main[:flash_start] + "  timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)\\n" + main[flash_end:]
 
 # Guardrails: fail if old presentation layers or duplicate windows survive.
 if main.count("WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)") != 1:
@@ -134,19 +124,20 @@ for obsolete in [
         raise SystemExit("Menu rewrite verification failed; legacy overlay remains: " + obsolete)
 
 expected = [
-    'KenzornButtonImage(button1, 2.6, 2.00, 10.8, 0.95',
-    'KenzornButtonImage(button8, 2.6, 3.20, 10.8, 0.95',
-    'KenzornButtonImage(button2, 2.6, 4.40, 10.8, 0.95',
-    'KenzornButtonImage(button3, 2.6, 5.60, 10.8, 0.95',
-    'KenzornButtonImage(button4, 2.6, 6.80, 10.8, 0.95',
-    'KenzornButtonImage(button6, 2.6, 9.20, 10.8, 0.95',
-    'KenzornButtonImage(button7, 2.6, 10.40, 10.8, 0.95',
+    'KenzornMenuHitbox(button1, -0.1, 0.9, 16.2, 2.0',
+    'KenzornMenuHitbox(button8, -0.1, 3.1, 16.2, 2.0',
+    'KenzornMenuHitbox(button2, -0.1, 5.3, 16.2, 2.0',
+    'KenzornMenuHitbox(button3, -0.1, 7.5, 16.2, 2.0',
+    'KenzornMenuHitbox(button4, -0.1, 9.7, 16.2, 2.0',
+    'KenzornMenuHitbox(button5, -0.1, 11.9, 16.2, 2.0',
+    'KenzornMenuHitbox(button6, -0.1, 14.1, 16.2, 2.0',
+    'KenzornMenuHitbox(button7, -0.1, 16.3, 16.2, 2.0',
 ]
 for token in expected:
     if token not in main:
-        raise SystemExit("Menu rewrite verification failed; missing new action row: " + token)
-if main.count("KenzornButtonImage(button") != 10:
-    raise SystemExit("Menu rewrite verification failed; expected 10 calls including 3 support states.")
+        raise SystemExit("Menu rewrite verification failed; missing invisible action hitbox: " + token)
+if main.count("KenzornMenuHitbox(button") != 8:
+    raise SystemExit("Menu rewrite verification failed; expected exactly eight invisible action hitboxes.")
 for token in [
     "if(button1 == 250)", "if(button8 == 250)", "if(button2 == 250)",
     "if(button3 == 250)", "if(button4 == 250)", "if(button5 == 250)",
