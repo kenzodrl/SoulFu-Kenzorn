@@ -724,6 +724,110 @@ jobs:
           PY
 
 
+      - name: Fix Kenzorn menu asset loading and restore native menu geometry
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("source-tree/datadir")
+
+          # KMENU.JPG is created by the artwork pipeline, but the background
+          # script requests KMENU.RGB. Decode the JPEG before WKENZBG is spawned.
+          display_path = Path("source-tree/source/display.c")
+          display = display_path.read_text(encoding="latin-1")
+          anchor = '              index = sdf_find_index("KLOAD.JPG");'
+          if display.count(anchor) != 1:
+              raise SystemExit("Could not locate the unique loading asset initialization.")
+          decode = '''              index = sdf_find_index("KMENU.JPG");
+              if(index && decode_jpg(index, "KMENU"))
+              {
+                  index = sdf_find_index("KMENU.RGB");
+                  if(index) display_load_texture(index);
+              }
+
+              index = sdf_find_index("KBTN.JPG");
+              if(index) decode_jpg(index, "KBTN");
+
+          '''
+          display = display.replace(anchor, decode + anchor, 1)
+          display_path.write_text(display, encoding="latin-1")
+
+          # Restore the pixel-atlas renderer. The previous pass replaced it with
+          # WindowString(), which ignored the scale and caused labels to overflow.
+          generic_path = root / "GENERIC.SRC"
+          generic = generic_path.read_text(encoding="latin-1")
+          start = generic.find("int KenzornString(")
+          end = generic.find("int ButtonImage(", start)
+          if start < 0 or end < 0:
+              raise SystemExit("Could not locate the Kenzorn text/button helper block.")
+          helpers = '''int KenzornString(int tag, float x, float y, float scale, int tint)
+            int i, charcode
+            float tx, ty
+            i = 0
+            while(i < StringLength(tag))
+              charcode = StringGetValue(tag, i)
+              tx = (charcode&15)*0.0625
+              ty = (charcode>>4)*0.0625
+              WindowMegaImage(x, y, x+scale, y, x+scale, y+scale, x, y+scale, tx, ty, tx+0.0625, ty+0.0625, tint, ALPHA_NONE, "FILE:=KFONT.RGB")
+              x = x + scale*0.72
+              i++
+            return TRUE
+
+
+          //-----------------------------------------------------------------------
+          int KenzornButtonImage(int value, float x, float y, float w, float h, int tag)
+            float label_x, label_y, label_width, scale
+            scale = 0.92
+            label_width = StringLength(tag)*scale*0.72
+            if(value < 250)
+              value = WindowImage(x, y, w, h, "FILE:KBTN.RGB", NULL, 0)
+            else
+              WindowImage(x+w, y+h, -w, -h, "FILE:KBTN.RGB", NULL, 0)
+              value--
+            label_x = x + (w-label_width)*0.5
+            label_y = y + (h-scale)*0.5
+            KenzornString(tag, label_x, label_y, scale, WHITE)
+            return value
+
+
+          //-----------------------------------------------------------------------
+          '''
+          generic = generic[:start] + helpers + generic[end:]
+          generic_path.write_text(generic, encoding="latin-1")
+
+          # Return to a centered 16-unit menu panel and full-width button hitboxes.
+          main_path = root / "WMAIN.SRC"
+          main = main_path.read_text(encoding="latin-1")
+          old_title = """  WindowBorder(FALSE, 6.5, 2.6, 9.0, 1.05, BORDER_TITLE)
+            KenzornString("MAIN MENU", 0.5, 0.05, 0.78, WHITE)"""
+          new_title = """  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
+            KenzornString("MAIN MENU", 1.85, 0.0, 0.82, WHITE)"""
+          if main.count(old_title) != 1:
+              raise SystemExit("Could not locate the shifted Kenzorn menu title.")
+          main = main.replace(old_title, new_title, 1)
+
+          old_panel = "  WindowBorder(FALSE, 6.5, 3.8, 9.0, 10.0, BORDER_FULL)"
+          new_panel = "  WindowBorder(FALSE, -8.0, -7.0, 16, 16, BORDER_FULL)"
+          if main.count(old_panel) != 1:
+              raise SystemExit("Could not locate the shifted Kenzorn menu panel.")
+          main = main.replace(old_panel, new_panel, 1)
+
+          y_by_button = {"1":"0.0", "8":"2.0", "2":"4.0", "3":"6.0",
+                         "4":"8.0", "5":"10.0", "6":"12.0", "7":"14.0"}
+          pattern = re.compile(r'(KenzornButtonImage\(button(\d+),\s*)[^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,')
+          def restore_button(match):
+              button_id = match.group(2)
+              return match.group(1) + "0.0, " + y_by_button[button_id] + ", 16.0, 2.0,"
+          main, count = pattern.subn(restore_button, main)
+          if count != 13:
+              raise SystemExit("Expected 13 menu button call sites; restored " + str(count))
+          main_path.write_text(main, encoding="latin-1")
+
+          print("Menu assets now decode before use; atlas text and centered 16x16 native menu geometry restored.")
+          PY
+
       - name: Prepare Windows libraries
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
