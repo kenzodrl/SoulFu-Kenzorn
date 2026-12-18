@@ -895,7 +895,14 @@ jobs:
                          "if(button6 == 250)", "if(button7 == 250)"):
               if action not in main:
                   raise SystemExit("Missing original menu action route: " + action)
-          print("Verified: eight original actions, keyboard navigation, and one menu hitbox per action.")
+          for filename in ("WLOADER.SRC", "WSETTING.SRC", "WCONTROL.SRC", "WHISCORE.SRC", "WSPAWN.SRC", "WLEAVE.SRC"):
+              source = Path("source-tree/datadir", filename).read_text(encoding="latin-1")
+              if "KenzornButtonImage(" not in source:
+                  raise SystemExit("Shared Kenzorn button renderer missing from " + filename)
+              import re
+              if re.search(r"(?<!Kenzorn)ButtonImage\\(", source):
+                  raise SystemExit("Legacy standard button renderer remains in " + filename)
+          print("Verified: secondary screens use the shared Kenzorn button renderer.")
           PY
 
       - name: Upload Kenzorn menu preview for visual verification
