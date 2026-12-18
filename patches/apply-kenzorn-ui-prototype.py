@@ -139,7 +139,7 @@ for filename in ("WSETTING.SRC", "WCONTROL.SRC", "WHISCORE.SRC", "WSPAWN.SRC", "
         raise SystemExit("Kenzorn UI prototype: no standard button calls found in " + filename)
     source = source.replace("ButtonImage(", "KenzornButtonImage(")
     path.write_text(source, encoding="latin-1")
-    if re.search(r"(?<!Kenzorn)ButtonImage\\(", source):
+    if re.search(r"(?<!Kenzorn)ButtonImage\(", source):
         raise SystemExit("Kenzorn UI prototype: legacy standard button remains in " + filename)
 
 for token in [
