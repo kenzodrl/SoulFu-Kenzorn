@@ -236,12 +236,12 @@ jobs:
           print("Kenzorn main menu now uses its own logo, serif typeface and interactive enamel buttons.")
           PY
 
-      - name: Render Kenzorn background, logo, buttons and typography
+      - name: Render four Kenzorn screens and interface assets
         run: |
           set -euo pipefail
-          test -s assets/kenzorn-menu.svg
+          test -s assets/kenzorn-screens.svg
           test -s assets/kenzorn-logo.svg
-          rsvg-convert -w 512 -h 512 assets/kenzorn-menu.svg -o /tmp/kenzorn-menu.png
+          rsvg-convert -w 1024 -h 1024 assets/kenzorn-screens.svg -o /tmp/kenzorn-screens.png
           rsvg-convert -w 512 -h 192 assets/kenzorn-logo.svg -o /tmp/kenzorn-logo.png
           python3 - <<'PY'
           from pathlib import Path
@@ -250,22 +250,29 @@ jobs:
 
           out = Path("source-tree/datadir")
           out.mkdir(parents=True, exist_ok=True)
+          sheet = Image.open("/tmp/kenzorn-screens.png").convert("RGB")
+          if sheet.size != (1024, 1024):
+              raise SystemExit("Kenzorn four-screen artwork must render at 1024x1024.")
 
-          background = Image.open("/tmp/kenzorn-menu.png").convert("RGB")
-          if background.size != (512, 512):
-              raise SystemExit("Kenzorn background must be exactly 512x512.")
-          background.save(out / "KENZORN.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
+          scenes = {
+              "KTITLE.JPG": (0, 0),
+              "KCREDITS.JPG": (512, 0),
+              "KLOAD.JPG": (0, 512),
+              "KMENU.JPG": (512, 512),
+          }
+          for filename, (x, y) in scenes.items():
+              scene = sheet.crop((x, y, x+512, y+512))
+              if scene.size != (512, 512):
+                  raise SystemExit("Invalid Kenzorn scene crop: " + filename)
+              scene.save(out / filename, "JPEG", quality=96, optimize=True, subsampling=0)
 
           logo_art = Image.open("/tmp/kenzorn-logo.png").convert("RGB")
           if logo_art.size != (512, 192):
               raise SystemExit("Kenzorn logo source dimensions are invalid.")
-          # SoulFu only accepts power-of-two texture dimensions.
           logo = Image.new("RGB", (512, 256), (0, 0, 0))
           logo.paste(logo_art, (0, 32))
           logo.save(out / "=KLOGO.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
 
-          # A custom 16x16 glyph atlas. The engine addresses each character in a
-          # 1/16th texture cell, so this preserves exact script-font compatibility.
           font_candidates = [
               Path("/usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Bold.ttf"),
               Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"),
@@ -283,56 +290,47 @@ jobs:
               cell_x = (code & 15) * 32
               cell_y = (code >> 4) * 32
               bounds = draw.textbbox((0, 0), ch, font=font, stroke_width=1)
-              glyph_w = bounds[2] - bounds[0]
-              glyph_h = bounds[3] - bounds[1]
-              x = cell_x + (32 - glyph_w) / 2 - bounds[0]
-              y = cell_y + (32 - glyph_h) / 2 - bounds[1] - 1
-              draw.text((x + 1, y + 1), ch, font=font, fill=(80, 34, 18),
+              glyph_w, glyph_h = bounds[2]-bounds[0], bounds[3]-bounds[1]
+              x = cell_x + (32-glyph_w)/2 - bounds[0]
+              y = cell_y + (32-glyph_h)/2 - bounds[1] - 1
+              draw.text((x+1, y+1), ch, font=font, fill=(80, 34, 18),
                         stroke_width=2, stroke_fill=(80, 34, 18))
               draw.text((x, y), ch, font=font, fill=(255, 231, 169),
                         stroke_width=1, stroke_fill=(178, 106, 39))
           atlas.save(out / "=KFONT.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
 
-          # Wide 8:1 game button: burnished red enamel, antique gold bevel and
-          # small corner jewels. Text is rendered separately with KFONT.
           rng = random.Random(29)
           button = Image.new("RGB", (512, 64), (20, 7, 12))
           pixels = button.load()
           for y in range(64):
               t = y / 63.0
-              r = int(205 - 96*t)
-              g = int(77 - 48*t)
-              b = int(34 - 16*t)
+              r, g, b = int(205-96*t), int(77-48*t), int(34-16*t)
               for x in range(512):
                   grain = rng.randint(-5, 5)
                   pixels[x, y] = (max(0, min(255, r+grain)),
                                   max(0, min(255, g+grain//2)),
                                   max(0, min(255, b+grain//3)))
           bd = ImageDraw.Draw(button)
-          bd.rounded_rectangle((2, 2, 509, 61), radius=11, fill=None,
-                               outline=(58, 24, 16), width=3)
-          bd.rounded_rectangle((5, 4, 506, 59), radius=9,
-                               outline=(255, 221, 123), width=4)
-          bd.rounded_rectangle((10, 9, 501, 54), radius=6,
-                               outline=(142, 69, 27), width=2)
+          bd.rounded_rectangle((2, 2, 509, 61), radius=11, outline=(58, 24, 16), width=3)
+          bd.rounded_rectangle((5, 4, 506, 59), radius=9, outline=(255, 221, 123), width=4)
+          bd.rounded_rectangle((10, 9, 501, 54), radius=6, outline=(142, 69, 27), width=2)
           bd.line((18, 12, 494, 12), fill=(255, 233, 166), width=2)
           bd.line((18, 52, 494, 52), fill=(83, 27, 21), width=3)
           for x in (20, 492):
-              bd.polygon([(x, 17), (x+5, 23), (x, 29), (x-5, 23)],
-                         fill=(255, 224, 126), outline=(110, 51, 21))
+              bd.polygon([(x,17),(x+5,23),(x,29),(x-5,23)],
+                         fill=(255,224,126), outline=(110,51,21))
           button.save(out / "KBTN.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
 
-          print("Generated Kenzorn assets:",
-                (out / "KENZORN.JPG").stat().st_size,
-                (out / "=KLOGO.JPG").stat().st_size,
-                (out / "=KFONT.JPG").stat().st_size,
-                (out / "KBTN.JPG").stat().st_size)
+          required = ["KTITLE.JPG", "KCREDITS.JPG", "KLOAD.JPG", "KMENU.JPG",
+                      "=KLOGO.JPG", "=KFONT.JPG", "KBTN.JPG"]
+          for filename in required:
+              path = out / filename
+              if not path.is_file() or path.stat().st_size < 1024:
+                  raise SystemExit("Missing or invalid Kenzorn asset: " + filename)
+              print(filename, path.stat().st_size, "bytes")
           PY
-          test -s source-tree/datadir/KENZORN.JPG
-          test -s source-tree/datadir/=KLOGO.JPG
-          test -s source-tree/datadir/=KFONT.JPG
-          test -s source-tree/datadir/KBTN.JPG
-          file source-tree/datadir/KENZORN.JPG source-tree/datadir/=KLOGO.JPG source-tree/datadir/=KFONT.JPG source-tree/datadir/KBTN.JPG
+          file source-tree/datadir/KTITLE.JPG source-tree/datadir/KCREDITS.JPG source-tree/datadir/KLOAD.JPG source-tree/datadir/KMENU.JPG source-tree/datadir/=KLOGO.JPG source-tree/datadir/=KFONT.JPG source-tree/datadir/KBTN.JPG
+
 
       - name: Apply Kenzorn startup sequence and layered menu background
         run: |
