@@ -8,16 +8,19 @@ start = generic.find("int KenzornButtonImage(")
 end = generic.find("int ButtonImage(", start)
 if start < 0 or end < 0:
     raise SystemExit("Kenzorn UI prototype: shared button helper not found.")
+if "int KenzornString(" not in generic:
+    raise SystemExit("Kenzorn UI prototype: custom Kenzorn typeface helper is missing.")
 helper = '''int KenzornButtonImage(int value, float x, float y, float w, float h, int tag)
-  float length
-  length = StringLength(tag)
+  float length, label_x, label_y
+  length = StringLength(tag)*0.72*0.92
+  label_x = x+(w-length)*0.5
+  label_y = y+((h-0.92)*0.5)
   if(value < 250)
     value = WindowImage(x, y, w, h, "FILE:KBTN.RGB", NULL, 0)
-    WindowString(WHITE, x+(w-length)*0.5, y+((h-1.0)*0.5), tag)
   else
     WindowImage(x+w, y+h, -w, -h, "FILE:KBTN.RGB", NULL, 0)
-    WindowString(WHITE, x+((w-length)*0.5)+0.2, y+((h-0.6)*0.5), tag)
     value--
+  KenzornString(tag, label_x, label_y, 0.92, WHITE)
   return value
 
 
