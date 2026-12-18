@@ -129,6 +129,19 @@ if loader.count(old_one) != 1 or loader.count(old_two) != 1:
 loader = loader.replace(old_one, new_one, 1).replace(old_two, new_two, 1)
 loader_path.write_text(loader, encoding="latin-1")
 
+# Give every standard menu/dialog button the same Kenzorn visual treatment.
+# Keep the vertical list controls on their native specialized renderer.
+for filename in ("WSETTING.SRC", "WCONTROL.SRC", "WHISCORE.SRC", "WSPAWN.SRC", "WLEAVE.SRC"):
+    path = root / filename
+    source = path.read_text(encoding="latin-1")
+    calls = source.count("ButtonImage(")
+    if calls == 0:
+        raise SystemExit("Kenzorn UI prototype: no standard button calls found in " + filename)
+    source = source.replace("ButtonImage(", "KenzornButtonImage(")
+    path.write_text(source, encoding="latin-1")
+    if "ButtonImage(" in source:
+        raise SystemExit("Kenzorn UI prototype: legacy standard button remains in " + filename)
+
 for token in [
     'MAPGEN.SetCurrentRoom(room)',
     'SystemSet(SYS_LOAD, slot_load+1, 0, 0)',
