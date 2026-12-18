@@ -64,10 +64,10 @@ if count != 13:
     raise SystemExit(f"Kenzorn UI prototype: expected 13 main-menu button call sites, found {count}.")
 
 # Keep keyboard focus and edge-trigger state in unused WMAIN window properties.
-defines = """#define menu_selection self.stat19l
-#define menu_up_last self.stat19h
-#define menu_down_last self.stat20l
-#define menu_confirm_last self.stat20h
+defines = """#define menu_selection self.stat16h
+#define menu_up_last self.stat17l
+#define menu_down_last self.stat17h
+#define menu_confirm_last self.stat18h
 
 """
 if main.count("#define menu_selection") == 0:

@@ -93,21 +93,29 @@ render = r'''  // The approved Kenzorn artwork contains the complete menu compos
   // Hitboxes are mapped to the eight parchment buttons in the approved 16:9 scene.
   // The scene fills a 16x16 virtual viewport; each row is independently clickable.
   button1 = KenzornMenuHitbox(button1, 11.08, 9.88, 1.86, 0.38, menu_selection == 0)
-  if(button1 > 0 && button1 < 250) menu_selection = 0
+  if(button1 > 0 && button1 < 250)
+    menu_selection = 0
   button8 = KenzornMenuHitbox(button8, 11.08, 10.35, 1.86, 0.38, menu_selection == 1)
-  if(button8 > 0 && button8 < 250) menu_selection = 1
+  if(button8 > 0 && button8 < 250)
+    menu_selection = 1
   button2 = KenzornMenuHitbox(button2, 11.08, 10.82, 1.86, 0.38, menu_selection == 2)
-  if(button2 > 0 && button2 < 250) menu_selection = 2
+  if(button2 > 0 && button2 < 250)
+    menu_selection = 2
   button3 = KenzornMenuHitbox(button3, 11.08, 11.29, 1.86, 0.38, menu_selection == 3)
-  if(button3 > 0 && button3 < 250) menu_selection = 3
+  if(button3 > 0 && button3 < 250)
+    menu_selection = 3
   button4 = KenzornMenuHitbox(button4, 11.08, 11.76, 1.86, 0.38, menu_selection == 4)
-  if(button4 > 0 && button4 < 250) menu_selection = 4
+  if(button4 > 0 && button4 < 250)
+    menu_selection = 4
   button5 = KenzornMenuHitbox(button5, 11.08, 12.23, 1.86, 0.38, menu_selection == 5)
-  if(button5 > 0 && button5 < 250) menu_selection = 5
+  if(button5 > 0 && button5 < 250)
+    menu_selection = 5
   button6 = KenzornMenuHitbox(button6, 11.08, 12.70, 1.86, 0.38, menu_selection == 6)
-  if(button6 > 0 && button6 < 250) menu_selection = 6
+  if(button6 > 0 && button6 < 250)
+    menu_selection = 6
   button7 = KenzornMenuHitbox(button7, 11.08, 13.17, 1.86, 0.38, menu_selection == 7)
-  if(button7 > 0 && button7 < 250) menu_selection = 7
+  if(button7 > 0 && button7 < 250)
+    menu_selection = 7
 '''
 main = main[:start] + render + "\n\n" + main[end:]
 
@@ -115,7 +123,7 @@ main = main[:start] + render + "\n\n" + main[end:]
 # Do not paint the old animated no-player highlight over the baked menu buttons.
 flash_start = main.index(flash_anchor)
 flash_end = main.index("\n\n\n//-----------------------------------------------------------------------", flash_start)
-main = main[:flash_start] + "  timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)\n" + main[flash_end:]
+main = main[:flash_start] + "  // No legacy timer overlay is used in the rebuilt menu.\n" + main[flash_end:]
 
 # Guardrails: fail if old presentation layers or duplicate windows survive.
 if main.count("WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)") != 1:
