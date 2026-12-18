@@ -139,7 +139,7 @@ jobs:
 
           old_title = '  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))'
           new_title = '''  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
-            KenzornString("MAIN MENU", -3.3, -7.9, 0.72, WHITE)'''
+  KenzornString("MAIN MENU", 2.15, 0.0, 0.72, WHITE)'''
           if text.count(old_title) != 1:
               raise SystemExit("Branding aborted: expected original main-menu title bar exactly once.")
           text = text.replace(old_title, new_title, 1)
@@ -147,19 +147,20 @@ jobs:
           old_web = '  WindowString(WHITE, 0.0, 0.1, "www.AaronBishopGames.com")'
           if text.count(old_web) != 1:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
-          text = text.replace(old_web, '  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)', 1)
+          text = text.replace(old_web, '  KenzornString("WWW.AARONBISHOPGAMES.COM", 7.7, 0.1, 0.48, WHITE)', 1)
 
           copyright_line = next((line for line in text.splitlines() if "Copyright 2007, Aaron Bishop" in line), None)
           rights_line = next((line for line in text.splitlines() if "StringLanguage(62)" in line and "WindowString" in line), None)
           if not copyright_line or not rights_line:
               raise SystemExit("Branding aborted: could not locate both original copyright lines.")
-          text = text.replace(copyright_line, '  KenzornString("COPYRIGHT 2007 AARON BISHOP", -5.5, 0.0, 0.55, WHITE)', 1)
-          text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", -3.8, 1.0, 0.55, WHITE)', 1)
+          text = text.replace(copyright_line, '  KenzornString("COPYRIGHT 2007 AARON BISHOP", 9.6, 0.1, 0.55, WHITE)', 1)
+          text = text.replace(rights_line, '  KenzornString("ALL RIGHTS RESERVED", 11.2, 1.0, 0.55, WHITE)', 1)
           old_background = '  // Title bar (no drag)'
-          new_background = '''  // Independent title artwork; scenery is rendered behind the menu elements.
-            WindowMegaImage(-10.0,-17.0, 10.0,-17.0, 10.0,-7.0, -10.0,-7.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
+          new_background = '''  // Place the Kenzorn logo using its own border origin.
+  WindowBorder(FALSE, -10.0, -18.0, 20, 6, BORDER_NONE)
+  WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,6.0, 0.0,6.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
-            // Title bar (no drag)'''
+  // Title bar (no drag)'''
           if text.count(old_background) != 1:
               raise SystemExit("Branding aborted: expected one main-menu title-bar anchor.")
           text = text.replace(old_background, new_background, 1)
@@ -177,7 +178,7 @@ jobs:
           text = text.replace('"FILE:=RED.RGB"', '"FILE:KBTN.RGB"')
 
           # Add a compact version label beneath the retained Aaron Bishop credits.
-          version_line = '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)\n  KenzornString("SOULFU: KENZORN V0.5.0", -4.0, 0.15, 0.46, WHITE)'
+          version_line = '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)\n  KenzornString("SOULFU: KENZORN V0.5.0", 5.4, 0.1, 0.46, WHITE)'
           if version_line not in text:
               text = text.replace('  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)',
                                   '  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)\n' + version_line, 1)
@@ -342,22 +343,43 @@ jobs:
 
           root = Path("source-tree/datadir")
 
-          # WBUBBLE owns the background behind the mascot and quotation.
-          # Replace its original green/black gradient in-place to preserve z-order.
-          bubble_path = root / "WBUBBLE.SRC"
-          bubble_text = bubble_path.read_text(encoding="latin-1")
-          old_gradient = '  WindowMegaImage(-40.0,-6.0,    7.0,-6.0,    7.0,28.0,   -40.0,28.0,   0.02,0.02,  0.98,0.98,  GREEN_COLOR,   ALPHA_NONE,  "FILE:GRADIENT.RGB")'
-          new_gradient = '''  WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
-            WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
-            WindowBorder(FALSE, -5.0+val, -6.0, 10, 14, BORDER_NONE)'''
-          if bubble_text.count(old_gradient) != 1:
-              raise SystemExit("Could not identify the unique legacy gradient behind the mascot.")
-          bubble_text = bubble_text.replace(old_gradient, new_gradient, 1)
-          bubble_path.write_text(bubble_text, encoding="latin-1")
+          # Create a dedicated full-screen background at the virtual screen centre.
+          # WBUBBLE is left to draw only the mascot and speech balloon above it.
+          background_script = r'''Spawn()
+            int self
+            self = FindSelf()
 
-          # Always show the Kenzorn opening sequence, including with old CONFIG.DAT files.
+
+          //-----------------------------------------------------------------------
+          Refresh()
+            int scaling
+            float virtual_w, virtual_h, texture_w, texture_h
+            scaling = FileReadByte("FILE:CONFIG.DAT", 64)<<8
+            SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
+            virtual_w = SystemGet(SYS_SCREENPARAMS, 0, 2)
+            virtual_h = SystemGet(SYS_SCREENPARAMS, 0, 3)
+            texture_w = virtual_w / 9.413333
+            texture_h = virtual_h / 9.413333
+            WindowBorder(FALSE, -texture_w*0.5, -texture_h*0.5, 0, 0, BORDER_NONE)
+            WindowMegaImage(0.0,0.0, texture_w,0.0, texture_w,texture_h, 0.0,texture_h, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
+            SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
+
+
+          //-----------------------------------------------------------------------
+          '''
+          background_path = root / "WKENZBG.SRC"
+          background_path.write_text(background_script, encoding="latin-1")
+
           screen_path = root / "WSCREEN.SRC"
           screen_text = screen_path.read_text(encoding="latin-1")
+          pattern = re.compile(r'(?m)^(\\s*)Spawn\\(WINDOW, midx, 150\\.0, 1\\.0, "FILE:WMAIN\\.RUN"\\)$')
+          screen_text, replacements = pattern.subn(
+              lambda m: m.group(1) + 'Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WKENZBG.RUN")\\n' + m.group(0),
+              screen_text
+          )
+          if replacements != 3:
+              raise SystemExit("Expected 3 WSCREEN main-menu spawn paths for the background layer; found " + str(replacements))
+
           old_skip = "  skip_intro = (FileReadByte(file, 71)>>1)&1"
           new_skip = "  skip_intro = FALSE  // Always show the Kenzorn opening sequence."
           if screen_text.count(old_skip) != 1:
@@ -382,6 +404,7 @@ jobs:
           //-----------------------------------------------------------------------
           Refresh()
             int self, scaling, i
+            float virtual_w, virtual_h, texture_w, texture_h
             self = FindSelf()
 
             if(mode < 2)
@@ -394,19 +417,24 @@ jobs:
 
               SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
               SystemSet(SYS_TOPWINDOW, 0, 0, 0)
-              WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
-              WindowMegaImage(-44.0,-17.0, 44.0,-17.0, 44.0,17.0, -44.0,17.0, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
-              WindowMegaImage(-13.5,-8.5, 13.5,-8.5, 13.5,1.6, -13.5,1.6, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
+              virtual_w = SystemGet(SYS_SCREENPARAMS, 0, 2)
+              virtual_h = SystemGet(SYS_SCREENPARAMS, 0, 3)
+              texture_w = virtual_w / 9.413333
+              texture_h = virtual_h / 9.413333
+              WindowBorder(FALSE, -texture_w*0.5, -texture_h*0.5, 0, 0, BORDER_NONE)
+              WindowMegaImage(0.0,0.0, texture_w,0.0, texture_w,texture_h, 0.0,texture_h, 0.0,0.21875, 1.0,0.78125, WHITE, ALPHA_NONE, "FILE:KENZORN.RGB")
+              WindowBorder(FALSE, -13.5, -8.5, 27, 10, BORDER_NONE)
+              WindowMegaImage(0.0,0.0, 27.0,0.0, 27.0,10.0, 0.0,10.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")
 
               if(mode == 0)
                 WindowBorder(FALSE, -16.0, 3.0, 32, 4, BORDER_BOX)
-                KenzornString("A GAME BY", -3.0, 3.8, 0.82, WHITE)
-                KenzornString("AARON BISHOP", -5.2, 5.0, 1.0, WHITE)
+                KenzornString("A GAME BY", 13.6, 0.5, 0.82, WHITE)
+                KenzornString("AARON BISHOP", 11.7, 1.8, 1.0, WHITE)
 
               if(mode == 1)
                 WindowBorder(FALSE, -18.0, 3.0, 36, 4, BORDER_BOX)
-                KenzornString("SOULFU: KENZORN V0.5.0", -7.1, 3.8, 0.82, WHITE)
-                KenzornString("A COMMUNITY EDITION OF SOULFU", -10.5, 5.0, 0.72, WHITE)
+                KenzornString("SOULFU: KENZORN V0.5.0", 11.5, 0.5, 0.82, WHITE)
+                KenzornString("A COMMUNITY EDITION OF SOULFU", 9.9, 1.8, 0.72, WHITE)
 
               timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)
               if(timer >= 225)
