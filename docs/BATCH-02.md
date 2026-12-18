@@ -104,3 +104,11 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - A lógica foi adicionada em `CSQUIRE.SRC`, sem alterar o script da arma nem o comportamento do jogador.
 - **Validação:** os scripts foram compilados com `ssc` sem erros; o diff foi aplicado com `git apply --check` em uma cópia de validação e o arquivo resultante foi comparado byte a byte com a cópia compilada.
 - **Pendente:** testar em jogo com Apprentice equipado com Gonne e munição, verificando distância efetiva, frequência de disparo, recarga e consumo de munição. A faixa de aquisição e o limite de distância são valores iniciais conservadores, sujeitos a ajuste após teste.
+
+
+### Consolidação e correção do patch auxiliar
+- O patch auxiliar foi reconstruído integralmente como diff unificado entre a árvore original já contendo o patch de gameplay e a árvore de trabalho consolidada. Isso elimina hunks acrescentados manualmente e garante contexto real para os seis scripts alterados: `CCARRION.SRC`, `CKITTEN.SRC`, `CSQUIRE.SRC`, `CTRANCH.SRC`, `ITALK.SRC` e `STANDARD.SRC`.
+- O patch consolidado passou por `git apply --check` e foi aplicado em uma nova cópia preparada a partir do original + patch de gameplay. Os seis arquivos de script resultantes foram comparados com a árvore compilada.
+- A rotina de Gonne foi inserida na árvore de trabalho e compilada nessa validação. Ela replica a varredura de munição de `IGONNE.SRC`, verifica arma na mão direita, recarga, estado de combate, alvo inimigo à frente e distância mínima antes de acionar o botão de disparo.
+- O compilador `ssc` concluiu a compilação completa: 256 scripts `.RUN`, sem erros.
+- **Importante:** esta validação comprova aplicação do patch e compilação dos scripts. Não comprova comportamento em runtime, especialmente disparo da Gonne, recuperação do Carrion ou navegação em salas complexas.
