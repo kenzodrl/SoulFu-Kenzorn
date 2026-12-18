@@ -66,3 +66,19 @@
 
 
   // Seek recovery after normal movement decisions. Keep the safety checks
+
+--- a/datadir/STANDARD.SRC
++++ b/datadir/STANDARD.SRC
+@@ -1864,6 +1864,12 @@
+ 
+     self.gotox = heart.x
+     self.gotoy = heart.y
++    // Do not abandon the current companion behavior for an unreachable heart.
++    // FindPath() also selects the next waypoint when a route is available.
++    if(!FindPath())
++      self.gotox = self.x
++      self.gotoy = self.y
++      return FALSE
+     self.aitimer = 1
+ 
+     if(!FindByIndex(self.mount) && AIIsStuck())
