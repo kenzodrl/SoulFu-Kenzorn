@@ -131,6 +131,6 @@ for token in [
 main_path.write_text(main, encoding="latin-1")
 if main.count("KenzornMainMenuActions()") != 2:
     raise SystemExit("Menu rewrite verification failed; the controller must be defined and called exactly once.")
-if "Refresh()\n  int self\n  self = FindSelf()\n  KenzornMainMenuActions()" not in main:
+if "Refresh()\n  int i, self\n  self = FindSelf()\n  KenzornMainMenuActions()" not in main:
     raise SystemExit("Menu rewrite verification failed; Refresh() is not presentation-only.")
 print("Kenzorn main menu rewritten: isolated action controller, centered frame, independent wordmark, eight aligned action rows, original action routes preserved.")
