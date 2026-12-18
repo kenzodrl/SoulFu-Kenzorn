@@ -257,6 +257,14 @@ jobs:
               raise SystemExit("Kenzorn rebuild: could not find the unique previous menu title.")
           main = main.replace(old_title, new_title, 1)
 
+          old_logo = '''  WindowBorder(FALSE, -10.0, -18.0, 20, 8, BORDER_NONE)
+            WindowMegaImage(0.0,0.0, 20.0,0.0, 20.0,8.0, 0.0,8.0, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")'''
+          new_logo = '''  WindowBorder(FALSE, 5.4, -9.5, 6.8, 2.55, BORDER_NONE)
+            WindowMegaImage(0.0,0.0, 6.8,0.0, 6.8,2.55, 0.0,2.55, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_NONE, "FILE:=KLOGO.RGB")'''
+          if main.count(old_logo) != 1:
+              raise SystemExit("Kenzorn rebuild: could not find the unique logo placement.")
+          main = main.replace(old_logo, new_logo, 1)
+
           old_panel = '  WindowBorder(FALSE, -8.0, -7.0, 16, 16, BORDER_FULL)'
           new_panel = '  WindowBorder(FALSE, 5.7, -0.15, 6.2, 8.2, BORDER_FULL)'
           if main.count(old_panel) != 1:
@@ -265,7 +273,7 @@ jobs:
 
           positions = {0.0:0.45, 2.0:1.35, 4.0:2.25, 6.0:3.15,
                        8.0:4.05, 10.0:4.95, 12.0:5.85, 14.0:6.75}
-          pattern = re.compile(r'(KenzornButtonImage\(button(?:1|2|3|4|5|6|7|8), )0\.0, ([0-9]+(?:\.0)?), 16\.0, 2\.0,')
+          pattern = re.compile(r'(KenzornButtonImage\(button(?:1|2|3|4|5|6|7|8), )\s*0\.0,\s*([0-9]+(?:\.0)?),\s*16\.0,\s*2\.0,')
           def move_button(match):
               old_y = float(match.group(2))
               if old_y not in positions:
