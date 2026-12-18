@@ -73,3 +73,7 @@ O workflow #158 terminou com sucesso, mas:
 ## Critério de aceite
 
 A reconstrução só será considerada concluída quando todas as telas e transições estiverem integradas, as oito ações originais funcionarem, saves permanecerem compatíveis, os estados dos controles tiverem feedback visual, o pipeline não reintroduzir o menu antigo, e os pacotes Windows forem compilados e inspecionados. Sem sessão gráfica Windows, os testes de runtime serão explicitamente marcados como pendentes.
+
+## Validação isolada
+
+O workflow também está habilitado para o evento `pull_request` com destino exclusivo a `validation/kenzorn-ui-rebuild`. Essa branch temporária de validação foi criada a partir da mesma base da reconstrução; o PR de validação não será mesclado em `main`.
