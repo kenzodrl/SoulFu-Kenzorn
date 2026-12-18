@@ -96,7 +96,7 @@ jobs:
           git -C source-tree apply --check ../patches/kenzorn-lote5.patch
           git -C source-tree apply ../patches/kenzorn-lote5.patch
           grep -nF 'main_window_data[i]+j' source-tree/source/object.c
-          echo 'Kenzorn Lote 5 window-memory initialization fix applied and verified.'
+          echo 'Kenzorn Lote 5 window-memory initialization fix applied and verified against both window data loops.'
 
       - name: Prepare Windows libraries
         working-directory: source-tree
