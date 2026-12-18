@@ -861,9 +861,27 @@ jobs:
       - name: Rewrite the Kenzorn main menu from a clean presentation layer
         run: |
           set -euo pipefail
+          python3 -m py_compile patches/apply-kenzorn-ui-prototype.py patches/rewrite-kenzorn-main-menu.py
           python3 patches/rewrite-kenzorn-main-menu.py
           grep -nF 'KenzornMainMenuActions()' source-tree/datadir/WMAIN.SRC
           grep -nF 'WindowBorder(FALSE, -8.0, -7.0, 16.0, 16.0, BORDER_NONE)' source-tree/datadir/WMAIN.SRC
+          python3 - <<'PY'
+          from pathlib import Path
+          main = Path("source-tree/datadir/WMAIN.SRC").read_text(encoding="latin-1")
+          if main.count("KenzornMenuHitbox(button") != 8:
+              raise SystemExit("Final menu must contain exactly eight interactive hitboxes.")
+          if main.count("KenzornMenuKeyboard()") != 2:
+              raise SystemExit("Keyboard navigation controller must be defined and called once.")
+          for key in ("SystemGet(SYS_KEYDOWN, 82, 0)", "SystemGet(SYS_KEYDOWN, 81, 0)", "SystemGet(SYS_KEYDOWN, 40, 0)"):
+              if key not in main:
+                  raise SystemExit("Missing keyboard navigation binding: " + key)
+          for action in ("if(button1 == 250)", "if(button8 == 250)", "if(button2 == 250)",
+                         "if(button3 == 250)", "if(button4 == 250)", "if(button5 == 250)",
+                         "if(button6 == 250)", "if(button7 == 250)"):
+              if action not in main:
+                  raise SystemExit("Missing original menu action route: " + action)
+          print("Verified: eight original actions, keyboard navigation, and one menu hitbox per action.")
+          PY
 
       - name: Upload Kenzorn menu preview for visual verification
         uses: actions/upload-artifact@v4
@@ -920,6 +938,24 @@ jobs:
           makensis -V3 SoulFu-Kenzorn.nsi
           test -s ../source-tree/dist/SoulFu-Kenzorn-Setup.exe
           file ../source-tree/dist/SoulFu-Kenzorn-Setup.exe
+
+      - name: Create and verify portable Windows x64 package
+        working-directory: source-tree
+        run: |
+          set -euo pipefail
+          zip -j dist/SoulFu-Kenzorn-Windows-x64-Portable.zip \
+            dist/soulfu.exe dist/datafile.sdf dist/Manual.htm dist/soulfu.jpg \
+            dist/Chest.ico dist/SDL2.dll dist/SDL2_net.dll
+          unzip -t dist/SoulFu-Kenzorn-Windows-x64-Portable.zip
+          test -s dist/SoulFu-Kenzorn-Windows-x64-Portable.zip
+
+      - name: Upload portable Windows x64 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-Windows-x64-Portable
+          path: source-tree/dist/SoulFu-Kenzorn-Windows-x64-Portable.zip
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
