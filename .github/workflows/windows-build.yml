@@ -881,14 +881,14 @@ jobs:
               if action not in keyboard_helper:
                   raise SystemExit("Keyboard confirmation does not trigger the original action state: " + action)
           expected_hitboxes = [
-              "button1, 6.05, 4.60, 4.10, 0.78",
-              "button8, 6.05, 5.49, 4.10, 0.78",
-              "button2, 6.05, 6.38, 4.10, 0.78",
-              "button3, 6.05, 7.27, 4.10, 0.78",
-              "button4, 6.05, 8.16, 4.10, 0.78",
-              "button5, 6.05, 9.05, 4.10, 0.78",
-              "button6, 6.05, 9.94, 4.10, 0.78",
-              "button7, 6.05, 10.83, 4.10, 0.78",
+              "button1, 6.03, 4.78, 4.06, 0.62",
+              "button8, 6.03, 5.56, 4.06, 0.62",
+              "button2, 6.03, 6.33, 4.06, 0.62",
+              "button3, 6.03, 7.28, 4.06, 0.62",
+              "button4, 6.03, 7.89, 4.06, 0.62",
+              "button5, 6.03, 8.67, 4.06, 0.62",
+              "button6, 6.03, 9.44, 4.06, 0.62",
+              "button7, 6.03, 10.22, 4.06, 0.62",
           ]
           for geometry in expected_hitboxes:
               if geometry not in main:

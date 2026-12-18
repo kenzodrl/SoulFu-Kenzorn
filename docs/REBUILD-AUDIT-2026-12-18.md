@@ -112,3 +112,8 @@ A compilação continua pendente: o conector GitHub não forneceu uma execução
 ## Correção adicional de navegação por teclado
 
 Na revisão do fluxo de ações, foi identificado que o motor verifica o estado de ativação `250` antes de desenhar os controles. A primeira implementação de Enter/Espaço atribuía `255`, o que não acionaria os handlers originais. O helper foi corrigido para atribuir `250` aos oito IDs originais, e o workflow agora valida explicitamente essa condição. Esta correção é estática; ainda depende de compilação e teste de runtime.
+
+
+## Calibração final da área clicável pela prévia
+
+A prévia quadrada `KMENU.JPG` foi inspecionada e o fundo usa a faixa vertical 112–400 px como cena 16:9. As oito hitboxes foram recalibradas individualmente para a coluna real dos botões, com origem aproximada x=6,03, largura 4,06 e altura 0,62 na área virtual 16×16. As posições verticais são 4,78; 5,56; 6,33; 7,28; 7,89; 8,67; 9,44; 10,22. A calibração é baseada na imagem renderizada; clique e foco ainda exigem teste em runtime Windows.

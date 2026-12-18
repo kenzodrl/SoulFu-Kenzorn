@@ -15,9 +15,9 @@ Este repositório é independente. O repositório original de SoulFu é tratado 
 
 - **Base estável (`main`):** `a35c78d8ae2038166748d7a4a4b718333abb839f`. O Lote 2 foi compilado e o usuário confirmou que o jogo abre e funciona normalmente no Windows 11.
 - **Lotes 3, 4 e 5:** os patches estão presentes na linha de desenvolvimento avançada. O Lote 4 teve a correção de IA confirmada pelo usuário em teste prático. O Lote 5 foi aplicado e compilado no build #158; sua validação de gameplay em runtime continua pendente.
-- **Menu atual:** ainda experimental e não aceito visualmente. A arte SVG atual permanece abaixo do nível de detalhe da referência aprovada; a reconstrução das telas secundárias também está pendente.
-- **Reconstrução integral:** em andamento na branch `rebuild/kenzorn-ui-from-zero`. O menu principal tem navegação por teclado e hitboxes calibradas pela referência; o renderer padrão de botões foi unificado em Load Game, Settings, High Scores, seleção de personagem e saída. Ainda não há nova compilação nem validação de runtime para esses commits.
-- **Último build experimental comprovado:** workflow Windows 64-bit build #158, commit `ba293ab2f85d16d82ab60a1e4d75ecde13df4418`; compilação e instalador concluídos. As alterações posteriores da branch de reconstrução ainda não têm um novo run/status associado e não devem ser consideradas compiladas.
+- **Menu principal:** arte Kenzorn gerada e prévia inspecionada; hitboxes alinhadas individualmente à coluna de botões e navegação por teclado implementada. A validação de clique/foco em runtime Windows ainda está pendente.
+- **Reconstrução da interface:** em andamento na branch `rebuild/kenzorn-ui-from-zero`. Os botões padrão de Load Game, Settings, High Scores, seleção de personagem e saída usam o renderer Kenzorn compartilhado. As ações originais de jogo e carregamento foram preservadas no código; validação de runtime Windows continua pendente.
+- **Build recente comprovado:** workflow Windows 64-bit build #188, commit `49599870931f53aed66ad62073205b15260e2252`; compilação dos scripts, executável x64, pacote portátil e instalador concluídos. A calibração final das hitboxes foi enviada em commit posterior e está em nova validação CI.
 
 ## Diretrizes
 - Manter cópias de segurança e registrar as alterações.
