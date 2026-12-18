@@ -5,6 +5,20 @@ root = Path("source-tree/datadir")
 main_path = root / "WMAIN.SRC"
 main = main_path.read_text(encoding="latin-1")
 
+# Move the original no-player focus pulse onto the new Controls button bounds.
+highlight_positions = [
+    ("lx = 0.0  - size", "lx = -6.2 - size"),
+    ("rx = 16.0 + size", "rx = 6.2 + size"),
+    ("ty = 8.0-y", "ty = 1.10-y"),
+    ("by = 10.0-y", "by = 2.05-y"),
+    ("ty = 8.0+y", "ty = 1.10+y"),
+    ("by = 10.0+y", "by = 2.05+y"),
+]
+for old, new in highlight_positions:
+    if main.count(old) != 1:
+        raise SystemExit("Menu rewrite aborted: could not relocate legacy focus pulse: " + old)
+    main = main.replace(old, new, 1)
+
 render_anchor = "  // Title bar (no drag)"
 flash_anchor = "  // Highlight controls menu if we don't have any players setup..."
 if main.count(render_anchor) != 1 or main.count(flash_anchor) != 1:
