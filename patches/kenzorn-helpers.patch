@@ -1,10 +1,12 @@
 --- a/datadir/ITALK.SRC
 +++ b/datadir/ITALK.SRC
-@@ -105,6 +105,21 @@
+@@ -105,6 +105,23 @@
  
  
  
-+    // "Hey!" calls all active helpers to the player.
++    // "Hey!" (the default ASK expression) now calls every active helper
++    // to the player. This implements the original TODO without changing
++    // the directional FOLLOW command or its formation behavior.
 +    if(expression == EXPR_ASK)
 +      count = 1
 +      i = 0
@@ -24,12 +26,13 @@
        count = 1
 --- a/datadir/CKITTEN.SRC
 +++ b/datadir/CKITTEN.SRC
-@@ -162,7 +162,8 @@
+@@ -162,7 +162,9 @@
    self.height = 3
    self.flags = CHAR_GRAVITY_ON
    self.sflags = SCRIPT_NO_KNOCK_OUT | SCRIPT_BUMP_DAMAGE
 -  self.vflags = VIRTUE_FLAG_RUN_ME_OVER | VIRTUE_FLAG_EATS_TRIPE
 +  // Kittens and puppies should not take drowning damage in water.
++  // The engine still applies lava damage to NO_DROWN characters.
 +  self.vflags = VIRTUE_FLAG_RUN_ME_OVER | VIRTUE_FLAG_EATS_TRIPE | VIRTUE_FLAG_NO_DROWN
    self.oflags = OTHER_FLAG_EASY_ENTANGLE
    self.vspin = 1024
