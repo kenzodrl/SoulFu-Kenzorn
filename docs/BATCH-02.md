@@ -112,3 +112,11 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - A rotina de Gonne foi inserida na árvore de trabalho e compilada nessa validação. Ela replica a varredura de munição de `IGONNE.SRC`, verifica arma na mão direita, recarga, estado de combate, alvo inimigo à frente e distância mínima antes de acionar o botão de disparo.
 - O compilador `ssc` concluiu a compilação completa: 256 scripts `.RUN`, sem erros.
 - **Importante:** esta validação comprova aplicação do patch e compilação dos scripts. Não comprova comportamento em runtime, especialmente disparo da Gonne, recuperação do Carrion ou navegação em salas complexas.
+
+
+### Revisão de compatibilidade da Gonne dos aprendizes
+- A inspeção direta de `IGONNE.SRC` revelou uma condição importante: a arma só inicia o disparo quando o personagem está em `ACTION_WALK`, `ACTION_STAND`, `ACTION_JUMP` ou `ACTION_DOUBLE`.
+- A rotina `AIUseGonne()` foi ajustada para respeitar explicitamente esses quatro estados antes de pressionar o botão direito. Isso evita tentar iniciar a arma durante animações incompatíveis de ataque, defesa ou atordoamento.
+- A rotina continua restrita à mão direita, exige munição e recarga concluída, não dispara montada e só tenta atingir inimigos não neutros à frente.
+- **Validação:** a árvore de trabalho foi recompilada com `ssc`; os 256 scripts foram gerados sem erros. O diff específico de `CSQUIRE.SRC` foi gerado contra a árvore original após aplicação do patch de gameplay.
+- **Pendente:** testar o disparo real, a cadência e a seleção de alvo dentro do jogo. A compilação confirma sintaxe e geração do script, não o consumo correto da munição em runtime.
