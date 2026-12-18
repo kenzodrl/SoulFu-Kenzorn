@@ -1,7 +1,7 @@
 diff --git a/source/object.c b/source/object.c
 --- a/source/object.c
 +++ b/source/object.c
-@@ -460,13 +460,13 @@
+@@ -460,7 +460,7 @@
                      j = 224;
                      while(j < 252)
                      {
@@ -10,8 +10,7 @@ diff --git a/source/object.c b/source/object.c
                          j+=4;
                      }
  
- 
-                     // Clear out model assigns...
+@@ -469,7 +469,7 @@
                      j = 256;
                      while(j < 616)
                      {
