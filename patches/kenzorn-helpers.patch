@@ -1,38 +1,41 @@
 --- a/datadir/ITALK.SRC
 +++ b/datadir/ITALK.SRC
-@@ -105,6 +105,23 @@
+@@ -106,7 +106,8 @@
  
  
- 
-+    // "Hey!" (the default ASK expression) now calls every active helper
-+    // to the player. This implements the original TODO without changing
-+    // the directional FOLLOW command or its formation behavior.
-+    if(expression == EXPR_ASK)
-+      count = 1
-+      i = 0
-+      while(i < MAX_CHARACTER)
-+        target = FindByIndex(i)
-+        if(target)
-+          if(target.aitimer > 0 && target.team == self.team)
-+            target.aistate = STANDARD_AISTATE_RALLY
-+            target.aitimer = RollDice(1, 10)
-+            target.aimode = count
-+            target.target = FindIndex(self)
-+            count++
-+        i++
-+
      // Call a rally!
-     if(expression == EXPR_FOLLOW)
+-    if(expression == EXPR_FOLLOW)
++    // "Hey!" and "Follow" both call active helpers into formation.
++    if(expression == EXPR_FOLLOW || expression == EXPR_ASK)
        count = 1
+       i = 0
+       while(i < MAX_CHARACTER)
+@@ -148,6 +149,7 @@
+     if(expression == EXPR_THROUGH)
+       // find the nearest one
+       mindist = -1.0
++      door = 65535
+       i = 0
+       while(i < MAX_CHARACTER)
+         target = FindByIndex(i)
+@@ -162,8 +164,8 @@
+               door = i
+         i++
+ 
+-      // issue command
+-      if (mindist > 0.0)
++      // A door directly under the player (distance zero) is still valid.
++      if (mindist >= 0.0 && door != 65535)
+         i = 0
+         while(i < MAX_CHARACTER)
+           target = FindByIndex(i)
 --- a/datadir/CKITTEN.SRC
 +++ b/datadir/CKITTEN.SRC
-@@ -162,7 +162,9 @@
+@@ -162,7 +162,7 @@
    self.height = 3
    self.flags = CHAR_GRAVITY_ON
    self.sflags = SCRIPT_NO_KNOCK_OUT | SCRIPT_BUMP_DAMAGE
 -  self.vflags = VIRTUE_FLAG_RUN_ME_OVER | VIRTUE_FLAG_EATS_TRIPE
-+  // Kittens and puppies should not take drowning damage in water.
-+  // The engine still applies lava damage to NO_DROWN characters.
 +  self.vflags = VIRTUE_FLAG_RUN_ME_OVER | VIRTUE_FLAG_EATS_TRIPE | VIRTUE_FLAG_NO_DROWN
    self.oflags = OTHER_FLAG_EASY_ENTANGLE
    self.vspin = 1024
