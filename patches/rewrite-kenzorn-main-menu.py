@@ -83,7 +83,7 @@ main = main.replace(bubble_spawn, "  // Kenzorn menu scene has no legacy quote-b
 # remain unchanged.
 start = main.index(render_anchor)
 end = main.index(flash_anchor, start)
-render = r'''  // SOULFU: KENZORN — complete main-menu composition.
+render = r'''  // SOULFU: KENZORN - complete main-menu composition.
   // Background is a dedicated 16:9 castle scene rendered by WKENZBG.
   // The menu UI is a single foreground layer with no legacy overlays.
 
