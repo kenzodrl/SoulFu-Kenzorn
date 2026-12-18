@@ -862,6 +862,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 patches/rewrite-kenzorn-main-menu.py
+          grep -nF 'KenzornMainMenuActions()' source-tree/datadir/WMAIN.SRC
+          grep -nF 'WindowBorder(FALSE, -8.6, -6.30, 17.2, 13.65, BORDER_FULL)' source-tree/datadir/WMAIN.SRC
 
       - name: Prepare Windows libraries
         working-directory: source-tree
