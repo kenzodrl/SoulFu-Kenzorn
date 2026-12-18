@@ -57,7 +57,7 @@ jobs:
           from pathlib import Path
 
           path = Path("source-tree/datadir/CSQUIRE.SRC")
-          text = path.read_text()
+          text = path.read_text(encoding="latin-1")
 
           anchor = "// Do not rush without a shield..."
           if text.count(anchor) != 1:
@@ -85,7 +85,7 @@ jobs:
               text = text.replace(old_line, new_line, 1)
               if text.count(new_line) != 1:
                   raise SystemExit("Lote 4 verification failed: corrected assignment is not unique.")
-              path.write_text(text)
+              path.write_text(text, encoding="latin-1")
               print("Lote 4 Apprentice shield-rule state assignment applied and verified.")
           else:
               raise SystemExit("Lote 4 aborted: unexpected Apprentice state line: " + repr(old_line))
@@ -138,13 +138,13 @@ jobs:
           text = text[:start] + english_only + text[end:]
 
           old_title = '  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))'
-          new_title = '  TitleBar(FALSE, 0.0, -7.0, "SoulFu: Kenzorn — Main Menu")'
+          new_title = '  TitleBar(FALSE, 0.0, -7.0, "SoulFu: Kenzorn - Main Menu")'
           if text.count(old_title) != 1:
               raise SystemExit("Branding aborted: expected original main-menu title bar exactly once.")
           text = text.replace(old_title, new_title, 1)
 
           old_web = '  WindowString(WHITE, 0.0, 0.1, "www.AaronBishopGames.com")'
-          new_web = '''  WindowString(WHITE, 0.0, 0.1, "SOULFU: KENZORN — COMMUNITY EDITION")
+          new_web = '''  WindowString(WHITE, 0.0, 0.1, "SOULFU: KENZORN - COMMUNITY EDITION")
             WindowString(WHITE, 0.0, 1.0, "www.AaronBishopGames.com")'''
           if text.count(old_web) != 1:
               raise SystemExit("Branding aborted: expected original website label exactly once.")
