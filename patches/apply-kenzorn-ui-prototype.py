@@ -77,11 +77,13 @@ if main.count("#define menu_selection") == 0:
     main = main.replace(marker, defines + marker, 1)
 
 keyboard = '''KenzornMenuKeyboard()
-  int up, down, confirm
+  int up, down, confirm, self
+  self = FindSelf()
   up = SystemGet(SYS_KEYDOWN, 82, 0)
   down = SystemGet(SYS_KEYDOWN, 81, 0)
   confirm = SystemGet(SYS_KEYDOWN, 40, 0)
-  if(SystemGet(SYS_KEYDOWN, 44, 0)) confirm = 1
+  if(SystemGet(SYS_KEYDOWN, 44, 0))
+    confirm = 1
 
   if(up && !menu_up_last)
     if(menu_selection > 0)
@@ -95,14 +97,22 @@ keyboard = '''KenzornMenuKeyboard()
       menu_selection = 0
 
   if(confirm && !menu_confirm_last)
-    if(menu_selection == 0) button1 = 250
-    if(menu_selection == 1) button8 = 250
-    if(menu_selection == 2) button2 = 250
-    if(menu_selection == 3) button3 = 250
-    if(menu_selection == 4) button4 = 250
-    if(menu_selection == 5) button5 = 250
-    if(menu_selection == 6) button6 = 250
-    if(menu_selection == 7) button7 = 250
+    if(menu_selection == 0)
+      button1 = 250
+    if(menu_selection == 1)
+      button8 = 250
+    if(menu_selection == 2)
+      button2 = 250
+    if(menu_selection == 3)
+      button3 = 250
+    if(menu_selection == 4)
+      button4 = 250
+    if(menu_selection == 5)
+      button5 = 250
+    if(menu_selection == 6)
+      button6 = 250
+    if(menu_selection == 7)
+      button7 = 250
 
   menu_up_last = up
   menu_down_last = down
