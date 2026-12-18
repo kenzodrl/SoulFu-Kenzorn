@@ -1,0 +1,24 @@
+--- a/datadir/ITALK.SRC
++++ b/datadir/ITALK.SRC
+@@ -105,6 +105,23 @@
+
+
++    // "Hey!" (the default ASK expression) now calls every active helper
++    // to the player. This implements the original TODO without changing
++    // the directional FOLLOW command or its formation behavior.
++    if(expression == EXPR_ASK)
++      count = 1
++      i = 0
++      while(i < MAX_CHARACTER)
++        target = FindByIndex(i)
++        if(target)
++          if(target.aitimer > 0 && target.team == self.team)
++            target.aistate = STANDARD_AISTATE_RALLY
++            target.aitimer = RollDice(1, 10)
++            target.aimode = count
++            target.target = FindIndex(self)
++            count++
++        i++
+
+     // Call a rally!
+     if(expression == EXPR_FOLLOW)
