@@ -177,7 +177,7 @@ jobs:
           text = text.replace('"FILE:=RED.RGB"', '"FILE:KBTN.RGB"')
 
           # Add a compact version label beneath the retained Aaron Bishop credits.
-          version_line = '  KenzornString("SOULFU: KENZORN V0.5.0", -4.0, 16.0, 0.46, WHITE)'
+          version_line = '  WindowBorder(FALSE, -9.0, 15.7, 18, 1, BORDER_LOW_TITLE)\\n  KenzornString("SOULFU: KENZORN V0.5.0", -4.0, 0.15, 0.46, WHITE)'
           if version_line not in text:
               text = text.replace('  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)',
                                   '  KenzornString("WWW.AARONBISHOPGAMES.COM", -4.5, 0.15, 0.48, WHITE)\n' + version_line, 1)
@@ -522,6 +522,7 @@ jobs:
 
               if(loading_logo_texture)
               {
+                  display_blend_trans();
                   logo_left = (virtual_x-240.0f)*0.5f;
                   logo_right = logo_left+240.0f;
                   logo_top = 55.0f;
@@ -540,12 +541,14 @@ jobs:
 
               if(loading_font_texture)
               {
+                  display_blend_trans();
                   display_texture_on();
                   display_pick_texture(loading_font_texture);
                   display_color(white);
                   display_string("LOADING SOULFU KENZORN",
                                  (virtual_x-(22.0f*8.0f))*0.5f, 205.0f, 8.0f);
                   display_texture_off();
+                  display_blend_off();
               }
 
               if(amount_done < 0.0f) amount_done = 0.0f;
