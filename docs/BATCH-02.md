@@ -28,6 +28,8 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 - O patch combinado aplica-se sem conflitos e os scripts foram compilados localmente com `ssc`, sem erros.
 - **Pendente:** validar em jogo a navegação e o comportamento na água. A flag evita dano por afogamento, mas não garante que a IA escolha rotas seguras.
 - **Validação técnica concluída:** gameplay patch + helper patch atualizados aplicados juntos, sem conflitos, em uma cópia limpa do código original; compilação completa dos scripts com `ssc` concluída sem erros.
+- O comando Hey mantém o ícone ASK na animação do TALK; apenas a rotina de execução foi compartilhada com Follow.
+- O comando Through agora aceita distância zero quando o jogador está sobre a porta e inicializa o índice de destino como inválido para o caso de nenhuma porta ser encontrada.
 
 ## Investigação para este lote
 
