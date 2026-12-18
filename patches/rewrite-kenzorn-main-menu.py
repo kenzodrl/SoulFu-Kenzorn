@@ -10,8 +10,8 @@ flash_anchor = "  // Highlight controls menu if we don't have any players setup.
 if main.count(render_anchor) != 1 or main.count(flash_anchor) != 1:
     raise SystemExit("Menu rewrite aborted: expected unique rendering and focus-feedback anchors.")
 
-# Refactor the legacy monolithic Refresh() into a dedicated action controller
-# plus a presentation-only Refresh(). Keep the engine side effects verbatim.
+# Move all original action side effects into one controller. Refresh becomes
+# a presentation entry point and calls that controller once per frame.
 refresh_signature = "Refresh()\n  int    i, self\n  float  y, yadd, xpos, xadd\n  float screenx"
 if main.count(refresh_signature) != 1:
     raise SystemExit("Menu rewrite aborted: original Refresh() signature was not unique.")
@@ -22,6 +22,8 @@ if main.count(action_marker) != 1:
 action_init = main.index("  self = FindSelf()\n", main.index(action_marker)) + len("  self = FindSelf()\n")
 render_start = main.index(render_anchor, action_init)
 action_body = main[action_init:render_start]
+
+# Preserve screen-centering values used by the original action routes.
 controller = """KenzornMainMenuActions()
   int i, self
   float xpos, xadd, screenx
@@ -42,82 +44,80 @@ refresh = """Refresh()
 """
 main = main[:refresh_start] + controller + refresh + main[render_start:]
 
-# Replace the complete legacy presentation with the new independent layout.
+# The old message-of-the-day window draws the legacy quote bubble and character
+# over the menu. It is intentionally removed; the new scene is self-contained.
+bubble_spawn = '  Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:WBUBBLE.RUN")'
+if main.count(bubble_spawn) != 1:
+    raise SystemExit("Menu rewrite aborted: expected exactly one legacy quote-bubble spawn.")
+main = main.replace(bubble_spawn, "  // Kenzorn menu scene has no legacy quote-bubble overlay.", 1)
+
+# Replace every legacy overlay (title, footer, old panel, flags and promo art)
+# with one complete composition. Button IDs and their original action routes
+# remain unchanged.
 start = main.index(render_anchor)
 end = main.index(flash_anchor, start)
-render = r'''  // KENZORN FRONT-END: independent presentation layer.
-  // The original action handlers above remain the single source of game behavior.
-  // All coordinates are relative to the centered main-menu window.
+render = r'''  // SOULFU: KENZORN — complete main-menu composition.
+  // Background is a dedicated 16:9 castle scene rendered by WKENZBG.
+  // The menu UI is a single foreground layer with no legacy overlays.
 
-  // Main frame and title plate.
-  // Wordmark uses its own origin so it never inherits the menu panel offset.
-  WindowBorder(FALSE, -5.2, -10.75, 10.4, 2.8, BORDER_NONE)
-  KenzornString("SOULFU", 2.28, 0.30, 1.35, WHITE)
-  KenzornString("KENZORN", 3.13, 1.70, 0.82, WHITE)
-  KenzornString("A COMMUNITY EDITION", 1.74, 2.48, 0.48, WHITE)
+  // Wordmark and edition label.
+  KenzornString("SOULFU", -8.3, -8.55, 1.20, WHITE)
+  KenzornString("KENZORN", -7.65, -7.25, 0.90, WHITE)
+  KenzornString("A COMMUNITY EDITION", -8.35, -6.30, 0.50, WHITE)
 
-  // Separate title plate and menu body; each has an explicit local origin.
-  WindowBorder(FALSE, -8.6, -7.35, 17.2, 1.05, BORDER_TITLE)
-  KenzornString("MAIN MENU", 6.07, 0.15, 0.78, WHITE)
-  WindowBorder(FALSE, -8.6, -6.30, 17.2, 13.65, BORDER_FULL)
+  // Main panel and title.
+  WindowBorder(FALSE, -12.5, -5.45, 13.5, 12.2, BORDER_FULL)
+  KenzornString("MAIN MENU", -8.25, -5.05, 0.72, WHITE)
 
-  // Eight stable action IDs. Button coordinates are local to the centered panel.
-  button1 = KenzornButtonImage(button1, 1.1, 0.70, 15.0, 1.25, StringLanguage(15))   // Local Game
-  button8 = KenzornButtonImage(button8, 1.1, 2.15, 15.0, 1.25, StringLanguage(180))  // Load Game
-  button2 = KenzornButtonImage(button2, 1.1, 3.60, 15.0, 1.25, StringLanguage(16))  // Network Game
-  button3 = KenzornButtonImage(button3, 1.1, 5.05, 15.0, 1.25, StringLanguage(2))    // Settings
-  button4 = KenzornButtonImage(button4, 1.1, 6.50, 15.0, 1.25, StringLanguage(17))   // Controls
+  // Eight consistently sized, keyboard/mouse hit-tested actions.
+  button1 = KenzornButtonImage(button1, -11.7, -4.15, 11.9, 1.05, "LOCAL GAME")
+  button8 = KenzornButtonImage(button8, -11.7, -2.80, 11.9, 1.05, "LOAD GAME")
+  button2 = KenzornButtonImage(button2, -11.7, -1.45, 11.9, 1.05, "NETWORK GAME")
+  button3 = KenzornButtonImage(button3, -11.7, -0.10, 11.9, 1.05, "SETTINGS")
+  button4 = KenzornButtonImage(button4, -11.7,  1.25, 11.9, 1.05, "CONTROLS")
 
+  // Preserve the original fifth action but give it an accurate, non-promotional label.
   if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
-    button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(181)) // Tools
+    button5 = KenzornButtonImage(button5, -11.7, 2.60, 11.9, 1.05, "DEVELOPER TOOLS")
   else
     if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
-      button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(182)) // Thanks!
+      button5 = KenzornButtonImage(button5, -11.7, 2.60, 11.9, 1.05, "THANK YOU")
     else
-      if(timer & 128)
-        if(timer & 64)
-          button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(183)) // Want More?
-        else
-          button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(184)) // Be Nice!
-      else
-        if(timer & 64)
-          button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(185)) // It's Free!
-        else
-          button5 = KenzornButtonImage(button5, 1.1, 7.95, 15.0, 1.25, StringLanguage(184)) // Be Nice!
+      button5 = KenzornButtonImage(button5, -11.7, 2.60, 11.9, 1.05, "SUPPORT THE GAME")
 
-  button6 = KenzornButtonImage(button6, 1.1, 9.40, 15.0, 1.25, StringLanguage(186)) // High Scores
-  button7 = KenzornButtonImage(button7, 1.1, 10.85, 15.0, 1.25, StringLanguage(19))  // Quit
+  button6 = KenzornButtonImage(button6, -11.7, 3.95, 11.9, 1.05, "HIGH SCORES")
+  button7 = KenzornButtonImage(button7, -11.7, 5.30, 11.9, 1.05, "QUIT")
 
-  // English-only build: language selection and legacy footer are not overlaid.
+  // All legacy title bars, copyright strips, language flags and duplicated
+  // artwork have been removed from this screen.
 '''
 main = main[:start] + render + "\n\n" + main[end:]
 
-# Ensure the renderer has no remnants of the previous right-anchored layout.
+# Guardrails: fail if old presentation layers or duplicate windows survive.
 for obsolete in [
-    "WindowBorder(FALSE, 6.5, 2.6",
-    "WindowBorder(FALSE, 6.5, 3.8",
-    "KenzornButtonImage(button1, 0.35",
-    "KenzornButtonImage(button7, 0.35",
-    "FILE:=FRANCE.RGB", "FILE:=SPAIN.RGB", "FILE:=ITALY.RGB",
-    "FILE:=GERMANY.RGB", "FILE:=POLAND.RGB",
+    'Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:WBUBBLE.RUN")',
+    "TitleBar(FALSE", "www.AaronBishopGames.com",
+    "Copyright 2007, Aaron Bishop", "FILE:=FRANCE.RGB",
+    "FILE:=SPAIN.RGB", "FILE:=ITALY.RGB", "FILE:=GERMANY.RGB",
+    "FILE:=POLAND.RGB", "KenzornString(\"COPYRIGHT",
 ]:
     if obsolete in main:
-        raise SystemExit("Menu rewrite verification failed; legacy layout remains: " + obsolete)
+        raise SystemExit("Menu rewrite verification failed; legacy overlay remains: " + obsolete)
 
 expected = [
-    'KenzornButtonImage(button1, 1.1, 0.70, 15.0, 1.25',
-    'KenzornButtonImage(button8, 1.1, 2.15, 15.0, 1.25',
-    'KenzornButtonImage(button2, 1.1, 3.60, 15.0, 1.25',
-    'KenzornButtonImage(button3, 1.1, 5.05, 15.0, 1.25',
-    'KenzornButtonImage(button4, 1.1, 6.50, 15.0, 1.25',
-    'KenzornButtonImage(button6, 1.1, 9.40, 15.0, 1.25',
-    'KenzornButtonImage(button7, 1.1, 10.85, 15.0, 1.25',
+    'KenzornButtonImage(button1, -11.7, -4.15, 11.9, 1.05',
+    'KenzornButtonImage(button8, -11.7, -2.80, 11.9, 1.05',
+    'KenzornButtonImage(button2, -11.7, -1.45, 11.9, 1.05',
+    'KenzornButtonImage(button3, -11.7, -0.10, 11.9, 1.05',
+    'KenzornButtonImage(button4, -11.7,  1.25, 11.9, 1.05',
+    'KenzornButtonImage(button6, -11.7, 3.95, 11.9, 1.05',
+    'KenzornButtonImage(button7, -11.7, 5.30, 11.9, 1.05',
 ]
 for token in expected:
     if token not in main:
-        raise SystemExit("Menu rewrite verification failed; missing centered control: " + token)
-if main.count("KenzornButtonImage(button") != 13:
-    raise SystemExit("Menu rewrite verification failed; all 13 conditional button render calls must remain.")
+        raise SystemExit("Menu rewrite verification failed; missing new action row: " + token)
+if main.count("KenzornButtonImage(button") != 10:
+    raise SystemExit("Menu rewrite verification failed; expected 10 calls including 3 support states.")
 for token in [
     "if(button1 == 250)", "if(button8 == 250)", "if(button2 == 250)",
     "if(button3 == 250)", "if(button4 == 250)", "if(button5 == 250)",
@@ -130,7 +130,7 @@ for token in [
 
 main_path.write_text(main, encoding="latin-1")
 if main.count("KenzornMainMenuActions()") != 2:
-    raise SystemExit("Menu rewrite verification failed; the controller must be defined and called exactly once.")
+    raise SystemExit("Menu rewrite verification failed; controller must be defined and called once.")
 if "Refresh()\n  int i, self\n  self = FindSelf()\n  KenzornMainMenuActions()" not in main:
     raise SystemExit("Menu rewrite verification failed; Refresh() is not presentation-only.")
-print("Kenzorn main menu rewritten: isolated action controller, centered frame, independent wordmark, eight aligned action rows, original action routes preserved.")
+print("Kenzorn main menu fully rebuilt: dedicated castle background, no quote bubble, no legacy footer/flags, new wordmark, centered panel, eight functional actions.")
