@@ -319,7 +319,6 @@ jobs:
           echo "Building the Kenzorn pixel-art menu with Ubuntu 22.04-compatible Pillow operations."
           test -s assets/kenzorn-screens.svg
           test -s assets/kenzorn-logo.svg
-          test -s assets/kenzorn-menu-background.svg
           rsvg-convert -w 1024 -h 1024 assets/kenzorn-screens.svg -o /tmp/kenzorn-screens.png
           rsvg-convert -w 512 -h 512 assets/kenzorn-menu.svg -o /tmp/kenzorn-menu.png
           rsvg-convert -w 512 -h 192 assets/kenzorn-logo.svg -o /tmp/kenzorn-logo.png
@@ -350,22 +349,22 @@ jobs:
                   raise SystemExit("Invalid Kenzorn scene crop: " + filename)
               scene.save(out / filename, "JPEG", quality=96, optimize=True, subsampling=0)
 
-          # Use the new dedicated, text-free Kenzorn scene. It replaces the old
-          # menu illustration rather than layering a new panel over the legacy art.
-          # WKENZBG samples exactly this 512x288 16:9 band from the 512x512 canvas.
-          subprocess.run(["rsvg-convert", "-w", "512", "-h", "288", "assets/kenzorn-menu-background.svg", "-o", "/tmp/kenzorn-menu-background.png"], check=True)
-          menu_background = Image.open("/tmp/kenzorn-menu-background.png").convert("RGB")
-          if menu_background.size != (512, 288):
-              raise SystemExit("The new Kenzorn menu background must be exactly 512x288.")
-          pixel_menu = Image.new("RGB", (512, 512), (0, 0, 0))
-          pixel_menu.paste(menu_background, (0, 112))
-          pixel_menu.save(out / "KMENU.JPG", "JPEG", quality=97, optimize=True, subsampling=0)
-          logo_art = Image.open("/tmp/kenzorn-logo.png").convert("RGB")
+          # Keep the detailed medieval menu composition cropped from KENZORN-SCREENS;
+          # do not overwrite it with the earlier flat geometric placeholder.
+          logo_art = Image.open("/tmp/kenzorn-logo.png").convert("RGBA")
           if logo_art.size != (512, 192):
               raise SystemExit("Kenzorn logo source dimensions are invalid.")
+          # Intro/loading logo remains a separate asset on a dark matte.
           logo = Image.new("RGB", (512, 256), (0, 0, 0))
-          logo.paste(logo_art, (0, 32))
+          logo.paste(logo_art, (0, 32), logo_art)
           logo.save(out / "=KLOGO.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
+
+          # Compose the wordmark into the detailed menu background itself.
+          # WKENZBG samples the y=112..400 strip as a full-screen 16:9 scene.
+          menu_scene = Image.open(out / "KMENU.JPG").convert("RGBA")
+          menu_logo = logo_art.resize((220, 82), Image.Resampling.LANCZOS)
+          menu_scene.alpha_composite(menu_logo, (146, 114))
+          menu_scene.convert("RGB").save(out / "KMENU.JPG", "JPEG", quality=97, optimize=True, subsampling=0)
 
           font_candidates = [
               Path("/usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-Bold.ttf"),
