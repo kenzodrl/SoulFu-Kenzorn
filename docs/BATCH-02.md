@@ -95,3 +95,12 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - A mudança é localizada no script do Tranch; não altera a aquisição de alvos nem o comportamento de ataque quando existe caminho.
 - **Validação:** compilação completa dos scripts com `ssc` concluída sem erros, gerando 256 arquivos `.RUN`. O diff isolado foi aplicado e comparado com a cópia de trabalho.
 - **Pendente:** observar Tranch em salas com rotas desconectadas e corredores estreitos durante o jogo.
+
+
+### IA dos aprendizes — uso da Gonne
+- O README original identifica explicitamente o uso da Gonne pelos Apprentices como melhoria pendente.
+- A IA dos aprendizes agora reconhece a Gonne equipada na mão direita, verifica munição no inventário, respeita o tempo de recarga e procura um inimigo válido à frente antes de disparar.
+- A rotina só atua durante estados de combate e não dispara montado. O disparo usa o evento normal da arma, preservando o consumo de munição e a animação/reload implementados em `IGONNE.SRC`.
+- A lógica foi adicionada em `CSQUIRE.SRC`, sem alterar o script da arma nem o comportamento do jogador.
+- **Validação:** os scripts foram compilados com `ssc` sem erros; o diff foi aplicado com `git apply --check` em uma cópia de validação e o arquivo resultante foi comparado byte a byte com a cópia compilada.
+- **Pendente:** testar em jogo com Apprentice equipado com Gonne e munição, verificando distância efetiva, frequência de disparo, recarga e consumo de munição. A faixa de aquisição e o limite de distância são valores iniciais conservadores, sujeitos a ajuste após teste.
