@@ -236,12 +236,14 @@ jobs:
           print("Kenzorn main menu now uses its own logo, serif typeface and interactive enamel buttons.")
           PY
 
-      - name: Render four Kenzorn screens and interface assets
+      - name: Render Kenzorn screens using the detailed menu scene
         run: |
           set -euo pipefail
           test -s assets/kenzorn-screens.svg
+          test -s assets/kenzorn-menu.svg
           test -s assets/kenzorn-logo.svg
           rsvg-convert -w 1024 -h 1024 assets/kenzorn-screens.svg -o /tmp/kenzorn-screens.png
+          rsvg-convert -w 512 -h 512 assets/kenzorn-menu.svg -o /tmp/kenzorn-menu.png
           rsvg-convert -w 512 -h 192 assets/kenzorn-logo.svg -o /tmp/kenzorn-logo.png
           python3 - <<'PY'
           from pathlib import Path
@@ -253,6 +255,9 @@ jobs:
           sheet = Image.open("/tmp/kenzorn-screens.png").convert("RGB")
           if sheet.size != (1024, 1024):
               raise SystemExit("Kenzorn four-screen artwork must render at 1024x1024.")
+          detailed_menu = Image.open("/tmp/kenzorn-menu.png").convert("RGB")
+          if detailed_menu.size != (512, 512):
+              raise SystemExit("The detailed Kenzorn menu scene must render at 512x512.")
 
           scenes = {
               "KTITLE.JPG": (0, 0),
@@ -265,6 +270,11 @@ jobs:
               if scene.size != (512, 512):
                   raise SystemExit("Invalid Kenzorn scene crop: " + filename)
               scene.save(out / filename, "JPEG", quality=96, optimize=True, subsampling=0)
+
+          # Use the more detailed standalone menu artwork instead of the simplified
+          # menu quadrant in the four-screen sheet. WKENZBG samples the central
+          # 16:9 band (V=0.21875..0.78125), preserving the same viewport framing.
+          detailed_menu.save(out / "KMENU.JPG", "JPEG", quality=96, optimize=True, subsampling=0)
 
           logo_art = Image.open("/tmp/kenzorn-logo.png").convert("RGB")
           if logo_art.size != (512, 192):
