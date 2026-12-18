@@ -17,6 +17,11 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 - O patch aplica-se à árvore de código com as melhorias anteriores e a compilação local dos scripts com `ssc` terminou sem erros.
 - **Pendente:** validar em jogo com companheiros ativos. A compilação do script, isoladamente, não comprova o comportamento em runtime.
 
+### Recuperação de ordens com alvo perdido
+- Na rotina de reunião (`RALLY`), se o alvo do comando deixar de existir, o companheiro agora retorna ao estado `FOLLOW` em vez de permanecer indefinidamente em `RALLY` sem destino.
+- Na rotina de retorno à porta (`DOOR`), se a referência da porta não estiver mais disponível, o companheiro também retorna a `FOLLOW`, em vez de entrar no estado de ataque sem um alvo válido.
+- A alteração reutiliza estados existentes e não cria novos comandos.
+
 ### Comando “Through” — destino na porta
 - Corrigido um caso de borda em `ITALK.SRC`: quando o jogador está exatamente sobre a porta mais próxima, a distância é zero e a implementação anterior não enviava a ordem.
 - O índice da porta também recebe um valor inicial inválido explícito, evitando usar uma variável sem correspondência caso nenhuma porta seja encontrada.
@@ -27,7 +32,7 @@ O workflow do Windows permanece manual (workflow_dispatch); alterações no repo
 - O script compartilhado `CKITTEN.SRC` agora atribui essa flag tanto ao Kitten quanto ao Puppy.
 - O patch combinado aplica-se sem conflitos e os scripts foram compilados localmente com `ssc`, sem erros.
 - **Pendente:** validar em jogo a navegação e o comportamento na água. A flag evita dano por afogamento, mas não garante que a IA escolha rotas seguras.
-- **Validação técnica concluída:** gameplay patch + helper patch atualizados aplicados juntos, sem conflitos, em uma cópia limpa do código original; compilação completa dos scripts com `ssc` concluída sem erros.
+- **Validação técnica concluída:** gameplay patch + helper patch + recuperação de alvo perdido aplicados juntos, sem conflitos, em uma cópia limpa do código original; compilação completa dos scripts com `ssc` concluída sem erros, gerando 256 arquivos `.RUN`.
 - O comando Hey mantém o ícone ASK na animação do TALK; apenas a rotina de execução foi compartilhada com Follow.
 - O comando Through agora aceita distância zero quando o jogador está sobre a porta e inicializa o índice de destino como inválido para o caso de nenhuma porta ser encontrada.
 
