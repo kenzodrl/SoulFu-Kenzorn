@@ -149,3 +149,10 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - **Workflow:** permanece manual (`workflow_dispatch`), aplica primeiro o patch de gameplay e depois o patch auxiliar, e mantém a compilação serial para evitar a condição de corrida já identificada no compilador de scripts.
 - **Limite da validação:** não houve teste de execução do jogo nesta etapa. Disparo da Gonne, navegação de ajudantes, comportamento de água/lava, voo do Carrion e desmontagem do Tanke continuam precisando de validação em jogo.
 - **Status:** lote fechado do ponto de vista de preparação de código; patches aplicáveis e scripts compilados. O projeto está pronto para iniciar a compilação Windows x64 consolidada quando solicitado.
+
+
+### Ajuste final de integração do patch
+- A publicação via API do GitHub remove espaços finais em linhas vazias de contexto de diffs tradicionais. Para eliminar essa fragilidade, o patch auxiliar foi reemitido como diff Git de contexto zero, sem linhas de contexto em branco.
+- O workflow foi atualizado para aplicar esse arquivo com `git apply --unidiff-zero --check` e `git apply --unidiff-zero`. O restante do workflow continua manual e serial.
+- **Validação reproduzida:** o patch publicado foi aplicado com a mesma opção `--unidiff-zero` em uma cópia limpa do original + gameplay; os sete arquivos alterados foram comparados byte a byte com a árvore consolidada. A compilação `ssc` na cópia limpa gerou os 256 scripts sem erros.
+- **Pronto para compilação Windows x64:** configuração, patches e compilação de scripts validados. Nenhum novo workflow Windows foi disparado nesta etapa.
