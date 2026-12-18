@@ -1,0 +1,118 @@
+--- a/datadir/STANDARD.SRC
++++ b/datadir/STANDARD.SRC
+@@ -1861,2 +1861,8 @@
+-        if(target.team == self.team && target.hits < self.hits && target.hits != target.hitsmax)
+-          return FALSE
++        if(target.team == self.team && target.hits > 0 && target.hits < self.hits && target.hits != target.hitsmax && target.daction != ACTION_KNOCK_OUT)
++          // Defer only when the more injured ally is closer to this same heart.
++          // This prevents a distant companion from reserving every recovery item.
++          x = target.x - heart.x
++          y = target.y - heart.y
++          distance = x*x + y*y
++          if(distance <= heartdistance)
++            return FALSE
+@@ -1884 +1890 @@
+-  int self, target, mount, rider, index, temp
++  int self, target, mount, rider, index, temp, path_found
+@@ -1931,0 +1938,4 @@
++        path_found = FindPath()
++        if(!path_found)
++          self.gotox = self.x
++          self.gotoy = self.y
+@@ -1940 +1950,5 @@
+-      FindPath()
++      path_found = FindPath()
++      if(!path_found)
++        // Keep combat decisions, but do not walk directly through a disconnected room route.
++        self.gotox = self.x
++        self.gotoy = self.y
+@@ -1948,4 +1962,5 @@
+-          if(distance < -2.0)
+-            ButtonPress(BUTTON_PRESS_AND_HOLD, BUTTON_RIGHT, self.aitimer)
+-          if(distance > 2.0)
+-            ButtonPress(BUTTON_PRESS_AND_HOLD, BUTTON_LEFT, self.aitimer)
++          if(path_found)
++            if(distance < -2.0)
++              ButtonPress(BUTTON_PRESS_AND_HOLD, BUTTON_RIGHT, self.aitimer)
++            if(distance > 2.0)
++              ButtonPress(BUTTON_PRESS_AND_HOLD, BUTTON_LEFT, self.aitimer)
+@@ -1957,2 +1972,2 @@
+-          if(GetDirection(target.x, target.y) == DIRECTION_FRONT)
+-            // Fire at will
++          if(path_found && GetDirection(target.x, target.y) == DIRECTION_FRONT)
++            // Fire at will when the target is on a reachable route.
+@@ -2016 +2031 @@
+-            if (AIIsStuck())
++            if (path_found && AIIsStuck())
+@@ -2062 +2077,6 @@
+-        if (!FindByIndex(self.mount) && AIIsStuck())
++        path_found = FindPath()
++        if(!path_found)
++          // Hold position and retry next AI cycle instead of walking into a wall.
++          self.gotox = self.x
++          self.gotoy = self.y
++        if (path_found && !FindByIndex(self.mount) && AIIsStuck())
+@@ -2116 +2136,2 @@
+-    if(!FindPath())
++    path_found = FindPath()
++    if(!path_found)
+@@ -2125 +2146 @@
+-    if (!FindByIndex(self.mount) && AIIsStuck())
++    if (path_found && !FindByIndex(self.mount) && AIIsStuck())
+@@ -2145 +2166,5 @@
+-      FindPath()
++      path_found = FindPath()
++      if(!path_found)
++        // Keep the order active, but retry later rather than walking directly to an unreachable target.
++        self.gotox = self.x
++        self.gotoy = self.y
+@@ -2148 +2173 @@
+-      if(distance < 25.0)
++      if(path_found && distance < 25.0)
+@@ -2156 +2181 @@
+-        if(!mount && AIIsStuck())
++        if(path_found && !mount && AIIsStuck())
+@@ -2171 +2196,5 @@
+-      FindPath()
++      path_found = FindPath()
++      if(!path_found)
++        // Keep the Through order and retry when a valid route is available.
++        self.gotox = self.x
++        self.gotoy = self.y
+@@ -2173 +2202 @@
+-      if(distance < 25.0)
++      if(path_found && distance < 25.0)
+@@ -2181 +2210 @@
+-        if(!mount && AIIsStuck())
++        if(path_found && !mount && AIIsStuck())
+--- a/datadir/CSQUIRE.SRC
++++ b/datadir/CSQUIRE.SRC
+@@ -482,3 +482,7 @@
+-        if(target.team == self.team && target.hits < self.hits && target.hits != target.hitsmax)
+-          // Give way to more needy allies
+-          return 0
++        if(target.team == self.team && target.hits > 0 && target.hits < self.hits && target.hits != target.hitsmax && target.daction != ACTION_KNOCK_OUT)
++          // Give way only when the more injured ally is closer to this heart.
++          x = target.x - heart.x
++          y = target.y - heart.y
++          distance = x*x + y*y
++          if(distance <= heartdistance)
++            return 0
+@@ -489,0 +494,5 @@
++    // Do not pursue a heart in a disconnected waypoint chain.
++    if(!FindPath())
++      self.gotox = self.x
++      self.gotoy = self.y
++      return 0
+@@ -586,0 +596,3 @@
++    // Do not keep a container as a destination when its route is disconnected.
++    self.gotox = self.x
++    self.gotoy = self.y
+--- a/datadir/CWUFF.SRC
++++ b/datadir/CWUFF.SRC
+@@ -126,0 +127,5 @@
++    // Cancel a charged leap before synthetic button releases: releasing LEFT/RIGHT
++    // while ACTION_BLOCK is active launches the leap in ButtonEvent().
++    if(self.daction == ACTION_BLOCK)
++      self.daction = ACTION_STAND
++      self.charge = 0
