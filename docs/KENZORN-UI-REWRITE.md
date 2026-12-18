@@ -112,3 +112,11 @@ The build is required to reject any remaining opaque menu panel or old coordinat
 
 ## Prototype milestone
 The first implementation milestone shares one Kenzorn button renderer between the main menu and save-slot browser while preserving original menu action handlers and save/load engine operations. This is a visual/interaction prototype, not yet the complete state-machine replacement described above. The full navigation and loading lifecycle remains subsequent work after the prototype is compiled and inspected.
+
+## Artwork-first menu reconstruction
+
+The previous implementation was still treating the menu as a set of independently rendered labels and buttons. That was the wrong composition model for the approved reference. The main menu is now a single authored scene: castle, banners, torchlight, single English-language flag, wordmark, framed menu plaque, all eight button faces and labels, Settings highlight, adventurer, quotation, treasure props, and copyright/version plaques are part of the scene artwork.
+
+The game code now places eight invisible `WindowImage` hitboxes over those painted buttons. The original button state variables and action routes remain in `WMAIN.SRC`; the visible button art is no longer drawn a second time by `KenzornButtonImage`. The save browser continues to use the shared visible button renderer.
+
+The workflow uploads the rendered `KMENU.JPG` as a separate `Kenzorn-Menu-Preview` artifact so the image can be inspected before treating the installer as visually accepted. This preview step is separate from the Windows build and does not claim a live Windows runtime test.
