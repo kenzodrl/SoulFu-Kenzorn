@@ -46,15 +46,14 @@ jobs:
           set -euo pipefail
           git -C source-tree apply --unidiff-zero --check ../patches/kenzorn-lote3.patch
           git -C source-tree apply --unidiff-zero ../patches/kenzorn-lote3.patch
-         - name: Apply SoulFu Kenzorn Lote 4 AI combat fix
+          echo 'Kenzorn Lote 3 patch applied successfully.'
+
+      - name: Apply SoulFu Kenzorn Lote 4 AI combat fix
         run: |
           set -euo pipefail
           git -C source-tree apply --check ../patches/kenzorn-lote4.patch
           git -C source-tree apply ../patches/kenzorn-lote4.patch
           echo 'Kenzorn Lote 4 Apprentice AI state fix applied successfully.'
-
-AI state assignment applied and verified.")
-          PY
 
       - name: Prepare Windows libraries
         working-directory: source-tree
