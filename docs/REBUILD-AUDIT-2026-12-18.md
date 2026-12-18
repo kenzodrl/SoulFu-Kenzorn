@@ -92,3 +92,11 @@ O workflow também está habilitado para o evento `pull_request` com destino exc
 ## Estado de limpeza remota
 
 As oito branches experimentais têm referências de arquivo verificadas. As branches originais continuam no GitHub porque não há uma ação de exclusão de branch disponível nesta integração. A exclusão não foi simulada por force push nem por exclusão de arquivos.
+
+## Ajuste geométrico do menu principal
+
+A imagem de referência foi inspecionada em sua resolução integral (1672×941). As oito áreas clicáveis anteriores cobriam praticamente toda a largura do menu e não correspondiam aos botões visíveis. Isso foi corrigido no gerador `patches/rewrite-kenzorn-main-menu.py`: cada hitbox agora ocupa a coluna central-direita dos botões, com largura e altura reduzidas e uma posição vertical independente por ação.
+
+A geometria está expressa na área virtual 16×16 usada pela cena e é verificada no workflow. Os valores são uma primeira calibração a partir da referência estática; o ajuste final depende da prévia renderizada em runtime e deve ser conferido em 16:9 e 4:3. Não se declara ainda que o clique esteja validado.
+
+O PR de validação #7 foi mantido separado da `main`; o conector não retornou uma execução de Actions associada ao commit atual. Portanto, o novo ajuste ainda não tem compilação comprovada.
