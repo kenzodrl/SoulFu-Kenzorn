@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="288" viewBox="0 0 512 288">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171321"/><stop offset=".48" stop-color="#45305c"/><stop offset=".76" stop-color="#b34b45"/><stop offset="1" stop-color="#f0a34a"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#6d5260"/><stop offset=".5" stop-color="#3b2b3e"/><stop offset="1" stop-color="#171521"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#8b5748"/><stop offset="1" stop-color="#302438"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe58a"/><stop offset=".5" stop-color="#c98736"/><stop offset="1" stop-color="#75401f"/></linearGradient>
+ <linearGradient id="chest" x2="0" y2="1"><stop stop-color="#d88a3d"/><stop offset="1" stop-color="#512b27"/></linearGradient>
+</defs>
+<rect width="512" height="288" fill="url(#sky)"/>
+<circle cx="256" cy="145" r="28" fill="#ffd27b" opacity=".9"/>
+<path d="M0 159L44 124 76 145 122 105 165 141 205 117 250 148 293 115 332 143 382 103 425 140 468 110 512 150V220H0Z" fill="#30233f"/>
+<path d="M0 174L55 146 92 162 145 131 190 164 245 138 287 161 345 130 388 159 451 127 512 160V231H0Z" fill="#201e39"/>
+<path d="M0 194L54 177 97 188 142 165 192 193 244 167 295 192 349 165 398 191 452 164 512 190V244H0Z" fill="#24203a"/>
+<!-- distant fortress -->
+<g fill="#171a30">
+ <path d="M307 142V95h18V79h14v16h17v47zM350 143V80h16V57h14v23h18v63zM389 143V100h17V81h13v19h16v43z"/>
+ <path d="M296 143V126h16v-8h8v8h16v17M337 143V116h18v-8h10v8h18v27M386 143V124h16v-9h9v9h17v19"/>
+ <path d="M319 79h10v-8h7v8h11v6h-28zM356 57h10v-8h8v8h12v6h-30zM394 81h10v-7h8v7h10v6h-28z"/>
+</g>
+<g fill="#f3a34b" opacity=".8"><rect x="361" y="92" width="4" height="8"/><rect x="377" y="89" width="4" height="9"/><rect x="404" y="113" width="4" height="7"/><rect x="328" y="113" width="4" height="7"/></g>
+<!-- winding road -->
+<path d="M221 148L291 148 352 288H160Z" fill="url(#road)"/>
+<path d="M247 150L266 150 289 288H224Z" fill="#c17b50" opacity=".22"/>
+<path d="M0 229L512 229V288H0Z" fill="#171522" opacity=".45"/>
+<!-- stone arch framing -->
+<path d="M0 0H88L77 19 66 35 58 58 53 86 48 120 44 158 36 201 26 244 0 288Z" fill="url(#stone)"/>
+<path d="M0 0H76L65 18 54 38 46 62 39 95 33 131 27 170 18 216 8 260 0 275Z" fill="#80606a" opacity=".42"/>
+<path d="M512 0H424L435 19 446 35 454 58 459 86 464 120 468 158 476 201 486 244 512 288Z" fill="url(#stone)"/>
+<path d="M512 0H436L447 18 458 38 466 62 473 95 479 131 485 170 494 216 504 260 512 275Z" fill="#80606a" opacity=".42"/>
+<!-- masonry blocks left and right -->
+<g fill="#493448" stroke="#a77a64" stroke-width="2">
+ <path d="M0 33h55l-8 25H0zM0 65h47l-6 26H0zM0 100h40l-6 28H0zM0 137h33l-5 28H0zM0 174h25l-5 28H0zM0 212h18l-7 27H0z"/>
+ <path d="M512 33h-55l8 25h47zM512 65h-47l6 26h41zM512 100h-40l6 28h34zM512 137h-33l5 28h28zM512 174h-25l5 28h20zM512 212h-18l7 27h11z"/>
+</g>
+<g fill="#b38a69" opacity=".65"><rect x="9" y="44" width="16" height="3"/><rect x="14" y="78" width="13" height="3"/><rect x="7" y="116" width="17" height="3"/><rect x="478" y="44" width="22" height="3"/><rect x="482" y="82" width="18" height="3"/><rect x="486" y="119" width="17" height="3"/></g>
+<!-- hanging banners -->
+<path d="M73 30h39v92l-19 22-20-22z" fill="#8d202b" stroke="url(#gold)" stroke-width="3"/>
+<path d="M80 40h25v66l-12 13-13-13z" fill="#b12f35"/>
+<path d="M93 51q-16 12 0 23q16 11 0 24" fill="none" stroke="#e7ae5b" stroke-width="4"/>
+<path d="M400 31h39v91l-19 22-20-22z" fill="#8d202b" stroke="url(#gold)" stroke-width="3"/>
+<path d="M407 40h25v66l-12 13-13-13z" fill="#b12f35"/>
+<path d="M420 51q-16 12 0 23q16 11 0 24" fill="none" stroke="#e7ae5b" stroke-width="4"/>
+<!-- wall torches -->
+<g><path d="M44 68h12v28H44z" fill="#342331"/><path d="M49 68q-13-18 1-31q14 16 2 31" fill="#ffb84f"/><path d="M51 67q-7-12 1-21q8 12 1 21" fill="#fff0a0"/>
+<path d="M456 68h12v28h-12z" fill="#342331"/><path d="M461 68q-13-18 1-31q14 16 2 31" fill="#ffb84f"/><path d="M463 67q-7-12 1-21q8 12 1 21" fill="#fff0a0"/></g>
+<!-- foreground flagstones -->
+<path d="M0 250L512 250V288H0Z" fill="#30253a"/>
+<g stroke="#8b655e" stroke-width="2" opacity=".75" fill="none">
+ <path d="M0 264H512M0 278H512M64 250l-15 38M155 250l-8 38M256 250v38M357 250l8 38M448 250l15 38"/>
+ <path d="M0 271h105m15 0h120m18 0h130m20 0h104"/>
+</g>
+<!-- left sword and shield -->
+<path d="M26 191l23-48 8 6-15 50-7 13z" fill="#d5d5ce" stroke="#41303a" stroke-width="3"/>
+<path d="M47 144l8-13 8 6-7 15z" fill="url(#gold)"/>
+<path d="M16 203q27-20 49 0l-4 38q-20 24-41 0z" fill="#8e2430" stroke="url(#gold)" stroke-width="4"/>
+<path d="M27 211q15-11 28 0l-3 26q-10 12-22 0z" fill="#bd3b3c"/>
+<!-- right treasure chest -->
+<g transform="translate(438 206)">
+ <path d="M0 23Q2 0 32 0Q61 0 64 23V61H0Z" fill="url(#chest)" stroke="#5b3028" stroke-width="4"/>
+ <path d="M0 24Q4 5 32 5Q60 5 64 24" fill="none" stroke="#e3a04c" stroke-width="6"/>
+ <path d="M0 35H64M8 50H56" stroke="#d79a48" stroke-width="5"/>
+ <rect x="27" y="27" width="11" height="17" rx="2" fill="#f4ce6c" stroke="#69412a" stroke-width="2"/>
+ <path d="M6 23v39m52-39v39" stroke="#7a472e" stroke-width="3"/>
+</g>
+<!-- blue potion -->
+<g transform="translate(405 227)"><path d="M9 0h17v12l8 10v24q-17 14-34 0V22l9-10z" fill="#473f86" stroke="#d9bb7a" stroke-width="3"/><path d="M5 29q14-8 29 0v15q-14 9-29 0z" fill="#6e6bd1"/><rect x="9" y="-4" width="17" height="7" fill="#d6a95c" stroke="#68442c" stroke-width="2"/></g>
+<!-- warm rim light -->
+<path d="M80 247Q256 216 432 247" stroke="#e9a04e" stroke-width="2" opacity=".45" fill="none"/>
+</svg>
