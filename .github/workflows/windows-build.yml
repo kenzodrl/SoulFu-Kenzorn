@@ -318,8 +318,8 @@ jobs:
           set -euo pipefail
           echo "Building the Kenzorn pixel-art menu with Ubuntu 22.04-compatible Pillow operations."
           test -s assets/kenzorn-screens.svg
-          test -s assets/kenzorn-menu.svg
           test -s assets/kenzorn-logo.svg
+          test -s assets/kenzorn-menu-background.jpg
           rsvg-convert -w 1024 -h 1024 assets/kenzorn-screens.svg -o /tmp/kenzorn-screens.png
           rsvg-convert -w 512 -h 512 assets/kenzorn-menu.svg -o /tmp/kenzorn-menu.png
           rsvg-convert -w 512 -h 192 assets/kenzorn-logo.svg -o /tmp/kenzorn-logo.png
@@ -349,20 +349,15 @@ jobs:
                   raise SystemExit("Invalid Kenzorn scene crop: " + filename)
               scene.save(out / filename, "JPEG", quality=96, optimize=True, subsampling=0)
 
-          # Use the more detailed standalone menu artwork instead of the simplified
-          # menu quadrant in the four-screen sheet. WKENZBG samples the central
-          # 16:9 band (V=0.21875..0.78125), preserving the same viewport framing.
-          # Convert the scene to a restrained pixel-art presentation. Work only on
-          # the 16:9 viewport band; keep the source artwork and its framing intact.
-          menu_band = detailed_menu.crop((0, 112, 512, 400))
-          # Keep the authored 512x288 scene resolution. The old 256x144
-          # downsample/upsample pass blurred the castle, banners and stonework.
-          menu_band = menu_band.quantize(colors=192, method=Image.MEDIANCUT,
-                                         dither=Image.NONE).convert("RGB")
+          # Use the new dedicated, text-free Kenzorn scene. It replaces the old
+          # menu illustration rather than layering a new panel over the legacy art.
+          # WKENZBG samples exactly this 512x288 16:9 band from the 512x512 canvas.
+          menu_background = Image.open("assets/kenzorn-menu-background.jpg").convert("RGB")
+          if menu_background.size != (512, 288):
+              raise SystemExit("The new Kenzorn menu background must be exactly 512x288.")
           pixel_menu = Image.new("RGB", (512, 512), (0, 0, 0))
-          pixel_menu.paste(menu_band, (0, 112))
+          pixel_menu.paste(menu_background, (0, 112))
           pixel_menu.save(out / "KMENU.JPG", "JPEG", quality=97, optimize=True, subsampling=0)
-
           logo_art = Image.open("/tmp/kenzorn-logo.png").convert("RGB")
           if logo_art.size != (512, 192):
               raise SystemExit("Kenzorn logo source dimensions are invalid.")
