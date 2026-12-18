@@ -139,7 +139,7 @@ jobs:
 
           old_title = '  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))'
           new_title = '''  WindowBorder(FALSE, -4.5, -8.7, 9, 1, BORDER_TITLE)
-  KenzornString("MAIN MENU", 2.15, 0.0, 0.72, WHITE)'''
+            KenzornString("MAIN MENU", 2.15, 0.0, 0.72, WHITE)'''
           if text.count(old_title) != 1:
               raise SystemExit("Branding aborted: expected original main-menu title bar exactly once.")
           text = text.replace(old_title, new_title, 1)
