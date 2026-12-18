@@ -120,3 +120,11 @@ Novas salas, chefes, multiplayer, alterações de licença/NICEWARE e moderniza�
 - A rotina continua restrita à mão direita, exige munição e recarga concluída, não dispara montada e só tenta atingir inimigos não neutros à frente.
 - **Validação:** a árvore de trabalho foi recompilada com `ssc`; os 256 scripts foram gerados sem erros. O diff específico de `CSQUIRE.SRC` foi gerado contra a árvore original após aplicação do patch de gameplay.
 - **Pendente:** testar o disparo real, a cadência e a seleção de alvo dentro do jogo. A compilação confirma sintaxe e geração do script, não o consumo correto da munição em runtime.
+
+
+### Auditoria de consistência do patch auxiliar
+- Durante a continuidade da revisão, foi identificada uma duplicação da rotina `AIUseGonne()` no arquivo auxiliar: duas versões da mesma alteração de `CSQUIRE.SRC` estavam concatenadas.
+- O patch foi reconstruído como um único diff gerado diretamente entre a árvore original + patch de gameplay e a árvore de trabalho consolidada. A nova versão contém apenas uma definição de `AIUseGonne()`, incluindo a verificação dos quatro estados de ação aceitos por `IGONNE.Event()`.
+- A reconstrução também incorporou, em diffs únicos e coerentes, as alterações de recuperação do Carrion, proteção contra afogamento, navegação do Tranch, ordens de conversa/porta e busca de corações.
+- **Validação local:** o diff recém-gerado passou por `git apply --check` em uma cópia limpa de original + gameplay; os arquivos resultantes foram comparados com a árvore de trabalho. O compilador `ssc` recompilou os scripts sem erros, gerando 256 arquivos `.RUN`.
+- A versão consolidada do patch auxiliar foi atualizada no repositório. Ainda não foi iniciado novo build Windows; ele continua reservado para o fechamento do lote.
