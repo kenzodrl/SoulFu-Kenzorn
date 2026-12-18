@@ -1,0 +1,100 @@
+from pathlib import Path
+import re
+
+root = Path("source-tree/datadir")
+main_path = root / "WMAIN.SRC"
+main = main_path.read_text(encoding="latin-1")
+
+render_anchor = "  // Title bar (no drag)"
+flash_anchor = "  // Highlight controls menu if we don't have any players setup..."
+if main.count(render_anchor) != 1 or main.count(flash_anchor) != 1:
+    raise SystemExit("Menu rewrite aborted: expected unique rendering and focus-feedback anchors.")
+
+# Preserve the original game-action handlers above this point and the existing
+# no-controller feedback below it. Replace the complete legacy presentation.
+start = main.index(render_anchor)
+end = main.index(flash_anchor, start)
+render = r'''  // KENZORN FRONT-END: independent presentation layer.
+  // The original action handlers above remain the single source of game behavior.
+  // All coordinates are relative to the centered main-menu window.
+
+  // Main frame and title plate.
+  WindowBorder(FALSE, -8.6, -7.35, 17.2, 14.7, BORDER_FULL)
+  WindowBorder(FALSE, -4.5, -7.25, 9.0, 1.05, BORDER_TITLE)
+  KenzornString("MAIN MENU", -2.15, -6.98, 0.78, WHITE)
+
+  // Wordmark: rendered independently from the background artwork.
+  WindowBorder(FALSE, -5.2, -10.75, 10.4, 2.8, BORDER_NONE)
+  KenzornString("SOULFU", -2.45, -10.45, 1.35, WHITE)
+  KenzornString("KENZORN", -2.05, -9.05, 0.82, WHITE)
+  KenzornString("A COMMUNITY EDITION", -2.55, -8.25, 0.48, WHITE)
+
+  // Eight stable action IDs. Layout is intentionally symmetric and centered.
+  button1 = KenzornButtonImage(button1, -7.5, -5.55, 15.0, 1.25, StringLanguage(15))   // Local Game
+  button8 = KenzornButtonImage(button8, -7.5, -4.10, 15.0, 1.25, StringLanguage(180))  // Load Game
+  button2 = KenzornButtonImage(button2, -7.5, -2.65, 15.0, 1.25, StringLanguage(16))  // Network Game
+  button3 = KenzornButtonImage(button3, -7.5, -1.20, 15.0, 1.25, StringLanguage(2))    // Settings
+  button4 = KenzornButtonImage(button4, -7.5,  0.25, 15.0, 1.25, StringLanguage(17))   // Controls
+
+  if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
+    button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(181)) // Tools
+  else
+    if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
+      button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(182)) // Thanks!
+    else
+      if(timer & 128)
+        if(timer & 64)
+          button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(183)) // Want More?
+        else
+          button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(184)) // Be Nice!
+      else
+        if(timer & 64)
+          button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(185)) // It's Free!
+        else
+          button5 = KenzornButtonImage(button5, -7.5, 1.70, 15.0, 1.25, StringLanguage(184)) // Be Nice!
+
+  button6 = KenzornButtonImage(button6, -7.5, 3.15, 15.0, 1.25, StringLanguage(186)) // High Scores
+  button7 = KenzornButtonImage(button7, -7.5, 4.60, 15.0, 1.25, StringLanguage(19))  // Quit
+
+  // English-only build: language selection and legacy footer are not overlaid.
+'''
+main = main[:start] + render + "\n\n" + main[end:]
+
+# Ensure the renderer has no remnants of the previous right-anchored layout.
+for obsolete in [
+    "WindowBorder(FALSE, 6.5, 2.6",
+    "WindowBorder(FALSE, 6.5, 3.8",
+    "KenzornButtonImage(button1, 0.35",
+    "KenzornButtonImage(button7, 0.35",
+    "FILE:=FRANCE.RGB", "FILE:=SPAIN.RGB", "FILE:=ITALY.RGB",
+    "FILE:=GERMANY.RGB", "FILE:=POLAND.RGB",
+]:
+    if obsolete in main:
+        raise SystemExit("Menu rewrite verification failed; legacy layout remains: " + obsolete)
+
+expected = [
+    'KenzornButtonImage(button1, -7.5, -5.55, 15.0, 1.25',
+    'KenzornButtonImage(button8, -7.5, -4.10, 15.0, 1.25',
+    'KenzornButtonImage(button2, -7.5, -2.65, 15.0, 1.25',
+    'KenzornButtonImage(button3, -7.5, -1.20, 15.0, 1.25',
+    'KenzornButtonImage(button4, -7.5,  0.25, 15.0, 1.25',
+    'KenzornButtonImage(button6, -7.5, 3.15, 15.0, 1.25',
+    'KenzornButtonImage(button7, -7.5, 4.60, 15.0, 1.25',
+]
+for token in expected:
+    if token not in main:
+        raise SystemExit("Menu rewrite verification failed; missing centered control: " + token)
+if main.count("KenzornButtonImage(button") != 13:
+    raise SystemExit("Menu rewrite verification failed; all 13 conditional button render calls must remain.")
+for token in [
+    "if(button1 == 250)", "if(button8 == 250)", "if(button2 == 250)",
+    "if(button3 == 250)", "if(button4 == 250)", "if(button5 == 250)",
+    "if(button6 == 250)", "if(button7 == 250)",
+    'Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WLOADER.RUN")',
+    "MAPGEN.Setup()", "SystemSet(SYS_QUITGAME, 0, 0, TRUE)",
+]:
+    if token not in main:
+        raise SystemExit("Menu rewrite verification failed; original action route missing: " + token)
+
+main_path.write_text(main, encoding="latin-1")
+print("Kenzorn main menu rewritten: centered frame, independent wordmark, eight aligned action rows, original action routes preserved.")
