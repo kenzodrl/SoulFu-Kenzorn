@@ -112,4 +112,5 @@ main=main.replace(anchor,'''  if(kzclassic == 0 && picked_flag == 1 && no_player
   if(kzclassic == 1 && SystemGet(SYS_KEYPRESSED, 58, 0))
     kzclassic = 0
   // Title bar (no drag)''')
-save('WMAIN',main)
+from refresh import refresh
+refresh(read,save,main,canvas,tile,restore)
