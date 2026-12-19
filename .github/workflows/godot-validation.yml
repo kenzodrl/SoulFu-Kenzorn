@@ -33,7 +33,7 @@ jobs:
           cp -a /tmp/templates/templates/. ~/.local/share/godot/export_templates/${VERSION}.stable/
           chmod +x /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64
           /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64 --version
-      - name: Rebuild and verify menu reference image
+      - name: Rebuild and verify the cropped 5:3 menu reference image
         run: |
           set -euo pipefail
           mkdir -p godot/assets/reference
@@ -43,7 +43,7 @@ jobs:
           file godot/assets/reference/menu-main.webp
           echo "SHA-256:"
           sha256sum godot/assets/reference/menu-main.webp
-          test "$(sha256sum godot/assets/reference/menu-main.webp | cut -d' ' -f1)" = "12bf4b88bbf81f90410dcaa8da700dbd329a5af8befe1992e6aef403f3015d1f"
+          test "$(sha256sum godot/assets/reference/menu-main.webp | cut -d' ' -f1)" = "8f0f1d2240727ce4e940048530b065cfd8be795bd469baa53719ed61b2b0fc02"
           rm godot/assets/reference/menu-main.webp
       - name: Import resources and validate project
         run: |
