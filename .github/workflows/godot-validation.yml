@@ -1,4 +1,4 @@
-name: Godot project validation
+name: Godot Windows build and validation
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - godot/soulfu-kenzorn-rebuild
   pull_request:
     branches:
+      - main
       - godot/soulfu-kenzorn-rebuild
   workflow_dispatch:
 
@@ -13,25 +14,50 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Parse and import Godot project
+  windows:
+    name: Validate and export Windows x64
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download Godot 4.3
+      - name: Install Godot 4.3 and export templates
         run: |
           set -euo pipefail
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          VERSION=4.3
+          mkdir -p /tmp/godot ~/.local/share/godot/export_templates/${VERSION}.stable
+          wget -q https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_linux.x86_64.zip -O /tmp/godot.zip
+          wget -q https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_export_templates.tpz -O /tmp/templates.tpz
           unzip -q /tmp/godot.zip -d /tmp/godot
-          chmod +x /tmp/godot/Godot_v4.3-stable_linux.x86_64
-          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --version
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          cp -a /tmp/templates/templates/. ~/.local/share/godot/export_templates/${VERSION}.stable/
+          chmod +x /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64
+          /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64 --version
 
-      - name: Validate project and GDScript
+      - name: Import resources and validate project
         run: |
           set -euo pipefail
           GODOT=/tmp/godot/Godot_v4.3-stable_linux.x86_64
           "$GODOT" --headless --editor --path godot --quit
-          "$GODOT" --headless --path godot --quit-after 3
+          "$GODOT" --headless --path godot --quit-after 5
+
+      - name: Export Windows x64
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path godot --export-release "Windows Desktop" build/SoulFu-Kenzorn-Windows.exe
+          test -s build/SoulFu-Kenzorn-Windows.exe
+          file build/SoulFu-Kenzorn-Windows.exe
+          zip -j build/SoulFu-Kenzorn-Windows-Portable.zip build/SoulFu-Kenzorn-Windows.exe
+          unzip -t build/SoulFu-Kenzorn-Windows-Portable.zip
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-Godot-Windows-x64
+          path: |
+            build/SoulFu-Kenzorn-Windows.exe
+            build/SoulFu-Kenzorn-Windows-Portable.zip
+          if-no-files-found: error
+          retention-days: 30
