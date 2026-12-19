@@ -33,7 +33,7 @@ jobs:
       - name: Install cross-compilation dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make librsvg2-bin python3-pil fonts-dejavu-core
+          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make librsvg2-bin python3-pil fonts-dejavu-core libsdl2-dev libogg-dev libvorbis-dev libjpeg-dev libgl-dev xvfb xdotool imagemagick libgl1-mesa-dri
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
@@ -887,6 +887,73 @@ jobs:
           make -f Makefile.mingw64
           test -s soulfu.exe
           test -s datafile.sdf
+
+      - name: Build native Linux runtime for visual smoke test
+        working-directory: source-tree
+        run: |
+          set -euo pipefail
+          make -j2
+          test -s soulfu
+          test -s datafile.sdf
+          file soulfu
+
+      - name: Launch the actual game and capture title/menu screens
+        working-directory: source-tree
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_AUDIODRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p ../visual-validation
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" bash -lc '
+            set -euo pipefail
+            ./soulfu > /tmp/kenzorn-runtime.log 2>&1 &
+            game_pid=$!
+            cleanup() {
+              kill "$game_pid" 2>/dev/null || true
+              wait "$game_pid" 2>/dev/null || true
+            }
+            trap cleanup EXIT
+            sleep 3
+            import -window root ../visual-validation/01-title.png
+            xdotool key --clearmodifiers space
+            sleep 5
+            import -window root ../visual-validation/02-main-menu.png
+            xdotool getactivewindow >/dev/null 2>&1 || true
+            xdotool key --clearmodifiers Tab
+            sleep 1
+            import -window root ../visual-validation/03-menu-focus.png
+            sleep 1
+            if ! kill -0 "$game_pid" 2>/dev/null; then
+              cat /tmp/kenzorn-runtime.log
+              exit 1
+            fi
+          '
+          cp /tmp/kenzorn-runtime.log ../visual-validation/runtime.log || true
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageStat
+          for name in ("01-title.png", "02-main-menu.png", "03-menu-focus.png"):
+              path = Path("../visual-validation") / name
+              if not path.is_file() or path.stat().st_size < 10000:
+                  raise SystemExit("Missing or suspiciously small runtime capture: " + name)
+              image = Image.open(path).convert("RGB")
+              if image.size != (1280, 720):
+                  raise SystemExit("Unexpected screenshot dimensions for " + name + ": " + str(image.size))
+              stats = ImageStat.Stat(image)
+              if max(stats.stddev) < 12:
+                  raise SystemExit("Runtime capture appears blank: " + name)
+              print(name, image.size, "stddev", [round(x, 1) for x in stats.stddev], "bytes", path.stat().st_size)
+          PY
+
+      - name: Upload actual runtime screenshots and logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-Visual-Validation
+          path: visual-validation/
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Assemble portable package
         working-directory: source-tree
