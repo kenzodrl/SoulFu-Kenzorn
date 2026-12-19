@@ -8,6 +8,7 @@ on:
       - lote-4-ai-combat-review
       - lote-5-stability-audit
       - lote-6.2-consolidation
+      - lote-7.1-package-validation
 
 permissions:
   contents: read
@@ -158,7 +159,7 @@ jobs:
           EOF
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
-          sha256sum soulfu.exe datafile.sdf > SHA256SUMS.txt
+          sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt > SHA256SUMS.txt
           zip -9 -r ../SoulFu-Kenzorn-v0.6.2-Windows-x64.zip .
           unzip -t ../SoulFu-Kenzorn-v0.6.2-Windows-x64.zip
 
@@ -169,3 +170,57 @@ jobs:
           path: source-tree/SoulFu-Kenzorn-v0.6.2-Windows-x64.zip
           if-no-files-found: error
           retention-days: 30
+
+  windows-smoke:
+    name: Verify current Windows portable package
+    needs: windows-portable
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-v0.6.2-Windows-x64
+          path: package
+      - name: Verify package and build identity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive package/SoulFu-Kenzorn-v0.6.2-Windows-x64.zip -DestinationPath game
+          $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt')
+          $seen = @{}
+          foreach ($line in Get-Content game/SHA256SUMS.txt) {
+            if ($line -notmatch '^([a-fA-F0-9]{64})  ([A-Za-z0-9._-]+)$') { throw "Invalid checksum entry" }
+            $hash = $Matches[1]
+            $name = $Matches[2]
+            if ($seen.ContainsKey($name)) { throw "Duplicate checksum: $name" }
+            $seen[$name] = $true
+            if ((Get-FileHash (Join-Path game $name) -Algorithm SHA256).Hash -ne $hash) { throw "Checksum mismatch: $name" }
+          }
+          foreach ($name in $required) {
+            if (!$seen.ContainsKey($name) -or !(Test-Path (Join-Path game $name))) { throw "Missing verified file: $name" }
+          }
+          if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne $env:GITHUB_SHA) { throw "Build commit mismatch" }
+      - name: Observe startup and clean shutdown
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = (Resolve-Path game).Path
+          $p = Start-Process -FilePath (Join-Path $dir 'soulfu.exe') -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/stdout.log" -RedirectStandardError "$dir/stderr.log"
+          try {
+            Start-Sleep -Seconds 20
+            $p.Refresh()
+            if ($p.HasExited) { throw "Game exited during startup: $($p.ExitCode)" }
+            if ($p.MainWindowHandle -eq 0) { throw "No main window detected" }
+            if (!$p.CloseMainWindow()) { throw "Could not request window close" }
+            if (!$p.WaitForExit(15000)) { throw "Game did not exit after window close" }
+            if ($p.ExitCode -ne 0) { throw "Nonzero exit code: $($p.ExitCode)" }
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+      - name: Retain diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-diagnostics
+          path: game/*.log
+          if-no-files-found: warn
