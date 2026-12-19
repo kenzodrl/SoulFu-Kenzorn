@@ -170,7 +170,8 @@ func _build_interface() -> void:
 
 	_add_section_label(editor, "CHARACTER CLASS")
 	class_option = OptionButton.new()
-	for class_id in range(CLASS_NAMES.size()):
+	var available_classes := CLASS_NAMES.size() if SessionState.niceware_unlocked else 2
+	for class_id in range(available_classes):
 		class_option.add_item(CLASS_NAMES[class_id], class_id)
 	class_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	class_option.item_selected.connect(_on_class_selected)
@@ -488,7 +489,11 @@ func _load_profile() -> void:
 		_randomize_name()
 		return
 	name_input.text = str(config.get_value("character", "name", ""))
-	class_option.select(clampi(int(config.get_value("character", "class", 0)), 0, CLASS_NAMES.size() - 1))
+	var saved_class := clampi(int(config.get_value("character", "class", 0)), 0, CLASS_NAMES.size() - 1)
+	if saved_class >= class_option.item_count:
+		saved_class = 0
+		status_label.text = "This saved character uses a locked class. Enter the NICEWARE phrase from It's Free! to access it."
+	class_option.select(saved_class)
 	_stat_seed = clampi(int(config.get_value("character", "stat_seed", _stat_seed)), 0, 255)
 	name_lock.button_pressed = bool(config.get_value("character", "name_locked", false))
 	class_lock.button_pressed = bool(config.get_value("character", "class_locked", false))
@@ -524,7 +529,7 @@ func _save_profile(enter_world: bool = false) -> void:
 	var config := ConfigFile.new()
 	config.set_value("character", "profile_version", 2)
 	config.set_value("character", "name", character_name)
-	config.set_value("character", "class", class_option.selected)
+	config.set_value("character", "class", class_option.get_selected_id())
 	config.set_value("character", "stat_seed", _stat_seed)
 	config.set_value("character", "eqcol01", (int(appearance_sliders[0].value) << 4) | int(appearance_sliders[1].value))
 	config.set_value("character", "eqcol23", (int(appearance_sliders[2].value) << 4) | int(appearance_sliders[3].value))
