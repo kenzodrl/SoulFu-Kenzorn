@@ -12,14 +12,17 @@ trap 'rm -rf "$tmp"' EXIT
 sdp -u -n -i "$1" -o "$tmp/base" >"$tmp/unpack.log"
 cp -r "$tmp/base" "$tmp/work"
 python3 "$here/build_menu.py" "$tmp/base" "$tmp/work"
-bash "$here/textures.sh" "$2" "$3" "$tmp/work"
-rm -f "$tmp/work"/{WMAIN,WSCREEN}.RUN
+base64 -d "$here/dusk.webp.b64" > "$tmp/dusk.webp"
+bash "$here/textures.sh" "$2" "$3" "$tmp/work" "$tmp/dusk.webp"
+scripts=(WMAIN WSCREEN WBUBBLE WSPAWN WLEAVE WLOAD WLOADER WNETMAP WSETTING WCONTROL WCLOSER WMONEY WHISCORE)
+for n in "${scripts[@]}"; do rm -f "$tmp/work/$n.RUN"; done
 ssc -c -i "$tmp/work" >"$tmp/compile.log" 2>&1 || { cat "$tmp/compile.log"; exit 1; }
 cat "$tmp/compile.log"
 if grep -iq 'ERROR' "$tmp/compile.log"; then exit 1; fi
 for n in WMAIN WSCREEN KZINTRO; do test -s "$tmp/work/$n.RUN"; done
 cp -r "$tmp/base" "$tmp/stage"
-cp "$tmp/work"/{KZ*,WMAIN.SRC,WMAIN.RUN,WSCREEN.SRC,WSCREEN.RUN} "$tmp/stage/"
+cp "$tmp/work"/KZ* "$tmp/stage/"
+for n in "${scripts[@]}"; do cp "$tmp/work/$n".{SRC,RUN} "$tmp/stage/"; done
 sdp -p -n -i "$tmp/stage" -o "$tmp/menu.sdf" >"$tmp/pack.log"
 sdp -u -n -i "$tmp/menu.sdf" -o "$tmp/check" >"$tmp/check.log"
 diff -qr "$tmp/stage" "$tmp/check"
