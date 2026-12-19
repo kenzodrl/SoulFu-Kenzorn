@@ -9,7 +9,7 @@ Esta pasta contém a implementação nova, isolada da engine original.
 - Cena inicial: `scenes/main_menu.tscn`.
 - Resolução de referência: 1672×941 (16:9).
 - O menu usa alvos de interação independentes da arte, para permitir hover, foco, clique e navegação por teclado.
-- A arte de referência deve ser importada em `assets/reference/menu-main.png`. Enquanto o arquivo não estiver presente, a cena mostra um fundo provisório; isso não é uma versão visual final.
+- A arte de referência é reconstruída pelo workflow em `assets/reference/menu-main.webp`, com verificação SHA-256 antes da validação do projeto.
 - As ações que dependem dos sistemas antigos estão explicitamente marcadas como pendentes. Não são simuladas como se estivessem implementadas.
 
 ## Abrir
