@@ -1,3 +1,4 @@
+#include "special.h"
 #include "companions.h"
 // Included only in the Windows test executable. See qa/probe.sh.
 // Uses the real compiled scripts, with injected key states and button callbacks.
@@ -207,6 +208,7 @@ static void qa_tick(void) {
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
             if (!recovering) qa_companions(trace,id);
+            else qa_special(trace,id);
             QA_NEXT(30,"restored name, class, HP and HUD");
         }
         break;
