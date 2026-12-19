@@ -13,21 +13,32 @@ var _rotation_speed := 0.32
 
 
 func _ready() -> void:
+	print("PREVIEW TRACE: ready begin")
 	_build_stage()
+	print("PREVIEW TRACE: stage built")
 	var model_bytes := _load_model_bytes()
 	if model_bytes.is_empty():
 		push_error("Could not load the original SoulFu player model.")
 		return
+	print("PREVIEW TRACE: model bytes loaded ", model_bytes.size())
 	var mesh := _parse_ddd_mesh(model_bytes)
-	if mesh == null or mesh.get_surface_count() == 0:
+	print("PREVIEW TRACE: parser returned ", mesh != null)
+	if mesh == null:
 		push_error("The original SoulFu player model could not be parsed.")
+		return
+	var parsed_surfaces := mesh.get_surface_count()
+	print("PREVIEW TRACE: surface count ", parsed_surfaces)
+	if parsed_surfaces == 0:
+		push_error("The original SoulFu player model contains no drawable surfaces.")
 		return
 	_model_instance = MeshInstance3D.new()
 	_model_instance.name = "OriginalSoulFuPlayerMesh"
 	_model_instance.mesh = mesh
+	print("PREVIEW TRACE: mesh assigned")
 	_model_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pivot.add_child(_model_instance)
 	_center_model(mesh)
+	print("PREVIEW TRACE: model centered")
 	_model_ready = true
 	_apply_appearance()
 
@@ -214,6 +225,7 @@ func set_appearance(hair_index: int, body_index: int, limb_index: int, class_ind
 
 
 func _apply_appearance() -> void:
+	print("PREVIEW TRACE: apply appearance begin ready=", _model_ready)
 	if not _model_ready or not is_instance_valid(_model_instance):
 		return
 	var player_mesh := _model_instance.mesh as ArrayMesh
@@ -252,6 +264,7 @@ func _apply_appearance() -> void:
 			material.albedo_color = channel_colors[surface_index]
 
 func _center_model(mesh: ArrayMesh) -> void:
+	print("PREVIEW TRACE: center begin")
 	var bounds := AABB()
 	var first := true
 	for surface_index in range(mesh.get_surface_count()):
