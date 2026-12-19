@@ -1,0 +1,57 @@
+name: Windows runtime smoke test
+on:
+  push:
+    branches: [lote-7-runtime-validation]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve verified baseline
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50488859457
+          name: SoulFu-Kenzorn-v0.6.2-Windows-x64
+          path: baseline
+      - name: Extract and verify package
+        shell: pwsh
+        run: |
+          Expand-Archive baseline/SoulFu-Kenzorn-v0.6.2-Windows-x64.zip -DestinationPath game
+          foreach ($line in Get-Content game/SHA256SUMS.txt) {
+            if ($line -notmatch '^([a-fA-F0-9]{64})\s+(.+)$') { throw "Invalid checksum line" }
+            $expected = $Matches[1]
+            $name = $Matches[2]
+            if ((Get-FileHash (Join-Path game $name) -Algorithm SHA256).Hash -ne $expected) { throw "Checksum mismatch: $name" }
+          }
+          foreach ($name in @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll')) {
+            if (!(Test-Path (Join-Path game $name))) { throw "Missing $name" }
+          }
+      - name: Launch game and observe process
+        shell: pwsh
+        run: |
+          $dir = (Resolve-Path game).Path
+          $p = Start-Process -FilePath (Join-Path $dir 'soulfu.exe') -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/stdout.log" -RedirectStandardError "$dir/stderr.log"
+          try {
+            Start-Sleep -Seconds 20
+            $p.Refresh()
+            if ($p.HasExited) { throw "Game exited during startup: $($p.ExitCode)" }
+            Write-Host "Process survived 20 seconds; window handle: $($p.MainWindowHandle)"
+            if ($p.MainWindowHandle -eq 0) { throw "No main window detected" }
+            if (!$p.CloseMainWindow()) { throw "Could not request window close" }
+            if (!$p.WaitForExit(15000)) { throw "Game did not exit after window close" }
+            if ($p.ExitCode -ne 0) { throw "Nonzero exit code: $($p.ExitCode)" }
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+      - name: Retain diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-smoke-diagnostics
+          path: game/*.log
+          if-no-files-found: warn
