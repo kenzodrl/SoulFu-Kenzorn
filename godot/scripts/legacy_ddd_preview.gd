@@ -8,37 +8,31 @@ var _pivot: Node3D
 var _model_instance: MeshInstance3D
 var _camera: Camera3D
 var _model_ready := false
+var _channel_materials: Array[StandardMaterial3D] = []
 var _pending_appearance := [6, 6, 6, 0]
 var _rotation_speed := 0.32
 
 
 func _ready() -> void:
-	print("PREVIEW TRACE: ready begin")
 	_build_stage()
-	print("PREVIEW TRACE: stage built")
 	var model_bytes := _load_model_bytes()
 	if model_bytes.is_empty():
 		push_error("Could not load the original SoulFu player model.")
 		return
-	print("PREVIEW TRACE: model bytes loaded ", model_bytes.size())
 	var mesh := _parse_ddd_mesh(model_bytes)
-	print("PREVIEW TRACE: parser returned ", mesh != null)
 	if mesh == null:
 		push_error("The original SoulFu player model could not be parsed.")
 		return
 	var parsed_surfaces := mesh.get_surface_count()
-	print("PREVIEW TRACE: surface count ", parsed_surfaces)
 	if parsed_surfaces == 0:
 		push_error("The original SoulFu player model contains no drawable surfaces.")
 		return
 	_model_instance = MeshInstance3D.new()
 	_model_instance.name = "OriginalSoulFuPlayerMesh"
 	_model_instance.mesh = mesh
-	print("PREVIEW TRACE: mesh assigned")
 	_model_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pivot.add_child(_model_instance)
 	_center_model(mesh)
-	print("PREVIEW TRACE: model centered")
 	_model_ready = true
 	_apply_appearance()
 
@@ -187,6 +181,7 @@ func _parse_ddd_mesh(data: PackedByteArray) -> ArrayMesh:
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 		surface.set_material(material)
+		_channel_materials.append(material)
 
 		for triangle_index in range(triangle_count):
 			for point_index in range(3):
@@ -225,11 +220,9 @@ func set_appearance(hair_index: int, body_index: int, limb_index: int, class_ind
 
 
 func _apply_appearance() -> void:
-	print("PREVIEW TRACE: apply appearance begin ready=", _model_ready)
 	if not _model_ready or not is_instance_valid(_model_instance):
 		return
-	var player_mesh := _model_instance.mesh as ArrayMesh
-	if player_mesh == null:
+	if _channel_materials.is_empty():
 		return
 	var hair_palette := [
 		Color("#241b18"), Color("#493024"), Color("#70432b"), Color("#8c4b2b"),
@@ -258,13 +251,10 @@ func _apply_appearance() -> void:
 	]
 	# Hair tint is blended into the secondary channel until the segmented head mesh is ported.
 	channel_colors[2] = channel_colors[2].lerp(hair_palette[_pending_appearance[0]], 0.28)
-	for surface_index in range(mini(player_mesh.get_surface_count(), channel_colors.size())):
-		var material := player_mesh.surface_get_material(surface_index) as StandardMaterial3D
-		if material != null:
-			material.albedo_color = channel_colors[surface_index]
+	for surface_index in range(mini(_channel_materials.size(), channel_colors.size())):
+		_channel_materials[surface_index].albedo_color = channel_colors[surface_index]
 
 func _center_model(mesh: ArrayMesh) -> void:
-	print("PREVIEW TRACE: center begin")
 	var bounds := AABB()
 	var first := true
 	for surface_index in range(mesh.get_surface_count()):
