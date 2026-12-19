@@ -59,6 +59,13 @@ jobs:
             cat /tmp/godot-runtime.log
             exit 1
           fi
+          test "$(base64 -d godot/assets/legacy/random.dat.b64 | wc -c)" -eq 4096
+          test "$(base64 -d godot/assets/legacy/player_full.ddd.b64 | wc -c)" -eq 12766
+          "$GODOT" --headless --path godot res://scenes/local_game_setup.tscn --quit-after 8 2>&1 | tee /tmp/local-game-runtime.log
+          if grep -Eq 'SCRIPT ERROR:|ERROR:' /tmp/local-game-runtime.log; then
+            cat /tmp/local-game-runtime.log
+            exit 1
+          fi
       - name: Export Windows x64
         run: |
           set -euo pipefail
