@@ -41,3 +41,13 @@ for width,height in [(640,480),(800,600),(1280,720),(1920,1080),(2560,1440),(344
         if rects: assert top>rects[-1][3]
         rects.append((left,top,right,bottom))
 print('Verified 1814 unchanged files, 26 replacements, 26 additions, 8 actions and six viewport calculations.')
+assert all(token not in main for token in ['kzclassic','"Languages"','SYS_KEYPRESSED, 58','KZSKIN.Rect','FILE:=FRANCE','TitleBar('])
+assert main.count('KZSKIN.Caption(')==5
+assert all(main.count('FILE:KZM%d.RGB'%i)==1 for i in range(8))
+assert 'FILE:=FRANCE' not in str(b['WMAIN.RUN'])
+assert b'shade = 6425609' in b['KZSKIN.SRC']
+assert b'5699333' not in b['KZSKIN.SRC']
+assert b'(u*333.0)' in bubble and b'(u*28.0)' in bubble
+for n in ['WMONEY','WSETTING','WLEAVE','WCLOSER']:
+    assert b'KZSKIN.ACTION' in b[n+'.RUN']
+print('Checked five live footer lines, menu texture count, language navigation, ledge coordinates and button palette.')
