@@ -357,8 +357,8 @@ func _close_modal() -> void:
 	if is_instance_valid(_modal_overlay):
 		_modal_overlay.queue_free()
 	_modal_overlay = null
-		_modal_panel = null
-		_modal_body = null
+	_modal_panel = null
+	_modal_body = null
 
 
 func _save_master_volume(value: float) -> void:
