@@ -1011,7 +1011,7 @@ jobs:
           }
           $exe = Join-Path $package "soulfu.exe"
           $process = Start-Process -FilePath $exe -WorkingDirectory $package -PassThru
-          Start-Sleep -Seconds 12
+          Start-Sleep -Seconds 30
           $process.Refresh()
           if ($process.HasExited) {
             throw "SoulFu exited during Windows runtime smoke test with code $($process.ExitCode)."
