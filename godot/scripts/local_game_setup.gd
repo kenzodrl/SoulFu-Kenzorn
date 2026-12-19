@@ -491,7 +491,7 @@ func _save_profile() -> void:
 		status_label.text = "Could not save the character profile. Error: " + error_string(error)
 		return
 	_saved_profile = true
-	status_label.text = "Character profile saved. The legacy 3D model and world-entry systems are the next porting milestone."
+	status_label.text = "Character profile saved. The preview is active; rig animation, exact class parts and world entry are still being ported."
 
 
 func _return_to_menu() -> void:
