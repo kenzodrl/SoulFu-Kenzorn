@@ -120,7 +120,7 @@ func _layout_menu() -> void:
 		button.size = rect.size * scale_factor
 
 	if is_instance_valid(_status_panel):
-		var panel_width := min(620.0, viewport_size.x - 48.0)
+		var panel_width: float = minf(620.0, viewport_size.x - 48.0)
 		_status_panel.position = Vector2((viewport_size.x - panel_width) * 0.5, viewport_size.y - 74.0)
 		_status_panel.size = Vector2(panel_width, 44.0)
 
