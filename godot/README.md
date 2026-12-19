@@ -2,23 +2,31 @@
 
 Esta pasta contém a implementação nova, isolada da engine original.
 
-## Estado
+## Estado atual
 
-- Engine escolhida: Godot 4.x.
-- Linguagem: GDScript.
-- Cena inicial: `scenes/main_menu.tscn`.
-- Janela de referência: 1672×941 (16:9); arte limpa do menu: 1640×984 (5:3), ajustada à janela.
-- O menu usa alvos de interação independentes da arte. O estado normal é neutro e o brilho dourado/alaranjado é desenhado somente no hover real do mouse.
-- A arte de referência fica versionada em 66 segmentos Base64 em `assets/reference/` e é decodificada pela cena ao iniciar. O workflow reconstrói uma cópia temporária, valida seu SHA-256 e a remove antes de importar e executar o projeto, verificando que a branch funciona sem arquivos gerados localmente.
-- As ações que dependem dos sistemas antigos estão explicitamente marcadas como pendentes. Não são simuladas como se estivessem implementadas.
+- Engine: Godot 4.3; linguagem: GDScript.
+- Menu principal: referência visual aprovada, com oito alvos de interação independentes da arte e hover dourado discreto.
+- Local Game: o botão abre a tela de configuração do primeiro personagem local.
+- Configuração do personagem: nome editável, gerador de nomes baseado nas listas originais, seleção Soldier/Wizard da edição gratuita, travas de nome/classe e quatro parâmetros de aparência equivalentes aos campos originais `eqcol01` e `eqcol23`.
+- Persistência: perfil salvo em `user://local_player.cfg`.
+- Limitações atuais: preview 3D, geração real de atributos, suporte a múltiplos jogadores, início de partida, mapas e gameplay ainda não foram portados. A tela não simula esses sistemas como se já existissem.
+
+## Arte e escala
+
+- Janela de referência: 1672×941.
+- Arte limpa do menu: 1640×984 (5:3), ajustada à janela.
+- A arte fica versionada em 66 segmentos Base64 em `assets/reference/`; o workflow reconstrói uma cópia temporária, valida seu SHA-256 e a remove antes de importar e executar o projeto.
 
 ## Abrir
 
-Abra esta pasta como projeto no Godot 4. Não há dependência de bibliotecas proprietárias.
+Abra esta pasta como projeto no Godot 4.3.
 
 ## Próximos marcos
 
-1. Ajustar detalhes visuais e estados de interação do menu.
-2. Auditar e portar os formatos de dados e sistemas originais.
-3. Implementar jogo local, personagens, mapas, combate, IA, saves e rede por etapas.
-4. Criar testes automatizados e builds Windows; validar em runtime antes de declarar cada marco concluído.
+1. Portar os recursos 3D originais de personagens e construir o preview animado da tela Local Game.
+2. Portar a geração de atributos e o fluxo de confirmação/início de partida, comparando com `WSPAWN.SRC` e `WLEAVE.SRC`.
+3. Implementar suporte a dispositivos e até quatro jogadores, respeitando `WMAIN.SRC` e `WCONTROL.SRC`.
+4. Portar mapas, movimento, combate, IA, inventário e persistência por etapas.
+5. Auditar saves e rede antes de implementar Load Game e Network Game.
+
+Cada marco exige parser/importação, smoke test headless, export Windows x64 e validação visual/funcional identificada separadamente.
