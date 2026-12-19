@@ -71,7 +71,7 @@ jobs:
           # nodes even though their resources are assigned. Treat only this known
           # headless-renderer diagnostic as non-fatal; script errors and every other
           # engine error still fail validation.
-          if grep -Ev 'ERROR: Parameter "m" is null\\.|at: mesh_get_surface_count' /tmp/first-map-runtime.log | grep -Eq 'SCRIPT ERROR:|ERROR:'; then
+          if grep -Fv -e 'ERROR: Parameter "m" is null.' -e 'at: mesh_get_surface_count' /tmp/first-map-runtime.log | grep -Eq 'SCRIPT ERROR:|ERROR:'; then
             cat /tmp/first-map-runtime.log
             exit 1
           fi
