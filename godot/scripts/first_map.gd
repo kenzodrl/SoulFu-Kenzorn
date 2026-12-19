@@ -11,10 +11,13 @@ var _hud_layer: CanvasLayer
 var _hud_label: Label
 var _pause_panel: PanelContainer
 var _player_name := "Adventurer"
+var _run_started_msec := 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_run_started_msec = Time.get_ticks_msec()
+	_ensure_control_actions()
 	_load_player_profile()
 	_build_world()
 	_build_player()
@@ -254,24 +257,18 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_player) or get_tree().paused:
 		return
 	var input_vector := Vector2.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		input_vector.y -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		input_vector.y += 1.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		input_vector.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		input_vector.x += 1.0
+	input_vector.y = Input.get_action_strength("move_backward") - Input.get_action_strength("move_forward")
+	input_vector.x = Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
 	input_vector = input_vector.normalized()
 	var forward := Vector3(0, 0, -1).rotated(Vector3.UP, _camera_yaw)
 	var right := Vector3(1, 0, 0).rotated(Vector3.UP, _camera_yaw)
 	var direction := (right * input_vector.x + forward * input_vector.y).normalized()
-	var speed := 7.0 if Input.is_key_pressed(KEY_SHIFT) else 4.5
+	var speed := 7.0 if Input.is_action_pressed("run") else 4.5
 	_player.velocity.x = direction.x * speed
 	_player.velocity.z = direction.z * speed
 	if not _player.is_on_floor():
 		_player.velocity.y -= 22.0 * delta
-	elif Input.is_key_pressed(KEY_SPACE):
+	elif Input.is_action_just_pressed("jump"):
 		_player.velocity.y = 7.5
 	_player.move_and_slide()
 	if direction.length_squared() > 0.01:
@@ -294,6 +291,33 @@ func _update_camera() -> void:
 	_camera.look_at(target, Vector3.UP)
 
 
+
+func _ensure_control_actions() -> void:
+	var defaults := {"move_forward":KEY_W, "move_backward":KEY_S, "move_left":KEY_A, "move_right":KEY_D, "jump":KEY_SPACE, "run":KEY_SHIFT}
+	var config := ConfigFile.new()
+	config.load("user://settings.cfg")
+	for action_name in defaults:
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+		if InputMap.action_get_events(action_name).is_empty():
+			var key_event := InputEventKey.new()
+			key_event.physical_keycode = int(config.get_value("controls", action_name, defaults[action_name]))
+			InputMap.action_add_event(action_name, key_event)
+
+
+func _record_local_score() -> void:
+	var elapsed := maxi(1, int((Time.get_ticks_msec() - _run_started_msec) / 1000))
+	var config := ConfigFile.new()
+	config.load("user://high_scores.cfg")
+	var records: Array = config.get_value("scores", "runs", [])
+	records.append(elapsed)
+	records.sort()
+	while records.size() > 20:
+		records.pop_front()
+	config.set_value("scores", "runs", records)
+	config.save("user://high_scores.cfg")
+
+
 func _capture_mouse() -> void:
 	_mouse_captured = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -311,6 +335,7 @@ func _toggle_pause_menu() -> void:
 
 
 func _return_to_main_menu() -> void:
+	_record_local_score()
 	get_tree().paused = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
