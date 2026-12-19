@@ -11,8 +11,8 @@ Esta pasta contém a implementação nova, isolada da engine original.
 - Persistência: perfil versionado salvo em `user://local_player.cfg`, incluindo classe, travas, seed, aparência e os campos legados `eqcol01`/`eqcol23`.
 - Atributos: geração determinística de Hits, Mana, Strength, Dexterity e Intelligence usando a tabela original `RANDOM.DAT` e os bônus de classe de `CPLAYER.SRC`.
 - Nomes: seleção de segmentos Soldier e Wizard (WIZARD0/WIZARD1) seguindo as tabelas originais e a regra de repetição do hífen.
-- Preview: viewport 3D real carregando a malha original `PLRFULL0.DDD`, com rotação contínua e tonalidades responsivas aos controles de cor.
-- Limitações atuais: o preview usa uma pose estática e materiais aproximados; a montagem de peças específicas por classe/subtipo, texturas originais, rig/animações, suporte a múltiplos jogadores, início de partida, mapas e gameplay ainda estão pendentes.
+- Preview: desativado temporariamente após inspeção visual revelar peças desconectadas. `PLRFULL0.DDD` não é o personagem jogável montado.
+- Requisito para reativação: portar o esqueleto compartilhado `PLAYER.DDD`, a seleção de peças de `PLAYER.DAT`/`CPLAYER.SRC`, a montagem de pernas, tronco, braços, ombreiras, pés, cabeça, cabelo, boca e olhos, o skinning de `render.c` e as texturas RGB originais. O preview só será considerado concluído após validação visual do personagem inteiro no Windows.
 
 ## Arte e escala
 
