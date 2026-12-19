@@ -48,8 +48,16 @@ jobs:
         run: |
           set -euo pipefail
           GODOT=/tmp/godot/Godot_v4.3-stable_linux.x86_64
-          "$GODOT" --headless --editor --path godot --quit
-          "$GODOT" --headless --path godot --quit-after 5
+          "$GODOT" --headless --editor --path godot --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -Eq 'SCRIPT ERROR:|ERROR:' /tmp/godot-import.log; then
+            cat /tmp/godot-import.log
+            exit 1
+          fi
+          "$GODOT" --headless --path godot --quit-after 5 2>&1 | tee /tmp/godot-runtime.log
+          if grep -Eq 'SCRIPT ERROR:|ERROR:' /tmp/godot-runtime.log; then
+            cat /tmp/godot-runtime.log
+            exit 1
+          fi
       - name: Export Windows x64
         run: |
           set -euo pipefail
