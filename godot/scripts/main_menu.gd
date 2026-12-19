@@ -66,7 +66,7 @@ func _load_reference_texture() -> Texture2D:
 		encoded_parts.append(file.get_as_text())
 		file.close()
 
-	var image_bytes: PackedByteArray = Marshalls.base64_to_raw(encoded_parts.join(""))
+	var image_bytes: PackedByteArray = Marshalls.base64_to_raw("".join(encoded_parts))
 	var image := Image.new()
 	var load_error: Error = image.load_webp_from_buffer(image_bytes)
 	if load_error != OK:
