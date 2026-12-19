@@ -15,10 +15,10 @@ Nesta versão
 - O menu em inglês volta a sortear um personagem 3D e uma fala ao abrir.
 - O rodapé é escrito pelo jogo. A versão acompanha a compilação da interface.
 - Os submenus principais usam um cenário comum, painéis escuros e detalhes dourados.
-- F1 dá acesso ao menu clássico. As opções de idioma continuam disponíveis.
+- A bandeira indica o idioma inglês. F1 e a bandeira não abrem o menu antigo.
+- O personagem tem uma plataforma de pedra e uma sombra de contato.
 
-Para testar, abra Settings e volte ao menu algumas vezes. Um sorteio pode repetir
-um resultado. Confira também Local Game, Load Game e Controls.
+Para testar, abra It's Free! e confira as teclas, depois volte ao menu e confira o rodapé.
 O carregamento inicial e a interface durante a partida seguem o Lote 5.
 """
 with ZipFile(zip_in) as src:
