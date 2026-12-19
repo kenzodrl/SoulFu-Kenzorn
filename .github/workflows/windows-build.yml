@@ -991,3 +991,57 @@ jobs:
           path: source-tree/dist/SoulFu-Kenzorn-Setup.exe
           if-no-files-found: error
           retention-days: 30
+
+
+  windows-runtime-smoke:
+    name: Launch packaged game on Windows x64
+    runs-on: windows-2025
+    needs: windows-portable
+    timeout-minutes: 10
+    steps:
+      - name: Download portable package from this exact workflow run
+        uses: actions/download-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-Windows-x64-Portable
+          path: downloaded
+
+      - name: Extract artifact wrapper and portable package
+        shell: pwsh
+        run: |
+          $outer = Get-ChildItem downloaded -Filter *.zip | Select-Object -First 1
+          if (-not $outer) { throw "Artifact wrapper ZIP was not found." }
+          Expand-Archive -LiteralPath $outer.FullName -DestinationPath payload -Force
+          $inner = Get-ChildItem payload -Filter *.zip | Select-Object -First 1
+          if (-not $inner) { throw "Portable package ZIP was not found inside artifact wrapper." }
+          Expand-Archive -LiteralPath $inner.FullName -DestinationPath game -Force
+          $required = @("soulfu.exe", "datafile.sdf", "SDL2.dll", "SDL2_net.dll")
+          foreach ($name in $required) {
+            $file = Join-Path "game" $name
+            if (-not (Test-Path $file) -or (Get-Item $file).Length -le 0) { throw "Missing or empty package file: $name" }
+          }
+          $bytes = [IO.File]::ReadAllBytes((Join-Path "game" "soulfu.exe"))
+          if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw "Executable does not have an MZ header." }
+          $peOffset = [BitConverter]::ToInt32($bytes, 0x3C)
+          if ([BitConverter]::ToUInt32($bytes, $peOffset) -ne 0x00004550) { throw "Invalid PE signature." }
+          $machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+          if ($machine -ne 0x8664) { throw ("Expected PE x64 (0x8664), got 0x{0:X4}" -f $machine) }
+          Write-Host "Package contents and PE x64 architecture verified on Windows."
+
+      - name: Launch game and verify process remains alive
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "game/soulfu.exe").Path
+          $stdout = Join-Path $PWD "game-stdout.log"
+          $stderr = Join-Path $PWD "game-stderr.log"
+          $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          Start-Sleep -Seconds 15
+          $process.Refresh()
+          if ($process.HasExited) {
+            Write-Host "Game process exited with code $($process.ExitCode)."
+            if (Test-Path $stdout) { Get-Content $stdout }
+            if (Test-Path $stderr) { Get-Content $stderr }
+            throw "SoulFu did not remain running during the Windows smoke test."
+          }
+          Write-Host "SoulFu process remained active for 15 seconds on Windows x64. PID=$($process.Id)"
+          Stop-Process -Id $process.Id -Force
+          Write-Host "Smoke test process stopped after successful observation."
