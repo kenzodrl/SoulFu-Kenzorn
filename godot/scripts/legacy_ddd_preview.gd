@@ -7,6 +7,8 @@ const COORDINATE_SCALE := 1.0 / 4096.0
 var _pivot: Node3D
 var _model_instance: MeshInstance3D
 var _camera: Camera3D
+var _model_ready := false
+var _pending_appearance := [6, 6, 6, 0]
 var _rotation_speed := 0.32
 
 
@@ -26,6 +28,8 @@ func _ready() -> void:
 	_model_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pivot.add_child(_model_instance)
 	_center_model(mesh)
+	_model_ready = true
+	_apply_appearance()
 
 
 func _process(delta: float) -> void:
@@ -59,10 +63,10 @@ func _build_stage() -> void:
 
 	_camera = Camera3D.new()
 	_camera.position = Vector3(0.0, 3.0, 13.0)
-	_camera.look_at(Vector3(0.0, 3.0, 0.0), Vector3.UP)
 	_camera.fov = 32.0
 	add_child(_camera)
 	_camera.current = true
+	_camera.look_at(Vector3(0.0, 3.0, 0.0), Vector3.UP)
 
 	_pivot = Node3D.new()
 	_pivot.name = "CharacterPivot"
@@ -187,7 +191,9 @@ func _parse_ddd_mesh(data: PackedByteArray) -> ArrayMesh:
 
 		if triangle_count > 0:
 			surface.generate_normals()
-			surface.commit(mesh)
+			var committed_mesh := surface.commit(mesh)
+			if committed_mesh != null:
+				mesh = committed_mesh
 
 	offset += joint_count
 	offset += bone_count * 5
@@ -197,7 +203,21 @@ func _parse_ddd_mesh(data: PackedByteArray) -> ArrayMesh:
 
 
 func set_appearance(hair_index: int, body_index: int, limb_index: int, class_index: int) -> void:
-	if not is_instance_valid(_model_instance) or _model_instance.mesh == null:
+	_pending_appearance = [
+		clampi(hair_index, 0, 15),
+		clampi(body_index, 0, 15),
+		clampi(limb_index, 0, 15),
+		clampi(class_index, 0, 1)
+	]
+	if _model_ready:
+		_apply_appearance()
+
+
+func _apply_appearance() -> void:
+	if not _model_ready or not is_instance_valid(_model_instance):
+		return
+	var player_mesh := _model_instance.mesh as ArrayMesh
+	if player_mesh == null:
 		return
 	var hair_palette := [
 		Color("#241b18"), Color("#493024"), Color("#70432b"), Color("#8c4b2b"),
@@ -217,21 +237,19 @@ func set_appearance(hair_index: int, body_index: int, limb_index: int, class_ind
 		Color("#496c80"), Color("#4b4b78"), Color("#795b83"), Color("#8b4d50"),
 		Color("#9b6d35"), Color("#a9a9a9"), Color("#d1c5ae"), Color("#ece4d5")
 	]
-	var accent := Color("#c59b4a") if class_index == 0 else Color("#8b79c4")
+	var accent := Color("#c59b4a") if _pending_appearance[3] == 0 else Color("#8b79c4")
 	var channel_colors := [
 		Color("#c28d68"),
-		cloth_palette[clampi(body_index, 0, 15)],
-		limb_palette[clampi(limb_index, 0, 15)],
+		cloth_palette[_pending_appearance[1]],
+		limb_palette[_pending_appearance[2]],
 		accent
 	]
-	# The original full-player mesh exposes four material channels. Hair tint is
-	# blended into the secondary cloth channel until the segmented head mesh is ported.
-	channel_colors[2] = channel_colors[2].lerp(hair_palette[clampi(hair_index, 0, 15)], 0.28)
-	for surface_index in range(mini(_model_instance.mesh.get_surface_count(), channel_colors.size())):
-		var material := _model_instance.mesh.surface_get_material(surface_index) as StandardMaterial3D
+	# Hair tint is blended into the secondary channel until the segmented head mesh is ported.
+	channel_colors[2] = channel_colors[2].lerp(hair_palette[_pending_appearance[0]], 0.28)
+	for surface_index in range(mini(player_mesh.get_surface_count(), channel_colors.size())):
+		var material := player_mesh.surface_get_material(surface_index) as StandardMaterial3D
 		if material != null:
 			material.albedo_color = channel_colors[surface_index]
-
 
 func _center_model(mesh: ArrayMesh) -> void:
 	var bounds := AABB()
