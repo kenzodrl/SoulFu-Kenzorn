@@ -30,7 +30,7 @@ A nova implementação será feita em Godot 4.x com GDScript. A escolha prioriza
 - Geração determinística dos cinco atributos com a tabela original `RANDOM.DAT` e bônus de Soldier/Wizard de `CPLAYER.SRC`.
 - Gerador de nomes Soldier/Wizard com os segmentos originais, incluindo as duas listas de Wizard e a regra do hífen.
 - Perfil versionado persistido em `user://local_player.cfg`, com seed e campos de aparência legados.
-- Viewport 3D com a malha original `PLRFULL0.DDD`, rotação e tonalidades reativas aos controles. Ainda é uma pose estática com materiais aproximados; peças específicas por subtipo, texturas originais, rig/animação e entrada no mundo continuam pendentes.
+- Preview 3D anterior desativado após inspeção visual mostrar peças desconectadas. `PLRFULL0.DDD` não representa o personagem jogável montado. O port fiel exige: esqueleto compartilhado `PLAYER.DDD`; seleção de modelos via `PLAYER.DAT` e `CPLAYER.SRC`; montagem de pernas, tronco, braços, ombreiras, pés, cabeça, cabelo, boca e olhos; skinning equivalente a `render_bone_frame()` em `render.c`; e os canais RGB originais. Reativar somente após validação visual completa no Windows.
 
 ## Auditoria confirmada
 
