@@ -85,6 +85,11 @@ var _background: TextureRect
 var _status_panel: PanelContainer
 var _status_label: Label
 var _menu_buttons: Array[Button] = []
+var _modal_overlay: ColorRect
+var _modal_panel: PanelContainer
+var _modal_body: VBoxContainer
+const SETTINGS_PATH := "user://settings.cfg"
+const PLAYER_SAVE_PATH := "user://local_player.cfg"
 
 
 func _ready() -> void:
@@ -218,14 +223,156 @@ func _layout_menu() -> void:
 		_status_panel.size = Vector2(panel_width, 44.0)
 
 
-func _on_menu_item_pressed(action_id: String, label: String, message: String) -> void:
+func _on_menu_item_pressed(action_id: String, label: String, _message: String) -> void:
 	if action_id == "quit":
 		get_tree().quit()
 		return
 	if action_id == "local_game":
-		var error := get_tree().change_scene_to_file("res://scenes/local_game_setup.tscn")
-		if error != OK:
-			push_error("Could not open Local Game setup: " + error_string(error))
+		_open_local_game()
 		return
-	_status_label.text = message if not message.is_empty() else label
-	_status_panel.visible = true
+	if action_id == "load_game":
+		_open_load_game()
+		return
+	if action_id == "settings":
+		_open_settings()
+		return
+	if action_id == "controls":
+		_show_information("CONTROLS", "IN THE FIRST MAP TEST\\n\\nW / A / S / D or Arrow Keys — Move\\nSpace — Jump\\nShift — Run\\nMouse — Look around (click the scene to capture the mouse)\\nEscape — Pause / resume\\n\\nMenu navigation uses the mouse and keyboard focus.")
+		return
+	if action_id == "high_scores":
+		_show_information("HIGH SCORES", "No local score records have been created yet.\\n\\nThe original score format and ranking rules are still being mapped before this screen can display legacy records.")
+		return
+	if action_id == "its_free":
+		_show_information("SOULFU: KENZORN", "A personal reconstruction project inspired by the original SoulFu.\\n\\nThis test build focuses on the rebuilt interface, character setup and first playable map prototype. Some original systems are still being ported.")
+		return
+	if action_id == "network_game":
+		_show_information("NETWORK GAME", "Multiplayer is not available in this test build. The legacy network layer requires a working transport backend and compatibility tests before this option can be enabled.")
+		return
+	_show_information(label.to_upper(), "This section is being reconstructed.")
+
+
+func _open_local_game() -> void:
+	var error := get_tree().change_scene_to_file("res://scenes/local_game_setup.tscn")
+	if error != OK:
+		push_error("Could not open Local Game setup: " + error_string(error))
+
+
+func _open_load_game() -> void:
+	var config := ConfigFile.new()
+	if config.load(PLAYER_SAVE_PATH) != OK:
+		_show_information("LOAD GAME", "No saved character was found. Choose Local Game to create your first character.")
+		return
+	var error := get_tree().change_scene_to_file("res://scenes/local_game_setup.tscn")
+	if error != OK:
+		push_error("Could not open the saved character: " + error_string(error))
+
+
+func _show_information(title_text: String, body_text: String) -> void:
+	_build_modal(title_text, body_text)
+
+
+func _open_settings() -> void:
+	_build_modal("SETTINGS", "Adjust the basic options for this test build.")
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	var volume_label := Label.new()
+	volume_label.text = "Master volume"
+	volume_label.add_theme_color_override("font_color", Color("#eadcc8"))
+	_modal_body.add_child(volume_label)
+	var volume := HSlider.new()
+	volume.min_value = 0
+	volume.max_value = 100
+	volume.step = 1
+	volume.value = float(config.get_value("audio", "master_percent", 80))
+	volume.value_changed.connect(_save_master_volume)
+	_modal_body.add_child(volume)
+	var fullscreen := CheckButton.new()
+	fullscreen.text = "Fullscreen"
+	fullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	fullscreen.toggled.connect(_set_fullscreen)
+	_modal_body.add_child(fullscreen)
+	var note := Label.new()
+	note.text = "Options are saved locally on this computer."
+	note.add_theme_color_override("font_color", Color("#b9aa98"))
+	_modal_body.add_child(note)
+
+
+func _build_modal(title_text: String, body_text: String) -> void:
+	_close_modal()
+	_modal_overlay = ColorRect.new()
+	_modal_overlay.name = "MenuModalOverlay"
+	_modal_overlay.color = Color(0.015, 0.01, 0.025, 0.78)
+	_modal_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_modal_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_modal_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_modal_overlay.add_child(center)
+
+	_modal_panel = PanelContainer.new()
+	_modal_panel.custom_minimum_size = Vector2(560, 320)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.075, 0.045, 0.065, 0.99)
+	style.border_color = Color("#c49a54")
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 28
+	style.content_margin_right = 28
+	style.content_margin_top = 24
+	style.content_margin_bottom = 24
+	_modal_panel.add_theme_stylebox_override("panel", style)
+	center.add_child(_modal_panel)
+
+	_modal_body = VBoxContainer.new()
+	_modal_body.add_theme_constant_override("separation", 16)
+	_modal_panel.add_child(_modal_body)
+
+	var heading := Label.new()
+	heading.text = title_text
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 25)
+	heading.add_theme_color_override("font_color", Color("#f0c36d"))
+	_modal_body.add_child(heading)
+
+	var body := Label.new()
+	body.text = body_text
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_font_size_override("font_size", 16)
+	body.add_theme_color_override("font_color", Color("#eee4d8"))
+	_modal_body.add_child(body)
+
+	var close := Button.new()
+	close.text = "Back"
+	close.custom_minimum_size.y = 42
+	close.pressed.connect(_close_modal)
+	_modal_body.add_child(close)
+
+
+func _close_modal() -> void:
+	if is_instance_valid(_modal_overlay):
+		_modal_overlay.queue_free()
+	_modal_overlay = null
+		_modal_panel = null
+		_modal_body = null
+
+
+func _save_master_volume(value: float) -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value("audio", "master_percent", int(value))
+	config.save(SETTINGS_PATH)
+	if AudioServer.get_bus_index("Master") >= 0:
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(maxf(value / 100.0, 0.001)))
+
+
+func _set_fullscreen(enabled: bool) -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value("display", "fullscreen", enabled)
+	config.save(SETTINGS_PATH)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED)
