@@ -66,6 +66,11 @@ jobs:
             cat /tmp/local-game-runtime.log
             exit 1
           fi
+          "$GODOT" --headless --path godot res://scenes/first_map.tscn --quit-after 8 2>&1 | tee /tmp/first-map-runtime.log
+          if grep -Eq 'SCRIPT ERROR:|ERROR:' /tmp/first-map-runtime.log; then
+            cat /tmp/first-map-runtime.log
+            exit 1
+          fi
       - name: Export Windows x64
         run: |
           set -euo pipefail
