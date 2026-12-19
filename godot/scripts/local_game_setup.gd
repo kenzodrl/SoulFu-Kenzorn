@@ -8,6 +8,10 @@ const SOLDIER_PREFIXES := ["Ad", "Ar", "Ban", "Bed", "Bor", "Brad", "Broad", "Br
 const SOLDIER_SUFFIXES := ["agon", "-agorn", "-agrim", "-ar", "-ard", "can", "dred", "en", "-en", "eous", "greth", "gus", "-igarne", "in", "-in", "ival", "lar", "lock", "mire", "mon", "-ock", "omir", "omire", "on", "-on", "reth", "samide", "-us", "us", "wyn"]
 const WIZARD_PREFIXES := ["Bim", "Flam", "Gam", "Gan", "Kal", "Kem", "Mag", "Ram", "Ran", "Rub", "Ved", "Zim", "Zam", "Zol"]
 const WIZARD_SUFFIXES := ["-azan", "bini", "binari", "dini", "-engari", "gari", "goni", "inari", "ini", "nanni", "tini", "zad", "zanari", "zani", "zoni", "zoo", "zoozoo"]
+const WIZARD1_PREFIXES := ["Muggle", "Mazzle", "Bruggle", "Crandle", "Criggle", "Crinkle", "Friggle", "Fruzzle", "Knobble", "Oggle", "Ribble", "Ruzzle", "Snivel", "Zammle"]
+const WIZARD1_SUFFIXES := ["taps", "flaps", "pups", "statz", "smitz", "pips", "puffs", "frotz", "ghast", "mumps", "tips", "spratz", "brats", "wort", "root"]
+const LEGACY_RANDOM_TABLE_PATH := "res://assets/legacy/random.dat.b64"
+const LEGACY_RANDOM_TABLE_BYTES := 4096
 
 var class_option: OptionButton
 var name_input: LineEdit
@@ -18,12 +22,15 @@ var appearance_values: Array[Label] = []
 var status_label: Label
 var stat_value_labels: Dictionary = {}
 var _stat_seed: int = 0
+var _random_table := PackedByteArray()
+var _random_cursor: int = 0
 var _saved_profile := false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	randomize()
+	_load_legacy_random_table()
 	_stat_seed = randi_range(0, 255)
 	_add_menu_backdrop()
 	_build_interface()
@@ -300,6 +307,8 @@ func _on_appearance_changed(value: float, value_label: Label) -> void:
 
 
 func _on_class_selected(_index: int) -> void:
+	if is_instance_valid(name_input) and not name_lock.button_pressed:
+		_randomize_name()
 	_update_preview_stats()
 
 
@@ -308,19 +317,46 @@ func _reroll_stats() -> void:
 	_update_preview_stats()
 
 
+func _load_legacy_random_table() -> void:
+	var file := FileAccess.open(LEGACY_RANDOM_TABLE_PATH, FileAccess.READ)
+	if file == null:
+		push_warning("Original SoulFu random table is unavailable; using fallback random generation.")
+		return
+	var encoded := file.get_as_text().replace("\n", "").replace("\r", "").strip_edges()
+	_random_table = Marshalls.base64_to_raw(encoded)
+	if _random_table.size() != LEGACY_RANDOM_TABLE_BYTES:
+		push_warning("Original SoulFu random table has an unexpected size.")
+		_random_table.clear()
+
+
+func _legacy_random_byte() -> int:
+	if _random_table.is_empty():
+		return randi_range(0, 255)
+	var value := int(_random_table[_random_cursor & (_random_table.size() - 1)])
+	_random_cursor += 1
+	return value
+
+
+func _legacy_roll_dice(number: int, sides: int) -> int:
+	var total := 0
+	if sides <= 0:
+		return total
+	for _die in range(number):
+		total += (_legacy_random_byte() % sides) + 1
+	return total
+
+
 func _update_preview_stats() -> void:
 	if stat_value_labels.is_empty():
 		return
 
-	# CPLAYER.SRC starts each of the five attributes with a 1d5-1 roll.
-	# The class adjustments below mirror the original Soldier/Wizard bonuses.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = _stat_seed
-	var hits := rng.randi_range(0, 4)
-	var mana := rng.randi_range(0, 4)
-	var strength := rng.randi_range(0, 4)
-	var dexterity := rng.randi_range(0, 4)
-	var intelligence := rng.randi_range(0, 4)
+	# Exact random-table sequence and class bonuses from CPLAYER.SRC.
+	_random_cursor = _stat_seed
+	var hits := _legacy_roll_dice(1, 5) - 1
+	var mana := _legacy_roll_dice(1, 5) - 1
+	var strength := _legacy_roll_dice(1, 5) - 1
+	var dexterity := _legacy_roll_dice(1, 5) - 1
+	var intelligence := _legacy_roll_dice(1, 5) - 1
 
 	if class_option.selected == 0:
 		hits += mana + 5
@@ -345,9 +381,26 @@ func _update_preview_stats() -> void:
 func _randomize_name() -> void:
 	if name_lock.button_pressed:
 		return
-	var prefixes := SOLDIER_PREFIXES if class_option.selected == 0 else WIZARD_PREFIXES
-	var suffixes := SOLDIER_SUFFIXES if class_option.selected == 0 else WIZARD_SUFFIXES
-	name_input.text = prefixes[randi_range(0, prefixes.size() - 1)] + suffixes[randi_range(0, suffixes.size() - 1)]
+	_random_cursor = randi_range(0, 255)
+	var prefixes: Array
+	var suffixes: Array
+	if class_option.selected == 0:
+		prefixes = SOLDIER_PREFIXES
+		suffixes = SOLDIER_SUFFIXES
+	else:
+		# ClassRandomName() chooses between WIZARD0.TXT and WIZARD1.TXT first.
+		var alternate := _legacy_roll_dice(1, 100) & 1
+		if alternate == 1:
+			prefixes = WIZARD1_PREFIXES
+			suffixes = WIZARD1_SUFFIXES
+		else:
+			prefixes = WIZARD_PREFIXES
+			suffixes = WIZARD_SUFFIXES
+	var prefix: String = prefixes[_legacy_random_byte() % prefixes.size()]
+	var suffix: String = suffixes[_legacy_random_byte() % suffixes.size()]
+	if suffix.begins_with("-") and not prefix.is_empty():
+		suffix = prefix.right(1) + suffix.substr(1)
+	name_input.text = _normalize_legacy_name(prefix + suffix)
 
 
 func _randomize_appearance() -> void:
@@ -370,15 +423,37 @@ func _load_profile() -> void:
 		appearance_sliders[i].value = clampi(int(saved_values[i]), 0, 15)
 
 
+func _normalize_legacy_name(value: String) -> String:
+	var cleaned := ""
+	var capitalize_next := true
+	for i in range(value.length()):
+		var code := value.unicode_at(i)
+		var allowed := (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or code == 39 or code == 45 or code == 32
+		if not allowed:
+			continue
+		var character := value.substr(i, 1)
+		if capitalize_next and code >= 97 and code <= 122:
+			character = character.to_upper()
+		elif not capitalize_next and code >= 65 and code <= 90:
+			character = character.to_lower()
+		cleaned += character
+		capitalize_next = code == 32
+	return cleaned.strip_edges().substr(0, 15)
+
+
 func _save_profile() -> void:
-	var character_name := name_input.text.strip_edges()
+	var character_name := _normalize_legacy_name(name_input.text.strip_edges())
 	if character_name.is_empty():
-		status_label.text = "Enter a character name before saving."
+		status_label.text = "Enter a valid character name before saving."
 		return
+	name_input.text = character_name
 	var config := ConfigFile.new()
+	config.set_value("character", "profile_version", 2)
 	config.set_value("character", "name", character_name)
 	config.set_value("character", "class", class_option.selected)
 	config.set_value("character", "stat_seed", _stat_seed)
+	config.set_value("character", "eqcol01", (int(appearance_sliders[0].value) << 4) | int(appearance_sliders[1].value))
+	config.set_value("character", "eqcol23", (int(appearance_sliders[2].value) << 4) | int(appearance_sliders[3].value))
 	config.set_value("character", "name_locked", name_lock.button_pressed)
 	config.set_value("character", "class_locked", class_lock.button_pressed)
 	var appearance: Array[int] = []
