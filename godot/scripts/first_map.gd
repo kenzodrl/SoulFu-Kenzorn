@@ -14,6 +14,7 @@ var _player_name := "Adventurer"
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_player_profile()
 	_build_world()
 	_build_player()
