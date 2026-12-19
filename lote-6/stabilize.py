@@ -9,7 +9,12 @@ def edit(name,updates):
         assert s.count(old)==n,(name,old,s.count(old))
         s=s.replace(old,new)
     p.write_bytes(s.encode('latin1'))
-edit('WMAIN',[('SoulFu: Kenzorn v0.5.2','SoulFu: Kenzorn v'+version,1)])
+# Fresh upstream builds retain the original footer; packaged v0.5.2 has branding.
+main=(src/'WMAIN.SRC').read_bytes().decode('latin1')
+if main.count('SoulFu: Kenzorn v0.5.2') == 1:
+    edit('WMAIN',[('SoulFu: Kenzorn v0.5.2','SoulFu: Kenzorn v'+version,1)])
+else:
+    edit('WMAIN',[('www.AaronBishopGames.com','SoulFu: Kenzorn v'+version,1)])
 edit('WLOADER',[
  ('slot_load     self.stat00l','slot_load     self.stat01l',1),
  ('  if(slot_load != old_slot)','  if(slot_load != old_slot)\n    button_two = 0',1),
