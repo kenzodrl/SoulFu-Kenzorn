@@ -37,20 +37,20 @@ int Action(int state, float x, float y, float w, float h, int label)
   float r, b
   r = x+w
   b = y+h
-  shade = 5699333
+  shade = 6425609
   edge = 14848789
   if(state < 250)
     state = WindowImage(x,y,w,h,NULL,NULL,0)
     if(state)
       edge = 16774809
-      shade = 10955019
+      shade = 10035725
   else
     state--
-    shade = 12142597
+    shade = 12007952
   Rect(x+0.02,y+0.02,r-0.02,b-0.02,590083)
   Rect(x+0.06,y+0.07,r-0.06,b-0.07,edge)
   Rect(x+0.17,y+0.21,r-0.17,b-0.20,shade)
-  Rect(x+0.17,y+0.21,r-0.17,y+0.28,13259790)
+  Rect(x+0.17,y+0.21,r-0.17,y+0.28,10170388)
   WindowString(16774878,x+((w-StringLength(label))*0.5),y+((h-1.0)*0.5),label)
   return state
 
