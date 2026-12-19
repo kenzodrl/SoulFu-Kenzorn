@@ -6,6 +6,7 @@ const COORDINATE_SCALE := 1.0 / 4096.0
 
 var _pivot: Node3D
 var _model_instance: MeshInstance3D
+var _camera: Camera3D
 var _rotation_speed := 0.32
 
 
@@ -35,7 +36,8 @@ func _process(delta: float) -> void:
 func _build_stage() -> void:
 	var environment := WorldEnvironment.new()
 	var world := Environment.new()
-	world.background_mode = Environment.BG_SKY
+	world.background_mode = Environment.BG_COLOR
+	world.background_color = Color(0.015, 0.012, 0.022, 0.0)
 	world.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	world.ambient_light_color = Color(0.42, 0.34, 0.28)
 	world.ambient_light_energy = 0.75
@@ -55,12 +57,12 @@ func _build_stage() -> void:
 	fill_light.shadow_enabled = false
 	add_child(fill_light)
 
-	var camera := Camera3D.new()
-	camera.position = Vector3(0.0, 3.0, 9.5)
-	camera.look_at(Vector3(0.0, 3.0, 0.0), Vector3.UP)
-	camera.fov = 32.0
-	add_child(camera)
-	camera.current = true
+	_camera = Camera3D.new()
+	_camera.position = Vector3(0.0, 3.0, 13.0)
+	_camera.look_at(Vector3(0.0, 3.0, 0.0), Vector3.UP)
+	_camera.fov = 32.0
+	add_child(_camera)
+	_camera.current = true
 
 	_pivot = Node3D.new()
 	_pivot.name = "CharacterPivot"
@@ -162,8 +164,9 @@ func _parse_ddd_mesh(data: PackedByteArray) -> ArrayMesh:
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var material := StandardMaterial3D.new()
-		material.albedo_color = channel_colors[channel]
-		material.albedo_color.a = alpha
+		var channel_color: Color = channel_colors[channel]
+		channel_color.a = alpha
+		material.albedo_color = channel_color
 		material.roughness = 0.82
 		material.metallic = 0.04 if channel == 1 else 0.0
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -245,23 +248,11 @@ func _center_model(mesh: ArrayMesh) -> void:
 	if first:
 		return
 
-	var center_x := bounds.position.x + bounds.size.x * 0.5
-	var center_z := bounds.position.z + bounds.size.z * 0.5
-	var bottom_y := bounds.position.y
-	var height := bounds.size.y
-
-	# Rebuild a centered copy so the preview rotates around the character's vertical axis.
-	var centered_mesh := ArrayMesh.new()
-	for surface_index in range(mesh.get_surface_count()):
-		var arrays := mesh.surface_get_arrays(surface_index)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for index in range(vertices.size()):
-			vertices[index] = Vector3(vertices[index].x - center_x, vertices[index].y - bottom_y - height * 0.5, vertices[index].z - center_z)
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		centered_mesh.add_surface_from_arrays(mesh.surface_get_primitive_type(surface_index), arrays)
-		var material := mesh.surface_get_material(surface_index)
-		if material != null:
-			centered_mesh.surface_set_material(surface_index, material)
-
-	_model_instance.mesh = centered_mesh
-	_pivot.position.y = height * 0.5
+	var center := bounds.position + bounds.size * 0.5
+	# Keep the source mesh intact and rotate its parent around the actual model center.
+	_pivot.position = center
+	_model_instance.position = -center
+	if is_instance_valid(_camera):
+		var camera_distance := maxf(bounds.size.y, maxf(bounds.size.x, bounds.size.z)) * 1.9
+		_camera.position = Vector3(0.0, center.y, camera_distance)
+		_camera.look_at(Vector3(0.0, center.y, 0.0), Vector3.UP)
