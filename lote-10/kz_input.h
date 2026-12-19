@@ -37,6 +37,27 @@ static void kz_right_stick(int pad,int axis,int value) {
     kz_button(pad,axis+24,plus);
 }
 
+// Map SDL axes into the existing bindings (left stick, trigger, right stick,
+// trigger). Legacy raw joysticks without an SDL layout retain their numbering.
+static int kz_axes[MAX_JOYSTICK][6];
+static void kz_read_axes(int pad,int device) {
+    static const int legacy[6]={0,1,3,4,2,5};
+    for (int axis=0;axis<6;axis++) kz_axes[pad][axis]=axis;
+    if (!SDL_IsGameController(device)) return;
+    SDL_GameController *controller=SDL_GameControllerOpen(device);
+    if (!controller) return;
+    for (int axis=0;axis<6;axis++) {
+        SDL_GameControllerButtonBind b=SDL_GameControllerGetBindForAxis(controller,(SDL_GameControllerAxis)axis);
+        kz_axes[pad][legacy[axis]]=b.bindType==SDL_CONTROLLER_BINDTYPE_AXIS ? b.value.axis : -1;
+    }
+    SDL_GameControllerClose(controller);
+}
+static int kz_axis(int pad,int raw) {
+    if (pad>=0 && pad<num_joystick)
+        for (int i=0;i<6;i++) if(kz_axes[pad][i]==raw) return i;
+    return 255;
+}
+
 static void kz_refresh_pads(int hotplug) {
     int original[MAX_LOCAL_PLAYER];
     for(int i=0;i<MAX_LOCAL_PLAYER;i++) {
@@ -66,6 +87,7 @@ static void kz_refresh_pads(int hotplug) {
         if(id<0) { SDL_JoystickClose(dev); continue; }
         joystick_structure[num_joystick]=dev;
         joystick_instance_id_mapping[num_joystick]=id;
+        kz_read_axes(num_joystick,i);
         for(int n=0; n<old_count; n++) {
             if(previous[n]!=id) continue;
             memcpy(joystick_position_xy[num_joystick],axes[n],sizeof axes[n]);

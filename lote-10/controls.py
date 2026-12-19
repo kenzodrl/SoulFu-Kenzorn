@@ -40,6 +40,7 @@ s=section(s,'                    } else if (event.jaxis.axis == 2','            
 for kind,member in [('AXIS','jaxis'),('HAT','jhat')]:
     old='case SDL_JOY'+kind+'MOTION:\n                event.jbutton.which = input_map_joystick_instance_id(event.jbutton.which);'
     s=once(s,old,old.replace('jbutton',member))
+s=once(s, "event.jaxis.which = input_map_joystick_instance_id(event.jaxis.which);", "event.jaxis.which = input_map_joystick_instance_id(event.jaxis.which);\n                event.jaxis.axis = kz_axis(event.jaxis.which,event.jaxis.axis);")
 s=section(s,'                if(event.jhat.which < MAX_JOYSTICK) {','            case SDL_JOYDEVICEADDED:',"""                if (event.jhat.hat==0) {
                     kz_button(event.jhat.which,dpad_offset,event.jhat.value & SDL_HAT_UP);
                     kz_button(event.jhat.which,dpad_offset+1,event.jhat.value & SDL_HAT_DOWN);

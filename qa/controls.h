@@ -6,25 +6,27 @@ static void qa_controls(FILE *trace,int player) {
         SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,6,24,1)!=1) exit(131);
     input_read();
     if (num_joystick!=2) exit(132);
+    fprintf(trace,"SDL raw right stick %d/%d triggers %d/%d\n",kz_axes[1][3],kz_axes[1][4],kz_axes[1][2],kz_axes[1][5]); fflush(trace);
+    if(kz_axes[1][3]!=2 || kz_axes[1][4]!=3 || kz_axes[1][2]!=4 || kz_axes[1][5]!=5) exit(148);
     int survivor=joystick_instance_id_mapping[1];
     player_device_type[1]=PLAYER_DEVICE_JOYSTICK_1;
     player_device_type[2]=PLAYER_DEVICE_JOYSTICK_2;
     player_device_button[1][0]=1;
     player_device_button[2][0]=1;
     SDL_JoystickSetVirtualButton(joystick_structure[1],0,1);
-    SDL_JoystickSetVirtualAxis(joystick_structure[1],3,-25000);
+    SDL_JoystickSetVirtualAxis(joystick_structure[1],2,-25000);
     SDL_JoystickUpdate();
     input_read();
     input_update();
     if (player_device_button_pressed[1][0] || !player_device_button_pressed[2][0] ||
         !joystick_button_down[1][24] || joystick_button_down[1][27]) exit(133);
     if(kz_remap_key(PLAYER_DEVICE_JOYSTICK_1)!=0 || !kz_remap_key(PLAYER_DEVICE_JOYSTICK_2)) exit(144);
-    SDL_JoystickSetVirtualAxis(joystick_structure[1],3,25000);
+    SDL_JoystickSetVirtualAxis(joystick_structure[1],2,25000);
     SDL_JoystickUpdate();
     input_read();
     if (!joystick_button_unpressed[1][24] || joystick_button_down[1][24] ||
         !joystick_button_pressed[1][27] || !joystick_button_down[1][27]) exit(134);
-    SDL_JoystickSetVirtualAxis(joystick_structure[1],3,0);
+    SDL_JoystickSetVirtualAxis(joystick_structure[1],2,0);
     SDL_JoystickUpdate();
     input_read();
     if (joystick_button_down[1][24] || joystick_button_down[1][27]) exit(135);
