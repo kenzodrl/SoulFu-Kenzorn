@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 check() { printf '%s  %s\n' "$1" "$2" | sha256sum -c -; }
 check 3b450d1aaada4b45d843b75d20d56a7262b6e7d1a56416ca2ee36a81c0b510fe "$1"
 check c2f21ce881597b59a390dd386a523bc3c6ff41987ae5ec389b25dc3961bb0d32 "$2"
-check d29373028daac5240f681c621ff8e10be9ae85f2cfc7e8a18ecf4767e4166eb1 "$3"
+check 4052c51d16c402bd5da0bc3081342c3ecd98ec32751b033bc8819b842ad4bb67 "$3"
 test ! -e "$4"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
