@@ -1,125 +1,133 @@
 extends Control
-class_name KenzornMainMenu
-
-signal action_requested(action_id: StringName)
 
 const DESIGN_SIZE := Vector2(1672.0, 941.0)
-const BACKGROUND_PATH := "res://assets/reference/menu-main.png"
-const MENU_ACTIONS := [
-	{"id": &"local_game", "label": "Local Game", "rect": Rect2(625, 272, 410, 45)},
-	{"id": &"load_game", "label": "Load Game", "rect": Rect2(625, 319, 410, 45)},
-	{"id": &"network_game", "label": "Network Game", "rect": Rect2(625, 367, 410, 39)},
-	{"id": &"settings", "label": "Settings", "rect": Rect2(625, 407, 410, 48)},
-	{"id": &"controls", "label": "Controls", "rect": Rect2(625, 458, 410, 40)},
-	{"id": &"credits", "label": "It's Free!", "rect": Rect2(625, 501, 410, 43)},
-	{"id": &"high_scores", "label": "High Scores", "rect": Rect2(625, 548, 410, 42)},
-	{"id": &"quit", "label": "Quit", "rect": Rect2(625, 593, 410, 43)}
+const BACKGROUND_PATH := "res://assets/reference/menu-main.webp"
+
+const MENU_ITEMS: Array[Dictionary] = [
+	{"id": "local_game", "label": "Local Game", "rect": Rect2(650, 284, 400, 48), "message": "The Local Game screen is not connected yet."},
+	{"id": "load_game", "label": "Load Game", "rect": Rect2(650, 335, 400, 45), "message": "The Load Game screen is not connected yet."},
+	{"id": "network_game", "label": "Network Game", "rect": Rect2(650, 384, 400, 44), "message": "The Network Game screen is not connected yet."},
+	{"id": "settings", "label": "Settings", "rect": Rect2(650, 432, 400, 45), "message": "The Settings screen is not connected yet."},
+	{"id": "controls", "label": "Controls", "rect": Rect2(650, 480, 400, 45), "message": "The Controls screen is not connected yet."},
+	{"id": "its_free", "label": "It's Free!", "rect": Rect2(650, 529, 400, 44), "message": "The information screen is not connected yet."},
+	{"id": "high_scores", "label": "High Scores", "rect": Rect2(650, 576, 400, 44), "message": "The High Scores screen is not connected yet."},
+	{"id": "quit", "label": "Quit", "rect": Rect2(650, 624, 400, 40), "message": ""}
 ]
 
 var _background: TextureRect
+var _status_panel: PanelContainer
+var _status_label: Label
 var _menu_buttons: Array[Button] = []
-var _status: Label
 
 
 func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_background()
-	_build_menu_controls()
-	_build_status()
-	resized.connect(_layout_controls)
-	_layout_controls()
+	_build_menu_buttons()
+	_build_status_panel()
+	_layout_menu()
+	get_viewport().size_changed.connect(_layout_menu)
 
 
 func _build_background() -> void:
 	_background = TextureRect.new()
-	_background.name = "ReferenceArtwork"
+	_background.name = "ReferenceBackground"
 	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_background.stretch_mode = TextureRect.STRETCH_SCALE
 	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_background)
-	if ResourceLoader.exists(BACKGROUND_PATH):
-		_background.texture = load(BACKGROUND_PATH)
+
+	var reference_texture := load(BACKGROUND_PATH) as Texture2D
+	if reference_texture == null:
+		push_error("Could not load the menu reference image: " + BACKGROUND_PATH)
 	else:
-		_background.modulate = Color(0.18, 0.13, 0.24, 1.0)
+		_background.texture = reference_texture
+
+	add_child(_background)
+	move_child(_background, 0)
 
 
-func _build_menu_controls() -> void:
-	for action: Dictionary in MENU_ACTIONS:
+func _build_menu_buttons() -> void:
+	for item: Dictionary in MENU_ITEMS:
 		var button := Button.new()
-		button.name = "Action_" + String(action.id)
+		button.name = "Hitbox_" + String(item["id"])
 		button.text = ""
-		button.tooltip_text = String(action.label)
+		button.tooltip_text = String(item["label"])
 		button.focus_mode = Control.FOCUS_ALL
-		button.flat = true
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.add_theme_stylebox_override("normal", _make_button_style(Color(0, 0, 0, 0)))
-		button.add_theme_stylebox_override("hover", _make_button_style(Color(1.0, 0.72, 0.22, 0.18)))
-		button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.55, 0.16, 0.08, 0.38)))
-		button.add_theme_stylebox_override("focus", _make_button_style(Color(1.0, 0.83, 0.42, 0.25)))
-		button.pressed.connect(_on_action_pressed.bind(action.id))
+		button.flat = false
+		button.add_theme_stylebox_override("normal", _make_button_style(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0))
+		button.add_theme_stylebox_override("hover", _make_button_style(Color(0.55, 0.43, 0.72, 0.13), Color(0.82, 0.72, 0.96, 0.62), 1))
+		button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.42, 0.31, 0.60, 0.22), Color(0.91, 0.84, 1.0, 0.82), 1))
+		button.add_theme_stylebox_override("focus", _make_button_style(Color(0.55, 0.43, 0.72, 0.10), Color(0.91, 0.84, 1.0, 0.92), 1))
+		button.pressed.connect(_on_menu_item_pressed.bind(String(item["id"]), String(item["label"]), String(item["message"])))
 		add_child(button)
 		_menu_buttons.append(button)
 
 
-func _make_button_style(fill: Color) -> StyleBoxFlat:
+func _make_button_style(fill_color: Color, border_color: Color, border_width: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = Color(1.0, 0.82, 0.42, 0.85)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(5)
+	style.bg_color = fill_color
+	style.border_color = border_color
+	style.border_width_left = border_width
+	style.border_width_top = border_width
+	style.border_width_right = border_width
+	style.border_width_bottom = border_width
+	style.corner_radius_top_left = 3
+	style.corner_radius_top_right = 3
+	style.corner_radius_bottom_left = 3
+	style.corner_radius_bottom_right = 3
 	return style
 
 
-func _build_status() -> void:
-	_status = Label.new()
-	_status.name = "ActionStatus"
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_status.add_theme_color_override("font_color", Color(1.0, 0.9, 0.67))
-	_status.add_theme_font_size_override("font_size", 18)
-	_status.text = ""
-	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_status)
+func _build_status_panel() -> void:
+	_status_panel = PanelContainer.new()
+	_status_panel.name = "ActionStatus"
+	_status_panel.visible = false
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.045, 0.075, 0.92)
+	panel_style.border_color = Color(0.55, 0.43, 0.72, 0.85)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(5)
+	panel_style.content_margin_left = 18
+	panel_style.content_margin_right = 18
+	panel_style.content_margin_top = 8
+	panel_style.content_margin_bottom = 8
+	_status_panel.add_theme_stylebox_override("panel", panel_style)
+
+	_status_label = Label.new()
+	_status_label.name = "Message"
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_status_label.add_theme_color_override("font_color", Color(0.96, 0.93, 1.0, 1.0))
+	_status_label.add_theme_font_size_override("font_size", 16)
+	_status_panel.add_child(_status_label)
+	add_child(_status_panel)
 
 
-func _layout_controls() -> void:
-	if _menu_buttons.is_empty():
+func _layout_menu() -> void:
+	if not is_node_ready():
 		return
-	var scale_factor: float = minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
-	var rendered_size: Vector2 = DESIGN_SIZE * scale_factor
-	var offset: Vector2 = (size - rendered_size) * 0.5
-	for index: int in range(MENU_ACTIONS.size()):
-		var design_rect: Rect2 = MENU_ACTIONS[index].rect
-		var button: Button = _menu_buttons[index]
-		button.position = offset + design_rect.position * scale_factor
-		button.size = design_rect.size * scale_factor
-	_status.position = Vector2(offset.x + 500.0 * scale_factor, offset.y + 850.0 * scale_factor)
-	_status.size = Vector2(672.0 * scale_factor, 38.0 * scale_factor)
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		viewport_size = DESIGN_SIZE
+	var scale_factor := viewport_size / DESIGN_SIZE
+
+	for index in range(min(_menu_buttons.size(), MENU_ITEMS.size())):
+		var rect: Rect2 = MENU_ITEMS[index]["rect"]
+		var button := _menu_buttons[index]
+		button.position = rect.position * scale_factor
+		button.size = rect.size * scale_factor
+
+	if is_instance_valid(_status_panel):
+		var panel_width := min(620.0, viewport_size.x - 48.0)
+		_status_panel.position = Vector2((viewport_size.x - panel_width) * 0.5, viewport_size.y - 74.0)
+		_status_panel.size = Vector2(panel_width, 44.0)
 
 
-func _on_action_pressed(action_id: StringName) -> void:
-	action_requested.emit(action_id)
-	_status.text = _status_for_action(action_id)
-
-
-func _status_for_action(action_id: StringName) -> String:
-	match action_id:
-		&"local_game":
-			return "Local Game — fluxo de jogo a integrar."
-		&"load_game":
-			return "Load Game — sistema de saves a integrar."
-		&"network_game":
-			return "Network Game — rede a integrar."
-		&"settings":
-			return "Settings — configurações a integrar."
-		&"controls":
-			return "Controls — mapeamento a integrar."
-		&"credits":
-			return "SoulFu: Kenzorn — edição comunitária."
-		&"high_scores":
-			return "High Scores — pontuações a integrar."
-		&"quit":
-			get_tree().quit()
-			return ""
-		_:
-			return ""
+func _on_menu_item_pressed(action_id: String, label: String, message: String) -> void:
+	if action_id == "quit":
+		get_tree().quit()
+		return
+	_status_label.text = message if not message.is_empty() else label
+	_status_panel.visible = true
