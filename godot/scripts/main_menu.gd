@@ -111,7 +111,7 @@ func _apply_saved_settings() -> void:
 	var percent := float(config.get_value("audio", "master_percent", 80))
 	var bus := AudioServer.get_bus_index("Master")
 	if bus >= 0:
-		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(percent / 100.0, 0.001)))
+		AudioServer.set_bus_volume_db(bus, -80.0 if percent <= 0.0 else linear_to_db(percent / 100.0))
 	var fullscreen := bool(config.get_value("display", "fullscreen", false))
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
@@ -436,10 +436,10 @@ func _ensure_control_actions() -> void:
 		if not InputMap.has_action(action_name):
 			InputMap.add_action(action_name)
 		var saved_key := int(config.get_value("controls", action_name, defaults[action_name]))
-		if InputMap.action_get_events(action_name).is_empty():
-			var key_event := InputEventKey.new()
-			key_event.physical_keycode = saved_key
-			InputMap.action_add_event(action_name, key_event)
+		InputMap.action_erase_events(action_name)
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = saved_key
+		InputMap.action_add_event(action_name, key_event)
 
 
 func _open_high_scores() -> void:
@@ -614,7 +614,7 @@ func _save_master_volume(value: float) -> void:
 	config.set_value("audio", "master_percent", int(value))
 	config.save(SETTINGS_PATH)
 	if AudioServer.get_bus_index("Master") >= 0:
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(maxf(value / 100.0, 0.001)))
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), -80.0 if value <= 0.0 else linear_to_db(value / 100.0))
 
 
 func _set_fullscreen(enabled: bool) -> void:
