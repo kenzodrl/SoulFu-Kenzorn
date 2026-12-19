@@ -132,29 +132,18 @@ func _build_interface() -> void:
 	preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
 	preview_content.add_child(preview_title)
-	# The right column is a real 3D viewport using the original full-player DDD mesh.
-	var preview_container := SubViewportContainer.new()
-	preview_container.name = "Character3DPreview"
-	preview_container.custom_minimum_size = Vector2(220, 300)
-	preview_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_container.stretch = true
-	preview_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	preview_content.add_child(preview_container)
-	var preview_viewport := SubViewport.new()
-	preview_viewport.size = Vector2i(512, 640)
-	preview_viewport.transparent_bg = true
-	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	preview_container.add_child(preview_viewport)
-	character_preview = load("res://scripts/legacy_ddd_preview.gd").new()
-	preview_viewport.add_child(character_preview)
-
-	var preview_note := Label.new()
-	preview_note.text = "Original SoulFu 3D mesh · appearance colors respond to the controls"
-	preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	preview_note.add_theme_color_override("font_color", Color(0.78, 0.73, 0.72))
-	preview_note.add_theme_font_size_override("font_size", 11)
-	preview_content.add_child(preview_note)
+	# Do not display the incomplete DDD mesh. The original player is assembled
+	# from a shared animated skeleton and multiple independently textured parts.
+	# A fragmentary preview is worse than an honest reconstruction notice.
+	var preview_notice := Label.new()
+	preview_notice.text = "The original character preview is being rebuilt.\\n\\nSoulFu assembles the player from a shared skeleton, body parts and original textures. The previous mesh-only preview did not reproduce that system, so it has been disabled until the faithful assembly is ready."
+	preview_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	preview_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	preview_notice.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_notice.add_theme_color_override("font_color", Color(0.82, 0.77, 0.72))
+	preview_notice.add_theme_font_size_override("font_size", 13)
+	preview_content.add_child(preview_notice)
 
 	_add_section_label(editor, "CHARACTER NAME")
 	var name_row := HBoxContainer.new()
