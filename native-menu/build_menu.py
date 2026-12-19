@@ -51,7 +51,7 @@ for j,c in enumerate('AB'):
 save('KZINTRO',intro+restore)
 main=read('WMAIN')
 helpers='''#define kzfocus self.stat18h
-#define kzclassic self.stat19l
+
 
 int KZButton(int state, float u, float y, int focus)
   float x, w, h, r, b
@@ -97,20 +97,20 @@ helpers+='''  if(SystemGet(SYS_KEYPRESSED, 81, 0))
 '''
 for i,n in enumerate([1,8,2,3,4,5,6,7]):
     helpers+=f'  button{n} = KZButton(button{n}, u, u * {i*25-94}.0, kzfocus == {i+1})\n'
-helpers+='''  if(WindowImage(u * -161.0, u * -42.0, u * 47.0, u * 37.0, NULL, "Languages", 0) == 255)
-    kzclassic = 1
-  if(SystemGet(SYS_KEYPRESSED, 58, 0))
-    kzclassic = 1
-'''+restore+'\n'
+helpers+=restore+'\n'
 main=main.replace('Spawn()\n  int self',helpers+'Spawn()\n  int self',1)
-main=main.replace('  Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:WBUBBLE.RUN")','  kzfocus = 0\n  kzclassic = 0')
+main=main.replace('  // Message of the day...', '''  kzfocus = 0
+  if(picked_flag != 1)
+    FileWriteByte("FILE:CONFIG.DAT", 67, 0)
+    SystemSet(SYS_USERLANGUAGE, 0, 0, 0)
+  // Message of the day...''')
 anchor='  // Title bar (no drag)'
 assert main.count(anchor)==1
-main=main.replace(anchor,'''  if(kzclassic == 0 && picked_flag == 1 && no_players == FALSE)
-    KZMenu()
-    return 0
-  if(kzclassic == 1 && SystemGet(SYS_KEYPRESSED, 58, 0))
-    kzclassic = 0
-  // Title bar (no drag)''')
+main=main.split(anchor)[0]+'''  if(no_players)
+    kzfocus = 5
+    no_players = FALSE
+  KZMenu()
+  return 0
+'''
 from refresh import refresh
 refresh(read,save,main,canvas,tile,restore)
