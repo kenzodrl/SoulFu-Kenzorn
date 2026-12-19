@@ -21,6 +21,7 @@ var appearance_sliders: Array[HSlider] = []
 var appearance_values: Array[Label] = []
 var status_label: Label
 var stat_value_labels: Dictionary = {}
+var character_preview: Node3D
 var _stat_seed: int = 0
 var _random_table := PackedByteArray()
 var _random_cursor: int = 0
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_build_interface()
 	_load_profile()
 	_update_preview_stats()
+	_update_character_preview()
 
 
 func _add_menu_backdrop() -> void:
@@ -143,11 +145,11 @@ func _build_interface() -> void:
 	preview_viewport.transparent_bg = true
 	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	preview_container.add_child(preview_viewport)
-	var character_preview := load("res://scripts/legacy_ddd_preview.gd").new()
+	character_preview = load("res://scripts/legacy_ddd_preview.gd").new()
 	preview_viewport.add_child(character_preview)
 
 	var preview_note := Label.new()
-	preview_note.text = "Original SoulFu player mesh · static legacy pose"
+	preview_note.text = "Original SoulFu 3D mesh · appearance colors respond to the controls"
 	preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_note.add_theme_color_override("font_color", Color(0.78, 0.73, 0.72))
@@ -313,12 +315,14 @@ func _on_class_lock_toggled(locked: bool) -> void:
 
 func _on_appearance_changed(value: float, value_label: Label) -> void:
 	value_label.text = str(int(value))
+	_update_character_preview()
 
 
 func _on_class_selected(_index: int) -> void:
 	if is_instance_valid(name_input) and not name_lock.button_pressed:
 		_randomize_name()
 	_update_preview_stats()
+	_update_character_preview()
 
 
 func _reroll_stats() -> void:
@@ -415,6 +419,19 @@ func _randomize_name() -> void:
 func _randomize_appearance() -> void:
 	for i in range(appearance_sliders.size()):
 		appearance_sliders[i].value = randi_range(0, 15)
+	_update_character_preview()
+
+
+func _update_character_preview() -> void:
+	if not is_instance_valid(character_preview) or appearance_sliders.size() < 4:
+		return
+	character_preview.call(
+		"set_appearance",
+		int(appearance_sliders[1].value),
+		int(appearance_sliders[2].value),
+		int(appearance_sliders[3].value),
+		class_option.selected
+	)
 
 
 func _load_profile() -> void:
