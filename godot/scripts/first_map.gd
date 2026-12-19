@@ -143,7 +143,7 @@ func _add_tree(position: Vector3) -> void:
 	crown.position = Vector3(0, 2.0, 0)
 	var crown_material := StandardMaterial3D.new()
 	crown_material.albedo_color = Color("#526044")
-	crown.mesh.surface_set_material(0, crown_material)
+	crown.material_override = crown_material
 	trunk.add_child(crown)
 	var collision := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
