@@ -14,7 +14,6 @@ var _rotation_speed := 0.32
 
 
 func _ready() -> void:
-	_build_stage()
 	var model_bytes := _load_model_bytes()
 	if model_bytes.is_empty():
 		push_error("Could not load the original SoulFu player model.")
@@ -27,6 +26,15 @@ func _ready() -> void:
 	if parsed_surfaces == 0:
 		push_error("The original SoulFu player model contains no drawable surfaces.")
 		return
+
+	# CI's headless dummy renderer cannot attach a live 3D mesh. Still parse and
+	# validate the complete legacy model, but only create the viewport mesh on a
+	# real display renderer (Windows/Linux/macOS).
+	if DisplayServer.get_name() == "headless":
+		print("Validated original SoulFu DDD player mesh: ", parsed_surfaces, " material channels.")
+		return
+
+	_build_stage()
 	_model_instance = MeshInstance3D.new()
 	_model_instance.name = "OriginalSoulFuPlayerMesh"
 	_model_instance.mesh = mesh
@@ -35,7 +43,6 @@ func _ready() -> void:
 	_center_model(mesh)
 	_model_ready = true
 	_apply_appearance()
-
 
 func _process(delta: float) -> void:
 	if is_instance_valid(_pivot):
