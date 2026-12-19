@@ -1,7 +1,16 @@
 extends Control
 
 const DESIGN_SIZE := Vector2(1672.0, 941.0)
-const BACKGROUND_PATH := "res://assets/reference/menu-main.webp"
+const BACKGROUND_PARTS := [
+	"res://assets/reference/menu-main.webp.b64.part01",
+	"res://assets/reference/menu-main.webp.b64.part02",
+	"res://assets/reference/menu-main.webp.b64.part03",
+	"res://assets/reference/menu-main.webp.b64.part04",
+	"res://assets/reference/menu-main.webp.b64.part05",
+	"res://assets/reference/menu-main.webp.b64.part06",
+	"res://assets/reference/menu-main.webp.b64.part07",
+	"res://assets/reference/menu-main.webp.b64.part08"
+]
 
 const MENU_ITEMS: Array[Dictionary] = [
 	{"id": "local_game", "label": "Local Game", "rect": Rect2(650, 284, 400, 48), "message": "The Local Game screen is not connected yet."},
@@ -37,14 +46,33 @@ func _build_background() -> void:
 	_background.stretch_mode = TextureRect.STRETCH_SCALE
 	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var reference_texture := load(BACKGROUND_PATH) as Texture2D
+	var reference_texture := _load_reference_texture()
 	if reference_texture == null:
-		push_error("Could not load the menu reference image: " + BACKGROUND_PATH)
+		push_error("Could not reconstruct the menu reference image from its source segments.")
 	else:
 		_background.texture = reference_texture
 
 	add_child(_background)
 	move_child(_background, 0)
+
+
+func _load_reference_texture() -> Texture2D:
+	var encoded_parts := PackedStringArray()
+	for part_path: String in BACKGROUND_PARTS:
+		var file: FileAccess = FileAccess.open(part_path, FileAccess.READ)
+		if file == null:
+			push_error("Could not open menu image segment: " + part_path)
+			return null
+		encoded_parts.append(file.get_as_text())
+		file.close()
+
+	var image_bytes: PackedByteArray = Marshalls.base64_to_raw(encoded_parts.join(""))
+	var image := Image.new()
+	var load_error: Error = image.load_webp_from_buffer(image_bytes)
+	if load_error != OK:
+		push_error("Could not decode the menu WebP image. Error code: " + str(load_error))
+		return null
+	return ImageTexture.create_from_image(image)
 
 
 func _build_menu_buttons() -> void:
