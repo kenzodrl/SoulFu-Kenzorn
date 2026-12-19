@@ -1,20 +1,33 @@
 from pathlib import Path
+from refresh import submenus,version
 import sys,re
 before,after=map(Path,sys.argv[1:])
 def files(folder):
     return {p.name:p.read_bytes() for p in folder.iterdir()}
 a,b=files(before),files(after)
 assert len(a)==1840 and a.keys()<=b.keys()
-assert {n for n in a if a[n]!=b[n]}=={n+'.'+ext for n in ('WMAIN','WSCREEN') for ext in ('SRC','RUN')}
-tiles={'KZ'+group+str(i)+'.JPG' for group,count in [('A',2),('B',2),('M',8)] for i in range(count)}
-assert b.keys()-a.keys()==tiles|{'KZINTRO.SRC','KZINTRO.RUN'}
-code=b['WMAIN.RUN']+b['KZINTRO.RUN']
+assert {n for n in a if a[n]!=b[n]}=={n+'.'+ext for n in ['WMAIN','WSCREEN','WBUBBLE']+submenus for ext in ('SRC','RUN')}
+tiles={'KZ'+group+str(i)+'.JPG' for group,count in [('A',2),('B',2),('M',8),('D',8)] for i in range(count)}
+assert b.keys()-a.keys()==tiles|{n+'.'+e for n in ('KZINTRO','KZBACK','KZSKIN') for e in ('SRC','RUN')}
+code=b['WMAIN.RUN']+b['KZINTRO.RUN']+b['KZBACK.RUN']
 for tile in tiles:
     assert ('FILE:'+tile[:-4]+'.RGB').encode() in code
 assert b'FILE:KZINTRO.RUN' in b['WSCREEN.RUN']
 main=b['WMAIN.SRC'].decode('latin1')
 actions=a['WMAIN.SRC'].decode('latin1').split('  // Button actions')[1].split('  // Title bar')[0]
-assert actions in main
+assert actions in re.sub(r'^ +Spawn\(WINDOW, .*"FILE:KZBACK.RUN"\)\n','',main,flags=re.M)
+assert b'FILE:WBUBBLE.RUN' in code and ('SoulFu: Kenzorn v'+version).encode() in code
+assert b'v0.5.0' not in code
+bubble=b['WBUBBLE.SRC']
+assert bubble.split(b'Refresh()')[0]==a['WBUBBLE.SRC'].split(b'Refresh()')[0]
+for tag in [b'Window3DModel(',b'Window3DPosition(',b'StringLanguage(259 + message)',b'RollDice(']:
+    assert [l for l in bubble.splitlines() if tag in l]==[l for l in a['WBUBBLE.SRC'].splitlines() if tag in l]
+for name in submenus:
+    assert b'KZSKIN.Panel(' in b[name+'.SRC']
+    assert b'KZSKIN.PANEL' in b[name+'.RUN']
+    for tag in (b'Window3DModel(',b'Window3DPosition(',b'ModelSetup('):
+        assert [l for l in a[name+'.SRC'].splitlines() if tag in l]==[l for l in b[name+'.SRC'].splitlines() if tag in l]
+
 buttons=re.findall(r'button(\d) = KZButton\(button\1, u, u \* (-?\d+).0, kzfocus == (\d)\)',main)
 assert [item[0] for item in buttons]==list('18234567')
 for width,height in [(640,480),(800,600),(1280,720),(1920,1080),(2560,1440),(3440,1440)]:
@@ -27,4 +40,4 @@ for width,height in [(640,480),(800,600),(1280,720),(1920,1080),(2560,1440),(344
         assert 0<=left<right<=width and 0<=top<bottom<=height
         if rects: assert top>rects[-1][3]
         rects.append((left,top,right,bottom))
-print('Verified 1836 unchanged files, 4 replacements, 14 additions, 8 actions and six viewport calculations.')
+print('Verified 1814 unchanged files, 26 replacements, 26 additions, 8 actions and six viewport calculations.')
