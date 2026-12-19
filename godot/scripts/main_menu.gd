@@ -277,9 +277,11 @@ func _open_load_game() -> void:
 	if config.load(PLAYER_SAVE_PATH) != OK:
 		_show_information("LOAD GAME", "No saved character was found. Choose Local Game to create your first character.")
 		return
-	var error := get_tree().change_scene_to_file("res://scenes/first_map.tscn")
+	# Reopen the character setup with the saved profile loaded. The player can
+	# review it and explicitly continue into the world using the setup screen.
+	var error := get_tree().change_scene_to_file("res://scenes/local_game_setup.tscn")
 	if error != OK:
-		push_error("Could not load the saved character into the world: " + error_string(error))
+		push_error("Could not open the saved character profile: " + error_string(error))
 
 
 func _show_information(title_text: String, body_text: String) -> void:
@@ -313,7 +315,7 @@ func _open_niceware() -> void:
 
 
 func _open_controls() -> void:
-	_build_modal("CONTROLS", "Configure the keyboard bindings used in the first map.")
+	_build_modal("CONTROLS", "Select a binding, then press the new key. Press Escape to cancel. Duplicate bindings are not allowed.")
 	var actions := {"Move Forward":"move_forward", "Move Backward":"move_backward", "Move Left":"move_left", "Move Right":"move_right", "Jump":"jump", "Run":"run"}
 	for label_text in actions:
 		var row := HBoxContainer.new()
@@ -325,6 +327,7 @@ func _open_controls() -> void:
 		var action_name: String = actions[label_text]
 		var key_button := Button.new()
 		key_button.text = _get_action_key_name(action_name)
+		key_button.custom_minimum_size = Vector2(130, 38)
 		key_button.pressed.connect(_begin_rebind.bind(action_name, key_button))
 		row.add_child(key_button)
 	var reset := Button.new()
@@ -356,20 +359,58 @@ func _input(event: InputEvent) -> void:
 	if _waiting_action.is_empty():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			if is_instance_valid(_waiting_button):
+				_waiting_button.text = _get_action_key_name(_waiting_action)
+			_waiting_action = ""
+			_waiting_button = null
+			get_viewport().set_input_as_handled()
+			return
+		var physical_code := event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		for other_action in ["move_forward", "move_backward", "move_left", "move_right", "jump", "run"]:
+			if other_action == _waiting_action:
+				continue
+			for existing_event in InputMap.action_get_events(other_action):
+				if existing_event is InputEventKey:
+					var existing_code := existing_event.physical_keycode if existing_event.physical_keycode != 0 else existing_event.keycode
+					if existing_code == physical_code:
+						if is_instance_valid(_waiting_button):
+							_waiting_button.text = _get_action_key_name(_waiting_action)
+						_show_control_feedback("That key is already assigned to " + other_action.replace("_", " ") + ". Choose another key.")
+						_waiting_action = ""
+						_waiting_button = null
+						get_viewport().set_input_as_handled()
+						return
 		var key_event := InputEventKey.new()
 		key_event.physical_keycode = event.physical_keycode
 		key_event.keycode = event.keycode
 		InputMap.action_erase_events(_waiting_action)
 		InputMap.action_add_event(_waiting_action, key_event)
 		var config := ConfigFile.new()
-		config.load("user://settings.cfg")
-		config.set_value("controls", _waiting_action, key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
-		config.save("user://settings.cfg")
+		config.load(SETTINGS_PATH)
+		config.set_value("controls", _waiting_action, physical_code)
+		var save_error := config.save(SETTINGS_PATH)
+		if save_error != OK:
+			push_error("Could not save control binding: " + error_string(save_error))
 		if is_instance_valid(_waiting_button):
 			_waiting_button.text = _get_action_key_name(_waiting_action)
 		_waiting_action = ""
 		_waiting_button = null
 		get_viewport().set_input_as_handled()
+
+
+func _show_control_feedback(message: String) -> void:
+	if is_instance_valid(_modal_body):
+		for child in _modal_body.get_children():
+			if child is Label and child.name == "ControlFeedback":
+				child.text = message
+				return
+		var feedback := Label.new()
+		feedback.name = "ControlFeedback"
+		feedback.text = message
+		feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		feedback.add_theme_color_override("font_color", Color("#e8c98e"))
+		_modal_body.add_child(feedback)
 
 
 func _reset_controls() -> void:
@@ -405,15 +446,33 @@ func _open_high_scores() -> void:
 	var config := ConfigFile.new()
 	config.load("user://high_scores.cfg")
 	var records: Array = config.get_value("scores", "runs", [])
-	var body := "LOCAL FIRST-MAP RECORDS\\n\\n"
+	var body := "LOCAL SESSION RECORDS\\n\\n"
 	if records.is_empty():
-		body += "No completed runs have been recorded yet. Finish a map test and return to the menu to create a record."
+		body += "No sessions have been recorded yet. Enter the first map and choose Return to Main Menu to save a session record."
 	else:
 		records.sort()
 		records.reverse()
+		body += "Longest sessions first\\n\\n"
 		for i in range(mini(records.size(), 10)):
-			body += "%02d. %s seconds\\n" % [i + 1, str(records[i])]
+			var total_seconds := int(records[i])
+			var minutes := int(total_seconds / 60)
+			var seconds := total_seconds % 60
+			body += "%02d. %02d:%02d\\n" % [i + 1, minutes, seconds]
 	_build_modal("HIGH SCORES", body)
+	var clear_button := Button.new()
+	clear_button.text = "Clear local records"
+	clear_button.pressed.connect(_clear_high_scores)
+	_modal_body.add_child(clear_button)
+
+
+func _clear_high_scores() -> void:
+	var config := ConfigFile.new()
+	config.set_value("scores", "runs", [])
+	var error := config.save("user://high_scores.cfg")
+	if error != OK:
+		push_error("Could not clear local session records: " + error_string(error))
+	_close_modal()
+	_open_high_scores()
 
 
 func _open_network_game() -> void:
