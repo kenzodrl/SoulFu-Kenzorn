@@ -222,5 +222,10 @@ func _on_menu_item_pressed(action_id: String, label: String, message: String) ->
 	if action_id == "quit":
 		get_tree().quit()
 		return
+	if action_id == "local_game":
+		var error := get_tree().change_scene_to_file("res://scenes/local_game_setup.tscn")
+		if error != OK:
+			push_error("Could not open Local Game setup: " + error_string(error))
+		return
 	_status_label.text = message if not message.is_empty() else label
 	_status_panel.visible = true
