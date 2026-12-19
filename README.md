@@ -19,3 +19,9 @@ Este repositório foi criado e está privado. A preparação da base de código 
 - Não substituir recursos originais sem preservar os arquivos de origem.
 - Validar compilação e integridade antes de declarar uma versão jogável.
 - Uso pessoal; verificar licenças e permissões antes de qualquer redistribuição pública.
+- Preservar o motor, os sistemas e os recursos originais sempre que funcionarem; corrigir somente os componentes problemáticos.
+- Não portar ou reimplementar sistemas existentes antes de comprovar que a extensão localizada no código nativo é inviável.
+- Toda melhoria deve incluir verificação de regressão das funções não relacionadas.
+
+## Diretriz para a interface de criação de personagem
+O preview deve reutilizar a montagem e o renderizador 3D nativos do SoulFu. A tela original `WSPAWN.SRC` já chama `CPLAYER.ModelSetup()` e desenha o esqueleto, as partes e as animações com `Window3DModel()`. Não substituir esse fluxo por um parser parcial de DDD. Ver [investigação técnica do preview](docs/CHARACTER-PREVIEW-RESEARCH.md).
