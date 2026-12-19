@@ -6,19 +6,20 @@ Este inventário separa fatos confirmados no repositório de tarefas que ainda e
 
 | Sistema | Evidência encontrada | Situação para Godot |
 |---|---|---|
-| Menu principal | Oito ações originais e respectivos handlers preservados nos scripts antigos | Protótipo de cena iniciado; navegação final pendente |
-| Local Game | Handler original identificado no menu | Fluxo de sessão e entrada de partida pendentes |
-| Load/Save | Rotas antigas incluem `SYS_LOAD` e `MAPGEN`; upstream comunitário inclui correções de save | Formato binário e semântica ainda precisam ser mapeados |
+| Menu principal | Oito ações originais em `WMAIN.SRC` | Visual aprovado; Local Game conectado; outras ações pendentes |
+| Local Game | `WMAIN.SRC`, `WSPAWN.SRC`, `WLEAVE.SRC` | Tela de configuração persistente do Player 1 implementada; preview 3D, atributos e início de partida pendentes |
+| Personagem — nome/classe | `WSPAWN.SRC`, `SOLDIER0.TXT`, `WIZARD0.TXT`, `WIZARD1.TXT` | Soldier/Wizard e gerador de nomes portados para a tela; geração de nome ainda simplificada, sem reproduzir todas as condições do original |
+| Aparência | `WSPAWN.SRC`, `CPLAYER.SRC`, `PLAYER.DAT`, `PLAYERDAT.TXT` | Quatro parâmetros editáveis e persistidos; renderização 3D e regras completas de aparência pendentes |
+| Atributos | `WSPAWN.SRC` cria personagem temporário e lê hits, mana, strength, dexterity e intelligence | Pendente; não exibir valores fictícios |
+| Load/Save | Rotas antigas incluem `SYS_LOAD` e `MAPGEN`; upstream inclui correções de save | Formato binário e semântica ainda precisam ser mapeados |
 | Network Game | Ação original identificada; o pacote antigo inclui SDL2_net | Protocolo e topologia de rede ainda não auditados |
-| Settings | Tela original identificada no pipeline legado | Opções, persistência e defaults a inventariar |
-| Controls | Tela original identificada no pipeline legado | Mapeamentos, dispositivos e rebind a inventariar |
+| Settings | `WSETTING.SRC` | Opções, persistência e defaults a inventariar |
+| Controls | `WCONTROL.SRC` | Mapeamentos, dispositivos e rebind a inventariar |
 | High Scores | Tela original identificada no pipeline legado | Formato e regras a inventariar |
-| Personagens | Código original e dados compilados fazem parte da base SoulFu | Modelo de entidade e serialização a mapear |
 | Companheiros/IA | Lotes 3 e 4 documentam correções de Apprentice, pathfinding e combate | Reimplementar com testes comportamentais |
 | Montarias | Lote 3 registra correção específica do Wuff | Estados e física a mapear |
-| Estabilidade de objetos | Lote 5 corrige inicialização de memória de WINDOW em `source/object.c` | Não portar o bug; reproduzir ownership seguro |
+| Estabilidade de objetos | Lote 5 corrige inicialização de memória de WINDOW em `source/object.c` | Evitar ownership incorreto e arrays paralelos sem tipagem |
 | Mundo/mapas | Dados originais são compilados em `datafile.sdf` | Formato de salas, geometria, triggers e assets a mapear |
-| Combate/equipamentos | Documentação de lotes registra arcos, magias, Gonne, escudo e slots | Regras completas e balanceamento ainda precisam ser inspecionados |
 | Renderização 3D | A base original usa engine C própria | Reimplementação é um subsistema grande; não é substituída pelo protótipo UI |
 
 ## Melhorias de gameplay a preservar
@@ -40,7 +41,7 @@ Este inventário separa fatos confirmados no repositório de tarefas que ainda e
 
 ## Próxima auditoria de código necessária
 
-Antes de portar qualquer sistema de jogo, obter a árvore completa da base upstream fixada e mapear:
+Antes de portar sistemas de jogo, mapear:
 1. estruturas de personagem, item, janela, sala e objeto;
 2. serialização e versionamento de saves;
 3. formatos dos mapas e assets compilados;
