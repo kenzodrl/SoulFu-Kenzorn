@@ -366,13 +366,13 @@ func _input(event: InputEvent) -> void:
 			_waiting_button = null
 			get_viewport().set_input_as_handled()
 			return
-		var physical_code := event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		var physical_code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 		for other_action in ["move_forward", "move_backward", "move_left", "move_right", "jump", "run"]:
 			if other_action == _waiting_action:
 				continue
 			for existing_event in InputMap.action_get_events(other_action):
 				if existing_event is InputEventKey:
-					var existing_code := existing_event.physical_keycode if existing_event.physical_keycode != 0 else existing_event.keycode
+					var existing_code: int = existing_event.physical_keycode if existing_event.physical_keycode != 0 else existing_event.keycode
 					if existing_code == physical_code:
 						if is_instance_valid(_waiting_button):
 							_waiting_button.text = _get_action_key_name(_waiting_action)
