@@ -260,8 +260,11 @@ func _build_interface() -> void:
 	back_button.pressed.connect(_return_to_menu)
 	footer.add_child(back_button)
 	var save_button := _make_button("Save Character")
-	save_button.pressed.connect(_save_profile)
+	save_button.pressed.connect(_save_profile.bind(false))
 	footer.add_child(save_button)
+	var enter_button := _make_button("Create & Enter World")
+	enter_button.pressed.connect(_save_profile.bind(true))
+	footer.add_child(enter_button)
 
 
 func _add_section_label(parent: VBoxContainer, text_value: String) -> void:
@@ -456,7 +459,7 @@ func _normalize_legacy_name(value: String) -> String:
 	return cleaned.strip_edges().substr(0, 15)
 
 
-func _save_profile() -> void:
+func _save_profile(enter_world: bool = false) -> void:
 	var character_name := _normalize_legacy_name(name_input.text.strip_edges())
 	if character_name.is_empty():
 		status_label.text = "Enter a valid character name before saving."
@@ -480,7 +483,13 @@ func _save_profile() -> void:
 		status_label.text = "Could not save the character profile. Error: " + error_string(error)
 		return
 	_saved_profile = true
-	status_label.text = "Character profile saved. The preview is active; rig animation, exact class parts and world entry are still being ported."
+	if enter_world:
+		status_label.text = "Character saved. Entering the first map..."
+		var scene_error := get_tree().change_scene_to_file("res://scenes/first_map.tscn")
+		if scene_error != OK:
+			status_label.text = "Character saved, but the first map could not be opened: " + error_string(scene_error)
+		return
+	status_label.text = "Character profile saved. Use Create & Enter World when you are ready to test the first map."
 
 
 func _return_to_menu() -> void:
