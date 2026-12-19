@@ -1,0 +1,308 @@
+extends Control
+
+const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
+const SAVE_PATH := "user://local_player.cfg"
+
+const CLASS_NAMES := ["Soldier", "Wizard"]
+const SOLDIER_PREFIXES := ["Ad", "Ar", "Ban", "Bed", "Bor", "Brad", "Broad", "Brom", "Cab", "Cad", "Car", "Cor", "Crom", "Dor", "Dun", "Er", "Gar", "Grad", "Gun", "Jam", "Ken", "Man", "Mar", "Pen", "Star", "Ster", "Thur", "Tred"]
+const SOLDIER_SUFFIXES := ["agon", "-agorn", "-agrim", "-ar", "-ard", "can", "dred", "en", "-en", "eous", "greth", "gus", "-igarne", "in", "-in", "ival", "lar", "lock", "mire", "mon", "-ock", "omir", "omire", "on", "-on", "reth", "samide", "-us", "us", "wyn"]
+const WIZARD_PREFIXES := ["Bim", "Flam", "Gam", "Gan", "Kal", "Kem", "Mag", "Ram", "Ran", "Rub", "Ved", "Zim", "Zam", "Zol"]
+const WIZARD_SUFFIXES := ["-azan", "bini", "binari", "dini", "-engari", "gari", "goni", "inari", "ini", "nanni", "tini", "zad", "zanari", "zani", "zoni", "zoo", "zoozoo"]
+
+var class_option: OptionButton
+var name_input: LineEdit
+var name_lock: CheckButton
+var class_lock: CheckButton
+var appearance_sliders: Array[HSlider] = []
+var appearance_values: Array[Label] = []
+var status_label: Label
+var _saved_profile := false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	randomize()
+	_add_menu_backdrop()
+	_build_interface()
+	_load_profile()
+
+
+func _add_menu_backdrop() -> void:
+	var menu_scene := load(MAIN_MENU_SCENE) as PackedScene
+	if menu_scene == null:
+		push_error("Could not load the main menu backdrop.")
+		return
+	var backdrop := menu_scene.instantiate()
+	backdrop.name = "MainMenuBackdrop"
+	add_child(backdrop)
+	move_child(backdrop, 0)
+	var shade := ColorRect.new()
+	shade.name = "SetupShade"
+	shade.color = Color(0.025, 0.018, 0.045, 0.86)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shade)
+	move_child(shade, 1)
+
+
+func _build_interface() -> void:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.name = "LocalGamePanel"
+	panel.custom_minimum_size = Vector2(760, 650)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.075, 0.045, 0.065, 0.98)
+	panel_style.border_color = Color(0.78, 0.52, 0.18, 1.0)
+	panel_style.set_border_width_all(3)
+	panel_style.set_corner_radius_all(8)
+	panel_style.shadow_color = Color(0.0, 0.0, 0.0, 0.75)
+	panel_style.shadow_size = 18
+	panel_style.content_margin_left = 26
+	panel_style.content_margin_right = 26
+	panel_style.content_margin_top = 22
+	panel_style.content_margin_bottom = 22
+	panel.add_theme_stylebox_override("panel", panel_style)
+	center.add_child(panel)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+	panel.add_child(layout)
+
+	var heading := Label.new()
+	heading.text = "LOCAL GAME — PLAYER 1"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
+	heading.add_theme_font_size_override("font_size", 26)
+	layout.add_child(heading)
+
+	var subtitle := Label.new()
+	subtitle.text = "Create your adventurer"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_color_override("font_color", Color(0.91, 0.84, 0.78))
+	subtitle.add_theme_font_size_override("font_size", 16)
+	layout.add_child(subtitle)
+
+	var separator := HSeparator.new()
+	layout.add_child(separator)
+
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 24)
+	layout.add_child(columns)
+
+	var editor := VBoxContainer.new()
+	editor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	editor.add_theme_constant_override("separation", 9)
+	columns.add_child(editor)
+
+	var preview := PanelContainer.new()
+	preview.custom_minimum_size = Vector2(230, 340)
+	var preview_style := StyleBoxFlat.new()
+	preview_style.bg_color = Color(0.035, 0.025, 0.045, 0.9)
+	preview_style.border_color = Color(0.48, 0.31, 0.14, 0.9)
+	preview_style.set_border_width_all(1)
+	preview_style.set_corner_radius_all(5)
+	preview.add_theme_stylebox_override("panel", preview_style)
+	columns.add_child(preview)
+
+	var preview_content := VBoxContainer.new()
+	preview_content.alignment = BoxContainer.ALIGNMENT_CENTER
+	preview_content.add_theme_constant_override("separation", 12)
+	preview.add_child(preview_content)
+	var preview_title := Label.new()
+	preview_title.text = "CHARACTER PREVIEW"
+	preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
+	preview_content.add_child(preview_title)
+	var preview_icon := Label.new()
+	preview_icon.text = "?"
+	preview_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_icon.add_theme_color_override("font_color", Color(0.85, 0.68, 0.36))
+	preview_icon.add_theme_font_size_override("font_size", 88)
+	preview_content.add_child(preview_icon)
+	var preview_note := Label.new()
+	preview_note.text = "The original 3D character models and animation assets are being ported from the legacy engine. This preview will be replaced with the animated model."
+	preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_note.add_theme_color_override("font_color", Color(0.78, 0.73, 0.72))
+	preview_note.add_theme_font_size_override("font_size", 13)
+	preview_content.add_child(preview_note)
+
+	_add_section_label(editor, "CHARACTER NAME")
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 8)
+	editor.add_child(name_row)
+	name_input = LineEdit.new()
+	name_input.max_length = 15
+	name_input.placeholder_text = "Enter a name"
+	name_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_row.add_child(name_input)
+	var random_name_button := _make_button("Random")
+	random_name_button.pressed.connect(_randomize_name)
+	name_row.add_child(random_name_button)
+	name_lock = CheckButton.new()
+	name_lock.text = "Lock name"
+	name_lock.toggled.connect(_on_name_lock_toggled)
+	editor.add_child(name_lock)
+
+	_add_section_label(editor, "CHARACTER CLASS")
+	class_option = OptionButton.new()
+	class_option.add_item("Soldier", 0)
+	class_option.add_item("Wizard", 1)
+	class_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	editor.add_child(class_option)
+	class_lock = CheckButton.new()
+	class_lock.text = "Lock class"
+	class_lock.toggled.connect(_on_class_lock_toggled)
+	editor.add_child(class_lock)
+
+	_add_section_label(editor, "APPEARANCE")
+	var slider_names := ["Appearance variation", "Hair color", "Body color", "Limb color"]
+	for i in range(slider_names.size()):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		editor.add_child(row)
+		var name_label := Label.new()
+		name_label.text = slider_names[i]
+		name_label.custom_minimum_size.x = 150
+		name_label.add_theme_color_override("font_color", Color(0.91, 0.84, 0.78))
+		row.add_child(name_label)
+		var slider := HSlider.new()
+		slider.min_value = 0
+		slider.max_value = 15
+		slider.step = 1
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.value = randi_range(0, 15)
+		row.add_child(slider)
+		var value_label := Label.new()
+		value_label.custom_minimum_size.x = 22
+		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
+		value_label.text = str(int(slider.value))
+		row.add_child(value_label)
+		slider.value_changed.connect(_on_appearance_changed.bind(value_label))
+		appearance_sliders.append(slider)
+		appearance_values.append(value_label)
+
+	var random_appearance := _make_button("Randomize appearance")
+	random_appearance.pressed.connect(_randomize_appearance)
+	editor.add_child(random_appearance)
+
+	status_label = Label.new()
+	status_label.text = "Choose a name, class and appearance."
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.add_theme_color_override("font_color", Color(0.87, 0.78, 0.62))
+	layout.add_child(status_label)
+
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.add_theme_constant_override("separation", 18)
+	layout.add_child(footer)
+	var back_button := _make_button("Back to Main Menu")
+	back_button.pressed.connect(_return_to_menu)
+	footer.add_child(back_button)
+	var save_button := _make_button("Save Character")
+	save_button.pressed.connect(_save_profile)
+	footer.add_child(save_button)
+
+
+func _add_section_label(parent: VBoxContainer, text_value: String) -> void:
+	var label := Label.new()
+	label.text = text_value
+	label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.24))
+	label.add_theme_font_size_override("font_size", 14)
+	parent.add_child(label)
+
+
+func _make_button(text_value: String) -> Button:
+	var button := Button.new()
+	button.text = text_value
+	button.custom_minimum_size = Vector2(0, 38)
+	button.add_theme_color_override("font_color", Color(1.0, 0.94, 0.82))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.98, 0.88))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.20, 0.045, 0.035, 1.0)
+	normal.border_color = Color(0.75, 0.46, 0.14, 1.0)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(5)
+	button.add_theme_stylebox_override("normal", normal)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.28, 0.085, 0.045, 1.0)
+	hover.border_color = Color(1.0, 0.78, 0.34, 1.0)
+	button.add_theme_stylebox_override("hover", hover)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.13, 0.035, 0.03, 1.0)
+	button.add_theme_stylebox_override("pressed", pressed)
+	return button
+
+
+func _on_name_lock_toggled(locked: bool) -> void:
+	name_input.editable = not locked
+
+
+func _on_class_lock_toggled(locked: bool) -> void:
+	class_option.disabled = locked
+
+
+func _on_appearance_changed(value: float, value_label: Label) -> void:
+	value_label.text = str(int(value))
+
+
+func _randomize_name() -> void:
+	if name_lock.button_pressed:
+		return
+	var prefixes := SOLDIER_PREFIXES if class_option.selected == 0 else WIZARD_PREFIXES
+	var suffixes := SOLDIER_SUFFIXES if class_option.selected == 0 else WIZARD_SUFFIXES
+	name_input.text = prefixes[randi_range(0, prefixes.size() - 1)] + suffixes[randi_range(0, suffixes.size() - 1)]
+
+
+func _randomize_appearance() -> void:
+	for i in range(appearance_sliders.size()):
+		appearance_sliders[i].value = randi_range(0, 15)
+
+
+func _load_profile() -> void:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		_randomize_name()
+		return
+	name_input.text = str(config.get_value("character", "name", ""))
+	class_option.select(clampi(int(config.get_value("character", "class", 0)), 0, CLASS_NAMES.size() - 1))
+	name_lock.button_pressed = bool(config.get_value("character", "name_locked", false))
+	class_lock.button_pressed = bool(config.get_value("character", "class_locked", false))
+	var saved_values: Array = config.get_value("character", "appearance", [0, 0, 0, 0])
+	for i in range(min(appearance_sliders.size(), saved_values.size())):
+		appearance_sliders[i].value = clampi(int(saved_values[i]), 0, 15)
+
+
+func _save_profile() -> void:
+	var character_name := name_input.text.strip_edges()
+	if character_name.is_empty():
+		status_label.text = "Enter a character name before saving."
+		return
+	var config := ConfigFile.new()
+	config.set_value("character", "name", character_name)
+	config.set_value("character", "class", class_option.selected)
+	config.set_value("character", "name_locked", name_lock.button_pressed)
+	config.set_value("character", "class_locked", class_lock.button_pressed)
+	var appearance: Array[int] = []
+	for slider in appearance_sliders:
+		appearance.append(int(slider.value))
+	config.set_value("character", "appearance", appearance)
+	var error := config.save(SAVE_PATH)
+	if error != OK:
+		status_label.text = "Could not save the character profile. Error: " + error_string(error)
+		return
+	_saved_profile = true
+	status_label.text = "Character profile saved. The legacy 3D model and world-entry systems are the next porting milestone."
+
+
+func _return_to_menu() -> void:
+	var error := get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	if error != OK:
+		push_error("Could not return to the main menu: " + error_string(error))
