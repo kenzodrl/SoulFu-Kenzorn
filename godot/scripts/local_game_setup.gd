@@ -3,7 +3,7 @@ extends Control
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 const SAVE_PATH := "user://local_player.cfg"
 
-const CLASS_NAMES := ["Soldier", "Wizard"]
+const CLASS_NAMES := ["Soldier", "Wizard", "Healer", "Gnome", "Elf", "Mystic", "Dwarf", "Hubbin"]
 const SOLDIER_PREFIXES := ["Ad", "Ar", "Ban", "Bed", "Bor", "Brad", "Broad", "Brom", "Cab", "Cad", "Car", "Cor", "Crom", "Dor", "Dun", "Er", "Gar", "Grad", "Gun", "Jam", "Ken", "Man", "Mar", "Pen", "Star", "Ster", "Thur", "Tred"]
 const SOLDIER_SUFFIXES := ["agon", "-agorn", "-agrim", "-ar", "-ard", "can", "dred", "en", "-en", "eous", "greth", "gus", "-igarne", "in", "-in", "ival", "lar", "lock", "mire", "mon", "-ock", "omir", "omire", "on", "-on", "reth", "samide", "-us", "us", "wyn"]
 const WIZARD_PREFIXES := ["Bim", "Flam", "Gam", "Gan", "Kal", "Kem", "Mag", "Ram", "Ran", "Rub", "Ved", "Zim", "Zam", "Zol"]
@@ -164,8 +164,8 @@ func _build_interface() -> void:
 
 	_add_section_label(editor, "CHARACTER CLASS")
 	class_option = OptionButton.new()
-	class_option.add_item("Soldier", 0)
-	class_option.add_item("Wizard", 1)
+	for class_id in range(CLASS_NAMES.size()):
+		class_option.add_item(CLASS_NAMES[class_id], class_id)
 	class_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	class_option.item_selected.connect(_on_class_selected)
 	editor.add_child(class_option)
@@ -363,18 +363,55 @@ func _update_preview_stats() -> void:
 	var dexterity := _legacy_roll_dice(1, 5) - 1
 	var intelligence := _legacy_roll_dice(1, 5) - 1
 
-	if class_option.selected == 0:
-		hits += mana + 5
-		strength += 10
-		dexterity += 10
-		intelligence += 5
-		mana = 0
-	else:
-		hits += 3
-		strength += 2
-		dexterity += 3
-		intelligence += 15
-		mana += 7
+	match class_option.get_selected_id():
+		0:
+			hits += mana + 5
+			strength += 10
+			dexterity += 10
+			intelligence += 5
+			mana = 0
+		1:
+			hits += 3
+			strength += 2
+			dexterity += 3
+			intelligence += 15
+			mana += 7
+		2:
+			hits += mana + 8
+			strength += 10
+			dexterity += 6
+			intelligence += 6
+			mana = 0
+		3:
+			hits += 7
+			strength += mana + 3
+			dexterity += 5
+			intelligence += 15
+			mana = 0
+		4:
+			hits += mana + 2
+			strength += 5
+			dexterity += 15
+			intelligence += 8
+			mana = 0
+		5:
+			hits += 4
+			strength += 5
+			dexterity += 10
+			intelligence += 10
+			mana += 1
+		6:
+			hits += mana + 10
+			strength += 15
+			dexterity += 5
+			intelligence += 5
+			mana = 0
+		7:
+			hits += 5
+			strength += 4
+			dexterity += 15
+			intelligence += mana + 6
+			mana = 0
 
 	stat_value_labels["hits"].text = str(hits)
 	stat_value_labels["mana"].text = str(mana)
