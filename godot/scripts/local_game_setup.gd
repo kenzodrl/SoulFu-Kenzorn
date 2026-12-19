@@ -10,6 +10,12 @@ const WIZARD_PREFIXES := ["Bim", "Flam", "Gam", "Gan", "Kal", "Kem", "Mag", "Ram
 const WIZARD_SUFFIXES := ["-azan", "bini", "binari", "dini", "-engari", "gari", "goni", "inari", "ini", "nanni", "tini", "zad", "zanari", "zani", "zoni", "zoo", "zoozoo"]
 const WIZARD1_PREFIXES := ["Muggle", "Mazzle", "Bruggle", "Crandle", "Criggle", "Crinkle", "Friggle", "Fruzzle", "Knobble", "Oggle", "Ribble", "Ruzzle", "Snivel", "Zammle"]
 const WIZARD1_SUFFIXES := ["taps", "flaps", "pups", "statz", "smitz", "pips", "puffs", "frotz", "ghast", "mumps", "tips", "spratz", "brats", "wort", "root"]
+const HEALER_PREFIXES := ["Add", "Ann", "Bonn", "Car", "Cor", "Donn", "Dor", "Emm", "Eliz", "Ev", "Jan", "Jenn", "Jos", "Kath", "Kitt", "Laur", "Lor", "Madr", "Mon", "Med", "Nan", "Nor", "Ros", "Penn", "Wend", "Rhiann"]
+const GNOME_PREFIXES := ["Bug", "Dib", "Dig", "Hug", "Ig", "Mib", "Mig", "Mug", "Nib", "Nub", "Pap", "Pip", "Pub", "Pup", "Snag", "Snig", "Snip", "Sniz", "Snub", "Stib", "Stub", "Stug", "Squig", "Tab", "Tib", "Tub", "Tug", "Twad", "Twig", "Ug", "Wag", "Wib", "Wob", "Wub", "Wug", "Zug"]
+const ELF_PREFIXES := ["Eil", "El", "Il", "Laed", "Led", "Lel", "Lin", "Lyl", "Qual", "Quel", "Quen", "Riv", "Rin", "Syl"]
+const MYSTIC_NAMES := ["Ali", "Abdul-Aziz", "Abdul-Bari", "Abdul-Jabbar", "Abdul-Majid", "Abdul-Qadir", "Abdul-Wahid", "Abdullah", "Anwar", "Bassim", "Fadil", "Farran", "Gadiel", "Ghazi", "Hamza", "Haroun", "Hassan", "Idris", "Isa", "Luqman", "Muhammad", "Nasser", "Qasim", "Rahman", "Rashad", "Sabir", "Sahir", "Sulaiman", "Tahir", "Yusuf"]
+const DWARF_PREFIXES := ["Dims", "Duns", "Dars", "Gars", "Gims", "Gros", "Hars", "Huffs", "Kals", "Kurs", "Trums", "Thars"]
+const HUBBIN_PREFIXES := ["Bal", "Bel", "Ber", "Bul", "Cul", "Dol", "Dul", "Fid", "Fil", "For", "Gil", "Gor", "Hil", "Jil", "Jim", "Pip", "Pul", "Rel", "Ril", "Til", "Tol", "Wil"]
 const LEGACY_RANDOM_TABLE_PATH := "res://assets/legacy/random.dat.b64"
 const LEGACY_RANDOM_TABLE_BYTES := 4096
 
@@ -424,26 +430,39 @@ func _randomize_name() -> void:
 	if name_lock.button_pressed:
 		return
 	_random_cursor = randi_range(0, 255)
-	var prefixes: Array
-	var suffixes: Array
-	if class_option.selected == 0:
-		prefixes = SOLDIER_PREFIXES
-		suffixes = SOLDIER_SUFFIXES
-	else:
-		# ClassRandomName() chooses between WIZARD0.TXT and WIZARD1.TXT first.
-		var alternate := _legacy_roll_dice(1, 100) & 1
-		if alternate == 1:
-			prefixes = WIZARD1_PREFIXES
-			suffixes = WIZARD1_SUFFIXES
-		else:
+	var class_id := class_option.get_selected_id()
+	var prefixes: Array = []
+	var suffixes: Array = []
+	match class_id:
+		0:
+			prefixes = SOLDIER_PREFIXES
+			suffixes = SOLDIER_SUFFIXES
+		1:
 			prefixes = WIZARD_PREFIXES
 			suffixes = WIZARD_SUFFIXES
+		2:
+			prefixes = HEALER_PREFIXES
+			suffixes = ["a", "abeth", "abelle", "olyn", "ica", "igal", "ily", "ie", "y", "essa"]
+		3:
+			prefixes = GNOME_PREFIXES
+			suffixes = ["-ly", "-le", "-les", "-y", "-ums"]
+		4:
+			prefixes = ELF_PREFIXES
+			suffixes = ["as", "-as", "el", "-el", "elin", "om", "-om", "inyr", "-inyr", "-ivias", "-ivas", "anarin", "il", "-il", "-oril", "ris", "las", "lys", "vanarin", "venil"]
+		5:
+			name_input.text = MYSTIC_NAMES[_legacy_random_byte() % MYSTIC_NAMES.size()]
+			return
+		6:
+			prefixes = DWARF_PREFIXES
+			suffixes = ["ban", "darumm", "darook", "dareen", "dan", "dully", "dum", "keen", "ket", "tag", "tone", "tun", "tugs", "uldun", "ulkart", "ulket", "ulkeen"]
+		7:
+			prefixes = HUBBIN_PREFIXES
+			suffixes = ["bin", "bo", "bun", "din", "do", "dun", "pin", "po", "pun", "-in", "ko", "kun", "-ow", "-ot", "-un", "ry"]
 	var prefix: String = prefixes[_legacy_random_byte() % prefixes.size()]
 	var suffix: String = suffixes[_legacy_random_byte() % suffixes.size()]
 	if suffix.begins_with("-") and not prefix.is_empty():
 		suffix = prefix.right(1) + suffix.substr(1)
 	name_input.text = _normalize_legacy_name(prefix + suffix)
-
 
 func _randomize_appearance() -> void:
 	for i in range(appearance_sliders.size()):
