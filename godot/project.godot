@@ -7,6 +7,9 @@ run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/description="Independent rebuild of SoulFu: Kenzorn"
 
+[autoload]
+SessionState="*res://scripts/session_state.gd"
+
 [display]
 window/size/viewport_width=1672
 window/size/viewport_height=941
