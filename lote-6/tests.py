@@ -24,11 +24,11 @@ assert 'slot_load     self.stat01l' in loader and 'slot          self.stat00w' i
 assert 'if(slot_load != old_slot)\n    button_two = 0' in loader
 assert 'if(fader)\n      fader.stat02l' in read('WSAVE')
 data=s.split('int KZJump(int hold)')[1].split('int AISeekHeart()')[0]
-ctx=dict(TRUE=True,FALSE=False,ACTION_KNOCK_OUT=2,ACTION_STUN=1,ITEM_JUMP=9,BUTTON_LEFT=0,BUTTON_RIGHT=1,BUTTON_SPECIAL1=2,BUTTON_SPECIAL2=3,BUTTON_PRESS=0,BUTTON_PRESS_AND_HOLD=1,FindByIndex=bool)
+ctx=dict(TRUE=True,FALSE=False,ACTION_KNOCK_OUT=2,ACTION_STUN=1,ITEM_JUMP=9,BUTTON_LEFT=0,BUTTON_RIGHT=1,BUTTON_SPECIAL1=2,BUTTON_SPECIAL2=3,BUTTON_PRESS=0,BUTTON_PRESS_AND_HOLD=1,FindByIndex=bool,KZSafeRoute=lambda x,y: True)
 exec('def jump(hold):\n'+translate(data),ctx)
 count=0
 for mask,mount,action,hold in itertools.product(range(16),[0,1],range(3),[0,10]):
-    actor=Obj(mount=mount,daction=action)
+    actor=Obj(mount=mount,daction=action,gotox=0,gotoy=0)
     for i,name in enumerate(['eqleft','eqright','eqspec1','eqspec2']):setattr(actor,name,9 if mask&(1<<i) else 44)
     events=[]
     ctx.update(FindSelf=lambda:actor,ButtonPress=lambda *args:events.append(args))

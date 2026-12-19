@@ -35,5 +35,6 @@ done
 diff -qr "$tmp/stage" "$tmp/after"
 python3 "$tmp/menu/verify.py" "$tmp/before" "$tmp/after"
 python3 lote-6/tests.py "$tmp/after"
+python3 lote-8/tests.py "$tmp/after"
 python3 qa/check_data.py "$tmp/after"
 mv "$tmp/complete.sdf" "$tree/datafile.sdf"
