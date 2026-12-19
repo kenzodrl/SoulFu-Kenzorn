@@ -984,3 +984,57 @@ jobs:
           path: source-tree/SoulFu-Kenzorn-Windows-x64.zip
           if-no-files-found: error
           retention-days: 30
+
+  windows-runtime-smoke:
+    name: Launch the Windows x64 game
+    needs: windows-portable
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Download the portable Windows package
+        uses: actions/download-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-Windows-x64
+          path: ${{ runner.temp }}\\artifact
+
+      - name: Extract, launch and capture the actual Windows executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $artifact = Join-Path $env:RUNNER_TEMP "artifact"
+          $nestedZip = Join-Path $artifact "SoulFu-Kenzorn-Windows-x64.zip"
+          if (!(Test-Path $nestedZip)) { throw "Portable package artifact is missing." }
+          $package = Join-Path $env:RUNNER_TEMP "SoulFu-Kenzorn"
+          Expand-Archive -LiteralPath $nestedZip -DestinationPath $package -Force
+          foreach ($required in @("soulfu.exe", "datafile.sdf", "SDL2.dll", "SDL2_net.dll")) {
+            if (!(Test-Path (Join-Path $package $required))) { throw "Missing package file: $required" }
+          }
+          $exe = Join-Path $package "soulfu.exe"
+          $process = Start-Process -FilePath $exe -WorkingDirectory $package -PassThru
+          Start-Sleep -Seconds 12
+          $process.Refresh()
+          if ($process.HasExited) {
+            throw "SoulFu exited during Windows runtime smoke test with code $($process.ExitCode)."
+          }
+          New-Item -ItemType Directory -Force -Path "windows-visual-validation" | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save((Join-Path (Get-Location) "windows-visual-validation\\windows-runtime.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+          $graphics.Dispose()
+          $bitmap.Dispose()
+          $windowTitle = (Get-Process -Id $process.Id).MainWindowTitle
+          "Windows runtime remained active for 12 seconds. Window title: $windowTitle" | Out-File "windows-visual-validation\\runtime.txt"
+          Stop-Process -Id $process.Id -Force
+          Write-Host "Windows executable launch test passed."
+
+      - name: Upload Windows runtime capture
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-Windows-Runtime-Validation
+          path: windows-visual-validation/
+          if-no-files-found: error
+          retention-days: 30
