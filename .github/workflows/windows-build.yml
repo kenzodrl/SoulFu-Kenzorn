@@ -7,6 +7,7 @@ on:
       - lote-3-gameplay-review
       - lote-4-ai-combat-review
       - lote-5-stability-audit
+      - lote-6.2-consolidation
 
 permissions:
   contents: read
@@ -98,6 +99,13 @@ jobs:
           grep -nF 'main_window_data[i]+j' source-tree/source/object.c
           echo 'Kenzorn Lote 5 window-memory initialization fix applied and verified against both window data loops.'
 
+      - name: Apply and test Lote 6 stabilization
+        run: |
+          set -euo pipefail
+          python3 lote-6/stabilize.py source-tree/datadir
+          python3 lote-6/tests.py source-tree/datadir
+          grep -F 'SoulFu: Kenzorn v0.6.2' source-tree/datadir/WMAIN.SRC
+
       - name: Prepare Windows libraries
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
@@ -125,6 +133,10 @@ jobs:
           make -f Makefile.mingw64
           test -s soulfu.exe
           test -s datafile.sdf
+          file soulfu.exe | grep -E 'PE32\+.*x86-64'
+          for name in STANDARD CSQUIRE WSAVE WLOADER WMAIN; do
+            test -s "datadir/$name.RUN"
+          done
 
       - name: Assemble portable package
         working-directory: source-tree
@@ -144,13 +156,16 @@ jobs:
           computadores Windows ainda precisa ser validada.
           Créditos e licença do projeto original permanecem aplicáveis.
           EOF
+          printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
-          zip -9 -r ../SoulFu-Kenzorn-Windows-x64.zip .
+          sha256sum soulfu.exe datafile.sdf > SHA256SUMS.txt
+          zip -9 -r ../SoulFu-Kenzorn-v0.6.2-Windows-x64.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.6.2-Windows-x64.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-Windows-x64
-          path: source-tree/SoulFu-Kenzorn-Windows-x64.zip
+          name: SoulFu-Kenzorn-v0.6.2-Windows-x64
+          path: source-tree/SoulFu-Kenzorn-v0.6.2-Windows-x64.zip
           if-no-files-found: error
           retention-days: 30
