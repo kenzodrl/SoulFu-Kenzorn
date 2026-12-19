@@ -27,8 +27,10 @@ A nova implementação será feita em Godot 4.x com GDScript. A escolha prioriza
 - Seleção de classe limitada às duas classes disponíveis na edição gratuita original.
 - Travas de nome e classe.
 - Quatro parâmetros de aparência correspondentes aos campos originais `eqcol01` e `eqcol23`.
-- Perfil persistido em `user://local_player.cfg`.
-- Preview 3D, atributos reais e entrada no mundo ainda pendentes; não são simulados.
+- Geração determinística dos cinco atributos com a tabela original `RANDOM.DAT` e bônus de Soldier/Wizard de `CPLAYER.SRC`.
+- Gerador de nomes Soldier/Wizard com os segmentos originais, incluindo as duas listas de Wizard e a regra do hífen.
+- Perfil versionado persistido em `user://local_player.cfg`, com seed e campos de aparência legados.
+- Viewport 3D com a malha original `PLRFULL0.DDD`, rotação e tonalidades reativas aos controles. Ainda é uma pose estática com materiais aproximados; peças específicas por subtipo, texturas originais, rig/animação e entrada no mundo continuam pendentes.
 
 ## Auditoria confirmada
 
