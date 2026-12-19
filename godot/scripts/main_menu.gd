@@ -1,58 +1,84 @@
 extends Control
 
-const DESIGN_SIZE := Vector2(1672.0, 941.0)
+const DESIGN_SIZE := Vector2(1640.0, 984.0)
 const BACKGROUND_PARTS := [
-	"res://assets/reference/menu-main.webp.b64.part01",
-	"res://assets/reference/menu-main.webp.b64.part02",
-	"res://assets/reference/menu-main.webp.b64.part03",
-	"res://assets/reference/menu-main.webp.b64.part04",
-	"res://assets/reference/menu-main.webp.b64.part05",
-	"res://assets/reference/menu-main.webp.b64.part06",
-	"res://assets/reference/menu-main.webp.b64.part07",
-	"res://assets/reference/menu-main.webp.b64.part08",
-	"res://assets/reference/menu-main.webp.b64.part09",
-	"res://assets/reference/menu-main.webp.b64.part10",
-	"res://assets/reference/menu-main.webp.b64.part11",
-	"res://assets/reference/menu-main.webp.b64.part12",
-	"res://assets/reference/menu-main.webp.b64.part13",
-	"res://assets/reference/menu-main.webp.b64.part14",
-	"res://assets/reference/menu-main.webp.b64.part15",
-	"res://assets/reference/menu-main.webp.b64.part16",
-	"res://assets/reference/menu-main.webp.b64.part17",
-	"res://assets/reference/menu-main.webp.b64.part18",
-	"res://assets/reference/menu-main.webp.b64.part19",
-	"res://assets/reference/menu-main.webp.b64.part20",
-	"res://assets/reference/menu-main.webp.b64.part21",
-	"res://assets/reference/menu-main.webp.b64.part22",
-	"res://assets/reference/menu-main.webp.b64.part23",
-	"res://assets/reference/menu-main.webp.b64.part24",
-	"res://assets/reference/menu-main.webp.b64.part25",
-	"res://assets/reference/menu-main.webp.b64.part26",
-	"res://assets/reference/menu-main.webp.b64.part27",
-	"res://assets/reference/menu-main.webp.b64.part28",
-	"res://assets/reference/menu-main.webp.b64.part29",
-	"res://assets/reference/menu-main.webp.b64.part30",
-	"res://assets/reference/menu-main.webp.b64.part31",
-	"res://assets/reference/menu-main.webp.b64.part32",
-	"res://assets/reference/menu-main.webp.b64.part33",
-	"res://assets/reference/menu-main.webp.b64.part34",
-	"res://assets/reference/menu-main.webp.b64.part35",
-	"res://assets/reference/menu-main.webp.b64.part36",
-	"res://assets/reference/menu-main.webp.b64.part37",
-	"res://assets/reference/menu-main.webp.b64.part38",
-	"res://assets/reference/menu-main.webp.b64.part39",
-	"res://assets/reference/menu-main.webp.b64.part40"
+	"res://assets/reference/menu-main-clean.webp.b64.part01",
+	"res://assets/reference/menu-main-clean.webp.b64.part02",
+	"res://assets/reference/menu-main-clean.webp.b64.part03",
+	"res://assets/reference/menu-main-clean.webp.b64.part04",
+	"res://assets/reference/menu-main-clean.webp.b64.part05",
+	"res://assets/reference/menu-main-clean.webp.b64.part06",
+	"res://assets/reference/menu-main-clean.webp.b64.part07",
+	"res://assets/reference/menu-main-clean.webp.b64.part08",
+	"res://assets/reference/menu-main-clean.webp.b64.part09",
+	"res://assets/reference/menu-main-clean.webp.b64.part10",
+	"res://assets/reference/menu-main-clean.webp.b64.part11",
+	"res://assets/reference/menu-main-clean.webp.b64.part12",
+	"res://assets/reference/menu-main-clean.webp.b64.part13",
+	"res://assets/reference/menu-main-clean.webp.b64.part14",
+	"res://assets/reference/menu-main-clean.webp.b64.part15",
+	"res://assets/reference/menu-main-clean.webp.b64.part16",
+	"res://assets/reference/menu-main-clean.webp.b64.part17",
+	"res://assets/reference/menu-main-clean.webp.b64.part18",
+	"res://assets/reference/menu-main-clean.webp.b64.part19",
+	"res://assets/reference/menu-main-clean.webp.b64.part20",
+	"res://assets/reference/menu-main-clean.webp.b64.part21",
+	"res://assets/reference/menu-main-clean.webp.b64.part22",
+	"res://assets/reference/menu-main-clean.webp.b64.part23",
+	"res://assets/reference/menu-main-clean.webp.b64.part24",
+	"res://assets/reference/menu-main-clean.webp.b64.part25",
+	"res://assets/reference/menu-main-clean.webp.b64.part26",
+	"res://assets/reference/menu-main-clean.webp.b64.part27",
+	"res://assets/reference/menu-main-clean.webp.b64.part28",
+	"res://assets/reference/menu-main-clean.webp.b64.part29",
+	"res://assets/reference/menu-main-clean.webp.b64.part30",
+	"res://assets/reference/menu-main-clean.webp.b64.part31",
+	"res://assets/reference/menu-main-clean.webp.b64.part32",
+	"res://assets/reference/menu-main-clean.webp.b64.part33",
+	"res://assets/reference/menu-main-clean.webp.b64.part34",
+	"res://assets/reference/menu-main-clean.webp.b64.part35",
+	"res://assets/reference/menu-main-clean.webp.b64.part36",
+	"res://assets/reference/menu-main-clean.webp.b64.part37",
+	"res://assets/reference/menu-main-clean.webp.b64.part38",
+	"res://assets/reference/menu-main-clean.webp.b64.part39",
+	"res://assets/reference/menu-main-clean.webp.b64.part40",
+	"res://assets/reference/menu-main-clean.webp.b64.part41",
+	"res://assets/reference/menu-main-clean.webp.b64.part42",
+	"res://assets/reference/menu-main-clean.webp.b64.part43",
+	"res://assets/reference/menu-main-clean.webp.b64.part44",
+	"res://assets/reference/menu-main-clean.webp.b64.part45",
+	"res://assets/reference/menu-main-clean.webp.b64.part46",
+	"res://assets/reference/menu-main-clean.webp.b64.part47",
+	"res://assets/reference/menu-main-clean.webp.b64.part48",
+	"res://assets/reference/menu-main-clean.webp.b64.part49",
+	"res://assets/reference/menu-main-clean.webp.b64.part50",
+	"res://assets/reference/menu-main-clean.webp.b64.part51",
+	"res://assets/reference/menu-main-clean.webp.b64.part52",
+	"res://assets/reference/menu-main-clean.webp.b64.part53",
+	"res://assets/reference/menu-main-clean.webp.b64.part54",
+	"res://assets/reference/menu-main-clean.webp.b64.part55",
+	"res://assets/reference/menu-main-clean.webp.b64.part56",
+	"res://assets/reference/menu-main-clean.webp.b64.part57",
+	"res://assets/reference/menu-main-clean.webp.b64.part58",
+	"res://assets/reference/menu-main-clean.webp.b64.part59",
+	"res://assets/reference/menu-main-clean.webp.b64.part60",
+	"res://assets/reference/menu-main-clean.webp.b64.part61",
+	"res://assets/reference/menu-main-clean.webp.b64.part62",
+	"res://assets/reference/menu-main-clean.webp.b64.part63",
+	"res://assets/reference/menu-main-clean.webp.b64.part64",
+	"res://assets/reference/menu-main-clean.webp.b64.part65",
+	"res://assets/reference/menu-main-clean.webp.b64.part66"
 ]
 
 const MENU_ITEMS: Array[Dictionary] = [
-	{"id": "local_game", "label": "Local Game", "rect": Rect2(620, 285, 432, 46), "message": "The Local Game screen is not connected yet."},
-	{"id": "load_game", "label": "Load Game", "rect": Rect2(620, 334, 432, 44), "message": "The Load Game screen is not connected yet."},
-	{"id": "network_game", "label": "Network Game", "rect": Rect2(620, 384, 432, 45), "message": "The Network Game screen is not connected yet."},
-	{"id": "settings", "label": "Settings", "rect": Rect2(620, 434, 432, 44), "message": "The Settings screen is not connected yet."},
-	{"id": "controls", "label": "Controls", "rect": Rect2(620, 484, 432, 44), "message": "The Controls screen is not connected yet."},
-	{"id": "its_free", "label": "It's Free!", "rect": Rect2(620, 534, 432, 44), "message": "The information screen is not connected yet."},
-	{"id": "high_scores", "label": "High Scores", "rect": Rect2(620, 584, 432, 44), "message": "The High Scores screen is not connected yet."},
-	{"id": "quit", "label": "Quit", "rect": Rect2(620, 634, 432, 44), "message": ""}
+	{"id": "local_game", "label": "Local Game", "rect": Rect2(636, 301, 386, 45), "message": "The Local Game screen is not connected yet."},
+	{"id": "load_game", "label": "Load Game", "rect": Rect2(636, 352, 386, 45), "message": "The Load Game screen is not connected yet."},
+	{"id": "network_game", "label": "Network Game", "rect": Rect2(636, 403, 386, 45), "message": "The Network Game screen is not connected yet."},
+	{"id": "settings", "label": "Settings", "rect": Rect2(636, 454, 386, 45), "message": "The Settings screen is not connected yet."},
+	{"id": "controls", "label": "Controls", "rect": Rect2(636, 503, 386, 45), "message": "The Controls screen is not connected yet."},
+	{"id": "its_free", "label": "It's Free!", "rect": Rect2(636, 553, 386, 45), "message": "The information screen is not connected yet."},
+	{"id": "high_scores", "label": "High Scores", "rect": Rect2(636, 604, 386, 45), "message": "The High Scores screen is not connected yet."},
+	{"id": "quit", "label": "Quit", "rect": Rect2(636, 654, 386, 45), "message": ""}
 ]
 
 var _background: TextureRect
@@ -114,29 +140,36 @@ func _build_menu_buttons() -> void:
 		button.text = ""
 		button.tooltip_text = String(item["label"])
 		button.focus_mode = Control.FOCUS_ALL
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.flat = false
+		# The artwork is the neutral state; only the live mouse-over draws this warm glow.
 		button.add_theme_stylebox_override("normal", _make_button_style(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0))
-		button.add_theme_stylebox_override("hover", _make_button_style(Color(0.55, 0.43, 0.72, 0.13), Color(0.82, 0.72, 0.96, 0.62), 1))
-		button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.42, 0.31, 0.60, 0.22), Color(0.91, 0.84, 1.0, 0.82), 1))
-		button.add_theme_stylebox_override("focus", _make_button_style(Color(0.55, 0.43, 0.72, 0.10), Color(0.91, 0.84, 1.0, 0.92), 1))
+		button.add_theme_stylebox_override("hover", _make_button_style(Color(1.0, 0.38, 0.025, 0.34), Color(1.0, 0.76, 0.20, 0.98), 2, Color(1.0, 0.40, 0.025, 0.92), 10))
+		button.add_theme_stylebox_override("pressed", _make_button_style(Color(1.0, 0.62, 0.10, 0.45), Color(1.0, 0.88, 0.42, 1.0), 3, Color(1.0, 0.52, 0.06, 0.96), 12))
+		# Keep keyboard focus from looking like a permanently hovered button.
+		button.add_theme_stylebox_override("focus", _make_button_style(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0))
 		button.pressed.connect(_on_menu_item_pressed.bind(String(item["id"]), String(item["label"]), String(item["message"])))
 		add_child(button)
 		_menu_buttons.append(button)
 
 
-func _make_button_style(fill_color: Color, border_color: Color, border_width: int) -> StyleBoxFlat:
+func _make_button_style(
+	fill_color: Color,
+	border_color: Color,
+	border_width: int,
+	glow_color: Color = Color(0.0, 0.0, 0.0, 0.0),
+	glow_size: int = 0
+) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill_color
 	style.border_color = border_color
-	style.border_width_left = border_width
-	style.border_width_top = border_width
-	style.border_width_right = border_width
-	style.border_width_bottom = border_width
-	style.corner_radius_top_left = 3
-	style.corner_radius_top_right = 3
-	style.corner_radius_bottom_left = 3
-	style.corner_radius_bottom_right = 3
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(7)
+	style.shadow_color = glow_color
+	style.shadow_size = glow_size
+	style.shadow_offset = Vector2.ZERO
+	style.anti_aliasing = true
 	return style
 
 

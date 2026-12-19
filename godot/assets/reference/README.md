@@ -1,7 +1,7 @@
 # Arte de referência do menu
 
-A cena usa `menu-main.webp` como fundo visual. O arquivo é a imagem WebP de qualidade alta do quadro inferior direito da prancha original com quatro telas, recortado sem redesenho para 820×492 px.
+O fundo da cena é `menu-main-clean.webp`, em 1640×984 px (proporção 5:3). A arte mantém o cenário e os elementos visuais da referência aprovada, mas a área dos botões foi limpa: o cursor de mouse que estava gravado no fundo foi removido e todos os botões estão no estado normal, sem seleção permanente.
 
-O arquivo binário é mantido em 40 segmentos de texto Base64 (`menu-main.webp.b64.part01` até `part40`) para armazenamento e versionamento no Git. A cena os concatena e decodifica em memória ao iniciar.
+Os oito alvos de interação são independentes da imagem. A cena desenha o brilho dourado/alaranjado somente quando o ponteiro entra sobre um botão; o estilo de foco não mantém uma borda persistente.
 
-O workflow remonta a imagem, verifica o SHA-256 `8f0f1d2240727ce4e940048530b065cfd8be795bd469baa53719ed61b2b0fc02`, remove a cópia temporária e executa o projeto sem depender de arte gerada localmente. A exportação inclui os segmentos no PCK embutido.
+O WebP é mantido em 66 segmentos Base64 (`menu-main-clean.webp.b64.part01` até `part66`). O workflow remonta a imagem e valida o SHA-256 `d29373028daac5240f681c621ff8e10be9ae85f2cfc7e8a18ecf4767e4166eb1` antes de importar o projeto.

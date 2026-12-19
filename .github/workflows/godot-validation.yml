@@ -33,18 +33,18 @@ jobs:
           cp -a /tmp/templates/templates/. ~/.local/share/godot/export_templates/${VERSION}.stable/
           chmod +x /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64
           /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64 --version
-      - name: Rebuild and verify the cropped 5:3 menu reference image
+      - name: Rebuild and verify the cleaned 5:3 menu reference image
         run: |
           set -euo pipefail
           mkdir -p godot/assets/reference
-          cat godot/assets/reference/menu-main.webp.b64.part* | base64 -d > godot/assets/reference/menu-main.webp
-          test -s godot/assets/reference/menu-main.webp
+          cat godot/assets/reference/menu-main-clean.webp.b64.part* | base64 -d > godot/assets/reference/menu-main-clean.webp
+          test -s godot/assets/reference/menu-main-clean.webp
           echo "Decoded menu reference:"
-          file godot/assets/reference/menu-main.webp
+          file godot/assets/reference/menu-main-clean.webp
           echo "SHA-256:"
-          sha256sum godot/assets/reference/menu-main.webp
-          test "$(sha256sum godot/assets/reference/menu-main.webp | cut -d' ' -f1)" = "8f0f1d2240727ce4e940048530b065cfd8be795bd469baa53719ed61b2b0fc02"
-          rm godot/assets/reference/menu-main.webp
+          sha256sum godot/assets/reference/menu-main-clean.webp
+          test "$(sha256sum godot/assets/reference/menu-main-clean.webp | cut -d' ' -f1)" = "d29373028daac5240f681c621ff8e10be9ae85f2cfc7e8a18ecf4767e4166eb1"
+          rm godot/assets/reference/menu-main-clean.webp
       - name: Import resources and validate project
         run: |
           set -euo pipefail
