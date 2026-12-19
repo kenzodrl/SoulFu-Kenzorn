@@ -193,6 +193,43 @@ func _parse_ddd_mesh(data: PackedByteArray) -> ArrayMesh:
 	return mesh
 
 
+func set_appearance(hair_index: int, body_index: int, limb_index: int, class_index: int) -> void:
+	if not is_instance_valid(_model_instance) or _model_instance.mesh == null:
+		return
+	var hair_palette := [
+		Color("#241b18"), Color("#493024"), Color("#70432b"), Color("#8c4b2b"),
+		Color("#a64f32"), Color("#c36a32"), Color("#d99a3d"), Color("#e4c16d"),
+		Color("#f0d99b"), Color("#eee2c5"), Color("#a9a6a0"), Color("#77716d"),
+		Color("#583c55"), Color("#3c4b5b"), Color("#a64b49"), Color("#f2eee3")
+	]
+	var cloth_palette := [
+		Color("#352b35"), Color("#64302b"), Color("#8c3328"), Color("#b34a27"),
+		Color("#c17a2e"), Color("#c5a13c"), Color("#7d7938"), Color("#3f7049"),
+		Color("#347b79"), Color("#3b5d91"), Color("#51417d"), Color("#79528d"),
+		Color("#8b5c43"), Color("#a5a09a"), Color("#d0c5aa"), Color("#e6ddc9")
+	]
+	var limb_palette := [
+		Color("#29272a"), Color("#51433c"), Color("#795a45"), Color("#9b6847"),
+		Color("#b87b4e"), Color("#c29b61"), Color("#7d7c72"), Color("#4b625a"),
+		Color("#496c80"), Color("#4b4b78"), Color("#795b83"), Color("#8b4d50"),
+		Color("#9b6d35"), Color("#a9a9a9"), Color("#d1c5ae"), Color("#ece4d5")
+	]
+	var accent := Color("#c59b4a") if class_index == 0 else Color("#8b79c4")
+	var channel_colors := [
+		Color("#c28d68"),
+		cloth_palette[clampi(body_index, 0, 15)],
+		limb_palette[clampi(limb_index, 0, 15)],
+		accent
+	]
+	# The original full-player mesh exposes four material channels. Hair tint is
+	# blended into the secondary cloth channel until the segmented head mesh is ported.
+	channel_colors[2] = channel_colors[2].lerp(hair_palette[clampi(hair_index, 0, 15)], 0.28)
+	for surface_index in range(mini(_model_instance.mesh.get_surface_count(), channel_colors.size())):
+		var material := _model_instance.mesh.surface_get_material(surface_index) as StandardMaterial3D
+		if material != null:
+			material.albedo_color = channel_colors[surface_index]
+
+
 func _center_model(mesh: ArrayMesh) -> void:
 	var bounds := AABB()
 	var first := true
