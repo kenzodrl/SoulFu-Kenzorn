@@ -57,7 +57,7 @@ func _build_interface() -> void:
 
 	var panel := PanelContainer.new()
 	panel.name = "LocalGamePanel"
-	panel.custom_minimum_size = Vector2(760, 650)
+	panel.custom_minimum_size = Vector2(800, 710)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var panel_style := StyleBoxFlat.new()
@@ -123,53 +123,20 @@ func _build_interface() -> void:
 	preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
 	preview_content.add_child(preview_title)
-	var stats_header := Label.new()
-	stats_header.text = "CHARACTER STATS"
-	stats_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stats_header.add_theme_color_override("font_color", Color(0.91, 0.84, 0.78))
-	stats_header.add_theme_font_size_override("font_size", 13)
-	preview_content.add_child(stats_header)
-
-	var stats_list := VBoxContainer.new()
-	stats_list.add_theme_constant_override("separation", 7)
-	preview_content.add_child(stats_list)
-	var stat_definitions := [
-		["Hits", "hits"],
-		["Mana", "mana"],
-		["Strength", "strength"],
-		["Dexterity", "dexterity"],
-		["Intelligence", "intelligence"]
-	]
-	for definition in stat_definitions:
-		var stat_row := HBoxContainer.new()
-		stat_row.add_theme_constant_override("separation", 8)
-		stats_list.add_child(stat_row)
-		var stat_name := Label.new()
-		stat_name.text = definition[0]
-		stat_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		stat_name.add_theme_color_override("font_color", Color(0.91, 0.84, 0.78))
-		stat_row.add_child(stat_name)
-		var stat_value := Label.new()
-		stat_value.text = "—"
-		stat_value.custom_minimum_size.x = 34
-		stat_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		stat_value.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
-		stat_value.add_theme_font_size_override("font_size", 17)
-		stat_row.add_child(stat_value)
-		stat_value_labels[definition[1]] = stat_value
-
-	var reroll_stats_button := _make_button("Reroll stats")
-	reroll_stats_button.custom_minimum_size.y = 32
-	reroll_stats_button.pressed.connect(_reroll_stats)
-	preview_content.add_child(reroll_stats_button)
-
-	var stats_note := Label.new()
-	stats_note.text = "Class bonuses follow the original SoulFu rules."
-	stats_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stats_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stats_note.add_theme_color_override("font_color", Color(0.70, 0.65, 0.62))
-	stats_note.add_theme_font_size_override("font_size", 11)
-	preview_content.add_child(stats_note)
+	# Keep this entire panel dedicated to the character model preview.
+	var preview_placeholder := Label.new()
+	preview_placeholder.text = "?"
+	preview_placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_placeholder.add_theme_color_override("font_color", Color(0.85, 0.68, 0.36))
+	preview_placeholder.add_theme_font_size_override("font_size", 88)
+	preview_content.add_child(preview_placeholder)
+	var preview_note := Label.new()
+	preview_note.text = "The original 3D character models and animation assets are being ported from the legacy engine. This area is reserved for the animated character preview."
+	preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_note.add_theme_color_override("font_color", Color(0.78, 0.73, 0.72))
+	preview_note.add_theme_font_size_override("font_size", 12)
+	preview_content.add_child(preview_note)
 
 	_add_section_label(editor, "CHARACTER NAME")
 	var name_row := HBoxContainer.new()
@@ -231,6 +198,46 @@ func _build_interface() -> void:
 	var random_appearance := _make_button("Randomize appearance")
 	random_appearance.pressed.connect(_randomize_appearance)
 	editor.add_child(random_appearance)
+
+	# Stats are a separate editor section, never placed in the 3D preview panel.
+	var stats_separator := HSeparator.new()
+	editor.add_child(stats_separator)
+	_add_section_label(editor, "CHARACTER STATS")
+	var stats_grid := GridContainer.new()
+	stats_grid.columns = 5
+	stats_grid.add_theme_constant_override("h_separation", 12)
+	stats_grid.add_theme_constant_override("v_separation", 4)
+	editor.add_child(stats_grid)
+	var stat_definitions := [
+		["Hits", "hits"],
+		["Mana", "mana"],
+		["Strength", "strength"],
+		["Dexterity", "dexterity"],
+		["Intelligence", "intelligence"]
+	]
+	for definition in stat_definitions:
+		var stat_cell := VBoxContainer.new()
+		stat_cell.add_theme_constant_override("separation", 2)
+		stats_grid.add_child(stat_cell)
+		var stat_name := Label.new()
+		stat_name.text = definition[0]
+		stat_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stat_name.add_theme_color_override("font_color", Color(0.91, 0.84, 0.78))
+		stat_name.add_theme_font_size_override("font_size", 12)
+		stat_cell.add_child(stat_name)
+		var stat_value := Label.new()
+		stat_value.text = "—"
+		stat_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stat_value.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
+		stat_value.add_theme_font_size_override("font_size", 18)
+		stat_cell.add_child(stat_value)
+		stat_value_labels[definition[1]] = stat_value
+
+	var reroll_stats_button := _make_button("Reroll stats")
+	reroll_stats_button.custom_minimum_size.y = 32
+	reroll_stats_button.pressed.connect(_reroll_stats)
+	reroll_stats_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	editor.add_child(reroll_stats_button)
 
 	status_label = Label.new()
 	status_label.text = "Choose a name, class and appearance."
