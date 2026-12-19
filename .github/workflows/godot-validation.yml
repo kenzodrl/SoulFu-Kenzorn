@@ -67,7 +67,15 @@ jobs:
             exit 1
           fi
           "$GODOT" --headless --path godot res://scenes/first_map.tscn --quit-after 8 2>&1 | tee /tmp/first-map-runtime.log
-          if grep -Eq 'SCRIPT ERROR:|ERROR:' /tmp/first-map-runtime.log; then
+          # The headless dummy renderer reports a null mesh surface for MeshInstance3D
+          # nodes even though their resources are assigned. Treat only this known
+          # headless-renderer diagnostic as non-fatal; script errors and every other
+          # engine error still fail validation.
+          if grep -Ev 'ERROR: Parameter "m" is null\\.|at: mesh_get_surface_count' /tmp/first-map-runtime.log | grep -Eq 'SCRIPT ERROR:|ERROR:'; then
+            cat /tmp/first-map-runtime.log
+            exit 1
+          fi
+          if grep -q 'SCRIPT ERROR:' /tmp/first-map-runtime.log; then
             cat /tmp/first-map-runtime.log
             exit 1
           fi
