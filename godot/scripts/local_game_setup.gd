@@ -130,19 +130,28 @@ func _build_interface() -> void:
 	preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
 	preview_content.add_child(preview_title)
-	# Keep this entire panel dedicated to the character model preview.
-	var preview_placeholder := Label.new()
-	preview_placeholder.text = "?"
-	preview_placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	preview_placeholder.add_theme_color_override("font_color", Color(0.85, 0.68, 0.36))
-	preview_placeholder.add_theme_font_size_override("font_size", 88)
-	preview_content.add_child(preview_placeholder)
+	# The right column is a real 3D viewport using the original full-player DDD mesh.
+	var preview_container := SubViewportContainer.new()
+	preview_container.name = "Character3DPreview"
+	preview_container.custom_minimum_size = Vector2(220, 300)
+	preview_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_container.stretch = true
+	preview_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_content.add_child(preview_container)
+	var preview_viewport := SubViewport.new()
+	preview_viewport.size = Vector2i(512, 640)
+	preview_viewport.transparent_bg = true
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	preview_container.add_child(preview_viewport)
+	var character_preview := load("res://scripts/legacy_ddd_preview.gd").new()
+	preview_viewport.add_child(character_preview)
+
 	var preview_note := Label.new()
-	preview_note.text = "The original 3D character models and animation assets are being ported from the legacy engine. This area is reserved for the animated character preview."
+	preview_note.text = "Original SoulFu player mesh · static legacy pose"
 	preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_note.add_theme_color_override("font_color", Color(0.78, 0.73, 0.72))
-	preview_note.add_theme_font_size_override("font_size", 12)
+	preview_note.add_theme_font_size_override("font_size", 11)
 	preview_content.add_child(preview_note)
 
 	_add_section_label(editor, "CHARACTER NAME")
