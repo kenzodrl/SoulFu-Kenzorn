@@ -9,7 +9,7 @@ Esta pasta contém a implementação nova, isolada da engine original.
 - Cena inicial: `scenes/main_menu.tscn`.
 - Resolução de referência: 1672×941 (16:9).
 - O menu usa alvos de interação independentes da arte, para permitir hover, foco, clique e navegação por teclado.
-- A arte de referência é reconstruída pelo workflow em `assets/reference/menu-main.webp`, com verificação SHA-256 antes da validação do projeto.
+- A arte de referência fica versionada em oito segmentos Base64 em `assets/reference/` e é decodificada pela cena ao iniciar. O workflow reconstrói uma cópia temporária, valida seu SHA-256 e a remove antes de importar e executar o projeto, verificando que a branch funciona sem arquivos gerados localmente.
 - As ações que dependem dos sistemas antigos estão explicitamente marcadas como pendentes. Não são simuladas como se estivessem implementadas.
 
 ## Abrir
