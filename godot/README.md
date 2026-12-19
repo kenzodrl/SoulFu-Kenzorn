@@ -7,12 +7,12 @@ Esta pasta contém a implementação nova, isolada da engine original.
 - Engine: Godot 4.3; linguagem: GDScript.
 - Menu principal: referência visual aprovada, com oito alvos de interação independentes da arte e hover dourado discreto.
 - Local Game: o botão abre a tela de configuração do primeiro personagem local; o perfil pode ser salvo ou salvo e carregado diretamente no primeiro mapa de teste.
-- Load Game: detecta o perfil salvo e reabre a configuração com os dados persistidos.
+- Load Game: detecta o perfil salvo e reabre a tela de configuração com os dados persistidos; o jogador pode revisar o perfil e entrar no mapa.
 - Settings: volume mestre e modo de tela cheia, com persistência local.
-- Controls: remapeamento local das seis ações de movimento/jump/run, com persistência em `user://settings.cfg`.
-- High Scores: tabela local dos tempos de execução do primeiro mapa, persistida em `user://high_scores.cfg`; não representa o sistema de pontuação original.
+- Controls: remapeamento local das seis ações de movimento/salto/corrida, persistência em `user://settings.cfg`, cancelamento por Escape e bloqueio de teclas duplicadas.
+- High Scores: histórico local das sessões do primeiro mapa, ordenado por duração e com opção de limpar os registros, persistido em `user://high_scores.cfg`. Como o mapa atual ainda não possui objetivos nem pontuação de gameplay, os registros são de duração da sessão, não pontuações competitivas.
 - It's Free!: entrada da frase NICEWARE original e desbloqueio das oito classes durante a sessão.
-- Network Game: host/join de sessão ENet em LAN com feedback de conexão; sincronização de gameplay ainda não implementada.
+- Network Game: fora do escopo desta etapa; não é necessário para a versão de uso local.
 - First Map: área 3D de teste com movimentação em terceira pessoa, colisão, corrida, salto, câmera controlada pelo mouse e menu de pausa.
 - Configuração do personagem: nome editável, gerador de nomes baseado nas listas originais, seleção Soldier/Wizard da edição gratuita, travas de nome/classe e quatro parâmetros de aparência equivalentes aos campos originais `eqcol01` e `eqcol23`.
 - Persistência: perfil versionado salvo em `user://local_player.cfg`, incluindo classe, travas, seed, aparência e os campos legados `eqcol01`/`eqcol23`.
@@ -35,8 +35,8 @@ Abra esta pasta como projeto no Godot 4.3.
 
 - O primeiro mapa é um pátio 3D provisório criado em Godot para validar a cadeia menu → criação de personagem → entrada no mundo. Ainda não é um mapa original convertido nem o resultado do MAPGEN legado.
 - O personagem no mapa é uma cápsula provisória. O modelo jogável original exige montagem de peças, esqueleto, skinning e texturas; não foi substituído por um modelo fragmentado.
-- Load Game carrega o personagem salvo diretamente no primeiro mapa; não restaura posição, inventário ou estado de uma partida anterior.
-- Network Game e High Scores são painéis informativos até a portabilidade dos sistemas correspondentes.
+- Load Game reabre o perfil salvo no configurador e permite iniciar o mapa de teste com esse perfil. Não restaura posição, inventário ou estado de uma partida anterior.
+- Network Game não faz parte do escopo local. High Scores mantém registros locais de duração das sessões de teste; pontuação de gameplay depende da implementação de objetivos e sistemas de jogo.
 
 ## Próximos marcos
 
