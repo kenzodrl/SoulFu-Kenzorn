@@ -136,7 +136,7 @@ func _build_interface() -> void:
 	# from a shared animated skeleton and multiple independently textured parts.
 	# A fragmentary preview is worse than an honest reconstruction notice.
 	var preview_notice := Label.new()
-	preview_notice.text = "The original character preview is being rebuilt.\\n\\nSoulFu assembles the player from a shared skeleton, body parts and original textures. The previous mesh-only preview did not reproduce that system, so it has been disabled until the faithful assembly is ready."
+	preview_notice.text = "The original character preview is being rebuilt.\n\nSoulFu assembles the player from a shared skeleton, body parts and original textures. The previous mesh-only preview did not reproduce that system, so it has been disabled until the faithful assembly is ready."
 	preview_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	preview_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
