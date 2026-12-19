@@ -33,6 +33,17 @@ jobs:
           cp -a /tmp/templates/templates/. ~/.local/share/godot/export_templates/${VERSION}.stable/
           chmod +x /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64
           /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64 --version
+      - name: Rebuild and verify menu reference image
+        run: |
+          set -euo pipefail
+          mkdir -p godot/assets/reference
+          cat godot/assets/reference/menu-main.webp.b64.part* | base64 -d > godot/assets/reference/menu-main.webp
+          test -s godot/assets/reference/menu-main.webp
+          echo "Decoded menu reference:"
+          file godot/assets/reference/menu-main.webp
+          echo "SHA-256:"
+          sha256sum godot/assets/reference/menu-main.webp
+          test "$(sha256sum godot/assets/reference/menu-main.webp | cut -d' ' -f1)" = "12bf4b88bbf81f90410dcaa8da700dbd329a5af8befe1992e6aef403f3015d1f"
       - name: Import resources and validate project
         run: |
           set -euo pipefail
