@@ -93,12 +93,27 @@ const PLAYER_SAVE_PATH := "user://local_player.cfg"
 
 
 func _ready() -> void:
+	_ensure_control_actions()
+	_apply_saved_settings()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_background()
 	_build_menu_buttons()
 	_build_status_panel()
 	_layout_menu()
 	get_viewport().size_changed.connect(_layout_menu)
+
+
+
+func _apply_saved_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		return
+	var percent := float(config.get_value("audio", "master_percent", 80))
+	var bus := AudioServer.get_bus_index("Master")
+	if bus >= 0:
+		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(percent / 100.0, 0.001)))
+	var fullscreen := bool(config.get_value("display", "fullscreen", false))
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 func _build_background() -> void:
@@ -237,16 +252,16 @@ func _on_menu_item_pressed(action_id: String, label: String, _message: String) -
 		_open_settings()
 		return
 	if action_id == "controls":
-		_show_information("CONTROLS", "IN THE FIRST MAP TEST\\n\\nW / A / S / D or Arrow Keys — Move\\nSpace — Jump\\nShift — Run\\nMouse — Look around (click the scene to capture the mouse)\\nEscape — Pause / resume\\n\\nMenu navigation uses the mouse and keyboard focus.")
+		_open_controls()
 		return
 	if action_id == "high_scores":
-		_show_information("HIGH SCORES", "No local score records have been created yet.\\n\\nThe original score format and ranking rules are still being mapped before this screen can display legacy records.")
+		_open_high_scores()
 		return
 	if action_id == "its_free":
-		_show_information("SOULFU: KENZORN", "A personal reconstruction project inspired by the original SoulFu.\\n\\nThis test build focuses on the rebuilt interface, character setup and first playable map prototype. Some original systems are still being ported.")
+		_open_niceware()
 		return
 	if action_id == "network_game":
-		_show_information("NETWORK GAME", "Multiplayer is not available in this test build. The legacy network layer requires a working transport backend and compatibility tests before this option can be enabled.")
+		_open_network_game()
 		return
 	_show_information(label.to_upper(), "This section is being reconstructed.")
 
@@ -262,9 +277,9 @@ func _open_load_game() -> void:
 	if config.load(PLAYER_SAVE_PATH) != OK:
 		_show_information("LOAD GAME", "No saved character was found. Choose Local Game to create your first character.")
 		return
-	var error := get_tree().change_scene_to_file("res://scenes/local_game_setup.tscn")
+	var error := get_tree().change_scene_to_file("res://scenes/first_map.tscn")
 	if error != OK:
-		push_error("Could not open the saved character: " + error_string(error))
+		push_error("Could not load the saved character into the world: " + error_string(error))
 
 
 func _show_information(title_text: String, body_text: String) -> void:
@@ -295,6 +310,154 @@ func _open_niceware() -> void:
 	_modal_body.add_child(submit)
 	phrase_input.text_submitted.connect(func(_value: String) -> void: submit.emit_signal("pressed"))
 	phrase_input.grab_focus()
+
+
+func _open_controls() -> void:
+	_build_modal("CONTROLS", "Configure the keyboard bindings used in the first map.")
+	var actions := {"Move Forward":"move_forward", "Move Backward":"move_backward", "Move Left":"move_left", "Move Right":"move_right", "Jump":"jump", "Run":"run"}
+	for label_text in actions:
+		var row := HBoxContainer.new()
+		_modal_body.add_child(row)
+		var label := Label.new()
+		label.text = label_text
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var action_name: String = actions[label_text]
+		var key_button := Button.new()
+		key_button.text = _get_action_key_name(action_name)
+		key_button.pressed.connect(_begin_rebind.bind(action_name, key_button))
+		row.add_child(key_button)
+	var reset := Button.new()
+	reset.text = "Restore defaults"
+	reset.pressed.connect(_reset_controls)
+	_modal_body.add_child(reset)
+
+
+var _waiting_action := ""
+var _waiting_button: Button
+
+
+func _get_action_key_name(action_name: String) -> String:
+	if not InputMap.has_action(action_name):
+		return "Unassigned"
+	for event in InputMap.action_get_events(action_name):
+		if event is InputEventKey:
+			return OS.get_keycode_string(event.physical_keycode if event.physical_keycode != 0 else event.keycode)
+	return "Unassigned"
+
+
+func _begin_rebind(action_name: String, button: Button) -> void:
+	_waiting_action = action_name
+	_waiting_button = button
+	button.text = "Press a key..."
+
+
+func _input(event: InputEvent) -> void:
+	if _waiting_action.is_empty():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = event.physical_keycode
+		key_event.keycode = event.keycode
+		InputMap.action_erase_events(_waiting_action)
+		InputMap.action_add_event(_waiting_action, key_event)
+		var config := ConfigFile.new()
+		config.load("user://settings.cfg")
+		config.set_value("controls", _waiting_action, key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
+		config.save("user://settings.cfg")
+		if is_instance_valid(_waiting_button):
+			_waiting_button.text = _get_action_key_name(_waiting_action)
+		_waiting_action = ""
+		_waiting_button = null
+		get_viewport().set_input_as_handled()
+
+
+func _reset_controls() -> void:
+	var defaults := {"move_forward":KEY_W, "move_backward":KEY_S, "move_left":KEY_A, "move_right":KEY_D, "jump":KEY_SPACE, "run":KEY_SHIFT}
+	var config := ConfigFile.new()
+	config.load("user://settings.cfg")
+	for action_name in defaults:
+		InputMap.action_erase_events(action_name)
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = defaults[action_name]
+		InputMap.action_add_event(action_name, key_event)
+		config.set_value("controls", action_name, defaults[action_name])
+	config.save("user://settings.cfg")
+	_close_modal()
+	_open_controls()
+
+
+func _ensure_control_actions() -> void:
+	var defaults := {"move_forward":KEY_W, "move_backward":KEY_S, "move_left":KEY_A, "move_right":KEY_D, "jump":KEY_SPACE, "run":KEY_SHIFT}
+	var config := ConfigFile.new()
+	config.load("user://settings.cfg")
+	for action_name in defaults:
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+		var saved_key := int(config.get_value("controls", action_name, defaults[action_name]))
+		if InputMap.action_get_events(action_name).is_empty():
+			var key_event := InputEventKey.new()
+			key_event.physical_keycode = saved_key
+			InputMap.action_add_event(action_name, key_event)
+
+
+func _open_high_scores() -> void:
+	var config := ConfigFile.new()
+	config.load("user://high_scores.cfg")
+	var records: Array = config.get_value("scores", "runs", [])
+	var body := "LOCAL FIRST-MAP RECORDS\\n\\n"
+	if records.is_empty():
+		body += "No completed runs have been recorded yet. Finish a map test and return to the menu to create a record."
+	else:
+		records.sort()
+		records.reverse()
+		for i in range(mini(records.size(), 10)):
+			body += "%02d. %s seconds\\n" % [i + 1, str(records[i])]
+	_build_modal("HIGH SCORES", body)
+
+
+func _open_network_game() -> void:
+	_build_modal("NETWORK GAME", "LAN connection test using ENet. Host a session or connect to a host on your local network. This establishes a network session; gameplay synchronization is still under development.")
+	var address := LineEdit.new()
+	address.placeholder_text = "Host IP (for example 192.168.1.10)"
+	address.text = "127.0.0.1"
+	_modal_body.add_child(address)
+	var port := SpinBox.new()
+	port.min_value = 1024
+	port.max_value = 65535
+	port.value = 24567
+	_modal_body.add_child(port)
+	var feedback := Label.new()
+	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_modal_body.add_child(feedback)
+	var host_button := Button.new()
+	host_button.text = "Host LAN session"
+	host_button.pressed.connect(func() -> void:
+		var peer := ENetMultiplayerPeer.new()
+		var err := peer.create_server(int(port.value), 8)
+		if err == OK:
+			multiplayer.multiplayer_peer = peer
+			feedback.text = "LAN session hosted on UDP port %d. Share your local IP with players." % int(port.value)
+		else:
+			feedback.text = "Could not host session: " + error_string(err)
+	)
+	_modal_body.add_child(host_button)
+	var join_button := Button.new()
+	join_button.text = "Join LAN session"
+	join_button.pressed.connect(func() -> void:
+		var peer := ENetMultiplayerPeer.new()
+		var err := peer.create_client(address.text.strip_edges(), int(port.value))
+		if err == OK:
+			multiplayer.multiplayer_peer = peer
+			feedback.text = "Connecting to %s:%d..." % [address.text, int(port.value)]
+		else:
+			feedback.text = "Could not start connection: " + error_string(err)
+	)
+	_modal_body.add_child(join_button)
+	multiplayer.connected_to_server.connect(func() -> void: feedback.text = "Connected to LAN host.")
+	multiplayer.connection_failed.connect(func() -> void: feedback.text = "Connection failed. Check the host IP, port and firewall.")
+	multiplayer.server_disconnected.connect(func() -> void: feedback.text = "Disconnected from host.")
+
 
 func _open_settings() -> void:
 	_build_modal("SETTINGS", "Adjust the basic options for this test build.")
