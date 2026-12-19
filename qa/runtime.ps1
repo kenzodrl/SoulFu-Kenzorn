@@ -28,3 +28,7 @@ foreach ($phase in 'new','reload','recover','damaged') {
         if (Test-Path "$dir/LOGFILE.TXT") { Move-Item "$dir/LOGFILE.TXT" "$dir/$phase-engine.log" }
     }
 }
+$reference = (Get-FileHash "$dir/reference.bmp").Hash
+$pilot = (Get-FileHash "$dir/pilot.bmp").Hash
+if ($reference -eq $pilot) { throw 'No pixel change detected in town pilot' }
+Write-Host "PASS distinct reference and pilot captures"

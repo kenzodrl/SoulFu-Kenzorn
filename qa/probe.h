@@ -1,3 +1,5 @@
+#define KZ_COMPARE_LIGHT 1
+#include "world.h"
 #include "special.h"
 #include "controls.h"
 #include "companions.h"
@@ -120,6 +122,7 @@ static void qa_tick(void) {
     case 8:
         if (ready && main_game_frame-ticks>65 && actor[204]==0) {
             memcpy(start,actor,sizeof start);
+            qa_map(trace);
             qa_image("town.bmp");
             QA_NEXT(9,"living soldier and HUD");
         }
@@ -208,7 +211,8 @@ static void qa_tick(void) {
             FILE *f=fopen("expected.bin","rb");
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
-            if (!recovering) qa_companions(trace,id);
+            qa_map(trace);
+            if (!recovering) { qa_companions(trace,id); qa_roster(trace,id); }
             else { qa_special(trace,id); qa_controls(trace,id); qa_aim(trace,id); }
             QA_NEXT(30,"restored name, class, HP and HUD");
         }
