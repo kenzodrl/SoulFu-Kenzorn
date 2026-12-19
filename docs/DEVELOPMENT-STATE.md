@@ -42,3 +42,5 @@ The Windows probe creates test-only actors in town after normal reload. Automate
 
 ## Lote 9.0 — special behaviors (2026-12-19)
 Branch lote-9-special-behaviors. Porc allies share standard orders. Hostile Porcs recheck remembered targets. Tranch exits immediately after a failed route and clears active bump damage on dismount. Wuff stops residual steering, charge and breath on dismount. Carrion accepts Jump in all four slots, retains the empty Special 1 fallback and restores gravity on interruption. Test-only callbacks run after backup recovery.
+
+- v0.9.0 e13bce01f522f26dd33f3da5b828c502531d4d41, [run 50529228976](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50529228976), portable 17326601231, diagnostics 17325989145. Both jobs and local ZIP/SDF rechecks passed. Inner ZIP SHA-256 0fe030d9805d40ba3bdc384299f238bc8c1102aa4416b321ced658f48276628b. In the native Windows test process Wuff cancelled crouch and breath, Tranch cleared collision damage, allied Porc kept Stand after wall contact, and Carrion started and stopped flight in all four Jump slots and the empty Special 1 fallback. These are engine callbacks, not full rider collision trajectories.
