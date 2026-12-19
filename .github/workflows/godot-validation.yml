@@ -21,7 +21,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Install Godot 4.3 and export templates
         run: |
           set -euo pipefail
@@ -34,30 +33,27 @@ jobs:
           cp -a /tmp/templates/templates/. ~/.local/share/godot/export_templates/${VERSION}.stable/
           chmod +x /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64
           /tmp/godot/Godot_v${VERSION}-stable_linux.x86_64 --version
-
       - name: Import resources and validate project
         run: |
           set -euo pipefail
           GODOT=/tmp/godot/Godot_v4.3-stable_linux.x86_64
           "$GODOT" --headless --editor --path godot --quit
           "$GODOT" --headless --path godot --quit-after 5
-
       - name: Export Windows x64
         run: |
           set -euo pipefail
-          mkdir -p build
-          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path godot --export-release "Windows Desktop" build/SoulFu-Kenzorn-Windows.exe
-          test -s build/SoulFu-Kenzorn-Windows.exe
-          file build/SoulFu-Kenzorn-Windows.exe
-          zip -j build/SoulFu-Kenzorn-Windows-Portable.zip build/SoulFu-Kenzorn-Windows.exe
-          unzip -t build/SoulFu-Kenzorn-Windows-Portable.zip
-
+          mkdir -p godot/build
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path godot --export-release "Windows Desktop" godot/build/SoulFu-Kenzorn-Windows.exe
+          test -s godot/build/SoulFu-Kenzorn-Windows.exe
+          file godot/build/SoulFu-Kenzorn-Windows.exe
+          zip -j godot/build/SoulFu-Kenzorn-Windows-Portable.zip godot/build/SoulFu-Kenzorn-Windows.exe
+          unzip -t godot/build/SoulFu-Kenzorn-Windows-Portable.zip
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
           name: SoulFu-Kenzorn-Godot-Windows-x64
           path: |
-            build/SoulFu-Kenzorn-Windows.exe
-            build/SoulFu-Kenzorn-Windows-Portable.zip
+            godot/build/SoulFu-Kenzorn-Windows.exe
+            godot/build/SoulFu-Kenzorn-Windows-Portable.zip
           if-no-files-found: error
           retention-days: 30
