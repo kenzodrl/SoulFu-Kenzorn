@@ -5,9 +5,6 @@ signal action_requested(action_id: StringName)
 
 const DESIGN_SIZE := Vector2(1672.0, 941.0)
 const BACKGROUND_PATH := "res://assets/reference/menu-main.png"
-
-# Click targets are calibrated against the user's supplied 1672x941 reference.
-# The background artwork contains the labels; controls stay visually transparent.
 const MENU_ACTIONS := [
 	{"id": &"local_game", "label": "Local Game", "rect": Rect2(625, 272, 410, 45)},
 	{"id": &"load_game", "label": "Load Game", "rect": Rect2(625, 319, 410, 45)},
@@ -40,21 +37,18 @@ func _build_background() -> void:
 	_background.stretch_mode = TextureRect.STRETCH_SCALE
 	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_background)
-
 	if ResourceLoader.exists(BACKGROUND_PATH):
 		_background.texture = load(BACKGROUND_PATH)
 	else:
-		# Deliberate fallback while the approved artwork is being imported.
-		# It is not presented as the finished menu art.
 		_background.modulate = Color(0.18, 0.13, 0.24, 1.0)
 
 
 func _build_menu_controls() -> void:
-	for action in MENU_ACTIONS:
+	for action: Dictionary in MENU_ACTIONS:
 		var button := Button.new()
 		button.name = "Action_" + String(action.id)
 		button.text = ""
-		button.tooltip_text = action.label
+		button.tooltip_text = String(action.label)
 		button.focus_mode = Control.FOCUS_ALL
 		button.flat = true
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -91,17 +85,14 @@ func _build_status() -> void:
 func _layout_controls() -> void:
 	if _menu_buttons.is_empty():
 		return
-
-	var scale_factor := min(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
-	var rendered_size := DESIGN_SIZE * scale_factor
-	var offset := (size - rendered_size) * 0.5
-
-	for index in range(MENU_ACTIONS.size()):
+	var scale_factor: float = minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
+	var rendered_size: Vector2 = DESIGN_SIZE * scale_factor
+	var offset: Vector2 = (size - rendered_size) * 0.5
+	for index: int in range(MENU_ACTIONS.size()):
 		var design_rect: Rect2 = MENU_ACTIONS[index].rect
-		var button := _menu_buttons[index]
+		var button: Button = _menu_buttons[index]
 		button.position = offset + design_rect.position * scale_factor
 		button.size = design_rect.size * scale_factor
-
 	_status.position = Vector2(offset.x + 500.0 * scale_factor, offset.y + 850.0 * scale_factor)
 	_status.size = Vector2(672.0 * scale_factor, 38.0 * scale_factor)
 
