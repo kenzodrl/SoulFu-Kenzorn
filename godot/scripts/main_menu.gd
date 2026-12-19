@@ -271,6 +271,31 @@ func _show_information(title_text: String, body_text: String) -> void:
 	_build_modal(title_text, body_text)
 
 
+func _open_niceware() -> void:
+	_build_modal("BE NICE", "Enter the original NICEWARE phrase to unlock all eight character classes for this game session.")
+	var phrase_input := LineEdit.new()
+	phrase_input.placeholder_text = "Enter the phrase"
+	phrase_input.max_length = 64
+	phrase_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_body.add_child(phrase_input)
+	var feedback := Label.new()
+	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	feedback.add_theme_color_override("font_color", Color("#e8c98e"))
+	_modal_body.add_child(feedback)
+	var submit := Button.new()
+	submit.text = "Unlock classes"
+	submit.custom_minimum_size.y = 42
+	submit.pressed.connect(func() -> void:
+		if SessionState.try_unlock(phrase_input.text):
+			feedback.text = "NICEWARE accepted. All eight classes are now available until the game closes."
+			submit.disabled = true
+		else:
+			feedback.text = "That phrase is not correct. Check the wording and try again."
+	)
+	_modal_body.add_child(submit)
+	phrase_input.text_submitted.connect(func(_value: String) -> void: submit.emit_signal("pressed"))
+	phrase_input.grab_focus()
+
 func _open_settings() -> void:
 	_build_modal("SETTINGS", "Adjust the basic options for this test build.")
 	var config := ConfigFile.new()
