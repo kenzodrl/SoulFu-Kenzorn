@@ -44,6 +44,7 @@ jobs:
           echo "SHA-256:"
           sha256sum godot/assets/reference/menu-main.webp
           test "$(sha256sum godot/assets/reference/menu-main.webp | cut -d' ' -f1)" = "12bf4b88bbf81f90410dcaa8da700dbd329a5af8befe1992e6aef403f3015d1f"
+          rm godot/assets/reference/menu-main.webp
       - name: Import resources and validate project
         run: |
           set -euo pipefail
