@@ -1,12 +1,12 @@
-# SoulFu Kenzorn v0.5.1
+# SoulFu Kenzorn v0.5.2
 
-Versão para avaliação no Windows, isolada na branch feature/menu. O executável aprovado do Lote 5 é reutilizado. A revisão 96c464a preserva o Piloto 01 aprovado visualmente em 19/12/2026.
+A revisão 62bf6382 preserva a v0.5.1. Esta versão reutiliza o executável aprovado do Lote 5.
 
 ## Menu
 
-O jogo volta a instanciar WBUBBLE. O sorteio de classe, itens e fala usa as rotinas do Lote 5, com as 28 entradas originais e a prévia 3D nativa. O sorteio pode repetir resultados. A janela fica acima do cenário e é removida junto com o menu. A arte do Piloto 01 está preservada nos dados de origem. O jogo cobre o personagem fixo com a parte espelhada do arco e desenha textos de créditos, site, versão e subtítulo sobre o rodapé. Os rótulos dos oito botões principais continuam na arte.
+A textura traz placas sem texto e uma plataforma de pedra acima do baú. WMAIN desenha créditos, endereço, versão e subtítulo uma única vez. WBUBBLE mantém o sorteio de classes, equipamento e falas e posiciona o personagem sobre uma sombra de contato. A bandeira indica inglês. F1 e o clique na bandeira não alternam a interface. Sem jogador configurado, o foco vai para Controls. Os botões de KZSKIN usam vinho #620C09 com bordas douradas.
 
-KZBACK desenha o cenário dos submenus. KZSKIN centraliza painéis, títulos, botões e texto do rodapé. WSPAWN, WLEAVE, WLOAD, WLOADER, WNETMAP, WSETTING, WCONTROL, WCLOSER, WMONEY e WHISCORE usam esse estilo. A confirmação de vídeo utiliza os painéis novos. Componentes especializados como listas e seletores continuam nativos. A interface em partida, o carregamento do motor e o modo clássico de idiomas ficam fora deste pacote de mudanças.
+KZBACK desenha o cenário dos submenus. KZSKIN centraliza painéis, títulos, botões e texto do rodapé. WSPAWN, WLEAVE, WLOAD, WLOADER, WNETMAP, WSETTING, WCONTROL, WCLOSER, WMONEY e WHISCORE usam esse estilo. A confirmação de vídeo utiliza os painéis novos. Componentes especializados como listas e seletores continuam nativos. A interface em partida e o carregamento do motor ficam fora deste pacote de mudanças.
 
 ## Compilação
 
@@ -22,6 +22,6 @@ python3 portable.py "$LOTE5_ZIP" candidato.sdf
 
 ## Validação
 
-O pacote passou por compilação, descompactação e comparação dos arquivos. Foram preservados 1.814 arquivos internos, atualizados 26 e adicionados 26. O teste de troca de versão conferiu as strings compiladas de 0.5.1 e 0.5.2 em builds independentes. SHA-256 do ZIP entregue em teste 3a560982acd00147a49127f61f52370e876dfd02e215e0211c6dfafd28701d68.
+Compilação, verificação do ZIP, comparação dos 1.814 arquivos internos inalterados, conferência da arte extraída, navegação de idioma e cinco campos do rodapé verificadas estaticamente. A validação gráfica no Windows permanece pendente, em especial a posição dos pés para cada classe.
 
-A validação gráfica no Windows segue pendente. Conferir posição do balão, encaixe do modelo e textos em 4:3 e 16:9, foco dos botões, retorno dos submenus e troca de slot. Testar criação de personagem, retorno ao menu e início de partida antes de integrar.
+SHA-256 do ZIP de teste 0e65fba76d1df1ae15dfe3ca6c6b5782612c85c488be2818bee45cc7e4e75c42
