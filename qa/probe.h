@@ -38,7 +38,7 @@ static void qa_key(int scan) {
 }
 
 static void qa_tick(void) {
-    static int stage, frames, loading;
+    static int stage, frames, loading, recovering, damaged;
     static unsigned ticks;
     static FILE *trace;
     static float start[2];
@@ -49,6 +49,8 @@ static void qa_tick(void) {
         trace = fopen("probe.log","w");
         if (!trace) exit(91);
         loading = getenv("KZ_RELOAD") != NULL;
+        recovering = loading && !strcmp(getenv("KZ_RELOAD"),"recover");
+        damaged = loading && !strcmp(getenv("KZ_RELOAD"),"damaged");
     }
     unsigned char *menu = qa_window("WMAIN"), *fade = qa_window("WFADER");
     unsigned char *save = qa_window("WSAVE"), *loader = qa_window("WLOADER");
@@ -76,11 +78,8 @@ static void qa_tick(void) {
         if (qa_window("KZINTRO")) qa_key(SDL_SCANCODE_SPACE);
         if (menu && qa_window("WBUBBLE") && frames>2) {
             if (!loading) qa_image("menu.bmp");
-            // Explicit one-keyboard fixture. Leave the shipped configuration alone.
-            for(int i=0;i<MAX_LOCAL_PLAYER;i++) player_device_type[i]=PLAYER_DEVICE_NONE;
-            player_device_type[0]=PLAYER_DEVICE_KEYBOARD;
-            player_device_button[0][PLAYER_DEVICE_BUTTON_MOVE_RIGHT]=SDL_SCANCODE_D;
-            player_device_button[0][PLAYER_DEVICE_BUTTON_RIGHT]=SDL_SCANCODE_K;
+            if (player_device_type[0]!=PLAYER_DEVICE_KEYBOARD || !move || !attack) exit(96);
+            fprintf(trace,"shipped bindings move=%d attack=%d\n",move,attack);
             QA_NEXT(1,"main menu and character preview");
         }
         break;
@@ -167,22 +166,37 @@ static void qa_tick(void) {
         break;
     case 15:
         if (save && frames>4) {
-            char *path=get_path_from_home("SAVE1.DAT");
+            char *path=get_path_from_home("KZ1-1.DAT");
             FILE *f=path?fopen(path,"rb"):NULL;
             if (f) {
                 fseek(f,0,SEEK_END); long bytes=ftell(f); fclose(f);
                 fprintf(trace,"bytes=%ld\n",bytes);
-                if (bytes>490000) { save[16]=250; QA_NEXT(16,"save written"); }
+                if (bytes==sizeof(KzGame) && kz_save_result) { save[16]=250; QA_NEXT(16,"save written"); }
             }
         }
         break;
     case 16:
         if (save && save[39]==1) {
-            QA_NEXT(30,"overwrite confirmation");
+            save[16]=250;
+            QA_NEXT(17,"overwrite confirmation");
+        }
+        break;
+    case 17:
+        if (save && !save[39] && frames>3) {
+            if (!kz_save_result) exit(97);
+            KzGame *copy=malloc(sizeof *copy);
+            if (!copy || kz_read(get_path_from_home("KZ1-1.DAT.bak"),copy,kz_resources)!=KZ_VALID) exit(98);
+            free(copy);
+            QA_NEXT(30,"verified previous save in backup");
         }
         break;
     case 20:
-        if (loader && qa_window("WLOAD") && frames>10) {
+        if (loader && damaged && frames>15) {
+            if (qa_window("WLOAD") || play_game_active || kz_prepared_slot) exit(99);
+            loader[16]=250; QA_NEXT(22,"invalid preview rejected");
+        } else if (loader && qa_window("WLOAD") && frames>10) {
+            if (kz_last_load!=(recovering?KZ_BACKUP:KZ_VALID)) exit(100);
+            if(recovering) qa_image("recovery.bmp");
             loader[16]=250; QA_NEXT(21,"load preview after restart");
         }
         break;
@@ -192,6 +206,12 @@ static void qa_tick(void) {
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
             QA_NEXT(30,"restored name, class, HP and HUD");
+        }
+        break;
+    case 22:
+        if(frames>10) {
+            if (!loader || play_game_active || qa_window("WSTATUS")) exit(101);
+            QA_NEXT(30,"invalid save cannot enter game");
         }
         break;
     case 30:

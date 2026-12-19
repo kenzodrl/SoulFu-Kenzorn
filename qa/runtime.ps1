@@ -2,8 +2,18 @@ $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
-foreach ($phase in 'new','reload') {
-    if ($phase -eq 'reload') { $env:KZ_RELOAD = '1' }
+$slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
+foreach ($phase in 'new','reload','recover','damaged') {
+    if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
+    if ($phase -eq 'recover') {
+        if ((Get-Item $slot).Length -ne 508008) { throw 'Bad initial save size' }
+        [IO.File]::WriteAllBytes($slot, [byte[]](1,2,3))
+    }
+    if ($phase -eq 'damaged') {
+        $backup = [IO.File]::ReadAllBytes("$slot.bak")
+        $backup[200] = $backup[200] -bxor 1
+        [IO.File]::WriteAllBytes("$slot.bak", $backup)
+    }
     $p = Start-Process -FilePath "$dir/probe.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/$phase-out.log" -RedirectStandardError "$dir/$phase-err.log"
     try {
         if (!$p.WaitForExit(150000)) { throw "$phase timeout" }

@@ -40,11 +40,11 @@ for mask,mount,action,hold in itertools.product(range(16),[0,1],range(3),[0,10])
 print(count,'jump decisions passed')
 w=read('WSAVE').split('Refresh()')[1]
 segment=w[w.index('  if(slot_save'):w.index('  if(SystemGet(SYS_KEYPRESSED')]+w[w.index('  curroom ='):w.index('  //Continue Button')]
-ctx=dict(SYS_LOAD=1,SYS_SAVE=2,SYS_MAINFRAMESKIP=3,SYS_PAUSE=4,MAP_ROOM_FLAG_TOWN=32,FALSE=False,CHEAT=False,POOF_SELF=1,ButtonSound=lambda:None)
+ctx=dict(SYS_LOAD=1,SYS_SAVE=2,SYS_MAINFRAMESKIP=3,SYS_PAUSE=4,MAP_ROOM_FLAG_TOWN=32,FALSE=False,CHEAT=False,POOF_SELF=1,ButtonSound=lambda:None,BuzzerSound=lambda:None)
 exec('def check(slot,slot_save,pending_slot,save_timer,button_one):\n'+translate(segment)+'\n  return slot_save,pending_slot,save_timer',ctx)
 def check(n=146,room=0,town=True,occupied=True,slot=0,previous=0,pending=0,timer=0,click=250):
     ops=[]
-    ctx.update(MAPGEN=Obj(GetCurrentRoom=lambda:room,GetNumberOfRooms=lambda:n,GetRoomFlags=lambda i:32 if town else 0),SystemGet=lambda op,*args:1 if op==3 else occupied,SystemSet=lambda *a:ops.append(a),GoPoof=lambda x:None)
+    ctx.update(MAPGEN=Obj(GetCurrentRoom=lambda:room,GetNumberOfRooms=lambda:n,GetRoomFlags=lambda i:32 if town else 0),SystemGet=lambda op,*args:1 if op in (2,3) else occupied,SystemSet=lambda *a:ops.append(a),GoPoof=lambda x:None)
     row=ctx['check'](slot<<8,previous,pending,timer,click)
     return row,[o[1] for o in ops if o[0]==2]
 assert check()[0]==(0,1,300) and not check()[1]
