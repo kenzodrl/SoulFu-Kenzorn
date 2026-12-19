@@ -99,7 +99,7 @@ A imagem de referência foi inspecionada em sua resolução integral (1672×941)
 
 A geometria está expressa na área virtual 16×16 usada pela cena e é verificada no workflow. Os valores são uma primeira calibração a partir da referência estática; o ajuste final depende da prévia renderizada em runtime e deve ser conferido em 16:9 e 4:3. Não se declara ainda que o clique esteja validado.
 
-O PR de validação #7 foi mantido separado da `main`; o conector não retornou uma execução de Actions associada ao commit atual. Portanto, o novo ajuste ainda não tem compilação comprovada.
+O build #190 (commit `0feb93182cae51b433638430f39b24187350472c`) concluiu com sucesso todas as etapas, incluindo compilação dos scripts, executável Windows x64, instalador e pacote portátil.
 
 ## Sistema compartilhado de botões nas telas secundárias
 
@@ -107,7 +107,7 @@ O primeiro passo de unificação visual foi estendido para os fluxos originais d
 
 O workflow verifica a presença do helper nas seis telas secundárias e falha se encontrar chamadas padrão antigas sem o prefixo Kenzorn. Isso unifica a aparência dos botões, mas não representa ainda uma reconstrução completa dos painéis, fundos, tipografia e navegação dessas telas.
 
-A compilação continua pendente: o conector GitHub não forneceu uma execução Actions para os commits atuais. A geometria dos hitboxes do menu principal também aguarda inspeção de runtime.
+O build #190 compilou com sucesso as telas e o pacote Windows x64. A aparência estática foi inspecionada na prévia `KMENU.JPG`; a navegação por mouse/teclado e as transições ainda precisam de teste prático no Windows.
 
 ## Correção adicional de navegação por teclado
 
@@ -117,3 +117,13 @@ Na revisão do fluxo de ações, foi identificado que o motor verifica o estado 
 ## Calibração final da área clicável pela prévia
 
 A prévia quadrada `KMENU.JPG` foi inspecionada e o fundo usa a faixa vertical 112–400 px como cena 16:9. As oito hitboxes foram recalibradas individualmente para a coluna real dos botões, com origem aproximada x=6,03, largura 4,06 e altura 0,62 na área virtual 16×16. As posições verticais são 4,78; 5,56; 6,33; 7,28; 7,89; 8,67; 9,44; 10,22. A calibração é baseada na imagem renderizada; clique e foco ainda exigem teste em runtime Windows.
+
+
+## Verificação do pacote Windows x64 — build #190
+
+- Workflow: `https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50413661666` — conclusão `success`.
+- Instalador: artefato `SoulFu-Kenzorn-Setup`, executável NSIS gerado e pacote presente.
+- Portátil: artefato `SoulFu-Kenzorn-Windows-x64-Portable`; ZIP testado sem erros.
+- Executável: `soulfu.exe` identificado como PE32+ x86-64, 2.233.234 bytes.
+- Payload: `datafile.sdf`, SDL2 e SDL2_net presentes no pacote portátil.
+- Limitação: não foi possível executar o jogo neste ambiente; mouse, teclado, transições e gameplay ainda dependem de teste em Windows real.

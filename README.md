@@ -17,7 +17,7 @@ Este repositório é independente. O repositório original de SoulFu é tratado 
 - **Lotes 3, 4 e 5:** os patches estão presentes na linha de desenvolvimento avançada. O Lote 4 teve a correção de IA confirmada pelo usuário em teste prático. O Lote 5 foi aplicado e compilado no build #158; sua validação de gameplay em runtime continua pendente.
 - **Menu principal:** arte Kenzorn gerada e prévia inspecionada; hitboxes alinhadas individualmente à coluna de botões e navegação por teclado implementada. A validação de clique/foco em runtime Windows ainda está pendente.
 - **Reconstrução da interface:** em andamento na branch `rebuild/kenzorn-ui-from-zero`. Os botões padrão de Load Game, Settings, High Scores, seleção de personagem e saída usam o renderer Kenzorn compartilhado. As ações originais de jogo e carregamento foram preservadas no código; validação de runtime Windows continua pendente.
-- **Build recente comprovado:** workflow Windows 64-bit build #188, commit `49599870931f53aed66ad62073205b15260e2252`; compilação dos scripts, executável x64, pacote portátil e instalador concluídos. A calibração final das hitboxes foi enviada em commit posterior e está em nova validação CI.
+- **Build recente comprovado:** workflow Windows 64-bit build #190, commit `0feb93182cae51b433638430f39b24187350472c`; compilação dos scripts, executável x64, pacote portátil e instalador concluídos. A calibração final das hitboxes foi compilada com sucesso no build #190. O executável foi verificado como PE32+ x86-64 e o ZIP portátil passou no teste de integridade.
 
 ## Diretrizes
 - Manter cópias de segurança e registrar as alterações.
