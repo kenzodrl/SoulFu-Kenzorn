@@ -145,8 +145,8 @@ func _build_menu_buttons() -> void:
 		button.flat = false
 		# The artwork is the neutral state; only the live mouse-over draws this warm glow.
 		button.add_theme_stylebox_override("normal", _make_button_style(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0))
-		button.add_theme_stylebox_override("hover", _make_button_style(Color(1.0, 0.38, 0.025, 0.34), Color(1.0, 0.76, 0.20, 0.98), 2, Color(1.0, 0.40, 0.025, 0.92), 10))
-		button.add_theme_stylebox_override("pressed", _make_button_style(Color(1.0, 0.62, 0.10, 0.45), Color(1.0, 0.88, 0.42, 1.0), 3, Color(1.0, 0.52, 0.06, 0.96), 12))
+		button.add_theme_stylebox_override("hover", _make_button_style(Color(0.30, 0.12, 0.025, 0.10), Color(1.0, 0.78, 0.30, 0.78), 1, Color(1.0, 0.68, 0.20, 0.38), 3))
+		button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.38, 0.16, 0.025, 0.18), Color(1.0, 0.84, 0.42, 0.92), 2, Color(1.0, 0.68, 0.20, 0.48), 4))
 		# Keep keyboard focus from looking like a permanently hovered button.
 		button.add_theme_stylebox_override("focus", _make_button_style(Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, 0.0), 0))
 		button.pressed.connect(_on_menu_item_pressed.bind(String(item["id"]), String(item["label"]), String(item["message"])))
