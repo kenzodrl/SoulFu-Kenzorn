@@ -10,7 +10,7 @@ Este inventário separa fatos confirmados no repositório de tarefas que ainda e
 | Local Game | `WMAIN.SRC`, `WSPAWN.SRC`, `WLEAVE.SRC` | Tela de configuração persistente do Player 1 implementada; preview 3D, atributos e início de partida pendentes |
 | Personagem — nome/classe | `WSPAWN.SRC`, `SOLDIER0.TXT`, `WIZARD0.TXT`, `WIZARD1.TXT` | Soldier/Wizard e gerador de nomes portados para a tela; geração de nome ainda simplificada, sem reproduzir todas as condições do original |
 | Aparência | `WSPAWN.SRC`, `CPLAYER.SRC`, `PLAYER.DAT`, `PLAYERDAT.TXT` | Quatro parâmetros editáveis e persistidos; renderização 3D e regras completas de aparência pendentes |
-| Atributos | `WSPAWN.SRC` cria personagem temporário e lê hits, mana, strength, dexterity e intelligence | Pendente; não exibir valores fictícios |
+| Atributos | `WSPAWN.SRC`, `CPLAYER.SRC`, `RANDOM.DAT` | Soldier/Wizard: cinco rolagens reproduzíveis pela tabela original e bônus de classe portados; validar por comparação automatizada com runtime legado |
 | Load/Save | Rotas antigas incluem `SYS_LOAD` e `MAPGEN`; upstream inclui correções de save | Formato binário e semântica ainda precisam ser mapeados |
 | Network Game | Ação original identificada; o pacote antigo inclui SDL2_net | Protocolo e topologia de rede ainda não auditados |
 | Settings | `WSETTING.SRC` | Opções, persistência e defaults a inventariar |
