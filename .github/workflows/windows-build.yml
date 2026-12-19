@@ -10,6 +10,7 @@ on:
       - feature/kenzorn-branding
       - feature/kenzorn-menu-rebuild-2
       - fix/kenzorn-menu-root-cause
+      - validation/kenzorn-native-visual
 
 permissions:
   contents: read
