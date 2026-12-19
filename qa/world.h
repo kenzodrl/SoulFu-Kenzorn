@@ -19,6 +19,7 @@ static void qa_map(FILE *trace) {
     }
     fprintf(trace,"MAP reachable=%d rooms=%d reciprocal links=%d\n",count,num_map_room,edges/2);
     fflush(trace);
+    if(count!=num_map_room) exit(180);
 }
 
 // Create all reviewed variants in the isolated diagnostic process only.

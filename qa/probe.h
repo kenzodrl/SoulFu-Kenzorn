@@ -1,5 +1,6 @@
 #define KZ_COMPARE_LIGHT 1
 #include "world.h"
+#include "maps.h"
 #include "special.h"
 #include "retreat.h"
 #include "arc.h"
@@ -226,6 +227,7 @@ static void qa_tick(void) {
         }
         break;
     case 30:
+        if (damaged) qa_worlds(trace);
         fprintf(trace,"COMPLETE\n"); fclose(trace); quitgame=TRUE; break;
     }
 #undef QA_NEXT
