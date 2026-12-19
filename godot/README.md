@@ -8,8 +8,11 @@ Esta pasta contém a implementação nova, isolada da engine original.
 - Menu principal: referência visual aprovada, com oito alvos de interação independentes da arte e hover dourado discreto.
 - Local Game: o botão abre a tela de configuração do primeiro personagem local.
 - Configuração do personagem: nome editável, gerador de nomes baseado nas listas originais, seleção Soldier/Wizard da edição gratuita, travas de nome/classe e quatro parâmetros de aparência equivalentes aos campos originais `eqcol01` e `eqcol23`.
-- Persistência: perfil salvo em `user://local_player.cfg`.
-- Limitações atuais: preview 3D, geração real de atributos, suporte a múltiplos jogadores, início de partida, mapas e gameplay ainda não foram portados. A tela não simula esses sistemas como se já existissem.
+- Persistência: perfil versionado salvo em `user://local_player.cfg`, incluindo classe, travas, seed, aparência e os campos legados `eqcol01`/`eqcol23`.
+- Atributos: geração determinística de Hits, Mana, Strength, Dexterity e Intelligence usando a tabela original `RANDOM.DAT` e os bônus de classe de `CPLAYER.SRC`.
+- Nomes: seleção de segmentos Soldier e Wizard (WIZARD0/WIZARD1) seguindo as tabelas originais e a regra de repetição do hífen.
+- Preview: viewport 3D real carregando a malha original `PLRFULL0.DDD`, com rotação contínua e tonalidades responsivas aos controles de cor.
+- Limitações atuais: o preview usa uma pose estática e materiais aproximados; a montagem de peças específicas por classe/subtipo, texturas originais, rig/animações, suporte a múltiplos jogadores, início de partida, mapas e gameplay ainda estão pendentes.
 
 ## Arte e escala
 
