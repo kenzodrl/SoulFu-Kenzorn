@@ -15,3 +15,6 @@ for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwri
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
 print(f'Kenzorn {version}: 259 script pairs, 20 menu tiles, 146 rooms, 257 models')
+assert (data/'CONFIG.DAT').read_bytes()[279]==1
+assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
+assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
