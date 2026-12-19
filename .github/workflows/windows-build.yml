@@ -1008,12 +1008,11 @@ jobs:
       - name: Extract artifact wrapper and portable package
         shell: pwsh
         run: |
-          $outer = Get-ChildItem downloaded -Filter *.zip | Select-Object -First 1
-          if (-not $outer) { throw "Artifact wrapper ZIP was not found." }
-          Expand-Archive -LiteralPath $outer.FullName -DestinationPath payload -Force
-          $inner = Get-ChildItem payload -Filter *.zip | Select-Object -First 1
-          if (-not $inner) { throw "Portable package ZIP was not found inside artifact wrapper." }
-          Expand-Archive -LiteralPath $inner.FullName -DestinationPath game -Force
+          # download-artifact@v4 already unwraps the Actions artifact container.
+          # The downloaded ZIP is the portable package produced by the build job.
+          $package = Get-ChildItem downloaded -Filter *.zip -Recurse | Select-Object -First 1
+          if (-not $package) { throw "Portable Windows package ZIP was not found after artifact download." }
+          Expand-Archive -LiteralPath $package.FullName -DestinationPath game -Force
           $required = @("soulfu.exe", "datafile.sdf", "SDL2.dll", "SDL2_net.dll")
           foreach ($name in $required) {
             $file = Join-Path "game" $name
