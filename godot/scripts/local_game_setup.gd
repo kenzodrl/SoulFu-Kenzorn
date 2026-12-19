@@ -16,15 +16,19 @@ var class_lock: CheckButton
 var appearance_sliders: Array[HSlider] = []
 var appearance_values: Array[Label] = []
 var status_label: Label
+var stat_value_labels: Dictionary = {}
+var _stat_seed: int = 0
 var _saved_profile := false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	randomize()
+	_stat_seed = randi_range(0, 255)
 	_add_menu_backdrop()
 	_build_interface()
 	_load_profile()
+	_update_preview_stats()
 
 
 func _add_menu_backdrop() -> void:
@@ -119,19 +123,53 @@ func _build_interface() -> void:
 	preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
 	preview_content.add_child(preview_title)
-	var preview_icon := Label.new()
-	preview_icon.text = "?"
-	preview_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	preview_icon.add_theme_color_override("font_color", Color(0.85, 0.68, 0.36))
-	preview_icon.add_theme_font_size_override("font_size", 88)
-	preview_content.add_child(preview_icon)
-	var preview_note := Label.new()
-	preview_note.text = "The original 3D character models and animation assets are being ported from the legacy engine. This preview will be replaced with the animated model."
-	preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	preview_note.add_theme_color_override("font_color", Color(0.78, 0.73, 0.72))
-	preview_note.add_theme_font_size_override("font_size", 13)
-	preview_content.add_child(preview_note)
+	var stats_header := Label.new()
+	stats_header.text = "CHARACTER STATS"
+	stats_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats_header.add_theme_color_override("font_color", Color(0.91, 0.84, 0.78))
+	stats_header.add_theme_font_size_override("font_size", 13)
+	preview_content.add_child(stats_header)
+
+	var stats_list := VBoxContainer.new()
+	stats_list.add_theme_constant_override("separation", 7)
+	preview_content.add_child(stats_list)
+	var stat_definitions := [
+		["Hits", "hits"],
+		["Mana", "mana"],
+		["Strength", "strength"],
+		["Dexterity", "dexterity"],
+		["Intelligence", "intelligence"]
+	]
+	for definition in stat_definitions:
+		var stat_row := HBoxContainer.new()
+		stat_row.add_theme_constant_override("separation", 8)
+		stats_list.add_child(stat_row)
+		var stat_name := Label.new()
+		stat_name.text = definition[0]
+		stat_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stat_name.add_theme_color_override("font_color", Color(0.91, 0.84, 0.78))
+		stat_row.add_child(stat_name)
+		var stat_value := Label.new()
+		stat_value.text = "—"
+		stat_value.custom_minimum_size.x = 34
+		stat_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		stat_value.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
+		stat_value.add_theme_font_size_override("font_size", 17)
+		stat_row.add_child(stat_value)
+		stat_value_labels[definition[1]] = stat_value
+
+	var reroll_stats_button := _make_button("Reroll stats")
+	reroll_stats_button.custom_minimum_size.y = 32
+	reroll_stats_button.pressed.connect(_reroll_stats)
+	preview_content.add_child(reroll_stats_button)
+
+	var stats_note := Label.new()
+	stats_note.text = "Class bonuses follow the original SoulFu rules."
+	stats_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stats_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats_note.add_theme_color_override("font_color", Color(0.70, 0.65, 0.62))
+	stats_note.add_theme_font_size_override("font_size", 11)
+	preview_content.add_child(stats_note)
 
 	_add_section_label(editor, "CHARACTER NAME")
 	var name_row := HBoxContainer.new()
@@ -155,6 +193,7 @@ func _build_interface() -> void:
 	class_option.add_item("Soldier", 0)
 	class_option.add_item("Wizard", 1)
 	class_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	class_option.item_selected.connect(_on_class_selected)
 	editor.add_child(class_option)
 	class_lock = CheckButton.new()
 	class_lock.text = "Lock class"
@@ -253,6 +292,49 @@ func _on_appearance_changed(value: float, value_label: Label) -> void:
 	value_label.text = str(int(value))
 
 
+func _on_class_selected(_index: int) -> void:
+	_update_preview_stats()
+
+
+func _reroll_stats() -> void:
+	_stat_seed = randi_range(0, 255)
+	_update_preview_stats()
+
+
+func _update_preview_stats() -> void:
+	if stat_value_labels.is_empty():
+		return
+
+	# CPLAYER.SRC starts each of the five attributes with a 1d5-1 roll.
+	# The class adjustments below mirror the original Soldier/Wizard bonuses.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _stat_seed
+	var hits := rng.randi_range(0, 4)
+	var mana := rng.randi_range(0, 4)
+	var strength := rng.randi_range(0, 4)
+	var dexterity := rng.randi_range(0, 4)
+	var intelligence := rng.randi_range(0, 4)
+
+	if class_option.selected == 0:
+		hits += mana + 5
+		strength += 10
+		dexterity += 10
+		intelligence += 5
+		mana = 0
+	else:
+		hits += 3
+		strength += 2
+		dexterity += 3
+		intelligence += 15
+		mana += 7
+
+	stat_value_labels["hits"].text = str(hits)
+	stat_value_labels["mana"].text = str(mana)
+	stat_value_labels["strength"].text = str(strength)
+	stat_value_labels["dexterity"].text = str(dexterity)
+	stat_value_labels["intelligence"].text = str(intelligence)
+
+
 func _randomize_name() -> void:
 	if name_lock.button_pressed:
 		return
@@ -273,6 +355,7 @@ func _load_profile() -> void:
 		return
 	name_input.text = str(config.get_value("character", "name", ""))
 	class_option.select(clampi(int(config.get_value("character", "class", 0)), 0, CLASS_NAMES.size() - 1))
+	_stat_seed = clampi(int(config.get_value("character", "stat_seed", _stat_seed)), 0, 255)
 	name_lock.button_pressed = bool(config.get_value("character", "name_locked", false))
 	class_lock.button_pressed = bool(config.get_value("character", "class_locked", false))
 	var saved_values: Array = config.get_value("character", "appearance", [0, 0, 0, 0])
@@ -288,6 +371,7 @@ func _save_profile() -> void:
 	var config := ConfigFile.new()
 	config.set_value("character", "name", character_name)
 	config.set_value("character", "class", class_option.selected)
+	config.set_value("character", "stat_seed", _stat_seed)
 	config.set_value("character", "name_locked", name_lock.button_pressed)
 	config.set_value("character", "class_locked", class_lock.button_pressed)
 	var appearance: Array[int] = []
