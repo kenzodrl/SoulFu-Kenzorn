@@ -1,0 +1,201 @@
+// Included only in the Windows test executable. See qa/probe.sh.
+// Uses the real compiled scripts, with injected key states and button callbacks.
+// Byte positions follow DEFINE.TXT and the window script aliases.
+static unsigned char *qa_window(char *name) {
+    unsigned char *entry = sdf_find_filetype(name, SDF_FILE_IS_RUN);
+    if (!entry) return NULL;
+    for (int n=0; n<main_used_window_count; ++n) {
+        int id = main_window_order[n];
+        if (main_window_script_start[id] == sdf_index_get_data(entry))
+            return main_window_data[id];
+    }
+    return NULL;
+}
+
+static void qa_image(const char *name) {
+    int w = screen_x, h = screen_y;
+    if (w<1 || h<1 || w>4096 || h>4096) return;
+    SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0,w,h,24,SDL_PIXELFORMAT_RGB24);
+    if (!s) return;
+    glPixelStorei(GL_PACK_ALIGNMENT,4);
+    glReadPixels(0,0,w,h,GL_RGB,GL_UNSIGNED_BYTE,s->pixels);
+    unsigned char *row = malloc(s->pitch);
+    if (row) {
+        for (int y=0; y<h/2; ++y) {
+            unsigned char *a = (unsigned char*)s->pixels + y*s->pitch;
+            unsigned char *b = (unsigned char*)s->pixels + (h-1-y)*s->pitch;
+            memcpy(row,a,s->pitch); memcpy(a,b,s->pitch); memcpy(b,row,s->pitch);
+        }
+        free(row);
+        SDL_SaveBMP(s,name);
+    }
+    SDL_FreeSurface(s);
+}
+
+static void qa_key(int scan) {
+    window_key_pressed[scan] = TRUE;
+    key_pressed[scan] = TRUE;
+}
+
+static void qa_tick(void) {
+    static int stage, frames, loading;
+    static unsigned ticks;
+    static FILE *trace;
+    static float start[2];
+    static unsigned char expected[18];
+    if (!trace) {
+        if (!getenv("KZ_TEST_PROFILE") || !getenv("HOME") ||
+            strcmp(getenv("HOME"),getenv("KZ_TEST_PROFILE"))) exit(90);
+        trace = fopen("probe.log","w");
+        if (!trace) exit(91);
+        loading = getenv("KZ_RELOAD") != NULL;
+    }
+    unsigned char *menu = qa_window("WMAIN"), *fade = qa_window("WFADER");
+    unsigned char *save = qa_window("WSAVE"), *loader = qa_window("WLOADER");
+    int id = local_player_character[0];
+    unsigned char *actor = id < MAX_CHARACTER && main_character_on[id] ? main_character_data[id] : NULL;
+    int ready = play_game_active && actor && fade && qa_window("WSTATUS") && actor[82] &&
+                map_current_room < num_map_room && !pause_active && player_device_controls_active[0];
+    int move = player_device_button[0][PLAYER_DEVICE_BUTTON_MOVE_RIGHT] % MAX_KEY;
+    int attack = player_device_button[0][PLAYER_DEVICE_BUTTON_RIGHT] % MAX_KEY;
+    if (frames == 0 || frames % 100 == 0) {
+        fprintf(trace,"stage=%d frames=%d tick=%u room=%d/%d player=%d action=%d hp=%d keyboard=%d active=%d windows:",
+            stage,frames,main_game_frame,map_current_room,num_map_room,id,actor?actor[65]:-1,
+            actor?actor[82]:-1,player_device_type[0],player_device_controls_active[0]);
+        for(int i=0;i<main_used_window_count;i++) {
+            unsigned char script[9]={0};
+            obj_get_script_name(main_window_script_start[main_window_order[i]],script);
+            fprintf(trace," %.8s",script);
+        }
+        fprintf(trace,"\n"); fflush(trace);
+    }
+    if (++frames > 1000) exit(92);
+#define QA_NEXT(n,msg) do { fprintf(trace,"PASS %s\n",msg); fflush(trace); stage=n; frames=0; ticks=main_game_frame; } while(0)
+    switch(stage) {
+    case 0:
+        if (qa_window("KZINTRO")) qa_key(SDL_SCANCODE_SPACE);
+        if (menu && qa_window("WBUBBLE") && frames>2) {
+            if (!loading) qa_image("menu.bmp");
+            // Explicit one-keyboard fixture. Leave the shipped configuration alone.
+            for(int i=0;i<MAX_LOCAL_PLAYER;i++) player_device_type[i]=PLAYER_DEVICE_NONE;
+            player_device_type[0]=PLAYER_DEVICE_KEYBOARD;
+            player_device_button[0][PLAYER_DEVICE_BUTTON_MOVE_RIGHT]=SDL_SCANCODE_D;
+            player_device_button[0][PLAYER_DEVICE_BUTTON_RIGHT]=SDL_SCANCODE_K;
+            QA_NEXT(1,"main menu and character preview");
+        }
+        break;
+    case 1: // Down, Enter: settings on first run, load on restart.
+    case 3:
+    case 5:
+        if (menu) {
+            int target = loading ? 2 : (stage==1 ? 4 : stage==3 ? 5 : 1);
+            if (menu[48] != target) qa_key(SDL_SCANCODE_DOWN);
+            else { qa_key(SDL_SCANCODE_RETURN); QA_NEXT(loading?20:stage+1,"keyboard selection"); }
+        }
+        break;
+    case 2:
+        if (qa_window("WSETTING") && !menu && frames>10) {
+            qa_window("WSETTING")[25]=250; QA_NEXT(3,"settings opened");
+        }
+        break;
+    case 4:
+        if (qa_window("WCONTROL") && qa_window("WCLOSER") && !menu && frames>10) {
+            qa_window("WCLOSER")[17]=250; QA_NEXT(5,"controls opened");
+        }
+        break;
+    case 6:
+        if (qa_window("WSPAWN") && qa_window("WLEAVE")) {
+            memset(qa_window("WSPAWN")+38,0,2); // Soldier
+            QA_NEXT(7,"class selection");
+        }
+        break;
+    case 7:
+        if (frames>5 && qa_window("WLEAVE")) {
+            qa_image("character.bmp");
+            qa_window("WLEAVE")[16]=250; QA_NEXT(8,"start game callback");
+        }
+        break;
+    case 8:
+        if (ready && main_game_frame-ticks>65 && actor[204]==0) {
+            memcpy(start,actor,sizeof start);
+            qa_image("town.bmp");
+            QA_NEXT(9,"living soldier and HUD");
+        }
+        break;
+    case 9:
+        if (ready) {
+            float pos[2]; memcpy(pos,actor,sizeof pos);
+            float dx=pos[0]-start[0], dy=pos[1]-start[1];
+            if (dx*dx+dy*dy > 1.0f) {
+                key_down[move]=FALSE; key_unpressed[move]=TRUE;
+                fprintf(trace,"dx=%f dy=%f\n",dx,dy);
+                QA_NEXT(10,"movement");
+            } else key_down[move]=TRUE;
+        }
+        break;
+    case 10:
+        if (ready && main_game_frame-ticks>12) {
+            key_pressed[attack]=key_down[attack]=TRUE;
+            QA_NEXT(11,"right weapon input");
+        }
+        break;
+    case 11:
+        if (ready && actor[65]>=ACTION_BASH_LEFT && actor[65]<=ACTION_SLASH_RIGHT) {
+            fprintf(trace,"action=%d\n",actor[65]);
+            key_down[attack]=FALSE; key_unpressed[attack]=TRUE;
+            QA_NEXT(12,"melee attack action");
+        } else if (frames%20==0) key_pressed[attack]=TRUE;
+        break;
+    case 12:
+        if (ready && main_game_frame-ticks>45 && (map_room_data[map_current_room][13]&MAP_ROOM_FLAG_TOWN)) {
+            qa_key(SDL_SCANCODE_ESCAPE); QA_NEXT(13,"town pause request");
+        }
+        break;
+    case 13:
+        if (pause_active && fade && fade[17]) {
+            fade[19]=250; QA_NEXT(14,"pause menu");
+        }
+        break;
+    case 14:
+        if (save && actor && frames>3) {
+            expected[0]=actor[204]; expected[1]=actor[82];
+            memcpy(expected+2,actor+144,16);
+            FILE *f=fopen("expected.bin","wb");
+            if (!f || fwrite(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(93);
+            save[16]=250; QA_NEXT(15,"save callback, first slot");
+        }
+        break;
+    case 15:
+        if (save && frames>4) {
+            char *path=get_path_from_home("SAVE1.DAT");
+            FILE *f=path?fopen(path,"rb"):NULL;
+            if (f) {
+                fseek(f,0,SEEK_END); long bytes=ftell(f); fclose(f);
+                fprintf(trace,"bytes=%ld\n",bytes);
+                if (bytes>490000) { save[16]=250; QA_NEXT(16,"save written"); }
+            }
+        }
+        break;
+    case 16:
+        if (save && save[39]==1) {
+            QA_NEXT(30,"overwrite confirmation");
+        }
+        break;
+    case 20:
+        if (loader && qa_window("WLOAD") && frames>10) {
+            loader[16]=250; QA_NEXT(21,"load preview after restart");
+        }
+        break;
+    case 21:
+        if (ready && !loader && main_game_frame-ticks>45) {
+            FILE *f=fopen("expected.bin","rb");
+            if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
+            if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
+            QA_NEXT(30,"restored name, class, HP and HUD");
+        }
+        break;
+    case 30:
+        fprintf(trace,"COMPLETE\n"); fclose(trace); quitgame=TRUE; break;
+    }
+#undef QA_NEXT
+}

@@ -4,11 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-3-gameplay-review
-      - lote-4-ai-combat-review
-      - lote-5-stability-audit
-      - lote-6.2-consolidation
-      - lote-7.1-package-validation
+      - lote-7.2-integration
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 permissions:
   contents: read
@@ -32,7 +31,7 @@ jobs:
       - name: Install cross-compilation dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make
+          sudo apt-get install -y mingw-w64 cmake imagemagick wget zip autoconf libtool make
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
@@ -107,7 +106,17 @@ jobs:
           python3 lote-6/tests.py source-tree/datadir
           grep -F 'SoulFu: Kenzorn v0.6.2' source-tree/datadir/WMAIN.SRC
 
+      - name: Cache pinned Windows build dependencies
+        id: sdk
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/mingw64-sysroot
+            source-tree/packaging/win64
+          key: win64-ubuntu22-${{ hashFiles('source-tree/packaging/setup_win64_sysroot.sh') }}
+
       - name: Prepare Windows libraries
+        if: steps.sdk.outputs.cache-hit != 'true'
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
 
@@ -139,15 +148,20 @@ jobs:
             test -s "datadir/$name.RUN"
           done
 
+      - name: Rebuild native menu and test packaged scripts
+        run: bash qa/menu.sh
+
       - name: Assemble portable package
         working-directory: source-tree
         run: |
           set -euo pipefail
           mkdir -p dist
+          test "$(cat ../qa/VERSION)" = '0.7.2'
+          cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.7.2 — pacote de teste Windows 64-bit
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
@@ -159,17 +173,26 @@ jobs:
           EOF
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
-          sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.6.2-Windows-x64.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.6.2-Windows-x64.zip
+          sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
+          zip -9 -r ../SoulFu-Kenzorn-v0.7.2-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.7.2-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.6.2-Windows-x64
-          path: source-tree/SoulFu-Kenzorn-v0.6.2-Windows-x64.zip
+          name: SoulFu-Kenzorn-v0.7.2-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v0.7.2-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Build isolated regression executable from same sources
+        run: bash qa/probe.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regression-tools
+          path: source-tree/probe.exe
+          retention-days: 2
+          if-no-files-found: error
 
   windows-smoke:
     name: Verify current Windows portable package
@@ -179,19 +202,22 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.6.2-Windows-x64
+          name: SoulFu-Kenzorn-v0.7.2-Windows-x64-PORTABLE
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.6.2-Windows-x64.zip -DestinationPath game
-          $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt')
+          Expand-Archive package/SoulFu-Kenzorn-v0.7.2-Windows-x64-PORTABLE.zip -DestinationPath game
+          $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.7.2') { throw "Unexpected version" }
+          if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {
             if ($line -notmatch '^([a-fA-F0-9]{64})  ([A-Za-z0-9._-]+)$') { throw "Invalid checksum entry" }
             $hash = $Matches[1]
             $name = $Matches[2]
+            if ($name -cnotin $required) { throw "Unexpected checksum entry" }
             if ($seen.ContainsKey($name)) { throw "Duplicate checksum: $name" }
             $seen[$name] = $true
             if ((Get-FileHash (Join-Path game $name) -Algorithm SHA256).Hash -ne $hash) { throw "Checksum mismatch: $name" }
@@ -205,6 +231,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $dir = (Resolve-Path game).Path
+          $env:HOME = (New-Item -ItemType Directory -Path "$dir/smoke-profile").FullName
           $p = Start-Process -FilePath (Join-Path $dir 'soulfu.exe') -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/stdout.log" -RedirectStandardError "$dir/stderr.log"
           try {
             Start-Sleep -Seconds 20
@@ -217,10 +244,24 @@ jobs:
           } finally {
             if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
           }
+      - uses: actions/checkout@v4
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: regression-tools
+          path: game
+      - name: Exercise game scripts across two separate processes
+        shell: pwsh
+        run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics
-          path: game/*.log
+          path: |
+            game/*.log
+            game/*.bmp
+            game/LOGFILE.TXT
           if-no-files-found: warn

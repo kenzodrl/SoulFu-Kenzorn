@@ -17,3 +17,9 @@ Use this baseline for subsequent work; retain archives and avoid force pushes. D
 4. Promote only after validation; preserve rollback references.
 
 Update this file with actual evidence after each development cycle. Do not equate successful compilation with functional gameplay validation.
+
+## 7.1 audit and 7.2 integration (2026-12-19)
+
+- 7.0 run 50489551719 started the 6.2 baseline. 7.1 commit 42873b33 / run 50527171169 built and started its own package, artifact 17325622381. All nine hashes and build ID checked again offline. The 1,840-file SDF had 256 scripts and no KZ menu. The workflow carried the gameplay and stability fixes through 6.2 but omitted the separate native-menu assembly.
+- 6.1 diverged from ca4df0f5 with a workflow change and save61/kz_store.h declarations only. No storage implementation or call sites reached 7.1. The historical TODO lives in the pinned engine checkout under notes/Master To Do List.txt.
+- 7.2 integrates native-menu after stabilization. Offline verification passed on the extracted 7.1 baseline (1,866 files, 259 script pairs, 20 tiles, 192 jump + 12 save simulations). Windows CI checks the portable first, then exercises the same SDF using a separate test binary, a fresh profile and synthetic inputs. Button callbacks bypass pointer hit testing. Windows results pending.
