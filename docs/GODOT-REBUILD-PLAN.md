@@ -7,10 +7,28 @@ A nova implementação será feita em Godot 4.x com GDScript. A escolha prioriza
 ## Repositório e isolamento
 
 - Repositório: `kenzodrl/SoulFu-Kenzorn`.
-- Branch nova: `godot/soulfu-kenzorn-rebuild`.
-- Base inicial: branch `main`, commit `a35c78d8ae2038166748d7a4a4b718333abb839f`.
+- Branch de reconstrução: `godot/soulfu-kenzorn-rebuild`.
+- Base inicial: `main`, commit `a35c78d8ae2038166748d7a4a4b718333abb839f`.
 - A branch `main`, as branches de lotes e o upstream comunitário não são alterados.
 - A implementação antiga permanece disponível para comparação e recuperação de lógica.
+
+## Marcos concluídos
+
+### Menu principal
+- Referência visual aprovada e preservada.
+- Oito alvos de interação independentes da arte.
+- Hover e pressed discretos, sem ocultar a tipografia.
+- Arte sem cursor incorporado.
+- Build Windows x64 validada no GitHub Actions.
+
+### Entrada em Local Game — primeiro incremento
+- O botão Local Game abre uma tela dedicada de configuração do Player 1.
+- Nome editável e gerador de nomes usando as listas originais Soldier/Wizard.
+- Seleção de classe limitada às duas classes disponíveis na edição gratuita original.
+- Travas de nome e classe.
+- Quatro parâmetros de aparência correspondentes aos campos originais `eqcol01` e `eqcol23`.
+- Perfil persistido em `user://local_player.cfg`.
+- Preview 3D, atributos reais e entrada no mundo ainda pendentes; não são simulados.
 
 ## Auditoria confirmada
 
@@ -19,15 +37,14 @@ A nova implementação será feita em Godot 4.x com GDScript. A escolha prioriza
 - O pipeline Windows x64 recompila o projeto comunitário `soulfu-dev/soulfu`, fixado em `ac6840327d61d279305f12a135e84678626677c8`.
 - Os recursos compilados do jogo são empacotados em `datafile.sdf`.
 - O pacote Windows inclui `soulfu.exe`, `datafile.sdf`, SDL2 e SDL2_net.
-- O repositório documenta um `main` estável com Lote 2 confirmado em Windows 11; as melhorias posteriores de gameplay estão em branches avançadas e precisam ser portadas seletivamente após revisão.
-- Os lotes 3 e 5 têm validação prática incompleta; o lote 4 teve correção de IA confirmada em teste pelo usuário, conforme histórico do projeto.
+- O código original e os scripts de menu continuam como fonte de verdade para regras e fluxos.
 
-### Limitações do pipeline visual antigo
-- A reconstrução anterior alterava os mesmos scripts de menu em diversas etapas sobrepostas do workflow.
-- A prévia anterior era uma imagem estática gerada pelo pipeline, não uma captura do jogo em runtime.
-- A arte SVG simplificada não reproduzia a referência aprovada.
-- Não havia validação real de mouse, foco, transições e proporções no Windows.
-- A compilação bem-sucedida não demonstrava equivalência visual nem funcional.
+### Fluxo original de Local Game
+- `WMAIN.SRC`: verifica dispositivos locais; chama `MAPGEN.Setup()`, prepara a sala inicial e cria uma janela `WSPAWN` por jogador configurado.
+- `WSPAWN.SRC`: configura nome, classe, seed, aparência, preview de modelo 3D e atributos derivados; ao confirmar, cria o personagem e registra `SYS_LOCALPLAYER`.
+- `WLEAVE.SRC`: confirma início da partida, limpa o estado de preparação, cria janelas de status e aciona a transição para o jogo.
+- `WSPAWN.SRC` limita a edição gratuita a Soldier e Wizard; a edição paga habilita oito classes.
+- O protótipo Godot implementa atualmente apenas a configuração persistente de um personagem; o ciclo completo ainda precisa ser portado.
 
 ## Arquitetura alvo
 
@@ -40,20 +57,14 @@ Separar quatro camadas:
 
 Sistemas devem ter interfaces explícitas e testes independentes. A lógica de domínio não deve depender de nós visuais.
 
-## Plano de portabilidade
+## Próximos passos técnicos
 
-| Ordem | Sistema | Estratégia |
-|---|---|---|
-| 1 | Menu e navegação | Recriar fielmente a referência; alvos de interação independentes da arte |
-| 2 | Settings e Controls | Portar opções, persistência e mapeamentos |
-| 3 | Load/Save | Documentar o formato antigo e criar importador/compatibilidade |
-| 4 | Personagens | Portar criação, atributos, animações e estados |
-| 5 | Mundo e mapas | Inventariar recursos, colisões, spawn e transições |
-| 6 | Movimento e combate | Reimplementar regras com testes comparativos |
-| 7 | Inimigos e IA | Portar comportamento e validar casos do Lote 4 |
-| 8 | Inventário/progressão | Portar itens, equipamentos, recompensas e persistência |
-| 9 | Multiplayer | Analisar protocolo antigo antes de decidir compatibilidade ou substituição |
-| 10 | Empacotamento | Build Windows x64, testes de inicialização e pacote portátil |
+1. Extrair e portar os modelos/ações de personagem originais para o preview 3D.
+2. Reproduzir a geração de classe/atributos com o mesmo seed e validar contra o código original.
+3. Implementar o fluxo de confirmação de personagens e a transição de preparação para partida.
+4. Portar configuração de dispositivos e suporte a até quatro jogadores.
+5. Inventariar e portar mapas, colisões, spawn, movimento, combate e IA.
+6. Auditar saves e protocolo de rede antes de implementar Load Game e Network Game.
 
 ## Critérios de aceite por marco
 
@@ -64,7 +75,3 @@ Sistemas devem ter interfaces explícitas e testes independentes. A lógica de d
 - Cada sistema portado tem testes funcionais e regressão contra a versão antiga.
 - Builds Windows só são declarados prontos após geração e inspeção do artefato.
 - Teste em runtime Windows é identificado separadamente de compilação.
-
-## Primeiro protótipo
-
-O primeiro protótipo contém uma cena principal 1672×941, alvos de interação calibrados pela referência enviada e feedback visual de hover/pressed/foco. Os handlers de jogo ainda não estão conectados. A arte final será colocada em `godot/assets/reference/menu-main.png`; até lá, o fundo é provisório.
