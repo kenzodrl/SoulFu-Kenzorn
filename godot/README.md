@@ -9,7 +9,10 @@ Esta pasta contém a implementação nova, isolada da engine original.
 - Local Game: o botão abre a tela de configuração do primeiro personagem local; o perfil pode ser salvo ou salvo e carregado diretamente no primeiro mapa de teste.
 - Load Game: detecta o perfil salvo e reabre a configuração com os dados persistidos.
 - Settings: volume mestre e modo de tela cheia, com persistência local.
-- Controls, High Scores, It's Free e Network Game: painéis informativos dedicados; multiplayer e ranking ainda não estão implementados.
+- Controls: remapeamento local das seis ações de movimento/jump/run, com persistência em `user://settings.cfg`.
+- High Scores: tabela local dos tempos de execução do primeiro mapa, persistida em `user://high_scores.cfg`; não representa o sistema de pontuação original.
+- It's Free!: entrada da frase NICEWARE original e desbloqueio das oito classes durante a sessão.
+- Network Game: host/join de sessão ENet em LAN com feedback de conexão; sincronização de gameplay ainda não implementada.
 - First Map: área 3D de teste com movimentação em terceira pessoa, colisão, corrida, salto, câmera controlada pelo mouse e menu de pausa.
 - Configuração do personagem: nome editável, gerador de nomes baseado nas listas originais, seleção Soldier/Wizard da edição gratuita, travas de nome/classe e quatro parâmetros de aparência equivalentes aos campos originais `eqcol01` e `eqcol23`.
 - Persistência: perfil versionado salvo em `user://local_player.cfg`, incluindo classe, travas, seed, aparência e os campos legados `eqcol01`/`eqcol23`.
@@ -32,7 +35,7 @@ Abra esta pasta como projeto no Godot 4.3.
 
 - O primeiro mapa é um pátio 3D provisório criado em Godot para validar a cadeia menu → criação de personagem → entrada no mundo. Ainda não é um mapa original convertido nem o resultado do MAPGEN legado.
 - O personagem no mapa é uma cápsula provisória. O modelo jogável original exige montagem de peças, esqueleto, skinning e texturas; não foi substituído por um modelo fragmentado.
-- Load Game restaura o perfil de personagem, mas ainda não carrega o estado de uma partida salva.
+- Load Game carrega o personagem salvo diretamente no primeiro mapa; não restaura posição, inventário ou estado de uma partida anterior.
 - Network Game e High Scores são painéis informativos até a portabilidade dos sistemas correspondentes.
 
 ## Próximos marcos
