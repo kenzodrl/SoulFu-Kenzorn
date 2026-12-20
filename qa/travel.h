@@ -88,6 +88,10 @@ static void qa_chest_award(FILE *trace,int player) {
     global_bump_char=player;
     qa_event(box,FAST_FUNCTION_EVENT,EVENT_HIT_CHARACTER);
     if(kz_word(hero+70)!=start || !box[82]) exit(339);
+    if(!kz_word(box+196) || !strstr(message_get(0),"10 coins"))exit(534);
+    unsigned char read_after=message_write;
+    qa_event(box,FAST_FUNCTION_EVENT,EVENT_HIT_CHARACTER);
+    if(read_after!=message_write)exit(535);
     hero[190]=2;
     qa_event(box,FAST_FUNCTION_EVENT,EVENT_HIT_CHARACTER);
     fprintf(trace,"CHEST start=%d xp=%d keys=%u hp=%u\n",start,kz_word(hero+70),hero[190],box[82]);

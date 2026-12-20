@@ -122,6 +122,14 @@ Assert-GameEvidence cleared '^PASS both defeats survived a second town reload, g
 foreach ($image in 'partial-town','rematch','victory-town','cleared') {
     if ((Get-Item "$dir/$image.bmp").Length -lt 1024) { throw "Missing $image" }
 }
+foreach ($phase in 'abyss','retreat') {
+    Assert-GameEvidence $phase '^KEYSHOP .*refused_at_zero=1'
+    Assert-GameEvidence $phase '^PASS paid for route keys before departure'
+}
+Assert-GameEvidence damaged '^KEYPATH seed=' 33
+if ((Get-FileHash "$dir/stone-before.bmp").Hash -eq (Get-FileHash "$dir/stone-after.bmp").Hash) {
+    throw "Abyss lighting did not affect the room"
+}
 Assert-GameEvidence abyss '^PASS two native dragons'
 Assert-GameEvidence abyss '^PASS Abyss route complete'
 foreach ($frame in 'abyss-entry','abyss-duel','abyss-one','abyss-victory','abyss-return') {

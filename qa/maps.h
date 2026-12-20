@@ -13,6 +13,7 @@ static void qa_worlds(FILE *trace) {
         map_clear();
         fast_run_script(gen,FAST_FUNCTION_SETUP,mainbuffer);
         qa_map(trace);
+        qa_key_route(trace,n%32);
         if(n==0) {
             first_count=num_map_room;
             memcpy(first,map_room_data,num_map_room*40);

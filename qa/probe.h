@@ -1,5 +1,7 @@
 #define KZ_COMPARE_LIGHT 1
+static int qa_stone_pair;
 #include "world.h"
+#include "../lote-26/keyroute.h"
 #include "maps.h"
 #include "special.h"
 #include "retreat.h"
@@ -56,6 +58,7 @@ static void qa_key(int scan) {
 #include "motion.h"
 #include "shop.h"
 #include "merchant.h"
+#include "../lote-26/keyshop.h"
 #include "mixer.h"
 #include "workshop.h"
 #include "gallery.h"
@@ -314,7 +317,11 @@ static void qa_tick(void) {
                 break;
             }
             if(loading && (town_return || !strcmp(getenv("KZ_RELOAD"),"retreat") || !strcmp(getenv("KZ_RELOAD"),"abyss"))){
-                QA_NEXT(43,town_return ? "town reload from slot two" : "story route from slot one");
+                if(town_return) { QA_NEXT(43,"town reload from slot two"); }
+                else {
+                    qa_town_contact(id,0);
+                    QA_NEXT(45,"general store before departure");
+                }
                 break;
             }
             if (resume) {
@@ -493,6 +500,12 @@ static void qa_tick(void) {
             qa_guns(trace,id);
             qa_rig_effects(trace,id);
             QA_NEXT(30,"workshop complete");
+        }
+        break;
+    case 45:
+        if(actor && frames>6) {
+            qa_key_purchase(trace,id);
+            QA_NEXT(43,"paid for route keys before departure");
         }
         break;
     case 44:

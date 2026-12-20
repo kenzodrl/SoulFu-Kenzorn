@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-25-moving-encounters
+      - lote-26-27-exploration
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -30,8 +30,8 @@ jobs:
 
       - name: Install cross-compilation dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y mingw-w64 cmake imagemagick wget zip autoconf libtool make
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 install -y --no-install-recommends gcc-mingw-w64-x86-64 cmake imagemagick wget zip autoconf libtool make
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
@@ -142,6 +142,12 @@ jobs:
           "$RUNNER_TEMP/dial" source-tree/datadir
           python3 lote-22/apply.py source-tree
           python3 lote-23/apply.py source-tree
+          python3 lote-26/apply.py source-tree
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-26/graph_test.c -o "$RUNNER_TEMP/keys"
+          "$RUNNER_TEMP/keys"
+          python3 lote-27/apply.py source-tree
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-27/light_test.c -o "$RUNNER_TEMP/regions"
+          "$RUNNER_TEMP/regions"
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror lote-22/test.c -lm -o "$RUNNER_TEMP/test-wheel"
           "$RUNNER_TEMP/test-wheel"
           python3 lote-19/test.py source-tree
@@ -199,12 +205,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.23.0'
+          test "$(cat ../qa/VERSION)" = '0.27.0'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.23.0 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.27.0 — pacote de teste Windows 64-bit
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
@@ -230,6 +236,13 @@ jobs:
           novas salas e conclua pedidos dos comerciantes. A partir do nível
           5, abrir baús também dá XP. Voltar a uma sala ou deixar objetos
           para trás não reduz o progresso. As medalhas são opcionais.
+
+          Portas, baús e exploração
+          A loja geral vende chaves por 10 moedas cada. Mira dá três em
+          troca de um peixe. Portas e baús podem gastar uma chave.
+          Algumas grades abrem ao saltar em uma placa ou ao vencer os
+          inimigos da sala. Voltar por salas conhecidas é permitido.
+          A iluminação muda conforme a região. A Lanterna do Gnome soma sua própria luz.
 
           O Abismo
           Na última área, procure a sala dos dois dragões no mapa.
@@ -283,14 +296,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.23.0-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.23.0-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.27.0-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.27.0-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.23.0-Windows-x64-PORTABLE
-          path: source-tree/SoulFu-Kenzorn-v0.23.0-Windows-x64-PORTABLE.zip
+          name: SoulFu-Kenzorn-v0.27.0-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v0.27.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -314,15 +327,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.23.0-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-v0.27.0-Windows-x64-PORTABLE
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.23.0-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.27.0-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.23.0') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.27.0') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {

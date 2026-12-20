@@ -23,9 +23,10 @@ static int qa_try_open(FILE *log,int player,int door){
     global_bump_char=player;
     if(type==1){
         memcpy(h,d,12);
-        h[190]=1;
+        int stock=h[190];
+        if(!stock)exit(530);
         qa_event(d,FAST_FUNCTION_EVENT,EVENT_HIT_CHARACTER);
-        if(h[190] || (d[65]!=ACTION_KNOCK_OUT_BEGIN && d[66]!=ACTION_KNOCK_OUT))exit(451);
+        if(h[190]!=stock-1 || (d[65]!=ACTION_KNOCK_OUT_BEGIN && d[66]!=ACTION_KNOCK_OUT))exit(451);
     }else if(type==2){
         for(int i=0;i<MAX_CHARACTER;i++)if(qa_room_script("CBUTTON",i)){
             plate=i;
@@ -46,6 +47,7 @@ static int qa_try_open(FILE *log,int player,int door){
 }
 static int qa_route(FILE *log,int player,int *before){
     int start=map_current_room,home=before==NULL;
+    int purse=main_character_data[player][190];
     int seen[255]={0},queue[255]={0},via[255]={0},path[255]={0},tail=1,to=-1,len=0,shutters=0;
     if(!num_map_room || num_map_room>255 || start>=num_map_room || (home ? !start : start))exit(401);
     queue[0]=start;seen[start]=1;
@@ -81,6 +83,9 @@ static int qa_route(FILE *log,int player,int *before){
         levels|=1<<map_room_data[next][12];
         character_bone_frame_all();
     }
+    int left=main_character_data[player][190];
+    fprintf(log,"LEDGER from=%d to=%d opening=%d paid=%d remaining=%d\n",start,to,purse,keys,left);
+    if(left!=purse-keys)exit(531);
     fprintf(log,"PASS door contacts keys=%d switches=%d shutters=%d bypasses=0\n",keys,buttons,shutters);
     fprintf(log,"PASS route edges=%d supplied_opens=0 levels=%x final=%d\n",len,levels,to);fflush(log);
     if(map_current_room!=to || (!home && map_room_data[to][12]!=7) || levels!=255)exit(405);
@@ -153,7 +158,10 @@ static int qa_twin_session(FILE *log,int player){
             return 0;
         }
         if(count!=2 || dragon[0]<0 || dragon[1]<0 || ledger)exit(408);
-        if(!retreat)qa_image("abyss-duel.bmp");
+        if(!retreat){
+            qa_image("abyss-duel.bmp");
+            qa_stone_pair=1;
+        }
         damage_character(dragon[0],DAMAGE_BASH,150,0,TEAM_GOOD);
         tick=now;stage=3;
     }else if(stage==3 && now-tick>=36){
