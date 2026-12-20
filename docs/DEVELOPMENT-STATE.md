@@ -1,12 +1,12 @@
 # SoulFu: Kenzorn — development state
 
-## Current work — 19 December 2026
+## Current work — 20 December 2026
 
-Integration in progress on **lote-15.2-camera-integration**, directly descended from the full 15.1 work and the approved camera change e459026b. The last verified package remains v0.15.1 pending the combined Windows checks. Build **v0.15.1** is tied to [bbf46d5d](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/bbf46d5d6aecccdaccb49d00aca9edef47cf2414) and [Windows run 50557880480](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50557880480). Portable artifact 17337588883. Extract the inner ZIP and keep all files beside soulfu.exe. The hash refers to the playable ZIP, not the outer Actions download.
+Use **lote-15.2-camera-integration** for the next development branch. The verified Windows x64 package **v0.15.2** comes from [5a92a631](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/5a92a631bc307aa1bc4e092e4a62f49b471de769) and [run 50560952127](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50560952127). Portable artifact 17339620041. For the GitHub download, open the inner ZIP and extract all files together.
 
-- Filename `SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE.zip`
-- SHA-256 `62141e13fbeb23350572c895966f526289e6ec8fa542b39d83ba828ae4318be9`
-- Preserved refs checked on 19 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
+- Filename `SoulFu-Kenzorn-v0.15.2-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `81cff046217dd8fce83cd69d42112219e69e958d50e710220799769ceb189565`
+- Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
 ### Evidence and scope
@@ -20,7 +20,7 @@ Integration in progress on **lote-15.2-camera-integration**, directly descended 
 
 ### Next engineering priorities
 
-1. Verify in-game pet purchases, failure when the room is full, sale limits and full inventory handling through the shop interface. Add tests for key use, shutters, boss gates and a save after switching areas.
+1. Exercise sale limits, swaps and full inventory through WSTATUS. Verify helper caps and the in-world approach to the merchant. Cover keys, shutters and boss gates. Repeat with real controllers and simultaneous movement.
 2. Verify combat damage, rewards and progression for each class, including a natural G'nome run to INT 30. Confirm the Copter in motion. Finish the missing creature animations and compare the pilot on more than one renderer before expanding it.
 3. Continue NPC interactions and quests. Confirm mix levels, voice timing and repetition during battle. Audit remaining hardcoded English and historical spell text alongside the language catalog. Keep the Rogue data layout intact.
 4. Before 1.0, test a complete campaign, multiple local players, real controllers and the portable on Windows 11 x64. Expansion work remains planned after this milestone. Lots 18–25 cover new mechanics, creatures, bosses, doors, towns, camera, network multiplayer and UI.
@@ -100,11 +100,19 @@ Branch lote-15.1-traversal. A fifth isolated process loads the original test sav
 - The real CDOOR collision callback changed rooms 0 → 2 → 0 through two open exits. After more than 80 simulation ticks in each destination the actor was alive, its name and class were unchanged and its HUD was present. Inspected the menu and both room captures. The return camera shows a dark rectangular threshold and transparent arch from outside the gate. Review the cutaway and camera path in motion before deciding whether to change it.
 - The eight CPLAYER spawns passed HP, base-model and equipped/inventory script checks. The G'nome received Hammer, Gonne, Tinker and three 10-ammo items. Only Soldier was selected through the menu in this test. No physical input, closed-door unlock or full-class campaign inferred. All five diagnostic processes finished with empty standard error. Gameplay checks remain instrumented. Separate unchanged production startup and shutdown were verified on Windows Server 2022.
 
-## 15.2 — right-stick camera and save after changing areas (2026-12-19)
+## Lote 15.2 — right-stick camera and save after changing areas (2026-12-19)
 
 - Source lineage 1817e294 → [e459026b](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/e459026ba62e4ec572fe8dfd4562ce5283c13d78). The original [camera run](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50559268461) covers the submitted fix. The integrated build has its own run.
-- All four local joystick profiles default to right-stick horizontal rotation and vertical zoom. The left stick still moves the character. Existing saved profiles keep their choices. Select the joystick in Controls and use R-Stick to restore only that player's four camera directions. Click a Camera value to remap one direction, then exit normally to persist settings.
+- All four local joystick profiles default to right-stick horizontal rotation and vertical zoom. The left stick still moves the character. Existing saved profiles keep their choices. Select the joystick in Controls and use R-Stick to restore only that player's four camera directions. Click a Camera value and press a direction or button to remap it. Choose Save Changes and exit normally to persist settings.
 - Unbound joystick actions now wait for explicit selection. An empty action in an older profile must never take the next input meant for a camera direction.
 - Added Windows diagnostic coverage for four SDL virtual pads, menu callbacks and disk persistence. Test-only slot 2 exercises the native save writer after a real map transition. Gameplay save restrictions are unchanged.
 - First integrated run [50560395123](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50560395123) at 5d8228eb passed both jobs, seven diagnostic processes and the archive audit. A turn and both zoom directions worked on all four virtual devices. The area 2 save resumed from slot 2 in a fresh process. Inspection of controls.bmp showed the R-Stick button lettering close to its border.
 - Follow-up widens the controls panel, labels idle unassigned actions as None, and preserves ??? for input capture. Added a restart check for the custom controller profile and an isolated PSHOP/WSTATUS exercise with controlled character capacity.
+
+### Integrated build and regression evidence
+
+- v0.15.2 `5a92a631bc307aa1bc4e092e4a62f49b471de769` passed both jobs in [run 50560952127](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50560952127). Artifacts include portable 17339620041, regression tools 17339088278 and diagnostics 17339073783. The Windows Server 2022 runner started and closed the production executable. The separate diagnostic program finished all nine processes with empty standard error. Its code stays outside the portable.
+- Verified the outer archive digest, all 12 manifest entries, x64 imports, build identity, all 259 pairs of scripts and 187 audio decodes. The playable ZIP is 12,117,085 bytes. Its SHA-256 is `81cff046217dd8fce83cd69d42112219e69e958d50e710220799769ceb189565`. All 1,866 data entries from 15.1 remain present. Source and asset changes are restricted to WCONTROL, the version string in WMAIN and 14 changed bytes inside the four camera fields. Compiled RUN files were rebuilt.
+- Camera checks use SDL virtual controllers, real WCONTROL scripts, injected button states and the engine camera routine with play enabled. P1–P4 passed both rotation and zoom directions, release, dead zone, movement and D-pad isolation. P2 and P3 changed camera-left to DPadL. Applying R-Stick only to P3 restored its controls, left P2 customized and kept unrelated unassigned actions intact. The saved P2 mapping was accepted again after a process restart. Also checked repeat application, malformed configuration rejection and failure detection for each player's wrong camera assignment.
+- Traversal used the door event from room 0 to 2 and back. The native writer recorded slot 2 in room 2, including character and camera state. A new process selected that slot through WLOADER and restored location, identity, HP, linked rooms and HUD. This diagnostic does not enable saving outside town in the normal menu.
+- The pet shop diagnostic supplied a PSHOP contact and invoked the WSTATUS purchase controls. Kitten and Puppy each left 199 coins unchanged when short of funds, left 200 untouched when the free character count was forced to zero, and created one matching level-one companion for exactly 200 when a slot was available. These controlled event checks do not cover walking to the merchant, a naturally full room, physical hardware or a full multiplayer campaign.
