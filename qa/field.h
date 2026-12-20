@@ -28,34 +28,41 @@ static int qa_shots_left(unsigned char *p,int gun){
     }
     return -1;
 }
-static void qa_field(FILE *log,int id,float *origin){
-    const char *kit[]={"Soldier","Wizard","Healer","Gnome","Elf","Mystic","Dwarf","Hubbin",
+static const char *const qa_kit_name[]={"Soldier","Wizard","Healer","Gnome","Elf","Mystic","Dwarf","Hubbin",
                        "Gnome","Gnome","Gnome","Gnome","Gnome"};
-    int jobs[]={0,1,2,3,4,5,6,7,3,3,3,3,3};
-    int guns[]={144,232,184,8,57,144,192,141,8,132,132,133,133};
-    int intel[]={0,0,0,30,0,0,0,0,50,30,50,35,50};
+static const int qa_job[]={0,1,2,3,4,5,6,7,3,3,3,3,3};
+static const int qa_gun[]={144,232,184,8,57,144,192,141,8,132,132,133,133};
+static const int qa_int[]={0,0,0,30,0,0,0,0,50,30,50,35,50};
+
+static unsigned char *qa_level_ten(int n,int id,float a[3]){
+    int gun=qa_gun[n],side=(gun==232 || gun==57)?0:1;
+    int ranged=!side || qa_job[n]==3;
+    unsigned char *hero=qa_field_spawn("CPLAYER",qa_job[n],TEAM_GOOD,id,a);
+    if(hero[204]!=qa_job[n] || hero!=main_character_data[id])exit(423);
+    // Spend 45 points. Same 5 HP investment on all routes.
+    hero[73]=10;hero[74]=0;hero[80]+=5;hero[82]=hero[80];
+    int strength=ranged?0:20;
+    int intellect=qa_job[n]==3 ? qa_int[n]-hero[88] : qa_job[n]==1 ? 20 : 0;
+    int dex=40-strength-intellect;
+    if(hero[87]+dex>50){strength+=hero[87]+dex-50;dex=50-hero[87];}
+    hero[86]+=strength;hero[87]+=dex;hero[88]+=intellect;
+    if(hero[86]>50 || hero[87]>50 || hero[88]>50 || dex<0)exit(424);
+    hero[242+side]=gun;
+    if(qa_job[n]==3){hero[218]=12;hero[219]=6;}
+    if(qa_job[n]==1){hero[83]+=5;hero[85]=hero[83];hero[87]-=5;}
+    return hero;
+}
+static void qa_field(FILE *log,int id,float *origin){
     int total=0;
     for(int opponent=0;opponent<2;opponent++)for(int seed=0;seed<3;seed++)for(int n=0;n<13;n++){
         qa_field_clear();
         unsigned base=(seed+1)*719u;
         next_random=base%max_random;
-        int gun=guns[n],side=(gun==232 || gun==57)?0:1;
-        int ranged=!side || jobs[n]==3;
+        int gun=qa_gun[n],side=(gun==232 || gun==57)?0:1;
+        int ranged=!side || qa_job[n]==3;
         float a[3]={origin[0]-3.0f,origin[1],origin[2]};
         float b[3]={a[0]+(ranged?10.f:2.9f),a[1],a[2]};
-        unsigned char *hero=qa_field_spawn("CPLAYER",jobs[n],TEAM_GOOD,id,a);
-        if(hero[204]!=jobs[n] || hero!=main_character_data[id])exit(423);
-        // Spend 45 points. Same 5 HP investment on all routes.
-        hero[73]=10;hero[74]=0;hero[80]+=5;hero[82]=hero[80];
-        int strength=ranged?0:20;
-        int intellect=jobs[n]==3 ? intel[n]-hero[88] : jobs[n]==1 ? 20 : 0;
-        int dex=40-strength-intellect;
-        if(hero[87]+dex>50){strength+=hero[87]+dex-50;dex=50-hero[87];}
-        hero[86]+=strength;hero[87]+=dex;hero[88]+=intellect;
-        if(hero[86]>50 || hero[87]>50 || hero[88]>50 || dex<0)exit(424);
-        hero[242+side]=gun;
-        if(jobs[n]==3){hero[218]=12;hero[219]=6;}
-        if(jobs[n]==1){hero[83]+=5;hero[85]=hero[83];hero[87]-=5;}
+        unsigned char *hero=qa_level_ten(n,id,a);
         int target=(id+1)%MAX_CHARACTER;
         next_random=(base+251)%max_random;
         unsigned char *foe=qa_field_spawn(opponent?"CDRAGON":"CSKULTON",255,TEAM_MONSTER,target,b);
@@ -94,9 +101,9 @@ static void qa_field(FILE *log,int id,float *origin){
         }
         int used=start-qa_shots_left(hero,gun);
         fprintf(log,"FIELD target=%s seed=%d kit=%d class=%s weapon=%d str=%d dex=%d int=%d spent=%d damage=%d hurt_ticks=%d first=%d starts=%d received=%d\n",
-                opponent?"Dragon":"Skulton",seed,n,kit[n],gun,hero[86],hero[87],hero[88],used,200-prior,hit_ticks,first,attacks,hp-hero[82]);
+                opponent?"Dragon":"Skulton",seed,n,qa_kit_name[n],gun,hero[86],hero[87],hero[88],used,200-prior,hit_ticks,first,attacks,hp-hero[82]);
         fflush(log);
-        if(!main_character_on[id] || hero[204]!=jobs[n] || prior>200)exit(425);
+        if(!main_character_on[id] || hero[204]!=qa_job[n] || prior>200)exit(425);
         total++;
     }
     if(total!=78)exit(426);

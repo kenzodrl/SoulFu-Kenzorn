@@ -1,9 +1,17 @@
+param([switch]$MotionOnly)
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
+if ($MotionOnly) {
+    $destination = Join-Path $PWD 'combat'
+    Copy-Item -Path $dir -Destination $destination -Recurse
+    $dir = $destination
+}
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
+$phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer')
+if ($MotionOnly) { $phases = @('new','motion') }
+foreach ($phase in $phases) {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
@@ -28,6 +36,16 @@ foreach ($phase in 'new','abyss','retreat','rematch','cleared','field','travel',
         }
         if (Test-Path "$dir/LOGFILE.TXT") { Move-Item "$dir/LOGFILE.TXT" "$dir/$phase-engine.log" }
     }
+}
+if ($MotionOnly) {
+    $rows = @(Select-String -Path "$dir/motion.log" -Pattern '^MOTION ')
+    if ($rows.Count -ne 195) { throw "Incorrect motion sample count" }
+    foreach ($layout in 'solo','group','dragon') {
+        if (@($rows | Where-Object { $_.Line -match "^MOTION layout=$layout " }).Count -ne 65) { throw "Bad $layout sample" }
+    }
+    if ((Get-Item "$dir/motion-err.log").Length) { throw "Motion wrote to stderr" }
+    Write-Host "PASS movement, company and retaliation"
+    return
 }
 $config = [IO.File]::ReadAllBytes("$dir/test-profile/.soulfu/CONFIG.DAT")
 foreach ($player in 0..3) {

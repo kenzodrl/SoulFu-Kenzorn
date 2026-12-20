@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-24-route-validation
+      - lote-25-moving-encounters
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -364,6 +364,19 @@ jobs:
         with:
           name: regression-tools
           path: game
+      - name: Run moving encounters in a separate profile
+        shell: pwsh
+        run: ./project/qa/runtime.ps1 -MotionOnly
+      - name: Retain moving encounter results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moving-encounters
+          path: |
+            combat/*.log
+            combat/BUILD-COMMIT.txt
+            combat/VERSION
+          if-no-files-found: warn
       - name: Run integrated gameplay, saves, camera, text and mixer checks
         shell: pwsh
         run: ./project/qa/runtime.ps1

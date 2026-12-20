@@ -53,6 +53,7 @@ static void qa_key(int scan) {
 #include "doors.h"
 #include "camera.h"
 #include "field.h"
+#include "motion.h"
 #include "shop.h"
 #include "merchant.h"
 #include "mixer.h"
@@ -303,6 +304,11 @@ static void qa_tick(void) {
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || (!town_return && actor[82]!=expected[1]) || memcmp(actor+144,expected+2,16)) exit(95);
             qa_map(trace);
+            if(loading && !strcmp(getenv("KZ_RELOAD"),"motion")){
+                qa_motion(trace,id);
+                QA_NEXT(30,"moving encounter session complete");
+                break;
+            }
             if(loading && !strcmp(getenv("KZ_RELOAD"),"field")){
                 QA_NEXT(44,"field comparisons and two pads");
                 break;
