@@ -77,3 +77,5 @@ A successful chest unlock gives the opener 15 base XP from level 5. Finishing Mi
 With each class's starting kit, the same 3-point bash hit removed 2 HP from the Soldier, Healer and D'warf and 3 HP from the Wizard, G'nome, Elf, Mystic and Hubbin. This compares initial defenses against one hit type. It does not estimate outgoing damage or survival at level 10.
 
 In the 0.19.1 [Windows rig tests](VALIDATION-1.0.md), Sights saved eight reload ticks on the controlled DEX 10 and INT 35 setup, and the bonus stopped below level 6. Engineer allowed the selected d20 roll of 12 on a level 7, INT 35 Copter. The mounted Pilot and Crown callbacks passed their height and repair checks. These measurements establish the active effects. The encounter tests above remain necessary.
+
+The [0.21.0 Windows check](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50633297614) confirmed that lowering level to 5 no longer cancels Sights while INT is sufficient. Crown still restored one HP with both bag rounds intact. Treat the older level gates and shared weapon costs as historical. The new assembly and reload rules are listed above.

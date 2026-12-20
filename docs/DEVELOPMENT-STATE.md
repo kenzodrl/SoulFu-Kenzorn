@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-20-gnome-ammo** for the next development branch. The verified Windows x64 package **v0.20.0** comes from [effca24b](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/effca24b0e00c1b0ff22eba08a98397bc73b21f8) and [run 50613797259](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50613797259). Portable artifact 17360913542. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-21-clockwork** for the next development branch. The verified Windows x64 package **v0.21.0** comes from [8552333b](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/8552333b272c4f889fbfeafb5e7b12ae4d2c99c2) and [run 50633297614](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50633297614). Portable artifact 17369515071. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.20.0-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `777cb3a2de09077be726aa516e0a0d011fbd69cf5ef85fe583a6d61fbb93e404`
+- Filename `SoulFu-Kenzorn-v0.21.0-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `542491b4b1e6a7a4e7b778379100214b76a4dc3687adee6a4616ff52b5101043`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,8 +20,9 @@ Use **lote-20-gnome-ammo** for the next development branch. The verified Windows
 
 ### Next engineering priorities
 
-1. Rework the G'nome workshop with original fantasy steampunk forms in the classic engine. Check silhouettes, weapon grips, hats, fans and mounted movement.
-2. Continue the integrated validation plan with late encounters, physical inputs, real audio, co-op and a full campaign.
+1. Compare G'nome INT-first and DEX-first builds against the same late encounters and bosses. Measure free refill time, hit rates, burst damage, vehicle survival and uptime across the eight classes. Test co-op ownership and simultaneous lights.
+2. Inspect the mechanical fittings during movement, recoil, mount and dismount. Check the existing dark shape at the town gate on return. Cover the right stick, manual remapping and physical audio on Windows 11.
+3. Follow the [integrated validation plan](VALIDATION-1.0.md) through a full campaign before considering a 1.0 release.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -201,5 +202,13 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 ## Lot 21 — G'nome fantasy workshop
 
 - Branch lote-21-clockwork follows the verified 0.20.0 mechanics. Build original DDD forms using the classic renderer, hand sockets, skeletons and action frames. Give the six hats their own hair-slot geometry, keep the character face, and distinguish the Gonne, Flamer, Sniper and Bazooka. Fit the Tanke, Recon, Hedgehog and Copter with separate pressure vessels, brass trim, mechanical linkages and crystal accents.
-- A dedicated gallery process checks the renderer's actual model slots at controlled angles and saves ten views. Normal gameplay does not include these camera changes.
-- The second Windows candidate [50632272240](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50632272240) completed both jobs, 14 diagnostic sessions and 52 evidence conditions. Review of the flight capture exposed a pre-existing probe omission. Its injected mount IDs skipped the saddle selection and scaled the rider along the wrong bone. The next check enters the Copter through the game's collision path. Also check both camera angles for each mechanical design and retain the stock Flamer pilot light socket.
+- A dedicated gallery process checks the renderer's actual model slots at controlled angles and saves two angles of each of ten sets. Normal gameplay does not include these camera changes.
+- The second Windows candidate [50632272240](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50632272240) completed both jobs, 14 diagnostic sessions and 52 evidence conditions. Review of the flight capture exposed a pre-existing probe omission. Its injected mount IDs skipped the saddle selection and scaled the rider along the wrong bone. The final check enters the Copter through the game's collision path. It also covers two camera angles for each mechanical design. The revised Flamer uses its stock pilot light socket.
+
+- The initial [Windows experiment 50631594475](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50631594475) exited during startup. An isolated run of the stock DEVTOOL decoder under AddressSanitizer reproduced the overflow at the 4 MiB boundary while unpacking the Recon turret. We simplified secondary fittings on both turrets and enforced a 3,800,000-byte ceiling in the build. The original engine memory layout stays intact.
+- Verified v0.21.0 at [8552333b](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/8552333b272c4f889fbfeafb5e7b12ae4d2c99c2) and [run 50633297614](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50633297614). Portable 17369515071, diagnostics 17369570790. The executable and both SDL DLLs are Windows x64. Verified ZIP manifest, commit, dependency imports, sound references and offline decode of 187 clips. Inner ZIP SHA-256 `542491b4b1e6a7a4e7b778379100214b76a4dc3687adee6a4616ff52b5101043`.
+- The package contains 1,912 SDF entries including 275 DDD files, 260 script pairs, 146 rooms and all 1,870 prior names. Against v0.20.0, 16 new models and 26 PCX assets joined two rebuilt gun models. All 248 unedited script sources had matching compiled bodies after normalizing repeated call relocation addresses. The 18 workshop models and 26 new sprites matched an independent local build.
+
+- Windows Server 2022 launched and closed the portable executable normally. The instrumented engine with the same SDF finished 14 separate processes, 54 evidence conditions and 92 matches. All stderr streams were empty. The gallery resolved 21 model attachments, including the pressure flask, all six hats, both turrets, three-barrel repeater and Copter. Reviewed 20 distinct gallery captures and a separate climb capture. Portraits use diagnostic poses and camera settings. The test character is hidden in unmounted vehicle views.
+- The level 4 G'nome assembled the Copter at INT 30 with a controlled d20 roll of 7. A short simulated fall engaged the game's collision logic, which assigned the saddle at bone 1. Rider basis lengths squared were 1.000, 1.000 and 1.001. During the climb the vehicle went from z 3.30 to 8.31 and retained 12 HP. The earlier stretched-rider image came from the test setup.
+- The controlled free-assembly and separate ammunition checks passed again along with the class progression, quest, save, mixer, manual remapping and four right-stick checks. See [class and workshop details](CLASS-BALANCE.md) and [validation evidence and remaining work](VALIDATION-1.0.md). This cycle establishes an automated development baseline. Campaign balance, player feedback on art in motion, physical controllers and audio remain open.
