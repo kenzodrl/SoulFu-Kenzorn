@@ -3,7 +3,7 @@ $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','abyss','field','travel','wheel','workshop','gallery','reload','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
+foreach ($phase in 'new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
@@ -88,8 +88,22 @@ Assert-GameEvidence field '^PASS two SDL wheels'
 foreach ($frame in 'coop-both','coop-one','coop-done') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }
-Assert-GameEvidence abyss '^PASS door contacts keys=[1-9][0-9]* switches=[0-9]+ bypasses=[0-9]+'
-Assert-GameEvidence abyss '^PASS route edges='
+Assert-GameEvidence abyss '^PASS door contacts keys=[1-9][0-9]* switches=[0-9]+ shutters=[1-9][0-9]* bypasses=0$'
+Assert-GameEvidence abyss '^PASS route edges=[0-9]+ supplied_opens=0 levels=ff '
+foreach ($phase in 'retreat','rematch') {
+    Assert-GameEvidence $phase '^PASS route edges=[0-9]+ supplied_opens=0 levels=ff ' 2
+    Assert-GameEvidence $phase '^PASS door contacts .* bypasses=0$' 2
+}
+Assert-GameEvidence retreat '^PASS town save phase=retreat mask=1 '
+Assert-GameEvidence rematch '^PASS town reload from slot two'
+Assert-GameEvidence rematch '^PASS surviving dragon in slot 8'
+Assert-GameEvidence rematch '^PASS town save phase=rematch mask=3 '
+Assert-GameEvidence cleared '^PASS town reload from slot two'
+Assert-GameEvidence cleared '^PASS route edges=[0-9]+ supplied_opens=0 levels=ff '
+Assert-GameEvidence cleared '^PASS both defeats survived a second town reload, gate open'
+foreach ($image in 'partial-town','rematch','victory-town','cleared') {
+    if ((Get-Item "$dir/$image.bmp").Length -lt 1024) { throw "Missing $image" }
+}
 Assert-GameEvidence abyss '^PASS two native dragons'
 Assert-GameEvidence abyss '^PASS Abyss route complete'
 foreach ($frame in 'abyss-entry','abyss-duel','abyss-one','abyss-victory','abyss-return') {

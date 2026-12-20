@@ -61,6 +61,7 @@ static void qa_key(int scan) {
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
+    static int town_return;
     static unsigned ticks;
     static FILE *trace;
     static float start[2], base_height;
@@ -83,6 +84,7 @@ static void qa_tick(void) {
         town_test = loading && !strcmp(getenv("KZ_RELOAD"),"merchant");
         shop_test = loading && !strcmp(getenv("KZ_RELOAD"),"shop");
         resume = loading && !strcmp(getenv("KZ_RELOAD"),"resume");
+        town_return = loading && (!strcmp(getenv("KZ_RELOAD"),"rematch") || !strcmp(getenv("KZ_RELOAD"),"cleared"));
         travel = loading && !strcmp(getenv("KZ_RELOAD"),"travel");
         recovering = loading && !strcmp(getenv("KZ_RELOAD"),"recover");
         damaged = loading && !strcmp(getenv("KZ_RELOAD"),"damaged");
@@ -276,7 +278,7 @@ static void qa_tick(void) {
         }
         break;
     case 20:
-        if (resume && loader && qa_window("WLOAD") && frames>10) {
+        if ((town_return || resume) && loader && qa_window("WLOAD") && frames>10) {
             loader[13]=1; // Second item of the slot list (stat00w >> 8).
             QA_NEXT(28,"select area save in slot 2");
         } else if (loader && damaged && frames>15) {
@@ -290,7 +292,7 @@ static void qa_tick(void) {
         break;
     case 28:
         if(loader && loader[15]==1 && qa_window("WLOAD") && frames>8) {
-            if(kz_last_load!=KZ_VALID || map_current_room==0) exit(213);
+            if(kz_last_load!=KZ_VALID || (town_return ? map_current_room!=0 : map_current_room==0)) exit(213);
             loader[16]=250;
             QA_NEXT(21,"area save preview after restart");
         }
@@ -299,14 +301,14 @@ static void qa_tick(void) {
         if (ready && !loader && main_game_frame-ticks>45) {
             FILE *f=fopen("expected.bin","rb");
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
-            if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
+            if (actor[204]!=expected[0] || (!town_return && actor[82]!=expected[1]) || memcmp(actor+144,expected+2,16)) exit(95);
             qa_map(trace);
             if(loading && !strcmp(getenv("KZ_RELOAD"),"field")){
                 QA_NEXT(44,"field comparisons and two pads");
                 break;
             }
-            if(loading && !strcmp(getenv("KZ_RELOAD"),"abyss")){
-                QA_NEXT(43,"story route from slot one");
+            if(loading && (town_return || !strcmp(getenv("KZ_RELOAD"),"retreat") || !strcmp(getenv("KZ_RELOAD"),"abyss"))){
+                QA_NEXT(43,town_return ? "town reload from slot two" : "story route from slot one");
                 break;
             }
             if (resume) {

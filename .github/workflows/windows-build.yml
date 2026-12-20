@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-23-abyss-campaign
+      - lote-24-route-validation
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -310,7 +310,7 @@ jobs:
     name: Verify current Windows portable package
     needs: windows-portable
     runs-on: windows-2022
-    timeout-minutes: 10
+    timeout-minutes: 16
     steps:
       - uses: actions/download-artifact@v4
         with:
