@@ -4,13 +4,13 @@ int Workshop(int actor)
   i = 1
   known = FileReadByte(actor,94)
   held = ITALK.ExpressionFromAxis(actor.baxis)
-  WindowBorder(FALSE, -8.5, -12.5, 17, 12, BORDER_BOX)
-  WindowString(YELLOW, 0.5, 0.0, "TINKER   LV INT")
+  WindowBorder(FALSE, -8.5, -15.0, 17, 12, BORDER_BOX)
+  WindowString(YELLOW, 0.5, 0.0, "TINKER    LV INT")
   while(i <= 8)
     y = i
     color = WHITE
     if(!KZGEAR.Ready(actor, i))
-      color = DARK_RED
+      color = 16753526
     if(i <= 6 && (known & (2<<i)))
       color = GREEN
     if(KZGEAR.Hat(actor) == i)
@@ -33,8 +33,8 @@ int Workshop(int actor)
       compass = "W"
     if(i == 8)
       compass = "NW"
-    WindowString(color, 0.2, y, compass)
-    WindowString(color, 2.6, y, KZGEAR.Title(i))
+    WindowString(color, 0.0, y, compass)
+    WindowString(color, 2.9, y, KZGEAR.Title(i))
     StringClear(String(0))
     StringAppendNumber(String(0), KZGEAR.Rank(i), 16)
     WindowString(color, 11.0, y, String(0))

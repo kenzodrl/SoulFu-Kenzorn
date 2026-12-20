@@ -20,7 +20,7 @@ patch('WSTATUS','state = FileReadByte(customer, 93+merchant)','state = FileReadB
 for n in (1,2):
     patch('WSTATUS',f'FileWriteByte(customer, 93+merchant, {n})',f'FileWriteByte(customer, 93+merchant, (FileReadByte(customer, 93+merchant)&252)|{n})')
 before('WSTATUS','int KZRequest(int customer,',part('panel.src')+'\n')
-before('WSTATUS','    // Draw prayer effect whammies', '''    if(binding.class == CLASS_GNOME && (FileReadByte(binding, 95)&32) && !gem0 && !gem3)
+before('WSTATUS','    timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)*900', '''    if(binding.class == CLASS_GNOME && (FileReadByte(binding, 95)&32) && !gem0 && !gem3)
       Workshop(binding)''')
 before('WSTATUS','      DefenseString(0.00, 9.0', '''      if(binding.class == CLASS_GNOME)
         CenterString(WHITE, 4.0, 0.0, KZGEAR.Title(KZGEAR.Hat(binding)))''')

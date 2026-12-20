@@ -18,9 +18,11 @@ static void qa_craft(FILE *log,unsigned char *a,int n) {
     if(a[95]&32) exit(302);
 }
 static int qa_pings(void) {
+    unsigned char *marker=kz_lookup((const KzByte*)"PEXCLAIM",SDF_FILE_IS_RUN);
+    if(!marker) exit(330);
     int total=0;
     for(int i=0;i<MAX_PARTICLE;i++)
-        if(main_particle_on[i] && !memcmp(main_particle_script_name[i],"PEXCLAIM",8) && kz_word(main_particle_data[i]+54)==24) total++;
+        if(main_particle_on[i] && main_particle_script_start[i]==marker && kz_word(main_particle_data[i]+54)==24) total++;
     return total;
 }
 static void qa_rigs(FILE *log,int id) {
@@ -96,9 +98,10 @@ static unsigned char *qa_round(FILE *log,int id,int gun,int ammo) {
     fprintf(log,"FIRE gun=%d action=%u timer=%d\n",gun,a[65],kz_word(a+196));fflush(log);
     if(a[65]!=29 || !kz_word(a+196)) exit(320);
     fast_run_script(script,FAST_FUNCTION_FRAMEEVENT,a);
+    unsigned char *round_script=kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN);
     for(int i=0;i<MAX_PARTICLE;i++){
         unsigned char *p=main_particle_data[i];
-        if(!main_particle_on[i] || memcmp(main_particle_script_name[i],"PGONNE",6) || p[75]!=gun || kz_word(p+76)!=id) continue;
+        if(!main_particle_on[i] || main_particle_script_start[i]!=round_script || p[75]!=gun || kz_word(p+76)!=id) continue;
         fast_run_script(main_particle_script_start[i],FAST_FUNCTION_REFRESH,p);
         if(ammo<gun-130) {
             if(a[226]!=30-ammo || main_particle_on[i]) exit(321);
