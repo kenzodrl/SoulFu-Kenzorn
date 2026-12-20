@@ -65,6 +65,7 @@ static void qa_tinker(FILE *trace,int player) {
     unsigned short index=global_item_index, rng=next_random;
     for(int intelligence=29;intelligence<=30;intelligence++){
         hero[204]=3; hero[88]=intelligence; hero[199]=8|2;
+        qa_wheel_target(player,8);
         hero[65]=hero[66]=ACTION_SPECIAL_11;
         global_item_index=7;
         next_random=seed;

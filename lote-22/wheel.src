@@ -1,0 +1,248 @@
+// Original, keyed clockwork art. One ring. The selection used for the
+// preview and for the release commit comes from the same local player.
+#define RW_GOLD 16768128
+#define RW_MINT 7471091
+#define RW_ROSE 16747126
+
+int Plan(int n)
+@@PLAN@@
+  return 0
+
+int Icon(int n)
+@@ICON@@
+  return "FILE:=RW0.RGB"
+
+int Title(int n)
+  if(n == 1)
+    return "Ammo"
+  if(n == 2)
+    return "Gonne"
+  if(n == 3)
+    return "Gronnade"
+  if(n == 4)
+    return "Flamer"
+  if(n == 5)
+    return "Tanke"
+  if(n == 6)
+    return "Hedgehog"
+  if(n == 7)
+    return "Recon"
+  if(n == 8)
+    return "Copter"
+  return KZGEAR.Title(n-8)
+
+int Purpose(int n)
+  if(n == 1)
+    return "10 rounds"
+  if(n == 2)
+    return "Hand cannon"
+  if(n == 3)
+    return "Fire burst"
+  if(n == 4)
+    return "Fire cone"
+  if(n == 5)
+    return "Siege tank"
+  if(n == 6)
+    return "Spike kart"
+  if(n == 7)
+    return "Rapid fire"
+  if(n == 8)
+    return "Take flight"
+  if(n == 9)
+    return "Light"
+  if(n == 10)
+    return "Find danger"
+  if(n == 11)
+    return "Fast reload"
+  if(n == 12)
+    return "Build boost"
+  if(n == 13)
+    return "Climb boost"
+  if(n == 14)
+    return "Auto repair"
+  if(n == 15)
+    return "Long range"
+  return "Blast area"
+
+int Need(int n)
+  if(n > 8)
+    return KZGEAR.Skill(n-8)
+  if(n == 1)
+    return 15
+  if(n <= 3)
+    return 20
+  if(n == 8)
+    return 30
+  return 25
+
+int Owned(int actor, int item)
+  int n
+  if(item && actor.eqright == item)
+    return TRUE
+  n = 224
+  while(n < 240)
+    if(FileReadByte(actor, n) == item)
+      return TRUE
+    n++
+  return FALSE
+
+int Available(int actor, int n)
+  if(n <= 8)
+    return (ITINKER.ChanceOfWorking(n, actor.int, actor.class, actor.level) > 0)
+  return KZGEAR.Ready(actor,n-8)
+
+int Caption(int tint, float y, int words)
+  float x
+  x = 0.0-(0.5*StringLength(words))
+  WindowString(1,x+0.08,y+0.12,words)
+  WindowString(tint,x,y,words)
+
+int BadgeArt(int picture, float x, float y, float radius, int tint)
+  float l,t,r,b
+  l = x-radius
+  t = y-radius
+  r = x+radius
+  b = y+radius
+  WindowMegaImage(l,t,r,t,r,b,l,b,0.0,0.0,1.0,1.0,tint,ALPHA_NONE,picture)
+
+int Segment(int actor, int n, int focus, float dx, float dy)
+  int tint, stamp, lit, allowed, pointer
+  float radius,tx,ty,sx,sy,xa,ya,xb,yb
+  n = Plan(n)
+  allowed = Available(actor,n)
+  stamp = NULL
+  tint = WHITE
+  radius = 2.02
+  if(!allowed)
+    tint = 10000554
+    stamp = "FILE:=RWLOCK.RGB"
+  else
+    if(n >= 9 && n <= 14)
+      if(FileReadByte(actor,94)&(2<<(n-8)))
+        stamp = "FILE:=RWDONE.RGB"
+      if(KZGEAR.Hat(actor) == n-8)
+        stamp = "FILE:=RWWORN.RGB"
+    if(n > 14 && Owned(actor,n+117))
+      stamp = "FILE:=RWDONE.RGB"
+  if(n == focus)
+    radius = 2.42
+    tint = WHITE
+    pointer = "FILE:=RWON.RGB"
+    if(!allowed)
+      pointer = "FILE:=RWNO.RGB"
+    tx = (0.0-dy)*6.7
+    ty = dx*6.7
+    xa = dx*16.122
+    ya = dy*16.122
+    xb = dx*2.722
+    yb = dy*2.722
+    WindowMegaImage(xa-tx,ya-ty,xa+tx,ya+ty,xb+tx,yb+ty,xb-tx,yb-ty,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,pointer)
+  BadgeArt(Icon(n),dx*9.63,dy*9.63,radius,tint)
+  if(stamp)
+    BadgeArt(stamp,dx*11.94,dy*11.94,0.82,WHITE)
+
+int Info(int actor, int n, int keys)
+  int chance, rank, tint, stock, limit, hint, prepared
+  if(!n)
+    BadgeArt(Icon(0),0.0,-1.7,2.8,WHITE)
+    if(keys)
+      Caption(RW_GOLD,0.85,"Aim mouse")
+      Caption(WHITE,2.27,"or keys L/R")
+    else
+      Caption(RW_GOLD,0.85,"Left stick")
+      Caption(WHITE,2.27,"Aim + let go")
+    return "Center cancels"
+  BadgeArt(Icon(n),0.0,-3.10,2.15,WHITE)
+  Caption(RW_GOLD,-1.12,Title(n))
+  Caption(WHITE,0.2,Purpose(n))
+  tint = RW_MINT
+  hint = "Release to build"
+  StringClear(String(0))
+  if(!Available(actor,n))
+    tint = RW_ROSE
+    hint = "Locked"
+    rank = KZGEAR.Rank(n-8)
+    if(rank)
+      StringAppend(String(0),"Lv ",4)
+      StringAppendNumber(String(0),rank,16)
+      StringAppend(String(0)," ",2)
+    StringAppend(String(0),"INT ",8)
+    StringAppendNumber(String(0),Need(n),16)
+  else
+    if(n <= 8)
+      chance = ITINKER.ChanceOfWorking(n,actor.int,actor.class,actor.level)
+      chance = KZGEAR.Improve(actor,n,chance)
+      chance = (chance/5)*5
+      if(chance < 100)
+        hint = "Build / risk HP"
+      StringAppendNumber(String(0),chance,16)
+      StringAppend(String(0),"% chance",12)
+    if(n >= 9 && n <= 14)
+      if(FileReadByte(actor,94)&(2<<(n-8)))
+        StringAppend(String(0),"Free",10)
+        hint = "Release to equip"
+        if(KZGEAR.Hat(actor) == n-8)
+          hint = "Release to remove"
+      else
+        StringAppend(String(0),"Free ",10)
+        StringAppendNumber(String(0),KZGEAR.Odds(actor,n-8),16)
+        StringAppend(String(0),"%",2)
+    if(n > 14)
+      limit = 12
+      if(n == 16)
+        limit = 6
+      stock = KZGEAR.Stock(actor,n+117)
+      StringAppendNumber(String(0),stock,8)
+      StringAppend(String(0)," / ",4)
+      StringAppendNumber(String(0),limit,8)
+      if(Owned(actor,n+117))
+        hint = "Release to refill"
+        if(stock >= limit)
+          hint = "Ammo full"
+      else
+        if(Owned(actor,0) == FALSE)
+          tint = RW_ROSE
+          hint = "Free a bag slot"
+  Caption(tint,1.75,String(0))
+  return hint
+
+int Draw(int panel, int actor, int owner)
+  int id, sector, scaling, requested, focus, hint, heading
+  float x,y,unit
+  id = FindIndex(actor)
+  sector = SystemGet(SYS_TINKERWHEEL,id,0)
+  if(sector < 0)
+    return FALSE
+  focus = Plan(sector)
+  scaling = SystemGet(SYS_WINDOWSCALE,0,0)
+  requested = SystemGet(SYS_TINKERWHEEL,id,4)
+  unit = 6.0+(requested/600.0)
+  x = SystemGet(SYS_TINKERWHEEL,id,2)*0.001
+  y = SystemGet(SYS_TINKERWHEEL,id,3)*0.001
+  SystemSet(SYS_WINDOWSCALE,0,0,requested)
+  WindowBorder(FALSE,(x-panel.x)/unit,(y-panel.y)/unit,-3,-3,BORDER_NONE)
+  WindowMegaImage(-13.4,-13.4,13.4,-13.4,13.4,13.4,-13.4,13.4,0.0,0.0,1.0,1.0,WHITE,ALPHA_TRANS+237,"FILE:=RWFACE.RGB")
+@@SECTORS@@
+  WindowMegaImage(-10.0,-16.2,10.0,-16.2,10.0,-13.7,-10.0,-13.7,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=RWBAND.RGB")
+  WindowMegaImage(-12.2,13.35,12.2,13.35,12.2,16.4,-12.2,16.4,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=RWBAND.RGB")
+  heading = "TINKER"
+  if(focus >= 1 && focus <= 4)
+    heading = "ARSENAL"
+  if(focus >= 5 && focus <= 8)
+    heading = "VEHICLES"
+  if(focus >= 9 && focus <= 14)
+    heading = "HEADGEAR"
+  if(focus >= 15)
+    heading = "ARSENAL"
+  if(SystemGet(SYS_TINKERWHEEL,id,6) > 1)
+    StringClear(String(1))
+    StringAppend(String(1),"P",2)
+    StringAppendNumber(String(1),owner+1,4)
+    StringAppend(String(1),"  ",3)
+    StringAppend(String(1),heading,16)
+    heading = String(1)
+  Caption(RW_GOLD,-15.46,heading)
+  hint = Info(actor,focus,SystemGet(SYS_TINKERWHEEL,id,5))
+  Caption(WHITE,14.33,hint)
+  SystemSet(SYS_WINDOWSCALE,0,0,scaling)
+  return TRUE

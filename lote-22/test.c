@@ -1,0 +1,80 @@
+// Input-only host tests. Windows exercises the full scripts and renderer.
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <assert.h>
+enum {MAX_LOCAL_PLAYER=4,MAX_CHARACTER=128,PLAYER_DEVICE_KEYBOARD=1,
+      ACTION_STAND=1,ACTION_WALK=2,ACTION_JUMP=21,ACTION_DOUBLE=46,
+      ACTION_SPECIAL_10=42,ACTION_SPECIAL_11=43,ACTION_SPECIAL_12=44};
+static float virtual_x=400,mouse_x=12,mouse_y=12,player_device_xy[4][2];
+static unsigned main_game_frame;
+static unsigned short local_player_character[4]={0,1,2,3};
+static unsigned char main_character_data[128][512],main_character_on[128];
+static unsigned char player_device_type[4], player_device_inventory_toggle[4];
+static unsigned char player_device_button_pressed[4][4],player_device_button_unpressed[4][4];
+#include "wheel.h"
+static void ready(int p){
+    unsigned char *c=main_character_data[p];
+    main_character_on[p]=1;
+    memset(c,0,512);
+    c[204]=3;c[244]=7;c[82]=8;c[164]=255;c[165]=255;c[65]=1;
+    player_device_type[p]=2;
+}
+int main(void){
+    for(int i=0;i<16;i++){
+        float a=i*.3926990817f;
+        for(int j=-9;j<=9;j++){
+            float t=a+j*.01745329252f;
+            assert(kz_wheel_angle(sinf(t),-cosf(t),0)==i+1);
+        }
+        assert(kz_wheel_angle(.07f,.03f,i+1)==0);
+        assert(kz_wheel_angle(sinf(a+.21f),-cosf(a+.21f),i+1)==i+1);
+        assert(kz_wheel_angle(sinf(a+.24f),-cosf(a+.24f),i+1)==(i+1)%16+1);
+    }
+    for(int p=0;p<4;p++){
+        ready(p);
+        unsigned char *c=main_character_data[p];
+        player_device_button_pressed[p][2]=1;
+        assert(kz_wheel_input(p,c));
+        c[65]=43;player_device_button_pressed[p][2]=0;
+        player_device_xy[p][0]=sinf(p*.3926990817f);
+        player_device_xy[p][1]=-cosf(p*.3926990817f);
+        assert(kz_wheel_input(p,c) && kz_wheel_read(p,0)==p+1);
+    }
+    for(int p=0;p<4;p++){
+        float x,y,u;kz_wheel_layout(p,&x,&y,&u);
+        assert(x-13.5*u>=0 && x+13.5*u<=400 && y-16.3*u>=0 && y+16.45*u<=266);
+        assert(kz_wheel_read(p,6)==4);
+    }
+    for(int p=0;p<4;p++){
+        player_device_button_unpressed[p][2]=1;
+        assert(kz_wheel_input(p,main_character_data[p]));
+        assert(kz_wheel_read(p,1)==p+1 && kz_wheel_read(p,1)==-1);
+        assert(!kz_wheel_input(p,main_character_data[p]));
+    }
+    ready(0);unsigned char *c=main_character_data[0];
+    player_device_button_pressed[0][2]=1;player_device_button_unpressed[0][2]=0;
+    player_device_type[0]=1;player_device_xy[0][0]=player_device_xy[0][1]=0;
+    assert(kz_wheel_input(0,c));
+    for(int j=1;j<=16;j++){
+        kz_wheel_aim(0,1,0,1);assert(kz_wheel_read(0,0)==j);
+        kz_wheel_aim(0,0,0,1);
+    }
+    kz_wheel_aim(0,0,1,1);assert(!kz_wheel_read(0,0));
+    for(int j=1;j<=16;j++){
+        mouse_x=200+76*sinf((j-1)*.3926990817f);
+        mouse_y=133-76*cosf((j-1)*.3926990817f);
+        kz_wheel_aim(0,0,0,1);assert(kz_wheel_read(0,0)==j);
+    }
+    mouse_x=201;mouse_y=133;kz_wheel_aim(0,0,0,1);
+    assert(kz_wheel_read(0,1)==0 && kz_wheel_read(0,0)==-1);
+    for(int j=0;j<4;j++){
+        ready(0);assert(kz_wheel_input(0,c)); c[65]=43;c[198]=4;c[199]=64;
+        if(j==0)c[82]=0;
+        if(j==1)c[244]=0;
+        if(j==2)c[164]=c[165]=0;
+        if(j==3)player_device_inventory_toggle[0]=1;
+        assert(!kz_wheel_input(0,c) && !kz_wheels[0].open && !c[198] && !c[199]);
+    }
+    puts("PASS 16 sectors, seam stability, pointer, key steps, center, interruptions and four independent controllers");
+}

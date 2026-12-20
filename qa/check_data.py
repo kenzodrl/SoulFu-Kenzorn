@@ -6,7 +6,7 @@ data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
 src = {p.stem for p in data.glob('*.SRC')}
 run = {p.stem for p in data.glob('*.RUN') if p.stat().st_size}
-assert src == run and len(run) == 260, (len(src), len(run), src ^ run)
+assert src == run and len(run) == 261, (len(src), len(run), src ^ run)
 assert len(list(data.glob('*.SRF'))) == 146
 assert len(list(data.glob('*.DDD'))) == 275
 assert len(list(data.glob('KZ*.JPG'))) == 20
@@ -15,7 +15,7 @@ for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwri
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 260 script pairs, 20 menu tiles, 146 rooms, 275 models')
+print(f'Kenzorn {version}: 261 script pairs, 20 menu tiles, 146 rooms, 275 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -32,7 +32,7 @@ for model in ('KZSNIPER','KZBAZOOK'):
 
 # Inventory frames, radial icons and airborne projectiles in the shipped data.
 for script,prefix,numbers,side in [('ITEMREG','KI',[0,1,2,3,4,15,16],64),
-                                   ('ITINKER','KB',range(17),32),
+                                   ('ITINKER','KB',range(1,9),32),
                                    ('PGRON','KP',[3],32),('PGONNE','KP',[17],32)]:
     for number in numbers:
         key=f'={prefix}{number}'
@@ -51,3 +51,22 @@ for script,models in {
         for ext in ['RUN','SRC']:
             assert (model+'.RDY').encode() in (data/(script+'.'+ext)).read_bytes(), (model,ext)
 print('Workshop: verified 18 mechanical models and 26 icons/projectiles including script links')
+
+# All 16 directions have original, individually keyed and packaged icons.
+wheel=(data/'KZWHEEL.RUN').read_bytes()
+pictures=[str(n) for n in range(17)]+['LOCK','WORN','DONE','BAND','ON','NO','FACE']
+assert len(list(data.glob('=RW*.PCX')))==len(pictures)
+unique=set()
+for key in pictures:
+    icon=(data/f'=RW{key}.PCX').read_bytes()
+    w=int.from_bytes(icon[8:10],'little')+1
+    h=int.from_bytes(icon[10:12],'little')+1
+    assert f'=RW{key}.RGB'.encode() in wheel
+    assert len(icon)==128+w*h+769 and icon[128]==0 and icon[-768:-765]==b'\xff\x00\xff'
+    assert max(icon[128:-769])<192
+    unique.add(icon)
+assert len(unique)==24
+assert b'KZWHEEL.DRAW' in (data/'WSTATUS.RUN').read_bytes()
+assert b'KZWHEEL.PLAN' in (data/'ITINKER.RUN').read_bytes()
+assert b'Workshop open' not in (data/'KZGEAR.RUN').read_bytes()
+print('Single-release Tinker wheel: 24 original keyed images and native draw/commit links')

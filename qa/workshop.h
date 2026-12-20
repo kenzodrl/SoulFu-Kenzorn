@@ -1,21 +1,18 @@
 // Standalone Windows test. The fixture supplies stats and an unobstructed
 // target. Crafting, item events, projectiles and damage run their scripts.
 static void qa_plan(unsigned char *a,int plan) {
-    static const int axes[]={0,8,9,1,5,4,6,2,10};
     unsigned short index=global_item_index;
     global_item_index=7;
     a[65]=a[66]=ACTION_SPECIAL_11;
-    a[199]=axes[plan];
+    qa_wheel_target(local_player_character[0],plan);
     fast_run_script(item_type_script[7],FAST_FUNCTION_UNPRESSED,a);
     a[65]=a[66]=ACTION_STAND; a[199]=0;
     global_item_index=index;
 }
 static void qa_craft(FILE *log,unsigned char *a,int n) {
-    if(!(a[95]&32)) qa_plan(a,0);
-    if(!(a[95]&32)) exit(301);
-    qa_plan(a,n);
+    qa_plan(a,n+8);
     fprintf(log,"PLAN %d level=%u int=%u known=%u state=%u ammo=%u\n",n,a[73],a[88],a[94],a[95],a[226]);fflush(log);
-    if(a[95]&32) exit(302);
+    if((a[95]&32) || kz_wheels[0].open) exit(302);
 }
 static int qa_pings(void) {
     unsigned char *marker=kz_lookup((const KzByte*)"PEXCLAIM",SDF_FILE_IS_RUN);
@@ -27,7 +24,6 @@ static int qa_pings(void) {
 }
 // Set the die immediately before the release, after the menu sound.
 static void qa_hat_roll(FILE *log,unsigned char *a,int plan,int roll) {
-    if(!(a[95]&32)) qa_plan(a,0);
     unsigned int seed=0;
     while(seed<max_random && random_table[seed]%20!=roll-1) seed++;
     if(seed>=max_random) exit(351);

@@ -5,7 +5,7 @@ before,after=map(Path,sys.argv[1:])
 def files(folder):
     return {p.name:p.read_bytes() for p in folder.iterdir()}
 a,b=files(before),files(after)
-assert len(a)==1886 and {'KZGEAR.SRC','KZGEAR.RUN','KZSNIPER.DDD','KZBAZOOK.DDD'}<=a.keys() and a.keys()<=b.keys()
+assert len(a)==1912 and {'KZGEAR.SRC','KZGEAR.RUN','KZSNIPER.DDD','KZBAZOOK.DDD'}<=a.keys() and a.keys()<=b.keys()
 assert {n for n in a if a[n]!=b[n]}=={n+'.'+ext for n in ['WMAIN','WSCREEN','WBUBBLE']+submenus for ext in ('SRC','RUN')}
 tiles={'KZ'+group+str(i)+'.JPG' for group,count in [('A',2),('B',2),('M',8),('D',8)] for i in range(count)}
 assert b.keys()-a.keys()==tiles|{n+'.'+e for n in ('KZINTRO','KZBACK','KZSKIN') for e in ('SRC','RUN')}
@@ -40,7 +40,7 @@ for width,height in [(640,480),(800,600),(1280,720),(1920,1080),(2560,1440),(344
         assert 0<=left<right<=width and 0<=top<bottom<=height
         if rects: assert top>rects[-1][3]
         rects.append((left,top,right,bottom))
-print('Verified 1814 unchanged files, 26 replacements, 26 additions, 8 actions and six viewport calculations.')
+print('Verified 1886 unchanged files, 26 replacements, 26 additions, 8 actions and six viewport calculations.')
 assert all(token not in main for token in ['kzclassic','"Languages"','SYS_KEYPRESSED, 58','KZSKIN.Rect','FILE:=FRANCE','TitleBar('])
 assert main.count('KZSKIN.Caption(')==5
 assert all(main.count('FILE:KZM%d.RGB'%i)==1 for i in range(8))

@@ -137,4 +137,5 @@ int main(int argc,char**argv){
     for(int i:{3,17}){
         Canvas c;c.draw(i);c.save(dir+"KP"+std::to_string(i)+".PCX",32);
     }
+    return 0;
 }

@@ -55,11 +55,11 @@ for level in (10,20,30,40):
 rows[-1][-2:]=['  Turn the page for','  casting costs.']
 insert('BKMAGIC1',11,rows)
 insert('BKGUIDE',19,[
- ['  TINKER  /  RECIPES','',' Hold Tinker. Choose a',' direction, then release',' once the icon appears.','',' Direction   Build    INT',' Up          Ammo      15',' Up right    Gonne     20',' Right       Gronnade  20',' Down right  Flamer    25',' Down        Tanke     25',' Down left   Hedgehog  25',' Left        Recon     25',' Up left     Copter    30'],
- ['  TINKER  /  RISK',''," G'nome: release neutral",' for workshop. Repeat',' to cancel. Aim to build.','',' Copter, 30 INT',' Base chance        25%'," G'nome levels 1-4  35%"," G'nome levels 5-7  40%"," G'nome levels 8+   45%",'',' Leave a helper slot.',' Failure can hurt you',' and cost items.'],
+ ['  TINKER  /  RECIPES','',' Hold Tinker. Aim at an',' icon. Release to build.',' Center cancels.','',' Invention           INT',' Ammo                 15',' Gonne                20',' Gronnade             20',' Flamer               25',' Tanke                25',' Hedgehog             25',' Recon                25',' Copter               30'],
+ ['  TINKER  /  RISK','',' Use the left stick. On',' keyboard, aim the mouse',' or move left and right.','',' Copter, 30 INT',' Base chance        25%'," G'nome levels 1-4  35%"," G'nome levels 5-7  40%"," G'nome levels 8+   45%",'',' Leave a helper slot.',' Failure can hurt you',' and cost items.'],
  ['  EXPLORATION  /  XP','',' Earn XP in battle and',' on your first visit to',' each room. A map shows',' the way. Enter the room',' to claim the reward.','',' Return whenever you',' like. Leaving loot or',' going back costs no XP',' or Diligence.','',' Complete shop requests',' for extra XP.'],
  ['  LEVELS 5 TO 10','',' You can gain every',' level with XP alone.',' Medals are optional.','',' New rooms give more XP',' from level 5. Opening',' a chest also earns XP.','',' Spend five points each',' level. Stats stop at 50.',' Open your status panel',' to see the next target.'],
- ["  G'nome  /  WORKSHOP",'',' Hold Tinker. Wait for',' the icon, then release',' at center. Hold again,',' aim and release.','',' N  Lamp    NE Scanner',' E  Sights  SE Engineer',' S  Pilot   SW Crown',' W  Sniper  NW Bazooka','',' Hats need INT only.',' Try for free. Once made,',' swap or remove at will.'],
+ ["  G'nome  /  WORKSHOP",'',' Hold Tinker once. Aim',' at a hat and release.',' No second button.',' Down clears key input.','',' Lamp       INT 20',' Scanner    INT 25',' Sights     INT 30',' Engineer   INT 35',' Pilot      INT 40',' Crown      INT 50','',' Make and swap for free.'],
  ['  FIELD KIT','',' Scanner marks chests,',' traps and hidden foes.',' Crown repairs your ride.','',' Build with a bag slot.',' Equip in the right hand.',' Repeat to craft ammo.','',' Sniper       Bazooka',' L6  INT 30   L8  INT 35',' 6 rounds     3 rockets',' Max 12       Max 6',' One per shot.'],
 ])
 insert('BKBEAST',19,[
@@ -76,7 +76,7 @@ pages = [
 ('Soldier','Keep your shield ready when you close the gap. Your short sword and body armor give you a steady start.', 'Your party can command one extra helper. Share the front line with a squire.'),
 ('Wizard','Check your first spell before you charge in. You start with either Missile or Poison Cloud.', 'A dagger costs no mana. Save a mana potion for the next crowded room.'),
 ('Healer','You start with a hammer, a shield, Kiss and three healing potions.', 'Stay close enough to help a fallen ally. Watch your own health before you join the front line.'),
-("G'nome",'Keep the Gonne loaded. Hold Tinker and point up to build ammo. Aim up and left for the Copter.', 'Every two INT above 15 add one point of Gonne handling, up to ten. You still need ammo.'),
+("G'nome",'Keep the Gonne loaded. Hold Tinker and point up to build ammo. Choose the Copter icon to fly.', 'Every two INT above 15 add one point of Gonne handling, up to ten. You still need ammo.'),
 ('Elf','Start a fight at range with your enchanted bow. Your two quivers hold ten arrows apiece.', 'Switch to your dagger when enemies close in. Your high DEX is a good reason to keep moving.'),
 ('Mystic','Your short sword is ready even when your mana runs low.', 'Check your starting spell. You have either Knock or Disenchant. Choose new orbs by INT and maximum mana.'),
 ("D'warf",'Let your armor take the first hit. The pick axe needs strength, and you have plenty.', 'Keep your shield close. You start with meat but no healing potion. Visit the shop before a long trip.'),

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-21-clockwork
+      - lote-22-tinker-wheel
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -138,6 +138,11 @@ jobs:
           "$RUNNER_TEMP/forge-icons" source-tree/datadir
           python3 lote-21/fit.py source-tree
           bash lote-21/bounds.sh source-tree
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror lote-22/art.cpp -o "$RUNNER_TEMP/dial"
+          "$RUNNER_TEMP/dial" source-tree/datadir
+          python3 lote-22/apply.py source-tree
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror lote-22/test.c -lm -o "$RUNNER_TEMP/test-wheel"
+          "$RUNNER_TEMP/test-wheel"
           python3 lote-19/test.py source-tree
           gcc -Wall -Wextra -Werror lote-11/test_light.c -o "$RUNNER_TEMP/light"
           "$RUNNER_TEMP/light"
@@ -193,12 +198,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.21.0'
+          test "$(cat ../qa/VERSION)" = '0.22.0'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.21.0 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.22.0 — pacote de teste Windows 64-bit
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
@@ -215,10 +220,9 @@ jobs:
           linha Camera e acione a direção ou o botão desejado. Clique
           em Save Changes e feche o jogo normalmente para gravar as alterações.
 
-          Para testar o G'nome, coloque pontos em INT. Com 30 INT, segure
-          Tinker, aponte na diagonal superior esquerda e solte para tentar
-          montar o Copter. A chance depende do nível. O livro GUIDE mostra
-          as receitas. SPELLS lista os requisitos e o custo dos feitiços.
+          Para testar o G'nome, coloque pontos em INT. Com 30 INT,
+          selecione o ícone do Copter no Tinker para tentar montá-lo.
+          GUIDE explica as receitas e SPELLS mostra o custo dos feitiços.
 
           Progressão
           O XP permite chegar ao nível 10 sem medalhas. Combata, explore
@@ -227,21 +231,21 @@ jobs:
           para trás não reduz o progresso. As medalhas são opcionais.
 
           Oficina do G'nome
-          Equipe o Tinker em Special, segure até aparecer o ícone e solte
-          sem direção. Use novamente e solte na direção da receita.
-          O centro cancela. A primeira tentativa de cada chapéu tem 70%
-          de chance com a INT mínima e ganha 5 pontos percentuais por INT
-          adicional, até 95%. Tente de novo sem custo. Depois de montar,
-          repita a receita para trocar ou retirar sem risco. Use um por vez.
+          Equipe o Tinker em Special. Segure o botão, aponte para um dos
+          16 ícones e solte o mesmo botão para confirmar. Solte no centro
+          para cancelar. A roda fecha sempre que você solta o botão.
 
-          Cima             Lanterna         INT 20
-          Cima e direita   Detector         INT 25
-          Direita          Mira             INT 30
-          Baixo e direita  Engenharia       INT 35
-          Baixo            Piloto           INT 40
-          Baixo e esquerda Coroa de reparo  INT 50
-          Esquerda         Sniper           INT 30   Nível 6
-          Cima e esquerda  Bazuca           INT 35   Nível 8
+          Controle: use o analógico esquerdo. O direito controla a câmera.
+          Teclado: mova o mouse, sem clicar, ou percorra a roda pelas
+          teclas de movimento esquerda e direita. Baixo cancela a seleção.
+          O cadeado mostra um requisito pendente. A marca indica um item
+          aprendido ou uma arma na mochila ou mão direita.
+
+          Chapéus gratuitos, um por vez. A chance de montagem começa
+          em 70% e aumenta 5 pontos por INT adicional, até 95%. Uma vez
+          aprendido, escolha o mesmo chapéu para equipar ou retirar.
+          Lanterna INT 20, Detector 25, Mira 30, Engenharia 35, Piloto 40
+          e Coroa 50. Sniper INT 30 e nível 6. Bazuca INT 35 e nível 8.
 
           O detector sinaliza baús, armadilhas e ameaças ocultas próximas.
           A coroa repara veículos próprios sem gastar munição.
@@ -269,14 +273,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.21.0-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.21.0-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.22.0-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.22.0-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.21.0-Windows-x64-PORTABLE
-          path: source-tree/SoulFu-Kenzorn-v0.21.0-Windows-x64-PORTABLE.zip
+          name: SoulFu-Kenzorn-v0.22.0-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v0.22.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -300,15 +304,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.21.0-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-v0.22.0-Windows-x64-PORTABLE
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.21.0-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.22.0-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.21.0') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.22.0') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {

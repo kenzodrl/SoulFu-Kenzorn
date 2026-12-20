@@ -3,7 +3,7 @@ $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','workshop','gallery','reload','travel','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
+foreach ($phase in 'new','wheel','workshop','gallery','reload','travel','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
@@ -81,6 +81,11 @@ foreach ($view in 'lamp','dowser','sights','smith','wings','crown','siege','reco
     }
 }
 Assert-GameEvidence gallery '^PASS gallery attachments'
+Assert-GameEvidence wheel '^PASS one press ' 6
+Assert-GameEvidence wheel '^PASS wheel movement restored'
+foreach ($frame in 'wheel-neutral','wheel-locked','workshop','wheel-sniper','wheel-mouse','wheel-keys','wheel-exit') {
+    if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
+}
 Assert-GameEvidence workshop '^PASS workshop gates'
 Assert-GameEvidence workshop '^PASS rig effects'
 Assert-GameEvidence workshop '^PASS separate reserves'

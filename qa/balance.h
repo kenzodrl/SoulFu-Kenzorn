@@ -63,6 +63,7 @@ static int qa_gnome_build(FILE *trace,int id,float *height) {
     if(seed>=max_random) exit(234);
     next_random=seed;
     hero[199]=10;
+    qa_wheel_target(id,8);
     hero[65]=hero[66]=ACTION_SPECIAL_11;
     global_item_index=7;
     fast_run_script(item_type_script[7],FAST_FUNCTION_UNPRESSED,hero);
