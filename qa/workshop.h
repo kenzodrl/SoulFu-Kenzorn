@@ -67,7 +67,7 @@ static void qa_scan(FILE *log,int id) {
     old=qa_pings();
     fast_run_script(player,FAST_FUNCTION_REFRESH,a);
     if(qa_pings()-old!=close-2) exit(314);
-    float far=xyz[0]-40;memcpy(foe,&far,4);foe[78]=TEAM_MONSTER;
+    float distant_x=xyz[0]-40;memcpy(foe,&distant_x,4);foe[78]=TEAM_MONSTER;
     old=qa_pings();fast_run_script(player,FAST_FUNCTION_REFRESH,a);
     if(qa_pings()-old!=close-2) exit(315);
     unsigned char *s=kz_lookup((const KzByte*)"PTRAP\0\0\0",SDF_FILE_IS_RUN);
