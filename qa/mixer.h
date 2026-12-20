@@ -21,6 +21,13 @@ static void qa_mixer(FILE *trace) {
     if(SDL_GetAudioStatus()!=SDL_AUDIO_PLAYING) exit(262);
     SDL_PauseAudio(1);
     short data[SDL_BUFFER_SIZE];
+    int previous=0;
+    for(int x=0;x<=64*32768;x++) {
+        int y=kz_limit_sample(x);
+        if(y<previous || y>=32767 || kz_limit_sample(-x)!=-y || (x<=24576 && y!=x)) exit(282);
+        previous=y;
+    }
+    fprintf(trace,"PASS smooth limiter on full 64-channel amplitude range\n");fflush(trace);
     int total=0;
     for(int i=0;i<17;i++) {
         qa_audio_reset();
@@ -41,7 +48,7 @@ static void qa_mixer(FILE *trace) {
             }
         }
         fprintf(trace,"MIX %s notes=%d nonzero=%d peak=%d\n",scores[i],music_num_note,frames,peak);fflush(trace);
-        if(!frames || !peak) exit(266);
+        if(!frames || !peak || peak>=32767) exit(266);
     }
     if(total!=6349) exit(267);
     qa_audio_reset();

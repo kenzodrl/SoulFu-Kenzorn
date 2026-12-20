@@ -48,6 +48,7 @@ static void qa_key(int scan) {
 #include "books.h"
 #include "balance.h"
 #include "travel.h"
+#include "doors.h"
 #include "camera.h"
 #include "shop.h"
 #include "merchant.h"
@@ -329,6 +330,8 @@ static void qa_tick(void) {
                 if(map_current_room!=0) exit(201);
                 qa_image("returned.bmp");
                 qa_classes(trace,id);
+                qa_gonne(trace,id);
+                qa_doors(trace,id);
                 QA_NEXT(30,"town round trip retained player identity and HUD");
             }
         }

@@ -26,9 +26,24 @@ static int qa_books(FILE *trace,unsigned char *hero) {
     }else if(step==3 && book){
         if(which==0) qa_image("guide.bmp");
         if(which==1) qa_image("spells.bmp");
+        if(which<2) {
+            // Render late chapters without simulating seven more turns.
+            unsigned short turn=which==0 ? 256 : 224;
+            memcpy(book+12,&turn,2);
+            step=4;
+        } else {
+            book[20]=255;
+            step=6;
+        }
+    }else if(step==4 && book) {
+        step=5;
+    }else if(step==5 && book) {
+        if(kz_word(book+12)!=(which==0 ? 256 : 224)) exit(279);
+        qa_image(which==0 ? "gnome-guide.bmp" : "spell-costs.bmp");
+        fprintf(trace,"PASS rendered %s late chapter index %u\n",titles[which],kz_word(book+12)>>4);
         book[20]=255;
-        step=4;
-    }else if(step==4 && !book) {
+        step=6;
+    }else if(step==6 && !book) {
         step=0; wait=0;
         if(++which==5) {
             fprintf(trace,"PASS 5 books identify, open, turn pages and close\n"); fflush(trace);

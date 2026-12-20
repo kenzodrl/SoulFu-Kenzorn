@@ -77,3 +77,38 @@ static int qa_gnome_build(FILE *trace,int id,float *height) {
     }
     exit(237);
 }
+
+// Compare the actual IGONNE callback at equal DEX and identical ammunition.
+// Keep the original inventory and class for the rest of the traversal probe.
+static void qa_gonne(FILE *trace,int player) {
+    unsigned char *hero=main_character_data[player],prior[CHARACTER_SIZE];
+    unsigned short index=global_item_index, grip=weapon_setup_grip;
+    memcpy(prior,hero,sizeof prior);
+    if(!item_type_script[8]) exit(280);
+    const unsigned char intelligence[]={15,30,35,50,50};
+    const unsigned char dexterity[]={10,10,10,10,47};
+    const unsigned char gnome_delay[]={64,53,48,48,0};
+    for(int cls=0;cls<8;cls++) {
+        for(int j=0;j<5;j++) {
+            hero[204]=cls;hero[73]=10;hero[87]=dexterity[j];hero[88]=intelligence[j];
+            hero[65]=hero[66]=ACTION_STAND;
+            hero[196]=hero[197]=0;
+            hero[224]=21; // ITEM_AMMO_9 triggers the long reload.
+            hero[243]=8;
+            global_item_index=8;
+            weapon_setup_grip=MODEL_RIGHT_FILE;
+            fast_run_script(item_type_script[8],FAST_FUNCTION_EVENT,hero);
+            int delay=kz_word(hero+196);
+            int expected=cls==3 ? gnome_delay[j] : (j==4 ? 5 : 64);
+            if(cls==3 || cls==0) {
+                fprintf(trace,"GONNE class=%d dex=%d int=%d delay=%d expected=%d\n",cls,dexterity[j],intelligence[j],delay,expected);
+                fflush(trace);
+            }
+            if(hero[65]!=29 || delay!=expected) exit(281);
+        }
+    }
+    memcpy(hero,prior,sizeof prior);
+    global_item_index=index;
+    weapon_setup_grip=grip;
+    fprintf(trace,"PASS 40 Gonne reload checks across eight classes at level 10\n");fflush(trace);
+}

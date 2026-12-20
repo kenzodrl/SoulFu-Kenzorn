@@ -46,3 +46,19 @@ p.write_text(s.replace(marker,marker+'''
         kz_one_shot[channel]=(!loop_data && !start_delay);
         kz_origin_pan[channel]=pan;
         kz_origin_volume[channel]=volume;'''),encoding='latin1')
+# Keep quiet passages bit exact. Above 75% scale a continuous curve with
+# initial slope 1 leaves headroom for overlapping louder samples. Widen
+# before negating to keep even the most negative signed input in range.
+s=p.read_text('latin1')
+marker='void copy_sound_buffer_to_sdl(void *udata, Uint8 *stream, int len)\n{'
+assert s.count(marker)==1 and s.count('clip(-32767, value, 32767);')==2
+s=s.replace(marker,'''static int kz_limit_sample(int sample)
+{
+    if(sample>=-24576 && sample<=24576) return sample;
+    long long over=(sample<0 ? -(long long)sample : sample)-24576;
+    int value=24576+(int)((8191*over)/(8191+over));
+    return sample<0 ? -value : value;
+}
+
+'''+marker)
+p.write_text(s.replace('clip(-32767, value, 32767);','value = kz_limit_sample(value);'),encoding='latin1')

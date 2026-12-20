@@ -41,3 +41,49 @@ $reference = (Get-FileHash "$dir/reference.bmp").Hash
 $pilot = (Get-FileHash "$dir/pilot.bmp").Hash
 if ($reference -eq $pilot) { throw 'No pixel change detected in town pilot' }
 Write-Host "PASS distinct reference and pilot captures"
+
+# Cross-check the evidence from this exact run before accepting the package.
+$proof = [ordered]@{
+    version = (Get-Content "$dir/VERSION" -Raw).Trim()
+    commit = (Get-Content "$dir/BUILD-COMMIT.txt" -Raw).Trim()
+    execution = 'Windows Server 2022, instrumented executable, scripted input and SDL dummy audio'
+    checks = [ordered]@{}
+    pending = @('Physical controls and co-op', 'Listening test', 'Campaign and class playtests', 'Manual Windows 11 coverage')
+}
+function Assert-GameEvidence([string]$phase, [string]$pattern, [int]$count = 1) {
+    $found = @(Select-String -Path "$dir/$phase.log" -Pattern $pattern)
+    if ($found.Count -ne $count) { throw "Expected $count in $phase for $pattern, found $($found.Count)" }
+    $proof.checks["$phase $pattern"] = $found.Count
+}
+Assert-GameEvidence new '^PASS verified previous save in backup'
+Assert-GameEvidence reload '^PASS 5 books'
+Assert-GameEvidence reload '^PASS rendered (GUIDE|SPELLS) late chapter' 2
+Assert-GameEvidence travel '^PASS 40 Gonne reload'
+Assert-GameEvidence travel '^PASS wooden door key check'
+Assert-GameEvidence travel '^PASS town round trip'
+foreach ($class in 'Soldier','Wizard','Healer','Gnome','Elf','Mystic','Dwarf','Hubbin') {
+    Assert-GameEvidence travel "^HIT $class actual="
+    Assert-GameEvidence travel "^PASS $class damage, progression 1-10, five badge gates, 45 points and cap"
+}
+Assert-GameEvidence resume '^PASS area save restored room'
+Assert-GameEvidence shop '^PASS both pet shop rows'
+Assert-GameEvidence merchant '^PASS WSTATUS full bag'
+Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request state after reload)' 3
+Assert-GameEvidence gnome '^GNOME level=[0-9]+ int=30 .*d20=7'
+Assert-GameEvidence gnome '^PASS mounted Copter gained altitude'
+Assert-GameEvidence recover '^PASS Tinker Copter threshold'
+Assert-GameEvidence recover '^PASS restored name, class, HP and HUD'
+Assert-GameEvidence damaged '^PASS invalid save cannot enter game'
+Assert-GameEvidence damaged '^PASS 32 generated maps'
+foreach ($index in 1..4) { Assert-GameEvidence camera "^PASS P$index SDL right stick" }
+Assert-GameEvidence camera '^PASS manual remaps'
+Assert-GameEvidence profile '^PASS saved custom P2 controls'
+Assert-GameEvidence mixer '^MIX .* nonzero=[1-9]' 17
+Assert-GameEvidence mixer '^PASS smooth limiter'
+Assert-GameEvidence mixer '^PASS 17 score starts'
+foreach ($name in 'gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
+    if ((Get-Item "$dir/$name.bmp").Length -lt 1024) { throw "Missing capture $name" }
+}
+if ($proof.commit -ne $env:GITHUB_SHA) { throw 'Regression package commit mismatch' }
+$proof | ConvertTo-Json -Depth 4 | Set-Content "$dir/integrated.json" -Encoding utf8
+Write-Host "PASS integrated evidence checks $($proof.checks.Count)"
