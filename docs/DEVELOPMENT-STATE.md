@@ -1,22 +1,32 @@
 # SoulFu: Kenzorn — development state
 
-## Verified baseline (2026-12-19)
-- Source branch: lote-6.2-consolidation.
-- Verified build commit: 4b9ad122f24b18b46df718ea1b692361d19e7d3e.
-- CI run: https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457 — all steps successful.
-- Artifact: 17309494531, expires 2027-01-18. Windows x64 portable package.
-- Static stabilization checks, compilation and ZIP integrity passed. Runtime gameplay not verified.
+## Current work — 19 December 2026
 
-## Development policy
-Use this baseline for subsequent work; retain archives and avoid force pushes. Do not promote untested changes to main. Old save compatibility is not required, but new saves must work reliably. Preserve original visual identity. No routine owner approvals or manual compilation required.
+Use **lote-15.1-traversal** for the next development branch. Build **v0.15.1** is tied to [bbf46d5d](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/bbf46d5d6aecccdaccb49d00aca9edef47cf2414) and [Windows run 50557880480](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50557880480). Portable artifact 17337588883. Extract the inner ZIP and keep all files beside soulfu.exe. The hash refers to the playable ZIP, not the outer Actions download.
 
-## Next gates
-1. Establish repeatable runtime smoke testing (startup, menu, new game, clean exit) and retain logs.
-2. Audit existing gameplay changes and regression coverage before expanding combat and movement.
-3. Implement bounded changes with automated checks, compile, inspect artifacts, document results.
-4. Promote only after validation; preserve rollback references.
+- Filename `SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE.zip`
+- SHA-256 `62141e13fbeb23350572c895966f526289e6ec8fa542b39d83ba828ae4318be9`
+- Preserved refs checked on 19 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
+- Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
-Update this file with actual evidence after each development cycle. Do not equate successful compilation with functional gameplay validation.
+### Evidence and scope
+
+- Integrated in this branch and compiled for Windows x64. The Kenzorn menu, staged save/restore and backup path, helper and mount changes, controller mapping, vehicle fixes, lighting pilot and gameplay patches run together in the portable package.
+- Functional checks in the actual portable executable cover package identity, startup, window and normal exit on Windows Server 2022. The runner extracts the same SDF into a separate diagnostic session. Script and interaction checks use a second instrumented executable with synthetic controls. It is excluded from the ZIP.
+- Executed in the diagnostic engine. Menu, settings, controls, Soldier creation, entry, movement, attack action, saving, confirmation, restart, reload, backup recovery and damaged-file rejection. Companion, mount, vehicle and combat tests use targeted callbacks. Map reachability uses actual generated data.
+- Simulated and static checks are listed per cycle below. No manual Windows 11 playthrough, hardware joystick coverage, full campaign, end-to-end damage balance or multiplayer certification. The pilot stays in TOWN000. The supplied notices and licenses remain in the package. Review third-party distribution rights before publishing.
+- Continue from this branch. Compare its tip with the latest successful run before branching. The docs-only tip may differ from the recorded executable commit. The workflow selects a development branch by name. Change that selector on the next branch and synchronize the version in qa/VERSION and the workflow. Keep each cycle's output and evidence distinct.
+
+
+### Next engineering priorities
+
+1. Verify in-game pet purchases, failure when the room is full, sale limits and full inventory handling through the shop interface. Add tests for key use, shutters, boss gates and a save after switching areas.
+2. Verify combat damage, rewards and progression for each class, including a natural G'nome run to INT 30. Confirm the Copter in motion. Finish the missing creature animations and compare the pilot on more than one renderer before expanding it.
+3. Continue NPC interactions and quests. Confirm mix levels, voice timing and repetition during battle. Audit remaining hardcoded English and historical spell text alongside the language catalog. Keep the Rogue data layout intact.
+4. Before 1.0, test a complete campaign, multiple local players, real controllers and the portable on Windows 11 x64. Expansion work remains planned after this milestone. Lots 18–25 cover new mechanics, creatures, bosses, doors, towns, camera, network multiplayer and UI.
+
+### Historical baseline
+The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
 
 ## 7.1 audit and 7.2 integration (2026-12-19)
 
@@ -85,3 +95,7 @@ Lote 16 groundwork checks literal audio references in the packaged SDF. Run pyth
 
 ## Lote 15.1 — class and room regression coverage (2026-12-19)
 Branch lote-15.1-traversal. A fifth isolated process loads the original test save before the corruption cases. It attempts a round trip via open doors by supplying a contact and facing direction to the native door event. The scripts perform the actual map transition. It checks the HUD, player identity and positions in the next room and back in town, then creates eight CPLAYER actors using their real class IDs. No changes to the production game beyond the version marker in this cycle. The menu still starts the Soldier in the end-to-end input scenario.
+
+- v0.15.1 bbf46d5d6aecccdaccb49d00aca9edef47cf2414, [run 50557880480](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50557880480). Both jobs passed. Portable 17337588883, regression tools 17337733253, diagnostics 17337244896. Verified the outer artifact digest, inner ZIP, exact 13 entries including the checksum list, x64 imports, commit, SDF, trade decisions, English offsets, book tables, audio references and full offline Ogg decode. The distributed ZIP is 12116142 bytes.
+- The real CDOOR collision callback changed rooms 0 → 2 → 0 through two open exits. After more than 80 simulation ticks in each destination the actor was alive, its name and class were unchanged and its HUD was present. Inspected the menu and both room captures. The return camera shows a dark rectangular threshold and transparent arch from outside the gate. Review the cutaway and camera path in motion before deciding whether to change it.
+- The eight CPLAYER spawns passed HP, base-model and equipped/inventory script checks. The G'nome received Hammer, Gonne, Tinker and three 10-ammo items. Only Soldier was selected through the menu in this test. No physical input, closed-door unlock or full-class campaign inferred. All five diagnostic processes finished with empty standard error. Gameplay checks remain instrumented. Separate unchanged production startup and shutdown were verified on Windows Server 2022.
