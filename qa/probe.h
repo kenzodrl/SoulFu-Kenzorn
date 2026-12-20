@@ -46,6 +46,7 @@ static void qa_key(int scan) {
 }
 
 #include "books.h"
+#include "balance.h"
 #include "travel.h"
 #include "camera.h"
 #include "shop.h"
@@ -54,7 +55,8 @@ static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
     static unsigned ticks;
     static FILE *trace;
-    static float start[2];
+    static float start[2], base_height;
+    static int gnome_test, vehicle;
     static unsigned char expected[18];
     if (!trace) {
         if (!getenv("KZ_TEST_PROFILE") || !getenv("HOME") ||
@@ -62,6 +64,8 @@ static void qa_tick(void) {
         trace = fopen("probe.log","w");
         if (!trace) exit(91);
         loading = getenv("KZ_RELOAD") != NULL;
+        gnome_test = loading && !strcmp(getenv("KZ_RELOAD"),"gnome");
+        if(gnome_test) loading=0;
         camera_test = loading && !strcmp(getenv("KZ_RELOAD"),"camera");
         if(loading && !strcmp(getenv("KZ_RELOAD"),"profile")) camera_test=2;
         if(camera_test) loading=0;
@@ -96,7 +100,7 @@ static void qa_tick(void) {
     case 0:
         if (qa_window("KZINTRO")) qa_key(SDL_SCANCODE_SPACE);
         if (menu && qa_window("WBUBBLE") && frames>2) {
-            if (!loading && !camera_test) qa_image("menu.bmp");
+            if (!loading && !camera_test && !gnome_test) qa_image("menu.bmp");
             if (camera_test!=2 && (player_device_type[0]!=PLAYER_DEVICE_KEYBOARD || !move || !attack)) exit(96);
             fprintf(trace,"shipped bindings move=%d attack=%d\n",move,attack);
             QA_NEXT(1,"main menu and character preview");
@@ -153,17 +157,24 @@ static void qa_tick(void) {
         break;
     case 6:
         if (qa_window("WSPAWN") && qa_window("WLEAVE")) {
-            memset(qa_window("WSPAWN")+38,0,2); // Soldier
+            if(qa_window("WSPAWN")[45]!=8 || !paying_customer) exit(238);
+            unsigned short selection=gnome_test ? (3<<8) : 0;
+            memcpy(qa_window("WSPAWN")+38,&selection,2);
             QA_NEXT(7,"class selection");
         }
         break;
     case 7:
         if (frames>5 && qa_window("WLEAVE")) {
-            qa_image("character.bmp");
+            qa_image(gnome_test?"gnome.bmp":"character.bmp");
             qa_window("WLEAVE")[16]=250; QA_NEXT(8,"start game callback");
         }
         break;
     case 8:
+        if (gnome_test && ready && main_game_frame-ticks>65) {
+            vehicle=qa_gnome_build(trace,id,&base_height);
+            QA_NEXT(31,"Gnome creation, XP and INT purchases, Copter at d20=7");
+            break;
+        }
         if (ready && main_game_frame-ticks>65 && actor[204]==0) {
             memcpy(start,actor,sizeof start);
             qa_map(trace);
@@ -328,6 +339,19 @@ static void qa_tick(void) {
             QA_NEXT(30,"shop transaction checks");
         }
         break;
+    case 31: {
+        unsigned char *v=main_character_data[vehicle];
+        if(!main_character_on[vehicle] || !actor || kz_word(v+106)!=id) exit(239);
+        qa_event(v,FAST_FUNCTION_BUTTONEVENT,0);
+        if(main_game_frame-ticks>20) {
+            float z; memcpy(&z,v+8,4);
+            fprintf(trace,"FLIGHT z=%.2f to %.2f hp=%u\n",base_height,z,v[82]);fflush(trace);
+            if(!isfinite(z) || z<base_height+.2f) exit(240);
+            qa_image("flight.bmp");
+            QA_NEXT(30,"mounted Copter gained altitude across gameplay ticks");
+        }
+        break;
+    }
     case 30:
         if (damaged) qa_worlds(trace);
         fprintf(trace,"COMPLETE\n"); fclose(trace); quitgame=TRUE; break;

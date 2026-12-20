@@ -41,6 +41,7 @@ python3 lote-9/tests.py "$tmp/after"
 python3 lote-12/tests.py "$tmp/after"
 python3 lote-14/books.py "$tmp/after" --check
 python3 lote-15/tests.py "$tmp/after"
+python3 lote-15-balance/check.py "$tmp/after"
 python3 lote-16/audio.py "$tmp/after"
 python3 lote-17/english.py "$tmp/after" --catalog "$tree/english-catalog.json"
 python3 qa/check_data.py "$tmp/after"

@@ -1,0 +1,79 @@
+// Test subjects are freshly spawned CPLAYER actors in the dedicated travel process.
+static void qa_progression(FILE *trace, unsigned char *p, const char *name) {
+    int id=(int)(((uintptr_t)p-(uintptr_t)main_character_data[0])/CHARACTER_SIZE);
+    if(id<0 || id>=MAX_CHARACTER || p[80]<5 || !paying_customer) exit(224);
+    p[73]=1; p[74]=0; memset(p+70,0,2); memset(p+89,0,5);
+    experience_function_character(id,EXPERIENCE_GIVE,50,TRUE);
+    int xp=kz_word(p+70), hp=p[82], resistance=(signed char)p[98];
+    fprintf(trace,"BALANCE %s INT=%u first50=%d bashDef=%d hp=%d\n",name,p[88],xp,resistance,hp);
+    fflush(trace);
+    if(xp!=35+p[88]) exit(225);
+    // Apply the same hit to every starting kit, leaving equipped defenses intact.
+    damage_character(id,DAMAGE_BASH,3,0,TEAM_MONSTER);
+    int loss=hp-p[82];
+    int expected=resistance>3 ? 0 : resistance< -3 ? 6 : 3-resistance;
+    fprintf(trace,"HIT %s actual=%d expected=%d\n",name,loss,expected);fflush(trace);
+    if(loss!=expected || !p[82]) exit(226);
+    for(int level=1;level<10;level++) {
+        if(level>=5) {
+            int before=kz_word(p+70);
+            experience_function_character(id,EXPERIENCE_GIVE,10000,TRUE);
+            if(p[73]!=level || kz_word(p+70)!=before) exit(227);
+            // Test fixture awards the next badge, with Diligence last.
+            const int badges[]={89,91,92,93,90};
+            p[badges[level-5]]=255;
+        }
+        experience_function_character(id,EXPERIENCE_GIVE,10000,TRUE);
+        if(p[73]!=level+1 || p[74]!=5*level || kz_word(p+70)!=level_experience_needed[level]) exit(228);
+    }
+    experience_function_character(id,EXPERIENCE_GIVE,30000,TRUE);
+    if(p[73]!=10 || p[74]!=45 || kz_word(p+70)!=10000) exit(229);
+    fprintf(trace,"PASS %s damage, progression 1-10, five badge gates, 45 points and cap\n",name);fflush(trace);
+}
+
+// A new Gnome via the class menu. XP awards, the stat button and the
+// blueprint release are driven by the probe. Never assign INT directly.
+static int qa_gnome_build(FILE *trace,int id,float *height) {
+    unsigned char *hero=main_character_data[id], *window=qa_window("WSTATUS");
+    unsigned char *status=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    unsigned char *copter=kz_lookup((const KzByte*)"CCOPTER",SDF_FILE_IS_RUN);
+    if(!window || !status || !copter || hero[204]!=3 || hero[73]!=1 || hero[225]!=7) exit(230);
+    int initial=hero[88];
+    fprintf(trace,"GNOME start=%d level=%d points=%d\n",initial,hero[73],hero[74]);fflush(trace);
+    int grants=0;
+    while(hero[88]<30 && grants<4) {
+        experience_function_character(id,EXPERIENCE_GIVE,1000,TRUE);
+        grants++;
+        if(hero[74]!=5) exit(231);
+        while(hero[74] && hero[88]<30) {
+            int before=hero[88];
+            window[13]=1;window[41]=255;
+            fast_run_script(status,FAST_FUNCTION_REFRESH,window);
+            if(hero[88]!=before+1) exit(232);
+        }
+    }
+    window[13]=0;
+    if(hero[88]!=30 || hero[73]!=4 || grants!=3 || hero[74]!=initial-15) exit(233);
+    unsigned int seed=0;
+    while(seed<max_random && random_table[seed]%20!=6) seed++;
+    if(seed>=max_random) exit(234);
+    next_random=seed;
+    hero[199]=10;
+    hero[65]=hero[66]=ACTION_SPECIAL_11;
+    global_item_index=7;
+    fast_run_script(item_type_script[7],FAST_FUNCTION_UNPRESSED,hero);
+    fprintf(trace,"GNOME level=%d int=%d unspent=%d d20=7\n",hero[73],hero[88],hero[74]);fflush(trace);
+    for(int i=0;i<MAX_CHARACTER;i++) {
+        unsigned char *vehicle=main_character_data[i];
+        if(!main_character_on[i] || main_character_script_start[i]!=copter || kz_word(vehicle+76)!=id) continue;
+        if(vehicle[82]!=12 || vehicle[80]!=12 || !(kz_word(vehicle+60)&CHAR_CAN_BE_MOUNTED)) exit(235);
+        memcpy(height,vehicle+8,4);
+        memcpy(vehicle+106,&id,2);
+        memcpy(hero+164,&i,2);
+        hero[65]=hero[66]=ACTION_RIDE;
+        qa_event(vehicle,FAST_FUNCTION_EVENT,EVENT_MOUNTED);
+        if(vehicle[78]!=hero[78]) exit(236);
+        return i;
+    }
+    exit(237);
+}

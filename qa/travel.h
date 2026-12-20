@@ -51,6 +51,7 @@ static void qa_classes(FILE *trace,int player) {
         }
         if(i==3 && (p[225]!=7 || p[226]!=20 || p[227]!=20 || p[228]!=20 ||
                     p[242]!=184 || p[243]!=8 || p[88]<15 || p[88]>19)) exit(198);
+        qa_progression(trace,p,names[i]);
     }
     fprintf(trace,"PASS 8 class spawns, HP, models, item scripts and starting Gnome loadout\n");
     fflush(trace);
