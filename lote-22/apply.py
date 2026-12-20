@@ -46,7 +46,7 @@ sub(src/'runsrc.c','                    case SYS_LOCALPLAYER:\n                 
 p=data/'ITINKER.SRC'
 sub(p,'self.action == ACTION_SPECIAL_10 || self.action == ACTION_SPECIAL_11)','self.action == ACTION_SPECIAL_10 || self.action == ACTION_SPECIAL_11 || (self.class == CLASS_GNOME && self.action == ACTION_SPECIAL_12))')
 sub(p,'      PDUST.Effect(1)','      if(self.class == CLASS_GNOME)\n        return TRUE\n      PDUST.Effect(1)')
-region(p,'        if(self.class == CLASS_GNOME && (FileReadByte(self, 95)&32))','        if(expression == 0)','')
+region(p,'        if(self.class == CLASS_GNOME && (FileReadByte(self, 95)&32))','        if(expression == 0)\n          child.image = "FILE:=TINKASK.RGB"','')
 sub(p,'  if(self.action == ACTION_SPECIAL_10)\n    // Too little time...', '''  if(self.class == CLASS_GNOME)
     expression = KZWHEEL.Plan(SystemGet(SYS_TINKERWHEEL, FindIndex(self), 1))
     if(self.action != ACTION_SPECIAL_10 && self.action != ACTION_SPECIAL_11)

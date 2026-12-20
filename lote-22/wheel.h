@@ -2,7 +2,7 @@
 // a Tinker press and consumed by that same button's release. Nothing saved.
 typedef struct {
     int open, actor, button, sector, direction, releasing;
-    unsigned int pressed, step;
+    unsigned int pressed, step, release_frame;
     float mx,my;
 } KzWheel;
 static KzWheel kz_wheels[MAX_LOCAL_PLAYER];
@@ -64,17 +64,26 @@ static void kz_wheel_clear(int p) {
     KzWheel *w=kz_wheels+p;
     if(w->open && w->actor<MAX_CHARACTER && main_character_on[w->actor]){
         unsigned char *c=main_character_data[w->actor];
+        if(c[204]==3 && (c[242+w->button]==7 || kz_wheel_pose(c[65]))){
+            c[198]&=~(17<<w->button);c[199]&=~(16<<w->button);
+        }
         if(c[204]==3 && kz_wheel_pose(c[65])){
             c[65]=ACTION_SPECIAL_12;c[66]=ACTION_STAND;
-            c[198]&=~(17<<w->button);c[199]&=~(16<<w->button);
         }
     }
     *w=(KzWheel){0};
 }
+// Undo the per-axis walk dead zone before measuring an angle. Otherwise
+// a partially tilted stick collapses intermediate wedges into the axes.
+// Keep zero components at zero, so small motion alone cannot start a craft.
+static float kz_wheel_axis(float value) {
+    if(!value)return 0.f;
+    return (value*(32768.0f-JOY_TOLERANCE)+copysignf(JOY_TOLERANCE,value))/32768.0f;
+}
 static void kz_wheel_aim(int p,float dx,float dy,int keyboard) {
     KzWheel *w=kz_wheels+p;
     if(!keyboard){
-        w->sector=kz_wheel_angle(dx,dy,w->sector);
+        w->sector=kz_wheel_angle(kz_wheel_axis(dx),kz_wheel_axis(dy),w->sector);
         return;
     }
     // Do not select a recipe under a stale pointer. Take control when
@@ -102,11 +111,19 @@ static int kz_wheel_input(int p,unsigned char *c){
     KzWheel *w=kz_wheels+p;
     unsigned short mount,petrified;
     memcpy(&mount,c+164,2);memcpy(&petrified,c+42,2);
-    if(c[204]!=3 || !c[82] || mount<MAX_CHARACTER || petrified ||
-       !player_device_type[p] || player_device_inventory_toggle[p]){
+    if(c[204]==3 && (pause_active || player_device_inventory_toggle[p])){
+        for(int b=0;b<4;b++)if(c[242+b]==7){
+            player_device_button_pressed[p][b]=player_device_button_unpressed[p][b]=0;
+        }
         kz_wheel_clear(p);return 0;
     }
+    if(c[204]!=3 || !c[82] || mount<MAX_CHARACTER || petrified || !player_device_type[p]){
+        kz_wheel_clear(p);return 0;
+    }
+    // Never retain a pending release past a simulation step. A rendered
+    // frame with no simulation step can legitimately defer the callback.
     if(w->open && (w->actor!=id || c[242+w->button]!=7 ||
+        (w->releasing && w->release_frame!=main_game_frame) ||
         (main_game_frame!=w->pressed && !kz_wheel_pose(c[65])))){
         kz_wheel_clear(p);return 0;
     }
@@ -125,6 +142,7 @@ static int kz_wheel_input(int p,unsigned char *c){
         kz_wheel_aim(p,player_device_xy[p][0],player_device_xy[p][1],
                      player_device_type[p]==PLAYER_DEVICE_KEYBOARD);
         w->releasing=player_device_button_unpressed[p][w->button]!=0;
+        if(w->releasing)w->release_frame=main_game_frame;
     }
     return 1;
 }

@@ -50,7 +50,9 @@ for script,models in {
         assert (data/(model+'.DDD')).is_file()
         for ext in ['RUN','SRC']:
             assert (model+'.RDY').encode() in (data/(script+'.'+ext)).read_bytes(), (model,ext)
-print('Workshop: verified 18 mechanical models and 26 icons/projectiles including script links')
+assert all((data/f'=KB{i}.PCX').is_file() for i in range(17))
+assert b'FILE:=KB9.RGB' not in (data/'ITINKER.SRC').read_bytes()
+print('Workshop: verified links for 18 mechanical models and 17 active classic sprites')
 
 # All 16 directions have original, individually keyed and packaged icons.
 wheel=(data/'KZWHEEL.RUN').read_bytes()

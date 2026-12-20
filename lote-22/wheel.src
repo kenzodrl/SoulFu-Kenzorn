@@ -51,7 +51,7 @@ int Purpose(int n)
   if(n == 9)
     return "Light"
   if(n == 10)
-    return "Find danger"
+    return "Scan area"
   if(n == 11)
     return "Fast reload"
   if(n == 12)
@@ -106,7 +106,7 @@ int BadgeArt(int picture, float x, float y, float radius, int tint)
   WindowMegaImage(l,t,r,t,r,b,l,b,0.0,0.0,1.0,1.0,tint,ALPHA_NONE,picture)
 
 int Segment(int actor, int n, int focus, float dx, float dy)
-  int tint, stamp, lit, allowed, pointer
+  int tint, stamp, allowed, pointer
   float radius,tx,ty,sx,sy,xa,ya,xb,yb
   n = Plan(n)
   allowed = Available(actor,n)
@@ -142,15 +142,15 @@ int Segment(int actor, int n, int focus, float dx, float dy)
     BadgeArt(stamp,dx*11.94,dy*11.94,0.82,WHITE)
 
 int Info(int actor, int n, int keys)
-  int chance, rank, tint, stock, limit, hint, prepared
+  int chance, rank, tint, stock, limit, hint
   if(!n)
     BadgeArt(Icon(0),0.0,-1.7,2.8,WHITE)
     if(keys)
-      Caption(RW_GOLD,0.85,"Aim mouse")
-      Caption(WHITE,2.27,"or keys L/R")
+      Caption(RW_GOLD,0.85,"Move mouse")
+      Caption(WHITE,2.27,"Left/Right")
     else
       Caption(RW_GOLD,0.85,"Left stick")
-      Caption(WHITE,2.27,"Aim + let go")
+      Caption(WHITE,2.27,"Aim, let go")
     return "Center cancels"
   BadgeArt(Icon(n),0.0,-3.10,2.15,WHITE)
   Caption(RW_GOLD,-1.12,Title(n))
@@ -163,38 +163,38 @@ int Info(int actor, int n, int keys)
     hint = "Locked"
     rank = KZGEAR.Rank(n-8)
     if(rank)
-      StringAppend(String(0),"Lv ",4)
-      StringAppendNumber(String(0),rank,16)
-      StringAppend(String(0)," ",2)
-    StringAppend(String(0),"INT ",8)
-    StringAppendNumber(String(0),Need(n),16)
+      StringAppend(String(0),"Lv",32)
+      StringAppendNumber(String(0),rank,32)
+      StringAppend(String(0)," ",32)
+    StringAppend(String(0),"INT",32)
+    StringAppendNumber(String(0),Need(n),32)
   else
     if(n <= 8)
       chance = ITINKER.ChanceOfWorking(n,actor.int,actor.class,actor.level)
       chance = KZGEAR.Improve(actor,n,chance)
       chance = (chance/5)*5
       if(chance < 100)
-        hint = "Build / risk HP"
-      StringAppendNumber(String(0),chance,16)
-      StringAppend(String(0),"% chance",12)
+        hint = "Risk HP to build"
+      StringAppendNumber(String(0),chance,32)
+      StringAppend(String(0),"% chance",32)
     if(n >= 9 && n <= 14)
       if(FileReadByte(actor,94)&(2<<(n-8)))
-        StringAppend(String(0),"Free",10)
+        StringAppend(String(0),"Free",32)
         hint = "Release to equip"
         if(KZGEAR.Hat(actor) == n-8)
           hint = "Release to remove"
       else
-        StringAppend(String(0),"Free ",10)
-        StringAppendNumber(String(0),KZGEAR.Odds(actor,n-8),16)
-        StringAppend(String(0),"%",2)
+        StringAppend(String(0),"Free ",32)
+        StringAppendNumber(String(0),KZGEAR.Odds(actor,n-8),32)
+        StringAppend(String(0),"%",32)
     if(n > 14)
       limit = 12
       if(n == 16)
         limit = 6
       stock = KZGEAR.Stock(actor,n+117)
-      StringAppendNumber(String(0),stock,8)
-      StringAppend(String(0)," / ",4)
-      StringAppendNumber(String(0),limit,8)
+      StringAppendNumber(String(0),stock,32)
+      StringAppend(String(0),"/",32)
+      StringAppendNumber(String(0),limit,32)
       if(Owned(actor,n+117))
         hint = "Release to refill"
         if(stock >= limit)
@@ -236,10 +236,10 @@ int Draw(int panel, int actor, int owner)
     heading = "ARSENAL"
   if(SystemGet(SYS_TINKERWHEEL,id,6) > 1)
     StringClear(String(1))
-    StringAppend(String(1),"P",2)
-    StringAppendNumber(String(1),owner+1,4)
-    StringAppend(String(1),"  ",3)
-    StringAppend(String(1),heading,16)
+    StringAppend(String(1),"P",32)
+    StringAppendNumber(String(1),owner+1,32)
+    StringAppend(String(1),"  ",32)
+    StringAppend(String(1),heading,32)
     heading = String(1)
   Caption(RW_GOLD,-15.46,heading)
   hint = Info(actor,focus,SystemGet(SYS_TINKERWHEEL,id,5))

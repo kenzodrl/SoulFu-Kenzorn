@@ -235,7 +235,9 @@ jobs:
           16 ícones e solte o mesmo botão para confirmar. Solte no centro
           para cancelar. A roda fecha sempre que você solta o botão.
 
-          Controle: use o analógico esquerdo. O direito controla a câmera.
+          No controle, aponte com o analógico esquerdo. Se já estiver
+          apontando, basta um toque rápido no Tinker. Um toque com o
+          analógico em repouso cancela. O direito controla a câmera.
           Teclado: mova o mouse, sem clicar, ou percorra a roda pelas
           teclas de movimento esquerda e direita. Baixo cancela a seleção.
           O cadeado mostra um requisito pendente. A marca indica um item

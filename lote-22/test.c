@@ -3,11 +3,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
-enum {MAX_LOCAL_PLAYER=4,MAX_CHARACTER=128,PLAYER_DEVICE_KEYBOARD=1,
+enum {JOY_TOLERANCE=5000,MAX_LOCAL_PLAYER=4,MAX_CHARACTER=128,PLAYER_DEVICE_KEYBOARD=1,
       ACTION_STAND=1,ACTION_WALK=2,ACTION_JUMP=21,ACTION_DOUBLE=46,
       ACTION_SPECIAL_10=42,ACTION_SPECIAL_11=43,ACTION_SPECIAL_12=44};
 static float virtual_x=400,mouse_x=12,mouse_y=12,player_device_xy[4][2];
-static unsigned main_game_frame;
+static unsigned main_game_frame, pause_active;
 static unsigned short local_player_character[4]={0,1,2,3};
 static unsigned char main_character_data[128][512],main_character_on[128];
 static unsigned char player_device_type[4], player_device_inventory_toggle[4];
@@ -19,10 +19,18 @@ static void ready(int p){
     memset(c,0,512);
     c[204]=3;c[244]=7;c[82]=8;c[164]=255;c[165]=255;c[65]=1;
     player_device_type[p]=2;
+    player_device_inventory_toggle[p]=pause_active=0;
 }
 int main(void){
     for(int i=0;i<16;i++){
         float a=i*.3926990817f;
+        for(int tilt=42;tilt<=100;tilt++){
+            float x=sinf(a)*tilt*.01f, y=-cosf(a)*tilt*.01f;
+            float h=copysignf(fmaxf(0,fabsf(x)*32768-JOY_TOLERANCE)/(32768-JOY_TOLERANCE),x);
+            float v=copysignf(fmaxf(0,fabsf(y)*32768-JOY_TOLERANCE)/(32768-JOY_TOLERANCE),y);
+            kz_wheel_aim(0,h,v,0);
+            assert(kz_wheels[0].sector==i+1);
+        }
         for(int j=-9;j<=9;j++){
             float t=a+j*.01745329252f;
             assert(kz_wheel_angle(sinf(t),-cosf(t),0)==i+1);
@@ -68,12 +76,21 @@ int main(void){
     }
     mouse_x=201;mouse_y=133;kz_wheel_aim(0,0,0,1);
     assert(kz_wheel_read(0,1)==0 && kz_wheel_read(0,0)==-1);
-    for(int j=0;j<4;j++){
+    for(int j=0;j<7;j++){
+        player_device_button_pressed[0][2]=1;player_device_button_unpressed[0][2]=0;
         ready(0);assert(kz_wheel_input(0,c)); c[65]=43;c[198]=4;c[199]=64;
         if(j==0)c[82]=0;
         if(j==1)c[244]=0;
         if(j==2)c[164]=c[165]=0;
         if(j==3)player_device_inventory_toggle[0]=1;
+        if(j==4)pause_active=1;
+        if(j==5)player_device_type[0]=0;
+        if(j==6){
+            player_device_button_unpressed[0][2]=1;
+            assert(kz_wheel_input(0,c));
+            assert(kz_wheel_input(0,c)); // no simulation between two renders
+            main_game_frame++; // deliberately skip Unpressed
+        }
         assert(!kz_wheel_input(0,c) && !kz_wheels[0].open && !c[198] && !c[199]);
     }
     puts("PASS 16 sectors, seam stability, pointer, key steps, center, interruptions and four independent controllers");

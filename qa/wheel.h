@@ -8,6 +8,27 @@ static void qa_wheel_target(int id,int recipe){
     kz_wheels[0]=(KzWheel){.open=1,.actor=id,.button=2,.releasing=1,
         .sector=n?kz_wheel_angle(sinf(a),-cosf(a),0):0};
 }
+// Route a half-tilt through the normal SDL mapping, with Tinker in
+// Special 2. The scanner at 157.5 degrees used to bias towards south.
+static void qa_wheel_pad(int mode){
+    if(mode==1){
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1");
+        if(SDL_NumJoysticks() || SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,6,24,1)!=0)exit(379);
+        input_read();
+        if(num_joystick!=1)exit(380);
+        player_device_type[0]=PLAYER_DEVICE_JOYSTICK_1;
+        for(int j=0;j<5;j++)player_device_button[0][j]=j==3?3:0;
+    }
+    SDL_Joystick *joy=joystick_structure[0];
+    if(SDL_JoystickSetVirtualAxis(joy,0,mode?6270:0)<0 ||
+       SDL_JoystickSetVirtualAxis(joy,1,mode?15137:0)<0 ||
+       SDL_JoystickSetVirtualButton(joy,2,mode==1)<0)exit(381);
+    SDL_JoystickUpdate();
+    input_read();
+    input_update();
+    if(mode==1 && !player_device_button_pressed[0][3])exit(382);
+    if(mode==2 && !player_device_button_unpressed[0][3])exit(383);
+}
 // Drive complete cycles across simulation frames using the production
 // per-player input, CPLAYER button handler, Tinker and WSTATUS renderer.
 static int qa_wheel_session(FILE *log,int id) {
@@ -15,21 +36,29 @@ static int qa_wheel_session(FILE *log,int id) {
     static unsigned int tick;
     static float x0,y0;
     unsigned char *hero=main_character_data[id];
-    const char *name[]={"wheel-neutral","wheel-locked","workshop","wheel-sniper","wheel-mouse","wheel-keys"};
-    const int expect[]={0,6,8,5,7,1};
-    int n=expect[trial];
-    int key=trial>=4;
+    const char *name[]={"wheel-neutral","wheel-locked","workshop","wheel-sniper","wheel-mouse","wheel-keys",
+                        "wheel-half","wheel-tap","wheel-tap-neutral"};
+    const int expect[]={0,6,8,5,7,1,8,8,0};
+    int n=expect[trial],b=trial>=4?3:2;
+    int key=trial==4 || trial==5;
     mouse_x=13;mouse_y=20;
     player_device_type[0]=key?PLAYER_DEVICE_KEYBOARD:2;
-    player_device_xy[0][0]=player_device_xy[0][1]=0;
+    if(trial!=6)player_device_xy[0][0]=player_device_xy[0][1]=0;
     if(step==0){
         if(hero[65]!=ACTION_STAND && hero[65]!=ACTION_WALK)return 0;
-        hero[244]=7;hero[225]=0;
+        hero[244]=b==2?7:1;hero[245]=b==3?7:1;hero[225]=0;
         hero[73]=trial<2?5:10;hero[88]=trial<2?25:50;
         if(trial==2)hero[94]=8; // already learned Scanner
-        if(trial==0){memcpy(&x0,hero,4);memcpy(&y0,hero+4,4);}
-        player_device_button_pressed[0][2]=1;down++;
+        if(trial==6)qa_wheel_pad(1);
+        else player_device_button_pressed[0][b]=1;
+        down++;
         tick=main_game_frame;step=1;wait=0;
+        if(trial>=7){
+            // Press and release within one simulation tick. The selected tap
+            // equips the Scanner. The following neutral tap must leave it on.
+            if(n){player_device_xy[0][0]=.383f;player_device_xy[0][1]=.924f;}
+            player_device_button_unpressed[0][b]=1;up++;step=2;
+        }
         return 0;
     }
     if(step==1){
@@ -37,7 +66,7 @@ static int qa_wheel_session(FILE *log,int id) {
             mouse_x=virtual_x*.5f+54;mouse_y=187;
         }else if(trial==5){
             player_device_xy[0][1]=-1;
-        }else if(n || main_game_frame-tick<12){
+        }else if(trial!=6 && (n || main_game_frame-tick<12)){
             float a=(n?n-1:4)*.3926990817f;
             player_device_xy[0][0]=sinf(a);player_device_xy[0][1]=-cosf(a);
         }
@@ -49,21 +78,24 @@ static int qa_wheel_session(FILE *log,int id) {
         qa_image(filename);
         if(trial==4){mouse_x=virtual_x*.5f;mouse_y=133;}
         if(trial==5)player_device_xy[0][1]=1;
-        player_device_button_unpressed[0][2]=1;up++;
+        if(trial==6)qa_wheel_pad(2);
+        else player_device_button_unpressed[0][b]=1;
+        up++;
         step=2;tick=main_game_frame;return 0;
     }
     if(step==2){
+        if(trial==6 && !wait){qa_wheel_pad(0);wait=1;}
         if(main_game_frame-tick<6)return 0;
         if(++wait>30 || kz_wheel_read(id,0)!=-1 || kz_wheel_pose(hero[65]) ||
-           (hero[95]&32) || (hero[198]&68) || (hero[199]&64))exit(372);
+           (hero[95]&32) || (hero[198]&(17<<b)) || (hero[199]&(16<<b)))exit(372);
         if(trial<2 && ((hero[95]&28) || hero[219] || hero[218]))exit(373);
         if(trial==2 && (hero[95]&28)!=8)exit(374);
         if(trial>=3 && (hero[218]!=6 || hero[219]))exit(375);
-        if(trial>=4 && ((hero[95]&28)!=8 || hero[94]!=8))exit(376);
+        if(trial>=4 && ((hero[95]&28)!=(trial==6?0:8) || hero[94]!=8))exit(376);
         fprintf(log,"PASS one press %s closed on release rig=%d ammo=%d/%d\n",
               name[trial],(hero[95]&28)>>2,hero[218],hero[219]);fflush(log);
-        if(trial<5){trial++;step=0;return 0;}
-        if(down!=6 || up!=6)exit(377);
+        if(trial<8){trial++;step=0;return 0;}
+        if(down!=9 || up!=9)exit(377);
         memcpy(&x0,hero,4);memcpy(&y0,hero+4,4);
         tick=main_game_frame;step=3;
     }

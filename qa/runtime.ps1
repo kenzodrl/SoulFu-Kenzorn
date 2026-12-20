@@ -81,9 +81,11 @@ foreach ($view in 'lamp','dowser','sights','smith','wings','crown','siege','reco
     }
 }
 Assert-GameEvidence gallery '^PASS gallery attachments'
-Assert-GameEvidence wheel '^PASS one press ' 6
+Assert-GameEvidence wheel '^PASS one press ' 9
+Assert-GameEvidence wheel '^PASS one press wheel-half closed on release rig=0'
+Assert-GameEvidence wheel '^PASS one press wheel-tap(-neutral)? closed on release rig=2' 2
 Assert-GameEvidence wheel '^PASS wheel movement restored'
-foreach ($frame in 'wheel-neutral','wheel-locked','workshop','wheel-sniper','wheel-mouse','wheel-keys','wheel-exit') {
+foreach ($frame in 'wheel-neutral','wheel-locked','workshop','wheel-sniper','wheel-mouse','wheel-keys','wheel-half','wheel-exit') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }
 Assert-GameEvidence workshop '^PASS workshop gates'
