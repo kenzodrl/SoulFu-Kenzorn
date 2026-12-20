@@ -134,7 +134,10 @@ jobs:
           python3 lote-18/apply.py source-tree
           python3 lote-19/progress.py source-tree
           python3 lote-19/models.py source-tree
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror lote-21/icons.cpp -o "$RUNNER_TEMP/forge-icons"
+          "$RUNNER_TEMP/forge-icons" source-tree/datadir
           python3 lote-21/fit.py source-tree
+          bash lote-21/bounds.sh source-tree
           python3 lote-19/test.py source-tree
           gcc -Wall -Wextra -Werror lote-11/test_light.c -o "$RUNNER_TEMP/light"
           "$RUNNER_TEMP/light"

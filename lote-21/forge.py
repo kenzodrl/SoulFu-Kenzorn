@@ -87,14 +87,14 @@ class Forge:
     def jewel(self,c,r,h,mat=ARC,axis=Z):
         self.spin(c,axis,[(-h*.45,r*.46,mat),(-.14*h,r,mat),(.15*h,r,mat),(.55*h,r*.09,mat)],mat,6)
 
-    def dial(self,c,axis,r,lens=ARC):
+    def dial(self,c,axis,r,lens=ARC,n=8):
         self.spin(c,axis,[(-.48*r,r*.91,IRON),(-.1*r,r,IRON),(.15*r,r,BRASS),
-                          (.22*r,r*.74,BRASS),(.29*r,r*.63,lens)],lens,8)
+                          (.22*r,r*.74,BRASS),(.29*r,r*.63,lens)],lens,n)
 
-    def boiler(self,c,r,h):
+    def boiler(self,c,r,h,n=8):
         self.spin(c,Z,[(t*h,s*r,m) for t,s,m in [
             (0,.94,IRON),(.13,1,BRASS),(.2,.78,BRASS),(.69,.65,IRON),
-            (.87,1.14,IRON),(.99,1.14,BRASS),(1,.83,BRASS),(.8,.60,IRON)]],IRON)
+            (.87,1.14,IRON),(.99,1.14,BRASS),(1,.83,BRASS),(.8,.60,IRON)]],IRON,n)
 
     def cog(self,c,axis,r,depth,teeth=7):
         # Two stepped rims, with trapezoidal teeth and a contrasting hub.

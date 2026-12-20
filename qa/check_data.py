@@ -29,3 +29,25 @@ for model in ('KZSNIPER','KZBAZOOK'):
     datafile=(data/(model+'.DDD')).read_bytes()
     assert datafile[5:8]==bytes([3,0,3]) and len(datafile)>1000
     assert (model+'.RDY').encode() in (data/'IGONNE.SRC').read_bytes()
+
+# Inventory frames, radial icons and airborne projectiles in the shipped data.
+for script,prefix,numbers,side in [('ITEMREG','KI',[0,1,2,3,4,15,16],64),
+                                   ('ITINKER','KB',range(17),32),
+                                   ('PGRON','KP',[3],32),('PGONNE','KP',[17],32)]:
+    for number in numbers:
+        key=f'={prefix}{number}'
+        icon=(data/(key+'.PCX')).read_bytes()
+        assert icon[:4]==bytes([10,5,1,8]) and icon[8:12]==bytes([side-1,0,side-1,0])
+        assert icon[-769]==12 and len(set(icon[-768:]))>12
+        for ext in ['RUN','SRC']:
+            assert (key+'.RGB').encode() in (data/(script+'.'+ext)).read_bytes(), (key,ext)
+for script,models in {
+    'CPLAYER':'KZLAMP KZDOWSER KZMONO KZSMITH KZWINGS KZCROWN',
+    'IGONNE':'KZPISTOL KZSNIPER KZBAZOOK','IFLAMER':'KZFIRE KZFLASK',
+    'CTANKE':'KZBOILER KZSIEGE KZRECON','CCOPTER':'KZSKIFF',
+    'CKART':'KZBOAR KZSTEAM','CMINIGON':'KZBOLT'}.items():
+    for model in models.split():
+        assert (data/(model+'.DDD')).is_file()
+        for ext in ['RUN','SRC']:
+            assert (model+'.RDY').encode() in (data/(script+'.'+ext)).read_bytes(), (model,ext)
+print('Workshop: verified 18 mechanical models and 26 icons/projectiles including script links')

@@ -73,3 +73,17 @@ for old,name in [('FLAMER','KZFIRE'),('FLAMERB','KZFLASK')]:
     start='    ModelAssign(self+grip, "FILE:'+old+'.RDY")'
     text=(data/'IFLAMER.SRC').read_text('latin1').split(start)[1].split('\n\n')[0]
     replace('IFLAMER',start+text,start+text+'\n    if(self.class == CLASS_GNOME)\n'+mount('grip',name,6,burner))
+
+# Assign each design its own inventory or radial selection art. Leave
+# all shared suit, helmet and elemental overlays available to other items.
+for i,element in [(15,'OICE'),(16,'OFIRE')]:
+    replace('ITEMREG',f'"FILE:=IGONNE.RGB", "FILE:={element}.RGB"',f'"FILE:=KI{i}.RGB", NULL')
+for i,name in enumerate(['ITINKER','IAMMO','IGONNE','IGRON','IFLAMER']):
+    replace('ITEMREG',f'FILE:={name}.RGB',f'FILE:=KI{i}.RGB')
+icons=''.join(f'          if(expression == {i})\n            child.image = "FILE:=KB{n}.RGB"\n'
+              for i,n in enumerate([0,9,10,11,12,13,14,15,16]))
+between('ITINKER','          child.image = "FILE:=ITINKER.RGB"','          return TRUE',icons)
+for i,name in enumerate(['AMM','GON','GRO','FLA','TAN','HOG','REC','COP'],1):
+    replace('ITINKER',f'FILE:=TINK{name}.RGB',f'FILE:=KB{i}.RGB')
+for script,number in [('PGRON',3),('PGONNE',17)]:
+    replace(script,'FILE:=GRON0.RGB',f'FILE:=KP{number}.RGB')
