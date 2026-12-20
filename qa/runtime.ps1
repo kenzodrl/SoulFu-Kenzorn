@@ -61,9 +61,12 @@ Assert-GameEvidence reload '^PASS rendered (GUIDE|SPELLS) late chapter' 2
 Assert-GameEvidence travel '^PASS 40 Gonne reload'
 Assert-GameEvidence travel '^PASS wooden door key check'
 Assert-GameEvidence travel '^PASS town round trip'
+Assert-GameEvidence travel '^PASS level 5 exploration'
+Assert-GameEvidence travel '^PASS chest XP paid once'
+Assert-GameEvidence merchant '^PASS request XP once'
 foreach ($class in 'Soldier','Wizard','Healer','Gnome','Elf','Mystic','Dwarf','Hubbin') {
     Assert-GameEvidence travel "^HIT $class actual="
-    Assert-GameEvidence travel "^PASS $class damage, progression 1-10, five badge gates, 45 points and cap"
+    Assert-GameEvidence travel "^PASS $class damage, progression 1-10, zero required badges, 45 points and cap"
 }
 Assert-GameEvidence resume '^PASS area save restored room'
 Assert-GameEvidence shop '^PASS both pet shop rows'

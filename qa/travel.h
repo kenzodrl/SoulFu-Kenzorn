@@ -1,6 +1,6 @@
 // Test-only traversal. Trigger the native collision event on a real town
 // door in the isolated reload process. Do not edit the graph or force locks.
-static int qa_passage(FILE *trace,int player,int home) {
+static int qa_passage(FILE *trace,int player,int wanted) {
     unsigned char *script=kz_lookup((const KzByte*)"CDOOR\0\0",SDF_FILE_IS_RUN);
     unsigned char *hero=main_character_data[player];
     if(!script) exit(191);
@@ -11,9 +11,11 @@ static int qa_passage(FILE *trace,int player,int home) {
         int d=door[240]&15;
         if(d>=5) continue;
         int dst=kz_word(map_room_data[src]+14+2*d);
-        if(dst>=num_map_room || (home && dst!=0)) continue;
+        if(dst>=num_map_room || (wanted>=0 && dst!=wanted)) continue;
         fprintf(trace,"DOOR %d -> %d slot=%d type=%u action=%u\n",src,dst,d,door[240]>>6,door[66]); fflush(trace);
         if(door[66]!=ACTION_KNOCK_OUT) continue;
+        // Mapping reveals the destination before we actually enter it.
+        if(wanted<0) map_room_data[dst][13]|=128;
         float front[2]; memcpy(front,door+120,sizeof front);
         front[0]=-front[0]; front[1]=-front[1];
         if(front[0]*front[0]+front[1]*front[1]<.25f) continue;
@@ -69,4 +71,30 @@ static void qa_travel_save(FILE *trace,int id) {
     if(!f || fputc(map_current_room,f)==EOF || fclose(f)) exit(212);
     fprintf(trace,"PASS native slot 2 saved after traversal, room=%d actor=%d and camera verified\n",map_current_room,id);
     fflush(trace);
+}
+
+// Controlled collision in the disposable travel world. No edits to the saved slot.
+static void qa_chest_award(FILE *trace,int player) {
+    unsigned char *hero=main_character_data[player];
+    unsigned char *box=qa_creature("CCHEST",player);
+    unsigned short prior=global_bump_char;
+    float basis[6]={0,1,0,-1,0,0}; // spawn at hero.x + 2, facing the hero
+    memcpy(box+108,basis,sizeof basis);
+    box[240]=0;box[65]=box[66]=ACTION_STAND;
+    memset(box+194,0,2);
+    memset(hero+224,0,16);
+    hero[190]=0;memset(hero+176,0,2);
+    int start=kz_word(hero+70);
+    global_bump_char=player;
+    qa_event(box,FAST_FUNCTION_EVENT,EVENT_HIT_CHARACTER);
+    if(kz_word(hero+70)!=start || !box[82]) exit(339);
+    hero[190]=2;
+    qa_event(box,FAST_FUNCTION_EVENT,EVENT_HIT_CHARACTER);
+    fprintf(trace,"CHEST start=%d xp=%d keys=%u hp=%u\n",start,kz_word(hero+70),hero[190],box[82]);
+    fflush(trace);
+    if(kz_word(hero+70)!=start+15 || box[82] || hero[190]!=1) exit(340);
+    qa_event(box,FAST_FUNCTION_EVENT,EVENT_HIT_CHARACTER);
+    if(kz_word(hero+70)!=start+15 || hero[190]!=1) exit(341);
+    global_bump_char=prior;
+    fprintf(trace,"PASS chest XP paid once after successful unlock only\n");fflush(trace);
 }

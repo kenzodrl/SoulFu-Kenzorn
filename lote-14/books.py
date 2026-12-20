@@ -56,13 +56,18 @@ rows[-1][-2:]=['  Turn the page for','  casting costs.']
 insert('BKMAGIC1',11,rows)
 insert('BKGUIDE',19,[
  ['  TINKER  /  RECIPES','',' Hold Tinker. Choose a',' direction, then release',' once the icon appears.','',' Direction   Build    INT',' Up          Ammo      15',' Up right    Gonne     20',' Right       Gronnade  20',' Down right  Flamer    25',' Down        Tanke     25',' Down left   Hedgehog  25',' Left        Recon     25',' Up left     Copter    30'],
- ['  TINKER  /  RISK',''," G'nome: release neutral",' for workshop. Repeat',' to cancel. Aim to build.','',' Copter, 30 INT',' Base chance        25%'," G'nome levels 1-4  35%"," G'nome levels 5-7  40%"," G'nome levels 8+   45%",'',' Leave a helper slot.',' Failure can hurt you',' and cost items.']])
+ ['  TINKER  /  RISK',''," G'nome: release neutral",' for workshop. Repeat',' to cancel. Aim to build.','',' Copter, 30 INT',' Base chance        25%'," G'nome levels 1-4  35%"," G'nome levels 5-7  40%"," G'nome levels 8+   45%",'',' Leave a helper slot.',' Failure can hurt you',' and cost items.'],
+ ['  EXPLORATION  /  XP','',' Earn XP in battle and',' on your first visit to',' each room. A map shows',' the way. Enter the room',' to claim the reward.','',' Return whenever you',' like. Leaving loot or',' going back costs no XP',' or Diligence.','',' Complete shop requests',' for extra XP.'],
+ ['  LEVELS 5 TO 10','',' You can gain every',' level with XP alone.',' Medals are optional.','',' New rooms give more XP',' from level 5. Opening',' a chest also earns XP.','',' Spend five points each',' level. Stats stop at 50.',' Open your status panel',' to see the next target.'],
+ ["  G'nome  /  WORKSHOP",'',' Hold Tinker. Wait for',' the icon, then release',' at center. Hold again,',' aim and release.','',' N  Lamp    NE Scanner',' E  Sights  SE Engineer',' S  Pilot   SW Crown',' W  Sniper  NW Bazooka','',' Each new hat costs 3',' rounds. Repeat to swap',' or take it off for free.'],
+ ['  FIELD KIT','',' The Scanner marks loot,',' traps and hidden foes.',' The Crown spends ammo',' to mend your machines.','',' Build a gun with an',' empty space in your bag.',' Equip in the right hand.','',' Sniper       Bazooka',' L6  INT 30   L8  INT 35',' 6 to build   8 to build',' 2 per shot   3 per shot'],
+])
 insert('BKBEAST',19,[
  ['  LUMPKINS','',' Watch the others when',' a Lumpkin falls. Nearby',' fighters can scatter',' before regrouping.','',' A rider stays mounted.',' A stunned creature does',' not run. The group may',' hold its ground near a',' drop or water.','',' Use the opening to',' help a wounded ally.'],
  ['  ELECTRIC ATTACKS','',' Sparks warn of a shock.',' Move out of the firing',' arc before it strikes.','',' A Watcher can counter',' from up close, even if',' you stand behind it.','',' A blue Spork Wraithe',' uses lightning at range',' and a great sword when',' you close the gap.']])
 assert (root/'BKROGUE.DAT').stat().st_size==7*375
 assert (root/'BKARMS.DAT').stat().st_size==12*375
-print('5 book identities, 8 reference pages, 24 orb requirements and 25x15 bounds checked')
+print('5 book identities, 12 reference pages, 24 orb requirements and 25x15 bounds checked')
 
 # Keep chapter offsets and ornament rows stable. Replace the obsolete
 # Centaur and trap mechanics with roles verified against CPLAYER.
@@ -78,8 +83,8 @@ pages = [
 ('Hubbin','Use Hide to choose your next opening. Your dagger carries poison.', 'You start with two fish and a ring. Mira at the general store will trade three keys for one fish.')]
 guide=root/'BKGUIDE.DAT'
 buf=bytearray(guide.read_bytes())
-assert len(buf)==21*375
-for i,(title,one,two) in enumerate(pages,13):
+assert len(buf)==25*375
+for i,(title,one,two) in enumerate(pages,17):
     pos=i*375
     divider=bytes(buf[pos+25:pos+50])
     assert divider.startswith(b'\x03\x04')
@@ -91,7 +96,7 @@ for i,(title,one,two) in enumerate(pages,13):
     else:
         buf[pos:pos+375]=block
 if not check: guide.write_bytes(buf)
-print('All eight playable class pages checked. Existing book offsets retained.')
+print('All eight playable class pages checked. Checked class page offsets.')
 
 # The ten original spell pages describe an earlier spell system.
 # Pair each entry with the same script used by ITEMREG.

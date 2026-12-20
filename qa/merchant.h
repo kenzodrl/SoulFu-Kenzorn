@@ -39,6 +39,9 @@ static void qa_town_buy(FILE *trace,int id) {
     qa_cash(a,990);qa_town_press(5,0);
     if(kz_word(a+188)!=1000 || a[224]) exit(248);
     fprintf(trace,"PASS WSTATUS full bag, last slot, rejection at 991 and exact sale to 1000\n");fflush(trace);
+    // Keep INT at 15 for a 1:1 base award. Exclude an accidental early unlock.
+    a[88]=15; a[73]=1;
+    memset(a+70,0,2);a[90]=0;
     a[190]=23; a[225]=124;
     qa_town_press(10,0);
     if(a[94]!=1 || a[225]!=124 || a[190]!=23) exit(249);
@@ -47,12 +50,12 @@ static void qa_town_buy(FILE *trace,int id) {
     a[190]=22; qa_town_press(10,0);
     if(a[225] || a[190]!=25 || a[94]!=2) exit(251);
     a[225]=124;qa_town_press(10,0);
-    if(a[225]!=124 || a[190]!=25 || a[94]!=2) exit(252);
+    if(a[225]!=124 || a[190]!=25 || a[94]!=2 || kz_word(a+70)!=60) exit(252);
     fprintf(trace,"PASS Mira request, key capacity, one fish, exact reward and repeat protection\n");fflush(trace);
     qa_town_contact(id,1);
     qa_town_press(10,0);
     if(a[95]) exit(253);
-    a[73]=3;qa_town_press(10,0);
+    a[73]=5;unsigned short xp=1500;memcpy(a+70,&xp,2);qa_town_press(10,0);
     if(a[95]!=1 || a[243]!=144) exit(254);
     qa_cash(a,50);qa_town_press(10,0);
     if(a[95]!=1 || a[243]!=144 || kz_word(a+188)!=50) exit(255);
@@ -65,6 +68,7 @@ static void qa_town_buy(FILE *trace,int id) {
     memset(a+94,0,2);
     if(!kz_load_game(3) || a[94]!=2 || a[95]!=2) exit(259);
     a[239]=144;qa_cash(a,20);qa_town_press(10,0);
-    if(kz_word(a+188)!=20 || a[239]!=144) exit(260);
+    if(kz_word(a+188)!=20 || a[239]!=144 || kz_word(a+70)!=1620) exit(260);
+    fprintf(trace,"PASS request XP once at turn-in, including after reload\n");fflush(trace);
     fprintf(trace,"PASS Bram level gate, equipped item safety, wallet limit, reward and persisted requests in slot 3\n");fflush(trace);
 }

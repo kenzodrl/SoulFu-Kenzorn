@@ -15,20 +15,24 @@ static void qa_progression(FILE *trace, unsigned char *p, const char *name) {
     fprintf(trace,"HIT %s actual=%d expected=%d\n",name,loss,expected);fflush(trace);
     if(loss!=expected || !p[82]) exit(226);
     for(int level=1;level<10;level++) {
-        if(level>=5) {
-            int before=kz_word(p+70);
-            experience_function_character(id,EXPERIENCE_GIVE,10000,TRUE);
-            if(p[73]!=level || kz_word(p+70)!=before) exit(227);
-            // Test fixture awards the next badge, with Diligence last.
-            const int badges[]={89,91,92,93,90};
-            p[badges[level-5]]=255;
+        if(experience_function_character(id,EXPERIENCE_GET_NEEDED,1,TRUE)!=level_experience_needed[level]) exit(227);
+        for(int k=89;k<94;k++) if(p[k]==255) exit(331);
+        if(level==5){
+            int start=kz_word(p+70);
+            experience_function_character(id,EXPERIENCE_GIVE,50,TRUE);
+            int earned=kz_word(p+70)-start;
+            if(earned!=35+p[88]) exit(332);
+            p[90]=255;
+            experience_function_character(id,EXPERIENCE_GIVE,50,TRUE);
+            if(kz_word(p+70)!=start+2*earned) exit(333);
+            p[90]=0;
         }
         experience_function_character(id,EXPERIENCE_GIVE,10000,TRUE);
         if(p[73]!=level+1 || p[74]!=5*level || kz_word(p+70)!=level_experience_needed[level]) exit(228);
     }
     experience_function_character(id,EXPERIENCE_GIVE,30000,TRUE);
     if(p[73]!=10 || p[74]!=45 || kz_word(p+70)!=10000) exit(229);
-    fprintf(trace,"PASS %s damage, progression 1-10, five badge gates, 45 points and cap\n",name);fflush(trace);
+    fprintf(trace,"PASS %s damage, progression 1-10, zero required badges, 45 points and cap\n",name);fflush(trace);
 }
 
 // A new Gnome via the class menu. XP awards, the stat button and the

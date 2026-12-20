@@ -60,7 +60,7 @@ static void qa_tick(void) {
     static unsigned ticks;
     static FILE *trace;
     static float start[2], base_height;
-    static int gnome_test, vehicle, town_test;
+    static int gnome_test, vehicle, town_test,away_room,away_xp,away_diligence;
     static unsigned char expected[18];
     if (!trace) {
         if (!getenv("KZ_TEST_PROFILE") || !getenv("HOME") ||
@@ -296,6 +296,7 @@ static void qa_tick(void) {
             if (resume) {
                 FILE *area=fopen("away.bin","rb");
                 if(!area || fgetc(area)!=map_current_room || fclose(area) || !map_current_room) exit(214);
+                if(!(map_room_data[map_current_room][13]&2) || kz_word(actor+70)<1524 || actor[90]!=41) exit(335);
                 qa_image("resumed.bmp");
                 QA_NEXT(30,"area save restored room, identity, HP, map links and HUD after restart");
                 break;
@@ -312,7 +313,17 @@ static void qa_tick(void) {
             }
             if (travel) {
                 if(map_current_room!=0) exit(199);
-                destination=qa_passage(trace,id,0);
+                // Start the round-trip at level five without any honors.
+                actor[73]=5;actor[88]=15;
+                unsigned short xp=1500;
+                memcpy(actor+70,&xp,2);memset(actor+89,0,5);
+                actor[90]=40;
+                destination=qa_passage(trace,id,-1);
+                away_room=destination;
+                away_xp=kz_word(actor+70);away_diligence=actor[90];
+                fprintf(trace,"EXPLORE room=%d flags=%u level=%u xp=%d diligence=%d\n",destination,map_room_data[destination][13],actor[73],away_xp,away_diligence);
+                fflush(trace);
+                if(away_xp!=1500+24+3*map_room_data[destination][12] || away_diligence!=41 || !(map_room_data[destination][13]&2)) exit(334);
                 QA_NEXT(24,"door collision left town");
                 break;
             }
@@ -331,16 +342,34 @@ static void qa_tick(void) {
             if(stage==24){
                 qa_image("outbound.bmp");
                 qa_travel_save(trace,id);
-                destination=qa_passage(trace,id,1);
+                destination=qa_passage(trace,id,0);
                 QA_NEXT(25,"reverse door callback");
             } else {
                 if(map_current_room!=0) exit(201);
                 qa_image("returned.bmp");
+                if(kz_word(actor+70)!=away_xp || actor[90]!=away_diligence) exit(336);
+                destination=qa_passage(trace,id,away_room);
+                fprintf(trace,"REVISIT room=%d xp=%u diligence=%u\n",destination,kz_word(actor+70),actor[90]);fflush(trace);
+                if(destination!=away_room || kz_word(actor+70)!=away_xp || actor[90]!=away_diligence) exit(337);
+                QA_NEXT(37,"level 5 exploration and free backtracking without duplicate rewards");
+            }
+        }
+        break;
+    case 37:
+        if(ready && main_game_frame-ticks>80) {
+            destination=qa_passage(trace,id,0);
+            QA_NEXT(38,"second return via an open door");
+        }
+        break;
+    case 38:
+        if(ready && main_game_frame-ticks>80) {
+            if(map_current_room==0 && kz_word(actor+70)==away_xp && actor[90]==away_diligence){
                 qa_classes(trace,id);
                 qa_gonne(trace,id);
                 qa_doors(trace,id);
+                qa_chest_award(trace,id);
                 QA_NEXT(30,"town round trip retained player identity and HUD");
-            }
+            } else exit(338);
         }
         break;
     case 23:
