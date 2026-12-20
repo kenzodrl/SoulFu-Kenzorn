@@ -73,6 +73,8 @@ Assert-GameEvidence shop '^PASS both pet shop rows'
 Assert-GameEvidence merchant '^PASS WSTATUS full bag'
 Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request state after reload)' 3
 Assert-GameEvidence workshop '^PASS workshop gates'
+Assert-GameEvidence workshop '^PASS rig effects'
+Assert-GameEvidence workshop '^MODEL KZ(SNIPER|BAZOOK) equipped=1' 2
 Assert-GameEvidence workshop '^PASS scanner chest'
 Assert-GameEvidence workshop '^PASS Sniper single target'
 Assert-GameEvidence gnome '^GNOME level=[0-9]+ int=30 .*d20=7'
@@ -87,7 +89,7 @@ Assert-GameEvidence profile '^PASS saved custom P2 controls'
 Assert-GameEvidence mixer '^MIX .* nonzero=[1-9]' 17
 Assert-GameEvidence mixer '^PASS smooth limiter'
 Assert-GameEvidence mixer '^PASS 17 score starts'
-foreach ($name in 'workshop','lamp','scanner','gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
+foreach ($name in 'sniper','bazooka','workshop','lamp','scanner','gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
     if ((Get-Item "$dir/$name.bmp").Length -lt 1024) { throw "Missing capture $name" }
 }
 if ($proof.commit -ne $env:GITHUB_SHA) { throw 'Regression package commit mismatch' }

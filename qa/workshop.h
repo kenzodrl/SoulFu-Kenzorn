@@ -146,5 +146,100 @@ static void qa_guns(FILE *log,int id) {
     fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
     fprintf(log,"BAZOOKA hp=%d,%d ally=%d far=%d owner=%d/%d\n",targets[0][82],targets[1][82],targets[2][82],targets[3][82],a[82],health);fflush(log);
     if(targets[0][82]>=40 || targets[1][82]>=40 || targets[2][82]!=40 || targets[3][82]!=40 || health!=a[82]) exit(328);
+    for(int i=0;i<4;i++) obj_destroy(targets[i]);
     fprintf(log,"PASS Sniper single target, Bazooka splash, owner and ally safety, cost and dry fire\n");fflush(log);
+}
+
+// Zoom the diagnostic camera for review. The production camera stays unchanged.
+static void qa_gun_pose(FILE *log,int id,int gun) {
+    unsigned char *a=main_character_data[id];
+    a[243]=gun;
+    a[65]=a[66]=ACTION_STAND;
+    unsigned short spin=11500;
+    memcpy(a+56,&spin,2);
+    camera_distance=camera_to_distance=10.0f;
+    fast_run_script(main_character_script_start[id],FAST_FUNCTION_MODELSETUP,a);
+    const char *name=gun==132?"KZSNIPER":"KZBAZOOK";
+    unsigned char *model=kz_lookup((const KzByte*)name,SDF_FILE_IS_RDY);
+    fprintf(log,"MODEL %s equipped=%d\n",name,model && model_slot_get_ptr(a+MODEL_RIGHT_FILE)==model);
+    fflush(log);
+    if(!model || model_slot_get_ptr(a+MODEL_RIGHT_FILE)!=model) exit(342);
+}
+
+static int qa_sights_delay(unsigned char *a){
+    a[65]=a[66]=ACTION_STAND;
+    a[87]=10;a[88]=35;a[224]=21;a[243]=8;
+    a[196]=a[197]=0;
+    global_item_index=8;weapon_setup_grip=MODEL_RIGHT_FILE;
+    fast_run_script(item_type_script[8],FAST_FUNCTION_EVENT,a);
+    return kz_word(a+196);
+}
+
+static float qa_climb(unsigned char *v){
+    float z,hover;
+    memcpy(&z,v+8,4);memset(v+20,0,4);
+    qa_event(v,FAST_FUNCTION_BUTTONEVENT,0);
+    memcpy(&hover,v+20,4);
+    return hover-z;
+}
+
+// All measurements use the production callbacks in the disposable workshop session.
+static void qa_rig_effects(FILE *log,int id) {
+    unsigned char *a=main_character_data[id];
+    int normal=qa_sights_delay(a);
+    qa_craft(log,a,3);
+    int enhanced=qa_sights_delay(a);
+    a[73]=5;
+    int locked=qa_sights_delay(a);
+    fprintf(log,"SIGHTS delay=%d with=%d level5=%d\n",normal,enhanced,locked);fflush(log);
+    if(normal!=48 || enhanced!=40 || locked!=48) exit(343);
+
+    // At level 7 INT 35 the ordinary threshold is 52%, Engineer raises it to 62%.
+    a[73]=7;a[88]=35;
+    qa_craft(log,a,4);
+    unsigned int seed=0;
+    while(seed<max_random && random_table[seed]%20!=11) seed++;
+    if(seed>=max_random) exit(344);
+    next_random=seed;
+    qa_plan(a,8);
+    unsigned char *script=kz_lookup((const KzByte*)"CCOPTER",SDF_FILE_IS_RUN), *v=NULL;
+    int index=0;
+    for(int i=0;i<MAX_CHARACTER;i++){
+        if(main_character_on[i] && main_character_script_start[i]==script && kz_word(main_character_data[i]+76)==id) {
+            v=main_character_data[i];index=i;break;
+        }
+    }
+    if(!v || v[80]!=13 || v[82]!=13) exit(345);
+    fprintf(log,"ENGINEER level=7 int=35 d20=12 hp=%u\n",v[82]);fflush(log);
+    a[73]=10;a[88]=50;
+    memcpy(v+106,&id,2);memcpy(a+164,&index,2);
+    a[65]=a[66]=ACTION_RIDE;
+    qa_event(v,FAST_FUNCTION_EVENT,EVENT_MOUNTED);
+    float base=qa_climb(v);
+    // Replicate switching to the paid Pilot design before riding.
+    a[95]=(a[95]&3)|(5<<2);
+    float piloted=qa_climb(v);
+    fprintf(log,"PILOT target=%.2f with=%.2f\n",base,piloted);fflush(log);
+    if(!isfinite(base)||!isfinite(piloted)||fabsf(base-1.50f)>.001f||fabsf(piloted-1.90f)>.001f) exit(346);
+
+    // Check a distant, unowned, damaged and fully repaired machine.
+    a[95]=(a[95]&3)|(6<<2);
+    unsigned int tick=main_game_frame;main_game_frame=624;
+    unsigned char *player=main_character_script_start[id];
+    memset(a+224,0,16);a[225]=7;a[226]=28;
+    memcpy(v,a,12);v[82]=12;
+    float away;memcpy(&away,a,4);away+=14;memcpy(v,&away,4);
+    fast_run_script(player,FAST_FUNCTION_REFRESH,a);
+    if(v[82]!=12 || a[226]!=28) exit(347);
+    memcpy(v,a,12);memset(v+76,255,2);
+    fast_run_script(player,FAST_FUNCTION_REFRESH,a);
+    if(v[82]!=12 || a[226]!=28) exit(348);
+    memcpy(v+76,&id,2);
+    fast_run_script(player,FAST_FUNCTION_REFRESH,a);
+    fprintf(log,"CROWN hp=%u ammo=%d\n",v[82],30-a[226]);fflush(log);
+    if(v[82]!=13 || a[226]!=29) exit(349);
+    fast_run_script(player,FAST_FUNCTION_REFRESH,a);
+    if(v[82]!=13 || a[226]!=29) exit(350);
+    main_game_frame=tick;
+    fprintf(log,"PASS rig effects Sights, Engineer, Pilot and Crown\n");fflush(log);
 }

@@ -436,7 +436,22 @@ static void qa_tick(void) {
     case 36:
         if(actor && frames>2){
             qa_image("scanner.bmp");
+            qa_gun_pose(trace,id,132);
+            QA_NEXT(39,"Sniper mesh attached");
+        }
+        break;
+    case 39:
+        if(actor && frames>5){
+            qa_image("sniper.bmp");
+            qa_gun_pose(trace,id,133);
+            QA_NEXT(40,"Bazooka mesh attached");
+        }
+        break;
+    case 40:
+        if(actor && frames>5){
+            qa_image("bazooka.bmp");
             qa_guns(trace,id);
+            qa_rig_effects(trace,id);
             QA_NEXT(30,"workshop complete");
         }
         break;
