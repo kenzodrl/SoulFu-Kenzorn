@@ -166,3 +166,26 @@ sub(p,anchor,anchor+'''
         if(SystemGet(SYS_MAPROOM, next_room, MAP_ROOM_SRF) == "FILE:TOWN000.SRF")
           x = (2.0*MAPGEN.GetRoomDoorXYZ(next_room, current_room, 0, 0.0))-MAPGEN.GetRoomDoorXYZ(next_room, current_room, 0, 10.0)
           y = (2.0*MAPGEN.GetRoomDoorXYZ(next_room, current_room, 1, 0.0))-MAPGEN.GetRoomDoorXYZ(next_room, current_room, 1, 10.0)''')
+
+# CASTLE00 occurs only at the river gate in TOWN000. The black interior
+# has its own six vertices, separate from the castle and the walk surface.
+# Its two deep side faces were visible through the cutaway from outside.
+# Give the six existing triangles a single inward-facing plane. Preserve
+# the original UVs, facade, thresholds, vertex count and every other model.
+from struct import pack_into
+from hashlib import sha256
+castle=data/'CASTLE00.DDD'
+gate=bytearray(castle.read_bytes())
+assert sha256(gate).hexdigest()=='d4473ec1cc28c5214183f47d79c2fea57ee94f9b981b44ca1aba21aea32c506a'
+assert [p.name for p in data.glob('*.SRF') if b'CASTLE00.DDD' in p.read_bytes()]==['TOWN000.SRF']
+assert town.count(b'CASTLE00.DDD')==1
+# Texture 27 is excluded from collision heights, shadows and backface lines.
+assert town[tx-32+27] & 35 == 35 and town[tx+8*27:tx+8*28]==b'=CASTLE\0'
+xz=[(-1500,2990),(1500,2990),(-2138,5537),(2148,5537),(-2138,442),(2153,442)]
+for i,(x,z) in enumerate(xz):
+    pack_into('>hhh',gate,20+(24+i)*9,x,-1455,z)
+for a,b,c in [(2,1,0),(2,3,1),(4,0,1),(4,1,5),(5,1,3),(4,2,0)]:
+    x,z=xz[a]
+    assert (xz[b][1]-z)*(xz[c][0]-x)-(xz[b][0]-x)*(xz[c][1]-z)>0
+castle.write_bytes(gate)
+print('Town gate: six inward-facing triangles, no exterior sidewalls')

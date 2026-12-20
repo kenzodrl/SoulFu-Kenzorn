@@ -88,6 +88,7 @@ Assert-GameEvidence field '^PASS two SDL wheels'
 foreach ($frame in 'coop-both','coop-one','coop-done') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }
+Assert-GameEvidence abyss '^PASS door contacts keys=[1-9][0-9]* switches=[0-9]+ bypasses=[0-9]+'
 Assert-GameEvidence abyss '^PASS route edges='
 Assert-GameEvidence abyss '^PASS two native dragons'
 Assert-GameEvidence abyss '^PASS Abyss route complete'

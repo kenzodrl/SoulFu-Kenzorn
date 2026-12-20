@@ -12,6 +12,35 @@ static int qa_room_door(int dst){
     }
     return -1;
 }
+// Use real door and switch callbacks wherever the room supplies them.
+// Scripted contacts and supplied keys still bypass navigation and loot.
+static int qa_try_open(FILE *log,int player,int door){
+    unsigned char *d=main_character_data[door],*h=main_character_data[player];
+    int type=d[240]>>6,plate=-1;
+    unsigned short prior=global_bump_char;
+    global_bump_char=player;
+    if(type==1){
+        memcpy(h,d,12);
+        h[190]=1;
+        qa_event(d,FAST_FUNCTION_EVENT,EVENT_HIT_CHARACTER);
+        if(h[190] || (d[65]!=ACTION_KNOCK_OUT_BEGIN && d[66]!=ACTION_KNOCK_OUT))exit(451);
+    }else if(type==2){
+        for(int i=0;i<MAX_CHARACTER;i++)if(qa_room_script("CBUTTON",i)){
+            plate=i;
+            unsigned char *b=main_character_data[i];
+            memcpy(h,b,12);
+            qa_event(b,FAST_FUNCTION_EVENT,EVENT_JUMPED_ON);
+            break;
+        }
+    }
+    if(d[65]==ACTION_KNOCK_OUT_BEGIN)qa_event(d,FAST_FUNCTION_EVENT,EVENT_TIMER);
+    global_bump_char=prior;
+    int pass=d[66]==ACTION_KNOCK_OUT;
+    fprintf(log,"LOCK room=%d type=%d switch=%d opened=%d\n",map_current_room,type,plate,pass);
+    fflush(log);
+    if(type==1 && !pass)exit(452);
+    return pass?type:0;
+}
 static int qa_route(FILE *log,int player,int *before){
     int seen[255]={0},queue[255]={0},via[255]={0},path[255]={0},tail=1,to=-1,len=0,opened=0;
     if(map_current_room || !num_map_room || num_map_room>255)exit(401);
@@ -30,17 +59,23 @@ static int qa_route(FILE *log,int player,int *before){
     if(to<1 || !(map_room_data[to][13]&MAP_ROOM_FLAG_BOSS))exit(403);
     for(int n=to;n;n=via[n])path[len++]=n;
     *before=via[to];
-    int levels=1;
+    int levels=1,keys=0,buttons=0;
     for(int k=len-1;k>=0;k--){
         int next=path[k],door=qa_room_door(next);
         fprintf(log,"ROUTE %d -> %d door=%d level=%d\n",map_current_room,next,door,map_room_data[next][12]);fflush(log);
         if(door<0)exit(404);
         unsigned char *d=main_character_data[door];
-        if(d[66]!=ACTION_KNOCK_OUT){d[65]=d[66]=ACTION_KNOCK_OUT;opened++;}
+        if(d[66]!=ACTION_KNOCK_OUT){
+            int source=qa_try_open(log,player,door);
+            if(source==1)keys++;
+            else if(source==2)buttons++;
+            else {d[65]=d[66]=ACTION_KNOCK_OUT;opened++;}
+        }
         qa_passage(log,player,next);
         levels|=1<<map_room_data[next][12];
         character_bone_frame_all();
     }
+    fprintf(log,"PASS door contacts keys=%d switches=%d bypasses=%d\n",keys,buttons,opened);
     fprintf(log,"PASS route edges=%d supplied_opens=%d levels=%x final=%d\n",len,opened,levels,to);fflush(log);
     if(map_current_room!=to || map_room_data[to][12]<6 || (levels&127)!=127)exit(405);
     return to;
@@ -57,6 +92,8 @@ static int qa_twin_session(FILE *log,int player){
         return 0;
     }
     if(!hero[82])exit(406);
+    // Hold a wider, normal-range zoom while both dragons are in view.
+    if(stage>=2 && stage<=4)camera_to_distance=52.0f;
     if(now-tick<20)return 0;
     int dragon[2]={-1,-1},plate=-1,count=0;
     for(int i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]){
@@ -109,8 +146,10 @@ static int qa_twin_session(FILE *log,int player){
     }else if(stage==5 && now-tick>=32){
         int gate=qa_room_door(final);
         if(gate<0)exit(412);
-        // Approach was simulated on the way down. Keep that supply here.
-        main_character_data[gate][65]=main_character_data[gate][66]=ACTION_KNOCK_OUT;
+        if(main_character_data[gate][66]!=ACTION_KNOCK_OUT && !qa_try_open(log,player,gate)){
+            fprintf(log,"REVISIT supplied gate opening\n");
+            main_character_data[gate][65]=main_character_data[gate][66]=ACTION_KNOCK_OUT;
+        }
         qa_passage(log,player,final);
         tick=now;stage=6;
     }else if(stage==6 && now-tick>=85){
