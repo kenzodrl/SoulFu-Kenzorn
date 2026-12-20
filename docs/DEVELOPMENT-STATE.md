@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-19-gnome-validation** for the next development branch. The verified Windows x64 package **v0.19.1** comes from [989777e7](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/989777e77d68051631861a0d3ae60a4031cf05d0) and [run 50604070827](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50604070827). Portable artifact 17356527995. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-20-gnome-ammo** for the next development branch. The verified Windows x64 package **v0.20.0** comes from [effca24b](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/effca24b0e00c1b0ff22eba08a98397bc73b21f8) and [run 50613797259](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50613797259). Portable artifact 17360913542. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.19.1-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `486aa6e7b3a0b6fdc4e34f1613d6b61293669814bd0e6ff0adf77818c0877bf5`
+- Filename `SoulFu-Kenzorn-v0.20.0-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `777cb3a2de09077be726aa516e0a0d011fbd69cf5ef85fe583a6d61fbb93e404`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,8 +20,8 @@ Use **lote-19-gnome-validation** for the next development branch. The verified W
 
 ### Next engineering priorities
 
-1. Compare the eight classes on matching late-game routes, including ammunition cost, accuracy, boss time, vehicle uptime and solo versus co-op. Review the distinct weapons from the side and during fire.
-2. Inspect the dark shape at the town gate on return and cover the full campaign, physical gamepads, remapping, Windows 11 display modes and real audio output before a 1.0 decision. Follow [VALIDATION-1.0.md](VALIDATION-1.0.md).
+1. Rework the G'nome workshop with original fantasy steampunk forms in the classic engine. Check silhouettes, weapon grips, hats, fans and mounted movement.
+2. Continue the integrated validation plan with late encounters, physical inputs, real audio, co-op and a full campaign.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -193,3 +193,7 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 
 - Branch lote-20-gnome-ammo from the verified v0.19.1 build and its documentation. The six hats use INT 20/25/30/35/40/50 only. The first build starts at 70% and improves by five percentage points per surplus INT to 95%. Failure leaves the current rig, bag and learned designs intact. Repeat attempts are free. Swapping or removing a learned design needs no roll. Crown repairs no longer cost ammunition.
 - The Sniper and Bazooka retain their level and INT gates. Repeat the same workshop recipe to replenish that gun from the bag or the right hand. Each shot spends one unit from an independent per-player reserve, with no fallback to other ammo. CPLAYER bytes 218 and 219 store cartridges (six per batch up to twelve) and rockets (three up to six). The Gonne still uses regular stacks and the Flamer retains its heat mechanics. A first weapon needs one empty bag slot. Existing gear can be refilled with a full bag.
+
+- Verified v0.20.0 at `effca24b0e00c1b0ff22eba08a98397bc73b21f8`, [run 50613797259](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50613797259). Both Windows jobs passed. Portable 17360913542, diagnostics 17360873921. Checked the archive digest, manifest, build ID, x64 imports, script catalog and offline audio decode. Inner ZIP SHA-256 `777cb3a2de09077be726aa516e0a0d011fbd69cf5ef85fe583a6d61fbb93e404`.
+- The portable window opened and closed normally on Windows Server 2022. The instrumented build completed 13 processes, 50 evidence conditions, 70 matches and empty stderr. Controlled d20 values checked every hat at level 1 with INT just below and at the requirement, no ammo, a failed attempt preserving the previous hat, successful construction, guaranteed free removal, player state and slot 4 reload. A 19 succeeded at the cap and 20 failed. The Crown repaired one point with the ammo stack intact.
+- Full bag, right hand, two refill caps and slot 5 reload passed. Both guns rejected empty shots despite normal ammo and stock for the other gun. Successful shots used one matching unit each. The level 5 round trip again held at 1524 XP and 41 Diligence on revisit. These are automated fixtures with controlled stats, not a full playthrough.
