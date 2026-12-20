@@ -3,7 +3,7 @@ $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','wheel','workshop','gallery','reload','travel','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
+foreach ($phase in 'new','wheel','workshop','gallery','reload','travel','resume','abyss','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
@@ -81,6 +81,12 @@ foreach ($view in 'lamp','dowser','sights','smith','wings','crown','siege','reco
     }
 }
 Assert-GameEvidence gallery '^PASS gallery attachments'
+Assert-GameEvidence abyss '^PASS route edges='
+Assert-GameEvidence abyss '^PASS two native dragons'
+Assert-GameEvidence abyss '^PASS Abyss route complete'
+foreach ($frame in 'abyss-entry','abyss-duel','abyss-one','abyss-victory','abyss-return') {
+    if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
+}
 Assert-GameEvidence wheel '^PASS one press ' 9
 Assert-GameEvidence wheel '^PASS one press wheel-half closed on release rig=0'
 Assert-GameEvidence wheel '^PASS one press wheel-tap(-neutral)? closed on release rig=2' 2
@@ -99,6 +105,7 @@ Assert-GameEvidence gnome '^PASS mounted Copter gained altitude'
 Assert-GameEvidence recover '^PASS Tinker Copter threshold'
 Assert-GameEvidence recover '^PASS restored name, class, HP and HUD'
 Assert-GameEvidence damaged '^PASS invalid save cannot enter game'
+Assert-GameEvidence damaged '^PASS single twin arena'
 Assert-GameEvidence damaged '^PASS 32 generated maps'
 foreach ($index in 1..4) { Assert-GameEvidence camera "^PASS P$index SDL right stick" }
 Assert-GameEvidence camera '^PASS manual remaps'

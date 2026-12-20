@@ -22,7 +22,7 @@ static void qa_worlds(FILE *trace) {
         variants+=changed;
         if(num_map_room<lo) lo=num_map_room;
         if(num_map_room>hi) hi=num_map_room;
-        int stair=0, boss=0, town=0, abyss=0, mine=0;
+        int ending=0, stair=0, boss=0, town=0, abyss=0, mine=0;
         for(int i=0;i<num_map_room;i++) {
             unsigned char *r=map_room_data[i], name[9]={0};
             if(!kz_name(r,name,SDF_FILE_IS_SRF)) exit(173);
@@ -30,6 +30,17 @@ static void qa_worlds(FILE *trace) {
             if(!memcmp(name,"ABYSSST0",8)) stair++;
             if(!memcmp(name,"MINESTN0",8)) mine++;
             if(!memcmp(name,"ABYSS0",6)) abyss++;
+            if(!strcmp((char*)name,"BOSS000")){
+                int degree=0;
+                for(int d=0;d<5;d++){
+                    int peer=kz_word(r+14+2*d);
+                    if(peer>=num_map_room)continue;
+                    if(map_room_data[peer][12]!=r[12] || (map_room_data[peer][13]&MAP_ROOM_FLAG_DUAL_LEVEL))exit(414);
+                    degree++;
+                }
+                if(degree!=1 || !(r[13]&MAP_ROOM_FLAG_BOSS) || r[12]<6 || (r[29]&96))exit(415);
+                ending++;
+            }
             if(r[13]&MAP_ROOM_FLAG_BOSS) boss++;
             if(r[13]&MAP_ROOM_FLAG_TOWN) town++;
             unsigned char *srf=model_slot_get_ptr(r);
@@ -45,8 +56,10 @@ static void qa_worlds(FILE *trace) {
         }
         fprintf(trace,"ROUTE towns=%d bosses=%d mine=%d stair=%d abyss=%d\n",town,boss,mine,stair,abyss);
         fflush(trace);
+        if(ending!=1)exit(416);
         if(!boss || town<2 || !mine || !stair || !abyss) exit(178);
     }
+    fprintf(trace,"PASS single twin arena in 32 worlds plus replay\n");
     if(!variants) exit(179);
     main_video_frame=frame;
     fprintf(trace,"PASS 32 generated maps, range %d..%d rooms, full reachability and seed replay\n",lo,hi);

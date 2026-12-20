@@ -49,6 +49,7 @@ static void qa_key(int scan) {
 #include "books.h"
 #include "balance.h"
 #include "travel.h"
+#include "abyss.h"
 #include "doors.h"
 #include "camera.h"
 #include "shop.h"
@@ -299,6 +300,10 @@ static void qa_tick(void) {
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
             qa_map(trace);
+            if(loading && !strcmp(getenv("KZ_RELOAD"),"abyss")){
+                QA_NEXT(43,"story route from slot one");
+                break;
+            }
             if (resume) {
                 FILE *area=fopen("away.bin","rb");
                 if(!area || fgetc(area)!=map_current_room || fclose(area) || !map_current_room) exit(214);
@@ -468,6 +473,9 @@ static void qa_tick(void) {
             qa_rig_effects(trace,id);
             QA_NEXT(30,"workshop complete");
         }
+        break;
+    case 43:
+        if(actor && qa_twin_session(trace,id)) QA_NEXT(30,"Abyss route complete");
         break;
     case 42:
         if(actor && qa_wheel_session(trace,id)) QA_NEXT(30,"wheel movement restored");
