@@ -7,6 +7,7 @@ ssc="$tree/ssc/ssc"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 "$sdp" -u -n -i "$tree/datafile.sdf" -o "$tmp/before"
+python3 lote-17/english.py "$tmp/before" --prepare
 cp -r native-menu "$tmp/menu"
 cp qa/VERSION "$tmp/menu/VERSION"
 for asset in panels scene dusk; do
@@ -39,6 +40,9 @@ python3 lote-8/tests.py "$tmp/after"
 python3 lote-9/tests.py "$tmp/after"
 python3 lote-12/tests.py "$tmp/after"
 python3 lote-14/books.py "$tmp/after" --check
+python3 lote-15/tests.py "$tmp/after"
+python3 lote-16/audio.py "$tmp/after"
+python3 lote-17/english.py "$tmp/after" --catalog "$tree/english-catalog.json"
 python3 qa/check_data.py "$tmp/after"
 python3 world/audit.py "$tmp/after"
 mv "$tmp/complete.sdf" "$tree/datafile.sdf"
