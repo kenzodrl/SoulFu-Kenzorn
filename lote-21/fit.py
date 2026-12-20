@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'lote-19'))
 from forge import attach,parts
 from hats import HATS,GLASS,hat
-from weapons import hand,flask
+from weapons import hand,flask,burner_socket
 from vehicles import tank_body,turret,copter,hog,engine,repeater
 data=Path(sys.argv[1])/'datadir'
 
@@ -44,6 +44,8 @@ for model in ['KZPISTOL','KZFIRE','KZSNIPER','KZBAZOOK']:
     raw=hand(model)
     original=(data/'GONNE.DDD').read_bytes()
     assert raw[-87:]==original[-87:] and raw[:12]==original[:12]
+    if model=='KZFIRE':
+        raw=burner_socket(raw,(data/'FLAMER.DDD').read_bytes())
     assert len(list(parts(raw)))==3
     (data/(model+'.DDD')).write_bytes(raw)
 
@@ -56,19 +58,19 @@ for i,(name,light) in enumerate(zip(HATS,GLASS),1):
     cap+=f'    if(hat_type == {i})\n'+mount('HAIR',name,6,('DSTEEL','GOLD','DBRONZE',light))
 between('CPLAYER','  if(self.class == CLASS_GNOME)\n    if(KZGEAR.Hat(self) == 1)','  // Give the character a chest and arms...',cap+'\n')
 # Attach a pressure hull only to allied and neutral machines. Keep enemy colors.
-block='  if(!impish)\n'+mount('BASE','KZBOILER',4,('DSTEEL','GOLD','TANKE','NCYAN'))
-block+='    if(subtype == 0)\n'+mount('MOUTH','KZSIEGE',6)+'    else\n'+mount('MOUTH','KZRECON',6)
+block='  if(!impish)\n'+mount('BASE','KZBOILER',4,('DSTEEL','BRONZE','TANKE','NCYAN'))
+block+='    if(subtype == 0)\n'+mount('MOUTH','KZSIEGE',6)+'    else\n'+mount('MOUTH','KZRECON',6,('DSTEEL','GOLD','DGOLD','NCYAN'))
 replace('CTANKE','  // Impish Tanke',block+'\n  // Impish Tanke')
 between('CCOPTER','  ModelAssign(self+MODEL_BASE_FILE, "FILE:COPTER.RDY")','//-----------------------------------------------------------------------',mount('BASE','KZSKIFF',2,('DSTEEL','GOLD','DUCTFAN','NCYAN'))+'\n')
 between('CMINIGON','  ModelAssign(self+MODEL_BASE_FILE, "FILE:MINIGON.RDY")','//-----------------------------------------------------------------------',mount('BASE','KZBOLT',2)+'\n')
 replace('CKART','  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:KARTTIRE.RDY")',
-        '  if(subtype == 1)\n'+mount('CHEST','KZBOAR')+mount('PADS','KZSTEAM')+
+        '  if(subtype == 1)\n'+mount('CHEST','KZBOAR',4,('DSTEEL','GOLD','WOODSHIN','NCYAN'))+mount('PADS','KZSTEAM')+
         '    tire_color = "FILE:DSTEEL.RGB"\n    hubcap_color = "FILE:GOLD.RGB"\n  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:KARTTIRE.RDY")')
 guns=''
 for weapon,name in [('ITEM_GONNE','KZPISTOL'),('132','KZSNIPER'),('133','KZBAZOOK')]:
     guns+=f'    if(self.eqright == {weapon} && self.class == CLASS_GNOME)\n'+mount('grip',name,6)
 between('IGONNE','    if(self.eqright == 132)','//-----------------------------------------------------------------------',guns+'\n')
-burner=('DSTEEL','GOLD','DBRONZE','NYELLOW')
+burner=('DSTEEL','BRONZE','DGOLD','NYELLOW')
 for old,name in [('FLAMER','KZFIRE'),('FLAMERB','KZFLASK')]:
     start='    ModelAssign(self+grip, "FILE:'+old+'.RDY")'
     text=(data/'IFLAMER.SRC').read_text('latin1').split(start)[1].split('\n\n')[0]

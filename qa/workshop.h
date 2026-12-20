@@ -244,11 +244,14 @@ static void qa_rig_effects(FILE *log,int id) {
     if(!v || v[80]!=13 || v[82]!=13) exit(345);
     fprintf(log,"ENGINEER level=7 int=35 d20=12 hp=%u\n",v[82]);fflush(log);
     a[73]=10;a[88]=50;
+    render_fill_temp_character_bone_number(model_slot_get_ptr(v+256));
+    a[64]=temp_character_bone_number[SADDLE_BONE];
+    if(a[64]==255)exit(365);
     memcpy(v+106,&id,2);memcpy(a+164,&index,2);
     a[65]=a[66]=ACTION_RIDE;
     qa_event(v,FAST_FUNCTION_EVENT,EVENT_MOUNTED);
     float base=qa_climb(v);
-    // Replicate switching to the paid Pilot design before riding.
+    // Replicate switching to the learned Pilot design before riding.
     a[95]=(a[95]&3)|(5<<2);
     float piloted=qa_climb(v);
     fprintf(log,"PILOT target=%.2f with=%.2f\n",base,piloted);fflush(log);

@@ -15,7 +15,7 @@ def hat(kind):
                 (7.28,.66,WOOD),(7.49,.32,WOOD),(7.55,.20,BRASS)],BRASS)
         m.dial((0,.76,7.04),Y,.45)
         for side in [-1,1]:
-            m.pipe((side*.22,.86,6.72),(side*.22,.86,7.35),.045,BRASS,n=5)
+            m.pipe((side*.22,.93,6.72),(side*.22,.93,7.35),.045,BRASS,n=5)
             m.pipe((side*.81,-.12,6.71),(side*.22,-.12,7.51),.086,BRASS,n=5)
     elif kind==2:
         # A diviner's fork and crystal compass above a short pointed cap.

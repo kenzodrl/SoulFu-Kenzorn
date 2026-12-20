@@ -1,6 +1,7 @@
 """Clockwork hand weapons. Keep the original three hand poses and attack times."""
 from forge import Forge, X,Y,Z, IRON, BRASS, WOOD, ARC
-from models import Mesh, sniper, bazooka, REST, AIM
+from models import Mesh, sniper, bazooka
+from struct import pack, unpack_from
 
 def fittings(name):
     m=Forge()
@@ -46,6 +47,11 @@ def hand(name):
     mesh.layers[3]=[]
     extra=fittings(name)
     start=len(mesh.xyz)
+    # A compact Gonne and a bell that ends at the stock pilot flame.
+    if name=='KZPISTOL':
+        extra.vertices=[(x*.69,y*.77,z*.77) for x,y,z in extra.vertices]
+    if name=='KZFIRE':
+        extra.vertices=[(x*1.245,y,z) for x,y,z in extra.vertices]
     mesh.xyz+=extra.vertices
     for i,layer in enumerate(extra.palette):
         mesh.layers[i].extend(tuple(t+start for t in tri) for tri in layer)
@@ -58,3 +64,15 @@ def flask(_):
            (1.18,.49,WOOD),(1.32,.51,BRASS),(1.55,.26,IRON),(1.67,.27,BRASS)],ARC)
     m.dial((-.54,.2,.80),(-1,0,0),.29)
     return m
+
+
+def burner_socket(model,flamer):
+    # The original pilot light samples a point between the two joints of
+    # the deployed Flamer. Preserve that exact bone in the new scale.
+    src=unpack_from('>H',flamer)[0]
+    dest=unpack_from('>H',model)[0]
+    frame=unpack_from('>3B2h3h6h4B',flamer,len(flamer)-58)
+    assert frame[2]==1 and frame[-4:]==(0,0,0,0)
+    bones=[round(v*src/dest) for v in frame[8:14]]
+    scaled=pack('>3B2h3h6h4B',*frame[:8],*bones,*frame[-4:])
+    return model[:-58]+scaled+model[-29:]

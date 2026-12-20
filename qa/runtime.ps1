@@ -73,10 +73,14 @@ Assert-GameEvidence shop '^PASS both pet shop rows'
 Assert-GameEvidence merchant '^PASS WSTATUS full bag'
 Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request state after reload)' 3
 Assert-GameEvidence gallery '^PASS capture ' 10
-Assert-GameEvidence gallery '^PASS gallery attachments'
-foreach ($piece in 'lamp','dowser','sights','smith','wings','crown','siege','recon','skiff','boar') {
-    if ((Get-Item "$dir/forge-$piece.bmp").Length -lt 1024) { throw "Missing pose $piece" }
+Assert-GameEvidence gallery '^PASS reverse ' 10
+Assert-GameEvidence gnome '^PASS boarding by collision with correct saddle'
+foreach ($view in 'lamp','dowser','sights','smith','wings','crown','siege','recon','skiff','boar') {
+    foreach ($suffix in '', '-alt') {
+        if ((Get-Item "$dir/forge-${view}${suffix}.bmp").Length -lt 1024) { throw "Missing $view$suffix" }
+    }
 }
+Assert-GameEvidence gallery '^PASS gallery attachments'
 Assert-GameEvidence workshop '^PASS workshop gates'
 Assert-GameEvidence workshop '^PASS rig effects'
 Assert-GameEvidence workshop '^PASS separate reserves'

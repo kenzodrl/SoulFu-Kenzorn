@@ -395,13 +395,21 @@ static void qa_tick(void) {
         }
         break;
     case 31: {
+        mouse_x=12;mouse_y=18;
+        camera_rotation_xy[0]=4800; camera_rotation_xy[1]=3800;
+        camera_distance=camera_to_distance=16.0f;
         unsigned char *v=main_character_data[vehicle];
         if(!main_character_on[vehicle] || !actor || kz_word(v+106)!=id) exit(239);
         qa_event(v,FAST_FUNCTION_BUTTONEVENT,0);
-        if(main_game_frame-ticks>20) {
+        if(main_game_frame-ticks>36) {
             float z; memcpy(&z,v+8,4);
             fprintf(trace,"FLIGHT z=%.2f to %.2f hp=%u\n",base_height,z,v[82]);fflush(trace);
             if(!isfinite(z) || z<base_height+.2f) exit(240);
+            float axes[9],length[3]={0};
+            memcpy(axes,actor+108,sizeof axes);
+            for(int i=0;i<9;i++)length[i/3]+=axes[i]*axes[i];
+            fprintf(trace,"RIDER bone=%d lengths squared=%.3f/%.3f/%.3f\n",actor[64],length[0],length[1],length[2]);fflush(trace);
+            for(int i=0;i<3;i++)if(!isfinite(length[i]) || length[i]<.49f || length[i]>1.69f)exit(366);
             qa_image("flight.bmp");
             QA_NEXT(30,"mounted Copter gained altitude across gameplay ticks");
         }

@@ -1,5 +1,8 @@
 // A separate, disposable G'nome session for checking actual renderer bindings.
 // Only the probe sees these poses, camera distances and actor placements.
+// During vehicle portraits the invisible hero is only a camera target.
+// Suppress its cartoon outline in the probe, leaving the vehicle untouched.
+static int qa_portrait_anchor=-1;
 static void qa_model_slot(FILE *trace,unsigned char *a,int offset,const char *key) {
     unsigned char tag[9]={0};
     memcpy(tag,key,strlen(key));
@@ -37,13 +40,24 @@ static int qa_gallery(FILE *trace,int id) {
             machine[207]=14;machine[169]=0;
         }
     }
-    unsigned short heading=index<6?26000:4100;
+    static const unsigned short headings[]={22400,21300,25300,23400,23900,22200,4100,5600,3750,4700};
+    mouse_x=14; mouse_y=16;
+    qa_portrait_anchor=machine?id:-1;
+    int alternate=count>=9;
+    unsigned short heading=alternate?(index<6?13800:19200):headings[index];
     memcpy(hero+56,&heading,2);
     if(machine){memcpy(machine+56,&heading,2);hero[79]=0;}
     camera_rotation_xy[0]=index<6?0:4800;
-    camera_rotation_xy[1]=index<6?4300:5600;
-    camera_distance=camera_to_distance=index<6?8.5f:17.0f;
-    if(++count<9) return 0;
+    camera_rotation_xy[1]=index<6?(alternate?2900:3950):(alternate?3400:5050);
+    camera_distance=camera_to_distance=index<6?9.1f:16.0f;
+    if(++count!=9 && count!=18) return 0;
+    char path[48];
+    snprintf(path,sizeof path,"forge-%s%s.bmp",poses[index],alternate?"-alt":"");
+    qa_image(path);
+    if(!alternate) {
+        fprintf(trace,"PASS capture %s\n",poses[index]);fflush(trace);
+        return 0;
+    }
     if(index<6) {
         qa_model_slot(trace,hero,424,hats[index]);
         qa_model_slot(trace,hero,MODEL_RIGHT_FILE,weapons[index]);
@@ -66,8 +80,8 @@ static int qa_gallery(FILE *trace,int id) {
         }
         if(!found) exit(364);
     }
-    char path[48];snprintf(path,sizeof path,"forge-%s.bmp",poses[index]);qa_image(path);
-    fprintf(trace,"PASS capture %s\n",poses[index]);fflush(trace);
+    fprintf(trace,"PASS reverse %s\n",poses[index]);fflush(trace);
+    qa_portrait_anchor=-1;
     if(machine){obj_destroy(machine);machine=NULL;}
     count=0;
     return ++index==10;

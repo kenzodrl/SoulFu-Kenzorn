@@ -72,11 +72,20 @@ static int qa_gnome_build(FILE *trace,int id,float *height) {
         if(!main_character_on[i] || main_character_script_start[i]!=copter || kz_word(vehicle+76)!=id) continue;
         if(vehicle[82]!=12 || vehicle[80]!=12 || !(kz_word(vehicle+60)&CHAR_CAN_BE_MOUNTED)) exit(235);
         memcpy(height,vehicle+8,4);
-        memcpy(vehicle+106,&id,2);
-        memcpy(hero+164,&i,2);
-        hero[65]=hero[66]=ACTION_RIDE;
-        qa_event(vehicle,FAST_FUNCTION_EVENT,EVENT_MOUNTED);
-        if(vehicle[78]!=hero[78]) exit(236);
+        // Simulate a short fall onto the freshly made vehicle. The game's
+        // normal collision path must select the saddle and call both scripts.
+        float z=*height+vehicle[175]-.15f,descending=-.1f;
+        memcpy(hero,vehicle,8);memcpy(hero+8,&z,4);memcpy(hero+32,&descending,4);
+        memset(hero+166,0,2);memset(vehicle+166,0,2);
+        character_collide_all();
+        render_fill_temp_character_bone_number(model_slot_get_ptr(vehicle+256));
+        int saddle=temp_character_bone_number[SADDLE_BONE];
+        fprintf(trace,"BOARD rider=%d/%d mount=%d/%d bone=%d/%d flags=%u/%u\n",
+            kz_word(vehicle+106),id,kz_word(hero+164),i,hero[64],saddle,kz_word(hero+60),kz_word(vehicle+60));
+        fflush(trace);
+        if(vehicle[78]!=hero[78] || kz_word(vehicle+106)!=id || kz_word(hero+164)!=i ||
+           saddle==255 || hero[64]!=saddle || hero[65]!=ACTION_RIDE) exit(236);
+        fprintf(trace,"PASS boarding by collision with correct saddle\n");fflush(trace);
         return i;
     }
     exit(237);

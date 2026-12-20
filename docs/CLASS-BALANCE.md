@@ -47,20 +47,22 @@ At 35 INT the handling bonus reaches its cap. Higher INT pays for reliability an
 
 The workshop supersedes the initial proposals for timed tools. Move Tinker from the bag to a Special slot. Hold Tinker until the icon appears and release with no direction. Use Tinker again and release in the desired direction. A second neutral release cancels. The first selection still provides the classic recipes. The map below uses directions relative to the stick or movement keys.
 
-A new hat costs three rounds from the bag. Each character remembers their own paid designs. Repeat a recipe to switch for free, or select the active one to remove it. One hat works at a time. None gives armor or lets the G'nome wear normal helmets. A rig needs its level and INT to remain active.
+Since 0.20.0, assembling a hat requires only the listed INT and a successful d20 roll. The chance is 70% at the threshold, plus five percentage points per extra INT up to 95%. The 50 INT cap keeps the Crown at 70%. A failed attempt spends nothing and preserves the current hat. Once a plan succeeds, it belongs to this character. Select it again to equip it or remove it for free with no further roll. One hat works at a time. A hat grants no armor and remains active while INT meets its threshold. Standard helmets remain unavailable to G'nomes.
 
-| Direction | Recipe | Level | INT | Effect |
+| Direction | Recipe | INT | Level | Effect |
 | --- | --- | ---: | ---: | --- |
-| Up | Lamp | 3 | 20 | Warm light fades over 12 units. Overlapping lamps use the strongest contribution. |
-| Up-right | Scanner | 5 | 25 | Within 24 units, mark unopened chests, trapped chests, mimics, active floor traps and hidden hostiles. No key bypass, disarm or change to invisibility. |
-| Right | Sights | 6 | 30 | Add five handling points to the Gonne family, capped at 50. |
-| Down-right | Engineer | 7 | 35 | Add ten percentage points to eligible vehicle rolls, capped at 90%. Existing thresholds apply. |
-| Down | Pilot | 8 | 40 | Raise the Copter's climb target from 1.50 to 1.90 above its current height. Retain the ceiling. |
-| Down-left | Crown | 10 | 50 | Repair one HP on a nearby owned vehicle within ten units for one bag round per repair, on a 312-frame cycle. |
-| Left | Sniper | 6 | 30 | Six rounds to build, two per shot. Fast single-target shot with a narrower aim cone. |
-| Up-left | Bazooka | 8 | 35 | Eight rounds to build, three per shot. Slower rocket, seven-unit fire burst and longer reload. |
+| Up | Lamp | 20 | Any | Warm light falls off over 12 units. Overlapping lamps use the strongest contribution. |
+| Up-right | Scanner | 25 | Any | Within 24 units, mark unopened chests, trapped chests, mimics, active floor traps and hidden hostiles. Does not unlock, disarm or remove invisibility. |
+| Right | Sights | 30 | Any | Add five handling points to the Gonne family, capped at 50. |
+| Down-right | Engineer | 35 | Any | Add ten percentage points to eligible vehicle rolls, capped at 90%. Existing thresholds apply. |
+| Down | Pilot | 40 | Any | Raise the Copter's requested climb height from 1.50 to 1.90 above its current position, subject to the ceiling. |
+| Down-left | Crown | 50 | Any | Repair 1 HP on one eligible owned vehicle within ten units every 312 frames. Repairs cost nothing. |
+| Left | Sniper | 30 | 6 | Six precision cartridges per batch, maximum twelve. A fast, narrow single-target shot consumes one. |
+| Up-left | Bazooka | 35 | 8 | Three rune rockets per batch, maximum six. A slower shot with a seven-unit fire burst consumes one. |
 
-Crafting a weapon needs an empty slot. Equip it in the right hand and keep ammunition in the bag. Starting with 0.19.1, each weapon has its own three-pose mesh on the Gonne animation. The earlier 0.18.0 and 0.19.0 packages share the Gonne mesh. Hats reuse the classic head models. Test the legibility of the workshop, ammo economy and four simultaneous light sources in real sessions.
+Building a weapon requires one empty bag slot. Building it grants the first batch. Repeat the recipe with that weapon in the bag or right hand to refill its own reserve even with a full bag. A character keeps their own ammunition when trading a gun. The Gonne still uses classic stacks. The Flamer uses heat. Monitor refill opportunities between encounters before changing caps.
+
+The 0.21 workshop uses six purpose-built hat meshes, four distinctive handheld weapons, a Flamer reservoir, pressure-powered vehicles and original recipe icons. The player head and face stay in their existing slots. Test the fitted designs in motion, with multiple local players and with four active lights.
 
 ## XP and exploration in 0.19
 
