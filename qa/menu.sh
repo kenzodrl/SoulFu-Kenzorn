@@ -38,6 +38,7 @@ python3 lote-6/tests.py "$tmp/after"
 python3 lote-8/tests.py "$tmp/after"
 python3 lote-9/tests.py "$tmp/after"
 python3 lote-12/tests.py "$tmp/after"
+python3 lote-14/books.py "$tmp/after" --check
 python3 qa/check_data.py "$tmp/after"
 python3 world/audit.py "$tmp/after"
 mv "$tmp/complete.sdf" "$tree/datafile.sdf"
