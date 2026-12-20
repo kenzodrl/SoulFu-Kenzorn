@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-15.2-camera-integration** for the next development branch. The verified Windows x64 package **v0.15.2** comes from [5a92a631](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/5a92a631bc307aa1bc4e092e4a62f49b471de769) and [run 50560952127](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50560952127). Portable artifact 17339620041. For the GitHub download, open the inner ZIP and extract all files together.
+Use **lote-15.2-class-balance** for the next development branch. The verified Windows x64 package **v0.15.3** comes from [2512dd80](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/2512dd80a0d205e927950c1a6600d03e72cbf97c) and [run 50574616553](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50574616553). Portable artifact 17345480324. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.15.2-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `81cff046217dd8fce83cd69d42112219e69e958d50e710220799769ceb189565`
+- Filename `SoulFu-Kenzorn-v0.15.3-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `399bad7e580fdc18063fee211332c29db5307a1ece2b86416c37c0b46e489e5b`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,10 +20,9 @@ Use **lote-15.2-camera-integration** for the next development branch. The verifi
 
 ### Next engineering priorities
 
-1. Exercise sale limits, swaps and full inventory through WSTATUS. Verify helper caps and the in-world approach to the merchant. Cover keys, shutters and boss gates. Repeat with real controllers and simultaneous movement.
-2. Verify combat damage, rewards and progression for each class, including a natural G'nome run to INT 30. Confirm the Copter in motion. Finish the missing creature animations and compare the pilot on more than one renderer before expanding it.
-3. Continue NPC interactions and quests. Confirm mix levels, voice timing and repetition during battle. Audit remaining hardcoded English and historical spell text alongside the language catalog. Keep the Rogue data layout intact.
-4. Before 1.0, test a complete campaign, multiple local players, real controllers and the portable on Windows 11 x64. Expansion work remains planned after this milestone. Lots 18–25 cover new mechanics, creatures, bosses, doors, towns, camera, network multiplayer and UI.
+1. Lot 15.3 covers merchants, optional NPC requests, capacity and sale-limit cases in WSTATUS.
+2. Follow with sound mix and repetition checks, English UI, books and localization inventory, then an integrated scenario suite for the eight classes before 1.0.
+3. Full-class campaign comparisons, late-game outgoing damage, real controllers, Windows 11, multiplayer, boss gates, creature animations and renderer coverage are open.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -121,3 +120,7 @@ Branch lote-15.1-traversal. A fifth isolated process loads the original test sav
 
 Development branch lote-15.2-class-balance descends from c4af402f, including camera fix e459026b and the verified 0.15.2 package. Use v0.15.3 for the class changes. See [class balance](CLASS-BALANCE.md) for rationale, all eight roles, XP comparison and the planned Treasure Detector and Mechanical Lantern. Both inventions are design work only.
 The local compiler, script checks, 25,000 starting combinations and 32,640 Tinker cases passed. Windows checks include all eight class actors and a separate G'nome menu start with supplied XP, actual WSTATUS point purchases and flight controls. Record the run before promoting this build.
+
+- Verified v0.15.3 at `2512dd80a0d205e927950c1a6600d03e72cbf97c`, [run 50574616553](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50574616553). Both Windows jobs passed. Portable 17345480324, diagnostics 17344079701. Checked the archive digest, manifest, build ID, x64 imports, script catalog and offline audio decode. Inner ZIP SHA-256 `399bad7e580fdc18063fee211332c29db5307a1ece2b86416c37c0b46e489e5b`.
+- Windows diagnostics completed ten processes with empty stderr. The travel test used eight spawned classes, a common 3-point bash hit, real defense ratings and engine XP awards through level 10. The fixture supplied badges one at a time, verified the gates and checked the 45-point total. This does not measure damage output over a full campaign.
+- A separate new game selected G'nome through WSPAWN. Starting INT 16 reached 30 at level 4 using three injected XP grants and 14 WSTATUS point purchases with one point left. The controlled d20 of 7 produced a 12-HP Copter. Following simulated mount and button events its altitude rose from 3.30 to 6.55 over 24 game ticks. Reviewed the creation and flight captures. The INT 29 rejection, dismount and right-stick regressions also passed.
