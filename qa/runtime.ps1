@@ -3,7 +3,7 @@ $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','workshop','reload','travel','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
+foreach ($phase in 'new','workshop','gallery','reload','travel','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
@@ -72,6 +72,11 @@ Assert-GameEvidence resume '^PASS area save restored room'
 Assert-GameEvidence shop '^PASS both pet shop rows'
 Assert-GameEvidence merchant '^PASS WSTATUS full bag'
 Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request state after reload)' 3
+Assert-GameEvidence gallery '^PASS capture ' 10
+Assert-GameEvidence gallery '^PASS gallery attachments'
+foreach ($piece in 'lamp','dowser','sights','smith','wings','crown','siege','recon','skiff','boar') {
+    if ((Get-Item "$dir/forge-$piece.bmp").Length -lt 1024) { throw "Missing pose $piece" }
+}
 Assert-GameEvidence workshop '^PASS workshop gates'
 Assert-GameEvidence workshop '^PASS rig effects'
 Assert-GameEvidence workshop '^PASS separate reserves'

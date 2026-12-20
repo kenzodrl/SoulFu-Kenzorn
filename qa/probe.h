@@ -54,6 +54,7 @@ static void qa_key(int scan) {
 #include "merchant.h"
 #include "mixer.h"
 #include "workshop.h"
+#include "gallery.h"
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
@@ -70,6 +71,7 @@ static void qa_tick(void) {
         loading = getenv("KZ_RELOAD") != NULL;
         gnome_test = loading && !strcmp(getenv("KZ_RELOAD"),"gnome");
         if(loading && !strcmp(getenv("KZ_RELOAD"),"workshop")) gnome_test=2;
+        if(loading && !strcmp(getenv("KZ_RELOAD"),"gallery")) gnome_test=3;
         if(gnome_test) loading=0;
         camera_test = loading && !strcmp(getenv("KZ_RELOAD"),"camera");
         if(loading && !strcmp(getenv("KZ_RELOAD"),"profile")) camera_test=2;
@@ -182,6 +184,7 @@ static void qa_tick(void) {
         break;
     case 8:
         if (gnome_test && ready && main_game_frame-ticks>65) {
+            if(gnome_test==3){QA_NEXT(41,"separate gallery session");break;}
             if(gnome_test==2){
                 actor[73]=5;actor[88]=25;qa_plan(actor,0);
                 QA_NEXT(34,"Tinker neutral workshop");
@@ -455,6 +458,9 @@ static void qa_tick(void) {
             qa_rig_effects(trace,id);
             QA_NEXT(30,"workshop complete");
         }
+        break;
+    case 41:
+        if(actor && qa_gallery(trace,id)) QA_NEXT(30,"gallery attachments");
         break;
     case 30:
         if (damaged) qa_worlds(trace);
