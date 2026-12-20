@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-15.2-class-balance** for the next development branch. The verified Windows x64 package **v0.15.3** comes from [2512dd80](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/2512dd80a0d205e927950c1a6600d03e72cbf97c) and [run 50574616553](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50574616553). Portable artifact 17345480324. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-15.3-town-requests** for the next development branch. The verified Windows x64 package **v0.15.4** comes from [bd351a84](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/bd351a84bed58371d16bca0536bf0ee39b7718ad) and [run 50575131647](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50575131647). Portable artifact 17345476671. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.15.3-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `399bad7e580fdc18063fee211332c29db5307a1ece2b86416c37c0b46e489e5b`
+- Filename `SoulFu-Kenzorn-v0.15.4-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `6aba8ed2a391d335b0affccd8f6c244801be8591ed940781a31fe6ae6f859db2`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,9 +20,8 @@ Use **lote-15.2-class-balance** for the next development branch. The verified Wi
 
 ### Next engineering priorities
 
-1. Lot 15.3 covers merchants, optional NPC requests, capacity and sale-limit cases in WSTATUS.
-2. Follow with sound mix and repetition checks, English UI, books and localization inventory, then an integrated scenario suite for the eight classes before 1.0.
-3. Full-class campaign comparisons, late-game outgoing damage, real controllers, Windows 11, multiplayer, boss gates, creature animations and renderer coverage are open.
+1. Exercise the mixer, correct the missing Caves instrument and check sound effects.
+2. Complete the English copy, including the Shop prompt and class guide. Prepare integrated 1.0 validation.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -132,3 +131,6 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 - Mira wants one fish to feed her kittens. Three keys are awarded if all three fit. Bram wants a plain short sword for the watch after level 3 is reached. Payment is 40 coins if the wallet can hold it. Only slots 224–239 qualify. Both requests are once per character. Asking again after completion gives dialogue only.
 - Reserved the two previously unused character bytes 94 and 95 for unseen, active and complete. New characters clear them and transformation scripts copy them. KZ1 already serializes those bytes. Compatibility with older saves is not a release condition.
 - The Windows diagnostic drives shop contact and the WSTATUS input selector. It supplies inventory and cash, verifies full and last-slot purchases, exact and overflowing sales, early turn-in, equipment protection, duplicate rejection and native slot 3 save/load.
+
+- Verified v0.15.4 at `bd351a84bed58371d16bca0536bf0ee39b7718ad`, [run 50575131647](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50575131647). Both Windows jobs passed. Portable 17345476671, diagnostics 17345660111. Checked the archive digest, manifest, build ID, x64 imports, script catalog and offline audio decode. Inner ZIP SHA-256 `6aba8ed2a391d335b0affccd8f6c244801be8591ed940781a31fe6ae6f859db2`.
+- Eleven automated Windows gameplay processes completed with empty stderr. Merchant contact, a full bag, the last available slot, a rejected sale at 991 and an exact sale to 1000 passed. Both requests checked reward limits, duplicate prevention and slot 3 reload. The weapon request also checked level and equipped-item protection. Screenshot review found the Shop tab obscures the start of the prompt. Address that layout in Lot 17.
