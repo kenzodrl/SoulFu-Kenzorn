@@ -25,32 +25,47 @@ static int qa_pings(void) {
         if(main_particle_on[i] && main_particle_script_start[i]==marker && kz_word(main_particle_data[i]+54)==24) total++;
     return total;
 }
+// Set the die immediately before the release, after the menu sound.
+static void qa_hat_roll(FILE *log,unsigned char *a,int plan,int roll) {
+    if(!(a[95]&32)) qa_plan(a,0);
+    unsigned int seed=0;
+    while(seed<max_random && random_table[seed]%20!=roll-1) seed++;
+    if(seed>=max_random) exit(351);
+    next_random=seed;
+    qa_craft(log,a,plan);
+}
 static void qa_rigs(FILE *log,int id) {
     unsigned char *a=main_character_data[id];
-    if(a[204]!=3 || a[225]!=7) exit(303);
-    a[73]=4;a[88]=25;a[94]=1;a[95]=2;
-    qa_craft(log,a,2);
-    if(a[94]!=1 || a[95]!=2) exit(304);
-    a[73]=5;a[88]=24;qa_craft(log,a,2);
-    if(a[94]!=1 || a[95]!=2) exit(305);
-    a[73]=10;a[88]=50;
-    memset(a+226,0,14);a[226]=28;
-    qa_craft(log,a,1);
-    if(a[226]!=28 || a[94]!=1) exit(306);
-    for(int i=226;i<=231;i++) a[i]=20;
+    if(a[204]!=3 || a[225]!=7 || a[218] || a[219]) exit(303);
+    a[73]=1;a[94]=1;a[95]=2;
+    const int need[]={0,20,25,30,35,40,50};
+    memset(a+226,0,14);
+    unsigned char bag[16];memcpy(bag,a+224,16);
     for(int i=1;i<=6;i++){
-        qa_craft(log,a,i);
+        unsigned char before=a[94],state=a[95];
+        a[88]=need[i]-1;
+        qa_hat_roll(log,a,i,1);
+        if(a[94]!=before || a[95]!=state) exit(304);
+        a[88]=need[i];
+        qa_hat_roll(log,a,i,15);
+        if(a[94]!=before || a[95]!=state) exit(305);
+        if(i==1){
+            a[88]=25;
+            qa_hat_roll(log,a,i,20);
+            if(a[94]!=before || a[95]!=state) exit(306);
+        }
+        qa_hat_roll(log,a,i,i==1?19:14);
         if((a[95]&31)!=(2|(i<<2)) || !(a[94]&(2<<i)) || (a[94]&3)!=1) exit(307);
+        if(memcmp(a+224,bag,16) || a[218] || a[219]) exit(308);
     }
-    if(a[226] || a[227]!=28 || a[94]!=253) exit(308);
-    qa_craft(log,a,6);
-    if(a[95]!=2 || a[227]!=28) exit(309);
-    qa_craft(log,a,1);
-    if(a[95]!=6 || a[227]!=28) exit(310);
+    qa_hat_roll(log,a,6,20);
+    if(a[95]!=2 || a[94]!=253) exit(309);
+    qa_hat_roll(log,a,1,20);
+    if(a[95]!=6 || memcmp(a+224,bag,16)) exit(310);
     if(!kz_save_game(4) || !kz_prepare(4,0) || kz_staged.actor[id].data[94]!=253 || kz_staged.actor[id].data[95]!=6) exit(311);
     a[94]=a[95]=0;
     if(!kz_load_game(4) || a[94]!=253 || a[95]!=6) exit(312);
-    fprintf(log,"PASS workshop gates, six hats, exclusivity, ammo stacks, quest bits and slot 4 reload\n");fflush(log);
+    fprintf(log,"PASS workshop gates at level 1, six free hats, INT, failed rolls preserve gear, quest bits, slot 4 reload\n");fflush(log);
 }
 static void qa_scan(FILE *log,int id) {
     unsigned char *a=main_character_data[id];
@@ -91,7 +106,10 @@ static unsigned char *qa_round(FILE *log,int id,int gun,int ammo) {
     if(!script) exit(319);
     a[243]=gun;weapon_setup_grip=MODEL_RIGHT_FILE;
     a[65]=a[66]=ACTION_STAND;a[196]=a[197]=0;
-    memset(a+226,0,14);a[226]=30-ammo;
+    int pool=gun+86,other=437-pool;
+    a[pool]=ammo;
+    int unchanged=a[other];
+    memset(a+226,0,14);a[226]=20;
     fast_run_script(main_character_script_start[id],FAST_FUNCTION_MODELSETUP,a);
     global_item_index=gun;
     fast_run_script(script,FAST_FUNCTION_EVENT,a);
@@ -103,11 +121,12 @@ static unsigned char *qa_round(FILE *log,int id,int gun,int ammo) {
         unsigned char *p=main_particle_data[i];
         if(!main_particle_on[i] || main_particle_script_start[i]!=round_script || p[75]!=gun || kz_word(p+76)!=id) continue;
         fast_run_script(main_particle_script_start[i],FAST_FUNCTION_REFRESH,p);
-        if(ammo<gun-130) {
-            if(a[226]!=30-ammo || main_particle_on[i]) exit(321);
+        if(a[226]!=20 || a[other]!=unchanged) exit(352);
+        if(!ammo) {
+            if(a[pool] || main_particle_on[i]) exit(321);
             return NULL;
         }
-        if(a[226]!=30-ammo+(gun-130) || !main_particle_on[i]) exit(322);
+        if(a[pool]!=ammo-1 || !main_particle_on[i]) exit(322);
         fast_run_script(main_particle_script_start[i],FAST_FUNCTION_REFRESH,p);
         if(kz_word(p+54)!=(gun==132?96:46)) exit(323);
         return p;
@@ -116,12 +135,24 @@ static unsigned char *qa_round(FILE *log,int id,int gun,int ammo) {
 }
 static void qa_guns(FILE *log,int id) {
     unsigned char *a=main_character_data[id];
+    a[243]=8;a[73]=5;a[88]=50;
+    qa_craft(log,a,7);
+    if(a[239] || a[218]) exit(353);
+    a[73]=10;
     for(int i=226;i<=239;i++) a[i]=20;
     qa_craft(log,a,7);
-    if(a[226]!=20 || a[239]!=20) exit(325);
+    if(a[226]!=20 || a[239]!=20 || a[218]) exit(325);
     a[238]=a[239]=0;
     qa_craft(log,a,7);qa_craft(log,a,8);
-    if(a[239]!=132 || a[238]!=133 || a[226]!=0 || a[227]!=24) exit(326);
+    if(a[239]!=132 || a[238]!=133 || a[218]!=6 || a[219]!=3 || a[226]!=20) exit(326);
+    // Reload one from the bag and the other from the hand with no free slot.
+    a[243]=133;a[238]=20;
+    qa_craft(log,a,7);qa_craft(log,a,7);qa_craft(log,a,8);qa_craft(log,a,8);
+    if(a[218]!=12 || a[219]!=6 || a[239]!=132 || a[238]!=20 || a[226]!=20) exit(354);
+    if(!kz_save_game(5) || !kz_prepare(5,0)) exit(355);
+    a[218]=a[219]=0;
+    if(!kz_load_game(5) || a[218]!=12 || a[219]!=6 || a[243]!=133 || a[239]!=132) exit(356);
+    fprintf(log,"PASS separate reserves, capped refills, full bag and slot 5 reload\n");fflush(log);
     unsigned char *targets[4];
     float xyz[3];memcpy(xyz,a,12);
     for(int i=0;i<4;i++){
@@ -133,16 +164,17 @@ static void qa_guns(FILE *log,int id) {
     }
     float away=xyz[0]+12;memcpy(targets[3],&away,4);
     int victim=(int)(((uintptr_t)targets[0]-(uintptr_t)main_character_data[0])/CHARACTER_SIZE);
-    unsigned char *p=qa_round(log,id,132,10);
+    qa_round(log,id,132,0);
+    unsigned char *p=qa_round(log,id,132,12);
     memcpy(p+62,&victim,2);p[67]=EVENT_HIT_CHARACTER;
     fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
     fprintf(log,"SNIPER hp=%u adjacent=%u\n",targets[0][82],targets[1][82]);fflush(log);
     if(targets[0][82]>=40 || targets[1][82]!=40) exit(327);
-    qa_round(log,id,133,2);
+    qa_round(log,id,133,0);
     memset(targets[0]+170,0,2);
     targets[0][82]=40;
     int health=a[82];
-    p=qa_round(log,id,133,10);memcpy(p,xyz,12);p[67]=EVENT_HIT_WALL;
+    p=qa_round(log,id,133,6);memcpy(p,xyz,12);p[67]=EVENT_HIT_WALL;
     fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
     fprintf(log,"BAZOOKA hp=%d,%d ally=%d far=%d owner=%d/%d\n",targets[0][82],targets[1][82],targets[2][82],targets[3][82],a[82],health);fflush(log);
     if(targets[0][82]>=40 || targets[1][82]>=40 || targets[2][82]!=40 || targets[3][82]!=40 || health!=a[82]) exit(328);
@@ -190,9 +222,9 @@ static void qa_rig_effects(FILE *log,int id) {
     qa_craft(log,a,3);
     int enhanced=qa_sights_delay(a);
     a[73]=5;
-    int locked=qa_sights_delay(a);
-    fprintf(log,"SIGHTS delay=%d with=%d level5=%d\n",normal,enhanced,locked);fflush(log);
-    if(normal!=48 || enhanced!=40 || locked!=48) exit(343);
+    int early=qa_sights_delay(a);
+    fprintf(log,"SIGHTS delay=%d with=%d level5=%d\n",normal,enhanced,early);fflush(log);
+    if(normal!=48 || enhanced!=40 || early!=40) exit(343);
 
     // At level 7 INT 35 the ordinary threshold is 52%, Engineer raises it to 62%.
     a[73]=7;a[88]=35;
@@ -237,9 +269,9 @@ static void qa_rig_effects(FILE *log,int id) {
     memcpy(v+76,&id,2);
     fast_run_script(player,FAST_FUNCTION_REFRESH,a);
     fprintf(log,"CROWN hp=%u ammo=%d\n",v[82],30-a[226]);fflush(log);
-    if(v[82]!=13 || a[226]!=29) exit(349);
+    if(v[82]!=13 || a[226]!=28) exit(349);
     fast_run_script(player,FAST_FUNCTION_REFRESH,a);
-    if(v[82]!=13 || a[226]!=29) exit(350);
+    if(v[82]!=13 || a[226]!=28) exit(350);
     main_game_frame=tick;
     fprintf(log,"PASS rig effects Sights, Engineer, Pilot and Crown\n");fflush(log);
 }

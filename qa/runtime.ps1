@@ -74,6 +74,7 @@ Assert-GameEvidence merchant '^PASS WSTATUS full bag'
 Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request state after reload)' 3
 Assert-GameEvidence workshop '^PASS workshop gates'
 Assert-GameEvidence workshop '^PASS rig effects'
+Assert-GameEvidence workshop '^PASS separate reserves'
 Assert-GameEvidence workshop '^MODEL KZ(SNIPER|BAZOOK) equipped=1' 2
 Assert-GameEvidence workshop '^PASS scanner chest'
 Assert-GameEvidence workshop '^PASS Sniper single target'

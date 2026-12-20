@@ -436,6 +436,7 @@ static void qa_tick(void) {
     case 36:
         if(actor && frames>2){
             qa_image("scanner.bmp");
+            actor[73]=10;
             qa_gun_pose(trace,id,132);
             QA_NEXT(39,"Sniper mesh attached");
         }

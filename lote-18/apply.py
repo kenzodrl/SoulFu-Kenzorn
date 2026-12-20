@@ -96,7 +96,7 @@ before('source/soulfu.c','      unsigned int town_slot=0;', '''      kz_lamp_cou
           int id=local_player_character[seat];
           if(id>=MAX_CHARACTER || !main_character_on[id]) continue;
           unsigned char *actor=main_character_data[id];
-          if(actor[204]!=3 || !actor[82] || actor[73]<3 || actor[88]<20 ||
+          if(actor[204]!=3 || !actor[82] || actor[88]<20 ||
               (actor[95]&28)!=4 || !(actor[94]&4) || memcmp(main_character_script_name[id],"CPLAYER",8)) continue;
           float *lamp=kz_lamps[kz_lamp_count];
           memcpy(lamp,actor,12);
@@ -155,7 +155,7 @@ patch('PGONNE','''      i = 224
       if(self.misc7 == 132 || self.misc7 == 133)
         i = 255
         if(owner.eqright == self.misc7 && KZGEAR.Allow(owner, self.misc7))
-          found = KZGEAR.Ammo(owner, self.misc7-130, TRUE)
+          found = KZGEAR.Spend(owner, self.misc7)
       while(i < 246)''')
 before('PGONNE','    SmokeCloud(20, 0.10, 1.0, x, y, z)', '''    if(self.misc7 == 132)
       self.image = "FILE:LITEGONN.RGB"
@@ -177,3 +177,11 @@ before('PGONNE','    SmokeCloud(20, 0.10, 1.0, x, y, z)', '''    if(self.misc7 =
       return TRUE''')
 after('PGONNE','''  child = Spawn(PARTICLE,  0.0, 0.0, 0.0, 0)
   if(child)''','''    child.misc7 = self.eqright''')
+
+patch('WSTATUS','  if(item_ammo > 0)', '''  if(item_type == 132 || item_type == 133)
+    item_ammo = KZGEAR.Stock(binding, item_type)
+  if(item_ammo > 0 || item_type == 132 || item_type == 133)''')
+after('PGONNE','        // Owner is out of ammo...', '''        if(self.misc7 == 132)
+          LocalMessage("Empty", "Workshop W for cartridges.")
+        if(self.misc7 == 133)
+          LocalMessage("Empty", "Workshop NW for rockets.")''')

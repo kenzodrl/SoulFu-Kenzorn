@@ -1,17 +1,11 @@
 // Saved per actor. The bottom two bits of bytes 94 and 95 belong to the
 // two town quests. The remaining bits hold plans, rig and workshop mode.
 int Rank(int plan)
-  if(plan == 1)
-    return 3
-  if(plan == 2)
-    return 5
   if(plan == 7)
     return 6
   if(plan == 8)
     return 8
-  if(plan == 6)
-    return 10
-  return (plan+3)
+  return 0
 
 int Skill(int plan)
   if(plan == 6)
@@ -64,36 +58,72 @@ int Allow(int actor, int item)
     return Ready(actor, item-125)
   return TRUE
 
-// Count a partial stack correctly. A failed check cannot spend a round.
-int Ammo(int actor, int cost, int spend)
-  int i, item, rounds, have, take
+// A design only needs its first successful assembly. The workshop and
+// the actual roll use the same multiple of five, expressed as a percentage.
+int Odds(int actor, int plan)
+  int chance
+  if(!Ready(actor, plan))
+    return 0
+  if(plan > 6 || (FileReadByte(actor, 94)&(2<<plan)))
+    return 100
+  chance = 70+((actor.int-Skill(plan))*5)
+  if(chance > 95)
+    return 95
+  return chance
+
+// Two previously unused CPLAYER bytes. Never read a window or a shop as
+// a player. Stock belongs to the hero, even when a gun is handed to a peer.
+int Stock(int actor, int gun)
+  if(gun == 132)
+    return FileReadByte(actor, 218)
+  if(gun == 133)
+    return FileReadByte(actor, 219)
+  return 0
+
+int Spend(int actor, int gun)
+  int count
+  count = Stock(actor, gun)
+  if(count > 0)
+    FileWriteByte(actor, gun+86, count-1)
+    return TRUE
+  return FALSE
+
+int Arm(int actor, int gun)
+  int i, item, slot, owned, batch, count
+  slot = 0
+  owned = (actor.eqright == gun)
   i = 224
-  have = 0
   while(i < 240)
     item = FileReadByte(actor, i)
-    if(item >= ITEM_AMMO_10 && item <= ITEM_AMMO_1)
-      have = have + (30-item)
+    if(!item)
+      slot = i
+    if(item == gun)
+      owned = TRUE
     i++
-  if(have < cost)
-    return FALSE
-  if(spend)
-    i = 224
-    while(i < 240 && cost > 0)
-      item = FileReadByte(actor, i)
-      if(item >= ITEM_AMMO_10 && item <= ITEM_AMMO_1)
-        rounds = 30-item
-        take = cost
-        if(rounds <= cost)
-          take = rounds
-          FileWriteByte(actor, i, ITEM_NONE)
-        else
-          FileWriteByte(actor, i, item+take)
-        cost = cost-take
-      i++
+  if(!owned)
+    if(!slot)
+      LocalMessage("Tinker", "Free one bag slot to build this gun.")
+      return FALSE
+    FileWriteByte(actor, slot, gun)
+  batch = 6
+  if(gun == 133)
+    batch = 3
+  count = Stock(actor, gun)
+  if(count >= batch*2)
+    LocalMessage("Tinker", "Full reserve.")
+    return TRUE
+  count = count+batch
+  if(count > batch*2)
+    count = batch*2
+  FileWriteByte(actor, gun+86, count)
+  if(gun == 132)
+    LocalMessage("Sniper", "Precision cartridges ready.")
+  else
+    LocalMessage("Bazooka", "Rune rockets ready.")
   return TRUE
 
 int Build(int actor, int plan)
-  int state, known, cost, i, slot, flag
+  int state, known, flag
   if(actor.class != CLASS_GNOME)
     return FALSE
   state = FileReadByte(actor, 95)
@@ -109,15 +139,19 @@ int Build(int actor, int plan)
     LocalMessage("Tinker", "Workshop closed.")
     return FALSE
   if(!Ready(actor, plan))
-    LocalMessage("Tinker", "Check the level and INT on the plan.")
+    if(plan <= 6)
+      LocalMessage("Tinker", "This hat needs more INT.")
+    else
+      LocalMessage("Tinker", "Check the level and INT on the plan.")
     BuzzerSound()
     return FALSE
   known = FileReadByte(actor, 94)
   if(plan <= 6)
     flag = 2<<plan
     if(!(known & flag))
-      if(!Ammo(actor, 3, TRUE))
-        LocalMessage("Tinker", "Build a rig with three rounds from your bag.")
+      if((RollDice(1, 20)*5) > Odds(actor, plan))
+        LocalMessage("Tinker", "Misfire. Try again for free.")
+        BuzzerSound()
         return FALSE
       FileWriteByte(actor, 94, known|flag)
     if(((state>>2)&7) == plan)
@@ -127,23 +161,8 @@ int Build(int actor, int plan)
     SystemSet(SYS_CHARFASTFUNCTION, FindIndex(actor), 0, FAST_FUNCTION_MODELSETUP)
     LocalMessage("Rig", Title(plan))
   else
-    slot = 0
-    i = 224
-    while(i < 240)
-      if(!FileReadByte(actor, i))
-        slot = i
-      i++
-    if(!slot)
-      LocalMessage("Tinker", "Free a bag slot before building a gun.")
+    if(!Arm(actor, plan+125))
       return FALSE
-    cost = 6
-    if(plan == 8)
-      cost = 8
-    if(!Ammo(actor, cost, TRUE))
-      LocalMessage("Tinker", "Sniper needs six rounds. Bazooka needs eight.")
-      return FALSE
-    FileWriteByte(actor, slot, plan+125)
-    LocalMessage("Built", Title(plan))
   ButtonSound()
   return TRUE
 
@@ -214,11 +233,9 @@ int Repair(int actor)
         file = CharacterScriptFile(i)
         if(file == "FILE:CCOPTER.RUN" || file == "FILE:CTANKE.RUN" || file == "FILE:CKART.RUN")
           if(target.rider >= MAX_CHARACTER || target.rider == FindIndex(actor))
-            if(Ammo(actor, 1, TRUE))
-              target.hits++
-              Ping(target, "FILE:=IHEAL.RGB", 4.0)
-              return TRUE
-            return FALSE
+            target.hits++
+            Ping(target, "FILE:=IHEAL.RGB", 4.0)
+            return TRUE
     i++
   return FALSE
 

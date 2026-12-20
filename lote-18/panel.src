@@ -4,8 +4,8 @@ int Workshop(int actor)
   i = 1
   known = FileReadByte(actor,94)
   held = ITALK.ExpressionFromAxis(actor.baxis)
-  WindowBorder(FALSE, -8.5, -15.0, 17, 12, BORDER_BOX)
-  WindowString(YELLOW, 0.5, 0.0, "TINKER    LV INT")
+  WindowBorder(FALSE, -10.5, -15.0, 21, 12, BORDER_BOX)
+  WindowString(YELLOW, 0.5, 0.0, "TINKER    LV INT  #")
   while(i <= 8)
     y = i
     color = WHITE
@@ -36,12 +36,24 @@ int Workshop(int actor)
     WindowString(color, 0.0, y, compass)
     WindowString(color, 2.9, y, KZGEAR.Title(i))
     StringClear(String(0))
-    StringAppendNumber(String(0), KZGEAR.Rank(i), 16)
+    if(i <= 6)
+      StringAppend(String(0), "-", 4)
+    else
+      StringAppendNumber(String(0), KZGEAR.Rank(i), 16)
     WindowString(color, 11.0, y, String(0))
     StringClear(String(0))
     StringAppendNumber(String(0), KZGEAR.Skill(i), 16)
     WindowString(color, 14.0, y, String(0))
+    StringClear(String(0))
+    if(i <= 6)
+      if(known & (2<<i))
+        StringAppend(String(0), "OK", 4)
+      else
+        StringAppendNumber(String(0), KZGEAR.Odds(actor, i), 4)
+    else
+      StringAppendNumber(String(0), KZGEAR.Stock(actor, i+125), 4)
+    WindowString(color, 18.0, y, String(0))
     i++
-  WindowString(WHITE, 0.2, 9.2, "Ammo: rig 3")
-  WindowString(WHITE, 0.2, 10.1, "Guns: 6 / 8")
+  WindowString(WHITE, 0.2, 9.1, "Hats free / rolls %")
+  WindowString(WHITE, 0.2, 10.1, "Guns: build / refill")
   WindowString(YELLOW, 0.2, 11.0, "Center: cancel")
