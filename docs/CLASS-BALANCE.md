@@ -1,6 +1,6 @@
 # Class balance and Tinker design
 
-Lot 15.2 is the balance cycle. The first available package number is 0.15.3, since 0.15.2 already delivered the camera. The original engine, starting equipment, class names, badges, level 10 cap and eight Tinker directions stay in use.
+Lot 15.2 is the balance cycle. The first available package number is 0.15.3, since 0.15.2 already delivered the camera. The original engine, starting equipment, class names, optional badges and level 10 cap stay in use. As of v0.22 the eight classic inventions and eight workshop plans share the same wheel.
 
 ## Baseline and intervention
 
@@ -43,22 +43,34 @@ These calculations use a possible G'nome start of 9 HP, 7 DEX and 17 INT. Five o
 
 At 35 INT the handling bonus reaches its cap. Higher INT pays for reliability and durability, while DEX continues to improve reload. In a playtest, compare the 30 and 35 INT routes at equal HP and ammo before tuning either. A failed Copter attempt at 8 current HP or less can still roll four inventory slots for item loss. Account for that risk when testing, even at high level. The d20 percentages count accepted faces assuming a fair die and an available helper slot. They are not observed win rates.
 
-## Workshop on the second Tinker selection
+## One-press Tinker wheel
 
-The workshop supersedes the initial proposals for timed tools. Move Tinker from the bag to a Special slot. Hold Tinker until the icon appears and release with no direction. Use Tinker again and release in the desired direction. A second neutral release cancels. The first selection still provides the classic recipes. The map below uses directions relative to the stick or movement keys.
+Assign Tinker to either Special slot. Aim with the left stick and tap the assigned button once to make the selected invention. To see the choices first, hold that same button, aim, then release. Center the stick before releasing to cancel. A blocked plan also closes immediately. The right stick retains its camera binding.
+
+With a keyboard, hold Tinker and move the mouse toward an icon. Release Tinker to choose it. The movement keys also work. Left and right cycle through all 16 icons, up goes straight to Ammo, and down clears the choice. An unmoved pointer cannot commit a plan on opening.
+
+Count clockwise from Ammo at the top. Arsenal occupies sectors 1 to 6, headgear 7 to 12, and vehicles 13 to 16. The wheel stays in screen space as the camera rotates. A lock marks insufficient INT or level. A check marks a learned plan or an owned gun. A star marks the worn hat.
 
 Since 0.20.0, assembling a hat requires only the listed INT and a successful d20 roll. The chance is 70% at the threshold, plus five percentage points per extra INT up to 95%. The 50 INT cap keeps the Crown at 70%. A failed attempt spends nothing and preserves the current hat. Once a plan succeeds, it belongs to this character. Select it again to equip it or remove it for free with no further roll. One hat works at a time. A hat grants no armor and remains active while INT meets its threshold. Standard helmets remain unavailable to G'nomes.
 
-| Direction | Recipe | INT | Level | Effect |
-| --- | --- | ---: | ---: | --- |
-| Up | Lamp | 20 | Any | Warm light falls off over 12 units. Overlapping lamps use the strongest contribution. |
-| Up-right | Scanner | 25 | Any | Within 24 units, mark unopened chests, trapped chests, mimics, active floor traps and hidden hostiles. Does not unlock, disarm or remove invisibility. |
-| Right | Sights | 30 | Any | Add five handling points to the Gonne family, capped at 50. |
-| Down-right | Engineer | 35 | Any | Add ten percentage points to eligible vehicle rolls, capped at 90%. Existing thresholds apply. |
-| Down | Pilot | 40 | Any | Raise the Copter's requested climb height from 1.50 to 1.90 above its current position, subject to the ceiling. |
-| Down-left | Crown | 50 | Any | Repair 1 HP on one eligible owned vehicle within ten units every 312 frames. Repairs cost nothing. |
-| Left | Sniper | 30 | 6 | Six precision cartridges per batch, maximum twelve. A fast, narrow single-target shot consumes one. |
-| Up-left | Bazooka | 35 | 8 | Three rune rockets per batch, maximum six. A slower shot with a seven-unit fire burst consumes one. |
+| Sector | Recipe | INT | Level | Effect |
+| ---: | --- | ---: | ---: | --- |
+| 1 | Ammo | 15 | Any | Make ten rounds. |
+| 2 | Gonne | 20 | Any | Build the classic hand cannon. |
+| 3 | Gronnade | 20 | Any | Prepare a thrown explosive. |
+| 4 | Flamer | 25 | Any | Build the flame weapon. |
+| 5 | Sniper | 30 | 6 | Six precision cartridges per batch, maximum twelve. A fast, narrow single-target shot consumes one. |
+| 6 | Bazooka | 35 | 8 | Three rune rockets per batch, maximum six. A slower shot with a seven-unit fire burst consumes one. |
+| 7 | Lamp | 20 | Any | Warm light falls off over 12 units. Overlapping lamps use the strongest contribution. |
+| 8 | Scanner | 25 | Any | Within 24 units, mark unopened chests, trapped chests, mimics, active floor traps and hidden hostiles. Does not unlock, disarm or remove invisibility. |
+| 9 | Sights | 30 | Any | Add five handling points to the Gonne family, capped at 50. |
+| 10 | Engineer | 35 | Any | Add ten percentage points to eligible vehicle rolls, capped at 90%. Existing thresholds apply. |
+| 11 | Pilot | 40 | Any | Raise the Copter's requested climb height from 1.50 to 1.90 above its current position, subject to the ceiling. |
+| 12 | Crown | 50 | Any | Repair 1 HP on one eligible owned vehicle within ten units every 312 frames. Repairs cost nothing. |
+| 13 | Tanke | 25 | Any | Build the siege vehicle. |
+| 14 | Hedgehog | 25 | Any | Build the spiked kart. |
+| 15 | Copter | 30 | Any | Build the flying vehicle. |
+| 16 | Recon | 25 | Any | Build the rapid-fire vehicle. |
 
 Building a weapon requires one empty bag slot. Building it grants the first batch. Repeat the recipe with that weapon in the bag or right hand to refill its own reserve even with a full bag. A character keeps their own ammunition when trading a gun. The Gonne still uses classic stacks. The Flamer uses heat. Monitor refill opportunities between encounters before changing caps.
 

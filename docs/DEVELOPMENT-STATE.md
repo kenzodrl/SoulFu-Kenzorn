@@ -2,10 +2,11 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-21-clockwork** for the next development branch. The verified Windows x64 package **v0.21.0** comes from [8552333b](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/8552333b272c4f889fbfeafb5e7b12ae4d2c99c2) and [run 50633297614](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50633297614). Portable artifact 17369515071. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-22-tinker-wheel** for the next development branch. The verified Windows x64 package **v0.22.0** comes from [6af2f3f3](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/6af2f3f3996a04203c1a1c15f0dd317220526553) and [run 50663901983](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50663901983). Extract the playable ZIP inside the [portable artifact 17381087395](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50663901983/artifacts/17381087395) and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.21.0-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `542491b4b1e6a7a4e7b778379100214b76a4dc3687adee6a4616ff52b5101043`
+- Filename `SoulFu-Kenzorn-v0.22.0-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `97d1b90b2c71a1bda8787cdb5b534065f6d85e8965a4e60f271d2a0c2ec172df`
+- Tinker has one wheel. Aim with the left stick and tap once, or hold Tinker, point at an icon and release. Release at the center to cancel. Both Special slots are supported. The right stick controls the camera by default. See [all 16 positions](CLASS-BALANCE.md#one-press-tinker-wheel).
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,9 +21,9 @@ Use **lote-21-clockwork** for the next development branch. The verified Windows 
 
 ### Next engineering priorities
 
-1. Compare G'nome INT-first and DEX-first builds against the same late encounters and bosses. Measure free refill time, hit rates, burst damage, vehicle survival and uptime across the eight classes. Test co-op ownership and simultaneous lights.
-2. Inspect the mechanical fittings during movement, recoil, mount and dismount. Check the existing dark shape at the town gate on return. Cover the right stick, manual remapping and physical audio on Windows 11.
-3. Follow the [integrated validation plan](VALIDATION-1.0.md) through a full campaign before considering a 1.0 release.
+1. Test both Special slots with physical controllers on Windows 11 at half and full stick deflection. Check adjacent items, a quick neutral tap, pauses, disconnection, remapping and two wheels open together. Test the keyboard and mouse at more resolutions.
+2. Compare INT-first and DEX-first builds against matched late encounters and bosses. Measure refill time, accuracy, ammo use, burst damage, vehicle survival and uptime across the eight classes. Check shared lights, ownership and fittings in motion.
+3. Review the dark shape at the town gate on return. Include listening on real hardware and a full campaign in the [integrated validation plan](VALIDATION-1.0.md) before a 1.0 decision.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -213,8 +214,12 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 - The level 4 G'nome assembled the Copter at INT 30 with a controlled d20 roll of 7. A short simulated fall engaged the game's collision logic, which assigned the saddle at bone 1. Rider basis lengths squared were 1.000, 1.000 and 1.001. During the climb the vehicle went from z 3.30 to 8.31 and retained 12 HP. The earlier stretched-rider image came from the test setup.
 - The controlled free-assembly and separate ammunition checks passed again along with the class progression, quest, save, mixer, manual remapping and four right-stick checks. See [class and workshop details](CLASS-BALANCE.md) and [validation evidence and remaining work](VALIDATION-1.0.md). This cycle establishes an automated development baseline. Campaign balance, player feedback on art in motion, physical controllers and audio remain open.
 
-## Lot 22 — single-hold Tinker wheel
+## Lot 22 — one-press Tinker wheel (2026-12-20)
 
 - Branch lote-22-tinker-wheel starts at the documented v0.21.0 tip 9ea2d02b. The G'nome's 16 existing recipes share one radial menu. Hold the equipped Tinker button, point with the left stick or mouse and release the same button. A release at the center cancels. Keyboard movement left/right steps around the ring, up returns to the first item and down clears the choice.
 - The native status script draws the keyed icons, directional highlight and single-item information. Each player has a transient selector. The old second-press workshop flag no longer gates any action. The right stick, manual remapping, INT and level thresholds, crafting rolls and saved reserves are unchanged.
-- Local checks cover 16 angular midpoints, near-edge selections, center dead zone, pointer, keys, four players, interrupted actions, the packaged sprite catalog and script references. Windows coverage is recorded after verification.
+- Local checks cover 16 angular midpoints, near-edge selections, center dead zone, pointer, keys, four players, interrupted actions, the packaged sprite catalog and script references. The additional host checks below cover direct taps and selection stability.
+
+- Initial [run 50636659383](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50636659383) passed six wheel cycles. Frame inspection revealed a clipped percent sign for hat assembly and missing spacing in a locked plan. The follow-up uses full destination capacity for all labels, adds oak panels, distinguishes the long guns and Copter, and compensates for the movement dead zone when aiming. It cancels interrupted input and discards an unhandled release after one simulation tick.
+- Verified v0.22.0 at [6af2f3f3](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/6af2f3f3996a04203c1a1c15f0dd317220526553) in [run 50663901983](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50663901983). The [portable artifact 17381087395](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50663901983/artifacts/17381087395) contains a 12,313,925-byte playable ZIP. The [diagnostic artifact 17381208208](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50663901983/artifacts/17381208208) records separate Windows checks. All twelve manifest hashes and x64 imports passed. The 1,938-entry SDF preserves all 1,912 previous entries and adds KZWHEEL.SRC, KZWHEEL.RUN and 24 keyed images. The 255 unchanged script sources retained matching bytecode after normalization of relocation fields. All 187 clips decoded.
+- Standalone host checks covered 16,048 input combinations and 1,280 pointer positions across eight virtual widths. The game executable started and exited normally on Windows Server 2022. The instrumented executable with the same SDF completed 15 processes, 58 evidence conditions and 105 matching entries. No standard error output. Nine Tinker presses and nine releases produced nine closes. Movement resumed for 3.261 world units during the scripted walk. See [validation details](VALIDATION-1.0.md) for scope and limitations.
