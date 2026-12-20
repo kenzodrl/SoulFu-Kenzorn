@@ -45,7 +45,7 @@ At 35 INT the handling bonus reaches its cap. Higher INT pays for reliability an
 
 ## Workshop on the second Tinker selection
 
-The workshop supersedes the initial proposals for timed tools. Hold Tinker until the icon appears and release with no direction. Use Tinker again and release in the desired direction. A second neutral release cancels. The first selection still provides the classic recipes. The map below uses directions relative to the stick or movement keys.
+The workshop supersedes the initial proposals for timed tools. Move Tinker from the bag to a Special slot. Hold Tinker until the icon appears and release with no direction. Use Tinker again and release in the desired direction. A second neutral release cancels. The first selection still provides the classic recipes. The map below uses directions relative to the stick or movement keys.
 
 A new hat costs three rounds from the bag. Each character remembers their own paid designs. Repeat a recipe to switch for free, or select the active one to remove it. One hat works at a time. None gives armor or lets the G'nome wear normal helmets. A rig needs its level and INT to remain active.
 
@@ -60,7 +60,7 @@ A new hat costs three rounds from the bag. Each character remembers their own pa
 | Left | Sniper | 6 | 30 | Six rounds to build, two per shot. Fast single-target shot with a narrower aim cone. |
 | Up-left | Bazooka | 8 | 35 | Eight rounds to build, three per shot. Slower rocket, seven-unit fire burst and longer reload. |
 
-Crafting a weapon needs an empty slot. Equip it in the right hand and keep ammunition in the bag. The weapons share the Gonne mesh and animation with separate materials and shot behavior. Hats reuse the classic head models. Test the legibility of the workshop, ammo economy and four simultaneous light sources in real sessions.
+Crafting a weapon needs an empty slot. Equip it in the right hand and keep ammunition in the bag. Starting with 0.19.1, each weapon has its own three-pose mesh on the Gonne animation. The earlier 0.18.0 and 0.19.0 packages share the Gonne mesh. Hats reuse the classic head models. Test the legibility of the workshop, ammo economy and four simultaneous light sources in real sessions.
 
 ## XP and exploration in 0.19
 
@@ -73,3 +73,5 @@ A successful chest unlock gives the opener 15 base XP from level 5. Finishing Mi
 [Windows run 50576432361](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50576432361) exercised the production IGONNE script in the instrumented engine. At level 10 and DEX 10, the G'nome long reload was 64 ticks at INT 15, 53 at 30 and 48 at 35 and 50. The seven other classes retained 64 ticks under those conditions. The cap case at DEX 47 and INT 50 yielded zero additional reload delay for the G'nome. This artificial boundary case does not remove the shot animation. Confirm sustained rate and ammo use before changing weapon damage.
 
 With each class's starting kit, the same 3-point bash hit removed 2 HP from the Soldier, Healer and D'warf and 3 HP from the Wizard, G'nome, Elf, Mystic and Hubbin. This compares initial defenses against one hit type. It does not estimate outgoing damage or survival at level 10.
+
+In the 0.19.1 [Windows rig tests](VALIDATION-1.0.md), Sights saved eight reload ticks on the controlled DEX 10 and INT 35 setup, and the bonus stopped below level 6. Engineer allowed the selected d20 roll of 12 on a level 7, INT 35 Copter. The mounted Pilot and Crown callbacks passed their height and repair checks. These measurements establish the active effects. The encounter tests above remain necessary.

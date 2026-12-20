@@ -55,3 +55,17 @@ A local comparison to v0.15.2 preserved the full set of 1,866 data entry names. 
 | Other coverage | 40 Gonne timing cases, controlled Copter build and climb, five books, 32 generated maps, save recovery, remapping and independent camera settings, and 17 non-silent music starts on the dummy mixer. |
 
 Remaining field checks include item selection by physical pad, sustained weapon handling, muzzle and blast readability, assist balance, direct effect measurements for Sights, Engineer, Pilot and Crown, a full campaign and audio listening. The dark shape at the town gate remains visible in the return capture. The v0.17.0 results above are historical.
+
+## Weapon and workshop regression, 20 December 2026
+
+[Windows run 50604070827](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50604070827) verified v0.19.1 at 989777e7. The previous outstanding callback measurements are complete. The playable executable opened and closed normally on Windows Server 2022. The instrumented build completed 13 processes with 49 conditions and 69 matches. Standard error was empty. Progression, traversal, chest and merchant XP, save recovery, camera, books, sound and the earlier workshop checks passed again.
+
+| Fixture | Measured result |
+| --- | --- |
+| Sights | Long Gonne reload at DEX 10 and INT 35 changed from 48 to 40 ticks. Dropping to level 5 restored the 48-tick delay. |
+| Engineer | At level 7 with INT 35 and a selected d20 roll of 12, Tinker built a 13 HP Copter. The roll exceeds the ordinary threshold and falls within the equipped bonus. |
+| Pilot | One climb input changed the requested height above current position from 1.50 to 1.90. This is a target height, not a measured speed. |
+| Crown | A damaged owned machine in range went from 12 to 13 HP for one round. A distant machine, one with a different owner and a full-health machine consumed nothing. |
+| Meshes | The actor's right-hand slot pointed to the expected KZSNIPER and KZBAZOOK models. Each three-pose model passed independent checks on vertex indices, triangle winding, enclosed volume, joint transforms and local build equivalence. Both weapons were visible in frontal captures, with different barrel widths. The scope needs side-view inspection in motion. |
+
+Continue with hardware, multiplayer, campaign and listening checks. Use the latest package hash in the master. Avoid inferring balance across a whole campaign from controlled contact and weapon tests.

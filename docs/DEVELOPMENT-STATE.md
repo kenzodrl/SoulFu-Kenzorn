@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-19-open-progression** for the next development branch. The verified Windows x64 package **v0.19.0** comes from [c4601bab](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/c4601bab902383206adbcab59efdb05ff0aeb1b1) and [run 50603087666](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50603087666). Portable artifact 17356587490. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-19-gnome-validation** for the next development branch. The verified Windows x64 package **v0.19.1** comes from [989777e7](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/989777e77d68051631861a0d3ae60a4031cf05d0) and [run 50604070827](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50604070827). Portable artifact 17356527995. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.19.0-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `a4fddf5a761faa782b00b345b2d33640f27c4765d4ae5490fd4436405fc79034`
+- Filename `SoulFu-Kenzorn-v0.19.1-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `486aa6e7b3a0b6fdc4e34f1613d6b61293669814bd0e6ff0adf77818c0877bf5`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,8 +20,8 @@ Use **lote-19-open-progression** for the next development branch. The verified W
 
 ### Next engineering priorities
 
-1. Directly measure the remaining four rig effects, test workshop selection with physical pads and compare sustained fire, charged ammunition and late encounters across all eight classes.
-2. Inspect the town gate on return. Check long sessions, physical audio, controller and co-op behavior and full campaign objectives using [VALIDATION-1.0.md](VALIDATION-1.0.md). Keep the stable and archive branches unchanged.
+1. Compare the eight classes on matching late-game routes, including ammunition cost, accuracy, boss time, vehicle uptime and solo versus co-op. Review the distinct weapons from the side and during fire.
+2. Inspect the dark shape at the town gate on return and cover the full campaign, physical gamepads, remapping, Windows 11 display modes and real audio output before a 1.0 decision. Follow [VALIDATION-1.0.md](VALIDATION-1.0.md).
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -183,3 +183,8 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 
 - Branch lote-19-gnome-validation from the verified 0.19.0 tip. The first workshop package used the basic firearm silhouette. This patch builds two independent rigid meshes for the original DDD format. Sniper has a tapered wooden stock, long barrel and raised scope. Bazooka has a wide recessed muzzle, rear bell and a front grip. Both keep the existing right-hand animations and weapon behavior. No changes to XP, attack values or save layout.
 - New diagnostic checks resolve the actual model in the actor's right-hand slot, capture both equipped weapons and exercise Sights, Engineer, Pilot and Crown callbacks with controlled inputs.
+
+- Verified v0.19.1 at `989777e77d68051631861a0d3ae60a4031cf05d0`, [run 50604070827](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50604070827). Both Windows jobs passed. Portable 17356527995, diagnostics 17356603385. Checked the archive digest, manifest, build ID, x64 imports, script catalog and offline audio decode. Inner ZIP SHA-256 `486aa6e7b3a0b6fdc4e34f1613d6b61293669814bd0e6ff0adf77818c0877bf5`.
+- Both jobs passed. The 12,139,269-byte playable ZIP contains 1,870 SDF entries, 259 models and 260 script pairs. It retains all previous data filenames and adds KZSNIPER and KZBAZOOK. The independent geometric check covered all three poses, with 216 vertices and 416 triangles per Sniper pose and 222 vertices and 424 triangles per Bazooka pose. The original Gonne file remains unchanged.
+- Portable startup and shutdown passed. The instrumented Windows engine completed 13 processes with 49 evidence conditions, 69 matches and empty stderr. It resolved both meshes in the right-hand slot. Reviewed the two frontal captures. The scope has limited visibility at that angle. The Sights long reload changed from 48 to 40 ticks and returned to 48 below the level gate. Engineer built a 13 HP Copter at INT 35 and level 7 on a controlled roll of 12. Pilot changed climb target from 1.50 to 1.90. Crown repaired one HP for one round only on an eligible owned vehicle.
+- Level 5 exploration again gave 24 XP at INT 15. The revisit preserved 1524 XP and 41 Diligence. A chest then raised XP to 1539. All eight class progressions, controls including manual remaps, recovery, requests, books, map and mixer checks passed. See [the integrated checks](VALIDATION-1.0.md) and [Tinker recipes](CLASS-BALANCE.md). No release to main.
