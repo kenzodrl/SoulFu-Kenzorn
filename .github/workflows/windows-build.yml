@@ -199,8 +199,8 @@ jobs:
           e ajusta o zoom para cima e para baixo. O jogo mantém os perfis
           anteriores. Para aplicar o novo padrão a um jogador, clique em
           R-Stick no painel dele. Para personalizar, clique no valor de uma
-          linha Camera e acione a direção ou o botão desejado. Feche o jogo
-          normalmente para gravar as alterações.
+          linha Camera e acione a direção ou o botão desejado. Clique
+          em Save Changes e feche o jogo normalmente para gravar as alterações.
 
           Os novos slots KZ1-1.DAT a KZ1-12.DAT ficam em .soulfu no perfil
           do usuário. A versão anterior válida fica em .bak. Saves antigos
@@ -293,7 +293,7 @@ jobs:
         with:
           name: regression-tools
           path: game
-      - name: Exercise new game, load, backup recovery and corrupt data rejection
+      - name: Test gameplay, saves, shop transactions, camera and controller profiles
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics

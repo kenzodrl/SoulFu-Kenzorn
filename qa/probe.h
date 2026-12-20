@@ -48,9 +48,10 @@ static void qa_key(int scan) {
 #include "books.h"
 #include "travel.h"
 #include "camera.h"
+#include "shop.h"
 
 static void qa_tick(void) {
-    static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test;
+    static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
     static unsigned ticks;
     static FILE *trace;
     static float start[2];
@@ -62,7 +63,9 @@ static void qa_tick(void) {
         if (!trace) exit(91);
         loading = getenv("KZ_RELOAD") != NULL;
         camera_test = loading && !strcmp(getenv("KZ_RELOAD"),"camera");
+        if(loading && !strcmp(getenv("KZ_RELOAD"),"profile")) camera_test=2;
         if(camera_test) loading=0;
+        shop_test = loading && !strcmp(getenv("KZ_RELOAD"),"shop");
         resume = loading && !strcmp(getenv("KZ_RELOAD"),"resume");
         travel = loading && !strcmp(getenv("KZ_RELOAD"),"travel");
         recovering = loading && !strcmp(getenv("KZ_RELOAD"),"recover");
@@ -93,8 +96,8 @@ static void qa_tick(void) {
     case 0:
         if (qa_window("KZINTRO")) qa_key(SDL_SCANCODE_SPACE);
         if (menu && qa_window("WBUBBLE") && frames>2) {
-            if (!loading) qa_image("menu.bmp");
-            if (player_device_type[0]!=PLAYER_DEVICE_KEYBOARD || !move || !attack) exit(96);
+            if (!loading && !camera_test) qa_image("menu.bmp");
+            if (camera_test!=2 && (player_device_type[0]!=PLAYER_DEVICE_KEYBOARD || !move || !attack)) exit(96);
             fprintf(trace,"shipped bindings move=%d attack=%d\n",move,attack);
             QA_NEXT(1,"main menu and character preview");
         }
@@ -118,6 +121,13 @@ static void qa_tick(void) {
         break;
     case 4:
         if (qa_window("WCONTROL") && qa_window("WCLOSER") && !menu && frames>10) {
+            if(camera_test==2) {
+                qa_cam_bindings(trace,2);
+                qa_cam_input(trace,1,-1,SDL_HAT_LEFT,1,0);
+                qa_cam_input(trace,1,-1,SDL_HAT_CENTERED,0,0);
+                QA_NEXT(30,"saved custom P2 controls reloaded from disk after restart");
+                break;
+            }
             if(camera_test) {
                 qa_cam_check(trace);
                 QA_NEXT(26,"virtual camera inputs and independent movement");
@@ -263,6 +273,11 @@ static void qa_tick(void) {
                 QA_NEXT(30,"area save restored room, identity, HP, map links and HUD after restart");
                 break;
             }
+            if (shop_test) {
+                qa_shop_open(trace,id);
+                QA_NEXT(29,"pet shop opened via PSHOP collision");
+                break;
+            }
             if (travel) {
                 if(map_current_room!=0) exit(199);
                 destination=qa_passage(trace,id,0);
@@ -305,6 +320,12 @@ static void qa_tick(void) {
         if(frames>10) {
             if (!loader || play_game_active || qa_window("WSTATUS")) exit(101);
             QA_NEXT(30,"invalid save cannot enter game");
+        }
+        break;
+    case 29:
+        if(actor && frames>6) {
+            qa_shop_buy(trace,id);
+            QA_NEXT(30,"shop transaction checks");
         }
         break;
     case 30:
