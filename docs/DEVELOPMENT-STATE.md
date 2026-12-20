@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-17-integrated** for the next development branch. The verified Windows x64 package **v0.17.0** comes from [519c009f](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/519c009fb8d98febfb84585b410d5466a3169309) and [run 50576432361](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50576432361). Portable artifact 17345816744. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-18-gnome-workshop** for the next development branch. The verified Windows x64 package **v0.18.0** comes from [458cedd3](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/458cedd371c4ed00a18cccf62c3f2095c25232eb) and [run 50602470709](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50602470709). Portable artifact 17355954538. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.17.0-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `ec09c15cc502bfcc6f856c7099acd889d704c13154d3f069d75b454fe07dfeb7`
+- Filename `SoulFu-Kenzorn-v0.18.0-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `013a8f255bd8529c73472071b478a6688e74049ccfe2462dea8684355dc09df1`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,9 +20,8 @@ Use **lote-17-integrated** for the next development branch. The verified Windows
 
 ### Next engineering priorities
 
-1. Follow [the 1.0 validation plan](VALIDATION-1.0.md) on the verified v0.17.0 package. Start with physical pads, Windows 11, audio, the town gate cutaway and local co-op. Keep main and archives unchanged.
-2. Compare complete matched campaigns by class, record G'nome resource use and check the intended boss gate behavior. Both utility inventions are specified in [CLASS-BALANCE.md](CLASS-BALANCE.md) and remain unimplemented.
-3. Retest affected scenarios after each fix. Broader text and visual review, complete campaign coverage and distribution review remain open before any 1.0 decision.
+1. Remove badge gates after level five and permit backtracking without a penalty. Test XP from exploration, requests and chests.
+2. Continue integrated validation with hardware controls, co-op, encounters, listening and full campaign coverage.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -165,3 +164,6 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 - N Lamp (level 3 / INT 20) lights nearby geometry. NE Scanner (5 / 25) marks chests, mimics, trapped chests, armed floor traps and invisible hostiles within 24 units. The effect gives a shared visual cue without disarming or changing invisibility. E Sights (6 / 30) adds five effective handling points. SE Engineer (7 / 35) adds ten points to eligible vehicle odds up to 90%. S Pilot (8 / 40) improves Copter climb. SW Crown (10 / 50) trades one round for one missing HP on a nearby owned vehicle per repair interval.
 - W Sniper (6 / 30) and NW Bazooka (8 / 35) occupy free item IDs 132 and 133. Both use the right hand and share the Gonne animation. The scoped shot spends two rounds with a tighter cone and faster projectile. The rocket spends three, travels more slowly and applies a single seven-unit fire burst on impact or timeout. Both draw from normal Tinker ammo. Construction costs six and eight rounds respectively with one free bag slot.
 - State is local to each character. The two low bits of bytes 94 and 95 retain Mira and Bram status. Higher bits store paid designs, the active rig and workshop selection. No change to file length or ordinary item registration. The archive keeps upstream notices.
+
+- Verified v0.18.0 at `458cedd371c4ed00a18cccf62c3f2095c25232eb`, [run 50602470709](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50602470709). Both Windows jobs passed. Portable 17355954538, diagnostics 17356616965. Checked the archive digest, manifest, build ID, x64 imports, script catalog and offline audio decode. Inner ZIP SHA-256 `013a8f255bd8529c73472071b478a6688e74049ccfe2462dea8684355dc09df1`.
+- The portable window opened and closed normally on the Windows runner. The separate engine completed 13 processes with 44 evidence conditions, 63 matched log records and empty stderr. The workshop fixture made and switched six attachments, kept request state across a reload and lit the lamp. The scanner marked a chest, trap and hidden enemy, and skipped an ally, distant foe and spent targets. The Sniper took 10 HP from its target and zero from the adjacent one. The Bazooka took 7 HP each from two targets, zero from an ally, the shooter and a distant foe. These are controlled results, not a campaign damage average. Other rig bonuses and ergonomics require playtesting.
