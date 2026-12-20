@@ -3,7 +3,7 @@ $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','reload','recover','damaged') {
+foreach ($phase in 'new','reload','travel','recover','damaged') {
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
         if ((Get-Item $slot).Length -ne 508008) { throw 'Bad initial save size' }

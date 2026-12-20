@@ -46,9 +46,10 @@ static void qa_key(int scan) {
 }
 
 #include "books.h"
+#include "travel.h"
 
 static void qa_tick(void) {
-    static int stage, frames, loading, recovering, damaged;
+    static int stage, frames, loading, recovering, damaged, travel, destination;
     static unsigned ticks;
     static FILE *trace;
     static float start[2];
@@ -59,6 +60,7 @@ static void qa_tick(void) {
         trace = fopen("probe.log","w");
         if (!trace) exit(91);
         loading = getenv("KZ_RELOAD") != NULL;
+        travel = loading && !strcmp(getenv("KZ_RELOAD"),"travel");
         recovering = loading && !strcmp(getenv("KZ_RELOAD"),"recover");
         damaged = loading && !strcmp(getenv("KZ_RELOAD"),"damaged");
     }
@@ -217,10 +219,34 @@ static void qa_tick(void) {
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
             qa_map(trace);
+            if (travel) {
+                if(map_current_room!=0) exit(199);
+                destination=qa_passage(trace,id,0);
+                QA_NEXT(24,"door collision left town");
+                break;
+            }
             if (recovering) {
                 qa_tinker(trace,id); qa_special(trace,id); qa_controls(trace,id); qa_aim(trace,id);
             }
             QA_NEXT(recovering ? 30 : 23,"restored name, class, HP and HUD");
+        }
+        break;
+    case 24:
+    case 25:
+        if (ready && main_game_frame-ticks>80) {
+            float xyz[3]; memcpy(xyz,actor,12);
+            if(map_current_room!=destination || !isfinite(xyz[0]) || !isfinite(xyz[1]) ||
+                 !isfinite(xyz[2]) || actor[204]!=expected[0] || memcmp(actor+144,expected+2,16)) exit(200);
+            if(stage==24){
+                qa_image("outbound.bmp");
+                destination=qa_passage(trace,id,1);
+                QA_NEXT(25,"reverse door callback");
+            } else {
+                if(map_current_room!=0) exit(201);
+                qa_image("returned.bmp");
+                qa_classes(trace,id);
+                QA_NEXT(30,"town round trip retained player identity and HUD");
+            }
         }
         break;
     case 23:
