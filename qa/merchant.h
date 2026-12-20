@@ -1,0 +1,70 @@
+// Isolated town profile. Use real PSHOP data and WSTATUS inventory input.
+// Direct transitions are used only to deliver the contact and selector events.
+static void qa_town_contact(int id,int type) {
+    unsigned char *s=qa_window("WSTATUS");
+    unsigned char *script=kz_lookup((const KzByte*)"PSHOP\0\0",SDF_FILE_IS_RUN);
+    float pos[3];memcpy(pos,main_character_data[id],12);
+    unsigned char *p=obj_spawn(PARTICLE,pos[0],pos[1],pos[2]+5.0f,script,MAX_PARTICLE);
+    if(!s || !p) exit(241);
+    s[23]=0;s[52]=1;
+    memcpy(p+62,&id,2);p[67]=EVENT_HIT_CHARACTER;p[75]=type;
+    fast_run_script(script,FAST_FUNCTION_EVENT,p);
+    obj_destroy(p);
+    if(!s[23] || !s[14] || s[53] || s[29]!=type+1) exit(242);
+}
+static void qa_town_press(int row,int column) {
+    unsigned char *s=qa_window("WSTATUS");
+    unsigned char *script=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    if(!s || !script || !s[23]) exit(243);
+    s[43]=1;s[44]=row;s[45]=column;
+    player_device_button_pressed_copy[0][0]=TRUE;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    player_device_button_pressed_copy[0][0]=FALSE;
+}
+static void qa_cash(unsigned char *actor,unsigned short amount) { memcpy(actor+188,&amount,2); }
+static void qa_town_buy(FILE *trace,int id) {
+    unsigned char *a=main_character_data[id];
+    unsigned char *s=qa_window("WSTATUS");
+    if(!s || s[140]!=34 || a[94] || a[95]) exit(244);
+    memset(a+224,35,16);
+    qa_cash(a,100);
+    qa_town_press(8,0);
+    if(kz_word(a+188)!=100 || a[239]!=35) exit(245);
+    a[239]=0;
+    qa_town_press(8,0);
+    if(kz_word(a+188)!=80 || a[239]!=34) exit(246);
+    qa_cash(a,991); a[224]=34;
+    qa_town_press(5,0);
+    if(kz_word(a+188)!=991 || a[224]!=34) exit(247);
+    qa_cash(a,990);qa_town_press(5,0);
+    if(kz_word(a+188)!=1000 || a[224]) exit(248);
+    fprintf(trace,"PASS WSTATUS full bag, last slot, rejection at 991 and exact sale to 1000\n");fflush(trace);
+    a[190]=23; a[225]=124;
+    qa_town_press(10,0);
+    if(a[94]!=1 || a[225]!=124 || a[190]!=23) exit(249);
+    qa_town_press(10,0);
+    if(a[225]!=124 || a[190]!=23 || a[94]!=1) exit(250);
+    a[190]=22; qa_town_press(10,0);
+    if(a[225] || a[190]!=25 || a[94]!=2) exit(251);
+    a[225]=124;qa_town_press(10,0);
+    if(a[225]!=124 || a[190]!=25 || a[94]!=2) exit(252);
+    fprintf(trace,"PASS Mira request, key capacity, one fish, exact reward and repeat protection\n");fflush(trace);
+    qa_town_contact(id,1);
+    qa_town_press(10,0);
+    if(a[95]) exit(253);
+    a[73]=3;qa_town_press(10,0);
+    if(a[95]!=1 || a[243]!=144) exit(254);
+    qa_cash(a,50);qa_town_press(10,0);
+    if(a[95]!=1 || a[243]!=144 || kz_word(a+188)!=50) exit(255);
+    a[239]=144;qa_cash(a,961);qa_town_press(10,0);
+    if(a[239]!=144 || a[95]!=1 || kz_word(a+188)!=961) exit(256);
+    qa_cash(a,960);qa_town_press(10,0);
+    if(a[239] || a[95]!=2 || kz_word(a+188)!=1000 || a[243]!=144) exit(257);
+    if(!kz_save_game(3) || !kz_prepare(3,0) || kz_staged.actor[id].data[94]!=2 ||
+       kz_staged.actor[id].data[95]!=2) exit(258);
+    memset(a+94,0,2);
+    if(!kz_load_game(3) || a[94]!=2 || a[95]!=2) exit(259);
+    a[239]=144;qa_cash(a,20);qa_town_press(10,0);
+    if(kz_word(a+188)!=20 || a[239]!=144) exit(260);
+    fprintf(trace,"PASS Bram level gate, equipped item safety, wallet limit, reward and persisted requests in slot 3\n");fflush(trace);
+}

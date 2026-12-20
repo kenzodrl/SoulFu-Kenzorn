@@ -50,13 +50,14 @@ static void qa_key(int scan) {
 #include "travel.h"
 #include "camera.h"
 #include "shop.h"
+#include "merchant.h"
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
     static unsigned ticks;
     static FILE *trace;
     static float start[2], base_height;
-    static int gnome_test, vehicle;
+    static int gnome_test, vehicle, town_test;
     static unsigned char expected[18];
     if (!trace) {
         if (!getenv("KZ_TEST_PROFILE") || !getenv("HOME") ||
@@ -69,6 +70,7 @@ static void qa_tick(void) {
         camera_test = loading && !strcmp(getenv("KZ_RELOAD"),"camera");
         if(loading && !strcmp(getenv("KZ_RELOAD"),"profile")) camera_test=2;
         if(camera_test) loading=0;
+        town_test = loading && !strcmp(getenv("KZ_RELOAD"),"merchant");
         shop_test = loading && !strcmp(getenv("KZ_RELOAD"),"shop");
         resume = loading && !strcmp(getenv("KZ_RELOAD"),"resume");
         travel = loading && !strcmp(getenv("KZ_RELOAD"),"travel");
@@ -284,6 +286,11 @@ static void qa_tick(void) {
                 QA_NEXT(30,"area save restored room, identity, HP, map links and HUD after restart");
                 break;
             }
+            if (town_test) {
+                qa_town_contact(id,0);
+                QA_NEXT(32,"general store contact");
+                break;
+            }
             if (shop_test) {
                 qa_shop_open(trace,id);
                 QA_NEXT(29,"pet shop opened via PSHOP collision");
@@ -352,6 +359,19 @@ static void qa_tick(void) {
         }
         break;
     }
+    case 32:
+        if(actor && frames>6) {
+            qa_image("general.bmp");
+            qa_town_buy(trace,id);
+            QA_NEXT(33,"merchant request checks");
+        }
+        break;
+    case 33:
+        if(frames>4) {
+            qa_image("merchant.bmp");
+            QA_NEXT(30,"town request state after reload");
+        }
+        break;
     case 30:
         if (damaged) qa_worlds(trace);
         fprintf(trace,"COMPLETE\n"); fclose(trace); quitgame=TRUE; break;

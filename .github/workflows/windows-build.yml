@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-15.2-class-balance
+      - lote-15.3-town-requests
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -128,6 +128,7 @@ jobs:
           python3 lote-15/tests.py source-tree/datadir
           python3 lote-15-balance/apply.py source-tree
           python3 lote-15-balance/check.py source-tree/datadir
+          python3 lote-15-town/apply.py source-tree/datadir
           gcc -Wall -Wextra -Werror lote-11/test_light.c -o "$RUNNER_TEMP/light"
           "$RUNNER_TEMP/light"
           python3 lote-6/tests.py source-tree/datadir
@@ -182,12 +183,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.15.3'
+          test "$(cat ../qa/VERSION)" = '0.15.4'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.15.3 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.15.4 — pacote de teste Windows 64-bit
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
@@ -215,14 +216,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.15.3-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.15.3-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.15.4-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.15.4-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.15.3-Windows-x64-PORTABLE
-          path: source-tree/SoulFu-Kenzorn-v0.15.3-Windows-x64-PORTABLE.zip
+          name: SoulFu-Kenzorn-v0.15.4-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v0.15.4-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -245,15 +246,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.15.3-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-v0.15.4-Windows-x64-PORTABLE
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.15.3-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.15.4-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.15.3') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.15.4') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {

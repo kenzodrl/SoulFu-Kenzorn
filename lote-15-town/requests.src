@@ -1,0 +1,72 @@
+int KZRequest(int customer, int merchant, int confirm)
+  int state, item, slot, label, click, self
+  self = FindSelf()
+  if(merchant != 1 && merchant != 2)
+    return 0
+  if(CharacterScriptFile(FindIndex(customer)) != "FILE:CPLAYER.RUN")
+    return 0
+  state = FileReadByte(customer, 93+merchant)
+  if(merchant == 1)
+    label = "Talk to Mira"
+    item = ITEM_FISH
+    if(state == 1)
+      label = "Fish > 3 keys"
+    if(state == 2)
+      label = "Mira: Fed!"
+  else
+    label = "Talk to Bram"
+    item = ITEM_SHORT_SWORD
+    if(state == 1)
+      label = "Short sword > $40"
+    if(state == 2)
+      label = "Bram: Armed!"
+  click = ButtonImage(0, 0.0, 1.0, 17.0, 1.1, label)
+  if(joy_mode && joy_y == 10)
+    DrawStatHighlight(8.5, 1.55, 9.0, 0.55, 1.0, timer, WHITE)
+  if(click != 255 && !confirm)
+    return 0
+  if(state == 2)
+    if(merchant == 1)
+      LocalMessage("Mira", "The kittens are fed. Thank you!")
+    else
+      LocalMessage("Bram", "The watch has your blade. Thank you!")
+    return 0
+  if(merchant == 2 && customer.level < 3)
+    LocalMessage("Bram", "Come back at level 3. The watch needs help.")
+    return 0
+  if(state == 0)
+    if(merchant == 1)
+      LocalMessage("Mira", "Bring a fish for my kittens. I'll give you three keys.")
+    else
+      LocalMessage("Bram", "Bring a plain short sword in your bag for 40 coins.")
+    FileWriteByte(customer, 93+merchant, 1)
+    ButtonSound()
+    return 0
+  if(state != 1)
+    return 0
+  slot = 224
+  while(slot < 240)
+    if(FileReadByte(customer, slot) == item)
+      if(merchant == 1)
+        if(customer.keys > (MAX_KEYS-3))
+          LocalMessage("Mira", "Make room for three keys first.")
+          return 0
+        customer.keys = customer.keys + 3
+        LocalMessage("Mira", "Three keys, as promised. Listen to them purr!")
+      else
+        if(customer.money > (MAX_MONEY-40))
+          LocalMessage("Bram", "Make room for 40 coins first.")
+          return 0
+        customer.money = customer.money + 40
+        LocalMessage("Bram", "A fine blade for the watch. Here are 40 coins.")
+      FileWriteByte(customer, slot, ITEM_NONE)
+      FileWriteByte(customer, 93+merchant, 2)
+      ButtonSound()
+      return 1
+    slot++
+  if(merchant == 1)
+    LocalMessage("Mira", "Bring me one fish from your bag.")
+  else
+    LocalMessage("Bram", "I need a plain short sword in your bag.")
+  return 0
+
