@@ -91,3 +91,35 @@ With each class's starting kit, the same 3-point bash hit removed 2 HP from the 
 In the 0.19.1 [Windows rig tests](VALIDATION-1.0.md), Sights saved eight reload ticks on the controlled DEX 10 and INT 35 setup, and the bonus stopped below level 6. Engineer allowed the selected d20 roll of 12 on a level 7, INT 35 Copter. The mounted Pilot and Crown callbacks passed their height and repair checks. These measurements establish the active effects. The encounter tests above remain necessary.
 
 The [0.21.0 Windows check](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50633297614) confirmed that lowering level to 5 no longer cancels Sights while INT is sufficient. Crown still restored one HP with both bag rounds intact. Treat the older level gates and shared weapon costs as historical. The new assembly and reload rules are listed above.
+
+## Level 10 stationary target samples
+
+In [Windows run 50668366773](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50668366773), the diagnostic game simulated 13 loadouts against two enemies with three fixed offsets into the random number table. Each sample used the same tick budget and one target with 200 HP. Damage is the change in HP in up to 300 simulation ticks. A value of 200 is capped. Ranges show the minimum and maximum over the three seeds.
+
+The fixture spent 45 points per character, five on HP and the rest on attributes or mana. Paired G'nome builds share starting rolls, strength and combined DEX + INT per seed. They have no hat. Missile replaces the Wizard's random initial spell. The fixture pins both actors at 2.9 units for melee or ten units for ranged attacks. It taps one attack every third tick. Weapon delays, animation, armor, collisions and costs run in the engine. It supplies ammunition at the start and skips ordinary enemy decision-making.
+
+| Class | Attack | DEX | INT | Skulton HP lost | Red dragon HP lost | Cost against Skulton / Dragon |
+| --- | --- | --- | --- | --- | --- | --- |
+| Soldier | Short sword | 30–34 | 5–9 | 56–70 | 15 | — |
+| Wizard | Missile | 18–22 | 35–39 | 15–24 | 6–10 | 8–10 / 8–10 MP |
+| Healer | Hammer | 26–30 | 6–10 | 80–94 | 13–15 | — |
+| G'nome | Gonne | 34–37 | 30 | 22–23 | 18–25 | 10 / 10 rounds |
+| G'nome | Gonne | 14–17 | 50 | 18–20 | 13–19 | 8 / 8 rounds |
+| G'nome | Sniper | 34–37 | 30 | 44–57 | 7 | 7 / 7 cartridges |
+| G'nome | Sniper | 14–17 | 50 | 24–34 | 4–5 | 4–5 / 4–5 cartridges |
+| G'nome | Bazooka | 29–32 | 35 | 15–20 | 4 | 4 / 4 rockets |
+| G'nome | Bazooka | 14–17 | 50 | 15 | 3 | 3 / 3 rockets |
+| Elf | Magic bow | 50 | 8–12 | 11–13 | 14 | 14 / 14 arrows |
+| Mystic | Short sword | 30–34 | 10–14 | 45–57 | 15 | — |
+| Dwarf | Pick axe | 25–29 | 5–9 | 40–48 | 22–33 | — |
+| Hubbin | Poison dagger | 35–39 | 7–14 | 31–42 | 16 | — |
+
+Cost measures the net resource change during the sample. The test does not measure the cost of acquiring ammunition or equipment. Enemy motion, sustained pressure, area damage to groups, healing, vehicles, class utility and travel all need separate comparisons. Keep v0.22.0 combat tuning for this release.
+
+### What the samples tell us
+
+- Against the Skulton, the Sniper removed 44–57 HP with 30 INT and 24–34 with 50 INT. The first build spent seven cartridges and the second spent four or five. The handling bonus caps at ten points before the hat bonus. Extra INT cannot fully offset the DEX traded away in this pair.
+- The subtype-zero red dragon has 10 edge defense and 8 fire defense. Those values absorb the Sniper's 7–9 edge damage and the Bazooka's six fire damage. Each still inflicts a one-point wound on this target. The Gonne rolls a wound of one to three, and fired more often. At 30 INT it took 18–25 HP from the dragon, versus seven for the Sniper. At 35 INT the Bazooka removed four HP. This comparison covers a single enemy. A blast can affect several targets.
+- Both arena dragons use that subtype. The benchmark gave a separate dragon 200 HP and pinned it in place. The encounter test used the actual two guardians and supplied lethal hits. Measure real pursuit, groups and alternative damage types before deciding whether armor penetration or ammunition budgets need changes.
+
+The 78 FIELD rows matched byte for byte in both [the preliminary run](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50666709315) and the final run. That checks reproducibility for the same three inputs.
