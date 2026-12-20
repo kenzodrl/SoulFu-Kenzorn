@@ -56,7 +56,7 @@ rows[-1][-2:]=['  Turn the page for','  casting costs.']
 insert('BKMAGIC1',11,rows)
 insert('BKGUIDE',19,[
  ['  TINKER  /  RECIPES','',' Hold Tinker. Choose a',' direction, then release',' once the icon appears.','',' Direction   Build    INT',' Up          Ammo      15',' Up right    Gonne     20',' Right       Gronnade  20',' Down right  Flamer    25',' Down        Tanke     25',' Down left   Hedgehog  25',' Left        Recon     25',' Up left     Copter    30'],
- ['  TINKER  /  RISK','',' Release at center to',' cancel. A brighter bulb',' means better odds.','',' Copter, 30 INT',' Base chance        25%'," G'nome levels 1-4  35%"," G'nome levels 5-7  40%"," G'nome levels 8+   45%",'',' Leave a helper slot.',' Failure can hurt you',' and cost items.']])
+ ['  TINKER  /  RISK',''," G'nome: release neutral",' for workshop. Repeat',' to cancel. Aim to build.','',' Copter, 30 INT',' Base chance        25%'," G'nome levels 1-4  35%"," G'nome levels 5-7  40%"," G'nome levels 8+   45%",'',' Leave a helper slot.',' Failure can hurt you',' and cost items.']])
 insert('BKBEAST',19,[
  ['  LUMPKINS','',' Watch the others when',' a Lumpkin falls. Nearby',' fighters can scatter',' before regrouping.','',' A rider stays mounted.',' A stunned creature does',' not run. The group may',' hold its ground near a',' drop or water.','',' Use the opening to',' help a wounded ally.'],
  ['  ELECTRIC ATTACKS','',' Sparks warn of a shock.',' Move out of the firing',' arc before it strikes.','',' A Watcher can counter',' from up close, even if',' you stand behind it.','',' A blue Spork Wraithe',' uses lightning at range',' and a great sword when',' you close the gap.']])

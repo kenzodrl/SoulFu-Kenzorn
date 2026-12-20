@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-17-integrated
+      - lote-18-gnome-workshop
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -131,6 +131,7 @@ jobs:
           python3 lote-15-town/apply.py source-tree/datadir
           python3 lote-16/mix.py source-tree
           python3 lote-16/scores.py source-tree/datadir
+          python3 lote-18/apply.py source-tree
           gcc -Wall -Wextra -Werror lote-11/test_light.c -o "$RUNNER_TEMP/light"
           "$RUNNER_TEMP/light"
           python3 lote-6/tests.py source-tree/datadir
@@ -185,12 +186,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.17.0'
+          test "$(cat ../qa/VERSION)" = '0.18.0'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.17.0 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.18.0 — pacote de teste Windows 64-bit
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
@@ -212,6 +213,27 @@ jobs:
           montar o Copter. A chance depende do nível. O livro GUIDE mostra
           as receitas. SPELLS lista os requisitos e o custo dos feitiços.
 
+          Oficina do G'nome
+          Segure Tinker até surgir o ícone. Solte com o direcional neutro.
+          Use Tinker novamente e solte na direção da receita. Para cancelar,
+          solte no centro. A primeira montagem de cada chapéu usa 3 munições.
+          Repita a receita de um chapéu para vestir ou remover sem custo.
+
+          Cima            Lanterna         Nível 3   INT 20
+          Cima e direita  Detector         Nível 5   INT 25
+          Direita         Mira             Nível 6   INT 30
+          Baixo e direita Engenharia       Nível 7   INT 35
+          Baixo           Piloto           Nível 8   INT 40
+          Baixo e esquerda Coroa de reparo Nível 10  INT 50
+          Esquerda        Sniper           Nível 6   INT 30
+          Cima e esquerda Bazuca           Nível 8   INT 35
+
+          Detector sinaliza baús, armadilhas e ameaças ocultas próximas.
+          A coroa gasta uma munição por ponto de reparo em veículo próprio.
+          A Sniper custa 6 munições para montar e 2 por tiro. A bazuca custa
+          8 para montar e 3 por disparo. Deixe uma vaga na mochila para a
+          nova arma e equipe na mão direita. A munição deve estar na mochila.
+
           Na loja geral, fale com Mira e leve um peixe na mochila para ganhar
           três chaves. A partir do nível 3, Bram paga 40 moedas por uma espada
           curta comum na mochila. Use o botão com o nome do comerciante ou
@@ -229,14 +251,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.17.0-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.17.0-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.18.0-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.18.0-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.17.0-Windows-x64-PORTABLE
-          path: source-tree/SoulFu-Kenzorn-v0.17.0-Windows-x64-PORTABLE.zip
+          name: SoulFu-Kenzorn-v0.18.0-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v0.18.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -260,15 +282,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.17.0-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-v0.18.0-Windows-x64-PORTABLE
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.17.0-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.18.0-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.17.0') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.18.0') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {

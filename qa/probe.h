@@ -53,6 +53,7 @@ static void qa_key(int scan) {
 #include "shop.h"
 #include "merchant.h"
 #include "mixer.h"
+#include "workshop.h"
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
@@ -68,6 +69,7 @@ static void qa_tick(void) {
         if (!trace) exit(91);
         loading = getenv("KZ_RELOAD") != NULL;
         gnome_test = loading && !strcmp(getenv("KZ_RELOAD"),"gnome");
+        if(loading && !strcmp(getenv("KZ_RELOAD"),"workshop")) gnome_test=2;
         if(gnome_test) loading=0;
         camera_test = loading && !strcmp(getenv("KZ_RELOAD"),"camera");
         if(loading && !strcmp(getenv("KZ_RELOAD"),"profile")) camera_test=2;
@@ -180,6 +182,11 @@ static void qa_tick(void) {
         break;
     case 8:
         if (gnome_test && ready && main_game_frame-ticks>65) {
+            if(gnome_test==2){
+                actor[73]=5;actor[88]=25;qa_plan(actor,0);
+                QA_NEXT(34,"Tinker neutral workshop");
+                break;
+            }
             vehicle=qa_gnome_build(trace,id,&base_height);
             QA_NEXT(31,"Gnome creation, XP and INT purchases, Copter at d20=7");
             break;
@@ -379,6 +386,29 @@ static void qa_tick(void) {
         if(frames>4) {
             qa_image("merchant.bmp");
             QA_NEXT(30,"town request state after reload");
+        }
+        break;
+    case 34:
+        if(actor && frames>6) {
+            qa_image("workshop.bmp");
+            qa_rigs(trace,id);
+            QA_NEXT(35,"headlamp equipped");
+        }
+        break;
+    case 35:
+        if(actor && frames>6){
+            qa_image("lamp.bmp");
+            fprintf(trace,"LAMP count=%d\n",kz_lamp_count);fflush(trace);
+            if(kz_lamp_count!=1) exit(329);
+            qa_scan(trace,id);
+            QA_NEXT(36,"scanner equipped");
+        }
+        break;
+    case 36:
+        if(actor && frames>2){
+            qa_image("scanner.bmp");
+            qa_guns(trace,id);
+            QA_NEXT(30,"workshop complete");
         }
         break;
     case 30:

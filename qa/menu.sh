@@ -27,7 +27,7 @@ rm "$tmp/work"/*.RUN
 if grep -i 'ERROR:' "$tmp/compile.log"; then exit 1; fi
 # The upstream compiler may reorder unrelated bytecode. Keep unchanged files verbatim.
 cp -r "$tmp/before" "$tmp/stage"
-cp "$tmp/work"/KZ* "$tmp/stage/"
+cp "$tmp/work"/KZ{INTRO,BACK,SKIN}.{SRC,RUN} "$tmp/work"/KZ*.JPG "$tmp/stage/"
 for name in WMAIN WSCREEN WBUBBLE WSPAWN WLEAVE WLOAD WLOADER WNETMAP WSETTING WCONTROL WCLOSER WMONEY WHISCORE; do
     cp "$tmp/work/$name".{SRC,RUN} "$tmp/stage/"
 done

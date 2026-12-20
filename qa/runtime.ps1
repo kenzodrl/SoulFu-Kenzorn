@@ -3,7 +3,7 @@ $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','reload','travel','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
+foreach ($phase in 'new','workshop','reload','travel','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
@@ -69,6 +69,9 @@ Assert-GameEvidence resume '^PASS area save restored room'
 Assert-GameEvidence shop '^PASS both pet shop rows'
 Assert-GameEvidence merchant '^PASS WSTATUS full bag'
 Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request state after reload)' 3
+Assert-GameEvidence workshop '^PASS workshop gates'
+Assert-GameEvidence workshop '^PASS scanner chest'
+Assert-GameEvidence workshop '^PASS Sniper single target'
 Assert-GameEvidence gnome '^GNOME level=[0-9]+ int=30 .*d20=7'
 Assert-GameEvidence gnome '^PASS mounted Copter gained altitude'
 Assert-GameEvidence recover '^PASS Tinker Copter threshold'
@@ -81,7 +84,7 @@ Assert-GameEvidence profile '^PASS saved custom P2 controls'
 Assert-GameEvidence mixer '^MIX .* nonzero=[1-9]' 17
 Assert-GameEvidence mixer '^PASS smooth limiter'
 Assert-GameEvidence mixer '^PASS 17 score starts'
-foreach ($name in 'gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
+foreach ($name in 'workshop','lamp','scanner','gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
     if ((Get-Item "$dir/$name.bmp").Length -lt 1024) { throw "Missing capture $name" }
 }
 if ($proof.commit -ne $env:GITHUB_SHA) { throw 'Regression package commit mismatch' }
