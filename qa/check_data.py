@@ -18,3 +18,8 @@ print(f'Kenzorn {version}: 259 script pairs, 20 menu tiles, 146 rooms, 257 model
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
+
+# Verify the shipped joystick camera defaults for each player.
+for player in range(4):
+    offset = 280 + 32 * player
+    assert (data / 'CONFIG.DAT').read_bytes()[offset:offset+4] == bytes((25, 28, 24, 27))
