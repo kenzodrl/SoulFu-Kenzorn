@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-15.1-traversal
+      - fix/camera-right-stick
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -112,6 +112,7 @@ jobs:
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined native-save/test_store.c -o "$RUNNER_TEMP/storage"
           (cd "$RUNNER_TEMP" && ./storage)
           python3 native-save/apply.py source-tree
+          python3 lote-15-camera/defaults.py source-tree/datadir
           python3 lote-8/companions.py source-tree/datadir
           python3 lote-8/tests.py source-tree/datadir
           python3 lote-9/special.py source-tree/datadir
@@ -202,14 +203,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.15.1-Camera-RightStick-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.15.1-Camera-RightStick-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE
-          path: source-tree/SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE.zip
+          name: SoulFu-Kenzorn-v0.15.1-Camera-RightStick-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v0.15.1-Camera-RightStick-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -232,13 +233,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-v0.15.1-Camera-RightStick-Windows-x64-PORTABLE
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.15.1-Camera-RightStick-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
           if ((Get-Content game/VERSION -Raw).Trim() -ne '0.15.1') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
