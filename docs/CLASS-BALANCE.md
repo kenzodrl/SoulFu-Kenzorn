@@ -29,6 +29,20 @@ The original Gonne relies on DEX for handling while Tinker needs INT. The Copter
 - Vehicle success gets 10 percentage points, another five at level 5 and five at level 8. All thresholds remain mandatory and the 90% cap remains. At INT 30 the Copter succeeds on 7, 8 or 9 faces of the d20. Failure damage for G'nome vehicles is halved. Other classes keep their original odds.
 - The G'nome Copter starts with 12 HP at 30 INT and gains one per five additional INT, up to 16. Mount controls and dismount reset are retained. At level four 15 earned points can reach 30 INT even from 15. This path spends most points on INT.
 
+## Level 10 allocation examples
+
+These calculations use a possible G'nome start of 9 HP, 7 DEX and 17 INT. Five of 45 points go to health, leaving 40 for DEX and INT. The comparison isolates the handling bonus at the same final stats. The timer is the long reload on an odd ammo count. Animation, hit probability and enemy armor still affect actual damage per second.
+
+| DEX | INT | Long reload without bonus → with bonus, ticks | Copter success on d20 | Copter HP |
+| --- | --- | --- | --- | --- |
+| 47 | 17 | 5 → 4 | Locked | — |
+| 34 | 30 | 26 → 15 | 45% | 12 |
+| 29 | 35 | 34 → 18 | 55% | 13 |
+| 24 | 40 | 42 → 26 | 70% | 14 |
+| 14 | 50 | 58 → 42 | 90% | 16 |
+
+At 35 INT the handling bonus reaches its cap. Higher INT pays for reliability and durability, while DEX continues to improve reload. In a playtest, compare the 30 and 35 INT routes at equal HP and ammo before tuning either. A failed Copter attempt at 8 current HP or less can still roll four inventory slots for item loss. Account for that risk when testing, even at high level. The d20 percentages count accepted faces assuming a fair die and an available helper slot. They are not observed win rates.
+
 ## Inventions proposed for a later prototype
 
 Use the current Tinker item. A center hold with no direction for 0.6 seconds would preview a utility layer. Releasing at center cancels. Up and down after the hold choose the tools, leaving all eight normal recipes intact. Display availability and actual cost before confirmation. Consume a charge only after a valid effect is created. No recipe grants permanent progression.
@@ -39,3 +53,9 @@ Use the current Tinker item. A center hold with no direction for 0.6 seconds wou
 | Mechanical Lantern | Level 3, INT 20 | One round per 45 s, 10 s restart delay | Warm light follows the player within eight units. One per owner, no damage, no secret reveal. Extinguish on water immersion, owner loss or room change. |
 
 Before implementation verify input conflict with analog drift and ordinary neutral release. Cover missing ammo, simultaneous use, inventory, item economy, save/reload and cleanup on death. Evaluate four lights in a dark room with the classic rendering path. The designs are not selectable in this build.
+
+## Integrated diagnostic results
+
+[Windows run 50576432361](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50576432361) exercised the production IGONNE script in the instrumented engine. At level 10 and DEX 10, the G'nome long reload was 64 ticks at INT 15, 53 at 30 and 48 at 35 and 50. The seven other classes retained 64 ticks under those conditions. The cap case at DEX 47 and INT 50 yielded zero additional reload delay for the G'nome. This artificial boundary case does not remove the shot animation. Confirm sustained rate and ammo use before changing weapon damage.
+
+With each class's starting kit, the same 3-point bash hit removed 2 HP from the Soldier, Healer and D'warf and 3 HP from the Wizard, G'nome, Elf, Mystic and Hubbin. This compares initial defenses against one hit type. It does not estimate outgoing damage or survival at level 10.

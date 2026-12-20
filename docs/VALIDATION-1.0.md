@@ -26,3 +26,17 @@ Record the commit, machine, player count, profile, class, seed or saved route, s
 6. Complete both merchant requests with different party members, buy and sell at capacity and try repeat delivery after a return to town. Review reward pacing, shop prices, pet capacity and all visible prompts at several UI scales.
 7. Listen on physical audio outputs through score transitions, a long battle, overlapping weapons and quiet menus. Check the Caves flute replacement against the desired sound. Read the remaining English flavor text, signs and books in context. The separate catalogs are preparation for future localization.
 8. Review artwork beyond the town lighting pilot, license notices, remaining known faults and the signed-off build digest before any public release. Keep main and archive refs pinned during development.
+
+## First integrated baseline, 20 December 2026
+
+[Run 50576432361](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50576432361) built v0.17.0 at 519c009f. The verified ZIP is 12,118,981 bytes. See the master for the full hash. Both jobs passed. The diagnostic JSON lists 41 conditions matching 60 log entries. The portable startup process and all twelve test processes produced empty standard error files.
+
+| Area | Evidence | Next check |
+| --- | --- | --- |
+| Travel and saves | 32 generated graphs of 136–144 rooms, seed replay, 0 → 2 → 0, slot 2 reload, invalid file rejection and backup recovery. Wooden lock and shutter events passed in a temporary fixture. | Review the dark rectangular threshold and transparent arch visible in returned.bmp in motion. Confirm mandatory routes without forced collisions. |
+| Classes | Eight spawn and defense checks, XP levels 1–10 with injected badges and 40 reload timer cases. G'nome reached INT 30 at level 4 with 14 purchases from INT 16. A selected d20 roll of 7 built the Copter. | Compare actual campaign performance and random craft failures. |
+| Town and books | Full bag and sale boundaries, request and reward limits, repeat prevention, slot 3 reload, five book openings. Captures show the tab clear of both merchant labels and the updated G'nome and spell pages. | Check local co-op interactions and more resolutions. |
+| Camera | Virtual SDL P1–P4, independent move/rotate/zoom, P2 custom mapping on restart, P3 reset only. | Check physical devices on Windows 11. |
+| Audio | Output from all 17 score openings. With the same dummy setup the largest peak fell from 32767 to 31408. All seven peaks below the curve threshold matched the earlier run. | Listen to complete tracks and check effects in extended battles. |
+
+A local comparison to v0.15.2 preserved the full set of 1,866 data entry names. The 248 unchanged script sources also matched their baseline compiled bodies after normalizing the compiler's four repeated relocation words at function calls. The original controller configuration, room geometry, models, textures and Ogg files matched byte for byte. Local negative controls in temporary copies rejected changes to the Copter guide, Missile mana cost, joystick name, shop reward, Caves instrument and Tinker odds.

@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-16-audio** for the next development branch. The verified Windows x64 package **v0.16.0** comes from [87077f8c](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/87077f8c4561313238f87f4282bfe81eb3423f5e) and [run 50575837446](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50575837446). Portable artifact 17345616928. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-17-integrated** for the next development branch. The verified Windows x64 package **v0.17.0** comes from [519c009f](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/519c009fb8d98febfb84585b410d5466a3169309) and [run 50576432361](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50576432361). Portable artifact 17345816744. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.16.0-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `eb015c2d76533286c251e149fa3b27219ea715cd2a026f096dd5621de40a35aa`
+- Filename `SoulFu-Kenzorn-v0.17.0-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `ec09c15cc502bfcc6f856c7099acd889d704c13154d3f069d75b454fe07dfeb7`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,8 +20,9 @@ Use **lote-16-audio** for the next development branch. The verified Windows x64 
 
 ### Next engineering priorities
 
-1. Correct the English guides and store prompt. Address the five full-volume audio peaks.
-2. Prepare integrated 1.0 evidence, including keys, shutters and matched Gonne reload timing.
+1. Follow [the 1.0 validation plan](VALIDATION-1.0.md) on the verified v0.17.0 package. Start with physical pads, Windows 11, audio, the town gate cutaway and local co-op. Keep main and archives unchanged.
+2. Compare complete matched campaigns by class, record G'nome resource use and check the intended boss gate behavior. Both utility inventions are specified in [CLASS-BALANCE.md](CLASS-BALANCE.md) and remain unimplemented.
+3. Retest affected scenarios after each fix. Broader text and visual review, complete campaign coverage and distribution review remain open before any 1.0 decision.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -98,7 +99,7 @@ Branch lote-15.1-traversal. A fifth isolated process loads the original test sav
 - The real CDOOR collision callback changed rooms 0 → 2 → 0 through two open exits. After more than 80 simulation ticks in each destination the actor was alive, its name and class were unchanged and its HUD was present. Inspected the menu and both room captures. The return camera shows a dark rectangular threshold and transparent arch from outside the gate. Review the cutaway and camera path in motion before deciding whether to change it.
 - The eight CPLAYER spawns passed HP, base-model and equipped/inventory script checks. The G'nome received Hammer, Gonne, Tinker and three 10-ammo items. Only Soldier was selected through the menu in this test. No physical input, closed-door unlock or full-class campaign inferred. All five diagnostic processes finished with empty standard error. Gameplay checks remain instrumented. Separate unchanged production startup and shutdown were verified on Windows Server 2022.
 
-## Lote 15.2 — right-stick camera and save after changing areas (2026-12-19)
+## v0.15.2 — right-stick camera and save after changing areas (2026-12-19)
 
 - Source lineage 1817e294 → [e459026b](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/e459026ba62e4ec572fe8dfd4562ce5283c13d78). The original [camera run](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50559268461) covers the submitted fix. The integrated build has its own run.
 - All four local joystick profiles default to right-stick horizontal rotation and vertical zoom. The left stick still moves the character. Existing saved profiles keep their choices. Select the joystick in Controls and use R-Stick to restore only that player's four camera directions. Click a Camera value and press a direction or button to remap it. Choose Save Changes and exit normally to persist settings.
@@ -150,3 +151,10 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 - The shop action starts after the Shop tab. Short labels keep the full button and price within the row. Device names use the 11-column selector. English remains active. Generated English and UI catalogs carry empty pt_BR fields for future editing. The UI catalog lists literal occurrences in nine scripts and still needs context review.
 - [Integrated validation for 1.0](VALIDATION-1.0.md) separates archive checks, startup, controlled engine tests and field work. The diagnostic job now requires late chapter captures, per-class shot delays, key and shutter callbacks and matching commit evidence in integrated.json. The normal ZIP excludes all probes.
 - Follow-up from the v0.16.0 Windows run. Replace the hard cut at 32767 with a symmetric curve above 24576 in both the full and fading paths. Test monotonicity, quiet-sample identity and symmetry through the 64-channel range, then sample the same 17 openings at full settings.
+
+- Verified v0.17.0 at `519c009fb8d98febfb84585b410d5466a3169309`, [run 50576432361](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50576432361). Both Windows jobs passed. Portable 17345816744, diagnostics 17345508911. Checked the archive digest, manifest, build ID, x64 imports, script catalog and offline audio decode. Inner ZIP SHA-256 `ec09c15cc502bfcc6f856c7099acd889d704c13154d3f069d75b454fe07dfeb7`.
+- Tested the actual portable window and clean shutdown on Windows Server 2022. The separate diagnostic executable completed twelve processes with 41 evidence conditions and 60 matched log records. Empty stderr throughout. The archived integrated.json identifies this exact build. The full evidence and open issues are in [VALIDATION-1.0.md](VALIDATION-1.0.md).
+- All eight classes passed controlled XP, five badge gates and defense checks. Forty level 10 Gonne callbacks confirmed a 64 to 48 tick change for G'nome at DEX 10 and INT 35. The controlled level 4 G'nome reached INT 30, built a 12 HP Copter with a selected roll, and rose from 3.30 to 6.53 over 24 ticks. See [the level 10 allocations](CLASS-BALANCE.md) for the difference between calculated stats and observed results.
+- Camera controls for P1–P4, remapping, two merchant requests, pets, save recovery, area restart, 32 generated graphs, wooden locks and shutter callbacks passed. Reviewed the merchant, book, control, gameplay and return screenshots. The Shop overlap is resolved. The dark rectangle at the town gate remains visible on return.
+- All 17 sampled score openings emitted audio. None reached the former ceiling in this run. Maximum sample magnitude 31408 with SDL dummy output. Also checked the curve locally with UBSan across 4,194,305 values and both signed integer extremes. All 187 Ogg files decoded. The extracted package included all 1,866 baseline data entries and 259 SRC/RUN pairs. Six deliberately changed test copies were rejected as expected.
+- main, archive/v0.5.2, archive/v0.6.0, the original fix and the camera-integration tip were compared with their starting SHAs and remained unchanged.
