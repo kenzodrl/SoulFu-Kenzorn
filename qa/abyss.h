@@ -79,11 +79,12 @@ static int qa_twin_session(FILE *log,int player){
         qa_event(main_character_data[plate],FAST_FUNCTION_EVENT,EVENT_JUMPED_ON);
         global_bump_char=prior;
         tick=now;stage=2;
-    }else if(stage==2 && now-tick>=150){
+    }else if(stage==2 && now-tick>=265){
         fprintf(log,"TWIN awake=%d slots=%d/%d ledger=%d\n",count,dragon[0],dragon[1],ledger);
         for(int i=0;i<MAX_CHARACTER;i++)if(qa_room_script("CDRAGON",i)){
             unsigned char *p=main_character_data[i];
             float z;memcpy(&z,p+8,4);
+            if(!isfinite(z) || z < -1.f)exit(417);
             fprintf(log,"DRAGON id=%d slot=%u action=%u team=%d hp=%d z=%.2f\n",i,p[249],p[65],p[78],p[82],z);
         }
         fflush(log);

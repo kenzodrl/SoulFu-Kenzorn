@@ -52,6 +52,7 @@ static void qa_key(int scan) {
 #include "abyss.h"
 #include "doors.h"
 #include "camera.h"
+#include "field.h"
 #include "shop.h"
 #include "merchant.h"
 #include "mixer.h"
@@ -300,6 +301,10 @@ static void qa_tick(void) {
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
             qa_map(trace);
+            if(loading && !strcmp(getenv("KZ_RELOAD"),"field")){
+                QA_NEXT(44,"field comparisons and two pads");
+                break;
+            }
             if(loading && !strcmp(getenv("KZ_RELOAD"),"abyss")){
                 QA_NEXT(43,"story route from slot one");
                 break;
@@ -358,6 +363,14 @@ static void qa_tick(void) {
             } else {
                 if(map_current_room!=0) exit(201);
                 qa_image("returned.bmp");
+                int gate=qa_room_door(away_room);
+                if(gate<0)exit(418);
+                float threshold[3],front[2];
+                memcpy(threshold,main_character_data[gate],12);memcpy(front,main_character_data[gate]+120,8);
+                float inward=(xyz[0]-threshold[0])*front[0]+(xyz[1]-threshold[1])*front[1];
+                fprintf(trace,"TOWN inward=%.2f hero_z=%.2f water=%.2f action=%u\n",inward,xyz[2],room_water_level,actor[65]);fflush(trace);
+                if(inward<7 || xyz[2]<room_water_level-.25f || !actor[82])exit(419);
+                fprintf(trace,"PASS return spawned on town side of bridge\n");
                 if(kz_word(actor+70)!=away_xp || actor[90]!=away_diligence) exit(336);
                 destination=qa_passage(trace,id,away_room);
                 fprintf(trace,"REVISIT room=%d xp=%u diligence=%u\n",destination,kz_word(actor+70),actor[90]);fflush(trace);
@@ -473,6 +486,9 @@ static void qa_tick(void) {
             qa_rig_effects(trace,id);
             QA_NEXT(30,"workshop complete");
         }
+        break;
+    case 44:
+        if(actor && qa_pair(trace,id)) QA_NEXT(30,"field session complete");
         break;
     case 43:
         if(actor && qa_twin_session(trace,id)) QA_NEXT(30,"Abyss route complete");

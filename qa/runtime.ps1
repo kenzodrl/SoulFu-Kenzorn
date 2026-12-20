@@ -3,7 +3,7 @@ $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','wheel','workshop','gallery','reload','travel','resume','abyss','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
+foreach ($phase in 'new','abyss','field','travel','wheel','workshop','gallery','reload','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer') {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
@@ -61,6 +61,7 @@ Assert-GameEvidence reload '^PASS rendered (GUIDE|SPELLS) late chapter' 2
 Assert-GameEvidence travel '^PASS 40 Gonne reload'
 Assert-GameEvidence travel '^PASS wooden door key check'
 Assert-GameEvidence travel '^PASS town round trip'
+Assert-GameEvidence travel '^PASS return spawned on town side'
 Assert-GameEvidence travel '^PASS level 5 exploration'
 Assert-GameEvidence travel '^PASS chest XP paid once'
 Assert-GameEvidence merchant '^PASS request XP once'
@@ -81,6 +82,12 @@ foreach ($view in 'lamp','dowser','sights','smith','wings','crown','siege','reco
     }
 }
 Assert-GameEvidence gallery '^PASS gallery attachments'
+Assert-GameEvidence field '^FIELD target=' 78
+Assert-GameEvidence field '^PASS field sample'
+Assert-GameEvidence field '^PASS two SDL wheels'
+foreach ($frame in 'coop-both','coop-one','coop-done') {
+    if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
+}
 Assert-GameEvidence abyss '^PASS route edges='
 Assert-GameEvidence abyss '^PASS two native dragons'
 Assert-GameEvidence abyss '^PASS Abyss route complete'

@@ -138,3 +138,31 @@ sub(p,marker,marker+'''
                (map_room_data[map_current_room][13]&MAP_ROOM_FLAG_OUTSIDE))
                 character_draw_on_pass[i]=255;''')
 print('Abyss: one entrance, two persistent dragons, eight chest objects')
+
+# The open-air town gate has its own four-vertex threshold in WALLSET1.
+# Its old dungeon depth shade made a black rectangle against the sky.
+# Use the existing bridge material and keep it in daylight on this map.
+town=(data/'TOWN000.SRF').read_bytes()
+tx=unpack_from('>I',town,56)[0]+32
+assert town[tx+96:tx+100]==b'WOOD'
+p=src/'room.c'
+anchor='    if(base_model >= num_base_model)'
+pos=p.read_text('latin1').index('unsigned char* room_wall_segment_function(')
+s=p.read_text('latin1')
+where=s.index(anchor,pos)
+s=s[:where]+'''    unsigned char *town_entry = base_model==3 ? sdf_find_filetype("TOWN000", SDF_FILE_IS_SRF) : NULL;
+    int town_walkway = town_entry && srf_file==sdf_index_get_data(town_entry);
+'''+s[where:]
+p.write_text(s,'latin1')
+sub(p,'            if(y < -3.0f)','            if(y < -3.0f && !town_walkway)')
+sub(p,'                    texture_to_use = (unsigned char) i;','                    texture_to_use = town_walkway && i==0 ? 12 : (unsigned char) i;')
+
+# Positive pushback on the classic door API is outside. Reflect it through
+# the wall midpoint to land on the first span, looking into town. Let the
+# controller keep its orientation and leave all other entrances unchanged.
+p=data/'CDOOR.SRC'
+anchor='        z = MAPGEN.GetRoomDoorXYZ(next_room, current_room, 2, pushback)'
+sub(p,anchor,anchor+'''
+        if(SystemGet(SYS_MAPROOM, next_room, MAP_ROOM_SRF) == "FILE:TOWN000.SRF")
+          x = (2.0*MAPGEN.GetRoomDoorXYZ(next_room, current_room, 0, 0.0))-MAPGEN.GetRoomDoorXYZ(next_room, current_room, 0, 10.0)
+          y = (2.0*MAPGEN.GetRoomDoorXYZ(next_room, current_room, 1, 0.0))-MAPGEN.GetRoomDoorXYZ(next_room, current_room, 1, 10.0)''')
