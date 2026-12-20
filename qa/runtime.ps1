@@ -3,7 +3,7 @@ $dir = (Resolve-Path game).Path
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-foreach ($phase in 'new','reload','travel','recover','damaged') {
+foreach ($phase in 'new','reload','travel','resume','recover','damaged','camera') {
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
         if ((Get-Item $slot).Length -ne 508008) { throw 'Bad initial save size' }
@@ -28,6 +28,14 @@ foreach ($phase in 'new','reload','travel','recover','damaged') {
         if (Test-Path "$dir/LOGFILE.TXT") { Move-Item "$dir/LOGFILE.TXT" "$dir/$phase-engine.log" }
     }
 }
+$config = [IO.File]::ReadAllBytes("$dir/test-profile/.soulfu/CONFIG.DAT")
+foreach ($player in 0..3) {
+    $offset = 280 + 32*$player
+    if ($player -gt 0 -and $config[($offset-6)] -ne 0) { throw "Unbound action changed at $player" }
+    $want = if ($player -eq 1) { '25,28,22,27' } else { '25,28,24,27' }
+    if (($config[$offset..($offset+3)] -join ',') -ne $want) { throw "Saved camera mismatch at $player" }
+}
+Write-Host "PASS saved custom P2 camera and independent P1, P3, P4 defaults on disk"
 $reference = (Get-FileHash "$dir/reference.bmp").Hash
 $pilot = (Get-FileHash "$dir/pilot.bmp").Hash
 if ($reference -eq $pilot) { throw 'No pixel change detected in town pilot' }

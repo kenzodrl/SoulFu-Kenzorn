@@ -2,7 +2,7 @@
 
 ## Current work — 19 December 2026
 
-Use **lote-15.1-traversal** for the next development branch. Build **v0.15.1** is tied to [bbf46d5d](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/bbf46d5d6aecccdaccb49d00aca9edef47cf2414) and [Windows run 50557880480](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50557880480). Portable artifact 17337588883. Extract the inner ZIP and keep all files beside soulfu.exe. The hash refers to the playable ZIP, not the outer Actions download.
+Integration in progress on **lote-15.2-camera-integration**, directly descended from the full 15.1 work and the approved camera change e459026b. The last verified package remains v0.15.1 pending the combined Windows checks. Build **v0.15.1** is tied to [bbf46d5d](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/bbf46d5d6aecccdaccb49d00aca9edef47cf2414) and [Windows run 50557880480](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50557880480). Portable artifact 17337588883. Extract the inner ZIP and keep all files beside soulfu.exe. The hash refers to the playable ZIP, not the outer Actions download.
 
 - Filename `SoulFu-Kenzorn-v0.15.1-Windows-x64-PORTABLE.zip`
 - SHA-256 `62141e13fbeb23350572c895966f526289e6ec8fa542b39d83ba828ae4318be9`
@@ -99,3 +99,10 @@ Branch lote-15.1-traversal. A fifth isolated process loads the original test sav
 - v0.15.1 bbf46d5d6aecccdaccb49d00aca9edef47cf2414, [run 50557880480](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50557880480). Both jobs passed. Portable 17337588883, regression tools 17337733253, diagnostics 17337244896. Verified the outer artifact digest, inner ZIP, exact 13 entries including the checksum list, x64 imports, commit, SDF, trade decisions, English offsets, book tables, audio references and full offline Ogg decode. The distributed ZIP is 12116142 bytes.
 - The real CDOOR collision callback changed rooms 0 → 2 → 0 through two open exits. After more than 80 simulation ticks in each destination the actor was alive, its name and class were unchanged and its HUD was present. Inspected the menu and both room captures. The return camera shows a dark rectangular threshold and transparent arch from outside the gate. Review the cutaway and camera path in motion before deciding whether to change it.
 - The eight CPLAYER spawns passed HP, base-model and equipped/inventory script checks. The G'nome received Hammer, Gonne, Tinker and three 10-ammo items. Only Soldier was selected through the menu in this test. No physical input, closed-door unlock or full-class campaign inferred. All five diagnostic processes finished with empty standard error. Gameplay checks remain instrumented. Separate unchanged production startup and shutdown were verified on Windows Server 2022.
+
+## 15.2 — right-stick camera and save after changing areas (2026-12-19)
+
+- Source lineage 1817e294 → [e459026b](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/e459026ba62e4ec572fe8dfd4562ce5283c13d78). The original [camera run](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50559268461) covers the submitted fix. The integrated build has its own run.
+- All four local joystick profiles default to right-stick horizontal rotation and vertical zoom. The left stick still moves the character. Existing saved profiles keep their choices. Select the joystick in Controls and use R-Stick to restore only that player's four camera directions. Click a Camera value to remap one direction, then exit normally to persist settings.
+- Unbound joystick actions now wait for explicit selection. An empty action in an older profile must never take the next input meant for a camera direction.
+- Added Windows diagnostic coverage for four SDL virtual pads, menu callbacks and disk persistence. Test-only slot 2 exercises the native save writer after a real map transition. Gameplay save restrictions are unchanged.

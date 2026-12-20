@@ -55,3 +55,17 @@ static void qa_classes(FILE *trace,int player) {
     fprintf(trace,"PASS 8 class spawns, HP, models, item scripts and starting Gnome loadout\n");
     fflush(trace);
 }
+
+// Exercise the native writer outside town in an isolated slot. The regular
+// pause menu still restricts where a player can save.
+static void qa_travel_save(FILE *trace,int id) {
+    if(!map_current_room || !kz_save_game(2) || !kz_prepare(2,0) ||
+       kz_last_load!=KZ_VALID || kz_staged.room!=map_current_room ||
+       kz_staged.count!=num_map_room || kz_word(kz_staged.players[0])!=id ||
+       !kz_staged.actor[id].active || memcmp(kz_staged.actor[id].data,main_character_data[id],255) ||
+       memcmp(kz_staged.camera,camera_rotation_xy,2)) exit(211);
+    FILE *f=fopen("away.bin","wb");
+    if(!f || fputc(map_current_room,f)==EOF || fclose(f)) exit(212);
+    fprintf(trace,"PASS native slot 2 saved after traversal, room=%d actor=%d and camera verified\n",map_current_room,id);
+    fflush(trace);
+}

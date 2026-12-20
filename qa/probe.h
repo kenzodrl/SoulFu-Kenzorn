@@ -47,9 +47,10 @@ static void qa_key(int scan) {
 
 #include "books.h"
 #include "travel.h"
+#include "camera.h"
 
 static void qa_tick(void) {
-    static int stage, frames, loading, recovering, damaged, travel, destination;
+    static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test;
     static unsigned ticks;
     static FILE *trace;
     static float start[2];
@@ -60,6 +61,9 @@ static void qa_tick(void) {
         trace = fopen("probe.log","w");
         if (!trace) exit(91);
         loading = getenv("KZ_RELOAD") != NULL;
+        camera_test = loading && !strcmp(getenv("KZ_RELOAD"),"camera");
+        if(camera_test) loading=0;
+        resume = loading && !strcmp(getenv("KZ_RELOAD"),"resume");
         travel = loading && !strcmp(getenv("KZ_RELOAD"),"travel");
         recovering = loading && !strcmp(getenv("KZ_RELOAD"),"recover");
         damaged = loading && !strcmp(getenv("KZ_RELOAD"),"damaged");
@@ -101,7 +105,10 @@ static void qa_tick(void) {
         if (menu) {
             int target = loading ? 2 : (stage==1 ? 4 : stage==3 ? 5 : 1);
             if (menu[48] != target) qa_key(SDL_SCANCODE_DOWN);
-            else { qa_key(SDL_SCANCODE_RETURN); QA_NEXT(loading?20:stage+1,"keyboard selection"); }
+            else {
+                if(camera_test && stage==3) qa_camera_attach();
+                qa_key(SDL_SCANCODE_RETURN); QA_NEXT(loading?20:stage+1,"keyboard selection");
+            }
         }
         break;
     case 2:
@@ -111,7 +118,27 @@ static void qa_tick(void) {
         break;
     case 4:
         if (qa_window("WCONTROL") && qa_window("WCLOSER") && !menu && frames>10) {
+            if(camera_test) {
+                qa_cam_check(trace);
+                QA_NEXT(26,"virtual camera inputs and independent movement");
+                break;
+            }
             qa_window("WCLOSER")[17]=250; QA_NEXT(5,"controls opened");
+        }
+        break;
+    case 26:
+        if(frames>4) {
+            qa_cam_reset_one(trace);
+            QA_NEXT(27,"manual remaps for P2 and P3, camera responds to D-pad");
+        }
+        break;
+    case 27:
+        if(frames>6) {
+            qa_cam_bindings(trace,2);
+            qa_cam_input(trace,2,2,-25000,1,0);
+            qa_cam_input(trace,2,2,0,0,0);
+            qa_image("remap.bmp");
+            QA_NEXT(30,"R-Stick restored P3 only and retained custom P2 mapping");
         }
         break;
     case 6:
@@ -204,7 +231,10 @@ static void qa_tick(void) {
         }
         break;
     case 20:
-        if (loader && damaged && frames>15) {
+        if (resume && loader && qa_window("WLOAD") && frames>10) {
+            loader[13]=1; // Second item of the slot list (stat00w >> 8).
+            QA_NEXT(28,"select area save in slot 2");
+        } else if (loader && damaged && frames>15) {
             if (qa_window("WLOAD") || play_game_active || kz_prepared_slot) exit(99);
             loader[16]=250; QA_NEXT(22,"invalid preview rejected");
         } else if (loader && qa_window("WLOAD") && frames>10) {
@@ -213,12 +243,26 @@ static void qa_tick(void) {
             loader[16]=250; QA_NEXT(21,"load preview after restart");
         }
         break;
+    case 28:
+        if(loader && loader[15]==1 && qa_window("WLOAD") && frames>8) {
+            if(kz_last_load!=KZ_VALID || map_current_room==0) exit(213);
+            loader[16]=250;
+            QA_NEXT(21,"area save preview after restart");
+        }
+        break;
     case 21:
         if (ready && !loader && main_game_frame-ticks>45) {
             FILE *f=fopen("expected.bin","rb");
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || actor[82]!=expected[1] || memcmp(actor+144,expected+2,16)) exit(95);
             qa_map(trace);
+            if (resume) {
+                FILE *area=fopen("away.bin","rb");
+                if(!area || fgetc(area)!=map_current_room || fclose(area) || !map_current_room) exit(214);
+                qa_image("resumed.bmp");
+                QA_NEXT(30,"area save restored room, identity, HP, map links and HUD after restart");
+                break;
+            }
             if (travel) {
                 if(map_current_room!=0) exit(199);
                 destination=qa_passage(trace,id,0);
@@ -239,6 +283,7 @@ static void qa_tick(void) {
                  !isfinite(xyz[2]) || actor[204]!=expected[0] || memcmp(actor+144,expected+2,16)) exit(200);
             if(stage==24){
                 qa_image("outbound.bmp");
+                qa_travel_save(trace,id);
                 destination=qa_passage(trace,id,1);
                 QA_NEXT(25,"reverse door callback");
             } else {
