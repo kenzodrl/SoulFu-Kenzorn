@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-18-gnome-workshop** for the next development branch. The verified Windows x64 package **v0.18.0** comes from [458cedd3](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/458cedd371c4ed00a18cccf62c3f2095c25232eb) and [run 50602470709](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50602470709). Portable artifact 17355954538. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-19-open-progression** for the next development branch. The verified Windows x64 package **v0.19.0** comes from [c4601bab](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/c4601bab902383206adbcab59efdb05ff0aeb1b1) and [run 50603087666](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50603087666). Portable artifact 17356587490. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.18.0-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `013a8f255bd8529c73472071b478a6688e74049ccfe2462dea8684355dc09df1`
+- Filename `SoulFu-Kenzorn-v0.19.0-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `a4fddf5a761faa782b00b345b2d33640f27c4765d4ae5490fd4436405fc79034`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,8 +20,8 @@ Use **lote-18-gnome-workshop** for the next development branch. The verified Win
 
 ### Next engineering priorities
 
-1. Remove badge gates after level five and permit backtracking without a penalty. Test XP from exploration, requests and chests.
-2. Continue integrated validation with hardware controls, co-op, encounters, listening and full campaign coverage.
+1. Directly measure the remaining four rig effects, test workshop selection with physical pads and compare sustained fire, charged ammunition and late encounters across all eight classes.
+2. Inspect the town gate on return. Check long sessions, physical audio, controller and co-op behavior and full campaign objectives using [VALIDATION-1.0.md](VALIDATION-1.0.md). Keep the stable and archive branches unchanged.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -173,3 +173,8 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 - Development branch lote-19-open-progression, from the verified workshop. Every class can reach level 10 using XP without medals. Five stat points per level, existing thresholds, stat caps and the original one-level limit per award remain. Diligence no longer halves XP or falls when leaving enemies, barrels or unopened loot. Returning to earlier rooms costs nothing.
 - Keep medals as optional shrine honors. Remove their restrictions on items, respawning, helpers, tactics and spells. New room XP goes to living local heroes once per party visit history. Room zero is excluded. Base awards are 8 before level 5, then 24 plus 3 per depth. A map reveal does not claim the reward. Save the visited bit independently of the reveal bit.
 - A successful chest opening at level 5 or above grants 15 base XP to the opener. Mira and Bram award 60 and 120 base XP respectively on the first successful hand-in. Intelligence still scales XP. The in-game guide includes four new pages on progression, the workshop and equipment.
+
+- Verified v0.19.0 at `c4601bab902383206adbcab59efdb05ff0aeb1b1`, [run 50603087666](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50603087666). Both Windows jobs passed. Portable 17356587490, diagnostics 17356991563. Checked the archive digest, manifest, build ID, x64 imports, script catalog and offline audio decode. Inner ZIP SHA-256 `a4fddf5a761faa782b00b345b2d33640f27c4765d4ae5490fd4436405fc79034`.
+- Windows Server 2022 opened and closed the real portable executable. The instrumented engine completed 13 processes with 47 evidence conditions and 66 matching log records. Standard error was empty. At level 5 and INT 15, the first visit to a pre-revealed room took XP from 1500 to 1524 and Diligence from 40 to 41. A second round trip preserved both. A separate process restored the visited flag, room and player. The chest test went from 1524 to 1539 only after the unlock. The two requests gave 60 and 120 XP once each in the same INT fixture.
+- All eight class probes reached level 10 without a required medal and received 45 points. The isolated C test checked 117,504 combinations of level, INT, class and medal state under UBSan. Seven deliberately modified local test copies were rejected. Camera presets and manual remapping, recovery, mixer, workshop and merchant regressions passed. The SDF contained 1,868 entries including 260 script pairs. See [the validation matrix](VALIDATION-1.0.md) and [balance guide](CLASS-BALANCE.md).
+- Confirmed main, archive/v0.5.2, archive/v0.6.0 and the 0.17 and 0.18 development tips unchanged. The right-stick commit is an ancestor. The town gate still shows a dark shape on return. No claim of a finished campaign or 1.0 sign-off.

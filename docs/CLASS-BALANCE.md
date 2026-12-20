@@ -6,7 +6,7 @@ Lot 15.2 is the balance cycle. The first available package number is 0.15.3, sin
 
 The upstream switch used by the full rules started false in the engine. Without enabling those rules the menu could present just two classes, with two points per level and a stat cap of 20. Kenzorn initializes the full classic rules before the first menu. Every class can gain five points per level, capped at 50 per stat. Level losses still remove the same point budget.
 
-A raw award of 100 previously gave a character with INT 5 just 60 XP, versus 116 at INT 19. The new award for a friendly CPLAYER is the nearest integer to base XP times (35 + min(INT,50)) / 50. The Diligence adjustment still applies first. No XP carry over a level or extra points on releveling. The floor of five starting HP only affects low rolls. Results below are calculated before gates and equipment effects.
+A raw award of 100 previously gave a character with INT 5 just 60 XP, versus 116 at INT 19. The new award for a friendly CPLAYER is the nearest integer to base XP times (35 + min(INT,50)) / 50. As of 0.19, the Diligence medal has no XP modifier. No XP carry over a level or extra points on releveling. The floor of five starting HP only affects low rolls. Results below are calculated before equipment effects.
 
 | Class | Initial HP before → after | INT | XP per 100 before → after | Role kept |
 | --- | --- | --- | --- | --- |
@@ -43,16 +43,30 @@ These calculations use a possible G'nome start of 9 HP, 7 DEX and 17 INT. Five o
 
 At 35 INT the handling bonus reaches its cap. Higher INT pays for reliability and durability, while DEX continues to improve reload. In a playtest, compare the 30 and 35 INT routes at equal HP and ammo before tuning either. A failed Copter attempt at 8 current HP or less can still roll four inventory slots for item loss. Account for that risk when testing, even at high level. The d20 percentages count accepted faces assuming a fair die and an available helper slot. They are not observed win rates.
 
-## Inventions proposed for a later prototype
+## Workshop on the second Tinker selection
 
-Use the current Tinker item. A center hold with no direction for 0.6 seconds would preview a utility layer. Releasing at center cancels. Up and down after the hold choose the tools, leaving all eight normal recipes intact. Display availability and actual cost before confirmation. Consume a charge only after a valid effect is created. No recipe grants permanent progression.
+The workshop supersedes the initial proposals for timed tools. Hold Tinker until the icon appears and release with no direction. Use Tinker again and release in the desired direction. A second neutral release cancels. The first selection still provides the classic recipes. The map below uses directions relative to the stick or movement keys.
 
-| Tool | Gate | Cost and duration | Boundaries |
-| --- | --- | --- | --- |
-| Treasure Detector | Level 5, INT 25 | Two rounds, one pulse, 30 s cooldown | Point toward the nearest unopened chest within 25 units of this room for 3 s. No exact map marker, loot creation, key bypass or charge for an empty scan. |
-| Mechanical Lantern | Level 3, INT 20 | One round per 45 s, 10 s restart delay | Warm light follows the player within eight units. One per owner, no damage, no secret reveal. Extinguish on water immersion, owner loss or room change. |
+A new hat costs three rounds from the bag. Each character remembers their own paid designs. Repeat a recipe to switch for free, or select the active one to remove it. One hat works at a time. None gives armor or lets the G'nome wear normal helmets. A rig needs its level and INT to remain active.
 
-Before implementation verify input conflict with analog drift and ordinary neutral release. Cover missing ammo, simultaneous use, inventory, item economy, save/reload and cleanup on death. Evaluate four lights in a dark room with the classic rendering path. The designs are not selectable in this build.
+| Direction | Recipe | Level | INT | Effect |
+| --- | --- | ---: | ---: | --- |
+| Up | Lamp | 3 | 20 | Warm light fades over 12 units. Overlapping lamps use the strongest contribution. |
+| Up-right | Scanner | 5 | 25 | Within 24 units, mark unopened chests, trapped chests, mimics, active floor traps and hidden hostiles. No key bypass, disarm or change to invisibility. |
+| Right | Sights | 6 | 30 | Add five handling points to the Gonne family, capped at 50. |
+| Down-right | Engineer | 7 | 35 | Add ten percentage points to eligible vehicle rolls, capped at 90%. Existing thresholds apply. |
+| Down | Pilot | 8 | 40 | Raise the Copter's climb target from 1.50 to 1.90 above its current height. Retain the ceiling. |
+| Down-left | Crown | 10 | 50 | Repair one HP on a nearby owned vehicle within ten units for one bag round per repair, on a 312-frame cycle. |
+| Left | Sniper | 6 | 30 | Six rounds to build, two per shot. Fast single-target shot with a narrower aim cone. |
+| Up-left | Bazooka | 8 | 35 | Eight rounds to build, three per shot. Slower rocket, seven-unit fire burst and longer reload. |
+
+Crafting a weapon needs an empty slot. Equip it in the right hand and keep ammunition in the bag. The weapons share the Gonne mesh and animation with separate materials and shot behavior. Hats reuse the classic head models. Test the legibility of the workshop, ammo economy and four simultaneous light sources in real sessions.
+
+## XP and exploration in 0.19
+
+Any class can reach level 10 using XP alone. The starting town provides no exploration XP. The first actual visit to each other room grants 8 base XP to each living local player below level 5, or 24 plus three per depth from level 5. The party shares visited rooms. Revealing a room by magic preserves the first visit bonus. Re-entry grants no repeat bonus and leaving unfinished rooms no longer costs Diligence.
+
+A successful chest unlock gives the opener 15 base XP from level 5. Finishing Mira's request gives 60 base XP, Bram's gives 120, once per character. INT scales the base awards. Badges remain optional shrine and high score goals. Compare matched routes with repeat visits and with a straight path, logging level, INT, base XP and actual XP before each award. An award at the next threshold may be truncated.
 
 ## Integrated diagnostic results
 
