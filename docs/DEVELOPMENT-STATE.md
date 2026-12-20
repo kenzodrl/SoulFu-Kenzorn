@@ -2,10 +2,10 @@
 
 ## Current work — 20 December 2026
 
-Use **lote-15.3-town-requests** for the next development branch. The verified Windows x64 package **v0.15.4** comes from [bd351a84](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/bd351a84bed58371d16bca0536bf0ee39b7718ad) and [run 50575131647](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50575131647). Portable artifact 17345476671. Extract the playable ZIP and keep all files beside soulfu.exe.
+Use **lote-16-audio** for the next development branch. The verified Windows x64 package **v0.16.0** comes from [87077f8c](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/87077f8c4561313238f87f4282bfe81eb3423f5e) and [run 50575837446](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50575837446). Portable artifact 17345616928. Extract the playable ZIP and keep all files beside soulfu.exe.
 
-- Filename `SoulFu-Kenzorn-v0.15.4-Windows-x64-PORTABLE.zip`
-- SHA-256 of the playable ZIP `6aba8ed2a391d335b0affccd8f6c244801be8591ed940781a31fe6ae6f859db2`
+- Filename `SoulFu-Kenzorn-v0.16.0-Windows-x64-PORTABLE.zip`
+- SHA-256 of the playable ZIP `eb015c2d76533286c251e149fa3b27219ea715cd2a026f096dd5621de40a35aa`
 - Preserved refs checked on 20 December. main b50f958e, archive/v0.5.2 7e4d0ae3 and archive/v0.6.0 ca4df0f5.
 - Private C engine development with the classic Kenzorn menu. Godot remains separate. No promotion to main, no public release and no import of SAVE*.DAT. During development the KZ1 files and verified backup are the supported save path.
 
@@ -20,8 +20,8 @@ Use **lote-15.3-town-requests** for the next development branch. The verified Wi
 
 ### Next engineering priorities
 
-1. Exercise the mixer, correct the missing Caves instrument and check sound effects.
-2. Complete the English copy, including the Shop prompt and class guide. Prepare integrated 1.0 validation.
+1. Correct the English guides and store prompt. Address the five full-volume audio peaks.
+2. Prepare integrated 1.0 evidence, including keys, shutters and matched Gonne reload timing.
 
 ### Historical baseline
 The 6.2 consolidation used 4b9ad122f24b18b46df718ea1b692361d19e7d3e in [run 50488859457](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50488859457). Artifact 17309494531 passed compilation, static checks and ZIP integrity. See each later result below for the scope actually covered.
@@ -140,3 +140,6 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 - Branch lote-16-audio, v0.16.0. The score audit goes beyond the literal SRC references and covers all 17 scores, 103 instrument slots, 6,349 notes, index bounds and event order. CAVES.MUS was missing the sample named -WHIST0. Slot two now uses the existing -FLUTEB, a soft upper-register flute already in the track. Its 18 notes retain their pitch codes, timing, pan and volume. No new third-party recordings were added.
 - The engine coalesces identical one-shot effects queued together before the first mix. Different pan, gain and pitch remain independent. Scheduled notes, loops and later events are separate. A zero pitch is ignored. Empty Gonne feedback uses a shortened lock sample. A live shot uses gain 208 instead of 255. The source BAD3 clip measured a decoded floating-point peak above 1.0. This reduction leaves more headroom for combat.
 - Earlier runners lacked a physical audio device. A dedicated SDL dummy-output process now exercises the Windows mixer and samples its callback. Physical listening, subjective clarity, full song transitions and long combat sessions still require playtesting.
+
+- Verified v0.16.0 at `87077f8c4561313238f87f4282bfe81eb3423f5e`, [run 50575837446](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50575837446). Both Windows jobs passed. Portable 17345616928, diagnostics 17345348679. Checked the archive digest, manifest, build ID, x64 imports, script catalog and offline audio decode. Inner ZIP SHA-256 `eb015c2d76533286c251e149fa3b27219ea715cd2a026f096dd5621de40a35aa`.
+- Twelve Windows diagnostic processes completed with empty stderr. SDL dummy audio produced nonzero output for all 17 openings including Caves. Stereo, mute, pitch, gain and repeated event checks passed. Five openings reached the hard limit of 32767 at maximum mixer settings (Boss, Desert, Dungeon, Mountain and Victory). Follow up with a smooth amplitude limit and measure the same samples in the integrated run. No listening test was performed.
