@@ -51,6 +51,7 @@ static void qa_key(int scan) {
 #include "camera.h"
 #include "shop.h"
 #include "merchant.h"
+#include "mixer.h"
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
@@ -102,6 +103,11 @@ static void qa_tick(void) {
     case 0:
         if (qa_window("KZINTRO")) qa_key(SDL_SCANCODE_SPACE);
         if (menu && qa_window("WBUBBLE") && frames>2) {
+            if (getenv("KZ_RELOAD") && !strcmp(getenv("KZ_RELOAD"),"mixer")) {
+                qa_mixer(trace);
+                QA_NEXT(30,"audio regression");
+                break;
+            }
             if (!loading && !camera_test && !gnome_test) qa_image("menu.bmp");
             if (camera_test!=2 && (player_device_type[0]!=PLAYER_DEVICE_KEYBOARD || !move || !attack)) exit(96);
             fprintf(trace,"shipped bindings move=%d attack=%d\n",move,attack);
