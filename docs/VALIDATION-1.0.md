@@ -10,7 +10,7 @@ The Windows workflow produces the portable archive, source-derived catalogs, tes
 | --- | --- | --- |
 | Build job and archive manifest | C compilation, data compiler, SRC/RUN pairs, literal references, book bounds, Tinker cases, score instruments, wallet limits and hashes | Asset validity alone cannot show whether the game plays well. |
 | Portable executable on Windows Server 2022 | Extract the inner ZIP, verify all twelve checksums and commit, keep the real window open 20 seconds, request close and expect code 0 | Startup only. |
-| Separate instrumented executable using the same SDF | Seventeen processes exercise new game, the Abyss, combat and co-op, wheel, workshop, gallery, reload, travel, area resume, pets, requests, G'nome, recovery, rejection, camera, remapped profile and SDL dummy mixer | Input, XP, some rolls, actor placement and timed callbacks are controlled. |
+| Separate instrumented executable using the same SDF | Twenty processes exercise new game, the Abyss, retreat and two returns, combat and co-op, wheel, workshop, gallery, reload, travel, area resume, pets, requests, G'nome, recovery, rejection, camera, remapped profile and SDL dummy mixer | Input, XP, some rolls, actor placement and timed callbacks are controlled. |
 | Windows diagnostics | Retain per-process logs, captures and integrated.json. Check the commit and phase markers including eight class results, four players, workshop, book pages, rewards and 17 non-silent score starts. | Read the logs and inspect frames. A nonzero buffer says nothing about subjective sound quality. |
 | Local artifact verification | Compare SHA-256, PE architecture and dependencies, unpack SDF and check all 187 decoded Ogg streams and post-build catalogs | Different graphics and sound devices need hands-on coverage. |
 
@@ -117,3 +117,26 @@ Tested v0.23.0 at [39eb01ab](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/3
 Read the outbound LOCK and ROUTE entries together. In this run, rooms 68, 90, 94, 114, 123, 124, 127 and 136 had shutters without a live CBUTTON. The second visit to 136 also needed assistance. Room numbers belong to this seed. Absence of a button does not imply a broken door. Use the room name and group for a repeatable test.
 
 The packaged MAPGEN script references 143 layouts. Of those, 62 room files have potential shutter walls and contain 78 object groups. Inspection of those groups found 51 with PSHUTTER only, 25 with CBUTTON only, one with both and one with PSPAWN only. PSHUTTER checks hostile actors and nonpersistent traps. PSPAWN manages waves. Test their normal callbacks before changing room content. These counts say nothing about reachability of individual switches or the number of keys a party can obtain.
+
+## Town saves and the Abyss
+
+Lot 24 tested [53ac0421](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/53ac0421b825101d901976791c5a1bc9faa48eb9) in [run 50695707124](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50695707124). The game version remains 0.23.0. The Windows test job used a disposable profile. [Windows diagnostics](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50695707124/artifacts/17393569444) include 20 complete processes, 78 evidence conditions and 206 matches. The 1,938 packaged entries agree with the released game after normalizing compiler relocation fields in RUN files. All 261 script sources are byte-identical. The Windows executable has identical machine code. Its byte differences were limited to the PE timestamp, checksum and temporary paths in debugging information. The 78 combat records also match the previous run.
+
+| Process | Trip | Links | Keys supplied | Switch contacts | Shutter controllers |
+| --- | --- | --- | --- | --- | --- |
+| abyss | Town to Abyss | 44 | 7 | 8 | 8 |
+| retreat | Town to Abyss | 44 | 7 | 8 | 8 |
+| retreat | Back to town | 44 | 0 | 4 | 9 |
+| rematch | Town to Abyss | 44 | 0 | 8 | 8 |
+| rematch | Back to town | 44 | 0 | 4 | 9 |
+| cleared | Town to Abyss | 44 | 0 | 8 | 8 |
+| Total | Six trips | 264 | 14 | 40 | 50 |
+
+Six trips in a single world used 47 distinct links. Each of the four descents followed the same 44 links. The two return routes shared 41 of those links and followed three different ones. The short exit and immediate re-entry in the original abyss process add two more transitions outside the table. The script recorded shutter controllers in ABYSS000, ABYSS009, LOWER000, LOWER013, MINES012, MINESBS0, MINESBS1, UPPER000 during that process. No trip wrote the open state directly. A lock that did not respond to its script would fail the run.
+
+- The original abyss process still verifies two dragon deaths, a slot 5 snapshot outside the room and a live revisit.
+- In retreat, the party leaves after the dragon in object slot 7 falls. The test returns to town and invokes the engine's save writer in slot 2.
+- In rematch, a fresh process selects slot 2 in the loader, returns to the arena and finds only the dragon in object slot 8. The party defeats it, returns to town and saves again.
+- In cleared, a second fresh process reloads that save. The arena has both markers, no living dragons and an open gate.
+
+The fixture supplies hero stats, contact position, facing, keys, lethal damage, switch landings and selected timer calls. It invokes trap and shutter scripts, so the original logic evaluates their conditions. It bypasses walking, looting, the pause-menu save button and normal combat timing. Terrain traversal, natural key availability, human play and physical controls still require separate checks. The two dark spikes are gone in the matched return view. At an oblique angle, partial-town.bmp shows a thin outline of the fading gate. Check the cutaway during live camera rotation and when mounted.
