@@ -314,6 +314,13 @@ static void qa_tick(void) {
                 QA_NEXT(30,"workshop utility session complete");
                 break;
             }
+            if(loading && (!strcmp(getenv("KZ_RELOAD"),"gnomearmor") ||
+                           !strcmp(getenv("KZ_RELOAD"),"gnomepack"))){
+                int tier=!strcmp(getenv("KZ_RELOAD"),"gnomearmor")?10:5;
+                qa_run_progression_trial(trace,id,tier,3);
+                QA_NEXT(30,"Gnome INT 50 session complete");
+                break;
+            }
             if(loading && (!strcmp(getenv("KZ_RELOAD"),"lategear") ||
                            !strcmp(getenv("KZ_RELOAD"),"duoroles"))){
                 int mode=!strcmp(getenv("KZ_RELOAD"),"lategear")?1:2;

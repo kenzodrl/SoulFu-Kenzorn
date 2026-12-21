@@ -32,3 +32,17 @@ the same Healer or Mystic build and Soldier partner with help disabled/enabled.
 Healer's Kiss runs the native item callback, spends HP and emits a real heart. Mystic's Deflect uses the
 normal enchantment script with the target supplied by the test. The report
 separates casts, actually restored ally HP, damage, survival and clears.
+
+## Gnome late-game acceptance
+
+The level-10, INT 50 Gnome should stay effective with inventions alone. No
+mana training, borrowed spells, hats, or forced damage in the first fixture.
+Gonne remains a useful starter and fallback. Sniper should win at long range
+against hard single targets; Bazooka should justify limited shots against
+groups. These are specialization goals, not a flat increase for every case.
+
+Pushes to `lote-30-targeted-gnome` run nine matched trials against a moving
+red dragon and nine against two Skultons. All three weapons get the same
+native build, HP, arena, enemies, input policy and seeds. Start with normal
+basic reserve or a full specialized reserve; costs and damage are logged.
+The short fixture is a diagnostic, not a full campaign or a mouse aim test.

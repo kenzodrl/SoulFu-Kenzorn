@@ -9,6 +9,7 @@ on:
       - lote-30-class-baseline
       - 'lote-30-fast-*'
       - lote-30-targeted-classes
+      - lote-30-targeted-gnome
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -341,7 +342,7 @@ jobs:
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') && 'QA-GNOME-INT50-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
           path: source-tree/SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
@@ -368,7 +369,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') && 'QA-GNOME-INT50-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
@@ -462,12 +463,26 @@ jobs:
             class-focus/summary.md
             class-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
+      - name: Measure Gnome progression with INT 50 and no mana
+        if: ${{ github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome' }}
+        shell: pwsh
+        run: |
+          ./project/qa/runtime.ps1 -GnomeFocusOnly
+      - name: Retain Gnome progression results
+        if: ${{ always() && (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gnome-int50
+          path: |
+            gnome-focus/*.log
+            gnome-focus/BUILD-COMMIT.txt
+          if-no-files-found: warn
       - name: Run moving encounters in a separate profile
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -477,11 +492,11 @@ jobs:
             combat/VERSION
           if-no-files-found: warn
       - name: Run integrated gameplay, saves, camera, text and mixer checks
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics
