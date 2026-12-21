@@ -70,11 +70,14 @@ static int qa_rite_particle(const char *name,int owner) {
     }
     return -1;
 }
-static void qa_rite_particle_event(int i,unsigned char event,unsigned short target){
+static void qa_rite_particle_event(FILE *trace,int i,unsigned char event,unsigned short target){
     unsigned char *part=main_particle_data[i];
     part[67]=event;
     memcpy(part+62,&target,2);
+    fprintf(trace,"PRIEST_EVENT particle=%d event=%u target=%u data=%p script=%p actor=%p\n",i,event,target,(void*)part,(void*)main_particle_script_start[i],target<MAX_CHARACTER?(void*)main_character_data[target]:NULL);fflush(trace);
+    kz_qa_vm_trace=trace;kz_qa_vm_budget=130;
     fast_run_script(main_particle_script_start[i],FAST_FUNCTION_EVENT,part);
+    kz_qa_vm_trace=NULL;
 }
 // Use before the Ward tests mutate caster HP, after starter callbacks.
 static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned char *hero) {
@@ -112,19 +115,19 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
         foes[j][97+DAMAGE_BASH]=0;
     }
     fprintf(trace,"PRIEST_EFFECT_FIXTURE actors=%d,%d,%d\n",ids[0],ids[1],ids[2]);fflush(trace);
-    qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[0]);
+    qa_rite_particle_event(trace,bolt,EVENT_HIT_CHARACTER,ids[0]);
     if(!main_particle_on[bolt] || foes[0][82]!=30)exit(666);
     fprintf(trace,"PRIEST_EFFECT_FIXTURE ally untouched\n");fflush(trace);
-    qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[1]);
+    qa_rite_particle_event(trace,bolt,EVENT_HIT_CHARACTER,ids[1]);
     if(!main_particle_on[bolt] || foes[1][82]!=30)exit(667);
     fprintf(trace,"PRIEST_EFFECT_FIXTURE neutral untouched\n");fflush(trace);
-    qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[2]);
+    qa_rite_particle_event(trace,bolt,EVENT_HIT_CHARACTER,ids[2]);
     if(foes[2][82]!=23)exit(668);
     fprintf(trace,"PRIEST_EFFECT_FIXTURE bolt confirmed\n");fflush(trace);
     a[80]=40;a[81]=8;a[82]=24;
     foes[0][81]=8;foes[0][82]=24;
     for(int j=0;j<7 && main_particle_on[sanctuary];j++)
-        qa_rite_particle_event(sanctuary,EVENT_TIMER,MAX_CHARACTER);
+        qa_rite_particle_event(trace,sanctuary,EVENT_TIMER,MAX_CHARACTER);
     fprintf(trace,"PRIEST_STARTER_EFFECTS enemy=%u neutral=%u own=%u ally=%u own_wound=%u ally_wound=%u\n",foes[2][82],foes[1][82],a[82],foes[0][82],a[81],foes[0][81]);fflush(trace);
     if(a[82]+foes[0][82]!=56 || a[81]!=8 || foes[0][81]!=8 || foes[1][82]!=30 || foes[2][82]!=23)exit(669);
     qa_priest_duo(trace,owner_slot,id,ids[0],a,foes[0]);

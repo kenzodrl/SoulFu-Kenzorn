@@ -522,6 +522,14 @@ jobs:
         if: ${{ github.ref_name == 'qa-priest-v0319' }}
         run: ./project/qa/runtime.ps1 -PriestFocusOnly
 
+      - name: Retain Priest verification traces
+        if: ${{ always() && github.ref_name == 'qa-priest-v0319' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: priest-verification
+          path: priest-focus/*.log
+          if-no-files-found: warn
+
       - name: Run moving encounters in a separate profile
         if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
