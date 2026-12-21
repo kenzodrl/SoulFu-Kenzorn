@@ -8,7 +8,7 @@ typedef struct {
     float mouse_x, mouse_y;
 } KzPriestGesture;
 enum { KZ_PRIEST_IDLE, KZ_PRIEST_PENDING, KZ_PRIEST_OPEN };
-enum { KZ_PRIEST_HOLD_FRAMES = 8 };
+enum { KZ_PRIEST_HOLD_FRAMES = 14 };
 static inline void kz_priest_reset(KzPriestGesture *s) {
     *s = (KzPriestGesture){.actor=-1,.button=-1,.selected=1};
 }
