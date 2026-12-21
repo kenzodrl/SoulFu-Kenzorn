@@ -237,6 +237,36 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     main_game_frame=old_frames;
     kz_priest_clear_buff(id);
     obj_destroy(arrow);
+    // Use the native arrow hit handler against the same enemy.
+    unsigned char oldstr=a[86],olddex=a[87];
+    unsigned char *target=foes[2];
+    unsigned short target_flags;
+    memcpy(&target_flags,target+60,2);
+    target_flags|=CHAR_NO_BACKSTAB|CHAR_NO_STUCK_PARTS;
+    memcpy(target+60,&target_flags,2);
+    const unsigned char stats[4][4]={{50,0,8,0},{0,50,8,0},{50,0,0,0},{0,50,8,7}};
+    for(int t=0;t<4;t++){
+        a[86]=stats[t][0]; a[87]=stats[t][1];
+        memset(target+97,0,7);
+        target[80]=40; target[81]=0; target[82]=40;
+        target[65]=target[66]=ACTION_STAND;
+        global_spawn_target=MAX_CHARACTER;
+        global_spawn_owner=(unsigned short)id;
+        global_spawn_team=a[78];
+        unsigned char *shot=obj_spawn(PARTICLE,xyz[0],xyz[1],xyz[2],arrow_script,MAX_PARTICLE);
+        if(!shot)exit(733);
+        shot[74]=stats[t][2];shot[75]=stats[t][3];
+        const int idx=(int)((shot-main_particle_data[0])/PARTICLE_SIZE);
+        qa_rite_particle_event(trace,idx,EVENT_HIT_CHARACTER,enemy);
+        const int lost=40-target[82];
+        const int floor=t==0?1:t==3?9:6;
+        fprintf(trace,"BOW_DEX_TEST case=%d STR=%u DEX=%u bowflag=%u kind=%u lost=%d\n",
+                t,a[86],a[87],stats[t][2],stats[t][3],lost);fflush(trace);
+        if(lost<floor || lost>floor+3)exit(734+t);
+        if(main_particle_on[idx])obj_destroy(shot);
+    }
+    a[86]=oldstr;a[87]=olddex;
+    fprintf(trace,"PASS Bow native impacts use DEX for normal and ice Long Bow, preserve other arrows\n");fflush(trace);
     fprintf(trace,"PASS Priest self Bless boosts physical attacks; HUD charges and timer expire correctly\n");fflush(trace);
     fprintf(trace,"PASS Priest Holy Bolt hostile-only and Sanctuary shared heal; Bless boosts ally archery once\n");fflush(trace);
     a[65]=old_action;a[66]=old_desired;a[85]=old_mana;

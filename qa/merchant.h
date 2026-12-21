@@ -97,7 +97,7 @@ static void qa_ranged_compare(FILE *trace,int id) {
     unsigned char *a=main_character_data[id], *s=qa_window("WSTATUS");
     unsigned char *w=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
     if(!s || !w || !s[23]) exit(560);
-    unsigned char cls=a[204],lvl=a[73],strength=a[86],intel=a[88],left=a[242],right=a[243],bag=a[225],stock=s[140],flag=s[15],merchant=s[29];
+    unsigned char cls=a[204],lvl=a[73],strength=a[86],dex=a[87],intel=a[88],left=a[242],right=a[243],bag=a[225],stock=s[140],flag=s[15],merchant=s[29];
     const unsigned short cash=kz_word(a+188);
     a[204]=3; a[73]=10; a[86]=20; a[88]=50; a[242]=0; a[243]=8; a[225]=132;
     qa_range_pick(s,w,5,1);
@@ -117,19 +117,25 @@ static void qa_ranged_compare(FILE *trace,int id) {
     a[73]=7;
     qa_range_pick(s,w,8,0);
     if(s[31]!=133 || s[30]!=0 || s[72] || s[73] || a[243]!=132) exit(564);
-    a[204]=cls; a[73]=lvl; a[242]=56; a[243]=right; a[225]=60;
+    a[204]=cls; a[73]=lvl; a[87]=20; a[242]=56; a[243]=right; a[225]=60;
     qa_range_pick(s,w,5,1);
     if(s[31]!=60 || s[30]!=2 || s[72]!=4 || s[73]!=6 || s[75]!=5) exit(565);
     s[140]=62;
     qa_range_pick(s,w,8,0);
     if(s[31]!=62 || s[30]!=2 || s[72]!=6 || s[73]!=8 || s[75]!=5) exit(566);
     qa_image("ranged-bow-shop-compact.bmp");
+    a[86]=49;
+    qa_range_pick(s,w,8,0);
+    if(s[31]!=62 || s[30]!=2 || s[72]!=6 || s[73]!=8 || s[75]!=5)exit(569);
+    a[87]=50;
+    qa_range_pick(s,w,8,0);
+    if(s[31]!=62 || s[30]!=2 || s[72]!=9 || s[73]!=11 || s[75]!=8)exit(570);
     a[86]=19;
     qa_range_pick(s,w,8,0);
     if(s[31]!=62 || s[30]!=0 || s[72] || s[73]) exit(567);
     if(a[225]!=60 || a[242]!=56 || a[243]!=right || s[140]!=62 || s[29]!=merchant || kz_word(a+188)!=cash) exit(568);
-    a[86]=strength;a[88]=intel;a[242]=left;a[225]=bag;s[140]=stock;s[15]=flag;
-    fprintf(trace,"PASS ranged comparison: Gonne 2-4, Sniper 7-9, Bazooka 6, bows and requirements, with no mutation\n");fflush(trace);
+    a[86]=strength;a[87]=dex;a[88]=intel;a[242]=left;a[225]=bag;s[140]=stock;s[15]=flag;
+    fprintf(trace,"PASS ranged comparison: Gonne 2-4, Sniper 7-9, Bazooka 6, bow damage uses DEX not STR; existing requirements, no mutation\n");fflush(trace);
 }
 static void qa_town_buy(FILE *trace,int id) {
     unsigned char *a=main_character_data[id];
