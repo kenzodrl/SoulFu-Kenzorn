@@ -49,7 +49,7 @@ int Purpose(int n)
   if(n == 8)
     return "Take flight"
   if(n == 9)
-    return "Light"
+    return "Collect loot"
   if(n == 10)
     return "Scan area"
   if(n == 11)
