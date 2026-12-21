@@ -34,7 +34,7 @@ int Hat(int actor)
 
 int Title(int plan)
   if(plan == 1)
-    return "Lamp"
+    return "Magnet"
   if(plan == 2)
     return "Scanner"
   if(plan == 3)
