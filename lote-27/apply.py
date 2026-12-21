@@ -23,7 +23,7 @@ sub('soulfu.c','      unsigned int town_slot=0;', '''      kz_region=0;
       }
       unsigned int town_slot=0;''')
 # Only the diagnostic binary renders a matched room-only pair. No input or
-# game tick between the two views. Retain the active lamp in both images.
+# game tick between the two views. Use the same geometry in both images.
 sub('soulfu.c','      static int captured=0;', '''      static int captured=0;
       int stone_compare=qa_stone_pair && kz_region==7;
       if(stone_compare) {

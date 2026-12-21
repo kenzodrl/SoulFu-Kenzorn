@@ -10,7 +10,7 @@ $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
 $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer')
-if ($MotionOnly) { $phases = @('new','motion') }
+if ($MotionOnly) { $phases = @('new','utility','motion') }
 foreach ($phase in $phases) {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
@@ -38,6 +38,10 @@ foreach ($phase in $phases) {
     }
 }
 if ($MotionOnly) {
+    foreach ($pattern in '^PASS pickup limits','^COLLECTOR coins=10 hp=20/20 potion=1 ammo=1','^PASS Guardian edge bash fire') {
+        if (!(Select-String -Path "$dir/utility.log" -Pattern $pattern -Quiet)) { throw "Missing $pattern" }
+    }
+    if ((Get-Item "$dir/utility-err.log").Length) { throw "Utility test wrote to stderr" }
     $rows = @(Select-String -Path "$dir/motion.log" -Pattern '^MOTION ')
     if ($rows.Count -ne 195) { throw "Incorrect motion sample count" }
     foreach ($layout in 'solo','group','dragon') {
@@ -94,7 +98,7 @@ Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request s
 Assert-GameEvidence gallery '^PASS capture ' 10
 Assert-GameEvidence gallery '^PASS reverse ' 10
 Assert-GameEvidence gnome '^PASS boarding by collision with correct saddle'
-foreach ($view in 'lamp','dowser','sights','smith','wings','crown','siege','recon','skiff','boar') {
+foreach ($view in 'collector','dowser','sights','smith','guardian','crown','siege','recon','skiff','boar') {
     foreach ($suffix in '', '-alt') {
         if ((Get-Item "$dir/forge-${view}${suffix}.bmp").Length -lt 1024) { throw "Missing $view$suffix" }
     }
@@ -164,7 +168,7 @@ Assert-GameEvidence profile '^PASS saved custom P2 controls'
 Assert-GameEvidence mixer '^MIX .* nonzero=[1-9]' 17
 Assert-GameEvidence mixer '^PASS smooth limiter'
 Assert-GameEvidence mixer '^PASS 17 score starts'
-foreach ($name in 'sniper','bazooka','workshop','lamp','scanner','gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
+foreach ($name in 'sniper','bazooka','workshop','collector','scanner','gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
     if ((Get-Item "$dir/$name.bmp").Length -lt 1024) { throw "Missing capture $name" }
 }
 if ($proof.commit -ne $env:GITHUB_SHA) { throw 'Regression package commit mismatch' }

@@ -92,14 +92,29 @@ struct Canvas {
         case 9:case 10:case 11:case 12:case 13:case 14:
             disc(31,35,18,ink);disc(31,35,16,p%2?wood:iron);
             pipe(14,44,48,44,4,brass,gold);
-            if(p==9) lens(31,29,12,ember);
+            if(p==9){
+                pipe(19,29,31,39,7,brass,gold);pipe(31,39,44,29,7,brass,gold);
+                for(int x:{19,44}){
+                    pipe(x,29,x,15,7,brass,gold);pipe(x,18,x,12,7,jade,glow);
+                }
+                disc(32,23,7,ink);disc(32,23,5,gold);stroke(32,20,32,26,1,shine);
+            }
             if(p==10){
                 for(int x:{16,46}){pipe(x,15,31,38,2,brass,shine);lens(x,15,6);}
                 lens(31,34,8);
             }
             if(p==11){pipe(22,21,40,21,7,steel,gold);pipe(31,35,50,25,5,brass,gold);lens(49,25,7);}
             if(p==12){pipe(22,22,22,13,4,iron,gold);pipe(40,22,40,10,4,iron,gold);wheel(31,32,10);}
-            if(p==13){for(int s:{-1,1}){pipe(31+s*12,32,31+s*22,18,3,brass,gold);lens(31+s*9,33,8);}}
+            if(p==13){
+                for(int y=11;y<=49;y++){
+                    int w=y<16?5+(y-11)*3:y<29?20:49-y;
+                    for(int dx=-w;dx<=w;dx++){
+                        int rim=w-std::abs(dx);
+                        pix[y][31+dx]=rim<2?ink:rim<6||y<17?gold:dx<0?glass:steel;
+                    }
+                }
+                stroke(31,19,31,38,2,glow);stroke(22,26,40,26,2,glow);
+            }
             if(p==14){for(int x:{16,31,46}){pipe(x,36,x,14+(x!=31)*7,4,brass,shine);lens(x,14+(x!=31)*7,5);}lens(31,35,7);}
             break;
         case 15:

@@ -34,7 +34,7 @@ int Hat(int actor)
 
 int Title(int plan)
   if(plan == 1)
-    return "Magnet"
+    return "Collector"
   if(plan == 2)
     return "Scanner"
   if(plan == 3)
@@ -42,7 +42,7 @@ int Title(int plan)
   if(plan == 4)
     return "Engineer"
   if(plan == 5)
-    return "Pilot"
+    return "Guardian"
   if(plan == 6)
     return "Crown"
   if(plan == 7)
@@ -159,6 +159,7 @@ int Build(int actor, int plan)
     FileWriteByte(actor, 95, (state&3)|(plan<<2))
     actor.timer = 1
     SystemSet(SYS_CHARFASTFUNCTION, FindIndex(actor), 0, FAST_FUNCTION_MODELSETUP)
+    SystemSet(SYS_CHARFASTFUNCTION, FindIndex(actor), 0, FAST_FUNCTION_DEFENSERATING)
     LocalMessage("Rig", Title(plan))
   else
     if(!Arm(actor, plan+125))
@@ -242,14 +243,11 @@ int Repair(int actor)
 int Pulse(int actor)
   int rig, frame
   rig = Hat(actor)
-  if(actor.hits && (rig == 1 || rig == 2 || rig == 6))
+  if(actor.hits && (rig == 2 || rig == 6))
     frame = SystemGet(SYS_MAINGAMEFRAME, 0, 0)
     actor.timer = 24
     if((frame%240) < 24)
       actor.eaction = 1
-    if(rig == 1)
-      if(actor.z+actor.height > RoomWaterLevel())
-        PEMBER.Effect(actor.x, actor.y, actor.z+actor.height, 0.0, 0.0, 0.0, 4.0, 180, 8, "FILE:LITEBALL.RGB")
     if(rig == 2)
       Scan(actor)
     if(rig == 6 && (frame%312) < 24)

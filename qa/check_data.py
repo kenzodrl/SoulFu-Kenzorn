@@ -42,7 +42,7 @@ for script,prefix,numbers,side in [('ITEMREG','KI',[0,1,2,3,4,15,16],64),
         for ext in ['RUN','SRC']:
             assert (key+'.RGB').encode() in (data/(script+'.'+ext)).read_bytes(), (key,ext)
 for script,models in {
-    'CPLAYER':'KZLAMP KZDOWSER KZMONO KZSMITH KZWINGS KZCROWN',
+    'CPLAYER':'KZMAGNET KZDOWSER KZMONO KZSMITH KZGUARD KZCROWN',
     'IGONNE':'KZPISTOL KZSNIPER KZBAZOOK','IFLAMER':'KZFIRE KZFLASK',
     'CTANKE':'KZBOILER KZSIEGE KZRECON','CCOPTER':'KZSKIFF',
     'CKART':'KZBOAR KZSTEAM','CMINIGON':'KZBOLT'}.items():

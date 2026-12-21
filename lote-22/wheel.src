@@ -57,7 +57,7 @@ int Purpose(int n)
   if(n == 12)
     return "Build boost"
   if(n == 13)
-    return "Climb boost"
+    return "Armor + fire"
   if(n == 14)
     return "Auto repair"
   if(n == 15)

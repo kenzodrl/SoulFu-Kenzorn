@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lote-28-gnome-utility
+      - lote-28-collector-guardian
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -223,12 +223,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.27.2'
+          test "$(cat ../qa/VERSION)" = '0.28.0'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.27.2 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.28.0 — pacote de teste Windows 64-bit
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
@@ -265,7 +265,7 @@ jobs:
           troca de um peixe. Portas e baús podem gastar uma chave.
           Algumas grades abrem ao saltar em uma placa ou ao vencer os
           inimigos da sala. Voltar por salas conhecidas é permitido.
-          A iluminação muda conforme a região. A Lanterna do Gnome soma sua própria luz.
+          A iluminação muda conforme a região.
 
           O Abismo
           Na última área, procure a sala dos dois dragões no mapa.
@@ -290,9 +290,13 @@ jobs:
           Chapéus gratuitos, um por vez. A chance de montagem começa
           em 70% e aumenta 5 pontos por INT adicional, até 95%. Uma vez
           aprendido, escolha o mesmo chapéu para equipar ou retirar.
-          Lanterna INT 20, Detector 25, Mira 30, Engenharia 35, Piloto 40
+          Collector INT 20, Detector 25, Mira 30, Engenharia 35, Guardian 40
           e Coroa 50. Sniper INT 30 e nível 6. Bazuca INT 35 e nível 8.
 
+          O Collector atrai moedas, itens e corações a menos de 4 unidades.
+          Se estiver com a vida cheia, os corações ficam no chão.
+          O Guardian dá +4 contra corte e impacto e +2 contra fogo.
+          Ele protege apenas quem o usa. O Copter mantém a subida normal.
           O detector sinaliza baús, armadilhas e ameaças ocultas próximas.
           A coroa repara veículos próprios sem gastar munição.
           Deixe uma vaga na mochila para construir cada arma. Equipe na
@@ -319,14 +323,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.27.2-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.27.2-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.28.0-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.28.0-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.27.2-Windows-x64-PORTABLE
-          path: source-tree/SoulFu-Kenzorn-v0.27.2-Windows-x64-PORTABLE.zip
+          name: SoulFu-Kenzorn-v0.28.0-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v0.28.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -350,15 +354,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.27.2-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-v0.28.0-Windows-x64-PORTABLE
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.27.2-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.28.0-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.27.2') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.28.0') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {

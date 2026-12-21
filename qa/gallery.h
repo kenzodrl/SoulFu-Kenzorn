@@ -15,11 +15,11 @@ static void qa_model_slot(FILE *trace,unsigned char *a,int offset,const char *ke
 static int qa_gallery(FILE *trace,int id) {
     static int index=0,count=0;
     static unsigned char *machine;
-    static const char *hats[]={"KZLAMP","KZDOWSER","KZMONO","KZSMITH","KZWINGS","KZCROWN"};
+    static const char *hats[]={"KZMAGNET","KZDOWSER","KZMONO","KZSMITH","KZGUARD","KZCROWN"};
     static const char *weapons[]={"KZPISTOL","KZFIRE","KZSNIPER","KZBAZOOK","KZSNIPER","KZPISTOL"};
     static const int hands[]={8,33,132,133,132,8};
     static const char *vehicles[]={"CTANKE","CTANKE","CCOPTER","CKART"};
-    static const char *poses[]={"lamp","dowser","sights","smith","wings","crown","siege","recon","skiff","boar"};
+    static const char *poses[]={"collector","dowser","sights","smith","guardian","crown","siege","recon","skiff","boar"};
     unsigned char *hero=main_character_data[id];
     if(hero[204]!=3) exit(360);
     if(!count){

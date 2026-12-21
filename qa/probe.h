@@ -62,6 +62,7 @@ static void qa_key(int scan) {
 #include "mixer.h"
 #include "workshop.h"
 #include "gallery.h"
+#include "utility.h"
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
@@ -307,6 +308,11 @@ static void qa_tick(void) {
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || (!town_return && actor[82]!=expected[1]) || memcmp(actor+144,expected+2,16)) exit(95);
             qa_map(trace);
+            if(loading && !strcmp(getenv("KZ_RELOAD"),"utility")){
+                qa_utility(trace,id);
+                QA_NEXT(30,"workshop utility session complete");
+                break;
+            }
             if(loading && !strcmp(getenv("KZ_RELOAD"),"motion")){
                 qa_motion(trace,id);
                 QA_NEXT(30,"moving encounter session complete");
@@ -467,14 +473,13 @@ static void qa_tick(void) {
     case 34:
         if(actor && frames>6) {
             qa_rigs(trace,id);
-            QA_NEXT(35,"headlamp equipped");
+            QA_NEXT(35,"collector equipped");
         }
         break;
     case 35:
         if(actor && frames>6){
-            qa_image("lamp.bmp");
-            fprintf(trace,"LAMP count=%d\n",kz_lamp_count);fflush(trace);
-            if(kz_lamp_count!=1) exit(329);
+            qa_image("collector.bmp");
+            if(!kz_has_collector(actor))exit(329);
             qa_scan(trace,id);
             QA_NEXT(36,"scanner equipped");
         }

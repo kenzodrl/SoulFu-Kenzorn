@@ -270,11 +270,11 @@ static void qa_rig_effects(FILE *log,int id) {
     a[65]=a[66]=ACTION_RIDE;
     qa_event(v,FAST_FUNCTION_EVENT,EVENT_MOUNTED);
     float base=qa_climb(v);
-    // Replicate switching to the learned Pilot design before riding.
+    // Replicate switching to the learned Guardian design before riding.
     a[95]=(a[95]&3)|(5<<2);
-    float piloted=qa_climb(v);
-    fprintf(log,"PILOT target=%.2f with=%.2f\n",base,piloted);fflush(log);
-    if(!isfinite(base)||!isfinite(piloted)||fabsf(base-1.50f)>.001f||fabsf(piloted-1.90f)>.001f) exit(346);
+    float guarded=qa_climb(v);
+    fprintf(log,"COPTER target=%.2f with=%.2f\n",base,guarded);fflush(log);
+    if(!isfinite(base)||!isfinite(guarded)||fabsf(base-1.50f)>.001f||fabsf(guarded-1.50f)>.001f) exit(346);
 
     // Check a distant, unowned, damaged and fully repaired machine.
     a[95]=(a[95]&3)|(6<<2);
@@ -295,5 +295,5 @@ static void qa_rig_effects(FILE *log,int id) {
     fast_run_script(player,FAST_FUNCTION_REFRESH,a);
     if(v[82]!=13 || a[226]!=28) exit(350);
     main_game_frame=tick;
-    fprintf(log,"PASS rig effects Sights, Engineer, Pilot and Crown\n");fflush(log);
+    fprintf(log,"PASS rig effects Sights, Engineer, Guardian and Crown\n");fflush(log);
 }
