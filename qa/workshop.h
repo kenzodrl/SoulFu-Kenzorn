@@ -125,6 +125,8 @@ static unsigned char *qa_round(FILE *log,int id,int gun,int ammo) {
         if(a[pool]!=ammo-1 || !main_particle_on[i]) exit(322);
         fast_run_script(main_particle_script_start[i],FAST_FUNCTION_REFRESH,p);
         if(kz_word(p+54)!=(gun==132?96:46)) exit(323);
+        int mastery=(a[88]-(gun==132?30:35))/5;
+        if(p[73]!=(mastery>0?mastery:0))exit(543);
         return p;
     }
     exit(324);
@@ -178,7 +180,7 @@ static void qa_guns(FILE *log,int id) {
     // weaknesses. Test the same visible projectiles used above.
     for(int n=0;n<4;n++){
         const int edge[4]={10,4,50,252},fire[4]={8,4,50,252};
-        const int least[4]={3,4,1,12},most[4]={5,6,1,14},splash[4]={2,3,1,11};
+        const int least[4]={7,8,1,12},most[4]={9,10,1,14},splash[4]={5,6,1,14};
         for(int i=0;i<2;i++){
             unsigned char *t=targets[i];
             t[82]=40;t[81]=0;t[97]=edge[n];t[100]=fire[n];
@@ -197,6 +199,19 @@ static void qa_guns(FILE *log,int id) {
            40-targets[1][82]!=splash[n] || a[82]!=health || targets[2][82]!=40 || targets[3][82]!=40 ||
            targets[0][97]!=edge[n] || targets[0][100]!=fire[n])exit(542);
     }
+    // High INT must not apply the group bonus to a lone target.
+    for(int i=0;i<2;i++){targets[i][82]=40;targets[i][81]=0;targets[i][100]=8;memset(targets[i]+170,0,2);}
+    memcpy(targets[1],&away,4);
+    p=qa_round(log,id,133,6);memcpy(p,xyz,12);p[67]=EVENT_HIT_WALL;
+    fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
+    if(targets[0][82]!=38 || targets[1][82]!=40)exit(544);
+    a[88]=35;
+    memcpy(targets[1],xyz,12);
+    for(int i=0;i<2;i++){targets[i][82]=40;targets[i][81]=0;memset(targets[i]+170,0,2);}
+    p=qa_round(log,id,133,6);memcpy(p,xyz,12);p[67]=EVENT_HIT_WALL;
+    fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
+    if(targets[0][82]!=38 || targets[1][82]!=38)exit(545);
+    a[88]=50;
     for(int i=0;i<4;i++) obj_destroy(targets[i]);
     fprintf(log,"PASS Sniper single target, Bazooka splash, owner and ally safety, cost and dry fire\n");fflush(log);
 }

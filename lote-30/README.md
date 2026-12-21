@@ -46,3 +46,14 @@ red dragon and nine against two Skultons. All three weapons get the same
 native build, HP, arena, enemies, input policy and seeds. Start with normal
 basic reserve or a full specialized reserve; costs and damage are logged.
 The short fixture is a diagnostic, not a full campaign or a mouse aim test.
+
+### Gnome tuning candidate (0.30.0)
+
+Sniper penetration steps up once every five INT after 30, up to four steps.
+Bazooka gains half a tile of blast coverage per five INT after 35, and one
+extra damage per step only when at least two targets are eligible. The
+Gonne, base ammo caps, reload shortcut, team exclusion and fire resistance
+still use their existing behavior. The workshop asserts the damage envelopes
+and unchanged reserves. The candidate tests the same budget split at INT 35
+and 50, so the impact checks isolate the damage rule and the moving encounters
+show the practical tradeoff of investing less in DEX.

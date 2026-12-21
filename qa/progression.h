@@ -84,9 +84,9 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
     int trials=0;
     unsigned actual_casts[8]={0};
     for(int cls=0;cls<8;cls++){
-    if((mode==2 && cls!=2 && cls!=5) || (mode==3 && cls!=3))continue;
-    for(int seed=0;seed<3;seed++)for(int arm_mode=1;arm_mode<=(mode==3?3:2);arm_mode++){
-        int party=mode==3?1:mode==2?2:arm_mode;
+    if((mode==2 && cls!=2 && cls!=5) || (mode>=3 && cls!=3))continue;
+    for(int seed=0;seed<3;seed++)for(int arm_mode=1;arm_mode<=(mode>=3?3:2);arm_mode++){
+        int party=mode>=3?1:mode==2?2:arm_mode;
         int support=mode==2 && arm_mode==2;
         qa_field_clear();
         main_game_frame=1000;global_luck_timer=0;
@@ -96,12 +96,13 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
         local_player_character[1]=MAX_CHARACTER;
         next_random=seed_base%max_random;
         float pos[3]={center[0]-7,center[1]-1.5f,center[2]};
-        QaProgressHero heroes[2]={qa_progress_hero(cls,id,mode==3?10:tier,pos,mode==3?0:mode),{0}};
-        if(mode==3){
+        QaProgressHero heroes[2]={qa_progress_hero(cls,id,mode>=3?10:tier,pos,mode>=3?0:mode),{0}};
+        if(mode>=3){
             QaProgressHero *g=&heroes[0];
             unsigned char *actor=g->actor;
             const int weapons[]={8,132,133}; // Gonne, Sniper, Bazooka
-            int shift=50-actor[88];
+            int wanted_int=mode==4?35:50;
+            int shift=wanted_int-actor[88];
             if(shift<0 || actor[87]<shift || actor[83] || actor[85])exit(601);
             actor[87]-=shift;
             actor[88]+=shift;
@@ -240,7 +241,7 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
         if(enemy_moved>.25f)moved++;
         if(dealt)damage_trials++;
         fprintf(log,"PROGRESSION level=%d class=%s seed=%d party=%d weapon=%d str=%d dex=%d int=%d mana=%d ammo=%d enemy_hp=%d enemies=%d foe=%d.%d.%d,%d.%d.%d ticks=%d first=%d damage=%d kills=%d p1_hp=%d p1_hurt=%d p1_ammo_spent=%d p2_hp=%d p2_hurt=%d p2_ammo_spent=%d mode=%d support=%d casts=%d first_cast=%d p2_healed=%d walk=%.2f p2_walk=%.2f enemy_move=%.2f\n",
-            mode==3?10:tier,qa_kit_name[cls],seed,party,h->weapon,h->stats[0],h->stats[1],h->stats[2],h->mana,h->start_ammo,initial,count,
+            mode>=3?10:tier,qa_kit_name[cls],seed,party,h->weapon,h->stats[0],h->stats[1],h->stats[2],h->mana,h->start_ammo,initial,count,
             hp[0],arm[0],shield[0],hp[1],arm[1],shield[1],steps,first,dealt,kills,h->hp,h->incoming,h->spent,
             b->hp,b->incoming,b->spent,mode,support,cast,first_cast,p2_healed,h->moved,b->moved,enemy_moved);
         fflush(log);
@@ -249,7 +250,7 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
     }
     }
     local_player_character[1]=MAX_CHARACTER;
-    if(trials!=(mode==2?12:mode==3?9:48) || !moved || !damage_trials)exit(585);
+    if(trials!=(mode==2?12:mode>=3?9:48) || !moved || !damage_trials)exit(585);
     if(mode==0)fprintf(log,"PASS progression level=%d trials=%d enemies_moved=%u with_damage=%u\n",tier,trials,moved,damage_trials);
     else fprintf(log,"PASS focused mode=%d trials=%d enemies_moved=%u with_damage=%u kiss=%u deflect=%u\n",
                  mode,trials,moved,damage_trials,actual_casts[2],actual_casts[5]);

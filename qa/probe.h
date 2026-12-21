@@ -315,9 +315,13 @@ static void qa_tick(void) {
                 break;
             }
             if(loading && (!strcmp(getenv("KZ_RELOAD"),"gnomearmor") ||
-                           !strcmp(getenv("KZ_RELOAD"),"gnomepack"))){
-                int tier=!strcmp(getenv("KZ_RELOAD"),"gnomearmor")?10:5;
-                qa_run_progression_trial(trace,id,tier,3);
+                           !strcmp(getenv("KZ_RELOAD"),"gnomepack") ||
+                           !strcmp(getenv("KZ_RELOAD"),"gnome35armor") ||
+                           !strcmp(getenv("KZ_RELOAD"),"gnome35pack"))){
+                const char *phase=getenv("KZ_RELOAD");
+                int tier=strstr(phase,"armor")?10:5;
+                int mode=strstr(phase,"35")?4:3;
+                qa_run_progression_trial(trace,id,tier,mode);
                 QA_NEXT(30,"Gnome INT 50 session complete");
                 break;
             }

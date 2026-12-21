@@ -9,7 +9,8 @@ on:
       - lote-30-class-baseline
       - 'lote-30-fast-*'
       - lote-30-targeted-classes
-      - lote-30-targeted-gnome
+      - lote-30-gnome-candidate
+      - lote-30-gnome-verified
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -173,6 +174,7 @@ jobs:
           python3 lote-22/apply.py source-tree
           python3 lote-23/apply.py source-tree
           python3 lote-25/defense.py source-tree
+          python3 lote-30/tune_gnome.py source-tree
           python3 lote-26/apply.py source-tree
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-26/graph_test.c -o "$RUNNER_TEMP/keys"
           "$RUNNER_TEMP/keys"
@@ -236,12 +238,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.29.0'
+          test "$(cat ../qa/VERSION)" = '0.30.0'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.29.0 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.30.0 — pacote de teste Windows 64-bit
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
@@ -269,8 +271,9 @@ jobs:
           para trás não reduz o progresso. As medalhas são opcionais.
 
           Armas de nível alto
-          A Sniper atravessa até 5 pontos de defesa física acima de 4.
-          A Bazooka atravessa até 3 de resistência ao fogo acima de 4.
+          O Gnome ganha perfuração com a Sniper a cada 5 pontos de INT acima de 30.
+          A Bazooka amplia a explosão e ganha dano ao atingir grupos a cada 5 pontos acima de INT 35.
+          As duas progressões param em INT 50. A Gonne e os custos de munição não mudaram.
           A Gonne, os chapéus e a roda de um toque foram mantidos.
 
           Portas, baús e exploração
@@ -336,14 +339,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.30.0-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.30.0-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') && 'QA-GNOME-INT50-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
-          path: source-tree/SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE.zip
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.30.0-Windows-x64-PORTABLE' }}
+          path: source-tree/SoulFu-Kenzorn-v0.30.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -369,15 +372,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') && 'QA-GNOME-INT50-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.30.0-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.30.0-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.29.0') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.30.0') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {
@@ -464,12 +467,12 @@ jobs:
             class-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Measure Gnome progression with INT 50 and no mana
-        if: ${{ github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome' }}
+        if: ${{ (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') || github.ref_name == 'lote-30-gnome-verified' }}
         shell: pwsh
         run: |
           ./project/qa/runtime.ps1 -GnomeFocusOnly
       - name: Retain Gnome progression results
-        if: ${{ always() && (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
+        if: ${{ always() && ((github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') || github.ref_name == 'lote-30-gnome-verified') }}
         uses: actions/upload-artifact@v4
         with:
           name: gnome-int50
@@ -478,11 +481,11 @@ jobs:
             gnome-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Run moving encounters in a separate profile
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -492,11 +495,11 @@ jobs:
             combat/VERSION
           if-no-files-found: warn
       - name: Run integrated gameplay, saves, camera, text and mixer checks
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-gnome') }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics

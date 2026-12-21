@@ -14,7 +14,7 @@ $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel'
 if ($MotionOnly) { $phases = @('new','utility','motion') }
 if ($ProgressionOnly) { $phases = @('new','progress1','progress5','progress10') }
 if ($ClassFocusOnly) { $phases = @('new','progress10','lategear','duoroles','wheel') }
-if ($GnomeFocusOnly) { $phases = @('new','gnomearmor','gnomepack') }
+if ($GnomeFocusOnly) { $phases = @('new','gnomearmor','gnomepack','gnome35armor','gnome35pack','workshop','wheel') }
 foreach ($phase in $phases) {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
@@ -42,10 +42,13 @@ foreach ($phase in $phases) {
     }
 }
 if ($GnomeFocusOnly) {
-    foreach ($phase in 'gnomearmor','gnomepack') {
+    foreach ($phase in 'gnomearmor','gnomepack','gnome35armor','gnome35pack') {
         if ((Get-Item "$dir/$phase-err.log").Length) { throw "$phase wrote to stderr" }
-        if (!(Select-String -Path "$dir/$phase.log" -Pattern '^PASS focused mode=3 trials=9 ' -Quiet)) { throw "Missing $phase evidence" }
+        $mode = if ($phase -match '35') { 4 } else { 3 }
+        if (!(Select-String -Path "$dir/$phase.log" -Pattern "^PASS focused mode=$mode trials=9 " -Quiet)) { throw "Missing $phase evidence" }
     }
+    if (!(Select-String -Path "$dir/workshop.log" -Pattern '^PASS Sniper single target, Bazooka splash, owner and ally safety, cost and dry fire' -Quiet)) { throw 'Workshop damage and safety proof missing' }
+    if (!(Select-String -Path "$dir/wheel.log" -Pattern '^PASS one press wheel-quick-refill closed on release rig=2 ammo=7/0' -Quiet)) { throw 'Quick-refill proof missing' }
     return
 }
 if ($ClassFocusOnly) {
