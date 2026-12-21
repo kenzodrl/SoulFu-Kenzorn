@@ -199,7 +199,10 @@ static void qa_tick(void) {
         break;
     case 8:
         if (priest_save && ready && main_game_frame-ticks>65) {
-            if(actor[204]!=2 || actor[244]!=5 || actor[83]!=6 || map_current_room!=0) exit(701);
+            fprintf(trace,"PRIEST_SPAWN class=%u action1=%u action2=%u item1=%u mana=%u\n",actor[204],actor[244],actor[245],actor[225],actor[83]);fflush(trace);
+            if(actor[204]!=2 || actor[225]!=5 || actor[83]!=6 || map_current_room!=0) exit(701);
+            actor[225]=actor[245]; actor[245]=5;
+            if(actor[230]==4)actor[230]=0;
             actor[73]=10; actor[74]=0; actor[88]=50;
             unsigned short xp=10000; memcpy(actor+70,&xp,2);
             if(kz_priest_unlocked(actor)!=63 || !kz_save_game(2))exit(702);
@@ -328,7 +331,7 @@ static void qa_tick(void) {
         if (ready && !loader && main_game_frame-ticks>45) {
             if(priest_save){
                 if(actor[204]!=2 || actor[73]!=10 || actor[88]!=50 || actor[83]!=6 || actor[85]!=6 ||
-                   actor[244]!=5 || map_current_room!=0 || kz_priest_unlocked(actor)!=63)exit(704);
+                   actor[245]!=5 || map_current_room!=0 || kz_priest_unlocked(actor)!=63)exit(704);
                 fprintf(trace,"PRIEST_RELOAD slot=2 class=%u level=%u int=%u mana=%u rites=%d\n",actor[204],actor[73],actor[88],actor[85],kz_priest_unlocked(actor));
                 QA_NEXT(30,"Priest INT50 loaded from slot 2"); break;
             }
