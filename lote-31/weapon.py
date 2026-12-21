@@ -38,12 +38,12 @@ def generate(root):
 
     # Verify projectile formulas before exposing their deterministic, pre-defense values.
     arrows = read("PARROW.SRC")
-    for line in ("damage = RollDice(1, 3)", "damage = damage + IBOW.DamageBonus(owner)",
+    for line in ("damage = RollDice(1, 3)", "damage = damage + (owner.dex/10)",
                  "damage = damage + (owner.str/10)", "child.misc6 = type & 8",
                  "if((arrow_type & 4))", "damage_type = DAMAGE_FIRE", "damage_type = DAMAGE_ICE"):
         assert line in arrows, line
     bow = read("IBOW.SRC")
-    assert "return actor.dex/10" in bow and "PARROW.Effect(type|8, vx, vy, vz, TRUE)" in bow
+    assert "bonus = binding.dex/10" in bow and "PARROW.Effect(type|8, vx, vy, vz, TRUE)" in bow
     guns = read("PGONNE.SRC")
     for line in ("damage = RollDice(1, 3)+1", "damage = damage+5", "KZGEAR.SniperPierce"):
         assert line in guns, line
