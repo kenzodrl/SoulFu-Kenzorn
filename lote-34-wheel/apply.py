@@ -50,12 +50,48 @@ shutil.copyfile(here/'bolt.src', data/'KZPBOLT.SRC')
 shutil.copyfile(here/'sanc.src', data/'KZPSANC.SRC')
 assets=json.loads((here/'assets.json').read_text())
 assert {a['name'] for a in assets}=={'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX'}
+def resize_glyph(raw):
+    # The renderer rejects 48x48 textures even when the SDF decodes them.
+    # Keep the hand-drawn indexed colors and the transparent first pixel.
+    def u16(offset):
+        return int.from_bytes(raw[offset:offset+2], 'little')
+    assert u16(4) == u16(6) == 0 and u16(8) == u16(10) == 47
+    assert raw[65] == 1 and u16(66) == 48
+    rows, pos = [], 128
+    for _ in range(48):
+        row = []
+        while len(row) < 48:
+            assert pos < len(raw)-769
+            tag = raw[pos]
+            pos += 1
+            if tag >= 192:
+                assert tag > 192 and pos < len(raw)-769
+                row.extend([raw[pos]] * (tag & 63))
+                pos += 1
+            else:
+                row.append(tag)
+        assert len(row) == 48
+        rows.append(row)
+    assert pos == len(raw)-769 and rows[0][0] == 0
+    assert len({v for row in rows for v in row}) > 2
+    header = bytearray(raw[:128])
+    for off, value in ((8,63),(10,63),(66,64),(70,64),(72,64)):
+        header[off:off+2] = value.to_bytes(2, 'little')
+    pixels = bytearray()
+    for y in range(64):
+        for x in range(64):
+            v = rows[y*48//64][x*48//64]
+            if v >= 192:
+                pixels.append(193)
+            pixels.append(v)
+    return bytes(header) + pixels + raw[-769:]
+
 for icon in assets:
     raw=base64.b64decode(icon['base64'],validate=True)
     assert hashlib.sha256(raw).hexdigest()==icon['sha256']
     assert raw[:4]==b'\x0a\x05\x01\x08' and raw[-769:-765]==b'\x0c\xff\x00\xff'
     assert not (data/icon['name']).exists()
-    (data/icon['name']).write_bytes(raw)
+    (data/icon['name']).write_bytes(resize_glyph(raw))
 
 # Power-of-two native icon with a gold cross, independent from wheel glyphs.
 p = [[0]*32 for _ in range(32)]
