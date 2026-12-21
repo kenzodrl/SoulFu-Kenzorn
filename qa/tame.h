@@ -77,8 +77,12 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     const unsigned second=qa_tame_actor("CPLAYER",x,y+1,z,TEAM_GOOD);
     unsigned char *b=main_character_data[second];
     const int saved_device=player_device_type[1];
-    if(b[204]!=KZ_ELF_CLASS || b[245]!=KZ_TAME_ITEM || b[228]==4 || b[229]==4 ||
-       !kz_lookup((const KzByte*)"=ITAME",SDF_FILE_IS_RGB))exit(612);
+    unsigned char *tame_icon=kz_lookup((const KzByte*)"=ITAME\0",SDF_FILE_IS_RGB);
+    fprintf(trace,"TAME_LOADOUT class=%u special2=%u fourth=%u fifth=%u icon=%u registered=%u\n",
+            b[204],b[245],b[228],b[229],tame_icon!=NULL,tame_icon && item_type_icon[KZ_TAME_ITEM]==tame_icon);
+    fflush(trace);
+    if(b[204]!=KZ_ELF_CLASS || b[245]!=KZ_TAME_ITEM || b[228]!=2 || b[229]!=0 ||
+       !tame_icon || item_type_icon[KZ_TAME_ITEM]!=tame_icon)exit(612);
     b[73]=1; b[87]=10;
     memcpy(b+120,&unity,4);memcpy(b+124,&zero,4);
     local_player_character[1]=second;

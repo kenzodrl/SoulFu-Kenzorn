@@ -47,7 +47,9 @@ patch(data/"ITEMREG.SRC", "  RegisterItem(ITEM_TALK,",
     'int GetName()\n  STANDARD.ItemName("TAME", "HOLD NEAR AN ANIMAL", 255, 0, 0, 0, 0)\n\n'
     'int Event()\n  return FALSE\n', "latin1")
 patch(data/"CPLAYER.SRC", "    self.item04 = ITEM_TRIPE\n    self.item05 = ITEM_TRIPE",
-      "    self.eqspec2 = ITEM_TAME\n    self.item04 = ITEM_TALK\n    self.item05 = ITEM_NONE")
+      "    self.item04 = ITEM_TALK\n    self.item05 = ITEM_NONE")
+patch(data/"CPLAYER.SRC", "  self.eqspec2 = ITEM_TALK\n  if(self.class == CLASS_HEALER)",
+      "  self.eqspec2 = ITEM_TALK\n  if(self.class == CLASS_ELF)\n    self.eqspec2 = ITEM_TAME\n  if(self.class == CLASS_HEALER)")
 patch(data/"PDROP.SRC", "                if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))\n                  // Tougher monsters",
       "                if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0) && owner.class != CLASS_ELF)\n                  // Tougher monsters")
 # Native 16x16 item mark: a cream paw on transparent black ink.
