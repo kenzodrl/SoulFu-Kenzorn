@@ -1,5 +1,8 @@
 SoulFu: Kenzorn | Private development build
+Kenzorn project lead: Kenzo Luckmann.
+Original SoulFu creator: Aaron Bishop.
 Original game and engine copyright (C) 2007 Aaron Bishop.
+See Manual.htm for the original contributors and Kenzorn credits.
 Community source https://github.com/soulfu-dev/soulfu
 Revision ac6840327d61d279305f12a135e84678626677c8 (GPL v3 or later, see license.txt).
 Local menu artwork and patches from kenzodrl/SoulFu-Kenzorn.

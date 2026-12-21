@@ -44,6 +44,13 @@ for width,height in [(640,480),(800,600),(1280,720),(1920,1080),(2560,1440),(344
 print('Verified 1887 unchanged files, 26 replacements, 26 additions, 8 actions and six viewport calculations.')
 assert all(token not in main for token in ['kzclassic','"Languages"','SYS_KEYPRESSED, 58','KZSKIN.Rect','FILE:=FRANCE','TitleBar('])
 assert main.count('KZSKIN.Caption(')==5
+for label in ('Kenzorn Lead: Kenzo Luckmann', 'Original SoulFu: Aaron Bishop', 'Original Game Copyright 2007'):
+    assert label in main and label.encode() in b['WMAIN.RUN']
+assert main.index('Kenzo Luckmann') < main.index('Aaron Bishop')
+assert 'www.AaronBishopGames.com' not in main
+network=b['WNETMAP.SRC'].decode('latin1')
+assert '-Aaron' not in network and 'aaronbishop.com' not in network
+assert 'off in this build.' in network
 assert all(main.count('FILE:KZM%d.RGB'%i)==1 for i in range(8))
 assert 'FILE:=FRANCE' not in str(b['WMAIN.RUN'])
 assert b'shade = 6425609' in b['KZSKIN.SRC']
