@@ -1,0 +1,175 @@
+"""Generate read-only armor comparisons from the game's defense scripts."""
+import re
+import sys
+from pathlib import Path
+
+KINDS = ("EDGE", "BASH", "ACID", "FIRE", "ICE", "VOLT", "WOUND")
+SLOTS = ("HELM", "BODY", "LEGS")
+
+
+def once(s, old, new):
+    if s.count(old) != 1:
+        raise ValueError(f"Expected one anchor: {old!r}")
+    return s.replace(old, new, 1)
+
+
+def read(root, name):
+    return (root / (name + ".SRC")).read_text("latin1")
+
+
+def generate(root):
+    standard = read(root, "STANDARD")
+    boost = standard.split("int DefenseBoost(", 1)[1].split("//-----", 1)[0]
+    boost_ops = [line.strip() for line in boost.splitlines()[1:] if line.strip()]
+    assert boost_ops == [
+        "if(variant == ARMOR_VARIANT_NONE)", "return FALSE",
+        "SystemSet(SYS_DEFENSERATING, 0, DAMAGE_EDGE, 1)",
+        "SystemSet(SYS_DEFENSERATING, 0, DAMAGE_BASH, 1)",
+        "if(variant == ARMOR_VARIANT_FIRE)",
+        "SystemSet(SYS_DEFENSERATING, 0, DAMAGE_FIRE, multiplier)", "return TRUE",
+        "if(variant == ARMOR_VARIANT_ICE)",
+        "SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ICE, multiplier)", "return TRUE",
+    ], "Armor variant rules changed; update the comparison"
+    defs = (root / "DEFINE.TXT").read_text("latin1")
+    for idx, kind in enumerate(KINDS):
+        assert re.search(rf"^#define DAMAGE_{kind}\s+{idx}\b", defs, re.M)
+    for idx, variant in enumerate(("NONE", "MAGIC", "FIRE", "ICE")):
+        assert re.search(rf"^#define ARMOR_VARIANT_{variant}\s+{idx}\b", defs, re.M)
+    table = []
+    equipment = read(root, "ITEMREG")
+    for slot in SLOTS:
+        for grade in range(1, 6):
+            name = f"{slot}_{grade}"
+            match = re.search(rf"RegisterArmor\(ITEM_{name},\s+\"FILE:(I\w+)\.RUN\"", equipment)
+            assert match, name
+            rows = read(root, match[1]).split("DefenseRating()", 1)[1].split("//-----", 1)[0]
+            ops = [line.strip() for line in rows.splitlines() if line.strip() and not line.lstrip().startswith("//")]
+            assert ops[:2] == ["int variant", "variant = SystemGet(SYS_ITEMINDEX, 0, 0) & 3"], name
+            multiplier = re.fullmatch(r"STANDARD\.DefenseBoost\(variant, (\d+)\)", ops[2])
+            vals = dict(re.findall(r"SystemSet\(SYS_DEFENSERATING, 0, DAMAGE_(\w+),\s*(-?\d+)\)", "\n".join(ops[3:])))
+            assert multiplier and set(vals) == set(KINDS) and len(ops) == 10, name
+            for variant in range(4):
+                rating = [int(vals[k]) for k in KINDS]
+                if variant:
+                    rating[0] += 1
+                    rating[1] += 1
+                if variant in (2, 3):
+                    rating[variant + 1] += int(multiplier[1])
+                assert all(-8 <= v <= 7 for v in rating), (name, rating)
+                packed = sum((v + 8) << (4*i) for i, v in enumerate(rating))
+                assert [((packed >> (4*i)) & 15)-8 for i in range(7)] == rating
+                table += [(f"(ITEM_{name}|{variant})" if variant else f"ITEM_{name}", packed, rating)]
+    expected = dict((name, rating) for name, _, rating in table)
+    delta = [a-b for a,b in zip(expected["ITEM_BODY_3"], expected["ITEM_BODY_1"])]
+    assert delta == [2,1,-1,-1,-1,1,0], delta
+    assert len(table) == 60
+    body = "".join(f"  if(item == {item})\n    return {packed}\n" for item, packed, _ in table)
+    return "int ArmorRatings(int item)\n" + body + "  return 143165576\n\n"
+
+
+DRAW = """int ArmorCurrent(int actor, int item)
+  int base
+  base = item & 252
+  if(base >= ITEM_HELM_1 && base <= ITEM_HELM_5)
+    if(actor.sflags & SCRIPT_ALLOW_HELM)
+      return actor.eqhelm
+    return -1
+  if(base >= ITEM_BODY_1 && base <= ITEM_BODY_5)
+    if(actor.sflags & SCRIPT_ALLOW_BODY)
+      return actor.eqbody
+    return -1
+  if(base >= ITEM_LEGS_1 && base <= ITEM_LEGS_5)
+    if(actor.sflags & SCRIPT_ALLOW_LEGS)
+      return actor.eqlegs
+  return -1
+
+int ArmorDelta(float x, float y, int title, int change)
+  int line, hue
+  line = String(13)
+  hue = GREEN
+  StringClear(line)
+  StringAppend(line, title, 18)
+  if(change > 0)
+    StringAppend(line, "+", 18)
+  else
+    StringAppend(line, "-", 18)
+    change = 0-change
+    hue = RED
+  StringAppendNumber(line, change, 18)
+  WindowString(hue, x, y, line)
+  return TRUE
+
+int DrawArmorPreview(int actor, int item, float top)
+  int current, proposed, previous, kind, delta, count, caption
+  float x, y
+  current = ArmorCurrent(actor, item)
+  if(current < 0)
+    return FALSE
+  proposed = ArmorRatings(item)
+  previous = ArmorRatings(current)
+  WindowBorder(FALSE, -9.5, top, 19, 4.25, BORDER_BOX)
+  if(current == ITEM_NONE)
+    WindowString(WHITE, 0.6, 0.3, "vs. Empty Slot")
+  else
+    WindowString(WHITE, 0.6, 0.3, "vs. Equipped")
+  if(previous == proposed)
+    WindowString(WHITE, 0.6, 1.3, "No defense change")
+    return TRUE
+  count = 0
+  kind = 0
+  while(kind < 7)
+    delta = ((proposed >> (kind*4)) & 15)-((previous >> (kind*4)) & 15)
+    if(delta)
+      if(kind == DAMAGE_EDGE)
+        caption = "Edge"
+      if(kind == DAMAGE_BASH)
+        caption = "Bash"
+      if(kind == DAMAGE_ACID)
+        caption = "Acid"
+      if(kind == DAMAGE_FIRE)
+        caption = "Fire"
+      if(kind == DAMAGE_ICE)
+        caption = "Ice"
+      if(kind == DAMAGE_VOLT)
+        caption = "Volt"
+      if(kind == DAMAGE_WOUND)
+        caption = "Wnd"
+      x = 0.6+((count%3)*6.1)
+      y = 1.3+(count/3)
+      ArmorDelta(x, y, caption, delta)
+      count++
+    kind++
+  return TRUE
+
+//-----------------------------------------------------------------------
+"""
+
+
+def apply(root):
+    w = read(root, "WSTATUS")
+    w = once(w, "// stat09w unused", "#define compare_item self.stat09l")
+    w = once(w, "int RowIcon(int icon_index, float x, float y)\n",
+             generate(root) + DRAW + "int RowIcon(int icon_index, float x, float y)\n")
+    w = once(w, "      AddEquipHint(binding, min_str, min_dex, min_int, min_mana)\n",
+             """      AddEquipHint(binding, min_str, min_dex, min_int, min_mana)
+      if(gem3 && !icon_drag && (icon_index == joy_index || (mouseover && !joy_mode)))
+        if((icon_index >= 224 && icon_index < 240) || (icon_index >= 140 && icon_index < 146))
+          if(ArmorCurrent(binding, item_type) >= 0)
+            compare_item = item_type
+""")
+    w = once(w, "    // Title bar\n    TitleBar(TRUE, 0.0, 0.0, name)",
+             "    compare_item = ITEM_NONE\n    // Title bar\n    TitleBar(TRUE, 0.0, 0.0, name)")
+    w = once(w, "    SystemSet(SYS_CURRENTITEM, 0, 0, 200)",
+             """    if(gem3)
+      y = y-4.25
+      if(compare_item != ITEM_NONE)
+        DrawArmorPreview(binding, compare_item, y+0.15)
+    SystemSet(SYS_CURRENTITEM, 0, 0, 200)""")
+    w = once(w, "    size = size+11.75\n  if(shop_on && gem3)",
+             "    size = size+16.0\n  if(shop_on && gem3)")
+    (root / "WSTATUS.SRC").write_text(w, "latin1")
+    print("Compared 60 armor variants without mutating gear, stats, or prices")
+
+
+if __name__ == "__main__":
+    apply(Path(sys.argv[1]))

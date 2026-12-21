@@ -22,10 +22,30 @@ static void qa_town_press(int row,int column) {
     player_device_button_pressed_copy[0][0]=FALSE;
 }
 static void qa_cash(unsigned char *actor,unsigned short amount) { memcpy(actor+188,&amount,2); }
+static void qa_armor_compare(FILE *trace,int id) {
+    unsigned char *a=main_character_data[id], *s=qa_window("WSTATUS");
+    unsigned char *script=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    if(!s || !script || !s[23]) exit(262);
+    const unsigned char body=a[247],item=a[225],stock=s[140];
+    const unsigned short cash=kz_word(a+188);
+    a[247]=84; a[225]=92; s[140]=92;
+    unsigned char def[7]; memcpy(def,a+97,sizeof def);
+    s[43]=1;s[44]=5;s[45]=1;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    if(s[31]!=92 || a[247]!=84 || a[225]!=92 || kz_word(a+188)!=cash || memcmp(def,a+97,sizeof def)) exit(263);
+    qa_image("armor-bag.bmp");
+    s[43]=1;s[44]=8;s[45]=0;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    if(s[31]!=92 || a[247]!=84 || a[225]!=92 || s[140]!=92 || kz_word(a+188)!=cash || memcmp(def,a+97,sizeof def)) exit(264);
+    qa_image("armor-shop.bmp");
+    a[247]=body;a[225]=item;s[140]=stock;
+    fprintf(trace,"PASS armor comparison from bag and shop without changing equipment, defense, stock, or coins\n");fflush(trace);
+}
 static void qa_town_buy(FILE *trace,int id) {
     unsigned char *a=main_character_data[id];
     unsigned char *s=qa_window("WSTATUS");
     if(!s || s[140]!=34 || a[94] || a[95]) exit(244);
+    qa_armor_compare(trace,id);
     memset(a+224,35,16);
     qa_cash(a,100);
     qa_town_press(8,0);
