@@ -165,8 +165,8 @@ foreach ($image in 'partial-town','rematch','victory-town','cleared') {
     if ((Get-Item "$dir/$image.bmp").Length -lt 1024) { throw "Missing $image" }
 }
 foreach ($phase in 'abyss','retreat') {
-    Assert-GameEvidence $phase '^KEYSHOP start=0 plan=[1-9][0-9]* fixture_coins_collected=[1-9][0-9]* bought=[1-9][0-9]* refused_at_zero=1
-    Assert-GameEvidence $phase '^PASS collect then buy: started at zero; native coin pickups=[1-9][0-9]*; keys=[1-9][0-9]*; wallet=0
+    Assert-GameEvidence $phase '^KEYSHOP start=0 plan=[1-9][0-9]* fixture_coins_collected=[1-9][0-9]* bought=[1-9][0-9]* refused_at_zero=1$'
+    Assert-GameEvidence $phase '^PASS collect then buy: started at zero; native coin pickups=[1-9][0-9]*; keys=[1-9][0-9]*; wallet=0$'
     Assert-GameEvidence $phase '^PASS paid for route keys before departure'
     Assert-GameEvidence $phase '^PASS walked out of shop with HUD clear and keys retained'
 }
