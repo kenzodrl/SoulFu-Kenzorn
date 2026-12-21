@@ -5,7 +5,7 @@ typedef struct {
     KzTameIdentity actor, companion;
     KzTameHold hold;
     KzTameWindow offer;
-    uint32_t damage;
+    uint32_t damage, actor_damage;
     unsigned char owns, held, needs_release, button;
 } KzTamePlayer;
 typedef struct {
@@ -32,7 +32,8 @@ static int kz_tame_alive(KzTameIdentity id) {
 }
 static enum KzTameRank kz_tame_rank(unsigned i) {
     const char *s=(const char *)main_character_script_name[i];
-    if(!strncmp(s,"CWUFF",8)) return KZ_TAME_COMMON;
+    const unsigned variant=main_character_data[i][240]>>6;
+    if(!strncmp(s,"CWUFF",8)) return variant>=2?KZ_TAME_LATE:variant?KZ_TAME_TOUGH:KZ_TAME_COMMON;
     if(!strncmp(s,"CTRANCH",8)) return KZ_TAME_TOUGH;
     if(!strncmp(s,"CPORC",8)) return KZ_TAME_LATE;
     return KZ_TAME_NONE;
@@ -174,6 +175,7 @@ static void kz_tame_input(unsigned p,unsigned character) {
             if(best<MAX_CHARACTER){
                 s->button=(unsigned char)b;s->held=1;s->needs_release=1;
                 s->damage=kz_tame_damage_serial[best];
+                s->actor_damage=kz_tame_damage_serial[character];
                 kz_tame_start(&s->hold,kz_tame_id(best),main_game_frame,main_character_data[best][82]);
                 message_add("Taming... Keep holding.",NULL,0);
             }else message_add("No eligible animal in reach.",NULL,0);
@@ -186,7 +188,8 @@ static void kz_tame_input(unsigned p,unsigned character) {
     const int confirmed=kz_tame_window_has(&s->offer,target,main_game_frame,KZ_TAME_CONFIRM);
     switch(kz_tame_update(&s->hold,target,main_game_frame,s->held,good,
            good?main_character_data[target.slot][82]:0,
-           good&&s->damage!=kz_tame_damage_serial[target.slot],occupied,confirmed)){
+           good&&(s->damage!=kz_tame_damage_serial[target.slot] ||
+                  s->actor_damage!=kz_tame_damage_serial[character]),occupied,confirmed)){
         case KZ_TAME_CANCEL:
             kz_tame_window_set(&kz_tame_animals[target.slot].retry,target,main_game_frame);
             message_add("Taming interrupted.",NULL,0);
@@ -207,7 +210,8 @@ static int kz_tame_hesitate(unsigned animal) {
         const KzTamePlayer *s=kz_tame_players+p;
         if(!s->hold.active || s->hold.target.slot!=animal ||
            !kz_tame_check(p,s->actor,s->hold.target,0) ||
-           s->damage!=kz_tame_damage_serial[animal])continue;
+           s->damage!=kz_tame_damage_serial[animal] ||
+           s->actor_damage!=kz_tame_damage_serial[s->actor.slot])continue;
         unsigned char *b=main_character_data[animal];
         const unsigned char *a=main_character_data[s->actor.slot];
         const float dx=kz_tame_float(a)-kz_tame_float(b),dy=kz_tame_float(a+4)-kz_tame_float(b+4);

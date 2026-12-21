@@ -8,6 +8,7 @@ static unsigned qa_tame_actor(const char *script,float x,float y,float z,unsigne
     for(i=0;i<MAX_CHARACTER && main_character_data[i]!=c;i++){}
     if(i==MAX_CHARACTER)exit(603);
     c[78]=team;c[65]=ACTION_STAND;
+    if(strcmp(script,"CPLAYER"))c[240]&=63;
     kz_tame_put16(c+62,65535);
     return i;
 }
@@ -70,6 +71,35 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     kz_tame_input(0,player);
     if(kz_tame_players[0].companion.slot!=tougher || !w[82] || w[78]!=TEAM_NEUTRAL)exit(611);
     qa_tame_unpress(0,player);
+    const int old_local=local_player_character[1];
+    global_spawn_class=KZ_ELF_CLASS;
+    global_spawn_team=TEAM_GOOD;
+    const unsigned second=qa_tame_actor("CPLAYER",x,y+1,z,TEAM_GOOD);
+    unsigned char *b=main_character_data[second];
+    const int saved_device=player_device_type[1];
+    if(b[204]!=KZ_ELF_CLASS || b[245]!=KZ_TAME_ITEM || b[228]==4 || b[229]==4 ||
+       !kz_lookup((const KzByte*)"=ITAME",SDF_FILE_IS_RGB))exit(612);
+    b[73]=1; b[87]=10;
+    memcpy(b+120,&unity,4);memcpy(b+124,&zero,4);
+    local_player_character[1]=second;
+    player_device_controls_active[1]=1;player_device_type[1]=PLAYER_DEVICE_KEYBOARD;
+    player_device_inventory_toggle[1]=0;
+    const unsigned partner=qa_tame_actor("CWUFF",x+1.5f,y+1,z,TEAM_MONSTER);
+    qa_tame_press(1,second);
+    if(!kz_tame_players[1].hold.active || kz_tame_players[0].hold.active)exit(613);
+    qa_tame_press(0,player);
+    if(kz_tame_players[0].hold.active)exit(614);
+    main_game_frame+=KZ_TAME_HOLD;
+    kz_tame_input(1,second);
+    if(kz_tame_players[1].companion.slot!=partner || kz_tame_players[0].companion.slot!=tougher ||
+       kz_tame_u16(main_character_data[partner]+76)!=second)exit(615);
+    qa_tame_unpress(1,second);
+    const int room=map_current_room;
+    const int dest=qa_passage(trace,player,-1);
+    if(dest==room || !kz_tame_owned(kz_tame_players) || !kz_tame_owned(kz_tame_players+1))exit(616);
+    local_player_character[1]=old_local;
+    player_device_type[1]=saved_device;
+    fprintf(trace,"PASS Elf Tame party: independent bonds and standard door transit\n");fflush(trace);
     fprintf(trace,"PASS Elf Tame live: full health, attack hesitation, damage interrupt, rank gates, growth and peaceful replacement\n");
     fflush(trace);
 }
