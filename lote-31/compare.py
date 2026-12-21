@@ -195,6 +195,16 @@ def make_acid_icon(root):
 
 def apply(root):
     make_acid_icon(root)
+    generic = read(root, "GENERIC")
+    start = generic.index("int ItemNameDamage(")
+    stop = generic.index("//-----------------------------------------------------------------------", start)
+    name = generic[start:stop]
+    name = name[:name.index("  if(wound_low > 0 || wound_high > 0)")] + '  StringAppend(NAME_STRING, ")", 256)\n\n\n'
+    name = once(name, '  StringAppend(NAME_STRING, " (", 256)\n',
+                '  if(damage_type == DAMAGE_WOUND || (damage_low <= 0 && damage_high <= 0))\n    return FALSE\n  StringAppend(NAME_STRING, " (", 256)\n')
+    name = once(name, '    if(damage_type == DAMAGE_WOUND)\n      StringAppend(NAME_STRING, "WOUND: ", 256)\n', '')
+    assert '"WOUND: "' not in name
+    (root / "GENERIC.SRC").write_text(generic[:start] + name + generic[stop:], "latin1")
     w = read(root, "WSTATUS")
     w = once(w, "// stat09w unused", "#define compare_item self.stat09l\n#define compare_hands self.stat09h\n#define compare_name String(12)")
     w = once(w, "int RowIcon(int icon_index, float x, float y)\n",
@@ -207,10 +217,10 @@ def apply(root):
             show_compare = TRUE
             compare_item = item_type
           else
-            if(MeleeBase(item_type))
+            if(MeleeBase(item_type) || RangedFamily(item_type))
               show_compare = TRUE
               compare_item = item_type
-              if(binding.str >= min_str && binding.dex >= min_dex && binding.int >= min_int && binding.manamax >= min_mana)
+              if(binding.str >= min_str && binding.dex >= min_dex && binding.int >= min_int && binding.manamax >= min_mana && KZGEAR.Allow(binding, item_type))
                 if(item_flags & GetSlotFlags(243))
                   compare_hands = compare_hands | 1
                 if(item_flags & GetSlotFlags(242))
@@ -235,7 +245,10 @@ def apply(root):
       if(MeleeBase(compare_item))
         DrawWeaponPreview(binding, compare_item, compare_hands, ypos+0.15)
       else
-        DrawArmorPreview(binding, compare_item, ypos+0.15)
+        if(RangedFamily(compare_item))
+          DrawRangedPreview(binding, compare_item, compare_hands, ypos+0.15)
+        else
+          DrawArmorPreview(binding, compare_item, ypos+0.15)
     timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)*900""")
     (root / "WSTATUS.SRC").write_text(w, "latin1")
     print("Compared 60 armor variants without mutating gear, stats, or prices")

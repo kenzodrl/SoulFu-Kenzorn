@@ -128,6 +128,7 @@ Assert-GameEvidence resume '^PASS area save restored room'
 Assert-GameEvidence shop '^PASS both pet shop rows'
 Assert-GameEvidence merchant '^PASS armor comparison from bag and shop'
 Assert-GameEvidence merchant '^PASS weapon comparison through bag and shop'
+Assert-GameEvidence merchant '^PASS ranged comparison:'
 foreach ($frame in 'armor-bag','armor-shop','armor-empty','weapon-bag','weapon-shop') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }

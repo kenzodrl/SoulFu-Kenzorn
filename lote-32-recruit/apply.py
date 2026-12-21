@@ -74,9 +74,12 @@ def apply(data):
     for row, high in ((8,"3.8"),(9,"5.8")):
         s=edit(s, f'        if(joy_mode && joy_y == {row})\n          DrawStatHighlight(8.5, {high},',
                f'        if(!recruit_open && joy_mode && joy_y == {row})\n          DrawStatHighlight(8.5, {high},')
-    s=edit(s,'      WindowString(WHITE, 0.0, 0.0, StringLanguage(196))','''      if(merchant_code == 15)
+    s=edit(s,'''      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(196)), 1, BORDER_FULL)
+      WindowString(WHITE, 0.0, 0.0, StringLanguage(196))''','''      if(merchant_code == 15)
+        WindowBorder(FALSE, -9.5, y+0.5, StringLength("Recruit"), 1, BORDER_FULL)
         WindowString(WHITE, 0.0, 0.0, "Recruit")
       else
+        WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(196)), 1, BORDER_FULL)
         WindowString(WHITE, 0.0, 0.0, StringLanguage(196))''')
     s=edit(s,'    timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)*900','''    if(recruit_near && !shop_on)
       WindowBorder(FALSE, -8.5, -3.9, 17, 1.2, BORDER_BOX)

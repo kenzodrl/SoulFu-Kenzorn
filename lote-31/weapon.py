@@ -36,6 +36,18 @@ def generate(root):
         "damage = damage + (self.str/10)",
     ], "Melee damage modifiers changed; update the preview"
 
+    # Verify projectile formulas before exposing their deterministic, pre-defense values.
+    arrows = read("PARROW.SRC")
+    for line in ("damage = RollDice(1, 3)", "damage = damage + (owner.str/10)",
+                 "if((arrow_type & 4))", "damage_type = DAMAGE_FIRE", "damage_type = DAMAGE_ICE"):
+        assert line in arrows, line
+    guns = read("PGONNE.SRC")
+    for line in ("damage = RollDice(1, 3)+1", "damage = damage+5", "KZGEAR.SniperPierce"):
+        assert line in guns, line
+    gear = read("KZGEAR.SRC")
+    assert "DamageTarget(DAMAGE_FIRE, 6+bonus+Pierce(victim.deffire, 3), 1)" in gear
+    assert "if(count >= 2)" in gear and "bonus = skill" in gear
+
     items = re.findall(
         r'^  RegisterWeapon\((ITEM_\w+),\s*"FILE:(I\w+)\.RUN"[^\n]+, ITEM_FLAG_WEAPON,',
         read("ITEMREG.SRC"), re.M,
@@ -170,6 +182,122 @@ int DrawWeaponPreview(int actor, int chosen, int hands, float top)
     DrawMeleeRow(actor, actor.eqright, chosen, 4.00, 1)
   if(hands & 2)
     DrawMeleeRow(actor, actor.eqleft, chosen, 5.33, 2)
+  return TRUE
+
+int RangedFamily(int item)
+  if(item == ITEM_GONNE || item == 132 || item == 133)
+    return 1
+  if((item & 252) == ITEM_BOW || (item & 252) == ITEM_LONG_BOW)
+    return 2
+  return 0
+
+int RangedKind(int item)
+  if(item == 133)
+    return DAMAGE_FIRE
+  if(RangedFamily(item) == 2)
+    if((item & 3) == WEAPON_VARIANT_FIRE)
+      return DAMAGE_FIRE
+    if((item & 3) == WEAPON_VARIANT_ICE)
+      return DAMAGE_ICE
+  return DAMAGE_EDGE
+
+int RangedBound(int actor, int item, int high)
+  int lo, variant
+  if(item == 133)
+    return 6
+  if(item == 132)
+    return 7+(high*2)
+  if(item == ITEM_GONNE)
+    return 2+(high*2)
+  if(RangedFamily(item) != 2)
+    return 0
+  lo = 1+(actor.str/10)
+  if((item & 252) == ITEM_LONG_BOW)
+    lo++
+  variant = item & 3
+  if(variant == WEAPON_VARIANT_MAGIC)
+    lo++
+  if(variant == WEAPON_VARIANT_FIRE || variant == WEAPON_VARIANT_ICE)
+    lo = lo+2
+  return lo+(high*2)
+
+int DrawRangedValue(int actor, int item, float x, float y, int hue)
+  int lo, hi, img, line
+  if(!RangedFamily(item))
+    if(MeleeBase(item))
+      MeleeRange(x, y, item, MeleeBound(item, 1)+(actor.str/10), MeleeBound(item, 2)+(actor.str/10), WHITE)
+    else
+      if(item == ITEM_NONE)
+        WindowString(WHITE, x, y, "Empty")
+      else
+        WindowString(WHITE, x, y, "Other")
+    return FALSE
+  lo = RangedBound(actor, item, 0)
+  hi = RangedBound(actor, item, 1)
+  img = ArmorDamageIcon(RangedKind(item))
+  WindowMegaImage(x,y-0.12, x+1.05,y-0.12, x+1.05,y+0.93, x,y+0.93, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, img)
+  line = String(13)
+  StringClear(line)
+  StringAppendNumber(line, lo, 18)
+  if(hi != lo)
+    StringAppend(line, "-", 18)
+    StringAppendNumber(line, hi, 18)
+  WindowString(hue, x+1.2, y, line)
+  return TRUE
+
+int DrawRangedPreview(int actor, int chosen, int hands, float top)
+  int self, current, hand, lo, hi, hue, note, bonus
+  self = FindSelf()
+  FileWriteByte(self, 72, 0)
+  FileWriteByte(self, 73, 0)
+  FileWriteByte(self, 74, 0)
+  FileWriteByte(self, 75, 0)
+  WindowBorder(FALSE, -9.5, top, 19, 6.9, BORDER_BOX)
+  MockText(9.5, 0.78, compare_name)
+  WindowString(WHITE, 0.65, 1.68, "Base damage per shot")
+  if(!hands)
+    WindowString(YELLOW, 0.65, 2.85, "Requirements not met")
+    return TRUE
+  WindowString(YELLOW, 6.35, 2.78, "Now")
+  WindowString(YELLOW, 13.3, 2.78, "New")
+  hand = hands & 1
+  if(hand)
+    current = actor.eqright
+    WindowString(WHITE, 0.65, 4.0, "Right")
+  else
+    current = actor.eqleft
+    WindowString(WHITE, 0.65, 4.0, "Left")
+  lo = RangedBound(actor, chosen, 0)
+  hi = RangedBound(actor, chosen, 1)
+  FileWriteByte(self, 72, lo)
+  FileWriteByte(self, 73, hi)
+  if(hand)
+    FileWriteByte(self, 74, RangedBound(actor, current, 1))
+  else
+    FileWriteByte(self, 75, RangedBound(actor, current, 1))
+  hue = WHITE
+  // Tint only a direct bow-to-bow comparison with the same arrow effect.
+  if(RangedFamily(current) == 2 && RangedFamily(chosen) == 2 && (current & 3) == (chosen & 3))
+    if(lo > RangedBound(actor, current, 0))
+      hue = GREEN
+    if(lo < RangedBound(actor, current, 0))
+      hue = RED
+  DrawRangedValue(actor, current, 6.35, 4.0, WHITE)
+  WindowString(WHITE, 12.15, 4.0, ">")
+  DrawRangedValue(actor, chosen, 13.3, 4.0, hue)
+  if(chosen == 132)
+    WindowString(YELLOW, 0.65, 5.33, "Armor piercing")
+  if(chosen == 133)
+    bonus = KZGEAR.AdvancedTraining(actor, 35)
+    if(bonus)
+      note = String(13)
+      StringClear(note)
+      StringAppend(note, "Splash: +", 36)
+      StringAppendNumber(note, bonus, 36)
+      StringAppend(note, " vs groups", 36)
+      WindowString(YELLOW, 0.65, 5.33, note)
+    else
+      WindowString(YELLOW, 0.65, 5.33, "Splash damage")
   return TRUE
 
 //-----------------------------------------------------------------------

@@ -22,13 +22,13 @@ def paint(path):
     # Texture for two pinned, torn-edged parchment sheets, sized to read
     # by their hand-drawn silhouettes rather than text.
     for ox in (3,34):
-        for y in range(3,61):
+        for y in range(13,61):
             left=ox+(1 if y%19 in (0,1) else 0)
             right=ox+25-(1 if y%13 in (0,1) else 0)
             for x in range(left,right+1):
-                edge=min(x-left,right-x,y-3,60-y)
+                edge=min(x-left,right-x,y-13,60-y)
                 cell(x,y,1 if edge==0 else 2 if edge==1 else 4+((x+2*y)%9>2))
-        line(ox+12,7,ox+13,7,6,2)
+        line(ox+5,17,ox+6,17,6,2)
         for yy in (47,52,55):
             line(ox+6,yy,ox+18-(yy%3),yy,8)
     # Sword and shield on left; a crooked staff and spark on right.
@@ -38,7 +38,14 @@ def paint(path):
     line(26,34,23,39,7);line(23,39,20,36,7);line(20,36,20,28,7)
     line(44,42,51,24,6,2);line(51,24,49,20,6,2)
     line(49,20,53,17,6,2);line(53,17,56,21,6,2)
-    line(44,14,44,22,7);line(40,18,48,18,7)
+    line(44,16,44,24,7);line(40,20,48,20,7)
+    # A simple carved crest in the top atlas strip.
+    for y in range(11):
+        for x in range(64):cell(x,y,1)
+    for y in range(1,10):
+        r=8 if y<5 else 12-y
+        for x in range(32-r,33+r): cell(x,y,3)
+    line(32,2,32,7,6);line(28,4,36,4,6)
     h=bytearray(128);h[:4]=bytes((10,5,1,8))
     pack_into('<HHHH',h,8,63,63,72,72)
     h[65:69]=bytes((1,64,0,1))
@@ -86,19 +93,22 @@ def map_board(data):
         A,B,C,D=(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)
         for p in [(a,b,B,A),(b,c,C,B),(c,d,D,C),(d,a,A,D),(A,B,C,D),(d,c,b,a)]:
             quad(16,p)
-    for x,lift in ((-1.28,0.),(1.28,.02)):
-        box(x-.15,x+.15,-.17,.17,0,2.78+lift)
-    box(-1.46,1.46,-.12,.12,1.06,2.57)
-    box(-1.50,1.50,-.18,.18,.99,1.12)
-    box(-1.50,1.50,-.18,.18,2.54,2.67)
-    # Indoor room: carved timber cap, paper on both approach sides.
+    for x,lift in ((-2.30,0.),(2.30,.02)):
+        box(x-.22,x+.22,-.23,.23,0,3.85+lift)
+    box(-2.64,2.64,-.17,.17,0.98,3.53)
+    box(-2.72,2.72,-.23,.23,.94,1.18)
+    box(-2.77,2.77,-.26,.26,3.22,3.89)
+    # An open timber header replaces the little roof. Two atlas sections
+    # preserve the original one-texture budget and face both approaches.
     for sign in (-1,1):
-        y=.61*sign
-        roof=[(-1.67,y,2.76),(1.67,y,2.76),(1.67,0,3.21),(-1.67,0,3.21)]
-        quad(19,roof if sign<0 else roof[::-1],((0,0),(512,0),(512,220),(0,220)))
-        y=.135*sign
-        lo,hi=(-1.17,1.17) if sign<0 else (1.17,-1.17)
-        quad(20,[(lo,y,1.19),(hi,y,1.19),(hi,y,2.47),(lo,y,2.47)],both=False)
+        lo,hi=(-2.43,2.43) if sign<0 else (2.43,-2.43)
+        y=.186*sign
+        quad(20,[(lo,y,1.19),(hi,y,1.19),(hi,y,3.20),(lo,y,3.20)],
+             ((0,256),(256,256),(256,48),(0,48)))
+        lo,hi=(-.62,.62) if sign<0 else (.62,-.62)
+        y=.274*sign
+        quad(20,[(lo,y,3.27),(hi,y,3.27),(hi,y,3.84),(lo,y,3.84)],
+             ((98,43),(162,43),(162,0),(98,0)))
     p=tr;removed=0
     for i in range(32):
         n=unpack_from('>H',b,p)[0];p+=2

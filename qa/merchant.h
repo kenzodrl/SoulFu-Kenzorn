@@ -89,12 +89,51 @@ static void qa_weapon_compare(FILE *trace,int id) {
     a[87]=dex; a[242]=left; a[243]=right; a[225]=bag; s[140]=stock;
     fprintf(trace,"PASS weapon comparison through bag and shop, two hands, empty hand, stat gate, no swap or purchase\n");fflush(trace);
 }
+static void qa_range_pick(unsigned char *s,unsigned char *w,int row,int column) {
+    s[43]=1;s[44]=row;s[45]=column;
+    fast_run_script(w,FAST_FUNCTION_REFRESH,s);
+}
+static void qa_ranged_compare(FILE *trace,int id) {
+    unsigned char *a=main_character_data[id], *s=qa_window("WSTATUS");
+    unsigned char *w=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    if(!s || !w || !s[23]) exit(560);
+    unsigned char cls=a[204],lvl=a[73],strength=a[86],intel=a[88],left=a[242],right=a[243],bag=a[225],stock=s[140],flag=s[15],merchant=s[29];
+    const unsigned short cash=kz_word(a+188);
+    a[204]=3; a[73]=10; a[86]=20; a[88]=50; a[242]=0; a[243]=8; a[225]=132;
+    qa_range_pick(s,w,5,1);
+    if(s[31]!=132 || s[30]!=1 || s[72]!=7 || s[73]!=9 || s[74]!=4) exit(561);
+    qa_image("ranged-sniper-bag.bmp");
+    a[225]=8; a[243]=132;
+    qa_range_pick(s,w,5,1);
+    if(s[31]!=8 || s[30]!=1 || s[72]!=2 || s[73]!=4 || s[74]!=9) exit(562);
+    s[140]=133; s[15]=0;
+    qa_range_pick(s,w,8,0);
+    if(s[31]!=133 || s[30]!=1 || s[72]!=6 || s[73]!=6 || s[74]!=9) exit(563);
+    qa_image("ranged-bazooka-shop-compact.bmp");
+    a[73]=7;
+    qa_range_pick(s,w,8,0);
+    if(s[31]!=133 || s[30]!=0 || s[72] || s[73] || a[243]!=132) exit(564);
+    a[204]=cls; a[73]=lvl; a[242]=56; a[243]=right; a[225]=60;
+    qa_range_pick(s,w,5,1);
+    if(s[31]!=60 || s[30]!=2 || s[72]!=4 || s[73]!=6 || s[75]!=5) exit(565);
+    s[140]=62;
+    qa_range_pick(s,w,8,0);
+    if(s[31]!=62 || s[30]!=2 || s[72]!=6 || s[73]!=8 || s[75]!=5) exit(566);
+    qa_image("ranged-bow-shop-compact.bmp");
+    a[86]=19;
+    qa_range_pick(s,w,8,0);
+    if(s[31]!=62 || s[30]!=0 || s[72] || s[73]) exit(567);
+    if(a[225]!=60 || a[242]!=56 || a[243]!=right || s[140]!=62 || s[29]!=merchant || kz_word(a+188)!=cash) exit(568);
+    a[86]=strength;a[88]=intel;a[242]=left;a[225]=bag;s[140]=stock;s[15]=flag;
+    fprintf(trace,"PASS ranged comparison: Gonne 2-4, Sniper 7-9, Bazooka 6, bows and requirements, with no mutation\n");fflush(trace);
+}
 static void qa_town_buy(FILE *trace,int id) {
     unsigned char *a=main_character_data[id];
     unsigned char *s=qa_window("WSTATUS");
     if(!s || s[140]!=34 || a[94] || a[95]) exit(244);
     qa_armor_compare(trace,id);
     qa_weapon_compare(trace,id);
+    qa_ranged_compare(trace,id);
     memset(a+224,35,16);
     qa_cash(a,100);
     qa_town_press(8,0);
