@@ -14,13 +14,11 @@ def decorate(source):
         // Do not discard the sale proceeds that would exceed the wallet.
         BuzzerSound()
         return FALSE"""
-    new = """      if(amount_owed > binding.money)
-        LocalMessage("Shop", "Not enough coins.")
-        BuzzerSound()
-        return FALSE
-      if((binding.money-amount_owed) > MAX_MONEY)
-        // Do not discard the sale proceeds that would exceed the wallet.
-        LocalMessage("Shop", "Wallet full. Item kept.")
+    new = """      if(amount_owed > binding.money || (binding.money-amount_owed) > MAX_MONEY)
+        if(amount_owed > binding.money)
+          LocalMessage("Shop", "Not enough coins.")
+        else
+          LocalMessage("Shop", "Wallet full. Item kept.")
         BuzzerSound()
         return FALSE"""
     source = replace_one(source, old, new)
