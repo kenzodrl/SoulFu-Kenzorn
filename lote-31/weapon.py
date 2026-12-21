@@ -218,16 +218,17 @@ int RangedLow(int actor, int item)
     return 2
   if(RangedFamily(item) != 2)
     return 0
-  if(item == ITEM_WILDWOOD_BOW)
-    return 4+(actor.dex/10)
   lo = 1+(actor.dex/10)
-  if((item & 252) == ITEM_LONG_BOW)
-    lo++
-  variant = item & 3
-  if(variant == WEAPON_VARIANT_MAGIC)
-    lo++
-  if(variant == WEAPON_VARIANT_FIRE || variant == WEAPON_VARIANT_ICE)
-    lo = lo+2
+  if(item == ITEM_WILDWOOD_BOW)
+    lo = lo+3
+  else
+    if((item & 252) == ITEM_LONG_BOW)
+      lo++
+    variant = item & 3
+    if(variant == WEAPON_VARIANT_MAGIC)
+      lo++
+    if(variant == WEAPON_VARIANT_FIRE || variant == WEAPON_VARIANT_ICE)
+      lo = lo+2
   return lo
 
 int RangedHigh(int actor, int item)
