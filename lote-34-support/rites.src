@@ -6,6 +6,7 @@ int Ward(int actor)
   if(!SystemGet(SYS_PRIESTBUFF,FindIndex(actor),(FindIndex(ally)<<2)|1))
     LocalMessage("Priest","A stronger Ward is already active.")
     return FALSE
+  KZPGLOW.Show(ally,1)
   PCOLLECT.Effect(ally.x,ally.y,ally.z,0.02,ally.boxsize,20,200)
   PlaySound("FILE:-BELL1.RAW",256,92)
   return TRUE
@@ -18,6 +19,7 @@ int Bless(int actor)
   if(!SystemGet(SYS_PRIESTBUFF,FindIndex(actor),(FindIndex(ally)<<2)|2))
     LocalMessage("Priest","A stronger Bless is already active.")
     return FALSE
+  KZPGLOW.Show(ally,2)
   PFLASH.Effect(ally,"FILE:=MPDUST.RGB",16768921,FALSE,1.0)
   PlaySound("FILE:-BELL1.RAW",256,110)
   return TRUE

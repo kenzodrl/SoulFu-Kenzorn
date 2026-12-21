@@ -71,6 +71,20 @@ static int qa_rite_particle(const char *name,int owner) {
     }
     return -1;
 }
+static int qa_rite_glow(int owner,int role) {
+    unsigned char *script=kz_priest_damage_asset("KZPGLOW");
+    int found=-1;
+    for(int i=0;script && i<MAX_PARTICLE;i++){
+        unsigned short oi;
+        memcpy(&oi,main_particle_data[i]+76,2);
+        if(main_particle_on[i] && main_particle_script_start[i]==script &&
+           oi==owner && main_particle_data[i][72]==role){
+            if(found>=0)exit(721);
+            found=i;
+        }
+    }
+    return found;
+}
 static void qa_rite_particle_event(FILE *trace,int i,unsigned char event,unsigned short target){
     unsigned char *part=main_particle_data[i];
     part[67]=event;
@@ -170,14 +184,38 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     global_attacker=(unsigned short)id;
     current_object_data=arrow;
     if(kz_priest_damage_mod(enemy,7,0,DAMAGE_BASH,a[78])!=9)exit(711);
-    if(!kz_priest_buff_apply(id,id,1) || (kz_priest_buff_apply(id,id,0)&3u)!=3u)exit(712);
+    if(qa_rite_glow(ally,2)<0)exit(722);
+    const int gold=qa_rite_glow(id,2);
+    if(gold<0 || qa_rite_glow(id,1)>=0)exit(723);
+    kz_priest_casting[owner_slot]=3;
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    kz_priest_casting[owner_slot]=0;
+    const int blue=qa_rite_glow(id,1);
+    if(a[85]!=4 || blue<0 || (kz_priest_buff_apply(id,id,0)&3u)!=3u)exit(712);
+    unsigned char *bp=main_particle_data[blue],*gp=main_particle_data[gold];
+    float moved;
+    memcpy(&moved,a,sizeof moved); moved+=0.65f;
+    memcpy(a,&moved,sizeof moved);
+    fast_run_script(main_particle_script_start[blue],FAST_FUNCTION_REFRESH,bp);
+    fast_run_script(main_particle_script_start[gold],FAST_FUNCTION_REFRESH,gp);
+    float bxy[2],gxy[2],axy[2];
+    memcpy(bxy,bp,sizeof bxy);memcpy(gxy,gp,sizeof gxy);memcpy(axy,a,sizeof axy);
+    const float dx=bxy[0]-gxy[0],dy=bxy[1]-gxy[1];
+    const float ex=bxy[0]+gxy[0]-2.0f*axy[0],ey=bxy[1]+gxy[1]-2.0f*axy[1];
+    if(!main_particle_on[blue] || !main_particle_on[gold] ||
+       !memcmp(bp+44,gp+44,4) || dx*dx+dy*dy<0.25f || ex*ex+ey*ey>0.0025f)exit(724);
     if(kz_ward_absorb(kz_priest_live_buff(id),main_game_frame,7,1)!=2u ||
        (kz_priest_buff_apply(id,id,0)&3u)!=2u)exit(713);
     unsigned int old_frames=main_game_frame;
     main_game_frame+=KZ_BLESS_FRAMES;
     if(kz_priest_buff_apply(id,id,0)!=2u)exit(714);
+    fast_run_script(main_particle_script_start[gold],FAST_FUNCTION_REFRESH,gp);
+    if(qa_rite_glow(id,2)>=0 || qa_rite_glow(id,1)!=blue)exit(725);
     main_game_frame=old_frames+KZ_WARD_FRAMES;
     if(kz_priest_buff_apply(id,id,0))exit(715);
+    fast_run_script(main_particle_script_start[blue],FAST_FUNCTION_REFRESH,bp);
+    if(qa_rite_glow(id,1)>=0)exit(726);
+    fprintf(trace,"PASS Priest Ward blue and Bless gold orbit markers follow on opposite sides and expire separately\n");fflush(trace);
     main_game_frame=old_frames;
     kz_priest_clear_buff(id);
     obj_destroy(arrow);
@@ -261,8 +299,8 @@ static void qa_priest_foundation(FILE *trace,int id) {
        fresh[80]<7 || fresh[80]>11)exit(642);
     unsigned char *icon=kz_lookup((const KzByte*)"=IPRITES",SDF_FILE_IS_RGB);
     if(!icon || item_type_icon[KZ_PRIEST_RITE]!=icon)exit(705);
-    const char *ui_textures[]={"=IPRITES","=KPBOLT","=KPSANC","=KPWARD","=KPCLNS","=KPBLES","=KPCONS","=KPLOCK","=KPSRING","=KPFRAME","=KPFOCUS"};
-    const unsigned sizes[]={64,32,32,64,32,32,32,32,64,128,64};
+    const char *ui_textures[]={"=IPRITES","=KPBOLT","=KPSANC","=KPWARD","=KPCLNS","=KPBLES","=KPCONS","=KPLOCK","=KPSRING","=KPFRAME","=KPFOCUS","=KPWGLO","=KPBGLO"};
+    const unsigned sizes[]={64,32,32,64,32,32,32,32,64,128,64,32,32};
     for(unsigned g=0;g<sizeof ui_textures/sizeof ui_textures[0];g++){
         unsigned char *rgb=kz_lookup((const KzByte*)ui_textures[g],SDF_FILE_IS_RGB);
         unsigned int tex=0, want=sizes[g];

@@ -11,6 +11,33 @@ def sub(p,a,b):
 
 shutil.copyfile(here/'buffs.h',src/'kz_priest_buffs.h')
 shutil.copyfile(here/'engine.h',src/'kz_priest_engine.h')
+shutil.copyfile(here/'glow.src',data/'KZPGLOW.SRC')
+
+# Two indexed, power-of-two world sprites. Dim outer collar, saturated body
+# and a near-white center keep each light readable without map lighting.
+for name, palette in (
+    ('KPWGLO', 'ff00ff 243249 368dd7 6dc9ff c7efff f7fcff'),
+    ('KPBGLO', 'ff00ff 5d3923 b46a27 f2b437 ffe478 fff6c9'),
+):
+    h = bytearray(128)
+    h[:4] = bytes((10,5,1,8))
+    h[8] = h[10] = 31
+    h[12] = h[14] = 72
+    h[65:69] = bytes((1,32,0,1))
+    px = bytearray()
+    for y in range(32):
+        for x in range(32):
+            r2 = (x-15.5)**2+(y-15.5)**2
+            highlight = (x-13.5)**2+(y-12.5)**2
+            v = 0
+            if r2 < 180: v = 1
+            if r2 < 112: v = 2
+            if r2 < 74: v = 3
+            if highlight < 37: v = 4
+            if highlight < 13: v = 5
+            px.append(v)
+    colors = bytes.fromhex(palette)+bytes(250*3)
+    (data/f'={name}.PCX').write_bytes(h+px+bytes((12,))+colors)
 
 # obj_spawn claims an index which might previously have belonged to an ally.
 p=src/'object.c'
