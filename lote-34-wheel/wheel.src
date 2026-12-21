@@ -86,7 +86,13 @@ int Draw(int panel, int actor)
   StringAppend(String(0)," Mana",32)
   Caption(WHITE,0.1,String(0))
   if(!(unlocked & (1<<(focus-1))))
-    Caption(14408614,1.65,"Locked")
+    if(focus == 6)
+      Caption(14408614,1.65,"Lv8 / INT35")
+    else
+      Caption(14408614,1.65,"INT10")
+  else
+    if(focus == 6 && !SystemGet(SYS_PRIESTWHEEL,id,8))
+      Caption(14408614,1.65,"Recharging")
   SystemSet(SYS_WINDOWSCALE,0,0,previous)
   return TRUE
 
@@ -99,7 +105,12 @@ int Event()
   if(!KZPRIEST.IsPriest(self))
     return FALSE
   n = SystemGet(SYS_PRIESTWHEEL,FindIndex(self),6)
-  if(n < 1 || n > 2)
+  if(n < 1 || n > 6)
+    return FALSE
+  if(!(SystemGet(SYS_PRIESTWHEEL,FindIndex(self),7) & (1<<(n-1))))
+    return FALSE
+  if(n == 6 && !SystemGet(SYS_PRIESTWHEEL,FindIndex(self),8))
+    LocalMessage("Priest","Consecration is recharging.")
     return FALSE
   mana = Cost(n)
   if(self.mana < mana)
@@ -111,6 +122,14 @@ int Event()
     success = KZPBOLT.Cast(self)
   if(n == 2)
     success = KZPSANC.Cast(self)
+  if(n == 3)
+    success = Ward(self)
+  if(n == 4)
+    success = Cleanse(self)
+  if(n == 5)
+    success = Bless(self)
+  if(n == 6)
+    success = Consecration(self)
   if(success)
     self.mana = self.mana-mana
   return success

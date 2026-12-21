@@ -52,6 +52,82 @@ static void qa_priest_foundation(FILE *trace,int id) {
     kz_priest_casting[p]=0;
     fprintf(trace,"PASS Priest starter Rites reserve mana only for a successful cast, no duplicate Sanctuary\n");fflush(trace);
 
+    // Verify the equipped gesture path against the real native input adapter.
+    unsigned char olddev=player_device_type[p], oldeq=a[244];
+    int oldpause=pause_active,oldinventory=player_device_inventory_toggle[p];
+    pause_active=0;player_device_inventory_toggle[p]=0;
+    unsigned short oldmount;
+    memcpy(&oldmount,a+164,2);
+    unsigned short no_mount=MAX_CHARACTER;
+    memcpy(a+164,&no_mount,2);
+    player_device_type[p]=PLAYER_DEVICE_KEYBOARD;
+    a[244]=KZ_PRIEST_RITE; a[65]=ACTION_STAND; a[66]=ACTION_STAND;
+    player_device_button_pressed[p][2]=1;
+    kz_priest_input(p,a);
+    if(kz_priest_state[p].phase!=KZ_PRIEST_PENDING || a[85]!=17)exit(653);
+    kz_priest_state[p].pressed=main_game_frame-KZ_PRIEST_HOLD_FRAMES;
+    kz_priest_input(p,a);
+    if(kz_priest_state[p].phase!=KZ_PRIEST_OPEN || kz_priest_read(id,0)<0)exit(654);
+    kz_priest_state[p].hover=3;
+    player_device_button_unpressed[p][2]=1;
+    kz_priest_input(p,a);
+    if(kz_priest_state[p].selected!=3 || a[85]!=17 || kz_priest_state[p].phase)exit(655);
+    player_device_button_pressed[p][2]=player_device_button_unpressed[p][2]=1;
+    kz_priest_input(p,a);
+    fprintf(trace,"PRIEST_WARD_GESTURE slot=%d mana=%u charges=%u\n",kz_priest_state[p].selected,a[85],kz_priest_buffs[id].ward_left);fflush(trace);
+    if(a[85]!=15 || kz_priest_buffs[id].ward_left!=3)exit(656);
+    pause_active=oldpause;player_device_inventory_toggle[p]=oldinventory;
+    player_device_type[p]=olddev;
+    a[244]=oldeq;
+    memcpy(a+164,&oldmount,2);
+
+    // Cleanse works at full HP and spends no mana without a valid poison target.
+    a[82]=a[80]; a[81]=0;
+    unsigned short poison=500;
+    memcpy(a+40,&poison,2);
+    kz_priest_casting[p]=4;
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    memcpy(&poison,a+40,2);
+    fprintf(trace,"PRIEST_CLEANSE hp=%u max=%u poison=%u mana=%u\n",a[82],a[80],poison,a[85]);fflush(trace);
+    if(poison || a[82]!=a[80] || a[85]!=14)exit(657);
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    if(a[85]!=14)exit(658);
+
+    // Real damage path must consume one Ward charge per hit. The fourth
+    // strike costs full damage; an adjacent hostile player actor is a fixture.
+    float ax,ay,az;
+    memcpy(&ax,a,4);memcpy(&ay,a+4,4);memcpy(&az,a+8,4);
+    global_spawn_class=0;global_spawn_team=TEAM_MONSTER;
+    unsigned char *enemy=obj_spawn(CHARACTER,ax+2,ay,az,hero,MAX_CHARACTER);
+    if(!enemy)exit(659);
+    int enemy_id=(int)((enemy-main_character_data[0])/CHARACTER_SIZE);
+    a[80]=50;a[82]=50;a[81]=0;a[97+DAMAGE_BASH]=0;
+    const int afterhits[]={48,46,44,37};
+    for(int t=0;t<4;t++){
+        global_attacker=(unsigned short)enemy_id;
+        current_object_data=enemy;
+        damage_character((unsigned short)id,DAMAGE_BASH,7,0,TEAM_MONSTER);
+        if(a[82]!=afterhits[t])exit(660);
+    }
+    fprintf(trace,"PRIEST_WARD_DAMAGE hp=%u charges=%u\n",a[82],kz_priest_buffs[id].ward_left);fflush(trace);
+    if(kz_priest_buffs[id].ward_left)exit(661);
+
+    // Consecration cannot fire below level 8 even with the INT requirement met.
+    a[73]=7;a[85]=20;a[65]=ACTION_STAND;a[66]=ACTION_STAND;
+    kz_priest_casting[p]=6;
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    if(a[85]!=20)exit(662);
+    a[73]=8;
+    memcpy(enemy,a,12);
+    float next=ax+2.f;memcpy(enemy,&next,4);
+    enemy[78]=TEAM_MONSTER;enemy[80]=30;enemy[81]=0;enemy[82]=30;enemy[97+DAMAGE_BASH]=0;
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    fprintf(trace,"PRIEST_AREA enemy_hp=%u own_hp=%u mana=%u\n",enemy[82],a[82],a[85]);fflush(trace);
+    if(enemy[82]!=26 || a[82]!=37 || a[85]!=16)exit(663);
+    kz_priest_casting[p]=0;
+    obj_destroy(enemy);
+    fprintf(trace,"PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration\n");fflush(trace);
+
     // Same high-INT Fireball callback must work unchanged for Wizard and Mystic.
     const int classes[]={1,5};
     for(unsigned i=0;i<sizeof classes/sizeof classes[0];i++){

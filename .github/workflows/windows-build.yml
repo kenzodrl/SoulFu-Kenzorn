@@ -197,6 +197,9 @@ jobs:
           python3 lote-34-wheel/apply.py source-tree
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-34-wheel/gesture_test.c -lm -o "$RUNNER_TEMP/priest-wheel"
           "$RUNNER_TEMP/priest-wheel"
+          python3 lote-34-support/apply.py source-tree
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-34-support/buffs_test.c -o "$RUNNER_TEMP/priest-buffs"
+          "$RUNNER_TEMP/priest-buffs"
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-27/light_test.c -o "$RUNNER_TEMP/regions"
           "$RUNNER_TEMP/regions"
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-22/test.c -lm -o "$RUNNER_TEMP/test-wheel"

@@ -1,0 +1,59 @@
+int Ward(int actor)
+  int ally
+  ally = FindByIndex(AcquireTarget(ACQUIRE_SEE_FRIENDLY | ACQUIRE_STANDING_ONLY, NULL, 6.0))
+  if(!ally)
+    ally = actor
+  if(!SystemGet(SYS_PRIESTBUFF,FindIndex(actor),(FindIndex(ally)<<2)|1))
+    LocalMessage("Priest","A stronger Ward is already active.")
+    return FALSE
+  PCOLLECT.Effect(ally.x,ally.y,ally.z,0.02,ally.boxsize,20,200)
+  PlaySound("FILE:-BELL1.RAW",256,92)
+  return TRUE
+
+int Bless(int actor)
+  int ally
+  ally = FindByIndex(AcquireTarget(ACQUIRE_SEE_FRIENDLY | ACQUIRE_STANDING_ONLY, NULL, 8.0))
+  if(!ally || ally == actor)
+    LocalMessage("Priest","Face a nearby ally to Bless them.")
+    return FALSE
+  if(!SystemGet(SYS_PRIESTBUFF,FindIndex(actor),(FindIndex(ally)<<2)|2))
+    LocalMessage("Priest","A stronger Bless is already active.")
+    return FALSE
+  PFLASH.Effect(ally,"FILE:=MPDUST.RGB",16768921,FALSE,1.0)
+  PlaySound("FILE:-BELL1.RAW",256,110)
+  return TRUE
+
+int Consecration(int actor)
+  int i, victim, prior, hit, base, rank, damage, script
+  float dx, dy, dz
+  prior = actor.target
+  rank = actor.int/10
+  if(rank > 5)
+    rank = 5
+  base = 2 + rank/2
+  hit = 0
+  i = 0
+  while(i < MAX_CHARACTER)
+    victim = FindByIndex(i)
+    if(victim)
+      if(victim.hits > 0 && victim.team != TEAM_NEUTRAL && victim.team != actor.team)
+        dx = victim.x-actor.x
+        dy = victim.y-actor.y
+        dz = victim.z-actor.z
+        if(dx*dx+dy*dy < 30.25 && dz*dz < 9.0)
+          damage = base
+          script = CharacterScriptFile(i)
+          if(script == "FILE:CZOMBI.RUN" || script == "FILE:CWRAITHE.RUN")
+            damage = damage + 1 + rank/2
+          actor.target = i
+          DamageTarget(DAMAGE_BASH,damage,0)
+          PEMBER.Effect(victim.x,victim.y,victim.z+0.7,0.0,0.0,0.02,0.65,200,15,"FILE:SPARK4.RGB")
+          hit++
+    i++
+  actor.target = prior
+  if(!hit)
+    LocalMessage("Priest","No enemies within Consecration.")
+    return FALSE
+  PCOLLECT.Effect(actor.x,actor.y,actor.z,0.015,5.5,26,200)
+  PlaySound("FILE:-BELL1.RAW",384,160)
+  return TRUE

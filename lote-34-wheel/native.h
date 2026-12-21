@@ -8,10 +8,14 @@ static int kz_priest_init[MAX_LOCAL_PLAYER];
 static int kz_priest_casting[MAX_LOCAL_PLAYER];
 static int kz_priest_cooling[MAX_LOCAL_PLAYER];
 static unsigned int kz_priest_last_cast[MAX_LOCAL_PLAYER];
+static int kz_priest_area_cast[MAX_LOCAL_PLAYER];
+static unsigned int kz_priest_last_area[MAX_LOCAL_PLAYER];
 
 static unsigned int kz_priest_unlocked(const unsigned char *c) {
-    (void)c;
-    return 3; // Holy Bolt and Sanctuary; later slots remain locked.
+    unsigned int slots=1u|2u|8u|16u; // Bolt, Sanctuary, Cleanse, Bless.
+    if(c[88]>=10)slots|=4u;
+    if(c[73]>=8 && c[88]>=35)slots|=32u;
+    return slots;
 }
 static void kz_priest_layout(int p,float *x,float *y,float *u) {
     *u=fminf(3.06f,virtual_x/76.f);
@@ -26,6 +30,7 @@ static int kz_priest_read(int id,int what) {
             continue;
         if(what==6)return kz_priest_casting[p];
         if(what==7)return kz_priest_unlocked(main_character_data[id]);
+        if(what==8)return !kz_priest_area_cast[p] || main_game_frame-kz_priest_last_area[p]>=360u;
         if(s->phase!=KZ_PRIEST_OPEN)return -1;
         if(what==0)return s->hover;
         if(what==1)return s->selected;
@@ -40,7 +45,7 @@ static int kz_priest_read(int id,int what) {
 static void kz_priest_sync(int p,int id,int live) {
     KzPriestGesture *s=kz_priest_state+p;
     if(!live || !kz_priest_init[p] || s->actor!=id){
-        kz_priest_reset(s); s->actor=id; kz_priest_init[p]=live; kz_priest_cooling[p]=0;
+        kz_priest_reset(s); s->actor=id; kz_priest_init[p]=live; kz_priest_cooling[p]=0; kz_priest_area_cast[p]=0;
     } else if(kz_priest_room[p]!=map_current_room) kz_priest_cancel(s);
     kz_priest_room[p]=map_current_room;
 }
@@ -83,7 +88,10 @@ static int kz_priest_input(int p,unsigned char *c) {
                 kz_priest_casting[p]=n;
                 fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,c);
                 kz_priest_casting[p]=0;
-                if(c[85]<mana){kz_priest_last_cast[p]=main_game_frame;kz_priest_cooling[p]=1;}
+                if(c[85]<mana){
+                    kz_priest_last_cast[p]=main_game_frame;kz_priest_cooling[p]=1;
+                    if(n==6){kz_priest_last_area[p]=main_game_frame;kz_priest_area_cast[p]=1;}
+                }
             }
         }
     }
