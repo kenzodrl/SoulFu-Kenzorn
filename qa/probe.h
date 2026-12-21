@@ -59,6 +59,7 @@ static void qa_key(int scan) {
 #include "progression.h"
 #include "shop.h"
 #include "merchant.h"
+#include "priest.h"
 #include "../lote-26/keyshop.h"
 #include "mixer.h"
 #include "workshop.h"
@@ -364,6 +365,11 @@ static void qa_tick(void) {
                 if(!(map_room_data[map_current_room][13]&2) || kz_word(actor+70)<1524 || actor[90]!=41) exit(335);
                 qa_image("resumed.bmp");
                 QA_NEXT(30,"area save restored room, identity, HP, map links and HUD after restart");
+                break;
+            }
+            if (loading && !strcmp(getenv("KZ_RELOAD"),"priest")) {
+                qa_priest_foundation(trace,id);
+                QA_NEXT(30,"Priest foundation session complete");
                 break;
             }
             if (town_test) {
