@@ -89,8 +89,11 @@ int Blast(int shot)
     # (the script has removed PART_STUCK_ON) and only for these two rounds.
     p = one(p, '    if(self.misc7 == 132)\n      self.image = "FILE:LITEGONN.RGB"',
             '    if(self.misc7 == 132)\n      self.misc5 = KZGEAR.AdvancedTraining(FindOwner(), 30)\n      self.image = "FILE:LITEGONN.RGB"')
-    p = one(p, '    if(self.misc7 == 133)\n      self.image = "FILE:=GRON0.RGB"',
-            '    if(self.misc7 == 133)\n      self.misc5 = KZGEAR.AdvancedTraining(FindOwner(), 35)\n      self.image = "FILE:=GRON0.RGB"')
+    # Anchor to the release parameters, not to a texture name replaced by the art pass.
+    rocket_release = "      self.evtimer = 46\n      self.colsize = 0.6"
+    p = one(p, rocket_release,
+            "      self.misc5 = KZGEAR.AdvancedTraining(FindOwner(), 35)\n"
+            + rocket_release)
     gear.write_text(g, "latin1")
     rounds.write_text(p, "latin1")
     print("Applied capped Gnome-only progression to Sniper and Bazooka impacts")
