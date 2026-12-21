@@ -211,7 +211,8 @@ static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,in
     player_device_xy[p][0]=player_device_xy[p][1]=0;
     for(int t=0;t<3;t++){
         s[12]=s[13]=0;s[14]=1;s[15]=0; // Items tab.
-        s[18]=s[19]=s[23]=0;s[43]=1;s[44]=5;s[45]=0;s[47]=50;s[48]=s[49]=s[51]=0;
+        s[18]=s[19]=s[23]=0;s[43]=1;s[44]=0;s[45]=5; // joy_mode, joy_x (first column), joy_y (first inventory row).
+        s[47]=50;s[48]=s[49]=s[51]=0;
         s[34]=s[35]=255;
         player_device_controls_active[p]=0;
         memset(player_device_button_pressed_copy[p],0,4);
@@ -223,7 +224,7 @@ static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,in
         if((t==0 && (a[244]!=3 || a[245]!=KZ_PRIEST_RITE || a[224]!=1)) ||
            (t==1 && (a[244]!=3 || a[245]!=KZ_PRIEST_RITE || a[224]!=2)) ||
            (t==2 && (a[243]!=hammer || !hammer || a[224]!=0))){
-            fprintf(trace,"PRIEST_INVENTORY_FAILED case=%d bag=%u hand=%u left=%u right=%u joy=%u,%u,%u,%u\n",
+            fprintf(trace,"PRIEST_INVENTORY_FAILED case=%d bag=%u hand=%u left=%u right=%u joy_hit=%u joy_mode=%u joy_x=%u joy_y=%u\n",
                 t,a[224],a[243],a[244],a[245],s[42],s[43],s[44],s[45]);
             fflush(trace);exit(718+t);
         }
