@@ -42,25 +42,25 @@ def decorate(source):
         DrawHighlight""")
     hint = """// Keep the tooltip compact in the original window. Show the first unmet stat.
 int AddEquipHint(int actor, int need_str, int need_dex, int need_int, int need_mana)
-  int label, amount
-  label = 0
+  int stat_tag, amount
+  stat_tag = 0
   if(actor.str < need_str)
-    label = " [STR "
+    stat_tag = " [STR "
     amount = need_str
   else
     if(actor.dex < need_dex)
-      label = " [DEX "
+      stat_tag = " [DEX "
       amount = need_dex
     else
       if(actor.int < need_int)
-        label = " [INT "
+        stat_tag = " [INT "
         amount = need_int
       else
         if(actor.manamax < need_mana)
-          label = " [MP "
+          stat_tag = " [MP "
           amount = need_mana
-  if(label)
-    StringAppend(NAME_STRING, label, 256)
+  if(stat_tag)
+    StringAppend(NAME_STRING, stat_tag, 256)
     StringAppendNumber(NAME_STRING, amount, 256)
     StringAppend(NAME_STRING, "]", 256)
   return 0
