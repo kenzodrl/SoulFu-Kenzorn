@@ -69,12 +69,13 @@ int main(void){
         kz_wheel_aim(0,0,0,1);
     }
     kz_wheel_aim(0,0,1,1);assert(!kz_wheel_read(0,0));
+    float cx,cy,unit;kz_wheel_layout(0,&cx,&cy,&unit);
     for(int j=1;j<=16;j++){
-        mouse_x=200+76*sinf((j-1)*.3926990817f);
-        mouse_y=133-76*cosf((j-1)*.3926990817f);
+        mouse_x=cx+9.63f*unit*sinf((j-1)*.3926990817f);
+        mouse_y=cy-9.63f*unit*cosf((j-1)*.3926990817f);
         kz_wheel_aim(0,0,0,1);assert(kz_wheel_read(0,0)==j);
     }
-    mouse_x=201;mouse_y=133;kz_wheel_aim(0,0,0,1);
+    mouse_x=cx+1;mouse_y=cy;kz_wheel_aim(0,0,0,1);
     assert(kz_wheel_read(0,1)==0 && kz_wheel_read(0,0)==-1);
     for(int j=0;j<7;j++){
         player_device_button_pressed[0][2]=1;player_device_button_unpressed[0][2]=0;
