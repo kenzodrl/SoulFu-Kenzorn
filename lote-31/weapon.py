@@ -39,11 +39,13 @@ def generate(root):
     # Verify projectile formulas before exposing their deterministic, pre-defense values.
     arrows = read("PARROW.SRC")
     for line in ("damage = RollDice(1, 3)", "damage = damage + (owner.dex/10)",
-                 "damage = damage + (owner.str/10)", "child.misc6 = type & 8",
+                 "damage = damage + (owner.str/10)", "child.misc6 = type & 24",
                  "if((arrow_type & 4))", "damage_type = DAMAGE_FIRE", "damage_type = DAMAGE_ICE"):
         assert line in arrows, line
     bow = read("IBOW.SRC")
     assert "bonus = binding.dex/10" in bow and "PARROW.Effect(type|8, vx, vy, vz, TRUE)" in bow
+    assert "if((self.misc6 & 16))\n        damage = damage + 2" in arrows
+    assert 'name = "WILDWOOD BOW"\n    damage_low = 4\n    damage_high = 6' in bow
     guns = read("PGONNE.SRC")
     for line in ("damage = RollDice(1, 3)+1", "damage = damage+5", "KZGEAR.SniperPierce"):
         assert line in guns, line
@@ -190,13 +192,15 @@ int DrawWeaponPreview(int actor, int chosen, int hands, float top)
 int RangedFamily(int item)
   if(item == ITEM_GONNE || item == 132 || item == 133)
     return 1
-  if((item & 252) == ITEM_BOW || (item & 252) == ITEM_LONG_BOW)
+  if(item == ITEM_WILDWOOD_BOW || (item & 252) == ITEM_BOW || (item & 252) == ITEM_LONG_BOW)
     return 2
   return 0
 
 int RangedKind(int item)
   if(item == 133)
     return DAMAGE_FIRE
+  if(item == ITEM_WILDWOOD_BOW)
+    return DAMAGE_EDGE
   if(RangedFamily(item) == 2)
     if((item & 3) == WEAPON_VARIANT_FIRE)
       return DAMAGE_FIRE
@@ -214,6 +218,8 @@ int RangedLow(int actor, int item)
     return 2
   if(RangedFamily(item) != 2)
     return 0
+  if(item == ITEM_WILDWOOD_BOW)
+    return 4+(actor.dex/10)
   lo = 1+(actor.dex/10)
   if((item & 252) == ITEM_LONG_BOW)
     lo++

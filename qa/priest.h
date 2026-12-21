@@ -244,8 +244,9 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     memcpy(&target_flags,target+60,2);
     target_flags|=CHAR_NO_BACKSTAB|CHAR_NO_STUCK_PARTS;
     memcpy(target+60,&target_flags,2);
-    const unsigned char stats[4][4]={{50,0,8,0},{0,50,8,0},{50,0,0,0},{0,50,8,7}};
-    for(int t=0;t<4;t++){
+    const unsigned char stats[6][4]={{50,0,8,0},{0,50,8,0},{50,0,0,0},{0,50,8,7},{20,50,8,4},{20,50,24,4}};
+    const int minimum[6]={1,6,6,9,7,9};
+    for(int t=0;t<6;t++){
         a[86]=stats[t][0]; a[87]=stats[t][1];
         memset(target+97,0,7);
         target[80]=40; target[81]=0; target[82]=40;
@@ -259,7 +260,7 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
         const int idx=(int)((shot-main_particle_data[0])/PARTICLE_SIZE);
         qa_rite_particle_event(trace,idx,EVENT_HIT_CHARACTER,enemy);
         const int lost=40-target[82];
-        const int floor=t==0?1:t==3?9:6;
+        const int floor=minimum[t];
         fprintf(trace,"BOW_DEX_TEST case=%d STR=%u DEX=%u bowflag=%u kind=%u lost=%d\n",
                 t,a[86],a[87],stats[t][2],stats[t][3],lost);fflush(trace);
         if(lost<floor || lost>floor+3)exit(734+t);
