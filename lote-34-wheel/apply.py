@@ -1,6 +1,6 @@
 """Install the Priest-only skill wheel after all shared UI and item patches."""
 from pathlib import Path
-import math, shutil, sys
+import base64, hashlib, json, math, shutil, sys
 here = Path(__file__).parent
 root = Path(sys.argv[1])
 data, src = root/'datadir', root/'source'
