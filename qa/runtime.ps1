@@ -165,7 +165,104 @@ foreach ($image in 'partial-town','rematch','victory-town','cleared') {
     if ((Get-Item "$dir/$image.bmp").Length -lt 1024) { throw "Missing $image" }
 }
 foreach ($phase in 'abyss','retreat') {
-    Assert-GameEvidence $phase '^KEYSHOP .*refused_at_zero=1'
+    Assert-GameEvidence $phase '^KEYSHOP start=0 plan=[1-9][0-9]* fixture_coins_collected=[1-9][0-9]* bought=[1-9][0-9]* refused_at_zero=1
+    Assert-GameEvidence $phase '^PASS paid for route keys before departure'
+    Assert-GameEvidence $phase '^PASS walked out of shop with HUD clear and keys retained'
+}
+Assert-GameEvidence damaged '^KEYPATH seed=' 33
+if ((Get-FileHash "$dir/stone-before.bmp").Hash -eq (Get-FileHash "$dir/stone-after.bmp").Hash) {
+    throw "Abyss lighting did not affect the room"
+}
+Assert-GameEvidence abyss '^PASS two native dragons'
+Assert-GameEvidence abyss '^PASS Abyss route complete'
+foreach ($frame in 'abyss-entry','abyss-duel','abyss-one','abyss-victory','abyss-return') {
+    if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
+}
+Assert-GameEvidence wheel '^PASS one press ' 10
+Assert-GameEvidence wheel '^PASS one press wheel-quick-refill closed on release rig=2 ammo=7/0'
+Assert-GameEvidence wheel '^PASS one press wheel-half closed on release rig=0'
+Assert-GameEvidence wheel '^PASS one press wheel-tap(-neutral)? closed on release rig=2' 2
+Assert-GameEvidence wheel '^PASS wheel movement restored'
+foreach ($frame in 'wheel-neutral','wheel-locked','workshop','wheel-sniper','wheel-mouse','wheel-keys','wheel-half','wheel-quick-refill','wheel-exit') {
+    if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
+}
+Assert-GameEvidence workshop '^PASS workshop gates'
+Assert-GameEvidence workshop '^PASS rig effects'
+Assert-GameEvidence workshop '^PASS separate reserves'
+Assert-GameEvidence workshop '^MODEL KZ(SNIPER|BAZOOK) equipped=1' 2
+Assert-GameEvidence workshop '^PASS scanner chest'
+Assert-GameEvidence workshop '^PASS Sniper single target'
+Assert-GameEvidence workshop '^ARMOR edge=' 4
+Assert-GameEvidence gnome '^GNOME level=[0-9]+ int=30 .*d20=7'
+Assert-GameEvidence gnome '^PASS mounted Copter gained altitude'
+Assert-GameEvidence recover '^PASS Tinker Copter threshold'
+Assert-GameEvidence recover '^PASS restored name, class, HP and HUD'
+Assert-GameEvidence damaged '^PASS invalid save cannot enter game'
+Assert-GameEvidence damaged '^PASS single twin arena'
+Assert-GameEvidence damaged '^PASS 32 generated maps'
+Assert-GameEvidence damaged '^PALETTE mask=ff' 33
+foreach ($index in 1..4) { Assert-GameEvidence camera "^PASS P$index SDL right stick" }
+Assert-GameEvidence camera '^PASS manual remaps'
+Assert-GameEvidence profile '^PASS saved custom P2 controls'
+Assert-GameEvidence mixer '^MIX .* nonzero=[1-9]' 17
+Assert-GameEvidence mixer '^PASS smooth limiter'
+Assert-GameEvidence mixer '^PASS 17 score starts'
+foreach ($name in 'sniper','bazooka','workshop','collector','scanner','gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
+    if ((Get-Item "$dir/$name.bmp").Length -lt 1024) { throw "Missing capture $name" }
+}
+if ($proof.commit -ne $env:GITHUB_SHA) { throw 'Regression package commit mismatch' }
+$proof | ConvertTo-Json -Depth 4 | Set-Content "$dir/integrated.json" -Encoding utf8
+Write-Host "PASS integrated evidence checks $($proof.checks.Count)"
+
+    Assert-GameEvidence $phase '^PASS collect then buy: started at zero; native coin pickups=[1-9][0-9]*; keys=[1-9][0-9]*; wallet=0
+    Assert-GameEvidence $phase '^PASS paid for route keys before departure'
+    Assert-GameEvidence $phase '^PASS walked out of shop with HUD clear and keys retained'
+}
+Assert-GameEvidence damaged '^KEYPATH seed=' 33
+if ((Get-FileHash "$dir/stone-before.bmp").Hash -eq (Get-FileHash "$dir/stone-after.bmp").Hash) {
+    throw "Abyss lighting did not affect the room"
+}
+Assert-GameEvidence abyss '^PASS two native dragons'
+Assert-GameEvidence abyss '^PASS Abyss route complete'
+foreach ($frame in 'abyss-entry','abyss-duel','abyss-one','abyss-victory','abyss-return') {
+    if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
+}
+Assert-GameEvidence wheel '^PASS one press ' 10
+Assert-GameEvidence wheel '^PASS one press wheel-quick-refill closed on release rig=2 ammo=7/0'
+Assert-GameEvidence wheel '^PASS one press wheel-half closed on release rig=0'
+Assert-GameEvidence wheel '^PASS one press wheel-tap(-neutral)? closed on release rig=2' 2
+Assert-GameEvidence wheel '^PASS wheel movement restored'
+foreach ($frame in 'wheel-neutral','wheel-locked','workshop','wheel-sniper','wheel-mouse','wheel-keys','wheel-half','wheel-quick-refill','wheel-exit') {
+    if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
+}
+Assert-GameEvidence workshop '^PASS workshop gates'
+Assert-GameEvidence workshop '^PASS rig effects'
+Assert-GameEvidence workshop '^PASS separate reserves'
+Assert-GameEvidence workshop '^MODEL KZ(SNIPER|BAZOOK) equipped=1' 2
+Assert-GameEvidence workshop '^PASS scanner chest'
+Assert-GameEvidence workshop '^PASS Sniper single target'
+Assert-GameEvidence workshop '^ARMOR edge=' 4
+Assert-GameEvidence gnome '^GNOME level=[0-9]+ int=30 .*d20=7'
+Assert-GameEvidence gnome '^PASS mounted Copter gained altitude'
+Assert-GameEvidence recover '^PASS Tinker Copter threshold'
+Assert-GameEvidence recover '^PASS restored name, class, HP and HUD'
+Assert-GameEvidence damaged '^PASS invalid save cannot enter game'
+Assert-GameEvidence damaged '^PASS single twin arena'
+Assert-GameEvidence damaged '^PASS 32 generated maps'
+Assert-GameEvidence damaged '^PALETTE mask=ff' 33
+foreach ($index in 1..4) { Assert-GameEvidence camera "^PASS P$index SDL right stick" }
+Assert-GameEvidence camera '^PASS manual remaps'
+Assert-GameEvidence profile '^PASS saved custom P2 controls'
+Assert-GameEvidence mixer '^MIX .* nonzero=[1-9]' 17
+Assert-GameEvidence mixer '^PASS smooth limiter'
+Assert-GameEvidence mixer '^PASS 17 score starts'
+foreach ($name in 'sniper','bazooka','workshop','collector','scanner','gnome-guide','spell-costs','general','merchant','flight','controls','remap') {
+    if ((Get-Item "$dir/$name.bmp").Length -lt 1024) { throw "Missing capture $name" }
+}
+if ($proof.commit -ne $env:GITHUB_SHA) { throw 'Regression package commit mismatch' }
+$proof | ConvertTo-Json -Depth 4 | Set-Content "$dir/integrated.json" -Encoding utf8
+Write-Host "PASS integrated evidence checks $($proof.checks.Count)"
+
     Assert-GameEvidence $phase '^PASS paid for route keys before departure'
     Assert-GameEvidence $phase '^PASS walked out of shop with HUD clear and keys retained'
 }
