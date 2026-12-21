@@ -6,6 +6,7 @@ on:
     branches:
       - lote-28-collector-guardian
       - lote-29-quick-refill
+      - lote-30-class-baseline
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -353,7 +354,7 @@ jobs:
     name: Verify current Windows portable package
     needs: windows-portable
     runs-on: windows-2022
-    timeout-minutes: 16
+    timeout-minutes: 24
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -407,6 +408,24 @@ jobs:
         with:
           name: regression-tools
           path: game
+      - name: Measure class progression in solo and two-player encounters
+        if: github.ref_name == 'lote-30-class-baseline'
+        shell: pwsh
+        run: |
+          ./project/qa/runtime.ps1 -ProgressionOnly
+          python ./project/lote-30/analyze.py ./progression
+          if ($LASTEXITCODE -ne 0) { throw "Class progression evidence failed verification" }
+          Get-Content ./progression/summary.md
+      - name: Retain class progression evidence
+        if: always() && github.ref_name == 'lote-30-class-baseline'
+        uses: actions/upload-artifact@v4
+        with:
+          name: class-progression
+          path: |
+            progression/*.log
+            progression/summary.md
+            progression/BUILD-COMMIT.txt
+          if-no-files-found: warn
       - name: Run moving encounters in a separate profile
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly

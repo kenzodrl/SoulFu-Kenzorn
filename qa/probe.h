@@ -56,6 +56,7 @@ static void qa_key(int scan) {
 #include "camera.h"
 #include "field.h"
 #include "motion.h"
+#include "progression.h"
 #include "shop.h"
 #include "merchant.h"
 #include "../lote-26/keyshop.h"
@@ -311,6 +312,15 @@ static void qa_tick(void) {
             if(loading && !strcmp(getenv("KZ_RELOAD"),"utility")){
                 qa_utility(trace,id);
                 QA_NEXT(30,"workshop utility session complete");
+                break;
+            }
+            if(loading && !strncmp(getenv("KZ_RELOAD"),"progress",8)){
+                const char *phase=getenv("KZ_RELOAD");
+                int tier=!strcmp(phase,"progress1")?1:!strcmp(phase,"progress5")?5:
+                         !strcmp(phase,"progress10")?10:0;
+                if(!tier)exit(586);
+                qa_progression(trace,id,tier);
+                QA_NEXT(30,"class progression session complete");
                 break;
             }
             if(loading && !strcmp(getenv("KZ_RELOAD"),"motion")){

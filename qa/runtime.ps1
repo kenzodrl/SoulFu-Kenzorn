@@ -1,8 +1,8 @@
-param([switch]$MotionOnly)
+param([switch]$MotionOnly, [switch]$ProgressionOnly)
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
-if ($MotionOnly) {
-    $destination = Join-Path $PWD 'combat'
+if ($MotionOnly -or $ProgressionOnly) {
+    $destination = Join-Path $PWD $(if ($MotionOnly) { 'combat' } else { 'progression' })
     Copy-Item -Path $dir -Destination $destination -Recurse
     $dir = $destination
 }
@@ -11,6 +11,7 @@ $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
 $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer')
 if ($MotionOnly) { $phases = @('new','utility','motion') }
+if ($ProgressionOnly) { $phases = @('new','progress1','progress5','progress10') }
 foreach ($phase in $phases) {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
@@ -36,6 +37,16 @@ foreach ($phase in $phases) {
         }
         if (Test-Path "$dir/LOGFILE.TXT") { Move-Item "$dir/LOGFILE.TXT" "$dir/$phase-engine.log" }
     }
+}
+if ($ProgressionOnly) {
+    foreach ($tier in 1,5,10) {
+        $phase = "progress$tier"
+        if (!(Select-String -Path "$dir/$phase.log" -Pattern "^PASS progression level=$tier trials=48 " -Quiet)) {
+            throw "Missing progression evidence for level $tier"
+        }
+        if ((Get-Item "$dir/$phase-err.log").Length) { throw "$phase wrote to stderr" }
+    }
+    return
 }
 if ($MotionOnly) {
     foreach ($pattern in '^PASS pickup limits','^COLLECTOR coins=10 hp=20/20 potion=1 ammo=1','^PASS Guardian edge bash fire') {
