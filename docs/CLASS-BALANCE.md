@@ -94,6 +94,8 @@ The [0.21.0 Windows check](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/ru
 
 ## Level 10 stationary target samples
 
+The following stationary results are the historical v0.23.0 reference.
+
 In [Windows run 50668366773](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50668366773), the diagnostic game simulated 13 loadouts against two enemies with three fixed offsets into the random number table. Each sample used the same tick budget and one target with 200 HP. Damage is the change in HP in up to 300 simulation ticks. A value of 200 is capped. Ranges show the minimum and maximum over the three seeds.
 
 The fixture spent 45 points per character, five on HP and the rest on attributes or mana. Paired G'nome builds share starting rolls, strength and combined DEX + INT per seed. They have no hat. Missile replaces the Wizard's random initial spell. The fixture pins both actors at 2.9 units for melee or ten units for ranged attacks. It taps one attack every third tick. Weapon delays, animation, armor, collisions and costs run in the engine. It supplies ammunition at the start and skips ordinary enemy decision-making.
@@ -123,3 +125,27 @@ Cost measures the net resource change during the sample. The test does not measu
 - Both arena dragons use that subtype. The benchmark gave a separate dragon 200 HP and pinned it in place. The encounter test used the actual two guardians and supplied lethal hits. Measure real pursuit, groups and alternative damage types before deciding whether armor penetration or ammunition budgets need changes.
 
 The 78 FIELD rows matched byte for byte in both [the preliminary run](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50666709315) and the final run. That checks reproducibility for the same three inputs.
+
+## Moving encounter baseline
+
+The first moving measurements use the v0.23.0 weapon rules in [Windows run 50697723583](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50697723583) at [e92a7780](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/e92a77805ffec048d05fcdc16d7d5588b94e0a21). See the [195 raw trials](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50697723583/artifacts/17395191735). The motion test runs outside the integrated profile, with its own new game and reload. The same 13 level-10 builds used in the stationary test now face a Skulton, three Skultons or one red dragon. There are five matched random starting offsets per build and layout. The checks compare starting enemy HP, both hands of every enemy, and the paired G'nome stat budgets. The test restores ammunition and health between trials.
+
+The character follows the nearest original target and tries one primary attack every three ticks when in range. Each trial lasts up to 375 ticks (six simulated seconds). Enemy movement, behavior, knockback, defenses, costs and attacks run in the game. No lethal hits are supplied by this test. Damage is the observed loss of HP among the initial enemies. Other actors and summoned helpers are not counted as targets. Combat takes place on a dry strip in a disposable copy of town. All 195 samples recorded enemy displacement. The player moved more than a quarter of a world unit in 193 samples and took damage in 126.
+
+| Class | Attack | Solo clears | Group damage, median | Group deaths | Dragon damage, median | Dragon deaths |
+| --- | --- | --- | --- | --- | --- | --- |
+| Soldier | Short sword | 5/5 | 56 | 0/5 | 3 | 1/5 |
+| Wizard | Missile | 4/5 | 37 | 2/5 | 2 | 2/5 |
+| Healer | Hammer | 5/5 | 63 | 0/5 | 1 | 0/5 |
+| G'nome | Gonne / 30 INT | 5/5 | 28 | 3/5 | 11 | 0/5 |
+| G'nome | Gonne / 50 INT | 2/5 | 17 | 3/5 | 5 | 0/5 |
+| G'nome | Sniper / 30 INT | 5/5 | 9 | 4/5 | 2 | 1/5 |
+| G'nome | Sniper / 50 INT | 2/5 | 16 | 5/5 | 2 | 1/5 |
+| G'nome | Bazooka / 35 INT | 1/5 | 30 | 3/5 | 2 | 1/5 |
+| G'nome | Bazooka / 50 INT | 0/5 | 25 | 4/5 | 2 | 2/5 |
+| Elf | Magic bow | 5/5 | 55 | 1/5 | 11 | 0/5 |
+| Mystic | Short sword | 5/5 | 42 | 3/5 | 1 | 4/5 |
+| Dwarf | Pick axe | 5/5 | 37 | 0/5 | 1 | 0/5 |
+| Hubbin | Poison dagger | 5/5 | 24 | 2/5 | 2 | 4/5 |
+
+The hammer's result against skeletons reflects their specific weakness to bash damage. The test does not evaluate the Healer's support role. The Bazooka hit multiple enemies in all ten group trials, across both stat paths. The Sniper cleared all five solo trials at INT 30. No build cleared a red dragon in this short window. The benchmark omits deliberate dodging, off-hand tactics, healing, gear hunting, mounts and vehicles. Five trials per combination are insufficient to estimate win rates in a campaign.
