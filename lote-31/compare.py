@@ -89,7 +89,7 @@ int ArmorDamageIcon(int kind)
   if(kind == DAMAGE_BASH)
     return "FILE:=IHAMMER.RGB"
   if(kind == DAMAGE_ACID)
-    return "FILE:=OPOISON.RGB"
+    return "FILE:=KZACID.RGB"
   if(kind == DAMAGE_FIRE)
     return "FILE:=OFIRE.RGB"
   if(kind == DAMAGE_ICE)
@@ -159,7 +159,39 @@ int DrawArmorPreview(int actor, int item, float top)
 """
 
 
+def make_acid_icon(root):
+    """Write a tiny indexed PCX. Palette index 0 is the engine's transparency key."""
+    rows = (
+        "................",
+        ".......##.......",
+        ".......##.......",
+        "......#oo#......",
+        "......#oo#......",
+        ".....#ooo+#.....",
+        "....#o+ooo+#....",
+        "....#++oooo#....",
+        "...#+++ooooo#...",
+        "...#o+oooooo#...",
+        "...#oooooooo#...",
+        "....#oooooo#....",
+        ".....#oooo#.....",
+        "......####......",
+        "................",
+        "................",
+    )
+    palette = bytes.fromhex("ff00ff 182218 58b64d c8f192") + bytes(252 * 3)
+    header = bytearray(128)
+    header[0:4] = bytes((10, 5, 1, 8))
+    header[8] = header[10] = 15
+    header[12] = header[14] = 72
+    header[65:69] = bytes((1, 16, 0, 1))
+    assert len(rows) == 16 and all(len(row) == 16 for row in rows)
+    pixels = bytes(".#o+".index(p) for row in rows for p in row)
+    (root / "=KZACID.PCX").write_bytes(header + pixels + bytes((12,)) + palette)
+
+
 def apply(root):
+    make_acid_icon(root)
     w = read(root, "WSTATUS")
     w = once(w, "// stat09w unused", "#define compare_item self.stat09l")
     w = once(w, "int RowIcon(int icon_index, float x, float y)\n",
