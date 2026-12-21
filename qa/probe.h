@@ -61,6 +61,7 @@ static void qa_key(int scan) {
 #include "merchant.h"
 #include "wizard_mana.h"
 #include "priest.h"
+#include "tame.h"
 #include "../lote-26/keyshop.h"
 #include "mixer.h"
 #include "workshop.h"
@@ -378,6 +379,11 @@ static void qa_tick(void) {
             if (loading && !strcmp(getenv("KZ_RELOAD"),"priest")) {
                 qa_priest_foundation(trace,id);
                 QA_NEXT(30,"Priest foundation session complete");
+                break;
+            }
+            if (loading && !strcmp(getenv("KZ_RELOAD"),"elf-tame")) {
+                qa_tame_fixture(trace,id);
+                QA_NEXT(30,"Elf Tame session complete");
                 break;
             }
             if (loading && !strcmp(getenv("KZ_RELOAD"),"wizard-mana")) {

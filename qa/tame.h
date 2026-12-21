@@ -1,0 +1,75 @@
+static unsigned qa_tame_actor(const char *script,float x,float y,float z,unsigned team) {
+    unsigned char *run=kz_lookup((const KzByte*)script,SDF_FILE_IS_RUN);
+    if(!run)exit(601);
+    global_spawn_owner=MAX_CHARACTER;global_spawn_subtype=0;
+    unsigned char *c=obj_spawn(CHARACTER,x,y,z,run,MAX_CHARACTER);
+    if(!c)exit(602);
+    unsigned i;
+    for(i=0;i<MAX_CHARACTER && main_character_data[i]!=c;i++){}
+    if(i==MAX_CHARACTER)exit(603);
+    c[78]=team;c[65]=ACTION_STAND;
+    kz_tame_put16(c+62,65535);
+    return i;
+}
+
+static void qa_tame_press(unsigned p,unsigned actor) {
+    player_device_button_pressed[p][3]=1;
+    kz_tame_input(p,actor);
+}
+static void qa_tame_unpress(unsigned p,unsigned actor) {
+    player_device_button_unpressed[p][3]=1;
+    kz_tame_input(p,actor);
+}
+
+static void qa_tame_fixture(FILE *trace,unsigned player) {
+    unsigned char *a=main_character_data[player];
+    const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8)+1.5f;
+    const float unity=1.f, zero=0.f;
+    memcpy(a+8,&z,4);
+    memcpy(a+120,&unity,4);memcpy(a+124,&zero,4);
+    a[65]=ACTION_STAND;a[78]=TEAM_GOOD;a[204]=KZ_ELF_CLASS;
+    a[73]=1;a[87]=10;a[245]=KZ_TAME_ITEM;
+    player_device_controls_active[0]=1; player_device_type[0]=PLAYER_DEVICE_KEYBOARD;
+    player_device_inventory_toggle[0]=0;
+    kz_tame_input(0,player);
+    const unsigned tougher=qa_tame_actor("CTRANCH",x+.9f,y,z,TEAM_MONSTER);
+    const unsigned outsider=qa_tame_actor("CPLAYER",x+1.1f,y,z,TEAM_MONSTER);
+    const unsigned wuff=qa_tame_actor("CWUFF",x+1.4f,y,z,TEAM_MONSTER);
+    unsigned char *w=main_character_data[wuff];
+    const unsigned char full=w[80];
+    if(!full || w[82]!=full || !kz_tame_check(0,kz_tame_id(player),kz_tame_id(wuff),1) ||
+       kz_tame_check(0,kz_tame_id(player),kz_tame_id(tougher),1) ||
+       kz_tame_check(0,kz_tame_id(player),kz_tame_id(outsider),1))exit(604);
+    qa_tame_press(0,player);
+    if(!kz_tame_players[0].hold.active || kz_tame_players[0].hold.target.slot!=wuff ||
+       !kz_tame_hesitate(wuff) || kz_tame_hesitate(tougher))exit(605);
+    ++kz_tame_damage_serial[wuff];
+    kz_tame_input(0,player);
+    if(kz_tame_players[0].hold.active || kz_tame_hesitate(wuff) || w[78]!=TEAM_MONSTER)exit(606);
+    qa_tame_unpress(0,player);
+    main_game_frame+=KZ_TAME_RETRY+1;
+    qa_tame_press(0,player);
+    main_game_frame+=KZ_TAME_HOLD;
+    kz_tame_input(0,player);
+    if(!kz_tame_owned(kz_tame_players) || w[82]!=full ||
+       w[78]!=TEAM_GOOD || kz_tame_u16(w+76)!=player)exit(607);
+    qa_tame_unpress(0,player);
+    const unsigned prev_dex=w[87];
+    a[87]=40;a[73]=8;
+    kz_tame_input(0,player);
+    if(w[87]<=prev_dex)exit(608);
+    qa_tame_press(0,player);
+    if(!kz_tame_players[0].hold.active || kz_tame_players[0].hold.target.slot!=tougher)exit(609);
+    main_game_frame+=KZ_TAME_HOLD;
+    kz_tame_input(0,player);
+    if(kz_tame_players[0].companion.slot!=wuff || !kz_tame_players[0].offer.active ||
+       main_character_data[tougher][78]!=TEAM_MONSTER)exit(610);
+    qa_tame_unpress(0,player);
+    qa_tame_press(0,player);
+    main_game_frame+=KZ_TAME_HOLD;
+    kz_tame_input(0,player);
+    if(kz_tame_players[0].companion.slot!=tougher || !w[82] || w[78]!=TEAM_NEUTRAL)exit(611);
+    qa_tame_unpress(0,player);
+    fprintf(trace,"PASS Elf Tame live: full health, attack hesitation, damage interrupt, rank gates, growth and peaceful replacement\n");
+    fflush(trace);
+}
