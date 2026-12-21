@@ -83,12 +83,31 @@ DRAW = """int ArmorCurrent(int actor, int item)
       return actor.eqlegs
   return -1
 
-int ArmorDelta(float x, float y, int title, int change)
-  int line, hue
+int ArmorDamageIcon(int kind)
+  if(kind == DAMAGE_EDGE)
+    return "FILE:=ISSWORD.RGB"
+  if(kind == DAMAGE_BASH)
+    return "FILE:=IHAMMER.RGB"
+  if(kind == DAMAGE_ACID)
+    return "FILE:=OPOISON.RGB"
+  if(kind == DAMAGE_FIRE)
+    return "FILE:=OFIRE.RGB"
+  if(kind == DAMAGE_ICE)
+    return "FILE:=OICE.RGB"
+  if(kind == DAMAGE_VOLT)
+    return "FILE:=OVOLT.RGB"
+  return NULL
+
+int ArmorDelta(float x, float y, int kind, int change)
+  int line, hue, marker
+  marker = ArmorDamageIcon(kind)
   line = String(13)
   hue = GREEN
   StringClear(line)
-  WindowString(WHITE, x, y, title)
+  if(marker)
+    WindowMegaImage(x,y-0.1, x+1.4,y-0.1, x+1.4,y+1.3, x,y+1.3, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, marker)
+  else
+    WindowString(WHITE, x, y, "W")
   if(change > 0)
     StringAppend(line, "+", 18)
   else
@@ -96,7 +115,7 @@ int ArmorDelta(float x, float y, int title, int change)
     change = 0-change
     hue = RED
   StringAppendNumber(line, change, 18)
-  WindowString(hue, x+6.15, y, line)
+  WindowString(hue, x+1.65, y+0.1, line)
   return TRUE
 
 int DrawArmorPreview(int actor, int item, float top)
@@ -129,23 +148,9 @@ int DrawArmorPreview(int actor, int item, float top)
   while(kind < 7)
     delta = ((proposed >> (kind*4)) & 15)-((previous >> (kind*4)) & 15)
     if(delta)
-      if(kind == DAMAGE_EDGE)
-        caption = "Slash"
-      if(kind == DAMAGE_BASH)
-        caption = "Blunt"
-      if(kind == DAMAGE_ACID)
-        caption = "Acid"
-      if(kind == DAMAGE_FIRE)
-        caption = "Fire"
-      if(kind == DAMAGE_ICE)
-        caption = "Ice"
-      if(kind == DAMAGE_VOLT)
-        caption = "Shock"
-      if(kind == DAMAGE_WOUND)
-        caption = "Wound"
-      x = 0.65+((count%2)*9.45)
-      y = 2.05+((count/2)*0.88)
-      ArmorDelta(x, y, caption, delta)
+      x = 0.65+((count%4)*4.45)
+      y = 2.35+((count/4)*1.6)
+      ArmorDelta(x, y, kind, delta)
       count++
     kind++
   return TRUE
