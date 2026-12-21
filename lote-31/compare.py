@@ -3,6 +3,8 @@ import re
 import sys
 from pathlib import Path
 
+import weapon
+
 KINDS = ("EDGE", "BASH", "ACID", "FIRE", "ICE", "VOLT", "WOUND")
 SLOTS = ("HELM", "BODY", "LEGS")
 
@@ -193,23 +195,34 @@ def make_acid_icon(root):
 def apply(root):
     make_acid_icon(root)
     w = read(root, "WSTATUS")
-    w = once(w, "// stat09w unused", "#define compare_item self.stat09l")
+    w = once(w, "// stat09w unused", "#define compare_item self.stat09l\n#define compare_hands self.stat09h")
     w = once(w, "int RowIcon(int icon_index, float x, float y)\n",
-             generate(root) + DRAW + "int RowIcon(int icon_index, float x, float y)\n")
+             generate(root) + DRAW + weapon.generate(root) + weapon.DRAW + "int RowIcon(int icon_index, float x, float y)\n")
     w = once(w, "      AddEquipHint(binding, min_str, min_dex, min_int, min_mana)\n",
              """      AddEquipHint(binding, min_str, min_dex, min_int, min_mana)
       if(gem3 && !icon_drag && (icon_index == joy_index || (mouseover && !joy_mode)))
         if((icon_index >= 224 && icon_index < 240) || (icon_index >= 140 && icon_index < 146))
           if(ArmorCurrent(binding, item_type) >= 0)
             compare_item = item_type
+          else
+            if(MeleeBase(item_type))
+              compare_item = item_type
+              if(binding.str >= min_str && binding.dex >= min_dex && binding.int >= min_int && binding.manamax >= min_mana)
+                if(item_flags & GetSlotFlags(243))
+                  compare_hands = compare_hands | 1
+                if(item_flags & GetSlotFlags(242))
+                  compare_hands = compare_hands | 2
 """)
     w = once(w, "    // Title bar\n    TitleBar(TRUE, 0.0, 0.0, name)",
-             "    compare_item = ITEM_NONE\n    // Title bar\n    TitleBar(TRUE, 0.0, 0.0, name)")
+             "    compare_item = ITEM_NONE\n    compare_hands = 0\n    // Title bar\n    TitleBar(TRUE, 0.0, 0.0, name)")
     w = once(w, "    SystemSet(SYS_CURRENTITEM, 0, 0, 200)",
              """    if(gem3)
       y = y-5.75
       if(compare_item != ITEM_NONE)
-        DrawArmorPreview(binding, compare_item, y+0.15)
+        if(MeleeBase(compare_item))
+          DrawWeaponPreview(binding, compare_item, compare_hands, y+0.15)
+        else
+          DrawArmorPreview(binding, compare_item, y+0.15)
     SystemSet(SYS_CURRENTITEM, 0, 0, 200)""")
     w = once(w, "    size = size+11.75\n  if(shop_on && gem3)",
              "    size = size+17.5\n  if(shop_on && gem3)")

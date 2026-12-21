@@ -46,11 +46,37 @@ static void qa_armor_compare(FILE *trace,int id) {
     a[247]=body;a[225]=item;s[140]=stock;
     fprintf(trace,"PASS armor comparison from bag and shop without changing equipment, defense, stock, or coins\n");fflush(trace);
 }
+static void qa_weapon_compare(FILE *trace,int id) {
+    unsigned char *a=main_character_data[id], *s=qa_window("WSTATUS");
+    unsigned char *script=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    if(!s || !script || !s[23]) exit(266);
+    const unsigned char dex=a[87], left=a[242], right=a[243], bag=a[225], stock=s[140];
+    const unsigned short cash=kz_word(a+188);
+    // Dagger on the right, Dragon Sword on the left, Sword highlighted.
+    a[87]=31; a[242]=176; a[243]=136; a[225]=152; s[140]=152;
+    s[43]=1;s[44]=5;s[45]=1;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    if(s[31]!=152 || s[30]!=3 || a[242]!=176 || a[243]!=136 || a[225]!=152 || kz_word(a+188)!=cash) exit(267);
+    qa_image("weapon-bag.bmp");
+    s[43]=1;s[44]=8;s[45]=0;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    if(s[31]!=152 || s[30]!=3 || s[140]!=152 || a[242]!=176 || a[243]!=136 || kz_word(a+188)!=cash) exit(268);
+    qa_image("weapon-shop.bmp");
+    a[242]=0;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    if(s[31]!=152 || s[30]!=3 || a[242]!=0 || a[243]!=136 || s[140]!=152) exit(269);
+    a[87]=0;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    if(s[31]!=152 || s[30]!=0 || a[243]!=136 || s[140]!=152) exit(270);
+    a[87]=dex; a[242]=left; a[243]=right; a[225]=bag; s[140]=stock;
+    fprintf(trace,"PASS weapon comparison through bag and shop, two hands, empty hand, stat gate, no swap or purchase\n");fflush(trace);
+}
 static void qa_town_buy(FILE *trace,int id) {
     unsigned char *a=main_character_data[id];
     unsigned char *s=qa_window("WSTATUS");
     if(!s || s[140]!=34 || a[94] || a[95]) exit(244);
     qa_armor_compare(trace,id);
+    qa_weapon_compare(trace,id);
     memset(a+224,35,16);
     qa_cash(a,100);
     qa_town_press(8,0);
