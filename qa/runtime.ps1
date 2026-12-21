@@ -134,6 +134,7 @@ foreach ($frame in 'armor-bag','armor-shop','armor-empty','weapon-bag','weapon-s
 Assert-GameEvidence merchant '^PASS WSTATUS full bag'
 Assert-GameEvidence merchant '^PASS shop explains full bag, low funds and wallet limit'
 Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request state after reload)' 3
+Assert-GameEvidence merchant "^PASS ground-level recruit board," 1
 Assert-GameEvidence gallery '^PASS capture ' 10
 Assert-GameEvidence gallery '^PASS reverse ' 10
 Assert-GameEvidence gnome '^PASS boarding by collision with correct saddle'

@@ -489,6 +489,7 @@ static void qa_tick(void) {
         if(actor && frames>6) {
             qa_image("general.bmp");
             qa_town_buy(trace,id);
+            qa_recruit_board(trace,id);
             QA_NEXT(33,"merchant request checks");
         }
         break;

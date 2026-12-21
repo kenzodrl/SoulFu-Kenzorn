@@ -144,3 +144,39 @@ static void qa_town_buy(FILE *trace,int id) {
     fprintf(trace,"PASS request XP once at turn-in, including after reload\n");fflush(trace);
     fprintf(trace,"PASS Bram level gate, equipped item safety, wallet limit, reward and persisted requests in slot 3\n");fflush(trace);
 }
+
+
+// Exercise real PSHOP proximity and WSTATUS Items with an isolated board fixture.
+static void qa_recruit_board(FILE *trace,int id) {
+    unsigned char *a=main_character_data[id], *s=qa_window("WSTATUS");
+    unsigned char *shop=kz_lookup((const KzByte*)"PSHOP\0\0\0",SDF_FILE_IS_RUN);
+    unsigned char *w=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    unsigned char *squire=kz_lookup((const KzByte*)"CSQUIRE",SDF_FILE_IS_RUN);
+    if(!s || !shop || !w || !squire) exit(548);
+    float pos[3];memcpy(pos,a,12);
+    unsigned char *board=obj_spawn(PARTICLE,pos[0]+16.0f,pos[1],pos[2],shop,MAX_PARTICLE);
+    if(!board) exit(549);
+    s[23]=s[29]=s[43]=s[51]=s[69]=0;board[75]=14;
+    player_device_inventory_toggle[0]=FALSE;
+    fast_run_script(shop,FAST_FUNCTION_REFRESH,board);
+    if(s[69]) exit(550);
+    memcpy(board,pos,12);
+    fast_run_script(shop,FAST_FUNCTION_REFRESH,board);
+    if(!s[69]) exit(551);
+    fast_run_script(w,FAST_FUNCTION_REFRESH,s);
+    if(s[23] || !s[69]) exit(552);
+    qa_cash(a,200);
+    player_device_inventory_toggle[0]=TRUE;
+    fast_run_script(w,FAST_FUNCTION_REFRESH,s);
+    player_device_inventory_toggle[0]=FALSE;
+    if(!s[23] || s[29]!=15 || !s[14] || kz_word(a+188)!=200) exit(553);
+    qa_town_press(8,0);
+    if(kz_word(a+188)) exit(554);
+    int count=0;
+    for(int i=0;i<MAX_CHARACTER;i++)
+        if(main_character_on[i] && main_character_script_start[i]==squire &&
+           kz_word(main_character_data[i]+76)==id) count++;
+    if(count!=1) exit(555);
+    obj_destroy(board);
+    fprintf(trace,"PASS ground-level recruit board, explicit Items, native price 200 and player-owned Squire\n");fflush(trace);
+}
