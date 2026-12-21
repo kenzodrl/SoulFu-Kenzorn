@@ -32,7 +32,10 @@ static void qa_utility(FILE *log,int id){
     unsigned char *item=qa_pickup("PDROP",origin,3.2f,34);
     unsigned char *ammo=qa_pickup("PDROP",origin,-3.4f,20);
     unsigned char *key=qa_pickup("PKEY",origin,-3.3f,0);
-    unsigned char *outside=qa_pickup("PCOIN",origin,4.1f,1);
+    const float out_of_range=KZ_COLLECTOR_RANGE+.1f;
+    unsigned char *outside=qa_pickup("PCOIN",origin,out_of_range,1);
+    // Directly verify the old cutoff is gone with settled real-game loot.
+    unsigned char *farther=qa_pickup("PCOIN",origin,4.1f,1);
     float first,px;memcpy(&first,coin,4);
     a[88]=19;kz_collect(&loot,loot.coins,coin,kz_word(coin+60));
     if(memcmp(coin,&first,4))exit(563);
@@ -49,7 +52,12 @@ static void qa_utility(FILE *log,int id){
     kz_collect(&loot,scripts[4],key,kz_word(key+60));
     kz_collect(&loot,loot.coins,outside,kz_word(outside+60));
     memcpy(&px,key,4);if(fabsf(px-origin[0]+3.3f)>.01f)exit(565);
-    memcpy(&px,outside,4);if(fabsf(px-origin[0]-4.1f)>.01f)exit(566);
+    memcpy(&px,outside,4);if(fabsf(px-origin[0]-out_of_range)>.01f)exit(566);
+    float farther_before;memcpy(&farther_before,farther,4);
+    kz_collect(&loot,loot.coins,farther,kz_word(farther+60));
+    memcpy(&px,farther,4);
+    if(!(px<farther_before-.01f))exit(574);
+    obj_destroy(farther);
     obj_destroy(key);obj_destroy(outside);
     // Active fuses are dangerous projectiles, never settled loot.
     float check;memcpy(&check,item,4);item[54]=1;
