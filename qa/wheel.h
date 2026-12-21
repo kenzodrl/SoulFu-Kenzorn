@@ -63,7 +63,9 @@ static int qa_wheel_session(FILE *log,int id) {
     }
     if(step==1){
         if(trial==4){
-            mouse_x=virtual_x*.5f+54;mouse_y=187;
+            float cx,cy,u;kz_wheel_layout(0,&cx,&cy,&u);
+            mouse_x=cx+9.63f*u*sinf(6*.3926990817f);
+            mouse_y=cy-9.63f*u*cosf(6*.3926990817f);
         }else if(trial==5){
             player_device_xy[0][1]=-1;
         }else if(trial!=6 && (n || main_game_frame-tick<12)){
@@ -76,7 +78,7 @@ static int qa_wheel_session(FILE *log,int id) {
         if(kz_wheel_read(id,0)!=n || !kz_wheel_pose(hero[65]))exit(371);
         char filename[48];snprintf(filename,sizeof filename,"%s.bmp",name[trial]);
         qa_image(filename);
-        if(trial==4){mouse_x=virtual_x*.5f;mouse_y=133;}
+        if(trial==4){float u;kz_wheel_layout(0,&mouse_x,&mouse_y,&u);}
         if(trial==5)player_device_xy[0][1]=1;
         if(trial==6)qa_wheel_pad(2);
         else player_device_button_unpressed[0][b]=1;
