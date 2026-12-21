@@ -1,8 +1,9 @@
 // Separate fixture. Use the same compiled Wizard timer and WSTATUS respawn as the game.
 static void qa_mana_tick(FILE *trace, int id, unsigned char *a) {
     a[67]=EVENT_THIRDIARY_TIMER;
-    unsigned short before, after;
-    memcpy(&before,a+202,sizeof before);
+    unsigned short before=0, after;
+    // Native event clears the expired timer before dispatch.
+    memcpy(a+202,&before,sizeof before);
     const unsigned int mana=a[85], lock=a[84], intellect=a[88], job=a[204];
     fast_run_script(main_character_script_start[id],FAST_FUNCTION_EVENT,a);
     memcpy(&after,a+202,sizeof after);

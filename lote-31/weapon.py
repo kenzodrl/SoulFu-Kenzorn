@@ -222,11 +222,17 @@ int RangedLow(int actor, int item)
   return lo
 
 int RangedHigh(int actor, int item)
-  if(!RangedFamily(item))
-    return 0
+  int high
   if(item == 133)
     return 6
-  return RangedLow(actor, item)+2
+  if(item == 132)
+    return 9
+  if(item == ITEM_GONNE)
+    return 4
+  high = RangedLow(actor, item)
+  if(high)
+    high = high + 2
+  return high
 
 int DrawRangedValue(int actor, int item, float x, float y, int hue)
   int lo, hi, img, line

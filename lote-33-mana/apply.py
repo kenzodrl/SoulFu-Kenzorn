@@ -15,11 +15,20 @@ replace_once(
     "              binding.hits = binding.hitsmax\n              binding.hitstap = 0\n"
     "              binding.manatap = 0\n              binding.mana = binding.manamax\n",
 )
+regen=root / "MREGEN.SRC"
 replace_once(
-    root / "MREGEN.SRC",
-    "  int self\n  self = FindSelf()\n  if(self.class == CLASS_WIZARD)\n    self.tetimer = (1800-(self.int*15))\n",
-    "  int self, intellect\n  self = FindSelf()\n  if(self.class == CLASS_WIZARD)\n"
-    "    // At 16 ms per tick: 7.68s at INT 0, down to 2.88s at INT 50.\n"
-    "    intellect = self.int\n    if(intellect > 50)\n      intellect = 50\n"
-    "    self.tetimer = 480-(intellect*6)\n",
+    regen,
+    "int Event()\n  int self\n  self = FindSelf()\n",
+    "int Event()\n  int self, intellect, interval\n  self = FindSelf()\n"
+    "  intellect = self.int\n"
+    "  if(self.class == CLASS_WIZARD)\n"
+    "    if(intellect > 50)\n"
+    "      intellect = 50\n"
+    "    interval = intellect * 6\n"
+    "    interval = 480 - interval\n"
+    "  else\n"
+    "    interval = intellect * 10\n"
+    "    interval = 1800 - interval\n"
+    "  self.tetimer = interval\n",
 )
+replace_once(regen, "  PlayerManaTimer()\n", "")
