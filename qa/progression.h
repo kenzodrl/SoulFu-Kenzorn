@@ -42,7 +42,7 @@ static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3]){
     if(!h.weapon || (ranged && h.start_ammo<=0))exit(582);
     return h;
 }
-static void qa_progression(FILE *log,int id,int tier){
+static void qa_run_progression_trial(FILE *log,int id,int tier){
     float center[3]={0};
     qa_ground(log,center);
     int count=tier==5?2:1;

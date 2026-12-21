@@ -319,7 +319,7 @@ static void qa_tick(void) {
                 int tier=!strcmp(phase,"progress1")?1:!strcmp(phase,"progress5")?5:
                          !strcmp(phase,"progress10")?10:0;
                 if(!tier)exit(586);
-                qa_progression(trace,id,tier);
+                qa_run_progression_trial(trace,id,tier);
                 QA_NEXT(30,"class progression session complete");
                 break;
             }
