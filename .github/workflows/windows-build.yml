@@ -29,9 +29,26 @@ jobs:
           git submodule update --init --depth 1 ssc sdp slc s3mc sbca mus2xm
 
       - name: Install cross-compilation dependencies
+        timeout-minutes: 8
         run: |
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 install -y --no-install-recommends gcc-mingw-w64-x86-64 cmake imagemagick wget zip autoconf libtool make
+          set -euo pipefail
+          packages=(gcc-mingw-w64-x86-64 cmake imagemagick wget zip autoconf libtool make)
+          # Retry downloads only. Never interrupt dpkg to start another installer.
+          fetch_packages() {
+            local attempt
+            for attempt in 1 2; do
+              if sudo timeout -k 10s 80s apt-get -o Acquire::Retries=1 \
+                -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 "$@"; then
+                return 0
+              fi
+              echo "::warning::Package download failed on attempt $attempt"
+            done
+            return 1
+          }
+          fetch_packages update
+          fetch_packages -y --download-only --no-install-recommends install "${packages[@]}"
+          sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l \
+            apt-get -y --no-download --no-install-recommends install "${packages[@]}"
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
