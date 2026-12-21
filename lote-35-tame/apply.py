@@ -1,7 +1,7 @@
 """Wire Elf Tame into the legacy item and character paths."""
 from pathlib import Path
 import shutil
-from struct import pack_into
+from tame_art import write_tame_icon
 import sys
 
 root = Path(sys.argv[1])
@@ -52,24 +52,7 @@ patch(data/"CPLAYER.SRC", "  self.eqspec2 = ITEM_TALK\n  if(self.class == CLASS_
       "  self.eqspec2 = ITEM_TALK\n  if(self.class == CLASS_ELF)\n    self.eqspec2 = ITEM_TAME\n  if(self.class == CLASS_HEALER)")
 patch(data/"PDROP.SRC", "                if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))\n                  // Tougher monsters",
       "                if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0) && owner.class != CLASS_ELF)\n                  // Tougher monsters")
-# Native 16x16 item mark: a cream paw on transparent black ink.
-mask = (
-    "................", "................", "....##..##......",
-    "...####.###.....", "...#oo#.#o#.##..", ".##.##..###.###.",
-    ".#o#........#o#.", ".###..#####.###.", "..#..##ooo##.#..",
-    "....##ooooo##...", "....#ooooooo#...", "....##ooooo##...",
-    ".....###o###....", ".......###......", "................",
-    "................",
-)
-pcx = bytearray(128)
-pcx[:4] = bytes((10,5,1,8))
-pack_into("<6H", pcx, 4, 0,0,15,15,16,16)
-pcx[65] = 1
-pack_into("<2H", pcx, 66, 16,1)
-pix = bytes(".#o".index(c) for row in mask for c in row)
-palette = bytes.fromhex("ff00ff 16170d f9e2a2") + bytes(253*3)
-(data/"=ITAME.PCX").write_bytes(pcx + pix + bytes([12]) + palette)
-
+write_tame_icon(data)
 # The stock Tranch and Porc AI is monster-specific. Friendly Elf animals
 # need the normal companion attack/follow loop, and released animals wander.
 for name in ("CTRANCH.SRC","CPORC.SRC"):
