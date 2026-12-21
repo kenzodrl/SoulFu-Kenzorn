@@ -82,6 +82,15 @@ int Blast(int shot)
       shot.target = i
       DamageTarget(DAMAGE_FIRE, 6+bonus+Pierce(victim.deffire, 3), 1)
       hits++
+    else
+      // Wooden crates are neutral but use the ordinary damage/break event.
+      // Never count scenery towards the group damage bonus.
+      if(victim && i != shot.owner)
+        if(victim.team == TEAM_NEUTRAL && victim.hits && !victim.intimer)
+          if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CCRATE.RUN")
+            if(Near(shot, victim, radius))
+              shot.target = i
+              DamageTarget(DAMAGE_FIRE, 6, 1)
     i++
 """)
     p = one(p, "KZGEAR.Pierce(armored.defedge, 5)", "KZGEAR.SniperPierce(armored.defedge, self.misc5)")

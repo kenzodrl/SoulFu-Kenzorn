@@ -202,9 +202,21 @@ static void qa_guns(FILE *log,int id) {
     // High INT must not apply the group bonus to a lone target.
     for(int i=0;i<2;i++){targets[i][82]=40;targets[i][81]=0;targets[i][100]=8;memset(targets[i]+170,0,2);}
     memcpy(targets[1],&away,4);
+    unsigned char *crate=qa_creature("CCRATE",id);
+    unsigned char *far_crate=qa_creature("CCRATE",id);
+    unsigned char *chest=qa_creature("CCHEST",id);
+    memcpy(crate,xyz,12);memcpy(far_crate,xyz,12);memcpy(far_crate,&away,4);
+    memcpy(chest,xyz,12);
+    const int before_crate=crate[82],before_far=far_crate[82],before_chest=chest[82];
+    if(crate[78]!=TEAM_NEUTRAL || before_crate!=10 || before_far!=10 ||
+       (crate[240]>>6)!=0 || !before_chest) exit(546);
     p=qa_round(log,id,133,6);memcpy(p,xyz,12);p[67]=EVENT_HIT_WALL;
     fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
     if(targets[0][82]!=38 || targets[1][82]!=40)exit(544);
+    fprintf(log,"CRATES near=%u far=%u chest=%u subtype=%u\n",crate[82],far_crate[82],chest[82],crate[240]>>6);fflush(log);
+    if(crate[82] || (crate[240]>>6)!=3 || far_crate[82]!=before_far ||
+       chest[82]!=before_chest || a[82]!=health || targets[2][82]!=40) exit(547);
+    obj_destroy(crate);obj_destroy(far_crate);obj_destroy(chest);
     a[88]=35;
     memcpy(targets[1],xyz,12);
     for(int i=0;i<2;i++){targets[i][82]=40;targets[i][81]=0;memset(targets[i]+170,0,2);}
