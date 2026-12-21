@@ -8,7 +8,7 @@ typedef struct {
     float mouse_x, mouse_y;
 } KzPriestGesture;
 enum { KZ_PRIEST_IDLE, KZ_PRIEST_PENDING, KZ_PRIEST_OPEN };
-enum { KZ_PRIEST_HOLD_FRAMES = 12 };
+enum { KZ_PRIEST_HOLD_FRAMES = 8 };
 static inline void kz_priest_reset(KzPriestGesture *s) {
     *s = (KzPriestGesture){.actor=-1,.button=-1,.selected=1};
 }
@@ -36,8 +36,8 @@ static inline int kz_priest_sector(float x,float y,int last) {
 }
 static inline void kz_priest_keys(KzPriestGesture *s,float x,float y,unsigned int now) {
     int direction=y<-.55f?2:y>.55f?-2:x>.55f?1:x<-.55f?-1:0;
-    if(direction==2)s->hover=1;
-    else if(direction==-2)s->hover=0;
+    if(direction==2 || direction==-2)
+        s->hover=kz_priest_sector(x,y,s->hover);
     else if(direction && (direction!=s->direction || (int)(now-s->repeat_at)>=0)){
         int n=s->hover?s->hover:s->selected;
         s->hover=1+((n-1+direction+6)%6);
@@ -45,14 +45,14 @@ static inline void kz_priest_keys(KzPriestGesture *s,float x,float y,unsigned in
     }
     s->direction=direction;
 }
-// Return a spell only for a tap. Hold/release never casts; invalid sectors
-// (including unimplemented spells) cannot overwrite the previous selection.
+// A tap repeats the last Rite. Hold, aim and release casts that Rite directly.
+// Center and locked sectors cancel without changing the last Rite.
 static inline int kz_priest_release(KzPriestGesture *s,unsigned int now,unsigned int unlocked) {
     int result=0;
     kz_priest_tick(s,now);
     if(s->phase==KZ_PRIEST_OPEN){
         if(s->hover>=1 && s->hover<=6 && (unlocked&(1u<<(s->hover-1))))
-            s->selected=s->hover;
+            result=s->selected=s->hover;
     } else if(s->phase==KZ_PRIEST_PENDING && s->selected>=1 && s->selected<=6 &&
               (unlocked&(1u<<(s->selected-1)))) result=s->selected;
     kz_priest_cancel(s);

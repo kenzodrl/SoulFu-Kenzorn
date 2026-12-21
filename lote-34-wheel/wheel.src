@@ -54,12 +54,13 @@ int Slot(int id, int n, int focus, float x, float y)
     Sheet("FILE:=KPLOCK.RGB",x+1.8,y+1.8,0.85,WHITE)
 
 int Draw(int panel, int actor)
-  int id, focus, scale, previous, unlocked, tint
+  int id, focus, scale, previous, unlocked, tint, aimed
   float x, y, unit
   id = FindIndex(actor)
   focus = SystemGet(SYS_PRIESTWHEEL,id,0)
   if(focus < 0)
     return FALSE
+  aimed = focus
   if(!focus)
     focus = SystemGet(SYS_PRIESTWHEEL,id,1)
   scale = SystemGet(SYS_PRIESTWHEEL,id,4)
@@ -71,12 +72,12 @@ int Draw(int panel, int actor)
   SystemSet(SYS_WINDOWSCALE,0,0,scale)
   WindowBorder(FALSE,(x-panel.x)/unit,(y-panel.y)/unit,-3,-3,BORDER_NONE)
   WindowMegaImage(-13.3,-13.3,13.3,-13.3,13.3,13.3,-13.3,13.3,0.0,0.0,1.0,1.0,13948897,ALPHA_TRANS+222,"FILE:=RWFACE.RGB")
-  Slot(id,1,focus,0.0,-9.0)
-  Slot(id,2,focus,7.8,-4.5)
-  Slot(id,3,focus,7.8,4.5)
-  Slot(id,4,focus,0.0,9.0)
-  Slot(id,5,focus,-7.8,4.5)
-  Slot(id,6,focus,-7.8,-4.5)
+  Slot(id,1,aimed,0.0,-9.0)
+  Slot(id,2,aimed,7.8,-4.5)
+  Slot(id,3,aimed,7.8,4.5)
+  Slot(id,4,aimed,0.0,9.0)
+  Slot(id,5,aimed,-7.8,4.5)
+  Slot(id,6,aimed,-7.8,-4.5)
   tint = 16768921
   if(!(unlocked & (1<<(focus-1))))
     tint = 14408614
@@ -84,7 +85,10 @@ int Draw(int panel, int actor)
   StringClear(String(0))
   StringAppendNumber(String(0),Cost(focus),32)
   StringAppend(String(0)," Mana",32)
-  Caption(WHITE,0.1,String(0))
+  if(actor.mana >= Cost(focus))
+    Caption(WHITE,0.1,String(0))
+  else
+    Caption(16744576,0.1,String(0))
   if(!(unlocked & (1<<(focus-1))))
     if(focus == 6)
       Caption(14408614,1.65,"Lv8 / INT35")
@@ -95,8 +99,23 @@ int Draw(int panel, int actor)
     if(focus == 5)
       Caption(14408614,1.65,"Level 5")
   else
-    if(focus == 6 && !SystemGet(SYS_PRIESTWHEEL,id,8))
-      Caption(14408614,1.65,"Recharging")
+    if(actor.mana < Cost(focus))
+      Caption(16744576,1.65,"Not enough mana")
+    else
+      if(focus == 6 && !SystemGet(SYS_PRIESTWHEEL,id,8))
+        Caption(14408614,1.65,"Recharging")
+      else
+        if(aimed)
+          Caption(WHITE,1.65,"Release to cast")
+        else
+          Caption(WHITE,1.65,"Aim to cast")
+  if(aimed && (unlocked & (1<<(focus-1))))
+    if(focus == 4)
+      Caption(WHITE,3.15,"Needs poison")
+    if(focus == 5)
+      Caption(WHITE,3.15,"Face an ally")
+    if(focus == 6)
+      Caption(WHITE,3.15,"Nearby enemies")
   SystemSet(SYS_WINDOWSCALE,0,0,previous)
   return TRUE
 
@@ -109,6 +128,10 @@ int Event()
   if(!KZPRIEST.IsPriest(self))
     return FALSE
   n = SystemGet(SYS_PRIESTWHEEL,FindIndex(self),6)
+  if(n == -1)
+    LocalMessage("Priest","Rite locked. Hold to see requirements.")
+    BuzzerSound()
+    return FALSE
   if(n < 1 || n > 6)
     return FALSE
   if(!(SystemGet(SYS_PRIESTWHEEL,FindIndex(self),7) & (1<<(n-1))))

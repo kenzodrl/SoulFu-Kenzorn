@@ -40,12 +40,13 @@ static void qa_priest_duo(FILE *trace,int p,int id,int ally,unsigned char *a,uns
     float x1,y1,u1,x2,y2,u2;
     kz_priest_layout(p,&x1,&y1,&u1);kz_priest_layout(q,&x2,&y2,&u2);
     if(fabsf(x1-x2)<13.3f*(u1+u2) || y1!=y2)exit(679);
-    kz_priest_state[p].hover=2;
+    kz_priest_state[p].hover=0;
+    player_device_xy[q][0]=player_device_xy[q][1]=0.f;
     player_device_button_unpressed[p][3]=player_device_button_unpressed[q][0]=1;
     kz_priest_input(p,a);kz_priest_input(q,b);
-    if(kz_priest_state[p].selected!=2 || kz_priest_state[q].selected!=5 ||
+    if(kz_priest_state[p].selected!=1 || kz_priest_state[q].selected!=1 ||
        a[85]!=mana_a || b[85]!=mana_b)exit(680);
-    fprintf(trace,"PASS Priest simultaneous remapped wheels use independent keyboard and simulated gamepad, no cast on release\n");fflush(trace);
+    fprintf(trace,"PASS Priest simultaneous remapped wheels use independent keyboard and simulated gamepad, neutral release cancels\n");fflush(trace);
     memcpy(a+242,ea,4);memcpy(b+242,eb,4);
     memcpy(a+164,&am,2);memcpy(b+164,&bm,2);
     a[65]=oa;a[66]=da;b[65]=ob;b[66]=db;b[204]=bc;b[73]=bl;b[88]=bi;
@@ -255,9 +256,7 @@ static void qa_priest_foundation(FILE *trace,int id) {
     kz_priest_state[p].hover=3;
     player_device_button_unpressed[p][2]=1;
     kz_priest_input(p,a);
-    if(kz_priest_state[p].selected!=3 || a[85]!=17 || kz_priest_state[p].phase)exit(655);
-    player_device_button_pressed[p][2]=player_device_button_unpressed[p][2]=1;
-    kz_priest_input(p,a);
+    if(kz_priest_state[p].selected!=3 || a[85]!=15 || kz_priest_state[p].phase)exit(655);
     fprintf(trace,"PRIEST_WARD_GESTURE slot=%d mana=%u charges=%u\n",kz_priest_state[p].selected,a[85],kz_priest_buffs[id].ward_left);fflush(trace);
     if(a[85]!=15 || kz_priest_buffs[id].ward_left!=3)exit(656);
     pause_active=oldpause;player_device_inventory_toggle[p]=oldinventory;

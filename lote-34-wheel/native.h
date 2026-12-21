@@ -83,7 +83,15 @@ static int kz_priest_input(int p,unsigned char *c) {
     for(int b=0;b<4;b++)if(c[242+b]==KZ_PRIEST_RITE && player_device_button_unpressed[p][b]){
         player_device_button_unpressed[p][b]=0;
         if(s->phase!=KZ_PRIEST_IDLE && s->button==b){
+            int locked=s->phase==KZ_PRIEST_OPEN && s->hover>0 &&
+                !(kz_priest_unlocked(c)&(1u<<(s->hover-1)));
             int n=kz_priest_release(s,main_game_frame,kz_priest_unlocked(c));
+            if(locked){
+                kz_priest_casting[p]=-1;
+                if(item_type_script[KZ_PRIEST_RITE])
+                    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,c);
+                kz_priest_casting[p]=0;
+            }
             if(n && item_type_script[KZ_PRIEST_RITE] &&
                (!kz_priest_cooling[p] || main_game_frame-kz_priest_last_cast[p]>=16u)){
                 const int mana=c[85];
