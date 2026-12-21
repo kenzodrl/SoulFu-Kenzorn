@@ -185,3 +185,41 @@ after('PGONNE','        // Owner is out of ammo...', '''        if(self.misc7 ==
           LocalMessage("Empty", "Workshop W for cartridges.")
         if(self.misc7 == 133)
           LocalMessage("Empty", "Workshop NW for rockets.")''')
+
+# Magnetic collector: move settled loot through the original collision/collection path.
+before('source/particle.c','                // Do water collisions...', '''                if((flags & PART_SLOW_ON) && (flags & PART_CHAR_COLLISION_ON) &&
+                    (!memcmp(main_particle_script_name[i],"PCOIN",5) ||
+                     (!memcmp(main_particle_script_name[i],"PDROP",5) &&
+                      particle_data[74]>=20 && particle_data[74]<=29)))
+                {
+                    float *pos=(float*)particle_data;
+                    float best=16.0f, dx=0.0f, dy=0.0f;
+                    for(int seat=0;seat<MAX_LOCAL_PLAYER;seat++){
+                        int id=local_player_character[seat];
+                        if(id>=MAX_CHARACTER || !main_character_on[id]) continue;
+                        unsigned char *a=main_character_data[id];
+                        if(a[204]!=3 || !a[82] || a[88]<20 ||
+                           (a[95]&28)!=4 || !(a[94]&4)) continue;
+                        float *ap=(float*)a;
+                        float tx=ap[0]-pos[0],ty=ap[1]-pos[1];
+                        float d=tx*tx+ty*ty;
+                        if(d>=best || fabsf(ap[2]-pos[2])>1.0f) continue;
+                        int blocked=0;
+                        for(int k=1;k<=16;k++){
+                            float f=k/16.0f;
+                            if(room_heightmap_height(roombuffer,pos[0]+tx*f,pos[1]+ty*f)>pos[2]+0.15f) blocked=1;
+                        }
+                        for(int k=0;k<MAX_CHARACTER;k++){
+                            if(!main_character_on[k] || !(main_character_data[k][104]&MORE_FLAG_DOOR)) continue;
+                            float *door=(float*)main_character_data[k];
+                            for(int j=0;j<=16;j++){
+                                float f=j/16.0f,ex=pos[0]+tx*f-door[0],ey=pos[1]+ty*f-door[1];
+                                if(ex*ex+ey*ey<4.0f) blocked=1;
+                            }
+                        }
+                        if(!blocked){best=d;dx=tx;dy=ty;}
+                    }
+                    float scale=best>0.01f && best<16.0f ? 0.08f/sqrtf(best):0.0f;
+                    pos[6]=dx*scale;
+                    pos[7]=dy*scale;
+                }''')
