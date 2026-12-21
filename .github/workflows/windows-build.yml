@@ -10,6 +10,7 @@ on:
       - 'lote-30-fast-*'
       - lote-30-targeted-classes
       - lote-30-gnome-candidate
+      # The verified branch runs full QA before publishing the portable download.
       - lote-30-gnome-verified
     paths-ignore:
       - 'docs/**'
