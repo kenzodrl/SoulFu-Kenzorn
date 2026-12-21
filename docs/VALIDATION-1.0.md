@@ -11,6 +11,7 @@ The Windows workflow produces the portable archive, source-derived catalogs, tes
 | Build job and archive manifest | C compilation, data compiler, SRC/RUN pairs, literal references, book bounds, Tinker cases, score instruments, wallet limits and hashes | Asset validity alone cannot show whether the game plays well. |
 | Portable executable on Windows Server 2022 | Extract the inner ZIP, verify all twelve checksums and commit, keep the real window open 20 seconds, request close and expect code 0 | Startup only. |
 | Separate instrumented executable using the same SDF | Twenty processes exercise new game, the Abyss, retreat and two returns, combat and co-op, wheel, workshop, gallery, reload, travel, area resume, pets, requests, G'nome, recovery, rejection, camera, remapped profile and SDL dummy mixer | Input, XP, some rolls, actor placement and timed callbacks are controlled. |
+| Separate combat profile | New game and 195 moving trials in an isolated copy of the portable directory | Same instrumented executable and scripted inputs. No human play. |
 | Windows diagnostics | Retain per-process logs, captures and integrated.json. Check the commit and phase markers including eight class results, four players, workshop, book pages, rewards and 17 non-silent score starts. | Read the logs and inspect frames. A nonzero buffer says nothing about subjective sound quality. |
 | Local artifact verification | Compare SHA-256, PE architecture and dependencies, unpack SDF and check all 187 decoded Ogg streams and post-build catalogs | Different graphics and sound devices need hands-on coverage. |
 
@@ -25,7 +26,7 @@ Record the commit, machine, player count, profile, class, seed or saved route, s
 5. Play from town to the intended ending. Check mandatory objectives, one-way routes, keys, respawn, blocked exits, room changes and backtracking with companions. Inspect both type-6 walls. CDOOR converts a boss subtype to a wooden door, but the room loader currently assigns explicit subtypes only for types 3 and 4. Scripted door fixtures do not certify the campaign.
 6. Complete both merchant requests with different party members, buy and sell at capacity and try repeat delivery after a return to town. Review reward pacing, shop prices, pet capacity and all visible prompts at several UI scales.
 7. Listen on physical audio outputs through score transitions, a long battle, overlapping weapons and quiet menus. Check the Caves flute replacement against the desired sound. Read the remaining English flavor text, signs and books in context. The separate catalogs are preparation for future localization.
-8. Review artwork beyond the town lighting pilot, license notices, remaining known faults and the signed-off build digest before any public release. Keep main and archive refs pinned during development.
+8. Review the town gate from both sides, all seven underground palettes, lava and headlamp combinations, license notices, remaining known faults and the signed-off build digest before any public release. Keep main and archive refs pinned during development.
 
 ## First integrated baseline, 20 December 2026
 
@@ -140,3 +141,32 @@ Six trips in a single world used 47 distinct links. Each of the four descents fo
 - In cleared, a second fresh process reloads that save. The arena has both markers, no living dragons and an open gate.
 
 The fixture supplies hero stats, contact position, facing, keys, lethal damage, switch landings and selected timer calls. It invokes trap and shutter scripts, so the original logic evaluates their conditions. It bypasses walking, looting, the pause-menu save button and normal combat timing. Terrain traversal, natural key availability, human play and physical controls still require separate checks. The two dark spikes are gone in the matched return view. At an oblique angle, partial-town.bmp shows a thin outline of the fading gate. Check the cutaway during live camera rotation and when mounted.
+
+## v0.27.0 integrated validation
+
+[Windows run 50699659206](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50699659206) tested [78f2ae27](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/78f2ae27780735437ad667f4a77adfb16e8c6d73). The normal packaged program opened a real window on Windows Server 2022 and exited cleanly on request. The instrumented build completed 20 processes in the main profile, with 87 log conditions matching 282 events. The separate movement profile completed two processes. The checks found no standard error output or engine error markers. See the [diagnostic logs and captures](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50699659206/artifacts/17396003317), the [moving encounters](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50699659206/artifacts/17396041838) and the [comparison by loadout](CLASS-BALANCE.md#late-weapon-resistance).
+
+### Locks and supplies
+
+- Six trips through one generated world covered 264 transitions across 47 distinct links, plus the separate exit and re-entry after victory. The first descent and the separate retreat scenario each began from an independently loaded town save with zero keys. Both spent 70 supplied coins for seven keys through WSTATUS. An eighth attempt failed. The seven locks charged once each. The remaining legs on the saved route needed no purchases. Scripted contacts and timer calls triggered doors and switches. The route test sets the hero's health and level, positions the party at doors and switches, and supplies lethal hits. The combat measurements run separately.
+- The other 32 worlds and the repeated first map were inspected as graphs. These are distinct from the seven-key session. Graph checks cover reachability, region selection and the costs of two routes to the arena. Six small native pathfinding fixtures include the maximum map size and competing paths. Locked wood and a locked chest produced a local hint, suppressed a repeated hint on immediate contact and accepted a key during the cooldown.
+
+The purchase test closes keyboard selection with the inventory action and walks more than two world units. It checks for closed merchant and equipment panels, active player input and all seven purchased keys. Both fresh departures passed. The instrumented game also sampled cumulative enemy inventories on entering the rooms up to each numbered wooden door.
+
+| Lock | Room | Visible hostiles so far | Coins carried | Keys carried |
+| --- | --- | --- | --- | --- |
+| 1 | 12 | 21 | 49 | 1 |
+| 2 | 13 | 25 | 49 | 1 |
+| 3 | 14 | 27 | 49 | 1 |
+| 4 | 66 | 103 | 166 | 3 |
+| 5 | 67 | 105 | 166 | 3 |
+| 6 | 76 | 122 | 388 | 3 |
+| 7 | 128 | 388 | 4592 | 15 |
+
+These counts cover one route before the first guardian fight. They exclude later waves, optional rooms, chests, merchants, luck bonuses and quest rewards. No enemy inventory was transferred to the party by this measurement. Coins still require a return to town before they can buy keys. A real run from zero with normal movement, loot collection and shop visits is pending.
+
+### Lighting and preservation
+
+The first two builds looked up the wall set instead of the map area and failed to record the Abyss comparison. The corrected code selects the area stored by map_add_room. The selector recognized all seven areas, the neutral town and the final arena in all 32 maps and the replay. Host checks cover 59,904 combinations of palette, brightness, lava and elevation plus separate area-selection tests. In the matched 1024 × 768 room captures, 420,590 pixels differed. The maximum observed change in a channel was 15. The diagnostic build renders both views before drawing characters and the interface, without advancing simulation. This establishes an effect in the Abyss. Other rooms, displays and accessibility still need visual playtesting.
+
+The extracted ZIP contains 12 hashed files and their manifest. The three PE binaries are x64. The probe is excluded. Against v0.23.0, the 1,938 SDF names, 146 rooms, models, camera configuration and Tinker wheel were preserved. Six script sources changed, covering the version label, three lock scripts and two weapon scripts. All 255 unchanged sources have matching compiled code after normalizing call addresses. All 187 clips decoded. The dummy mixer registered 17 non-silent score starts. Manual listening, real controllers and a full Windows 11 playthrough remain open.

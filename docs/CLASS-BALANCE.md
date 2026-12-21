@@ -149,3 +149,22 @@ The character follows the nearest original target and tries one primary attack e
 | Hubbin | Poison dagger | 5/5 | 24 | 2/5 | 2 | 4/5 |
 
 The hammer's result against skeletons reflects their specific weakness to bash damage. The test does not evaluate the Healer's support role. The Bazooka hit multiple enemies in all ten group trials, across both stat paths. The Sniper cleared all five solo trials at INT 30. No build cleared a red dragon in this short window. The benchmark omits deliberate dodging, off-hand tactics, healing, gear hunting, mounts and vehicles. Five trials per combination are insufficient to estimate win rates in a campaign.
+
+## Late weapon resistance
+
+The v0.27.0 change applies to individual hits. The Sniper ignores up to five points of edge defense above four. Each Bazooka impact ignores up to three points of fire defense above four for each target it reaches. Neither changes the enemy's stored stats. Negative resistances and values up to four get no bonus. Very high defenses can still absorb the entire primary hit. The separate wound still applies. Ammo, reload times, unlocks and the six hats keep their previous rules.
+
+The [moving encounters](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50699659206/artifacts/17396041838) from [Windows run 50699659206](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50699659206) repeat the 195 moving trials above. The first two damage columns show median HP lost by a moving red dragon over five starts each, with a maximum of 375 ticks. Ammunition is the median actually spent. The last column gives the range on a separate stationary 200 HP dragon over three starts at up to 300 ticks. The fixtures use different starting positions, time limits and enemy behavior.
+
+| Weapon | INT | Moving before | Moving v0.27 | Rounds spent | Stationary v0.27 |
+| --- | --- | --- | --- | --- | --- |
+| Gonne | 30 | 11 | 11 | 6 | 18–25 |
+| Gonne | 50 | 5 | 5 | 6 | 13–19 |
+| Sniper | 30 | 2 | 8 | 4 | 26–29 |
+| Sniper | 50 | 2 | 9 | 4 | 13–19 |
+| Bazooka | 35 | 2 | 4 | 3 | 8 |
+| Bazooka | 50 | 2 | 4 | 2 | 6 |
+
+Damage increased in all 20 moving dragon trials with workshop weapons. Round consumption and death outcomes matched each paired start. The other 175 moving records matched in every field. The 12 affected stationary trials also improved, and the remaining 66 matched the pre-change build. Four impact fixtures exercise dragon defenses, the lower threshold, very high defenses, and signed weaknesses. The dual-target blast left its owner, ally and distant enemy unharmed.
+
+The Gonne at INT 30 still dealt more median damage to this dragon than the Sniper. The Bazooka's main benefit remains multi-target damage. Follow-up play should cover positioning, sustained fire, support skills, ammo recovery and the full twin fight. These short, matched samples do not establish class parity.
