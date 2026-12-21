@@ -35,7 +35,7 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     kz_tame_input(0,player);
     const unsigned tougher=qa_tame_actor("CTRANCH",x+.9f,y,z,TEAM_MONSTER);
     const unsigned outsider=qa_tame_actor("CPLAYER",x+1.1f,y,z,TEAM_MONSTER);
-    const unsigned wuff=qa_tame_actor("CWUFF",x+1.4f,y,z,TEAM_MONSTER);
+    const unsigned wuff=qa_tame_actor("CRAT",x+1.4f,y,z,TEAM_MONSTER);
     unsigned char *w=main_character_data[wuff];
     const unsigned char full=w[80];
     if(!full || w[82]!=full || !kz_tame_check(0,kz_tame_id(player),kz_tame_id(wuff),1) ||
@@ -71,6 +71,15 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     kz_tame_input(0,player);
     if(kz_tame_players[0].companion.slot!=tougher || !w[82] || w[78]!=TEAM_NEUTRAL)exit(611);
     qa_tame_unpress(0,player);
+    const unsigned porc=qa_tame_actor("CPORC",x+1.25f,y,z,TEAM_MONSTER);
+    const unsigned queen=qa_tame_actor("CTRANCH",x+1.25f,y,z,TEAM_MONSTER);
+    main_character_data[queen][240]|=192;
+    if(kz_tame_rank(porc)!=KZ_TAME_NONE || kz_tame_rank(queen)!=KZ_TAME_NONE)exit(618);
+    for(unsigned bow=56;bow<64;bow++)
+        if(item_type_str[bow] || item_type_dex[bow]!=(bow<60?10:20))exit(619);
+    if(item_type_str[134] || item_type_dex[134]!=40)exit(620);
+    fprintf(trace,"PASS Elf bows: Bow 10, Long Bow 20, Wildwood 40 DEX without STR\n");
+    fprintf(trace,"PASS Elf Tame targets: full-health rat accepted, Porc and Spider Queen rejected\n");
     const int old_local=local_player_character[1];
     global_spawn_class=KZ_ELF_CLASS;
     global_spawn_team=TEAM_GOOD;

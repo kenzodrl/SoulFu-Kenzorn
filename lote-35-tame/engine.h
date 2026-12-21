@@ -32,11 +32,8 @@ static int kz_tame_alive(KzTameIdentity id) {
 }
 static enum KzTameRank kz_tame_rank(unsigned i) {
     const char *s=(const char *)main_character_script_name[i];
-    const unsigned variant=main_character_data[i][240]>>6;
-    if(!strncmp(s,"CWUFF",8)) return variant>=2?KZ_TAME_LATE:variant?KZ_TAME_TOUGH:KZ_TAME_COMMON;
-    if(!strncmp(s,"CTRANCH",8)) return KZ_TAME_TOUGH;
-    if(!strncmp(s,"CPORC",8)) return KZ_TAME_LATE;
-    return KZ_TAME_NONE;
+    return kz_tame_species(s,main_character_data[i][240],
+                           map_current_room<MAX_MAP_ROOM && (map_room_data[map_current_room][13]&MAP_ROOM_FLAG_BOSS));
 }
 static float kz_tame_range_sq(const unsigned char *a,const unsigned char *b) {
     const float x=kz_tame_float(a)-kz_tame_float(b),y=kz_tame_float(a+4)-kz_tame_float(b+4);
@@ -55,7 +52,7 @@ static int kz_tame_check(unsigned player,KzTameIdentity actor,KzTameIdentity tar
     const unsigned char *a=main_character_data[actor.slot],*b=main_character_data[target.slot];
     if(a[204]!=KZ_ELF_CLASS || a[78]!=TEAM_GOOD || b[78]!=TEAM_MONSTER ||
        !kz_tame_eligible(kz_tame_rank(target.slot),a[73],a[87]) ||
-       !(b[105]&2) || b[80]>=255 || b[79]<=100 || (kz_tame_u16(b+60)&CHAR_NO_COLLISION) ||
+       (b[96]&2) || b[80]>=255 || b[79]<64 || (kz_tame_u16(b+60)&CHAR_NO_COLLISION) ||
        kz_tame_u16(b+42) || kz_tame_u16(b+106)<MAX_CHARACTER ||
        kz_tame_u16(b+164)<MAX_CHARACTER || !kz_tame_idle(a) || !kz_tame_idle(b) ||
        kz_tame_reserved(player,target))return 0;
@@ -68,7 +65,9 @@ static int kz_tame_check(unsigned player,KzTameIdentity actor,KzTameIdentity tar
        kz_tame_range_sq(b,main_character_data[focused])<100.f)return 0;
     const float dx=kz_tame_float(b)-kz_tame_float(a),dy=kz_tame_float(b+4)-kz_tame_float(a+4);
     const float z0=kz_tame_float(a+8),z1=kz_tame_float(b+8);
-    if(dx*dx+dy*dy>36.f || fabsf(z0-z1)>1.3f)return 0;
+    const int hovering=!!(kz_tame_u16(b+60)&CHAR_HOVER_ON);
+    if(dx*dx+dy*dy>36.f || fabsf(z0-z1)>(hovering?6.f:1.3f))return 0;
+    if(hovering && fabsf(kz_tame_float(a+44)-kz_tame_float(b+44))>1.3f)return 0;
     if(initial && dx*kz_tame_float(a+120)+dy*kz_tame_float(a+124)<0.f)return 0;
     for(unsigned q=1;q<4;q++){
         const float t=q*.25f;

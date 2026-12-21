@@ -11,6 +11,15 @@ def patch(name, edits):
         text=text.replace(old,new,1)
     path.write_text(text,encoding='latin1')
 
+# RegisterArmor copies these requirements to magic, fire and ice variants.
+# The starter Elf has at least 15 DEX, so it can always use its starting Bow.
+patch('ITEMREG.SRC',(
+    ('50, ITEM_FLAG_LEFT,  0, 0, 0, 0, 0)\n  RegisterArmor(ITEM_LONG_BOW,',
+     '50, ITEM_FLAG_LEFT,  0, 10, 0, 0, 0)\n  RegisterArmor(ITEM_LONG_BOW,'),
+    ('200, ITEM_FLAG_LEFT, 20, 0, 0, 0, 0)',
+     '200, ITEM_FLAG_LEFT, 0, 20, 0, 0, 0)'),
+))
+
 # Launch bit 8 is copied to a spare byte instead of mixing it with the
 # existing enchantment bits and long-bow bonus.
 patch('IBOW.SRC',(

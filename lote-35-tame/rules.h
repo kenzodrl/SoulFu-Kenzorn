@@ -2,6 +2,7 @@
 #define KZ_TAME_RULES_H
 
 #include <stdint.h>
+#include <string.h>
 
 enum { KZ_TAME_HOLD = 36, KZ_TAME_RETRY = 54, KZ_TAME_CONFIRM = 180 };
 enum KzTameRank { KZ_TAME_NONE, KZ_TAME_COMMON, KZ_TAME_TOUGH, KZ_TAME_LATE };
@@ -27,6 +28,27 @@ typedef struct {
 
 static inline int kz_tame_equal(KzTameIdentity a, KzTameIdentity b) {
     return a.slot == b.slot && a.generation == b.generation;
+}
+
+/* Native monster scripts, not the legacy "eats tripe" flag. Lizzers and
+ * Porcs are armed humanoids; Eye Bats are magical monsters. */
+static inline enum KzTameRank kz_tame_species(const char *script, unsigned appearance,
+                                             int boss_room) {
+    const unsigned variant = appearance >> 6;
+    if (!strncmp(script,"CRAT",8)) {
+        if (variant == 2 && (boss_room || (appearance & 15) == 15)) return KZ_TAME_NONE;
+        return variant >= 2 ? KZ_TAME_TOUGH : KZ_TAME_COMMON;
+    }
+    if (!strncmp(script,"CTRANCH",8))
+        return variant == 3 ? KZ_TAME_NONE : variant == 2 ? KZ_TAME_LATE : KZ_TAME_TOUGH;
+    if (!strncmp(script,"CWUFF",8) || !strncmp(script,"CSNAKE",8) ||
+        !strncmp(script,"CBAT",8) || !strncmp(script,"CGRUBBUG",8) ||
+        !strncmp(script,"CKITTEN",8))
+        return variant >= 2 ? KZ_TAME_LATE : variant ? KZ_TAME_TOUGH : KZ_TAME_COMMON;
+    if (!strncmp(script,"CGRUBMUM",8) || !strncmp(script,"CROACHIE",8))
+        return variant >= 2 ? KZ_TAME_LATE : KZ_TAME_TOUGH;
+    if (!strncmp(script,"CWHELP",8)) return KZ_TAME_LATE;
+    return KZ_TAME_NONE;
 }
 
 static inline int kz_tame_eligible(enum KzTameRank rank, unsigned level, unsigned dex) {

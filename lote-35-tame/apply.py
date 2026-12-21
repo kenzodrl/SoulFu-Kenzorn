@@ -53,9 +53,9 @@ patch(data/"CPLAYER.SRC", "  self.eqspec2 = ITEM_TALK\n  if(self.class == CLASS_
 patch(data/"PDROP.SRC", "                if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))\n                  // Tougher monsters",
       "                if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0) && owner.class != CLASS_ELF)\n                  // Tougher monsters")
 write_tame_icon(data)
-# The stock Tranch and Porc AI is monster-specific. Friendly Elf animals
+# These stock animal behaviors include bespoke combat/summoning. Friendly Elf animals
 # need the normal companion attack/follow loop, and released animals wander.
-for name in ("CTRANCH.SRC","CPORC.SRC"):
+for name in ("CTRANCH.SRC","CGRUBMUM.SRC"):
     path = data/name
     script = path.read_text("latin1")
     start = script.index("int AIScript()")

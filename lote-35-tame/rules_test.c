@@ -6,6 +6,18 @@ int main(void) {
     KzTameIdentity wuff={21,3}, recycled={22,3}, other={21,9};
     KzTameHold a={0}, b={0};
     KzTameWindow confirmation={0}, retry={0};
+    assert(kz_tame_species("CRAT",0,0)==KZ_TAME_COMMON);
+    assert(kz_tame_species("CRAT",128,0)==KZ_TAME_TOUGH);
+    assert(kz_tame_species("CRAT",128,1)==KZ_TAME_NONE);
+    assert(kz_tame_species("CRAT",143,0)==KZ_TAME_NONE);
+    assert(kz_tame_species("CSNAKE",0,0)==KZ_TAME_COMMON);
+    assert(kz_tame_species("CBAT",0,0)==KZ_TAME_COMMON);
+    assert(kz_tame_species("CGRUBBUG",0,0)==KZ_TAME_COMMON);
+    assert(kz_tame_species("CROACHIE",128,0)==KZ_TAME_LATE);
+    assert(kz_tame_species("CTRANCH",192,0)==KZ_TAME_NONE);
+    assert(kz_tame_species("CPORC",0,0)==KZ_TAME_NONE);
+    assert(kz_tame_species("CLIZZER",0,0)==KZ_TAME_NONE);
+    assert(kz_tame_species("CDRAGON",0,0)==KZ_TAME_NONE);
     assert(kz_tame_eligible(KZ_TAME_COMMON,1,0));
     assert(!kz_tame_eligible(KZ_TAME_NONE,50,50));
     assert(!kz_tame_eligible(KZ_TAME_TOUGH,4,50));
