@@ -10,6 +10,9 @@ def generate(root):
         return (root / name).read_text("latin1")
 
     defs = read("DEFINE.TXT")
+    # Dedicated preview evidence bytes are in the unassigned window area.
+    for offset in range(72, 76):
+        assert f"// Byte at {offset} is unused" in defs, offset
     for kind, n in KINDS.items():
         assert re.search(rf"^#define DAMAGE_{kind}\s+{n}\b", defs, re.M)
     for n, variant in enumerate(VARIANTS):
@@ -125,14 +128,15 @@ int DrawMeleeRow(int actor, int current, int chosen, float y, int hand)
   hi = hi + bonus
   newlo = newlo + bonus
   newhi = newhi + bonus
-  // These spare WSTATUS bytes also expose the drawn values to the QA probe.
-  self.stat08l = newlo
-  self.stat08h = newhi
+  // Keep preview evidence in the dedicated free byte block, never the
+  // merchant state (stat08) or other WSTATUS flags.
+  FileWriteByte(self, 72, newlo)
+  FileWriteByte(self, 73, newhi)
   if(hand == 1)
-    self.stat10l = hi
+    FileWriteByte(self, 74, hi)
     WindowString(WHITE, 0.65, y, "Right")
   else
-    self.stat10h = hi
+    FileWriteByte(self, 75, hi)
     WindowString(WHITE, 0.65, y, "Left")
   hue = WHITE
   // Only color a clear range improvement/loss for the same type and effect.
@@ -150,8 +154,10 @@ int DrawMeleeRow(int actor, int current, int chosen, float y, int hand)
 int DrawWeaponPreview(int actor, int chosen, int hands, float top)
   int self
   self = FindSelf()
-  self.stat08w = 0
-  self.stat10w = 0
+  FileWriteByte(self, 72, 0)
+  FileWriteByte(self, 73, 0)
+  FileWriteByte(self, 74, 0)
+  FileWriteByte(self, 75, 0)
   WindowBorder(FALSE, -9.5, top, 19, 5.75, BORDER_BOX)
   WindowString(WHITE, 0.65, 0.25, "Weapon Hit Damage")
   if(!hands)
