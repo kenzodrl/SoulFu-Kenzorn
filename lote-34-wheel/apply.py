@@ -48,14 +48,24 @@ sub(data/'WSTATUS.SRC','        KZWHEEL.Draw(self, binding, player)\n',
 shutil.copyfile(here/'wheel.src', data/'KZPRITES.SRC')
 shutil.copyfile(here/'bolt.src', data/'KZPBOLT.SRC')
 shutil.copyfile(here/'sanc.src', data/'KZPSANC.SRC')
-# Use the original SoulFu inventory frame and heart from the retired Kiss,
-# and native class/spell pictograms for the compact wheel.
-for dest, original in {
-    'IPRITES':'IKISS', 'KPBOLT':'OBOLT', 'KPSANC':'OHOLY',
-    'KPWARD':'ISHIELD', 'KPCLNS':'ODCHANT', 'KPBLES':'ODFLECT',
-    'KPCONS':'OLEVIT', 'KPLOCK':'MPLOCK',
-}.items():
+# Preserve the original SoulFu inventory heart frame and reuse only the
+# neutral lock badge. The six spell glyphs have their own cartoony artwork.
+for dest, original in {'IPRITES':'IKISS', 'KPLOCK':'MPLOCK'}.items():
     shutil.copyfile(data/f'={original}.PCX', data/f'={dest}.PCX')
+glyphs = json.loads((here/'cartoon-assets.json').read_text())
+sizes = {'=KPBOLT.PCX':32, '=KPSANC.PCX':32, '=KPWARD.PCX':64,
+         '=KPCLNS.PCX':32, '=KPBLES.PCX':32, '=KPCONS.PCX':32}
+assert len(glyphs) == len(sizes) and {g['name'] for g in glyphs} == set(sizes)
+for glyph in glyphs:
+    raw = base64.b64decode(glyph['base64'], validate=True)
+    n = sizes[glyph['name']]
+    assert glyph['size'] == n and len(raw) == 128+n*n+769
+    assert hashlib.sha256(raw).hexdigest() == glyph['sha256']
+    assert raw[:4] == bytes((10,5,1,8)) and raw[65] == 1
+    assert raw[8] == raw[10] == n-1 and raw[66] == n
+    assert raw[-769:-765] == bytes((12,255,0,255))
+    assert raw[128] == 0 and max(raw[128:-769]) < 192
+    (data/glyph['name']).write_bytes(raw)
 
 # Native indexed texture: dark outline, gold band, ivory glints, transparent center.
 # The diameter at the main band in world units matches Sanctuary's 4-unit radius.
