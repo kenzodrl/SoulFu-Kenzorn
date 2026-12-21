@@ -118,6 +118,7 @@ static void qa_tick(void) {
     }
     if (++frames > 1000) exit(92);
 #define QA_NEXT(n,msg) do { fprintf(trace,"PASS %s\n",msg); fflush(trace); stage=n; frames=0; ticks=main_game_frame; } while(0)
+    const int priest_save = getenv("KZ_PRIEST_SAVE") != NULL;
     switch(stage) {
     case 0:
         if (qa_window("KZINTRO")) qa_key(SDL_SCANCODE_SPACE);
@@ -185,7 +186,7 @@ static void qa_tick(void) {
     case 6:
         if (qa_window("WSPAWN") && qa_window("WLEAVE")) {
             if(qa_window("WSPAWN")[45]!=8 || !paying_customer) exit(238);
-            unsigned short selection=gnome_test ? (3<<8) : 0;
+            unsigned short selection=priest_save ? (2<<8) : gnome_test ? (3<<8) : 0;
             memcpy(qa_window("WSPAWN")+38,&selection,2);
             QA_NEXT(7,"class selection");
         }
@@ -197,6 +198,14 @@ static void qa_tick(void) {
         }
         break;
     case 8:
+        if (priest_save && ready && main_game_frame-ticks>65) {
+            if(actor[204]!=2 || actor[244]!=5 || actor[83]!=6 || map_current_room!=0) exit(701);
+            actor[73]=10; actor[74]=0; actor[88]=50;
+            unsigned short xp=10000; memcpy(actor+70,&xp,2);
+            if(kz_priest_unlocked(actor)!=63 || !kz_save_game(2))exit(702);
+            fprintf(trace,"PRIEST_SAVE slot=2 class=%u level=%u int=%u mana=%u rites=%d\n",actor[204],actor[73],actor[88],actor[85],kz_priest_unlocked(actor));
+            QA_NEXT(30,"Priest INT50 wrote slot 2"); break;
+        }
         if (gnome_test && ready && main_game_frame-ticks>65) {
             if(gnome_test==4){QA_NEXT(42,"single press radial wheel");break;}
             if(gnome_test==3){QA_NEXT(41,"separate gallery session");break;}
@@ -286,6 +295,16 @@ static void qa_tick(void) {
         }
         break;
     case 20:
+        if (priest_save) {
+            if(loader && frames>10){
+                if(loader[13]!=1)loader[13]=1;
+                else if(loader[15]==1 && qa_window("WLOAD")){
+                    if(kz_last_load!=KZ_VALID || map_current_room!=0)exit(703);
+                    loader[16]=250; QA_NEXT(21,"load Priest from slot 2");
+                }
+            }
+            break;
+        }
         if ((town_return || resume) && loader && qa_window("WLOAD") && frames>10) {
             loader[13]=1; // Second item of the slot list (stat00w >> 8).
             QA_NEXT(28,"select area save in slot 2");
@@ -307,6 +326,12 @@ static void qa_tick(void) {
         break;
     case 21:
         if (ready && !loader && main_game_frame-ticks>45) {
+            if(priest_save){
+                if(actor[204]!=2 || actor[73]!=10 || actor[88]!=50 || actor[83]!=6 || actor[85]!=6 ||
+                   actor[244]!=5 || map_current_room!=0 || kz_priest_unlocked(actor)!=63)exit(704);
+                fprintf(trace,"PRIEST_RELOAD slot=2 class=%u level=%u int=%u mana=%u rites=%d\n",actor[204],actor[73],actor[88],actor[85],kz_priest_unlocked(actor));
+                QA_NEXT(30,"Priest INT50 loaded from slot 2"); break;
+            }
             FILE *f=fopen("expected.bin","rb");
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || (!town_return && actor[82]!=expected[1]) || memcmp(actor+144,expected+2,16)) exit(95);

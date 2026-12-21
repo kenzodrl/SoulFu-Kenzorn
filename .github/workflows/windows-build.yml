@@ -21,12 +21,14 @@ on:
       - qa-recruit-board
       - qa-v0315-unified
       - qa-priest-v0319
+      - qa-priest-int50-slot2
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
 
 permissions:
   contents: read
+  actions: read
 
 # Only opt-in iteration pushes supersede earlier checks on the same branch.
 # Full and manual runs each keep an independent concurrency group.
@@ -530,12 +532,38 @@ jobs:
           path: priest-focus/*.log
           if-no-files-found: warn
 
+      - name: Download the released Priest build for save compatibility
+        if: ${{ github.ref_name == 'qa-priest-int50-slot2' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-v0.32.0-Windows-x64-PORTABLE
+          run-id: 50868735152
+          github-token: ${{ github.token }}
+          path: released-priest
+      - name: Create and reload Priest INT 50 in slot 2
+        if: ${{ github.ref_name == 'qa-priest-int50-slot2' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive released-priest/SoulFu-Kenzorn-v0.32.0-Windows-x64-PORTABLE.zip -DestinationPath released-bits
+          if ((Get-Content released-bits/BUILD-COMMIT.txt -Raw).Trim() -ne '218c55b29749b0d877dbaa83b399174c291f77aa') { throw 'Incorrect released build' }
+          Copy-Item released-bits/datafile.sdf game/datafile.sdf -Force
+          ./project/qa/priest-save.ps1
+      - name: Retain just the verified slot 2 save
+        if: ${{ github.ref_name == 'qa-priest-int50-slot2' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Priest-INT50-Slot2
+          path: save-output/KZ1-2.DAT
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Run moving encounters in a separate profile
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ github.ref_name != 'qa-priest-int50-slot2' && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ github.ref_name != 'qa-priest-int50-slot2' && always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -545,11 +573,11 @@ jobs:
             combat/VERSION
           if-no-files-found: warn
       - name: Run integrated gameplay, saves, camera, text and mixer checks
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ github.ref_name != 'qa-priest-int50-slot2' && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ github.ref_name != 'qa-priest-int50-slot2' && always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics
