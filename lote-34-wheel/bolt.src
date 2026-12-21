@@ -32,20 +32,22 @@ int Cast(int actor)
 int Event()
   int self, target, script, power, owner
   self = FindSelf()
-  if(self.event == EVENT_HIT_CHARACTER)
-    target = FindTarget()
-    owner = FindOwner()
-    if(target && owner)
-      if(target.team != owner.team && target.team != TEAM_NEUTRAL && target.hits > 0)
-        script = CharacterScriptFile(self.target)
-        power = self.misc4
-        if(script == "FILE:CZOMBI.RUN" || script == "FILE:CWRAITHE.RUN")
-          power = power+self.misc5
-        DamageTarget(DAMAGE_BASH,power,0)
-        PSPARK.Effect(self.x,self.y,self.z,8,1)
-        GoPoof(POOF_SELF)
-        return TRUE
-    else
+  if(self.event != EVENT_HIT_CHARACTER)
+    if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || self.event == EVENT_TIMER)
       GoPoof(POOF_SELF)
-  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || self.event == EVENT_TIMER)
+    return FALSE
+  target = FindTarget()
+  owner = FindOwner()
+  if(!target || !owner)
     GoPoof(POOF_SELF)
+    return FALSE
+  if(target.team == owner.team || target.team == TEAM_NEUTRAL || target.hits <= 0)
+    return FALSE
+  script = CharacterScriptFile(self.target)
+  power = self.misc4
+  if(script == "FILE:CZOMBI.RUN" || script == "FILE:CWRAITHE.RUN")
+    power = power+self.misc5
+  DamageTarget(DAMAGE_BASH,power,0)
+  PSPARK.Effect(self.x,self.y,self.z,8,1)
+  GoPoof(POOF_SELF)
+  return TRUE
