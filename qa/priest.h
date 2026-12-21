@@ -1,3 +1,151 @@
+// Drive two native adapters concurrently using keyboard and simulated gamepad
+// axes, then verify both slots and view coordinates remain independent.
+static void qa_priest_duo(FILE *trace,int p,int id,int ally,unsigned char *a,unsigned char *b) {
+    int q=p^1;
+    KzPriestGesture prior[2]={kz_priest_state[p],kz_priest_state[q]};
+    int device[2]={player_device_type[p],player_device_type[q]};
+    int previous[2]={local_player_character[p],local_player_character[q]};
+    int init[2]={kz_priest_init[p],kz_priest_init[q]};
+    int room[2]={kz_priest_room[p],kz_priest_room[q]};
+    int pause=pause_active;
+    int bags[2]={player_device_inventory_toggle[p],player_device_inventory_toggle[q]};
+    float oldaxis[2]={player_device_xy[q][0],player_device_xy[q][1]};
+    unsigned char ea[4],eb[4];
+    unsigned char oa=a[65],da=a[66],ob=b[65],db=b[66],bc=b[204],bl=b[73],bi=b[88];
+    unsigned short am,bm,no=MAX_CHARACTER;
+    memcpy(&am,a+164,2);memcpy(&bm,b+164,2);
+    memcpy(a+164,&no,2);memcpy(b+164,&no,2);
+    memcpy(ea,a+242,4);memcpy(eb,b+242,4);
+    memset(a+242,0,4);memset(b+242,0,4);
+    a[245]=KZ_PRIEST_RITE;b[242]=KZ_PRIEST_RITE; // Both are remapped.
+    b[204]=KZ_PRIEST_CLASS;b[73]=8;b[88]=50;
+    a[65]=a[66]=b[65]=b[66]=ACTION_STAND;
+    player_device_type[p]=PLAYER_DEVICE_KEYBOARD;
+    player_device_type[q]=PLAYER_DEVICE_JOYSTICK_1;
+    player_device_inventory_toggle[p]=player_device_inventory_toggle[q]=0;
+    local_player_character[p]=id;local_player_character[q]=ally;
+    pause_active=0;
+    kz_priest_sync(p,id,1);kz_priest_sync(q,ally,1);
+    unsigned int mana_a=a[85],mana_b=b[85];
+    // Neutral gamepad axes until both menus are open.
+    player_device_xy[q][0]=player_device_xy[q][1]=0.f;
+    player_device_button_pressed[p][3]=player_device_button_pressed[q][0]=1;
+    kz_priest_input(p,a);kz_priest_input(q,b);
+    if(kz_priest_state[p].phase!=KZ_PRIEST_PENDING ||
+       kz_priest_state[q].phase!=KZ_PRIEST_PENDING)exit(677);
+    kz_priest_state[p].pressed=kz_priest_state[q].pressed=main_game_frame-KZ_PRIEST_HOLD_FRAMES;
+    player_device_xy[q][0]=-.87f;player_device_xy[q][1]=.5f;
+    kz_priest_input(p,a);kz_priest_input(q,b);
+    if(kz_priest_read(id,0)<0 || kz_priest_read(ally,0)!=5)exit(678);
+    float x1,y1,u1,x2,y2,u2;
+    kz_priest_layout(p,&x1,&y1,&u1);kz_priest_layout(q,&x2,&y2,&u2);
+    if(fabsf(x1-x2)<13.3f*(u1+u2) || y1!=y2)exit(679);
+    kz_priest_state[p].hover=2;
+    player_device_button_unpressed[p][3]=player_device_button_unpressed[q][0]=1;
+    kz_priest_input(p,a);kz_priest_input(q,b);
+    if(kz_priest_state[p].selected!=2 || kz_priest_state[q].selected!=5 ||
+       a[85]!=mana_a || b[85]!=mana_b)exit(680);
+    fprintf(trace,"PASS Priest simultaneous remapped wheels use independent keyboard and simulated gamepad, no cast on release\n");fflush(trace);
+    memcpy(a+242,ea,4);memcpy(b+242,eb,4);
+    memcpy(a+164,&am,2);memcpy(b+164,&bm,2);
+    a[65]=oa;a[66]=da;b[65]=ob;b[66]=db;b[204]=bc;b[73]=bl;b[88]=bi;
+    pause_active=pause;
+    player_device_xy[q][0]=oldaxis[0];player_device_xy[q][1]=oldaxis[1];
+    int slots[2]={p,q};
+    for(int j=0;j<2;j++){
+        int t=slots[j];
+        kz_priest_state[t]=prior[j];kz_priest_init[t]=init[j];kz_priest_room[t]=room[j];
+        local_player_character[t]=previous[j];player_device_type[t]=device[j];
+        player_device_inventory_toggle[t]=bags[j];
+    }
+}
+// Invoke shipped particle callbacks using the event/target fields normally set
+// by the collision engine. This does not exercise physical projectile travel.
+static int qa_rite_particle(const char *name,int owner) {
+    unsigned char *script=kz_priest_damage_asset(name);
+    for(int i=0;script && i<MAX_PARTICLE;i++){
+        unsigned short oi;
+        memcpy(&oi,main_particle_data[i]+76,2);
+        if(main_particle_on[i] && main_particle_script_start[i]==script && oi==owner)return i;
+    }
+    return -1;
+}
+static void qa_rite_particle_event(int i,unsigned char event,unsigned short target){
+    unsigned char *part=main_particle_data[i];
+    part[67]=event;
+    memcpy(part+62,&target,2);
+    fast_run_script(main_particle_script_start[i],FAST_FUNCTION_EVENT,part);
+}
+// Use before the Ward tests mutate caster HP, after starter callbacks.
+static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned char *hero) {
+    unsigned char *a=main_character_data[id],*foes[3];
+    int ids[3];
+    int bolt=qa_rite_particle("KZPBOLT",id);
+    int sanctuary=qa_rite_particle("KZPSANC",id);
+    if(bolt<0 || sanctuary<0)exit(664);
+    unsigned char prior[3]={a[80],a[81],a[82]};
+    float oldxyz[3];memcpy(oldxyz,a,sizeof oldxyz);
+    float front[2];memcpy(front,a+120,sizeof front);
+    unsigned char old_action=a[65],old_desired=a[66],old_mana=a[85];
+    float xyz[3]={4096.0f,4096.0f,30.0f};
+    const float east[2]={1.0f,0.0f};
+    memcpy(a,xyz,sizeof xyz);
+    memcpy(a+120,east,sizeof east);
+    memcpy(main_particle_data[sanctuary],xyz,sizeof xyz);
+    for(int j=0;j<3;j++){
+        global_spawn_class=0;
+        global_spawn_team=(j==0 ? a[78] : j==1 ? TEAM_NEUTRAL : TEAM_MONSTER);
+        foes[j]=obj_spawn(CHARACTER,xyz[0]+1+j*.25f,xyz[1],xyz[2],hero,MAX_CHARACTER);
+        if(!foes[j])exit(665);
+        ids[j]=(int)((foes[j]-main_character_data[0])/CHARACTER_SIZE);
+        foes[j][78]=(j==0 ? a[78] : j==1 ? TEAM_NEUTRAL : TEAM_MONSTER);
+        foes[j][79]=255;foes[j][65]=ACTION_STAND;foes[j][66]=ACTION_STAND;
+        const float fx=xyz[0]+1+j*.25f;memcpy(foes[j],&fx,4);foes[j][80]=40;foes[j][81]=0;foes[j][82]=30;
+        foes[j][97+DAMAGE_BASH]=0;
+    }
+    qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[0]);
+    if(!main_particle_on[bolt] || foes[0][82]!=30)exit(666);
+    qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[1]);
+    if(!main_particle_on[bolt] || foes[1][82]!=30)exit(667);
+    qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[2]);
+    if(foes[2][82]!=23)exit(668);
+    a[80]=40;a[81]=8;a[82]=24;
+    foes[0][81]=8;foes[0][82]=24;
+    for(int j=0;j<7 && main_particle_on[sanctuary];j++)
+        qa_rite_particle_event(sanctuary,EVENT_TIMER,MAX_CHARACTER);
+    fprintf(trace,"PRIEST_STARTER_EFFECTS enemy=%u neutral=%u own=%u ally=%u own_wound=%u ally_wound=%u\n",foes[2][82],foes[1][82],a[82],foes[0][82],a[81],foes[0][81]);fflush(trace);
+    if(a[82]+foes[0][82]!=56 || a[81]!=8 || foes[0][81]!=8 || foes[1][82]!=30 || foes[2][82]!=23)exit(669);
+    qa_priest_duo(trace,owner_slot,id,ids[0],a,foes[0]);
+    // Cast real Bless on the only nearby ally. It can neither buff the
+    // Priest nor benefit a nearby hostile. Feed an actual PARROW event
+    // identity through the native damage pipeline used by players' attacks.
+    a[65]=ACTION_STAND;a[66]=ACTION_STAND;
+    kz_priest_casting[owner_slot]=5;
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    kz_priest_casting[owner_slot]=0;
+    const unsigned int ally=ids[0], enemy=ids[2];
+    if(a[85]!=old_mana-2 || kz_priest_live_buff(ally)->bless_amount!=2 ||
+       kz_priest_live_buff(id)->bless_amount || kz_priest_live_buff(enemy)->bless_amount)exit(672);
+    unsigned char *arrow_script=kz_priest_damage_asset("PARROW");
+    if(!arrow_script)exit(673);
+    unsigned char *arrow=obj_spawn(PARTICLE,xyz[0],xyz[1],xyz[2],arrow_script,MAX_PARTICLE);
+    if(!arrow)exit(674);
+    const int arrow_index=(int)((arrow-main_particle_data[0])/PARTICLE_SIZE);
+    if(main_particle_script_start[arrow_index]!=arrow_script)exit(675);
+    arrow[67]=EVENT_HIT_CHARACTER;
+    global_attacker=(unsigned short)ally;
+    current_object_data=arrow;
+    if(kz_priest_damage_mod(enemy,7,0,DAMAGE_BASH,a[78])!=9 ||
+       kz_priest_damage_mod(enemy,7,0,DAMAGE_BASH,a[78])!=7)exit(676);
+    obj_destroy(arrow);
+    fprintf(trace,"PASS Priest Holy Bolt hostile-only and Sanctuary shared heal; Bless boosts ally archery once\n");fflush(trace);
+    a[65]=old_action;a[66]=old_desired;a[85]=old_mana;
+    a[80]=prior[0];a[81]=prior[1];a[82]=prior[2];
+    memcpy(a,oldxyz,sizeof oldxyz);
+    memcpy(a+120,front,sizeof front);
+    for(int j=0;j<3;j++)obj_destroy(foes[j]);
+}
+
 // Real spell callbacks in a separate disposable game process, never in the portable build.
 static void qa_priest_foundation(FILE *trace,int id) {
     unsigned char *a=main_character_data[id], *s=qa_window("WSTATUS");
@@ -15,7 +163,7 @@ static void qa_priest_foundation(FILE *trace,int id) {
     a[85]=0;
     fast_run_script(main_character_script_start[id],FAST_FUNCTION_REFRESH,a);
     if(a[83]!=6 || a[85]!=0)exit(648);
-    a[204]=2; a[88]=50; a[83]=20; a[84]=0; a[85]=20;
+    a[204]=2; a[88]=50; a[73]=5; a[83]=20; a[84]=0; a[85]=20;
     a[65]=1;a[66]=1; memset(a+194,0,4);
     unsigned char inv[16];memcpy(inv,a+224,sizeof inv);
     const int list[]={244,234,241,248,240,250};
@@ -37,6 +185,14 @@ static void qa_priest_foundation(FILE *trace,int id) {
     for(int t=0;t<MAX_LOCAL_PLAYER;t++)if(local_player_character[t]==id){p=t;break;}
     if(p<0 || !item_type_script[KZ_PRIEST_RITE])exit(649);
     kz_priest_sync(p,id,1);
+    const unsigned int masks[]={3,7,15,15,31,31,31,63};
+    for(int level=1;level<=8;level++){
+        a[73]=(unsigned char)level;
+        if(kz_priest_unlocked(a)!=masks[level-1])exit(670);
+    }
+    a[88]=9;
+    if(kz_priest_unlocked(a)!=27)exit(671);
+    a[88]=50;a[73]=5;
     kz_priest_casting[p]=1;
     fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
     fprintf(trace,"PRIEST_BOLT mana=%u action=%u\n",a[85],a[65]);fflush(trace);
@@ -51,6 +207,8 @@ static void qa_priest_foundation(FILE *trace,int id) {
     if(a[85]!=17 || a[84])exit(652);
     kz_priest_casting[p]=0;
     fprintf(trace,"PASS Priest starter Rites reserve mana only for a successful cast, no duplicate Sanctuary\n");fflush(trace);
+
+    qa_rite_starter_effects(trace,id,p,hero);
 
     // Verify the equipped gesture path against the real native input adapter.
     unsigned char olddev=player_device_type[p], oldeq=a[244];

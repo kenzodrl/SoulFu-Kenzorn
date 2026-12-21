@@ -140,6 +140,9 @@ Assert-GameEvidence wizard-mana '^PASS Wizard mana timer:'
 Assert-GameEvidence wizard-mana '^PASS town respawn restores full mana'
 Assert-GameEvidence priest '^PASS Priest spawns with six mana'
 Assert-GameEvidence priest '^PASS Wizard and Mystic legacy Fireball unchanged'
+Assert-GameEvidence priest '^PASS Priest simultaneous remapped wheels'
+Assert-GameEvidence priest '^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal'
+Assert-GameEvidence priest '^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration'
 foreach ($frame in 'armor-bag','armor-shop','armor-empty','weapon-bag','weapon-shop') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }

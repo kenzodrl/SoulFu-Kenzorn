@@ -12,8 +12,10 @@ static int kz_priest_area_cast[MAX_LOCAL_PLAYER];
 static unsigned int kz_priest_last_area[MAX_LOCAL_PLAYER];
 
 static unsigned int kz_priest_unlocked(const unsigned char *c) {
-    unsigned int slots=1u|2u|8u|16u; // Bolt, Sanctuary, Cleanse, Bless.
-    if(c[88]>=10)slots|=4u;
+    unsigned int slots=1u|2u; // Holy Bolt and Sanctuary at creation.
+    if(c[73]>=2 && c[88]>=10)slots|=4u;
+    if(c[73]>=3)slots|=8u;
+    if(c[73]>=5)slots|=16u;
     if(c[73]>=8 && c[88]>=35)slots|=32u;
     return slots;
 }
