@@ -113,7 +113,7 @@ int Draw(int panel, int actor)
     if(focus == 4)
       Caption(WHITE,3.15,"Needs poison")
     if(focus == 5)
-      Caption(WHITE,3.15,"Face an ally")
+      Caption(WHITE,3.15,"Ally or self")
     if(focus == 6)
       Caption(WHITE,3.15,"Nearby enemies")
   SystemSet(SYS_WINDOWSCALE,0,0,previous)
@@ -160,3 +160,25 @@ int Event()
   if(success)
     self.mana = self.mana-mana
   return success
+
+int BuffStatus(int actor)
+  int id
+  id = FindIndex(actor)
+  return SystemGet(SYS_PRIESTBUFF,id,id<<2)
+
+int BuffHud(int actor)
+  int info, charges, seconds
+  info = BuffStatus(actor)
+  charges = info & 3
+  seconds = info >> 2
+  if(charges)
+    Sheet(Glyph(3), 1.15, 2.45, 0.48, WHITE)
+    StringClear(String(0))
+    StringAppendNumber(String(0),charges,12)
+    WindowString(WHITE,1.9,2.0,String(0))
+  if(seconds)
+    Sheet(Glyph(5), 4.65, 2.45, 0.48, WHITE)
+    StringClear(String(0))
+    StringAppendNumber(String(0),seconds,12)
+    StringAppend(String(0),"s",12)
+    WindowString(WHITE,5.4,2.0,String(0))

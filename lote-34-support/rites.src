@@ -13,9 +13,8 @@ int Ward(int actor)
 int Bless(int actor)
   int ally
   ally = FindByIndex(AcquireTarget(ACQUIRE_SEE_FRIENDLY | ACQUIRE_STANDING_ONLY, NULL, 8.0))
-  if(!ally || ally == actor)
-    LocalMessage("Priest","Face a nearby ally to Bless them.")
-    return FALSE
+  if(!ally)
+    ally = actor
   if(!SystemGet(SYS_PRIESTBUFF,FindIndex(actor),(FindIndex(ally)<<2)|2))
     LocalMessage("Priest","A stronger Bless is already active.")
     return FALSE

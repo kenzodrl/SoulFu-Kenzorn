@@ -132,8 +132,8 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     fprintf(trace,"PRIEST_STARTER_EFFECTS enemy=%u neutral=%u own=%u ally=%u own_wound=%u ally_wound=%u\n",foes[2][82],foes[1][82],a[82],foes[0][82],a[81],foes[0][81]);fflush(trace);
     if(a[82]+foes[0][82]!=56 || a[81]!=8 || foes[0][81]!=8 || foes[1][82]!=30 || foes[2][82]!=23)exit(669);
     qa_priest_duo(trace,owner_slot,id,ids[0],a,foes[0]);
-    // Cast real Bless on the only nearby ally. It can neither buff the
-    // Priest nor benefit a nearby hostile. Feed an actual PARROW event
+    // Bless prefers a valid ally. Neither the caster nor a nearby hostile
+    // receives that cast. Feed a real PARROW event
     // identity through the native damage pipeline used by players' attacks.
     a[65]=ACTION_STAND;a[66]=ACTION_STAND;
     kz_priest_casting[owner_slot]=5;
@@ -153,7 +153,28 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     current_object_data=arrow;
     if(kz_priest_damage_mod(enemy,7,0,DAMAGE_BASH,a[78])!=9 ||
        kz_priest_damage_mod(enemy,7,0,DAMAGE_BASH,a[78])!=7)exit(676);
+    foes[0][78]=TEAM_NEUTRAL;
+    a[85]=8;
+    kz_priest_casting[owner_slot]=5;
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    kz_priest_casting[owner_slot]=0;
+    if(a[85]!=6 || kz_priest_live_buff(id)->bless_amount!=2 ||
+       (kz_priest_buff_apply(id,id,0)>>2)!=8u)exit(710);
+    global_attacker=(unsigned short)id;
+    current_object_data=arrow;
+    if(kz_priest_damage_mod(enemy,7,0,DAMAGE_BASH,a[78])!=9)exit(711);
+    if(!kz_priest_buff_apply(id,id,1) || (kz_priest_buff_apply(id,id,0)&3u)!=3u)exit(712);
+    if(kz_ward_absorb(kz_priest_live_buff(id),main_game_frame,7,1)!=2u ||
+       (kz_priest_buff_apply(id,id,0)&3u)!=2u)exit(713);
+    unsigned int old_frames=main_game_frame;
+    main_game_frame+=KZ_BLESS_FRAMES;
+    if(kz_priest_buff_apply(id,id,0)!=2u)exit(714);
+    main_game_frame=old_frames+KZ_WARD_FRAMES;
+    if(kz_priest_buff_apply(id,id,0))exit(715);
+    main_game_frame=old_frames;
+    kz_priest_clear_buff(id);
     obj_destroy(arrow);
+    fprintf(trace,"PASS Priest self Bless boosts physical attacks; HUD charges and timer expire correctly\n");fflush(trace);
     fprintf(trace,"PASS Priest Holy Bolt hostile-only and Sanctuary shared heal; Bless boosts ally archery once\n");fflush(trace);
     a[65]=old_action;a[66]=old_desired;a[85]=old_mana;
     a[80]=prior[0];a[81]=prior[1];a[82]=prior[2];

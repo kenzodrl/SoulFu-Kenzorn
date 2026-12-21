@@ -14,7 +14,7 @@ static int qa_progress_ammo(unsigned char *p,int item){
     return qa_shots_left(p,item);
 }
 
-static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3],int kit){
+static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3],int kit,int priest_test){
     // IDs from DEFINE.TXT and the Kenzorn item registry, in class order.
     const int late_weapon[]={160,245,208,132,59,160,224,149};
     unsigned char *c=qa_field_spawn("CPLAYER",cls,TEAM_GOOD,id,pos);
@@ -48,6 +48,7 @@ static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3],int 
         int stat=86+(n&1);
         if(cls==1 || cls==3)stat=(c[88]<35)?88:87;
         if(cls==4)stat=87;
+        if(priest_test && cls==2)stat=c[88]<35?88:86;
         if(c[stat]>=50)stat=(c[87]<50)?87:86;
         if(c[stat]>=50)exit(581);
         c[stat]++;
@@ -83,11 +84,14 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
     unsigned moved=0,damage_trials=0;
     int trials=0;
     unsigned actual_casts[8]={0};
+    const int priest_test=mode==7;
+    unsigned actual_rite[7]={0};
     for(int cls=0;cls<8;cls++){
-    if((mode==2 && cls!=2 && cls!=5) || (mode>=3 && cls!=3))continue;
-    for(int seed=0;seed<3;seed++)for(int arm_mode=1;arm_mode<=(mode>=3?3:2);arm_mode++){
-        int party=mode>=3?1:mode==2?2:arm_mode;
-        int support=mode==2 && arm_mode==2;
+    if(priest_test ? cls>2 : ((mode==2 && cls!=2 && cls!=5) || (mode>=3 && cls!=3)))continue;
+    const int arms=priest_test?(cls==2?4:1):(mode>=3?3:2);
+    for(int seed=0;seed<(priest_test?5:3);seed++)for(int arm_mode=1;arm_mode<=arms;arm_mode++){
+        int party=priest_test?(arm_mode>=3?2:1):mode>=3?1:mode==2?2:arm_mode;
+        int support=priest_test?!(arm_mode&1):mode==2 && arm_mode==2;
         qa_field_clear();
         main_game_frame=1000;global_luck_timer=0;
         unsigned seed_base=719u*(seed+1);
@@ -96,8 +100,8 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
         local_player_character[1]=MAX_CHARACTER;
         next_random=seed_base%max_random;
         float pos[3]={center[0]-7,center[1]-1.5f,center[2]};
-        QaProgressHero heroes[2]={qa_progress_hero(cls,id,mode>=3?10:tier,pos,mode>=3?0:mode),{0}};
-        if(mode>=3){
+        QaProgressHero heroes[2]={qa_progress_hero(cls,id,mode>=3 && !priest_test?10:tier,pos,mode>=3?0:mode,priest_test),{0}};
+        if(mode>=3 && !priest_test){
             QaProgressHero *g=&heroes[0];
             unsigned char *actor=g->actor;
             const int weapons[]={8,132,133}; // Gonne, Sniper, Bazooka
@@ -122,7 +126,7 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
         if(party==2){
             pos[1]+=3.f;
             next_random=(seed_base+103u)%max_random;
-            heroes[1]=qa_progress_hero(0,partner,tier,pos,0);
+            heroes[1]=qa_progress_hero(0,partner,tier,pos,0,0);
         }
         int foe[2]={0},arm[2]={0},shield[2]={0},hp[2]={0},remaining[2]={0};
         float foe_pos[2][2];
@@ -142,9 +146,48 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
         }
         local_player_character[1]=(party==2)?partner:MAX_CHARACTER;
         character_bone_frame_all();
+        if(priest_test && cls==2){
+            // Each seed begins without cooldowns or effects carried between arms.
+            kz_priest_init[0]=0;
+            kz_priest_sync(0,id,1);
+        }
+        int rite_trial[7]={0};
+        int hp1_start=heroes[0].hp,hp2_start=heroes[1].hp;
         next_random=(seed_base+333u)%max_random;
         for(int tick=1;tick<=375;tick++){
             QaProgressHero *a=&heroes[0],*mate=&heroes[1];
+            if(priest_test && cls==2 && support && a->alive &&
+               tick-last_attempt>=60 && (a->actor[65]==ACTION_STAND || a->actor[65]==ACTION_WALK)){
+                unsigned char *c=a->actor;
+                unsigned char *recipient=party==2 && mate->alive?mate->actor:c;
+                const int recipient_id=recipient==c?id:partner;
+                const int close=recipient==c || qa_distance_sq(c,recipient)<25.f;
+                unsigned char *target=main_character_data[foe[0]];
+                int spell=0;
+                if(close && (c[82]+2<=c[80] || (recipient!=c && recipient[82]+2<=recipient[80])) && c[85]>=2)
+                    spell=2;
+                else if(tier>=5 && close && c[85]>=2 && !(kz_priest_buff_apply(recipient_id,recipient_id,0)>>2))
+                    spell=5;
+                else if(tier>=2 && close && c[85]>=2 && !(kz_priest_buff_apply(recipient_id,recipient_id,0)&3u) &&
+                        (!rite_trial[3] || recipient[82]+2<=recipient[80]))
+                    spell=3;
+                else if(c[85] && qa_distance_sq(c,target)<130.f && (party==1 || c[85]>2))
+                    spell=1;
+                if(spell){
+                    unsigned char *face=(spell==1 || recipient==c)?target:recipient;
+                    float x,y,tx,ty;
+                    memcpy(&x,c,4);memcpy(&y,c+4,4);memcpy(&tx,face,4);memcpy(&ty,face+4,4);
+                    float angle=atan2f(ty-y,tx-x), front[2]={cosf(angle),sinf(angle)};
+                    unsigned short facing=(unsigned short)(int)(angle*10430.37835f);
+                    memcpy(c+120,front,8);memcpy(c+56,&facing,2);
+                    const int mp=c[85];
+                    kz_priest_casting[0]=spell;
+                    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,c);
+                    kz_priest_casting[0]=0;
+                    if(c[85]<mp){cast++;rite_trial[spell]++;if(!first_cast)first_cast=tick;}
+                    last_attempt=tick;
+                }
+            }
             // Target the local ally through the native enchantment callback.
             // Only the scripted target selection is injected, not the effect.
             if(support && a->alive && mate->alive && cls==5 && tick==1){
@@ -156,7 +199,7 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
             }
             // Use the real Kiss special while close to a wounded ally.
             // The heart must travel and collide normally to restore HP.
-            if(support && a->alive && mate->alive && cls==2 &&
+            if(!priest_test && support && a->alive && mate->alive && cls==2 &&
                mate->hp<mate->actor[80] && a->hp>2 && tick-last_attempt>=40 &&
                (a->actor[65]==ACTION_STAND || a->actor[65]==ACTION_WALK) &&
                qa_distance_sq(a->actor,mate->actor)<36.f){
@@ -241,17 +284,26 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
         if(enemy_moved>.25f)moved++;
         if(dealt)damage_trials++;
         fprintf(log,"PROGRESSION level=%d class=%s seed=%d party=%d weapon=%d str=%d dex=%d int=%d mana=%d ammo=%d enemy_hp=%d enemies=%d foe=%d.%d.%d,%d.%d.%d ticks=%d first=%d damage=%d kills=%d p1_hp=%d p1_hurt=%d p1_ammo_spent=%d p2_hp=%d p2_hurt=%d p2_ammo_spent=%d mode=%d support=%d casts=%d first_cast=%d p2_healed=%d walk=%.2f p2_walk=%.2f enemy_move=%.2f\n",
-            mode>=3?10:tier,qa_kit_name[cls],seed,party,h->weapon,h->stats[0],h->stats[1],h->stats[2],h->mana,h->start_ammo,initial,count,
+            mode>=3 && !priest_test?10:tier,qa_kit_name[cls],seed,party,h->weapon,h->stats[0],h->stats[1],h->stats[2],h->mana,h->start_ammo,initial,count,
             hp[0],arm[0],shield[0],hp[1],arm[1],shield[1],steps,first,dealt,kills,h->hp,h->incoming,h->spent,
             b->hp,b->incoming,b->spent,mode,support,cast,first_cast,p2_healed,h->moved,b->moved,enemy_moved);
         fflush(log);
         actual_casts[cls]+=cast;
+        if(priest_test){
+            fprintf(log,"PRIEST_MATCH tier=%d cls=%d seed=%d party=%d rites=%d hp1_start=%d hp1=%d hp2_start=%d hp2=%d hurt1=%d hurt2=%d healed2=%d kills=%d damage=%d foe_hp=%d ticks=%d bolt=%d sanctuary=%d ward=%d bless=%d mp_left=%u\n",
+                tier,cls,seed,party,support,hp1_start,h->hp,hp2_start,b->hp,h->incoming,b->incoming,p2_healed,kills,dealt,initial,steps,rite_trial[1],rite_trial[2],rite_trial[3],rite_trial[5],cls==2 && h->alive?h->actor[85]:0);
+            fflush(log);
+            for(int i=1;i<=6;i++)actual_rite[i]+=rite_trial[i];
+        }
         trials++;
     }
     }
     local_player_character[1]=MAX_CHARACTER;
-    if(trials!=(mode==2?12:mode>=3?9:48) || !moved || !damage_trials)exit(585);
-    if(mode==0)fprintf(log,"PASS progression level=%d trials=%d enemies_moved=%u with_damage=%u\n",tier,trials,moved,damage_trials);
+    if(trials!=(priest_test?30:mode==2?12:mode>=3?9:48) || !moved || !damage_trials)exit(585);
+    if(priest_test){
+        if(!actual_casts[2] || (tier>=5 && !actual_rite[5]))exit(720);
+        fprintf(log,"PASS measured Priest tier=%d trials=%d casts=%u\n",tier,trials,actual_casts[2]);
+    } else if(mode==0)fprintf(log,"PASS progression level=%d trials=%d enemies_moved=%u with_damage=%u\n",tier,trials,moved,damage_trials);
     else fprintf(log,"PASS focused mode=%d trials=%d enemies_moved=%u with_damage=%u kiss=%u deflect=%u\n",
                  mode,trials,moved,damage_trials,actual_casts[2],actual_casts[5]);
     fflush(log);

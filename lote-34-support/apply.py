@@ -47,3 +47,14 @@ sub(src/'runsrc.c','                    case SYS_PRIESTWHEEL:',
 p=data/'KZPRITES.SRC'
 sub(p,'int Event()',
     (here/'rites.src').read_text('latin1')+'\n'+(here/'cleanse.src').read_text('latin1')+'\nint Event()')
+
+# Compact status row uses the receiving local player's HUD, including non-Priests.
+p=data/'WSTATUS.SRC'
+sub(p,'    size = 2\n    if(gem0)\n',
+    '    size = 2\n'
+    '    if(!gem0 && KZPRITES.BuffStatus(binding))\n'
+    '      size = 3.35\n'
+    '    if(gem0)\n')
+sub(p,'        WSTATUS.DrawStatusBar(6.5, 1.0, MANA_BLUE, binding.mana, binding.manamax, binding.manatap, FALSE)\n',
+    '        WSTATUS.DrawStatusBar(6.5, 1.0, MANA_BLUE, binding.mana, binding.manamax, binding.manatap, FALSE)\n'
+    '      KZPRITES.BuffHud(binding)\n')

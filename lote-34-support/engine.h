@@ -23,10 +23,18 @@ static unsigned int kz_priest_buff_apply(int source,int target,int role) {
     if(source<0 || source>=MAX_CHARACTER || target<0 || target>=MAX_CHARACTER ||
        !main_character_on[source] || !main_character_on[target])return 0;
     unsigned char *a=main_character_data[source], *b=main_character_data[target];
+    if(role==0 && source==target && b[82]){
+        const KzPriestBuffs *s=kz_priest_live_buff(target);
+        const unsigned int elapsed=main_game_frame-s->bless_set;
+        const unsigned int seconds=s->bless_amount && elapsed<KZ_BLESS_FRAMES ?
+            (KZ_BLESS_FRAMES-elapsed+59u)/60u:0;
+        return (seconds<<2) |
+            (kz_buff_live(main_game_frame,s->ward_set,KZ_WARD_FRAMES)?s->ward_left:0u);
+    }
     if(a[204]!=2 || !a[82] || !b[82] || a[78]!=b[78] || a[78]==TEAM_NEUTRAL)return 0;
     KzPriestBuffs *s=kz_priest_live_buff(target);
     if(role==1)return kz_ward_apply(s,main_game_frame,a[88]);
-    if(role==2 && source!=target)return kz_bless_apply(s,main_game_frame,a[88]);
+    if(role==2)return kz_bless_apply(s,main_game_frame,a[88]);
     return 0;
 }
 static unsigned char *kz_priest_damage_asset(const char *name) {

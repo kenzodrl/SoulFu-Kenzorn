@@ -334,6 +334,13 @@ static void qa_tick(void) {
                 QA_NEXT(30,"focused class session complete");
                 break;
             }
+            if(loading && (!strcmp(getenv("KZ_RELOAD"),"priest-bal1") ||
+                           !strcmp(getenv("KZ_RELOAD"),"priest-bal10"))){
+                int tier=!strcmp(getenv("KZ_RELOAD"),"priest-bal1")?1:10;
+                qa_run_progression_trial(trace,id,tier,7);
+                QA_NEXT(30,"Priest balance session complete");
+                break;
+            }
             if(loading && !strncmp(getenv("KZ_RELOAD"),"progress",8)){
                 const char *phase=getenv("KZ_RELOAD");
                 int tier=!strcmp(phase,"progress1")?1:!strcmp(phase,"progress5")?5:
