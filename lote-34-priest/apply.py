@@ -45,16 +45,18 @@ end = source.index(b"  if(self.class == CLASS_GNOME)\n", begin)
 old = source[begin:end]
 if old.count(b"    self.manamax = 0\n") != 1:
     raise SystemExit("Missing Priest starting mana anchor")
-actor.write_bytes(source[:begin] + old.replace(b"    self.manamax = 0\n", b"    self.manamax = 6\n") + source[end:])
+new = old.replace(b"self.hitsmax + self.manamax + 8", b"self.hitsmax + 7").replace(b"self.dex + 6", b"self.dex + 4").replace(b"self.int + 6", b"self.int + 12").replace(b"self.manamax = 0", b"self.manamax = 8").replace(b"Bonus of 30", b"Support starting attributes")
+actor.write_bytes(source[:begin] + new + source[end:])
 
 # Loaded legacy Healers had a zero-sized pool; do not refill a depleted pool.
 tweak(actor,
       b"int Refresh()\n  int self\n  self = FindSelf()\n",
       b"int Refresh()\n  int self\n  self = FindSelf()\n"
       b"  if(self.class == CLASS_HEALER && self.hits > 0 && self.manamax == 0)\n"
-      b"    self.manamax = 6\n"
+      b"    self.manamax = 8\n"
       b"    self.manatap = 0\n"
-      b"    self.mana = 6\n")
+      b"    self.mana = 8\n"
+      b"  KZPRIEST.MigrateRites(self)\n")
 
 # Gate item actions, not possession, selling or trading.
 helper = b"""int IsPriest(int actor)
@@ -62,6 +64,38 @@ helper = b"""int IsPriest(int actor)
     if(actor.class == CLASS_HEALER)
       return CharacterScriptFile(FindIndex(actor)) == "FILE:CPLAYER.RUN"
   return FALSE
+
+int FindRiteSlot(int actor, int item)
+  int i
+  i = 242
+  while(i < 246)
+    if(FileReadByte(actor,i) == item)
+      return i
+    i++
+  i = 224
+  while(i < 240)
+    if(FileReadByte(actor,i) == item)
+      return i
+    i++
+  return 0
+
+int MigrateRites(int actor)
+  int kiss, rite
+  if(!IsPriest(actor))
+    return FALSE
+  kiss = FindRiteSlot(actor,ITEM_KISS)
+  if(!kiss)
+    return FALSE
+  rite = FindRiteSlot(actor,ITEM_PRIEST_RITES)
+  if(!rite)
+    rite = kiss
+    FileWriteByte(actor,rite,ITEM_PRIEST_RITES)
+  else
+    FileWriteByte(actor,kiss,ITEM_NONE)
+  if(rite >= 224 && rite < 240 && actor.eqspec2 == ITEM_TALK)
+    FileWriteByte(actor,rite,ITEM_TALK)
+    actor.eqspec2 = ITEM_PRIEST_RITES
+  return TRUE
 
 int LegacyOrb(int item)
   return item >= ITEM_SPELL_MISSILE && item <= ITEM_SPELL_ICE_BRAND
@@ -116,4 +150,4 @@ for script in sorted(scripts):
         extra = "    ButtonHandled()\n" if name == "Event" else ""
         body = patch_function(body, name, f"  if({cond})\n{extra}    return {result}\n")
     path.write_text(body, encoding="latin1")
-print(f"Priest foundation: English name, base mana 6, {len(entries)} orb entries across {len(scripts)} scripts")
+print(f"Priest foundation: English name, base mana 8, {len(entries)} orb entries across {len(scripts)} scripts")

@@ -170,16 +170,25 @@ static void qa_priest_foundation(FILE *trace,int id) {
     if(!hero || !s)exit(641);
     global_spawn_class=2;global_spawn_team=TEAM_GOOD;
     unsigned char *fresh=obj_spawn(CHARACTER,0,0,20,hero,MAX_CHARACTER);
-    if(!fresh || fresh[204]!=2 || fresh[83]!=6 || fresh[84] || fresh[85]!=6 || fresh[225]!=KZ_PRIEST_RITE || fresh[230]!=4)exit(642);
+    if(!fresh || fresh[204]!=2 || fresh[83]!=8 || fresh[84] || fresh[85]!=8 ||
+       fresh[225]!=2 || fresh[230]==4 || fresh[244]!=1 || fresh[245]!=KZ_PRIEST_RITE ||
+       fresh[86]<10 || fresh[86]>14 || fresh[87]<4 || fresh[87]>8 || fresh[88]<12 || fresh[88]>16 ||
+       fresh[80]<7 || fresh[80]>11)exit(642);
+    unsigned char *icon=kz_lookup((const KzByte*)"=IPRITES",SDF_FILE_IS_RGB);
+    if(!icon || item_type_icon[KZ_PRIEST_RITE]!=icon)exit(705);
+    fprintf(trace,"PASS Priest Rites native inventory glyph and starting loadout HP=%u mana=%u STR=%u DEX=%u INT=%u\n",
+        fresh[80],fresh[83],fresh[86],fresh[87],fresh[88]);fflush(trace);
     obj_destroy(fresh);
     // Exercise the live player callback with an old save's zero-sized mana pool.
     a[204]=2;a[83]=0;a[84]=0;a[85]=0;
+    a[225]=KZ_PRIEST_RITE;a[230]=4;a[245]=2;
     fast_run_script(main_character_script_start[id],FAST_FUNCTION_REFRESH,a);
     fprintf(trace,"PRIEST_MIGRATE hp=%u max=%u mana=%u lock=%u\n",a[82],a[83],a[85],a[84]);fflush(trace);
-    if(a[83]!=6 || a[84] || a[85]!=6)exit(647);
+    if(a[83]!=8 || a[84] || a[85]!=8 || a[225]!=2 || a[230]!=0 || a[245]!=KZ_PRIEST_RITE)exit(647);
+    fprintf(trace,"PASS Priest legacy Kiss removed, Talk preserved, Rites equipped\n");fflush(trace);
     a[85]=0;
     fast_run_script(main_character_script_start[id],FAST_FUNCTION_REFRESH,a);
-    if(a[83]!=6 || a[85]!=0)exit(648);
+    if(a[83]!=8 || a[85]!=0 || a[245]!=KZ_PRIEST_RITE)exit(648);
     a[204]=2; a[88]=50; a[73]=5; a[83]=20; a[84]=0; a[85]=20;
     a[65]=1;a[66]=1; memset(a+194,0,4);
     unsigned char inv[16];memcpy(inv,a+224,sizeof inv);
@@ -195,7 +204,7 @@ static void qa_priest_foundation(FILE *trace,int id) {
     global_item_index=241;
     fast_run_script(item_type_script[241],FAST_FUNCTION_DIRECTUSAGE,s);
     if(a[85]!=20 || a[84] || enchant_cursor_active || memcmp(inv,a+224,sizeof inv))exit(645);
-    fprintf(trace,"PASS Priest spawns with six mana, blocks Fireball, Animate Dead, Enchant, Portal, Teleport and Firestorm without mutation\n");fflush(trace);
+    fprintf(trace,"PASS Priest spawns with support attributes, blocks Fireball, Animate Dead, Enchant, Portal, Teleport and Firestorm without mutation\n");fflush(trace);
 
     // Real compiled Rite callbacks; use the real local owner/room binding.
     int p=-1;

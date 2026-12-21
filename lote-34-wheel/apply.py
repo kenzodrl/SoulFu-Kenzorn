@@ -36,9 +36,11 @@ sub(p,'int on_dial=kz_wheel_input(i,character_data);',
       '                    if(kz_priest_init[i]) on_dial |= kz_priest_input(i,character_data);')
 sub(data/'DEFINE.TXT','// 5 is unused\n#define ITEM_HIDE', '#define ITEM_PRIEST_RITES     5\n#define ITEM_HIDE')
 sub(data/'ITEMREG.SRC','  // 5 is unused\n  RegisterItem(ITEM_HIDE',
-    '  RegisterItem(ITEM_PRIEST_RITES,    "FILE:KZPRITES.RUN","FILE:=KPBOLT.RGB", NULL, -1, ITEM_FLAG_ITEM, 0, 0, 0, 0, 0)\n  RegisterItem(ITEM_HIDE')
+    '  RegisterItem(ITEM_PRIEST_RITES,    "FILE:KZPRITES.RUN","FILE:=IPRITES.RGB", NULL, -1, ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL, 0, 0, 0, 0, 0)\n  RegisterItem(ITEM_HIDE')
 sub(data/'CPLAYER.SRC','    self.item01 = ITEM_KISS\n    self.item02 = ITEM_HEAL\n    self.item03 = ITEM_HEAL\n    self.item04 = ITEM_HEAL\n    self.item05 = ITEM_FOOD\n',
-                       '    self.item01 = ITEM_PRIEST_RITES\n    self.item02 = ITEM_HEAL\n    self.item03 = ITEM_HEAL\n    self.item04 = ITEM_HEAL\n    self.item05 = ITEM_FOOD\n    self.item06 = ITEM_KISS\n')
+                       '    self.item01 = ITEM_TALK\n    self.item02 = ITEM_HEAL\n    self.item03 = ITEM_HEAL\n    self.item04 = ITEM_HEAL\n    self.item05 = ITEM_FOOD\n')
+sub(data/'CPLAYER.SRC','  self.eqspec2 = ITEM_TALK\n  self.item00 = ITEM_PRAY',
+    '  self.eqspec2 = ITEM_TALK\n  if(self.class == CLASS_HEALER)\n    self.eqspec2 = ITEM_PRIEST_RITES\n  self.item00 = ITEM_PRAY')
 sub(data/'WSTATUS.SRC','        KZWHEEL.Draw(self, binding, player)\n',
     '        KZWHEEL.Draw(self, binding, player)\n'
     '    if(binding.class == CLASS_HEALER && !gem0 && !gem3)\n'
@@ -54,3 +56,20 @@ for icon in assets:
     assert raw[:4]==b'\x0a\x05\x01\x08' and raw[-769:-765]==b'\x0c\xff\x00\xff'
     assert not (data/icon['name']).exists()
     (data/icon['name']).write_bytes(raw)
+
+# Power-of-two native icon with a gold cross, independent from wheel glyphs.
+p = [[0]*32 for _ in range(32)]
+for y in range(3,29):
+    for x in range(4,28):
+        d = abs(x-16)+abs(y-15)
+        if d <= 14:
+            p[y][x] = 1 if d >= 13 else 2
+        if ((14 <= x <= 17 and 7 <= y <= 24) or (8 <= x <= 23 and 12 <= y <= 15)) and d <= 12:
+            p[y][x] = 3 if x == 14 or y == 12 else 4
+h = bytearray(128)
+h[:4] = bytes((10,5,1,8))
+h[8] = h[10] = 31
+h[12] = h[14] = 72
+h[65:69] = bytes((1,32,0,1))
+palette = bytes.fromhex("ff00ff 333040 49304f d6a948 ffe8a0") + bytes(251*3)
+(data/'=IPRITES.PCX').write_bytes(h + bytes(v for row in p for v in row) + bytes((12,)) + palette)
