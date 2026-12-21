@@ -19,17 +19,10 @@ static int kz_wheel_angle(float x,float y,int last) {
     return 1+(((int)(t+.5f))&15);
 }
 static void kz_wheel_layout(int p,float *x,float *y,float *u) {
-    int n=0,index=0;
-    for(int k=0;k<MAX_LOCAL_PLAYER;k++)if(kz_wheels[k].open){
-        if(k<p)index++;
-        n++;
-    }
-    *x=virtual_x*.5f;*y=133.0f;*u=fminf(8.0f,virtual_x/29.0f);
-    if(n>1){
-        *x=virtual_x*((index&1)?.75f:.25f);
-        *u=fminf(6.5f,virtual_x/58.0f);
-        if(n>2){*y=index<2?66.5f:199.5f;*u=fminf(*u,3.98f);}
-    }
+    // Fixed player corners: opening another wheel never moves an active one.
+    *u=fminf(3.6f,virtual_x/58.0f);
+    *x=(p&1)?virtual_x-14.0f*(*u):14.0f*(*u);
+    *y=p<2?17.0f*(*u):266.0f-17.0f*(*u);
 }
 // Query from the active character or status script. Read geometry from
 // the same layout as the pointer test, including on widescreen displays.
