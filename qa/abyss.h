@@ -1,5 +1,5 @@
 // A route proof, not a campaign playthrough. Follow the generated graph,
-// send facing, contact, keys and lethal blows to the engine.
+// supply facing, contact, shopping funds and lethal blows.
 // Do not alter the graph, boss scripts, trap, gate or map completion bits.
 static int qa_room_script(const char *name,int id){
     unsigned char *e=sdf_find_filetype((char*)name,SDF_FILE_IS_RUN);
@@ -15,7 +15,7 @@ static int qa_room_door(int dst){
 #include "shutters.h"
 
 // Use real door and switch callbacks wherever the room supplies them.
-// Scripted contacts and supplied keys still bypass navigation and loot.
+// Scripted contacts and supplied funds still bypass navigation and loot.
 static int qa_try_open(FILE *log,int player,int door){
     unsigned char *d=main_character_data[door],*h=main_character_data[player];
     int type=d[240]>>6,plate=-1;
@@ -66,14 +66,28 @@ static int qa_route(FILE *log,int player,int *before){
     for(int n=to;n!=start;n=via[n])path[len++]=n;
     if(before)*before=via[to];
     int levels=1<<map_room_data[start][12],keys=0,buttons=0;
+    // Record only initial hostile inventories before each exit. No pickups,
+    // future wave spawns, optional chests, sales or rewards are assumed.
+    int foes=0,coins=0,carried=0;
     for(int k=len-1;k>=0;k--){
+        if(!home && purse){
+            for(int n=0;n<MAX_CHARACTER;n++){
+                if(!qa_lock_visible(n) || qa_room_script("CCHESTA",n))continue;
+                unsigned char *m=main_character_data[n];
+                foes++;coins+=kz_word(m+188);carried+=m[190];
+            }
+        }
         int next=path[k],door=qa_room_door(next);
         fprintf(log,"ROUTE %d -> %d door=%d level=%d\n",map_current_room,next,door,map_room_data[next][12]);fflush(log);
         if(door<0)exit(404);
         unsigned char *d=main_character_data[door];
         if(d[66]!=ACTION_KNOCK_OUT){
             int source=qa_try_open(log,player,door);
-            if(source==1)keys++;
+            if(source==1){
+                keys++;
+                if(!home && purse)
+                    fprintf(log,"SUPPLY gate=%d room=%u foes=%d coins=%d carried=%d\n",keys,map_current_room,foes,coins,carried);
+            }
             else if(source==2)buttons++;
             else if(source==3)shutters++;
             else exit(461);

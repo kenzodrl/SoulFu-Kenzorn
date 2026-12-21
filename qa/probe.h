@@ -505,7 +505,27 @@ static void qa_tick(void) {
     case 45:
         if(actor && frames>6) {
             qa_key_purchase(trace,id);
-            QA_NEXT(43,"paid for route keys before departure");
+            memcpy(start,actor,sizeof start);
+            expected[0]=actor[190];
+            QA_NEXT(46,"paid for route keys before departure");
+        }
+        break;
+    case 46:
+        if(actor){
+            float pos[2];memcpy(pos,actor,sizeof pos);
+            float x=pos[0]-start[0], y=pos[1]-start[1];
+            unsigned char *status=qa_window("WSTATUS");
+            if(!status || !actor[82] || map_current_room!=0 || actor[190]!=expected[0] || kz_word(actor+188))exit(555);
+            if(!status[23] && x*x+y*y>4.f){
+                key_down[move]=FALSE;key_unpressed[move]=TRUE;
+                if(status[12] || status[13] || status[14] || status[15] || status[43] ||
+                   status[29] || !player_device_controls_active[0])exit(556);
+                fprintf(trace,"SHOPWALK dx=%.2f dy=%.2f keys=%u\n",x,y,actor[190]);
+                QA_NEXT(43,"walked out of shop with HUD clear and keys retained");
+            }else{
+                if(frames>180)exit(557);
+                key_down[move]=TRUE;
+            }
         }
         break;
     case 44:

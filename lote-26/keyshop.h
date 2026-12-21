@@ -18,5 +18,12 @@ static void qa_key_purchase(FILE *out,int player){
     qa_town_press(9,0);
     if(actor[190]!=owned+count || kz_word(actor+188)!=0)exit(529);
     fprintf(out,"KEYSHOP start=%d plan=%d coins=%d bought=%d refused_at_zero=1\n",owned,plan,supplied,count);fflush(out);
-    s[23]=0;s[14]=0;s[43]=0;
+    // Leave keyboard selection through the normal inventory action. The
+    // merchant panel should stay open until we actually walk away.
+    unsigned char *script=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    if(!script || !s[43] || !s[14])exit(553);
+    player_device_inventory_toggle[0]=TRUE;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    player_device_inventory_toggle[0]=FALSE;
+    if(s[43] || !player_device_controls_active[0] || !s[23])exit(554);
 }

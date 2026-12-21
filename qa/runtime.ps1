@@ -125,6 +125,7 @@ foreach ($image in 'partial-town','rematch','victory-town','cleared') {
 foreach ($phase in 'abyss','retreat') {
     Assert-GameEvidence $phase '^KEYSHOP .*refused_at_zero=1'
     Assert-GameEvidence $phase '^PASS paid for route keys before departure'
+    Assert-GameEvidence $phase '^PASS walked out of shop with HUD clear and keys retained'
 }
 Assert-GameEvidence damaged '^KEYPATH seed=' 33
 if ((Get-FileHash "$dir/stone-before.bmp").Hash -eq (Get-FileHash "$dir/stone-after.bmp").Hash) {

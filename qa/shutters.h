@@ -1,5 +1,5 @@
 // Diagnostic executable only. Advance the room's own trap and lock scripts.
-// The test provides contact, lethal hits, keys and selected timer callbacks.
+// The test provides contact, lethal hits and selected timer callbacks.
 // No actor, flag or timer on a gate is written by this fixture.
 static int qa_controller(int i,const char *name){
     if(!main_particle_on[i])return 0;
