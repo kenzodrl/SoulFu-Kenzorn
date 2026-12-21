@@ -8,6 +8,7 @@ on:
       - lote-29-quick-refill
       - lote-30-class-baseline
       - 'lote-30-fast-*'
+      - lote-30-targeted-classes
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -340,7 +341,7 @@ jobs:
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
           path: source-tree/SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
@@ -367,7 +368,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
@@ -426,7 +427,7 @@ jobs:
           name: regression-tools
           path: game
       - name: Measure class progression in solo and two-player encounters
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-')) }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-') || (github.event_name == 'workflow_dispatch' && github.ref_name == 'lote-30-targeted-classes')) }}
         shell: pwsh
         run: |
           ./project/qa/runtime.ps1 -ProgressionOnly
@@ -434,7 +435,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Class progression evidence failed verification" }
           Get-Content ./progression/summary.md
       - name: Retain class progression evidence
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-')) }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-') || (github.event_name == 'workflow_dispatch' && github.ref_name == 'lote-30-targeted-classes')) }}
         uses: actions/upload-artifact@v4
         with:
           name: class-progression
@@ -443,12 +444,30 @@ jobs:
             progression/summary.md
             progression/BUILD-COMMIT.txt
           if-no-files-found: warn
+      - name: Compare level-10 equipment and duo support
+        if: ${{ github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes' }}
+        shell: pwsh
+        run: |
+          ./project/qa/runtime.ps1 -ClassFocusOnly
+          python ./project/lote-30/focused.py ./class-focus
+          if ($LASTEXITCODE -ne 0) { throw "Focused class evidence failed verification" }
+          Get-Content ./class-focus/summary.md
+      - name: Retain focused class results
+        if: ${{ always() && (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: class-focus
+          path: |
+            class-focus/*.log
+            class-focus/summary.md
+            class-focus/BUILD-COMMIT.txt
+          if-no-files-found: warn
       - name: Run moving encounters in a separate profile
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -458,11 +477,11 @@ jobs:
             combat/VERSION
           if-no-files-found: warn
       - name: Run integrated gameplay, saves, camera, text and mixer checks
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics

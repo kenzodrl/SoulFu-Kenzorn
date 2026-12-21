@@ -8,7 +8,15 @@ typedef struct {
     float x,y,moved;
 } QaProgressHero;
 
-static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3]){
+static int qa_progress_ammo(unsigned char *p,int item){
+    if(item==245)return p[85]; // Iceball orb
+    if(item==59)return qa_shots_left(p,57); // Ice bow shares quiver
+    return qa_shots_left(p,item);
+}
+
+static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3],int kit){
+    // IDs from DEFINE.TXT and the Kenzorn item registry, in class order.
+    const int late_weapon[]={160,245,208,132,59,160,224,149};
     unsigned char *c=qa_field_spawn("CPLAYER",cls,TEAM_GOOD,id,pos);
     if(c!=main_character_data[id] || c[204]!=cls)exit(580);
     const int side=cls==1 || cls==4 ? 0 : 1;
@@ -22,6 +30,20 @@ static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3]){
         points-=c[217];
         c[83]++;
     }
+    if(kit==2 && cls==5){
+        // Both Mystic arms of the experiment get the same legal budget:
+        // buy enough max MP for Deflect and invest up to INT 30.
+        while(c[83]<4){
+            int cost=c[83]?1:c[217];
+            if(!cost || points<cost)exit(587);
+            points-=cost;
+            c[83]++;
+        }
+        while(c[88]<30){
+            if(points<=0)exit(587);
+            points--;c[88]++;
+        }
+    }
     for(int n=0;n<points;n++){
         int stat=86+(n&1);
         if(cls==1 || cls==3)stat=(c[88]<35)?88:87;
@@ -31,6 +53,17 @@ static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3]){
         c[stat]++;
     }
     c[73]=tier;c[74]=0;c[82]=c[80];c[85]=c[83];
+    if(kit){
+        int item=late_weapon[cls];
+        // Dwarf level-10 STR is >=35 with the matched allocation.
+        if(!item_type_script[item] || c[86]<item_type_str[item] ||
+           c[87]<item_type_dex[item] || c[88]<item_type_int[item] ||
+           c[83]<item_type_mana[item])exit(590+cls);
+        c[242+side]=item;
+        if(cls==3)c[218]=6; // one normal Sniper batch; raw ammo is logged
+        if(kit==2 && cls==2)c[244]=4;  // Healer's Kiss, native special input
+        if(kit==2 && cls==5)c[242]=249; // Deflect, other hand
+    }
     c[65]=c[66]=ACTION_STAND;
     qa_trial_pose(id,0,0);
     QaProgressHero h={
@@ -38,17 +71,23 @@ static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3]){
         .hp=c[82],.alive=1,.x=pos[0],.y=pos[1],
         .stats={c[86],c[87],c[88]},.mana=c[85],
     };
-    h.start_ammo=qa_shots_left(c,h.weapon);
+    h.start_ammo=qa_progress_ammo(c,h.weapon);
     if(!h.weapon || (ranged && h.start_ammo<=0))exit(582);
     return h;
 }
-static void qa_run_progression_trial(FILE *log,int id,int tier){
+// Modes: original starter baseline, matched late loadout, paired support.
+static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
     float center[3]={0};
     qa_ground(log,center);
     int count=tier==5?2:1;
     unsigned moved=0,damage_trials=0;
     int trials=0;
-    for(int cls=0;cls<8;cls++)for(int seed=0;seed<3;seed++)for(int party=1;party<=2;party++){
+    unsigned actual_casts[8]={0};
+    for(int cls=0;cls<8;cls++){
+    if(mode==2 && cls!=2 && cls!=5)continue;
+    for(int seed=0;seed<3;seed++)for(int arm_mode=1;arm_mode<=2;arm_mode++){
+        int party=mode==2?2:arm_mode;
+        int support=mode==2 && arm_mode==2;
         qa_field_clear();
         main_game_frame=1000;global_luck_timer=0;
         unsigned seed_base=719u*(seed+1);
@@ -57,15 +96,16 @@ static void qa_run_progression_trial(FILE *log,int id,int tier){
         local_player_character[1]=MAX_CHARACTER;
         next_random=seed_base%max_random;
         float pos[3]={center[0]-7,center[1]-1.5f,center[2]};
-        QaProgressHero heroes[2]={qa_progress_hero(cls,id,tier,pos),{0}};
+        QaProgressHero heroes[2]={qa_progress_hero(cls,id,tier,pos,mode),{0}};
         if(party==2){
             pos[1]+=3.f;
             next_random=(seed_base+103u)%max_random;
-            heroes[1]=qa_progress_hero(0,partner,tier,pos);
+            heroes[1]=qa_progress_hero(0,partner,tier,pos,0);
         }
         int foe[2]={0},arm[2]={0},shield[2]={0},hp[2]={0},remaining[2]={0};
         float foe_pos[2][2];
-        int initial=0,kills=0,steps=0,first=0,dealt=0;
+        int initial=0,kills=0,steps=0,first=0,dealt=0,cast=0,p2_healed=0;
+        int first_cast=0, last_attempt=-40;
         float enemy_moved=0.f;
         for(int k=0;k<count;k++){
             next_random=(seed_base+251u+k*149u)%max_random;
@@ -82,6 +122,33 @@ static void qa_run_progression_trial(FILE *log,int id,int tier){
         character_bone_frame_all();
         next_random=(seed_base+333u)%max_random;
         for(int tick=1;tick<=375;tick++){
+            QaProgressHero *a=&heroes[0],*mate=&heroes[1];
+            // Target the local ally through the native enchantment callback.
+            // Only the scripted target selection is injected, not the effect.
+            if(support && a->alive && mate->alive && cls==5 && tick==1){
+                int mp=a->actor[85];
+                enchant_cursor_character=id;enchant_cursor_target=partner;
+                enchant_cursor_target_item=0;enchant_cursor_itemindex=249;
+                call_enchantment_function();
+                if(a->actor[85]<mp && (mate->actor[216]&32)){cast++;first_cast=tick;}
+            }
+            // Use the real Kiss special while close to a wounded ally.
+            // The heart must travel and collide normally to restore HP.
+            if(support && a->alive && mate->alive && cls==2 &&
+               mate->hp<mate->actor[80] && a->hp>2 && tick-last_attempt>=40 &&
+               (a->actor[65]==ACTION_STAND || a->actor[65]==ACTION_WALK) &&
+               qa_distance_sq(a->actor,mate->actor)<36.f){
+                float x,y,tx,ty;
+                memcpy(&x,a->actor,4);memcpy(&y,a->actor+4,4);
+                memcpy(&tx,mate->actor,4);memcpy(&ty,mate->actor+4,4);
+                unsigned short angle=(unsigned short)((int)(atan2f(ty-y,tx-x)*10430.37835f)&65535);
+                memcpy(a->actor+56,&angle,2);
+                int hp=a->actor[82];
+                character_button_function(id,BUTTON_PRESS,2,0);
+                character_button_function(id,BUTTON_UNPRESS,2,0);
+                if(a->actor[82]<hp){cast++;if(!first_cast)first_cast=tick;}
+                last_attempt=tick;
+            }
             for(int p=0;p<party;p++){
                 QaProgressHero *h=&heroes[p];
                 if(!h->alive)continue;
@@ -129,6 +196,7 @@ static void qa_run_progression_trial(FILE *log,int id,int tier){
                 if(!h->alive)continue;
                 int life=main_character_on[h->id]?h->actor[82]:0;
                 if(life<h->hp)h->incoming+=h->hp-life;
+                if(p==1 && life>h->hp)p2_healed+=life-h->hp;
                 h->hp=life;
                 h->alive=(life>0);
                 alive+=h->alive;
@@ -136,7 +204,7 @@ static void qa_run_progression_trial(FILE *log,int id,int tier){
                     float xy[2];memcpy(xy,h->actor,8);
                     float d=hypotf(xy[0]-h->x,xy[1]-h->y);
                     if(d>h->moved)h->moved=d;
-                    h->spent=h->start_ammo-qa_shots_left(h->actor,h->weapon);
+                    h->spent=h->start_ammo-qa_progress_ammo(h->actor,h->weapon);
                 }
             }
             if(!alive || kills==count)break;
@@ -145,15 +213,19 @@ static void qa_run_progression_trial(FILE *log,int id,int tier){
         if(!steps || !isfinite(enemy_moved) || !isfinite(h->moved) || !isfinite(b->moved))exit(584);
         if(enemy_moved>.25f)moved++;
         if(dealt)damage_trials++;
-        fprintf(log,"PROGRESSION level=%d class=%s seed=%d party=%d weapon=%d str=%d dex=%d int=%d mana=%d ammo=%d enemy_hp=%d enemies=%d foe=%d.%d.%d,%d.%d.%d ticks=%d first=%d damage=%d kills=%d p1_hp=%d p1_hurt=%d p1_ammo_spent=%d p2_hp=%d p2_hurt=%d p2_ammo_spent=%d walk=%.2f p2_walk=%.2f enemy_move=%.2f\n",
+        fprintf(log,"PROGRESSION level=%d class=%s seed=%d party=%d weapon=%d str=%d dex=%d int=%d mana=%d ammo=%d enemy_hp=%d enemies=%d foe=%d.%d.%d,%d.%d.%d ticks=%d first=%d damage=%d kills=%d p1_hp=%d p1_hurt=%d p1_ammo_spent=%d p2_hp=%d p2_hurt=%d p2_ammo_spent=%d mode=%d support=%d casts=%d first_cast=%d p2_healed=%d walk=%.2f p2_walk=%.2f enemy_move=%.2f\n",
             tier,qa_kit_name[cls],seed,party,h->weapon,h->stats[0],h->stats[1],h->stats[2],h->mana,h->start_ammo,initial,count,
             hp[0],arm[0],shield[0],hp[1],arm[1],shield[1],steps,first,dealt,kills,h->hp,h->incoming,h->spent,
-            b->hp,b->incoming,b->spent,h->moved,b->moved,enemy_moved);
+            b->hp,b->incoming,b->spent,mode,support,cast,first_cast,p2_healed,h->moved,b->moved,enemy_moved);
         fflush(log);
+        actual_casts[cls]+=cast;
         trials++;
     }
+    }
     local_player_character[1]=MAX_CHARACTER;
-    if(trials!=48 || !moved || !damage_trials)exit(585);
-    fprintf(log,"PASS progression level=%d trials=%d enemies_moved=%u with_damage=%u\n",tier,trials,moved,damage_trials);
+    if(trials!=(mode==2?12:48) || !moved || !damage_trials)exit(585);
+    if(mode==0)fprintf(log,"PASS progression level=%d trials=%d enemies_moved=%u with_damage=%u\n",tier,trials,moved,damage_trials);
+    else fprintf(log,"PASS focused mode=%d trials=%d enemies_moved=%u with_damage=%u kiss=%u deflect=%u\n",
+                 mode,trials,moved,damage_trials,actual_casts[2],actual_casts[5]);
     fflush(log);
 }

@@ -1,8 +1,9 @@
-param([switch]$MotionOnly, [switch]$ProgressionOnly)
+param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly)
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
-if ($MotionOnly -or $ProgressionOnly) {
-    $destination = Join-Path $PWD $(if ($MotionOnly) { 'combat' } else { 'progression' })
+if (@($MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
+if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly) {
+    $destination = Join-Path $PWD $(if ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } else { 'class-focus' })
     Copy-Item -Path $dir -Destination $destination -Recurse
     $dir = $destination
 }
@@ -12,6 +13,7 @@ $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
 $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','merchant','gnome','recover','damaged','camera','profile','mixer')
 if ($MotionOnly) { $phases = @('new','utility','motion') }
 if ($ProgressionOnly) { $phases = @('new','progress1','progress5','progress10') }
+if ($ClassFocusOnly) { $phases = @('new','progress10','lategear','duoroles','wheel') }
 foreach ($phase in $phases) {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
@@ -37,6 +39,15 @@ foreach ($phase in $phases) {
         }
         if (Test-Path "$dir/LOGFILE.TXT") { Move-Item "$dir/LOGFILE.TXT" "$dir/$phase-engine.log" }
     }
+}
+if ($ClassFocusOnly) {
+    foreach ($phase in $phases) {
+        if ((Get-Item "$dir/$phase-err.log").Length) { throw "$phase wrote to stderr" }
+    }
+    if (!(Select-String -Path "$dir/wheel.log" -Pattern '^PASS one press wheel-quick-refill closed on release rig=2 ammo=7/0' -Quiet)) {
+        throw 'Gnome quick-refill evidence missing'
+    }
+    return
 }
 if ($ProgressionOnly) {
     foreach ($tier in 1,5,10) {

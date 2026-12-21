@@ -314,12 +314,19 @@ static void qa_tick(void) {
                 QA_NEXT(30,"workshop utility session complete");
                 break;
             }
+            if(loading && (!strcmp(getenv("KZ_RELOAD"),"lategear") ||
+                           !strcmp(getenv("KZ_RELOAD"),"duoroles"))){
+                int mode=!strcmp(getenv("KZ_RELOAD"),"lategear")?1:2;
+                qa_run_progression_trial(trace,id,10,mode);
+                QA_NEXT(30,"focused class session complete");
+                break;
+            }
             if(loading && !strncmp(getenv("KZ_RELOAD"),"progress",8)){
                 const char *phase=getenv("KZ_RELOAD");
                 int tier=!strcmp(phase,"progress1")?1:!strcmp(phase,"progress5")?5:
                          !strcmp(phase,"progress10")?10:0;
                 if(!tier)exit(586);
-                qa_run_progression_trial(trace,id,tier);
+                qa_run_progression_trial(trace,id,tier,0);
                 QA_NEXT(30,"class progression session complete");
                 break;
             }

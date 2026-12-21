@@ -15,3 +15,20 @@ Compare a Healer's team support and a Mystic's utility separately rather than
 using their basic-attack results as evidence for a blanket damage buff.
 Any change should have a matched before/after test and leave the Gnome baseline
 intact unless a reproducible balance issue warrants changing it.
+
+## Focused second pass
+
+Pushes to `lote-30-targeted-classes` run only the level-10 starter control,
+advanced weapons, two matched support arms, and the existing Gnome wheel test.
+A manual run keeps the full Windows suite. Neither mode alters the playable
+executable or game data. The focused package is labelled as QA-only.
+
+The upgrade comparison keeps the same stats, arena, seed, party and starter
+Soldier partner. One upgraded primary is equipped per class (great sword,
+Iceball, mace, Sniper, ice bow, great sword, war hammer, poison short sword).
+A Sniper begins with one batch; the end-to-end Tinker shortcut runs in its own
+fixture to avoid injecting refills into the battle. The support arms repeat
+the same Healer or Mystic build and Soldier partner with help disabled/enabled.
+Healer's Kiss spends HP and emits a real heart. Mystic's Deflect uses the
+normal enchantment script with the target supplied by the test. The report
+separates casts, actually restored ally HP, damage, survival and clears.
