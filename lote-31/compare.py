@@ -128,7 +128,8 @@ int DrawArmorPreview(int actor, int item, float top)
     return FALSE
   proposed = ArmorRatings(item)
   previous = ArmorRatings(current)
-  WindowBorder(FALSE, -9.5, top, 19, 5.75, BORDER_BOX)
+  WindowBorder(FALSE, -9.5, top, 19, 6.9, BORDER_BOX)
+  MockText(9.5, 0.78, compare_name)
   kind = item & 252
   if(kind < ITEM_BODY_1)
     caption = "Helmet Defense"
@@ -137,13 +138,13 @@ int DrawArmorPreview(int actor, int item, float top)
       caption = "Body Armor Defense"
     else
       caption = "Leg Armor Defense"
-  WindowString(WHITE, 0.65, 0.25, caption)
+  WindowString(WHITE, 0.65, 1.68, caption)
   if(current == ITEM_NONE)
-    WindowString(YELLOW, 0.65, 1.20, "No armor equipped")
+    WindowString(YELLOW, 0.65, 2.72, "No armor equipped")
   else
-    WindowString(YELLOW, 0.65, 1.20, "vs. Equipped")
+    WindowString(YELLOW, 0.65, 2.72, "vs. Equipped")
   if(previous == proposed)
-    WindowString(WHITE, 0.65, 2.35, "No defense change")
+    WindowString(WHITE, 0.65, 3.89, "No defense change")
     return TRUE
   count = 0
   kind = 0
@@ -151,7 +152,7 @@ int DrawArmorPreview(int actor, int item, float top)
     delta = ((proposed >> (kind*4)) & 15)-((previous >> (kind*4)) & 15)
     if(delta)
       x = 0.65+((count%4)*4.45)
-      y = 2.35+((count/4)*1.6)
+      y = 3.89+((count/4)*1.55)
       ArmorDelta(x, y, kind, delta)
       count++
     kind++
@@ -195,7 +196,7 @@ def make_acid_icon(root):
 def apply(root):
     make_acid_icon(root)
     w = read(root, "WSTATUS")
-    w = once(w, "// stat09w unused", "#define compare_item self.stat09l\n#define compare_hands self.stat09h")
+    w = once(w, "// stat09w unused", "#define compare_item self.stat09l\n#define compare_hands self.stat09h\n#define compare_name String(12)")
     w = once(w, "int RowIcon(int icon_index, float x, float y)\n",
              generate(root) + DRAW + weapon.generate(root) + weapon.DRAW + "int RowIcon(int icon_index, float x, float y)\n")
     w = once(w, "      AddEquipHint(binding, min_str, min_dex, min_int, min_mana)\n",
@@ -203,29 +204,39 @@ def apply(root):
       if(gem3 && !icon_drag && (icon_index == joy_index || (mouseover && !joy_mode)))
         if((icon_index >= 224 && icon_index < 240) || (icon_index >= 140 && icon_index < 146))
           if(ArmorCurrent(binding, item_type) >= 0)
+            show_compare = TRUE
             compare_item = item_type
           else
             if(MeleeBase(item_type))
+              show_compare = TRUE
               compare_item = item_type
               if(binding.str >= min_str && binding.dex >= min_dex && binding.int >= min_int && binding.manamax >= min_mana)
                 if(item_flags & GetSlotFlags(243))
                   compare_hands = compare_hands | 1
                 if(item_flags & GetSlotFlags(242))
                   compare_hands = compare_hands | 2
+          if(show_compare)
+            StringClear(compare_name)
+            StringAppend(compare_name, NAME_STRING, 256)
 """)
     w = once(w, "    // Title bar\n    TitleBar(TRUE, 0.0, 0.0, name)",
              "    compare_item = ITEM_NONE\n    compare_hands = 0\n    // Title bar\n    TitleBar(TRUE, 0.0, 0.0, name)")
-    w = once(w, "    SystemSet(SYS_CURRENTITEM, 0, 0, 200)",
-             """    if(gem3)
-      y = y-5.75
-      if(compare_item != ITEM_NONE)
-        if(MeleeBase(compare_item))
-          DrawWeaponPreview(binding, compare_item, compare_hands, y+0.15)
-        else
-          DrawArmorPreview(binding, compare_item, y+0.15)
-    SystemSet(SYS_CURRENTITEM, 0, 0, 200)""")
+    w = once(w, "  int mouseover\n", "  int mouseover, show_compare\n")
+    w = once(w, "  name_valid = FALSE\n", "  name_valid = FALSE\n  show_compare = FALSE\n")
+    w = once(w, "      if(name_valid && (icon_index == joy_index || (mouseover && !joy_mode && !icon_drag)))",
+             "      if(!show_compare && name_valid && (icon_index == joy_index || (mouseover && !joy_mode && !icon_drag)))")
+    # The footer gets bottom space, not a floating overlay between HP and Items.
+    w = once(w, "    // Draw conditional windows...\n", "    ypos = y\n    // Draw conditional windows...\n")
+    w = once(w, "  size = size + 1.75 + 11.75\n", "  size = size + 1.75 + 19.15\n")
     w = once(w, "    size = size+11.75\n  if(shop_on && gem3)",
-             "    size = size+17.5\n  if(shop_on && gem3)")
+             "    size = size+19.15\n  if(shop_on && gem3)")
+    w = once(w, "    timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)*900",
+             """    if(gem3 && compare_item != ITEM_NONE)
+      if(MeleeBase(compare_item))
+        DrawWeaponPreview(binding, compare_item, compare_hands, ypos+0.15)
+      else
+        DrawArmorPreview(binding, compare_item, ypos+0.15)
+    timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)*900""")
     (root / "WSTATUS.SRC").write_text(w, "latin1")
     print("Compared 60 armor variants without mutating gear, stats, or prices")
 

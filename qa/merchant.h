@@ -38,6 +38,12 @@ static void qa_armor_compare(FILE *trace,int id) {
     fast_run_script(script,FAST_FUNCTION_REFRESH,s);
     if(s[31]!=92 || a[247]!=84 || a[225]!=92 || s[140]!=92 || kz_word(a+188)!=cash || memcmp(def,a+97,sizeof def)) exit(264);
     qa_image("armor-shop.bmp");
+    // Also capture the compact shop layout reported by the playtester.
+    unsigned char old_equipment_armor=s[15];
+    s[15]=0;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    qa_image("armor-shop-compact.bmp");
+    s[15]=old_equipment_armor;
     a[247]=0;
     s[43]=1;s[44]=8;s[45]=0;
     fast_run_script(script,FAST_FUNCTION_REFRESH,s);
@@ -68,6 +74,12 @@ static void qa_weapon_compare(FILE *trace,int id) {
     if(s[31]!=152 || s[30]!=3 || s[140]!=152 || a[242]!=176 || a[243]!=136 || kz_word(a+188)!=cash) exit(268);
     if(s[72]!=1+bonus || s[73]!=4+bonus || s[74]!=2+bonus || s[75]!=7+bonus || s[29]!=merchant) exit(272);
     qa_image("weapon-shop.bmp");
+    // Also capture the compact shop layout reported by the playtester.
+    unsigned char old_equipment_weapon=s[15];
+    s[15]=0;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    qa_image("weapon-shop-compact.bmp");
+    s[15]=old_equipment_weapon;
     a[242]=0;
     fast_run_script(script,FAST_FUNCTION_REFRESH,s);
     if(s[31]!=152 || s[30]!=3 || a[242]!=0 || a[243]!=136 || s[140]!=152) exit(269);
