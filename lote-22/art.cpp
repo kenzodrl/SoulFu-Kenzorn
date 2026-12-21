@@ -9,12 +9,13 @@
 
 enum Metal { black=18, deep, blue, face, bevel, darkbrass, copper, sun, edge, aqua,
              turquoise, petrol, pale, rust, ruby, salmon, sea, shade, aged, amber,
-             night, spark, bark, patina, oak0, oak1, oak2, oak3, oak4, oak5, count };
+             night, spark, bark, patina, oak0, oak1, oak2, oak3, oak4, oak5, copperBand, copperRim, greenBand, greenRim, blueBand, blueRim, count };
 constexpr int colors[count-18]={
     0x0b0911,0x11131c,0x1d2131,0x29283a,0x44384a,0x6b3724,0xba652d,0xe8a54b,0xffdc83,0x75fff2,
     0x19b9b0,0x0f5761,0xfff5c9,0x692328,0xcc394a,0xff9e73,0x12414d,0x161421,0x835230,0xffbe60,
     0x121829,0xe5fff3,0x332335,0x437883,
-    0x201215,0x321b19,0x42221c,0x542e20,0x663923,0x85492b};
+    0x201215,0x321b19,0x42221c,0x542e20,0x663923,0x85492b,
+    0xb65d25,0xffbc74,0x5c8138,0xb8db80,0x4b828f,0xa9dee5};
 
 struct Plate {
     int w,h;
@@ -23,7 +24,7 @@ struct Plate {
     template<class F> void paint(F f){
         for(int y=0;y<h;y++) for(int x=0;x<w;x++) data[w*y+x]=f(x+.5-w*.5,y+.5-h*.5);
     }
-    void save(std::string path) const {
+    void save(std::string path,bool wheel_face=false) const {
         assert(data[0]==key);
         std::ofstream s(path,std::ios::binary);
         std::array<Byte,128> a{};
@@ -34,7 +35,7 @@ struct Plate {
         for(Byte p:data){assert(p<count);s.put(p);}
         s.put(12);
         for(int i=0;i<256;i++){
-            int col=i<18?palette[i]:(i<count?colors[i-18]:0);
+            int col=i<18?palette[i]:(i<(wheel_face?count:copperBand)?colors[i-18]:0);
             for(int shift:{16,8,0})s.put((col>>shift)&255);
         }
         if(!s)throw std::runtime_error(path);
@@ -85,6 +86,11 @@ int dial(double x,double y){
         double b=std::abs(std::remainder(a,tau/16));
         if(b<.055&&r>215+b*95)return copper;
         int slab=std::lround(a*16/tau);
+        int slot=(slab+16)%16;
+        // Match the existing clockwise plan order: weapons/ammo, hats, vehicles.
+        int band=slot<6?copperBand:slot<12?greenBand:blueBand;
+        if(r>204 && r<=213 && seams>8.4)
+            return r>210?band+1:band;
         double grain=r*std::sin(a-tau*slab/16);
         return oak(r+72*slab,grain,(r<157||r>213)?1:(r<168||r>204)?2:3);
     }
@@ -176,7 +182,7 @@ void recipe(Canvas& c,int n){
 int main(int argc,char** argv){
     if(argc!=2)return 1;
     std::string root=std::string(argv[1])+"/=RW";
-    Plate wheel(512,512);wheel.paint(dial);wheel.save(root+"FACE.PCX");
+    Plate wheel(512,512);wheel.paint(dial);wheel.save(root+"FACE.PCX",true);
     for(int blocked:{0,1}){
         Plate active(256,256);
         active.paint([&](double x,double y){return sector(x,y,blocked);});

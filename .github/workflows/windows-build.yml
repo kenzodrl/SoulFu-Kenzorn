@@ -24,6 +24,7 @@ on:
       - qa-priest-loadout
       - qa-priest-paladin-hud
       - lote-35-elf-bow-dex
+      - lote-36-gnome-bands-collector
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -269,13 +270,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.33.0'
+          test "$(cat ../qa/VERSION)" = '0.33.1'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf soulfu.jpg Chest.ico dist/
           python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.33.0 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.33.1 — pacote de teste Windows 64-bit
 
           Direção de SoulFu: Kenzorn: Kenzo Luckmann.
           SoulFu original criado por Aaron Bishop. Veja os créditos completos
@@ -352,7 +353,7 @@ jobs:
           Collector INT 20, Detector 25, Mira 30, Engenharia 35, Guardian 40
           e Coroa 50. Sniper INT 30 e nível 6. Bazuca INT 35 e nível 8.
 
-          O Collector atrai moedas, itens e corações a menos de 4 unidades.
+          O Collector atrai moedas, itens e corações a menos de 7 unidades.
           Se estiver com a vida cheia, os corações ficam no chão.
           O Guardian dá +4 contra corte e impacto e +2 contra fogo.
           Ele protege apenas quem o usa. O Copter mantém a subida normal.
@@ -387,14 +388,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.33.0-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.33.0-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.33.1-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.33.1-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.33.0-Windows-x64-PORTABLE' }}
-          path: source-tree/SoulFu-Kenzorn-v0.33.0-Windows-x64-PORTABLE.zip
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.33.1-Windows-x64-PORTABLE' }}
+          path: source-tree/SoulFu-Kenzorn-v0.33.1-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -420,15 +421,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.33.0-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.33.1-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.33.0-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.33.1-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.33.0') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.33.1') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {

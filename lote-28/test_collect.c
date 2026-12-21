@@ -37,9 +37,9 @@ int main(void){
     player(0,0);
     for(int room=0;room<4;room++){
         roombuffer=room;
-        for(int x=1;x<=60;x++){
+        for(int x=1;x<=90;x++){
             float delta=step(x/10.f,0,0,1,resting);
-            if(!room)assert((delta<0)==((x/10.f)*(x/10.f)>.01f && x<40));
+            if(!room)assert((delta<0)==((x/10.f)*(x/10.f)>.01f && x<70));
             if(room && x>=9)assert(!delta);
         }
     }
@@ -66,8 +66,20 @@ int main(void){
     }
     a[82]=8;
     for(int bit=1;bit<=32768;bit*=2)assert((step(3,0,0,1,resting|bit)<0)==(!(bit&(PART_WALL_COLLISION_ON|PART_GRAVITY_ON|PART_STUCK_ON))));
+    assert(step(6.5f,0,0,1,resting)<0);
+    assert(step(6.5f,1,0,0,resting)<0);
+    a[224]=0;
+    assert(step(6.5f,2,1,0,resting)<0);
+    assert(!step(7,0,0,1,resting));
+    main_character_on[5]=1;main_character_data[5][104]=MORE_FLAG_DOOR;
+    memcpy(main_character_data[5],&(float){4.f},4);
+    assert(!step(6.5f,0,0,1,resting));
+    main_character_data[5][66]=ACTION_KNOCK_OUT;
+    assert(step(6.5f,0,0,1,resting)<0);
+    main_character_on[5]=0;
     player(1,5);assert(step(3,0,0,1,resting)>0);
     main_character_data[2][204]=0;assert(!step(3,0,0,1,resting));
+    assert(!step(6.5f,0,0,1,resting)); // Nearby non-Collector retains priority.
     player(2,-3);player(3,-5);assert(step(-4.7f,0,0,10,resting)<0);
     assert(!step(3,3,0,1,resting));
     printf("PASS %d Collector checks, including terrain, height, stock, INT, hat, HP and nearby players\n",samples);

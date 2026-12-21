@@ -1,5 +1,7 @@
 // Only move settled pickups. PCOIN, PDROP and PHEART still own collision,
 // item grants, healing, expiration, sound and destruction.
+enum { KZ_COLLECTOR_RANGE = 7, KZ_COLLECTOR_PATH_SAMPLES = KZ_COLLECTOR_RANGE*4 };
+
 typedef struct {
     unsigned char *coins, *drops, *hearts;
 } KzLoot;
@@ -32,8 +34,8 @@ static KzLoot kz_loot_sources(void) {
 static int kz_clear_pull(const float *p,float dx,float dy) {
     float floor0=room_heightmap_height(roombuffer,p[0],p[1]);
     if(!isfinite(floor0) || fabsf(p[2]-floor0)>1.0f)return 0;
-    for(int sample=1;sample<=16;sample++){
-        float f=sample/16.f;
+    for(int sample=1;sample<=KZ_COLLECTOR_PATH_SAMPLES;sample++){
+        float f=sample/(float)KZ_COLLECTOR_PATH_SAMPLES;
         float z=room_heightmap_height(roombuffer,p[0]+dx*f,p[1]+dy*f);
         if(!isfinite(z) || z>p[2]+.15f || fabsf(z-floor0)>.55f)return 0;
     }
@@ -61,7 +63,7 @@ static void kz_collect(const KzLoot *files,const unsigned char *script,unsigned 
     // PDROP refuses active fuses and zero-value bouncing debris.
     if(script==files->drops && (!p[74] || p[54] || p[55]))return;
     float pos[3];memcpy(pos,p,12);
-    float best=16.f,dx=0,dy=0;
+    float best=(float)(KZ_COLLECTOR_RANGE*KZ_COLLECTOR_RANGE),dx=0,dy=0;
     int pull=0;
     for(int seat=0;seat<MAX_LOCAL_PLAYER;seat++){
         int id=local_player_character[seat];
