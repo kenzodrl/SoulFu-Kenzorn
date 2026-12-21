@@ -1,6 +1,12 @@
 // Room vertices only. Keep the painted black point for pits and the white
 // point at the brightest highlights. Menus, actors and water use other passes.
 static unsigned char kz_region;
+// map_add_room stores MAP_ROOM_AREA at 31. TWSET at 11 selects the
+// wall model and is zero throughout the dungeon.
+static unsigned char kz_room_region(const unsigned char *room, int outside_flag){
+    int area=room[31];
+    return room[12] && !(room[13]&outside_flag) && area>=1 && area<=7 ? area : 0;
+}
 static void kz_stone(unsigned char *rgb,int light,int area,int lava,float above_water){
     // The material set follows the room, including the far side of the
     // stairs. Mild midtones keep dark paths legible without filling pits.

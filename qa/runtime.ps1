@@ -156,6 +156,7 @@ Assert-GameEvidence recover '^PASS restored name, class, HP and HUD'
 Assert-GameEvidence damaged '^PASS invalid save cannot enter game'
 Assert-GameEvidence damaged '^PASS single twin arena'
 Assert-GameEvidence damaged '^PASS 32 generated maps'
+Assert-GameEvidence damaged '^PALETTE mask=ff' 33
 foreach ($index in 1..4) { Assert-GameEvidence camera "^PASS P$index SDL right stick" }
 Assert-GameEvidence camera '^PASS manual remaps'
 Assert-GameEvidence profile '^PASS saved custom P2 controls'

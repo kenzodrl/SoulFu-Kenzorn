@@ -4,6 +4,22 @@
 #include "../lote-11/kz_light.h"
 #include "stone.h"
 int main(void){
+    unsigned char room[40]={0};
+    for(int n=1;n<=7;n++){
+        room[12]=n;room[31]=n;
+        for(int wall=0;wall<2;wall++){
+            room[11]=wall;
+            assert(kz_room_region(room,4)==n);
+        }
+        room[13]=4;
+        assert(!kz_room_region(room,4));
+        room[13]=0;room[12]=0;
+        assert(!kz_room_region(room,4));
+    }
+    room[12]=7;room[31]=0;
+    assert(!kz_room_region(room,4));
+    room[31]=8;
+    assert(!kz_room_region(room,4));
     int samples=0;
     unsigned char c[3],warm[3],cold[3];
     kz_town_light=0;

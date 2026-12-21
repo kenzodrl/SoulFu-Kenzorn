@@ -19,7 +19,7 @@ sub('room.c','''                                kz_daylight(color_temp,light);
 sub('soulfu.c','      unsigned int town_slot=0;', '''      kz_region=0;
       if(map_current_room<num_map_room){
           const unsigned char *r=map_room_data[map_current_room];
-          if(r[12] && !(r[13] & MAP_ROOM_FLAG_OUTSIDE) && r[11]>=1 && r[11]<=7)kz_region=r[11];
+          kz_region=kz_room_region(r,MAP_ROOM_FLAG_OUTSIDE);
       }
       unsigned int town_slot=0;''')
 # Only the diagnostic binary renders a matched room-only pair. No input or

@@ -23,15 +23,19 @@ static void qa_worlds(FILE *trace) {
         variants+=changed;
         if(num_map_room<lo) lo=num_map_room;
         if(num_map_room>hi) hi=num_map_room;
-        int ending=0, stair=0, boss=0, town=0, abyss=0, mine=0;
+        int regions=0, ending=0, stair=0, boss=0, town=0, abyss=0, mine=0;
         for(int i=0;i<num_map_room;i++) {
             unsigned char *r=map_room_data[i], name[9]={0};
             if(!kz_name(r,name,SDF_FILE_IS_SRF)) exit(173);
             if(i==0 && strcmp((char*)name,"TOWN000")) exit(174);
+            int region=kz_room_region(r,MAP_ROOM_FLAG_OUTSIDE);
+            regions|=1<<region;
+            if(!i && region!=0)exit(550);
             if(!memcmp(name,"ABYSSST0",8)) stair++;
             if(!memcmp(name,"MINESTN0",8)) mine++;
             if(!memcmp(name,"ABYSS0",6)) abyss++;
             if(!strcmp((char*)name,"BOSS000")){
+                if(region!=7)exit(551);
                 int degree=0;
                 for(int d=0;d<5;d++){
                     int peer=kz_word(r+14+2*d);
@@ -57,6 +61,8 @@ static void qa_worlds(FILE *trace) {
         }
         fprintf(trace,"ROUTE towns=%d bosses=%d mine=%d stair=%d abyss=%d\n",town,boss,mine,stair,abyss);
         fflush(trace);
+        fprintf(trace,"PALETTE mask=%02x\n",regions);fflush(trace);
+        if(regions!=255)exit(552);
         if(ending!=1)exit(416);
         if(!boss || town<2 || !mine || !stair || !abyss) exit(178);
     }
