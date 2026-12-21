@@ -251,7 +251,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.32.0-priest-dev'
+          test "$(cat ../qa/VERSION)" = '0.32.0'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf soulfu.jpg Chest.ico dist/
           python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
@@ -408,7 +408,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Expand-Archive package/SoulFu-Kenzorn-v0.32.0-priest-dev-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.32.0-priest-dev') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.32.0') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {
