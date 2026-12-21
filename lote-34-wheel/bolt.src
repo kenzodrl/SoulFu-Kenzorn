@@ -16,8 +16,8 @@ int Cast(int actor)
   shot.red = 255
   shot.green = 218
   shot.blue = 132
-  shot.width = 0.5
-  shot.length = 0.85
+  shot.width = 0.7
+  shot.length = 1.05
   shot.colsize = 0.17
   shot.trail = 222
   shot.vx = actor.frontx*0.56
@@ -48,6 +48,7 @@ int Event()
   if(script == "FILE:CZOMBI.RUN" || script == "FILE:CWRAITHE.RUN")
     power = power+self.misc5
   DamageTarget(DAMAGE_BASH,power,0)
+  PFLASH.Effect(target,"FILE:LITESPRK.RGB",16768382,TRUE,0.75)
   PSPARK.Effect(self.x,self.y,self.z,8,1)
   GoPoof(POOF_SELF)
   return TRUE

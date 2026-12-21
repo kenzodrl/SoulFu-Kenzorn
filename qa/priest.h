@@ -88,6 +88,13 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     int bolt=qa_rite_particle("KZPBOLT",id);
     int sanctuary=qa_rite_particle("KZPSANC",id);
     if(bolt<0 || sanctuary<0)exit(664);
+    unsigned char *ring=main_particle_data[sanctuary];
+    unsigned short ring_flags;
+    unsigned int ring_image;
+    float ring_width;
+    memcpy(&ring_flags,ring+60,2);memcpy(&ring_image,ring+44,4);memcpy(&ring_width,ring+40,4);
+    if(!(ring_flags&PART_FLAT_ON) || !ring_image || ring[79]<180 || ring_width<9.0f)exit(716);
+    fprintf(trace,"PASS Sanctuary has visible flat ground ring, separate from heal ticks\n");fflush(trace);
     unsigned char prior[3]={a[80],a[81],a[82]};
     float oldxyz[3];memcpy(oldxyz,a,sizeof oldxyz);
     float front[2];memcpy(front,a+120,sizeof front);
@@ -185,6 +192,53 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
         main_character_data[j][78]=oldteam[j];
 }
 
+// Drive the shipped WSTATUS inventory with keyboard/controller inputs, not raw equip writes.
+static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,int id) {
+    const int p=s[16];
+    if(p<0 || p>=MAX_LOCAL_PLAYER || local_player_character[p]!=id)exit(717);
+    unsigned char *idx=sdf_find_filetype("WSTATUS",SDF_FILE_IS_RUN);
+    if(!idx)exit(717);
+    unsigned char *status=sdf_index_get_data(idx);
+    unsigned char old_window[WINDOW_SIZE],old_items[26],old_input[4];
+    memcpy(old_window,s,sizeof old_window);
+    memcpy(old_items,a+224,sizeof old_items);
+    memcpy(old_input,player_device_button_pressed_copy[p],4);
+    int old_controls=player_device_controls_active[p],old_items_down=player_device_inventory_down[p];
+    int old_items_toggle=player_device_inventory_toggle[p];
+    float x=player_device_xy[p][0],y=player_device_xy[p][1];
+    unsigned char *old_object=current_object_data;
+    player_device_inventory_down[p]=player_device_inventory_toggle[p]=0;
+    player_device_xy[p][0]=player_device_xy[p][1]=0;
+    for(int t=0;t<3;t++){
+        s[12]=s[13]=0;s[14]=1;s[15]=0; // Items tab.
+        s[18]=s[19]=s[23]=0;s[43]=1;s[44]=5;s[45]=0;s[47]=50;s[48]=s[49]=s[51]=0;
+        s[34]=s[35]=255;
+        player_device_controls_active[p]=0;
+        memset(player_device_button_pressed_copy[p],0,4);
+        if(t==0){a[224]=3;a[244]=1;a[245]=KZ_PRIEST_RITE;}
+        if(t==1){a[224]=KZ_PRIEST_RITE;a[244]=3;a[245]=2;}
+        if(t==2){a[224]=item_type_script[old_items[19]] ? old_items[19] : 0; a[243]=0;}
+        player_device_button_pressed_copy[p][t==0?2:t==1?3:1]=1;
+        fast_run_script(status,FAST_FUNCTION_REFRESH,s);
+        if((t==0 && (a[244]!=3 || a[245]!=KZ_PRIEST_RITE || a[224]!=1)) ||
+           (t==1 && (a[244]!=3 || a[245]!=KZ_PRIEST_RITE || a[224]!=2)) ||
+           (t==2 && (a[243]!=old_items[19] || !old_items[19] || a[224]!=0))){
+            fprintf(trace,"PRIEST_INVENTORY_FAILED case=%d bag=%u hand=%u left=%u right=%u joy=%u,%u,%u,%u\n",
+                t,a[224],a[243],a[244],a[245],s[42],s[43],s[44],s[45]);
+            fflush(trace);exit(718+t);
+        }
+    }
+    memcpy(s,old_window,sizeof old_window);
+    memcpy(a+224,old_items,sizeof old_items);
+    memcpy(player_device_button_pressed_copy[p],old_input,4);
+    player_device_controls_active[p]=old_controls;
+    player_device_inventory_down[p]=old_items_down;
+    player_device_inventory_toggle[p]=old_items_toggle;
+    player_device_xy[p][0]=x;player_device_xy[p][1]=y;
+    current_object_data=old_object;
+    fprintf(trace,"PASS Priest equips Pray, Rites and normal weapon through WSTATUS inventory input\n");fflush(trace);
+}
+
 // Real spell callbacks in a separate disposable game process, never in the portable build.
 static void qa_priest_foundation(FILE *trace,int id) {
     unsigned char *a=main_character_data[id], *s=qa_window("WSTATUS");
@@ -198,10 +252,11 @@ static void qa_priest_foundation(FILE *trace,int id) {
        fresh[80]<7 || fresh[80]>11)exit(642);
     unsigned char *icon=kz_lookup((const KzByte*)"=IPRITES",SDF_FILE_IS_RGB);
     if(!icon || item_type_icon[KZ_PRIEST_RITE]!=icon)exit(705);
-    const char *ui_textures[]={"=IPRITES","=KPBOLT","=KPSANC","=KPWARD","=KPCLNS","=KPBLES","=KPCONS","=KPLOCK"};
+    const char *ui_textures[]={"=IPRITES","=KPBOLT","=KPSANC","=KPWARD","=KPCLNS","=KPBLES","=KPCONS","=KPLOCK","=KPSRING"};
+    const unsigned sizes[]={64,32,32,64,32,32,32,32,64};
     for(unsigned g=0;g<sizeof ui_textures/sizeof ui_textures[0];g++){
         unsigned char *rgb=kz_lookup((const KzByte*)ui_textures[g],SDF_FILE_IS_RGB);
-        unsigned int tex=0, want=g?64:32;
+        unsigned int tex=0, want=sizes[g];
         if(rgb)memcpy(&tex,rgb+2,sizeof tex);
         if(!rgb || sdf_read_unsigned_short(rgb+6)!=want || sdf_read_unsigned_short(rgb+8)!=want ||
            !(rgb[1]&TEXTURE_ON_CARD) || !tex || !glIsTexture(tex)){
@@ -224,6 +279,7 @@ static void qa_priest_foundation(FILE *trace,int id) {
     fast_run_script(main_character_script_start[id],FAST_FUNCTION_REFRESH,a);
     if(a[83]!=8 || a[85]!=0 || a[245]!=KZ_PRIEST_RITE)exit(648);
     a[204]=2; a[88]=50; a[73]=5; a[83]=20; a[84]=0; a[85]=20;
+    qa_priest_inventory(trace,a,s,id);
     a[65]=1;a[66]=1; memset(a+194,0,4);
     unsigned char inv[16];memcpy(inv,a+224,sizeof inv);
     const int list[]={244,234,241,248,240,250};

@@ -1,6 +1,6 @@
 """Install the Priest-only skill wheel after all shared UI and item patches."""
 from pathlib import Path
-import base64, hashlib, json, shutil, sys
+import math, shutil, sys
 here = Path(__file__).parent
 root = Path(sys.argv[1])
 data, src = root/'datadir', root/'source'
@@ -48,64 +48,76 @@ sub(data/'WSTATUS.SRC','        KZWHEEL.Draw(self, binding, player)\n',
 shutil.copyfile(here/'wheel.src', data/'KZPRITES.SRC')
 shutil.copyfile(here/'bolt.src', data/'KZPBOLT.SRC')
 shutil.copyfile(here/'sanc.src', data/'KZPSANC.SRC')
-assets=json.loads((here/'assets.json').read_text())
-assert {a['name'] for a in assets}=={'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX'}
-def resize_glyph(raw):
-    # The renderer rejects 48x48 textures even when the SDF decodes them.
-    # Keep the hand-drawn indexed colors and the transparent first pixel.
-    def u16(offset):
-        return int.from_bytes(raw[offset:offset+2], 'little')
-    assert u16(4) == u16(6) == 0 and u16(8) == u16(10) == 47
-    assert raw[65] == 1 and u16(66) == 48
-    rows, pos = [], 128
-    for _ in range(48):
-        row = []
-        while len(row) < 48:
-            assert pos < len(raw)-769
-            tag = raw[pos]
-            pos += 1
-            if tag >= 192:
-                assert tag > 192 and pos < len(raw)-769
-                row.extend([raw[pos]] * (tag & 63))
-                pos += 1
-            else:
-                row.append(tag)
-        assert len(row) == 48
-        rows.append(row)
-    assert pos == len(raw)-769 and rows[0][0] == 0
-    assert len({v for row in rows for v in row}) > 2
-    header = bytearray(raw[:128])
-    for off, value in ((8,63),(10,63),(66,64),(70,64),(72,64)):
-        header[off:off+2] = value.to_bytes(2, 'little')
-    pixels = bytearray()
-    for y in range(64):
-        for x in range(64):
-            v = rows[y*48//64][x*48//64]
-            if v >= 192:
-                pixels.append(193)
-            pixels.append(v)
-    return bytes(header) + pixels + raw[-769:]
+# Use the original SoulFu inventory frame and heart from the retired Kiss,
+# and native class/spell pictograms for the compact wheel.
+for dest, original in {
+    'IPRITES':'IKISS', 'KPBOLT':'OBOLT', 'KPSANC':'OHOLY',
+    'KPWARD':'ISHIELD', 'KPCLNS':'ODCHANT', 'KPBLES':'ODFLECT',
+    'KPCONS':'OLEVIT', 'KPLOCK':'MPLOCK',
+}.items():
+    shutil.copyfile(data/f'={original}.PCX', data/f'={dest}.PCX')
 
-for icon in assets:
-    raw=base64.b64decode(icon['base64'],validate=True)
-    assert hashlib.sha256(raw).hexdigest()==icon['sha256']
-    assert raw[:4]==b'\x0a\x05\x01\x08' and raw[-769:-765]==b'\x0c\xff\x00\xff'
-    assert not (data/icon['name']).exists()
-    (data/icon['name']).write_bytes(resize_glyph(raw))
-
-# Power-of-two native icon with a gold cross, independent from wheel glyphs.
-p = [[0]*32 for _ in range(32)]
-for y in range(3,29):
-    for x in range(4,28):
-        d = abs(x-16)+abs(y-15)
-        if d <= 14:
-            p[y][x] = 1 if d >= 13 else 2
-        if ((14 <= x <= 17 and 7 <= y <= 24) or (8 <= x <= 23 and 12 <= y <= 15)) and d <= 12:
-            p[y][x] = 3 if x == 14 or y == 12 else 4
+# Native indexed texture: dark outline, gold band, ivory glints, transparent center.
+# The diameter at the main band in world units matches Sanctuary's 4-unit radius.
 h = bytearray(128)
 h[:4] = bytes((10,5,1,8))
-h[8] = h[10] = 31
+h[8] = h[10] = 63
 h[12] = h[14] = 72
-h[65:69] = bytes((1,32,0,1))
-palette = bytes.fromhex("ff00ff 333040 49304f d6a948 ffe8a0") + bytes(251*3)
-(data/'=IPRITES.PCX').write_bytes(h + bytes(v for row in p for v in row) + bytes((12,)) + palette)
+h[65:69] = bytes((1,64,0,1))
+pixels = bytearray()
+for y in range(64):
+    for x in range(64):
+        dx, dy = x-31.5, y-31.5
+        r = math.hypot(dx,dy)
+        v = 0
+        if 24.4 <= r <= 30.8:
+            v = 1
+        if 25.3 <= r <= 29.6:
+            v = 2
+        if 26.1 <= r <= 28.2:
+            v = 3
+        if 25.2 <= r <= 30.7 and abs(math.sin(4*math.atan2(dy,dx))) < .24:
+            v = 4
+        if 20.2 <= r <= 21.1:
+            v = 2
+        pixels.append(v)
+palette = bytes.fromhex("ff00ff 432330 d88c37 ffd16e fff4ba") + bytes(251*3)
+(data/'=KPSRING.PCX').write_bytes(h + pixels + bytes((12,)) + palette)
+
+# Prioritize an explicit, class-specific quick equip path before generic
+# DirectUsage. These two skills have to go into a mapped slot, not cast from the bag.
+p=data/'WSTATUS.SRC'
+sub(p, 'int RowIcon(int icon_index, float x, float y)',
+    """int PriestQuickEquip(int actor, int source, int item, int action)
+  int self, slot
+  self = FindSelf()
+  if(source < 224 || source >= 240)
+    return FALSE
+  if(item != ITEM_PRIEST_RITES && item != ITEM_PRAY)
+    return FALSE
+  if(!KZPRIEST.IsPriest(actor))
+    return FALSE
+  slot = 245
+  if(item == ITEM_PRAY)
+    if(actor.eqspec2 == ITEM_PRIEST_RITES || actor.eqspec1 == ITEM_NONE)
+      slot = 244
+  if(item == ITEM_PRIEST_RITES && actor.eqspec2 != ITEM_NONE && actor.eqspec1 == ITEM_NONE)
+    slot = 244
+  if(action == PLAYER_DEVICE_BUTTON_SPECIAL1)
+    slot = 244
+  if(action == PLAYER_DEVICE_BUTTON_SPECIAL2)
+    slot = 245
+  icon_from = 65535
+  IconSwap(source,slot)
+  return TRUE
+
+int RowIcon(int icon_index, float x, float y)""")
+s=p.read_text('latin1')
+needle='              // Try to do the direct usage for this item...\n'
+assert s.count(needle)==2
+pieces=s.split(needle)
+p.write_text(pieces[0]+
+    '              if(PriestQuickEquip(binding,icon_index,item_type,joy_hit))\n'
+    '                return item_type\n'+needle+pieces[1]+
+    '              if(PriestQuickEquip(binding,icon_index,item_type,255))\n'
+    '                return item_type\n'+needle+pieces[2], 'latin1')

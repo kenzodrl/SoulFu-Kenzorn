@@ -17,7 +17,13 @@ int Cast(int actor)
   rank = actor.int/10
   if(rank > 5)
     rank = 5
-  zone.flags = PART_SPIN_ON
+  zone.flags = PART_SPIN_ON | PART_FLAT_ON | PART_LIGHT_ON
+  zone.image = "FILE:=KPSRING.RGB"
+  zone.width = 9.4
+  zone.length = 9.4
+  zone.alpha = 220
+  zone.vspin = 58
+  zone.timer = 1
   zone.owner = index
   zone.team = actor.team
   zone.misc4 = 3+rank
@@ -25,6 +31,16 @@ int Cast(int actor)
   zone.evtimer = 1
   PlaySound("FILE:-BELL1.RAW",256,92)
   return TRUE
+
+int Refresh()
+  int self, pulse
+  self = FindSelf()
+  self.misc6 = (self.misc6+1)&31
+  pulse = self.misc6
+  if(pulse > 15)
+    pulse = 31-pulse
+  self.alpha = 182+(pulse*4)
+  self.timer = 1
 
 int Event()
   int self, owner, n, target, cap, best, greatest, deficit
@@ -41,10 +57,7 @@ int Event()
     return FALSE
   self.misc5--
   self.evtimer = 45
-  PEMBER.Effect(self.x+3.6,self.y,self.z,0.0,0.0,0.01,0.6,150,14,"FILE:SPARK4.RGB")
-  PEMBER.Effect(self.x-3.6,self.y,self.z,0.0,0.0,0.01,0.6,150,14,"FILE:SPARK4.RGB")
-  PEMBER.Effect(self.x,self.y+3.6,self.z,0.0,0.0,0.01,0.6,150,14,"FILE:SPARK4.RGB")
-  PEMBER.Effect(self.x,self.y-3.6,self.z,0.0,0.0,0.01,0.6,150,14,"FILE:SPARK4.RGB")
+  PEMBER.Effect(self.x,self.y,self.z+0.75,0.0,0.0,0.028,1.1,200,9,"FILE:LITESPRK.RGB")
   n = 0
   best = NULL
   greatest = 0
@@ -65,7 +78,8 @@ int Event()
   if(best)
     best.hits++
     self.misc4--
-    PEMBER.Effect(best.x,best.y,best.z+(best.height*0.7),0.0,0.0,0.018,0.65,210,15,"FILE:SPARK4.RGB")
+    PFLASH.Effect(best,"FILE:=MPDUST.RGB",16768382,TRUE,0.88)
+    PEMBER.Effect(best.x,best.y,best.z+best.height,0.0,0.0,0.03,1.0,255,10,"FILE:LITESPRK.RGB")
     if(self.misc4 > 0 && greatest > 1)
       best.hits++
       self.misc4--
