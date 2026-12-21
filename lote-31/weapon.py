@@ -201,14 +201,14 @@ int RangedKind(int item)
       return DAMAGE_ICE
   return DAMAGE_EDGE
 
-int RangedBound(int actor, int item, int high)
+int RangedLow(int actor, int item)
   int lo, variant
   if(item == 133)
     return 6
   if(item == 132)
-    return 7+(high*2)
+    return 7
   if(item == ITEM_GONNE)
-    return 2+(high*2)
+    return 2
   if(RangedFamily(item) != 2)
     return 0
   lo = 1+(actor.str/10)
@@ -219,7 +219,14 @@ int RangedBound(int actor, int item, int high)
     lo++
   if(variant == WEAPON_VARIANT_FIRE || variant == WEAPON_VARIANT_ICE)
     lo = lo+2
-  return lo+(high*2)
+  return lo
+
+int RangedHigh(int actor, int item)
+  if(!RangedFamily(item))
+    return 0
+  if(item == 133)
+    return 6
+  return RangedLow(actor, item)+2
 
 int DrawRangedValue(int actor, int item, float x, float y, int hue)
   int lo, hi, img, line
@@ -232,8 +239,8 @@ int DrawRangedValue(int actor, int item, float x, float y, int hue)
       else
         WindowString(WHITE, x, y, "Other")
     return FALSE
-  lo = RangedBound(actor, item, 0)
-  hi = RangedBound(actor, item, 1)
+  lo = RangedLow(actor, item)
+  hi = RangedHigh(actor, item)
   img = ArmorDamageIcon(RangedKind(item))
   WindowMegaImage(x,y-0.12, x+1.05,y-0.12, x+1.05,y+0.93, x,y+0.93, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, img)
   line = String(13)
@@ -267,20 +274,20 @@ int DrawRangedPreview(int actor, int chosen, int hands, float top)
   else
     current = actor.eqleft
     WindowString(WHITE, 0.65, 4.0, "Left")
-  lo = RangedBound(actor, chosen, 0)
-  hi = RangedBound(actor, chosen, 1)
+  lo = RangedLow(actor, chosen)
+  hi = RangedHigh(actor, chosen)
   FileWriteByte(self, 72, lo)
   FileWriteByte(self, 73, hi)
   if(hand)
-    FileWriteByte(self, 74, RangedBound(actor, current, 1))
+    FileWriteByte(self, 74, RangedHigh(actor, current))
   else
-    FileWriteByte(self, 75, RangedBound(actor, current, 1))
+    FileWriteByte(self, 75, RangedHigh(actor, current))
   hue = WHITE
   // Tint only a direct bow-to-bow comparison with the same arrow effect.
   if(RangedFamily(current) == 2 && RangedFamily(chosen) == 2 && (current & 3) == (chosen & 3))
-    if(lo > RangedBound(actor, current, 0))
+    if(lo > RangedLow(actor, current))
       hue = GREEN
-    if(lo < RangedBound(actor, current, 0))
+    if(lo < RangedLow(actor, current))
       hue = RED
   DrawRangedValue(actor, current, 6.35, 4.0, WHITE)
   WindowString(WHITE, 12.15, 4.0, ">")

@@ -101,6 +101,10 @@ static void qa_ranged_compare(FILE *trace,int id) {
     const unsigned short cash=kz_word(a+188);
     a[204]=3; a[73]=10; a[86]=20; a[88]=50; a[242]=0; a[243]=8; a[225]=132;
     qa_range_pick(s,w,5,1);
+    fprintf(trace,"RANGED_SNIPER selected=%u hands=%u low=%u high=%u r=%u l=%u actor=%u level=%u int=%u bag=%u right=%u buttons=%u/%u/%u\n",
+        s[31],s[30],s[72],s[73],s[74],s[75],a[204],a[73],a[88],a[225],a[243],s[43],s[44],s[45]);
+    fflush(trace);
+    qa_image("ranged-sniper-debug.bmp");
     if(s[31]!=132 || s[30]!=1 || s[72]!=7 || s[73]!=9 || s[74]!=4) exit(561);
     qa_image("ranged-sniper-bag.bmp");
     a[225]=8; a[243]=132;
