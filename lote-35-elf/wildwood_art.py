@@ -124,157 +124,86 @@ model=forked_bow(stock)
 assert len(model)>1.5*len(stock)
 (data/'KZWILDBW.DDD').write_bytes(model)
 
-# The inventory glyph is a miniature of the actual bow mesh, inside the
-# exact stock SoulFu inventory frame. Only the item's artwork is replaced.
-def inventory_icon(model):
-    from math import cos,sin,pi,sqrt
-    n=64
-    ic=bytearray(128)
-    ic[:4]=bytes([10,5,1,8])
-    pack_into('<6H',ic,4,0,0,63,63,64,64)
-    ic[65]=1
-    pack_into('<2H',ic,66,64,1)
-    colors=[(255,0,255),(20,12,8),(51,25,11),(104,52,21),
-            (157,80,26),(219,135,36),(242,180,67),(255,220,120)]
-    colors += [(101+i*3,68+i*3,35+i*2) for i in range(16)]
-    colors += [(43+i*7,43+i*7,17+i*3) for i in range(16)]
-    colors += [(26+i*7,54+i*10,28+i*6) for i in range(16)]
-    colors += [(75+i*10,44+i*9,16+i*5) for i in range(16)]
-    pixels=bytearray(64*64)
-    rgb_frame=[]
-    depth_buf=[-1e30]*(64*64)
-
-    # Tripe uses the stock weapon card and its small central glyph does
-    # not touch either the border or the thin bevel around the inset.
-    card=(data/'=ITRIPE.PCX').read_bytes()
-    assert card[:4]==bytes([10,5,1,8]) and card[-769]==12
-    raw=[]
-    j=128
-    while len(raw)<4096:
-        code=card[j];j+=1
-        if code>=192:
-            raw.extend([card[j]]*(code&63));j+=1
-        else:raw.append(code)
-    assert len(raw)==4096
-    palette=card[-768:]
-    for i,c in enumerate(raw):
-        y,x=divmod(i,64)
-        color=tuple(palette[3*c:3*c+3])
-        if color[0]>220 and color[1]<35 and color[2]>205:
-            color=(255,0,255)
-        if 14<=x<=49 and 15<=y<=49:
-            diagonal=x+y
-            color=(202,158,70) if diagonal<63 else (150,106,18)
-            if 62<=diagonal<=64:
-                color=(176,132,44)
-            if y>=48:
-                color=(color[0]-4,color[1]-4,color[2])
-        rgb_frame.append(color)
-
-    off=12
-    for pose in range(2):
-        nv,nuv,_,_=unpack_from('>4H',model,off);off+=8
-        v=[unpack_from('>3h',model,off+i*9) for i in range(nv)];off+=nv*9
-        uv=[unpack_from('>2h',model,off+i*4) for i in range(nuv)];off+=nuv*4
-        layers=[]
-        for _ in range(4):
-            enabled=model[off];off+=1
-            if enabled:
-                _,_,num=unpack_from('>BBH',model,off);off+=4
-                layers.append([unpack_from('>6H',model,off+i*12) for i in range(num)])
-                off+=num*12
-            else: layers.append([])
-        off+=7
-
-    # Consistent silhouette with the wooden limbs swept away from the string.
-    theta=-pi*.24
-    points=[]
-    for x,y,z in v:
-        tx,ty=z+.24*y,.84*x-.47*y
-        points.append((tx*cos(theta)-ty*sin(theta),tx*sin(theta)+ty*cos(theta),y+.58*x))
-    ids={idx for f in layers[0] for idx in f[::2]} | {66,67,68,69}
-    mn=[min(points[i][j] for i in ids) for j in (0,1)]
-    mx=[max(points[i][j] for i in ids) for j in (0,1)]
-    zoom=min(51/(mx[0]-mn[0]),51/(mx[1]-mn[1]))
-    p=[(31.5+(x-(mx[0]+mn[0])*.5)*zoom,31.5+(y-(mx[1]+mn[1])*.5)*zoom,z) for x,y,z in points]
-
-    def wire(a,b,r,c):
-        dx,dy=b[0]-a[0],b[1]-a[1]
-        for y in range(4,60):
-            for x in range(4,60):
-                t=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)))
-                if (x-a[0]-t*dx)**2+(y-a[1]-t*dy)**2<=r*r:
-                    pixels[y*n+x]=c
-    colors[7]=(218,214,190)
-    # Pick the upper edge of each model nock for the icon's string.
-    # The in-game model/rig and its actual string data stay untouched.
-    nock_a = (p[66][0]+1,p[66][1]-2.4,p[66][2])
-    nock_b = (p[69][0]+1,p[69][1]-2.4,p[69][2])
-    wire(nock_a,nock_b,1.21,1)
-    wire(nock_a,nock_b,.63,7)
-
-    for f in layers[0]:
-        ia,ib,icv=f[::2]
-        a,b,c=p[ia],p[ib],p[icv]
-        den=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
-        if abs(den)<.001:continue
-        rgb_base=24
-        texel=uv[f[1]]
-        if texel in [(32,16),(32,32)]:rgb_base=40
-        elif texel==(48,16):rgb_base=56
-        elif texel in [(16,16),(16,32)]:rgb_base=56
-        normal=cross(vec(v[ib],v[ia]),vec(v[icv],v[ia]))
-        if not dot(normal,normal):continue
-        lit=round(5+10*abs(dot(unit(normal),(.43,.76,.46))))
-        if texel == (32,32):lit+=3
-        for y in range(max(3,int(min(a[1],b[1],c[1]))),min(61,int(max(a[1],b[1],c[1]))+2)):
-            for x in range(max(3,int(min(a[0],b[0],c[0]))),min(61,int(max(a[0],b[0],c[0]))+2)):
-                u=((x+.5-a[0])*(c[1]-a[1])-(y+.5-a[1])*(c[0]-a[0]))/den
-                t=((b[0]-a[0])*(y+.5-a[1])-(b[1]-a[1])*(x+.5-a[0]))/den
-                if u<0 or t<0 or u+t>1:continue
-                z=a[2]*(1-u-t)+b[2]*u+c[2]*t
-                k=y*n+x
-                if z>depth_buf[k]:
-                    depth_buf[k]=z
-                    pixels[k]=rgb_base+min(15,lit)
-    # Native item glyphs use bold ink, with a soft outer transition.
-    # Build coverage from the whole silhouette; keep only the outer stroke.
-    ink=(2,2,2)
-    colors[1]=ink
-    coverage={}
-    for k,z in enumerate(depth_buf):
-        if z<=-1e29:continue
-        y,x=divmod(k,64)
-        for dy in range(-3,4):
-            for dx in range(-3,4):
-                xx,yy=x+dx,y+dy
-                if not (3<xx<61 and 3<yy<61):continue
-                q=yy*64+xx
-                if depth_buf[q]>-1e29 or pixels[q]:continue
-                opacity=max(0,min(1,3.03-sqrt(dx*dx+dy*dy)))
-                if opacity>coverage.get(q,0):coverage[q]=opacity
-    for q,opacity in coverage.items():
-        if opacity>=.9:
-            pixels[q]=1
-        elif rgb_frame[q]!=(255,0,255):
-            rgb_frame[q]=tuple(max(0,min(255,round(((1-opacity)*a+opacity*b)/6)*6))
-                               for a,b in zip(rgb_frame[q],ink))
-
-    rgba=[colors[x] if x else rgb_frame[i] for i,x in enumerate(pixels)]
-    entries={(255,0,255):0}
-    for rgb in rgba:
-        if rgb not in entries:entries[rgb]=len(entries)
-    assert len(entries)<=256, len(entries)
-    px=bytearray()
-    for rgb in rgba:
-        i=entries[rgb]
-        if i>=192:px.append(193)
-        px.append(i)
-    palette=bytes(c for rgb in entries for c in rgb)
-    return ic+px+bytes([12])+palette+bytes(768-len(palette))
-
-
-(data/'=IWILD.PCX').write_bytes(inventory_icon(model))
+# Exact 64px inventory tile derived from the approved Wildwood reference.
+# The model and its material use their own assets.
+from base64 import b64decode
+stock_icon = b64decode(
+    "CgUBCAAAAAA/AD8AZABkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////wABQAABAEAA"
+    "QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAD/AADDAMHaweXC58Hl"
+    "wdrCAMHaw+fB2OAAwdLC5cHowefB1wDB2cHlxOfB0sIAwgDB5sHuwfPB6sH0werB7sHwwe/B6sH2wfXB6MHawdfeAMHSwdjB"
+    "8MH5wenB5sHnwvHB8sH3wfPB9cHzwdrB2ADCAMHwwel6K1u9wdHB1sHgrHgqg8H+wfHB9ML4wfzB98LywfHB98H7wfjB/MH4"
+    "wfvB+ML3wvvC+MH7wfnB8sL0w/jB+cH0wf2XKoC9wtbB0cHMgDs6mcH4wdIAwgDB7sHpSggRKEXCUk8RBVa7t8W5v8HFvrm7"
+    "w7nEu8S5wrvBxsHFv8W5u4xJvbhQWFJFTxEOl8H4wgDCAMHnwfavKE8RwggFwggNEQTCAcMFBBEpEcMFwgEFCA0IwwEEBQ1Q"
+    "KBEBwgUEBUCswePB/pIFwggNUimOwd7B7sHZAMIAweTB7sHWVhEINzoSwirCOys3whI7NyoSE8I7wjcSKjdHSjs3whLCNzsP"
+    "KgsqOxIOSrbB0prB7JIqOjcJDVLBxMHoweTCAMMAwe/B1nVFCoSznqCzwcOyqbTCnLXBwK6ho6XCwKicqMLCwcPBwrWfnLLB"
+    "wLScpKOys56Pv8H+Tj3B7K+etYw3EVzBzMHxwwDDAMHuweGBEQpWwp+wqJ6dorHCnbDBwLzBw63CnqGnpaehn6WfosKnqMKe"
+    "oK/BwcHAsa2Gwpo9TsHtwcKnpFwKDmnBy8HowwDDAMHuweJ4EQVPn7HB28HDoJygwcLCw8LHwdPB3cHOwcHBxsHTwcfBw8LC"
+    "sJ21wsPB28HHwcXBwcHGwdPBx8HGvU2GwdI9OT3B1cHswcKkVwgNacHcwfTB0sIAwgDB5sHquEURBFuosMHcwcyRjpW8wcXB"
+    "xMTMwcvExL3BxMHBwsDBwcHEvcHEv8HEv8HOwdbB4sHjwdGawf6JPTg8h8H+s6dhCQhFkMHNwdrCAMIAwfDB6WDCEQl6qKfB"
+    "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"
+    "wwDEAMH0vlYKesKgwc+TPyIPe0s2hl4UwyY1RkR8weKNwczB68HegGDCZnLCZsJoZ8JlwmtvcICswdWtooU3SbfB88HZwwDE"
+    "AMH5vlUKeqiwwcuTPyZ7SzaGVBQkwiY/wkZZfsHQj4qOwc2FYGZnYcJnZGvCZHHDb3CArMHVs6aEN0m3wfPB2cMAxADB8b5J"
+    "B1KjscHQkzSDTTaGew8jwiQ+REZZYMHKq3iBvMHigGNnwmFoYWtqZGVxwmtvdH6swdCzpGkJOrbB9sHYwwDEAMHxvlUJVqWx"
+    "wf69eUs2gl4UJCYWP8JGWVy/weKOeKvB7MHgfmBiZ8Rha2PCZWxjbnB+rMHVs6ZzBDq3wfXB2cMAxADB+b5KCnqywdvC0og2"
+    "glQUJCMiP8JGWXXBzMHijneKwdTB4oVgZmFmw2HCZMJqa2RjZXF+rMHPsKd9Ckm3wfXB5MMAxADB9L5VN3qzwd+IPcH6tzMW"
+    "JBYUP1FEWX69we2RaYHBy8HthWDCZ2FnYWdlZGVqY8NrZW9+rMHHoqmEN0m3wfTB2cMAxADB8cHMczpWrcHbwcjCPcHShw8m"
+    "NUZEfJCUweHB7JB3iq/B7MHQfmVyw2hhaGtkbsNjwmtkbX6swcCfpn86VrzB8MHZwwDEAMH0wcRWC1vBw8Hbwcg9OE69wl6E"
+    "lYu9wezB1cHMi1CBwc7B7cHhhWNyYWdoZ2hnZGprY2xuamtkdICswcWuqXMOVbnB78QAxADB8sHJwkrBwcHZmolOPYnB4cHQ"
+    "wdTC3sLMkFopH1Crwf7B1pF1ZWbEaGRlZGPCamNsa2pkdIC4wdXBwKl3C0m3wfLB2MMAxADB6sHNrMHjwf6JwjhOrYqOwniK"
+    "jndYUSlXd4rB0MHVhFxyaGVnwmjCZMJrY2pramxqa2R1gLjB3LCcUA1Jt8HzxADEAMHmwe3B5pqJwjk4TI6EeHd4WlDCV8Ja"
+    "r8HBwePB3YBcdW5xcnB2csRxcG9sbcJsbWh0gLjB1bOoXAs6mcHqwdjDAMIAweTB58H6wf7B58ROiJHB3cH+wdXBwZOHjoqB"
+    "q8Hfwf7B4L+Fan3KdnXIdnWArMHGwsCACzq3wf7B7sHYwgDCAMHlweq+mL3B/sH6msHIwePB7b2+wf7B2T2IwdzB1MHdwe3B"
+    "1biLXHR1dHBsdMNxwnRwdMJ1dHDEdHZwfrbBwaKmdxFSi5nBysHowdkAwgDB58HqesJFhMHfwuPB7MHLkLvB2cKJwcjB3MHj"
+    "weLBzJBcdn/CfcV/w33Lf35/gLjBwaGpijooSUCYwfnB1wDCAMHowfZiwhELhLWywdTB0MHiwd+XmsHIwerB4cHVvcKRxJaV"
+    "xpaVwpHClsKqlsKqrKuWlcKRv8HdrqaFN8IRKJjB+sHYAMIAweXB66tFEQldwqfB3cH6wf7ChsHpwezB48HVwsTBxcHGwcXB"
+    "xsHEwcbDxcPBwcvBxMLBwcTBwcHOwcvBz8HOw8/BxLyrr8HUwd+ypn0KDkCFwczB88HZAMIAweTB6sHieBEEUp+ywf7B43tL"
+    "msHjwdvBwsHHw9zB1MHOwc/C3MLbwce0pcHCwcfB28LcwdPBzsHGwd3B38HcwdPC28HHtZ6uwcPBx7WkWAgNacHUwfPB2MIA"
+    "wwDB7sHhiigJUp20wclLPJnB3MHAp6SxwcDBw8HHr8KgsLG0sKCfnaWosLSwoqGgwcbB08HBs6ihsq7Cnae0pqRpCQ5cwdDB"
+    "58MAwwDB8cHWfkUOfLSOwjbB0sHbqbTCnLXBwbGppJ2xsqejprXBwsHDtbKfo7C1qZzCqbPBwqOcsLSpwcKyop+1jDcRacHM"
+    "wfDDAMIAweTB7sHeXBEJOlUUwf8Pg1lRSkVBU11EKSdbe0w7QErCXXpdTDtAVF1eQkEpSlTCRcJKWXpMO0ldSQkNUsHPwejB"
+    "5MIAwgDB58HzvVBPEcIIBQgEDREExQECDRAMBcUBBQ0ExQEGJ8INAQXDAQQRDsIEwgUIDU8plcHhwfHB2ADCAMHowfd9KE8o"
+    "RVLCT8IRXJWSjMSSlq+Vw5KMksSVksKMw5Kvq5iSlcOSlX3CEUVPUk8oTyhAt8H5wdgAwgDB58HzSgUpq8HMwcTB1JFPAV3B"
+    "/cH3wvzB98H5wfrB98HywffB+8H3wfrC/ML7wfnC98T8wfnB8cH3wfbB+cH3wfvB/MH1wf2HAU+Pwc/By8HJuFLCB5fB7cHX"
+    "AMIAweXB87qTtsHgwfXB9MH1wc2rjJnB5sHYwdLC18HSwwDB0cMAwdLB18IAwdLEAMHXwdLCAMHSwwDB0sHRwdLB6bqHq8HL"
+    "wfnB88H3weG4k5fBzcHowdkAwgDB18HawfnB/cH6we7B5ADB0sHuwfTB/cH7wdjgAMHSwfXB/cH4we/B2QDB2MHuwfbB/cH8"
+    "wfHB18IAxwDB0ukAwtLFAMHSwdcAwdLB18MA/wAADP8A//zXIPPQMOzHMOvGHe7FF/O8M+a+KOi9FN29G9W8HNy3He6wLOSw"
+    "GN2uG9ylR9+lL96kFdarIdekNNWgRNWgKNOdQ9GeQ9GeQtGdQ9CeRNCeQtCdRNCdQ9CdQtWdOdCeQNCdQdCdQNKcQ9GcQdCc"
+    "QtKcP9WbJ9aWHdSNIM2yKM2hJc+dRc+dRM6dRc+dQ8+dQs+dQc+cQ82ZQsyXQ82ZOb+9nMSuIXPVcUC4SMOhHMKZJqyfXVWe"
+    "U8mUPMaPOsiTHceOHsGKNcCJOMGJKceJFL+IKbuLObeGM7uQF7GJGZmPgp2LPI6MgzmNOM6CEsx8Fb6CKr6AELWBLKh9L7CA"
+    "E697EcJyF7ZvFa90GbFqGqZ0HKZqEp97IZ5yJ55sGp5pEpxoEZtoEZ9nEJ1nEZxnEJtnEZtnEJtnD7JmEp9mEJ5mEZ5mD55l"
+    "EJ1mEJ1lEZ1lD5xmD5pmD6JkEZxkD5tjD5pjDaJhEqBYE5Z3P5N3FZJsJpRjGZViDpRfEZVfC5JcD5NZEoZ2UIhkH4dcFYZX"
+    "E3ZwT3RbJVVlMipsKY5SE31SF3RTFXJOF39IE4A/DXBHFG1AD2dPEGZKGGVGFWRADWM8C1dEFlc7D0k/FCdCGv8A/54tAYws"
+    "A4gxA4grAn4wBIArA30oApYkAYUhAYAkAn8gAXskAnUlAncdAWI3C1o1DFY2DGcuB2wlAlcqB20hA2cfAmAgA1YfA2caAlkY"
+    "AU43DkY2DUswCT82Cjk0EDouC0YoCT0mCzUpDDUkDEwdAz0dBUsWAT8VAjQgCDQbBjMYBTMTAiIrESgiDCYeCi4aBisaBx0a"
+    "CS0XBCkXBCUXBRgWDg8XEiwUAycUBCEUBRkUBw8UEAsTDwoTDAYSDTkOAiUOAx0QBRoPBhsKAhAPCBELBA8IAw4DAAgQDAMR"
+    "CgUOCQIQCgENCgUKBgELCAUGBAUCAQIBAQAPCgANCgAMCQALCwAKCwAKBwAJCgAICQAIBgAHCgAFCgAHBwAFBQAECgADBwAA"
+    "BAAAAOzchg=="
+)
+assert stock_icon[:4] == bytes([10, 5, 1, 8]) and stock_icon[-769] == 12
+(data/'=IWILD.PCX').write_bytes(stock_icon)
 
 side = 64
 header = bytearray(128)
