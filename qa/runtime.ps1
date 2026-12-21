@@ -140,11 +140,12 @@ Assert-GameEvidence abyss '^PASS Abyss route complete'
 foreach ($frame in 'abyss-entry','abyss-duel','abyss-one','abyss-victory','abyss-return') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }
-Assert-GameEvidence wheel '^PASS one press ' 9
+Assert-GameEvidence wheel '^PASS one press ' 10
+Assert-GameEvidence wheel '^PASS one press wheel-quick-refill closed on release rig=2 ammo=7/0'
 Assert-GameEvidence wheel '^PASS one press wheel-half closed on release rig=0'
 Assert-GameEvidence wheel '^PASS one press wheel-tap(-neutral)? closed on release rig=2' 2
 Assert-GameEvidence wheel '^PASS wheel movement restored'
-foreach ($frame in 'wheel-neutral','wheel-locked','workshop','wheel-sniper','wheel-mouse','wheel-keys','wheel-half','wheel-exit') {
+foreach ($frame in 'wheel-neutral','wheel-locked','workshop','wheel-sniper','wheel-mouse','wheel-keys','wheel-half','wheel-quick-refill','wheel-exit') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }
 Assert-GameEvidence workshop '^PASS workshop gates'

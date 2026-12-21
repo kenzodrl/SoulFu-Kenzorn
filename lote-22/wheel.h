@@ -1,11 +1,22 @@
 // Transient input only. Each local player has at most one wheel, opened by
 // a Tinker press and consumed by that same button's release. Nothing saved.
 typedef struct {
-    int open, actor, button, sector, direction, releasing;
+    int open, actor, button, sector, direction, releasing, quick_weapon;
     unsigned int pressed, step, release_frame;
     float mx,my;
 } KzWheel;
 static KzWheel kz_wheels[MAX_LOCAL_PLAYER];
+// Attack is logical Right Hand; physical key and pad mappings remain intact.
+enum { KZ_RIGHT_HAND_BUTTON=1 };
+static unsigned char kz_quick_swallow_release[MAX_LOCAL_PLAYER];
+static int kz_quick_sector(int gun){
+    switch(gun){
+        case 8: return 1;   // Gonne -> Ammo
+        case 132: return 5; // Sniper
+        case 133: return 6; // Bazooka
+        default: return 0;
+    }
+}
 
 // North is sector 1, clockwise. Retain a small angular margin to stop
 // flicker on the boundary without moving the release point at rest.
@@ -104,6 +115,13 @@ static int kz_wheel_input(int p,unsigned char *c){
     KzWheel *w=kz_wheels+p;
     unsigned short mount,petrified;
     memcpy(&mount,c+164,2);memcpy(&petrified,c+42,2);
+    const int fire=KZ_RIGHT_HAND_BUTTON;
+    int fire_edge=player_device_button_pressed[p][fire]!=0;
+    if(fire_edge)kz_quick_swallow_release[p]=0;
+    if(kz_quick_swallow_release[p] && player_device_button_unpressed[p][fire]){
+        player_device_button_unpressed[p][fire]=0;
+        kz_quick_swallow_release[p]=0;
+    }
     if(c[204]==3 && (pause_active || player_device_inventory_toggle[p])){
         for(int b=0;b<4;b++)if(c[242+b]==7){
             player_device_button_pressed[p][b]=player_device_button_unpressed[p][b]=0;
@@ -132,8 +150,30 @@ static int kz_wheel_input(int p,unsigned char *c){
     }
     if(!w->open)return 0;
     if(!w->releasing){
-        kz_wheel_aim(p,player_device_xy[p][0],player_device_xy[p][1],
-                     player_device_type[p]==PLAYER_DEVICE_KEYBOARD);
+        if(w->quick_weapon && c[243]!=w->quick_weapon){
+            w->quick_weapon=0;
+            w->sector=0;
+        }
+        if(!w->quick_weapon){
+            kz_wheel_aim(p,player_device_xy[p][0],player_device_xy[p][1],
+                         player_device_type[p]==PLAYER_DEVICE_KEYBOARD);
+        }
+        // Center + a fresh attack press selects the equipped gun's existing
+        // recipe. The original Tinker release still owns all crafting rules.
+        if(fire_edge && !w->sector && w->button!=fire){
+            int quick=kz_quick_sector(c[243]);
+            if(quick){
+                w->sector=quick;
+                w->quick_weapon=c[243];
+                player_device_button_pressed[p][fire]=0;
+                kz_quick_swallow_release[p]=!player_device_button_unpressed[p][fire];
+                player_device_button_unpressed[p][fire]=0;
+            }
+        } else if(fire_edge && w->quick_weapon){
+            player_device_button_pressed[p][fire]=0;
+            kz_quick_swallow_release[p]=!player_device_button_unpressed[p][fire];
+            player_device_button_unpressed[p][fire]=0;
+        }
         w->releasing=player_device_button_unpressed[p][w->button]!=0;
         if(w->releasing)w->release_frame=main_game_frame;
     }

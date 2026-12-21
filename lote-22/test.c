@@ -21,6 +21,68 @@ static void ready(int p){
     player_device_type[p]=2;
     player_device_inventory_toggle[p]=pause_active=0;
 }
+static void quick_fixture(void){
+    const int guns[]={8,132,133,1};
+    const int sectors[]={1,5,6,0};
+    memset(player_device_button_pressed,0,sizeof player_device_button_pressed);
+    memset(player_device_button_unpressed,0,sizeof player_device_button_unpressed);
+    memset(player_device_xy,0,sizeof player_device_xy);
+    for(int p=0;p<4;p++){
+        ready(p);
+        unsigned char *c=main_character_data[p];
+        c[243]=guns[p];
+        int t=p&1?3:2;
+        c[242+t]=7;
+        player_device_type[p]=p==3?PLAYER_DEVICE_KEYBOARD:2;
+        player_device_button_pressed[p][t]=1;
+        assert(kz_wheel_input(p,c));
+        player_device_button_pressed[p][t]=0;
+        c[65]=ACTION_SPECIAL_11;
+        assert(kz_wheel_read(p,0)==0);
+    }
+    for(int p=0;p<4;p++){
+        player_device_button_pressed[p][1]=1;
+        assert(kz_wheel_input(p,main_character_data[p]));
+        assert(kz_wheel_read(p,0)==sectors[p] && kz_wheel_read(p,6)==4);
+        assert(player_device_button_pressed[p][1]==(p==3));
+        player_device_button_pressed[p][1]=0;
+    }
+    for(int p=3;p>=0;p--){
+        unsigned char *c=main_character_data[p];
+        int t=p&1?3:2;
+        player_device_button_unpressed[p][t]=1;
+        assert(kz_wheel_input(p,c));
+        assert(kz_wheel_read(p,1)==sectors[p] && kz_wheel_read(p,1)==-1);
+        player_device_button_unpressed[p][t]=0;
+        player_device_button_unpressed[p][1]=1;
+        assert(!kz_wheel_input(p,c));
+        assert(player_device_button_unpressed[p][1]==(p==3));
+        player_device_button_unpressed[p][1]=0;
+    }
+    // A deliberate wedge selection retains priority over attack.
+    ready(0);
+    unsigned char *c=main_character_data[0];
+    c[243]=132;
+    player_device_xy[0][1]=1;
+    player_device_button_pressed[0][2]=player_device_button_pressed[0][1]=1;
+    assert(kz_wheel_input(0,c) && kz_wheel_read(0,0)==9);
+    assert(player_device_button_pressed[0][1]);
+    player_device_button_pressed[0][1]=0;
+    kz_wheel_clear(0);
+    // Attacking before opening is unaffected. Simultaneous center press and
+    // release is valid, but a pause cancels an armed quick recipe.
+    ready(0);
+    player_device_xy[0][1]=0;c[243]=133;
+    player_device_button_pressed[0][2]=0;player_device_button_pressed[0][1]=1;
+    assert(!kz_wheel_input(0,c) && player_device_button_pressed[0][1]);
+    player_device_button_pressed[0][2]=player_device_button_unpressed[0][1]=1;
+    assert(kz_wheel_input(0,c) && kz_wheel_read(0,0)==6);
+    assert(!player_device_button_pressed[0][1] && !player_device_button_unpressed[0][1]);
+    pause_active=1;
+    assert(!kz_wheel_input(0,c) && kz_wheel_read(0,1)==-1);
+    pause_active=0;
+    puts("PASS quick ammo selection, attack isolation, neutral cancel and pause");
+}
 int main(void){
     for(int i=0;i<16;i++){
         float a=i*.3926990817f;
@@ -94,5 +156,6 @@ int main(void){
         }
         assert(!kz_wheel_input(0,c) && !kz_wheels[0].open && !c[198] && !c[199]);
     }
+    quick_fixture();
     puts("PASS 16 sectors, seam stability, pointer, key steps, center, interruptions and four independent controllers");
 }

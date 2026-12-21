@@ -43,6 +43,10 @@ These calculations use a possible G'nome start of 9 HP, 7 DEX and 17 INT. Five o
 
 At 35 INT the handling bonus reaches its cap. Higher INT pays for reliability and durability, while DEX continues to improve reload. In a playtest, compare the 30 and 35 INT routes at equal HP and ammo before tuning either. A failed Copter attempt at 8 current HP or less can still roll four inventory slots for item loss. Account for that risk when testing, even at high level. The d20 percentages count accepted faces assuming a fair die and an available helper slot. They are not observed win rates.
 
+## Quick Refill
+
+With the Gonne, Sniper or Bazooka in the right hand, hold Tinker with no recipe selected, tap the right-hand attack, then release Tinker. This selects the equipped weapon's ammunition without needing to aim the wheel. It is not a new recipe: ordinary Gonne ammo is still a bag item; the other guns keep their separate reserves, caps and requirements. Flamer uses heat, not this shortcut. Release without aiming or pressing attack to cancel as before. The shortcut is local to each player and uses their existing button mappings.
+
 ## One-press Tinker wheel
 
 Assign Tinker to either Special slot. Aim with the left stick and tap the assigned button once to make the selected invention. To see the choices first, hold that same button, aim, then release. Center the stick before releasing to cancel. A blocked plan also closes immediately. The right stick retains its camera binding.

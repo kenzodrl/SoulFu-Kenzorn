@@ -151,6 +151,8 @@ int Info(int actor, int n, int keys)
     else
       Caption(RW_GOLD,0.85,"Left stick")
       Caption(WHITE,2.27,"Aim, let go")
+    if(actor.eqright == 8 || actor.eqright == 132 || actor.eqright == 133)
+      return "Attack: pick ammo"
     return "Center cancels"
   BadgeArt(Icon(n),0.0,-3.10,2.15,WHITE)
   Caption(RW_GOLD,-1.12,Title(n))

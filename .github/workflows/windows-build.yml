@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - lote-28-collector-guardian
+      - lote-29-quick-refill
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -168,7 +169,7 @@ jobs:
           python3 lote-27/apply.py source-tree
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-27/light_test.c -o "$RUNNER_TEMP/regions"
           "$RUNNER_TEMP/regions"
-          gcc -std=gnu11 -O2 -Wall -Wextra -Werror lote-22/test.c -lm -o "$RUNNER_TEMP/test-wheel"
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-22/test.c -lm -o "$RUNNER_TEMP/test-wheel"
           "$RUNNER_TEMP/test-wheel"
           python3 lote-19/test.py source-tree
           gcc -Wall -Wextra -Werror lote-11/test_light.c -o "$RUNNER_TEMP/light"
