@@ -95,7 +95,9 @@ sub(p, 'int RowIcon(int icon_index, float x, float y)',
     return FALSE
   if(item != ITEM_PRIEST_RITES && item != ITEM_PRAY)
     return FALSE
-  if(!KZPRIEST.IsPriest(actor))
+  if(!actor)
+    return FALSE
+  if(actor.class != CLASS_HEALER)
     return FALSE
   slot = 245
   if(item == ITEM_PRAY)
@@ -117,7 +119,27 @@ needle='              // Try to do the direct usage for this item...\n'
 assert s.count(needle)==2
 pieces=s.split(needle)
 p.write_text(pieces[0]+
-    '              if(PriestQuickEquip(binding,icon_index,item_type,joy_hit))\n'
-    '                return item_type\n'+needle+pieces[1]+
+    needle+pieces[1]+
     '              if(PriestQuickEquip(binding,icon_index,item_type,255))\n'
     '                return item_type\n'+needle+pieces[2], 'latin1')
+
+# Consume controller quick-equip in Refresh before RowIcon paints or handles
+# mouse input. Keep the original bag coordinate layout and all shop semantics.
+sub(p, '    compare_item = ITEM_NONE\n    compare_hands = 0\n    // Title bar',
+    """    if(joy_mode && gem3 && !shop_on && joy_hit < 4)
+      if(!SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS_DOWN))
+        if(joy_y >= 5 && joy_y <= 7 && joy_x <= 5)
+          icon_index = 224 + joy_x + ((joy_y-5)*6)
+          if(joy_y == 7)
+            if(joy_x == 0 || joy_x == 5)
+              icon_index = 255
+            else
+              icon_index--
+          if(icon_index >= 224 && icon_index < 240 && icon_drag != icon_index)
+            temp = FileReadByte(binding, icon_index)
+            if(PriestQuickEquip(binding,icon_index,temp,joy_hit))
+              joy_hit = 255
+
+    compare_item = ITEM_NONE
+    compare_hands = 0
+    // Title bar""")
