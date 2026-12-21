@@ -214,7 +214,7 @@ int RangedLow(int actor, int item)
     return 2
   if(RangedFamily(item) != 2)
     return 0
-  lo = 1+IBOW.DamageBonus(actor)
+  lo = 1+(actor.dex/10)
   if((item & 252) == ITEM_LONG_BOW)
     lo++
   variant = item & 3

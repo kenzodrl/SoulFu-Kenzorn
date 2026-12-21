@@ -119,6 +119,7 @@ static void qa_ranged_compare(FILE *trace,int id) {
     if(s[31]!=133 || s[30]!=0 || s[72] || s[73] || a[243]!=132) exit(564);
     a[204]=cls; a[73]=lvl; a[87]=20; a[242]=56; a[243]=right; a[225]=60;
     qa_range_pick(s,w,5,1);
+    fprintf(trace,"RANGED_LONG_BOW selected=%u hands=%u low=%u high=%u equipped_high=%u STR=%u DEX=%u\n",s[31],s[30],s[72],s[73],s[75],a[86],a[87]);fflush(trace);
     if(s[31]!=60 || s[30]!=2 || s[72]!=4 || s[73]!=6 || s[75]!=5) exit(565);
     s[140]=62;
     qa_range_pick(s,w,8,0);
