@@ -5,7 +5,7 @@ before,after=map(Path,sys.argv[1:])
 def files(folder):
     return {p.name:p.read_bytes() for p in folder.iterdir()}
 a,b=files(before),files(after)
-assert len(a)==1914 and {'KZGEAR.SRC','KZGEAR.RUN','KZSNIPER.DDD','KZBAZOOK.DDD','=KZACID.PCX','=KZREC.PCX','TOWN004.SRF'}<=a.keys() and a.keys()<=b.keys()
+assert len(a)==1916 and {'KZPRIEST.SRC','KZPRIEST.RUN','KZGEAR.SRC','KZGEAR.RUN','KZSNIPER.DDD','KZBAZOOK.DDD','=KZACID.PCX','=KZREC.PCX','TOWN004.SRF'}<=a.keys() and a.keys()<=b.keys()
 assert {n for n in a if a[n]!=b[n]}=={n+'.'+ext for n in ['WMAIN','WSCREEN','WBUBBLE']+submenus for ext in ('SRC','RUN')}
 assert b'FILE:=KZACID.RGB' in b['WSTATUS.RUN']
 tiles={'KZ'+group+str(i)+'.JPG' for group,count in [('A',2),('B',2),('M',8),('D',8)] for i in range(count)}
@@ -41,7 +41,7 @@ for width,height in [(640,480),(800,600),(1280,720),(1920,1080),(2560,1440),(344
         assert 0<=left<right<=width and 0<=top<bottom<=height
         if rects: assert top>rects[-1][3]
         rects.append((left,top,right,bottom))
-print('Verified 1888 unchanged files, 26 replacements, 26 additions, 8 actions and six viewport calculations.')
+print('Verified 1890 unchanged files, 26 replacements, 26 additions, 8 actions and six viewport calculations.')
 assert all(token not in main for token in ['kzclassic','"Languages"','SYS_KEYPRESSED, 58','KZSKIN.Rect','FILE:=FRANCE','TitleBar('])
 assert main.count('KZSKIN.Caption(')==5
 for label in ('Kenzorn Lead: Kenzo Luckmann', 'Original SoulFu: Aaron Bishop', 'Original Game Copyright 2007'):

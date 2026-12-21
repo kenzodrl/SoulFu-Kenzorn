@@ -10,7 +10,7 @@ if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly) {
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
-$phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','wizard-mana','merchant','gnome','recover','damaged','camera','profile','mixer')
+$phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','wizard-mana','merchant','priest','gnome','recover','damaged','camera','profile','mixer')
 if ($MotionOnly) { $phases = @('new','utility','motion') }
 if ($ProgressionOnly) { $phases = @('new','progress1','progress5','progress10') }
 if ($ClassFocusOnly) { $phases = @('new','progress10','lategear','duoroles','wheel') }
@@ -138,6 +138,8 @@ Assert-GameEvidence merchant '^PASS weapon comparison through bag and shop'
 Assert-GameEvidence merchant '^PASS ranged comparison:'
 Assert-GameEvidence wizard-mana '^PASS Wizard mana timer:'
 Assert-GameEvidence wizard-mana '^PASS town respawn restores full mana'
+Assert-GameEvidence priest '^PASS Priest spawns with six mana'
+Assert-GameEvidence priest '^PASS Wizard and Mystic legacy Fireball unchanged'
 foreach ($frame in 'armor-bag','armor-shop','armor-empty','weapon-bag','weapon-shop') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }

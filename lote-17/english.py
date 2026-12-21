@@ -37,7 +37,7 @@ else:
     assert src[offset[-1]:]==b'\0'
     assert all(rows[i]==new for i,(old,new) in fix.items())
     assert max(map(len,rows[40].split(',')))<=11
-    assert [rows[i] for i in range(84,92)]==['Soldier','Wizard','Healer',"G'nome",'Elf','Mystic',"D'warf",'Hubbin']
+    assert [rows[i] for i in range(84,92)]==['Soldier','Wizard','Priest',"G'nome",'Elf','Mystic',"D'warf",'Hubbin']
     srcs='\n'.join(re.sub(r'//.*','',f.read_text('latin1')) for f in root.glob('*.SRC'))
     ids=set(map(int,re.findall(r'StringLanguage\((\d+)\)',srcs)))
     assert all(rows.get(i) for i in ids if i)
