@@ -163,7 +163,7 @@ int DrawWeaponPreview(int actor, int chosen, int hands, float top)
   if(!hands)
     WindowString(YELLOW, 0.65, 1.75, "Requirements not met")
     return TRUE
-  WindowString(YELLOW, 6.35, 1.45, "Current")
+  WindowString(YELLOW, 6.35, 1.45, "Now")
   WindowString(YELLOW, 13.3, 1.45, "New")
   if(hands & 1)
     DrawMeleeRow(actor, actor.eqright, chosen, 2.80, 1)
