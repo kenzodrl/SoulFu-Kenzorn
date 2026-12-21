@@ -8,6 +8,11 @@ Projeto pessoal independente de preservação, correção e aprimoramento do jog
 - Recuperar e concluir conteúdos previstos no TODO original, quando tecnicamente viável.
 - Preparar uma compilação nativa para Windows 11, distribuída em pacote portátil.
 
+## Créditos
+- **Direção de SoulFu: Kenzorn:** Kenzo Luckmann.
+- **Criação do SoulFu original:** Aaron Bishop.
+- **Base comunitária:** colaboradores de SoulFu: Back From The Dead.
+
 ## Relação com o projeto original
 Este repositório é independente. O repositório original de SoulFu é tratado apenas como fonte de referência; nenhuma alteração será publicada nele.
 

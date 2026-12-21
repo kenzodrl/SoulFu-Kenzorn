@@ -32,6 +32,19 @@ Refresh()
     bg='Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")'
     for n in submenus:
         s=styling(read(n))
+        if n=='WNETMAP':
+            lines = {
+                "The network code is": "Network play is",
+                "written, but somebody": "off in this build.",
+                '    WindowString(WHITE, 0.0, 2.0, "else is going to have")\n': "",
+                '    WindowString(WHITE, 0.0, 3.0, "to clean it up...")\n': "",
+                '    WindowString(WHITE, 15.0, 5.5, "-Aaron")\n': "",
+                "www.aaronbishop.com": "Check your build.",
+                '      StringAppend(String(0), " at", 256)\n': "",
+            }
+            for old, new in lines.items():
+                assert s.count(old)==1, (n, old)
+                s=s.replace(old,new,1)
         if n=='WLOADER':
             s=s.replace('      GoPoof(POOF_ALL_OTHER_WINDOWS)\n      xadd', '      GoPoof(POOF_ALL_OTHER_WINDOWS)\n      '+bg+'\n      xadd')
             s=s.replace('      GoPoof(POOF_ALL_OTHER_WINDOWS)\n      \n', '      GoPoof(POOF_ALL_OTHER_WINDOWS)\n      '+bg+'\n')
@@ -67,9 +80,9 @@ Refresh()
     save('WBUBBLE',bub)
     main=main.replace('  SystemSet(SYS_TOPWINDOW, 0, 0, 0)','')
     # Flat areas on the texture are intentionally blank. Draw only live text.
-    overlay='''  KZSKIN.Caption(u,4.0,133.0,10.0,"\\127 Copyright 2007, Aaron Bishop")
-  KZSKIN.Caption(u,4.0,148.0,10.0,StringLanguage(62))
-  KZSKIN.Caption(u,4.0,172.0,10.0,"www.AaronBishopGames.com")
+    overlay='''  KZSKIN.Caption(u,4.0,133.0,10.0,"Kenzorn Lead: Kenzo Luckmann")
+  KZSKIN.Caption(u,4.0,148.0,10.0,"Original SoulFu: Aaron Bishop")
+  KZSKIN.Caption(u,4.0,172.0,9.4,"Original Game Copyright 2007")
   KZSKIN.Caption(u,4.0,205.0,10.3,"SoulFu: Kenzorn vVERSION")
   KZSKIN.Caption(u,4.0,233.0,9.4,"A Community Edition of SoulFu")
 '''.replace('vVERSION','v'+version)
