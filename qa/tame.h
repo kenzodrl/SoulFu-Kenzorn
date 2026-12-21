@@ -88,6 +88,8 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     local_player_character[1]=second;
     player_device_controls_active[1]=1;player_device_type[1]=PLAYER_DEVICE_KEYBOARD;
     player_device_inventory_toggle[1]=0;
+    unsigned char *wild_icon=kz_lookup((const KzByte*)"=IWILD\0",SDF_FILE_IS_RGB);
+    if(!wild_icon || item_type_icon[134]!=wild_icon || item_type_script[KZ_TAME_ITEM]==item_type_script[134])exit(617);
     const unsigned partner=qa_tame_actor("CWUFF",x+1.5f,y+1,z,TEAM_MONSTER);
     qa_tame_press(1,second);
     if(!kz_tame_players[1].hold.active || kz_tame_players[0].hold.active)exit(613);

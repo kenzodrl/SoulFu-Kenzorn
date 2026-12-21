@@ -41,7 +41,7 @@ patch(src/"charact.c", "        kz_priest_sync(i,character,",
       "        kz_tame_input(i,character);\n        kz_priest_sync(i,character,")
 patch(data/"DEFINE.TXT", "// 135 is Unused", "#define ITEM_TAME 135")
 patch(data/"ITEMREG.SRC", "  RegisterItem(ITEM_TALK,",
-      '  RegisterArmor(ITEM_TAME, "FILE:KZTAME.RUN", "FILE:=ITAME.RGB", NULL, -1, ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL, 0, 0, 0, 0, 0)\n'
+      '  RegisterItem(ITEM_TAME, "FILE:KZTAME.RUN", "FILE:=ITAME.RGB", NULL, -1, ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL, 0, 0, 0, 0, 0)\n'
       "  RegisterItem(ITEM_TALK,")
 (data/"KZTAME.SRC").write_text(
     'int GetName()\n  STANDARD.ItemName("TAME", "HOLD NEAR AN ANIMAL", 255, 0, 0, 0, 0)\n\n'

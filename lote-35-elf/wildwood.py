@@ -16,7 +16,7 @@ patch('DEFINE.TXT', (
     ('// 134 is Unused', '#define ITEM_WILDWOOD_BOW   134'),
 ))
 patch('ITEMREG.SRC', (
-    ('  RegisterArmor(ITEM_LONG_BOW,', '  RegisterArmor(ITEM_WILDWOOD_BOW, "FILE:IBOW.RUN",    "FILE:=IWILD.RGB",    NULL,    300, ITEM_FLAG_LEFT, 0, 40, 0, 0, 0)\n  RegisterArmor(ITEM_LONG_BOW,'),
+    ('  RegisterArmor(ITEM_LONG_BOW,', '  RegisterItem(ITEM_WILDWOOD_BOW, "FILE:IBOW.RUN",    "FILE:=IWILD.RGB",    NULL,    300, ITEM_FLAG_LEFT, 0, 40, 0, 0, 0)\n  RegisterArmor(ITEM_LONG_BOW,'),
 ))
 patch('IBOW.SRC', (
     ('  if(enchantment == WEAPON_VARIANT_MAGIC)\n    damage_low++',
