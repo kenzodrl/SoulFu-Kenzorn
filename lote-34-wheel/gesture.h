@@ -3,7 +3,7 @@
 #define KZ_PRIEST_GESTURE_H
 #include <math.h>
 typedef struct {
-    int actor, button, selected, hover, phase, direction;
+    int actor, button, selected, hover, phase, direction, prayer;
     unsigned int pressed, repeat_at;
     float mouse_x, mouse_y;
 } KzPriestGesture;

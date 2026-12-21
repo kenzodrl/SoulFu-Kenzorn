@@ -50,7 +50,7 @@ foreach ($phase in $phases) {
     }
 }
 if ($PriestFocusOnly) {
-    foreach ($pattern in '^PASS Priest six wheel glyphs','^PASS Priest Rites native inventory glyph','^PASS Priest legacy Kiss removed','^PASS Priest simultaneous remapped wheels','^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal','^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration','^PASS Wizard and Mystic legacy Fireball unchanged') {
+    foreach ($pattern in '^PASS Priest six wheel glyphs','^PASS Priest wheel uses original Pray pose','^PASS Priest Rites native inventory glyph','^PASS Priest legacy Kiss removed','^PASS Priest simultaneous remapped wheels','^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal','^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration','^PASS Wizard and Mystic legacy Fireball unchanged') {
         if (!(Select-String -Path "$dir/priest.log" -Pattern $pattern -Quiet)) { throw "Missing priest evidence $pattern" }
     }
     if ((Get-Item "$dir/priest-err.log").Length) { throw 'Priest wrote to stderr' }

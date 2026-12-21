@@ -29,7 +29,7 @@ sub(p,'        character = local_player_character[i];\n        if(kz_wheels[i].o
       '        character = local_player_character[i];\n'
       '        kz_priest_sync(i,character,character < MAX_CHARACTER && main_character_on[character] &&\n'
       '                       main_character_data[character][82] && main_character_data[character][204]==KZ_PRIEST_CLASS);\n'
-      '        if(!player_device_controls_active[i]) kz_priest_cancel(kz_priest_state+i);\n'
+      '        if(!player_device_controls_active[i]) kz_priest_abort(i);\n'
       '        if(kz_wheels[i].open')
 sub(p,'int on_dial=kz_wheel_input(i,character_data);',
       'int on_dial=kz_wheel_input(i,character_data);\n'

@@ -44,11 +44,25 @@ static int kz_priest_read(int id,int what) {
     }
     return -1;
 }
+// Borrow the original Pray pose only. Never call IPRAY (healing, faith, virtues).
+static void kz_priest_end_pose(KzPriestGesture *s,unsigned char *c) {
+    if(s->prayer && c && c[82] && c[204]==KZ_PRIEST_CLASS && c[65]==ACTION_SPECIAL_1)
+        c[65]=c[66]=ACTION_STAND;
+    s->prayer=0;
+}
+static void kz_priest_abort(int p) {
+    KzPriestGesture *s=kz_priest_state+p;
+    const int id=s->actor;
+    kz_priest_end_pose(s,id>=0 && id<MAX_CHARACTER && main_character_on[id] ?
+        main_character_data[id]:NULL);
+    kz_priest_cancel(s);
+}
 static void kz_priest_sync(int p,int id,int live) {
     KzPriestGesture *s=kz_priest_state+p;
     if(!live || !kz_priest_init[p] || s->actor!=id){
+        if(kz_priest_init[p])kz_priest_abort(p);
         kz_priest_reset(s); s->actor=id; kz_priest_init[p]=live; kz_priest_cooling[p]=0; kz_priest_area_cast[p]=0;
-    } else if(kz_priest_room[p]!=map_current_room) kz_priest_cancel(s);
+    } else if(kz_priest_room[p]!=map_current_room) kz_priest_abort(p);
     kz_priest_room[p]=map_current_room;
 }
 static int kz_priest_input(int p,unsigned char *c) {
@@ -58,16 +72,23 @@ static int kz_priest_input(int p,unsigned char *c) {
     if(c[204]!=KZ_PRIEST_CLASS || !c[82])return 0;
     const int eligible=!pause_active && !player_device_inventory_toggle[p] &&
         player_device_type[p] && mount>=MAX_CHARACTER && !petrified &&
-        (c[65]==ACTION_STAND || c[65]==ACTION_WALK || c[65]==ACTION_JUMP || c[65]==ACTION_DOUBLE);
+        (c[65]==ACTION_STAND || c[65]==ACTION_WALK || c[65]==ACTION_JUMP || c[65]==ACTION_DOUBLE ||
+         (s->prayer && c[65]==ACTION_SPECIAL_1));
     if(!eligible || (s->phase!=KZ_PRIEST_IDLE && c[242+s->button]!=KZ_PRIEST_RITE))
-        kz_priest_cancel(s);
+        kz_priest_abort(p);
     for(int b=0;b<4;b++)if(c[242+b]==KZ_PRIEST_RITE){
         if(eligible && player_device_button_pressed[p][b])
             kz_priest_press(s,b,main_game_frame,mouse_x,mouse_y);
         player_device_button_pressed[p][b]=0;
     }
+    const int was_open=s->phase==KZ_PRIEST_OPEN;
     kz_priest_tick(s,main_game_frame);
     const int open=s->phase==KZ_PRIEST_OPEN;
+    if(open && !was_open && (c[65]==ACTION_WALK || c[65]==ACTION_STAND)){
+        s->prayer=1;
+        c[65]=ACTION_SPECIAL_1;
+        c[66]=ACTION_STAND;
+    }
     if(open){
         float dx=player_device_xy[p][0],dy=player_device_xy[p][1];
         if(player_device_type[p]==PLAYER_DEVICE_KEYBOARD){
@@ -85,6 +106,7 @@ static int kz_priest_input(int p,unsigned char *c) {
         if(s->phase!=KZ_PRIEST_IDLE && s->button==b){
             int locked=s->phase==KZ_PRIEST_OPEN && s->hover>0 &&
                 !(kz_priest_unlocked(c)&(1u<<(s->hover-1)));
+            kz_priest_end_pose(s,c);
             int n=kz_priest_release(s,main_game_frame,kz_priest_unlocked(c));
             if(locked){
                 kz_priest_casting[p]=-1;

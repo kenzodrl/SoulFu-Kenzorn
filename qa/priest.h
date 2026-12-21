@@ -261,14 +261,17 @@ static void qa_priest_foundation(FILE *trace,int id) {
     a[244]=KZ_PRIEST_RITE; a[65]=ACTION_STAND; a[66]=ACTION_STAND;
     player_device_button_pressed[p][2]=1;
     kz_priest_input(p,a);
-    if(kz_priest_state[p].phase!=KZ_PRIEST_PENDING || a[85]!=17)exit(653);
+    if(kz_priest_state[p].phase!=KZ_PRIEST_PENDING || a[85]!=17 || a[65]!=ACTION_STAND)exit(653);
+    const unsigned char hp_before_pose=a[82], faith_before_pose=a[92], prayer_heal_before_pose=a[105];
     kz_priest_state[p].pressed=main_game_frame-KZ_PRIEST_HOLD_FRAMES;
     kz_priest_input(p,a);
-    if(kz_priest_state[p].phase!=KZ_PRIEST_OPEN || kz_priest_read(id,0)<0)exit(654);
+    if(kz_priest_state[p].phase!=KZ_PRIEST_OPEN || kz_priest_read(id,0)<0 ||
+       a[65]!=ACTION_SPECIAL_1 || a[82]!=hp_before_pose || a[92]!=faith_before_pose || a[105]!=prayer_heal_before_pose || a[85]!=17)exit(654);
     kz_priest_state[p].hover=3;
     player_device_button_unpressed[p][2]=1;
     kz_priest_input(p,a);
-    if(kz_priest_state[p].selected!=3 || a[85]!=15 || kz_priest_state[p].phase)exit(655);
+    if(kz_priest_state[p].selected!=3 || a[85]!=15 || kz_priest_state[p].phase || a[65]!=ACTION_STAND)exit(655);
+    fprintf(trace,"PASS Priest wheel uses original Pray pose without prayer effects or delayed casting\n");fflush(trace);
     fprintf(trace,"PRIEST_WARD_GESTURE slot=%d mana=%u charges=%u\n",kz_priest_state[p].selected,a[85],kz_priest_buffs[id].ward_left);fflush(trace);
     if(a[85]!=15 || kz_priest_buffs[id].ward_left!=3)exit(656);
     pause_active=oldpause;player_device_inventory_toggle[p]=oldinventory;
