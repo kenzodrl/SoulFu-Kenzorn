@@ -1,18 +1,18 @@
 // Purely visual markers. Role 1 is Ward (blue); role 2 is Bless (gold).
 int Pose(int light, int actor)
-  float side, bob
-  side = 0.5+(actor.boxsize*0.65)
+  float side, bob, angle
+  // Place the spheres beside the upper body in camera space, not actor space.
+  angle = SystemGet(SYS_CAMERASPIN,0,0)*0.0054931640625
+  side = 1.15+(actor.boxsize*0.85)
   if(light.misc4 == 2)
     side = 0.0-side
-  bob = sin(light.misc5*5.625)*0.11
-  light.x = actor.x+actor.fronty*side
-  light.y = actor.y-actor.frontx*side
-  light.z = actor.z+(actor.height*0.88)+0.22+bob
-  if(light.misc4 == 2)
-    light.z = light.z+0.16
-  light.length = 0.56
-  light.width = 0.56
-  light.alpha = 236+(sin(light.misc5*5.625)*14.0)
+  bob = sin(light.misc5*5.625)*0.10
+  light.x = actor.x+cos(angle)*side
+  light.y = actor.y-sin(angle)*side
+  light.z = actor.z+(actor.height*0.62)+0.28+bob
+  light.length = 1.15
+  light.width = 1.15
+  light.alpha = 252
   light.timer = 1
 
 int Show(int actor, int role)
@@ -29,7 +29,9 @@ int Show(int actor, int role)
   fx = Spawn(PARTICLE,actor.x,actor.y,actor.z,0)
   if(!fx)
     return FALSE
-  fx.flags = 0
+  // SPIN without FLAT uses a single camera-facing quad; the default is a ribbon.
+  fx.flags = PART_SPIN_ON
+  fx.spin = 0
   fx.owner = index
   fx.team = actor.team
   fx.misc4 = role

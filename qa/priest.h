@@ -204,6 +204,24 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     const float ex=bxy[0]+gxy[0]-2.0f*axy[0],ey=bxy[1]+gxy[1]-2.0f*axy[1];
     if(!main_particle_on[blue] || !main_particle_on[gold] ||
        !memcmp(bp+44,gp+44,4) || dx*dx+dy*dy<0.25f || ex*ex+ey*ey>0.0025f)exit(724);
+    unsigned short bflags,gflags;
+    float bw,bl,gw,gl;
+    memcpy(&bflags,bp+60,2);memcpy(&gflags,gp+60,2);
+    memcpy(&bl,bp+36,4);memcpy(&bw,bp+40,4);
+    memcpy(&gl,gp+36,4);memcpy(&gw,gp+40,4);
+    if(bflags!=PART_SPIN_ON || gflags!=PART_SPIN_ON ||
+       bw<1.1f || gw<1.1f || bw!=bl || gw!=gl || dx*dx+dy*dy<5.0f)exit(727);
+    const unsigned short old_spin=camera_rotation_xy[0];
+    for(int quarter=0;quarter<4;quarter++){
+        camera_rotation_xy[0]=(unsigned short)(quarter*16384);
+        fast_run_script(main_particle_script_start[blue],FAST_FUNCTION_REFRESH,bp);
+        fast_run_script(main_particle_script_start[gold],FAST_FUNCTION_REFRESH,gp);
+        memcpy(bxy,bp,8);memcpy(gxy,gp,8);
+        const float dir[4]={bxy[0]-gxy[0],gxy[1]-bxy[1],gxy[0]-bxy[0],bxy[1]-gxy[1]};
+        if(dir[quarter]<2.25f || dir[(quarter+1)&3] * dir[(quarter+1)&3]>0.0025f)exit(728);
+    }
+    camera_rotation_xy[0]=old_spin;
+    fprintf(trace,"PASS Priest spherical billboards stay separated across four camera headings\n");fflush(trace);
     if(kz_ward_absorb(kz_priest_live_buff(id),main_game_frame,7,1)!=2u ||
        (kz_priest_buff_apply(id,id,0)&3u)!=2u)exit(713);
     unsigned int old_frames=main_game_frame;
