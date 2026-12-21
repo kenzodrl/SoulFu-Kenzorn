@@ -142,6 +142,7 @@ jobs:
           "$RUNNER_TEMP/dial" source-tree/datadir
           python3 lote-22/apply.py source-tree
           python3 lote-23/apply.py source-tree
+          python3 lote-25/defense.py source-tree
           python3 lote-26/apply.py source-tree
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-26/graph_test.c -o "$RUNNER_TEMP/keys"
           "$RUNNER_TEMP/keys"
@@ -236,6 +237,11 @@ jobs:
           novas salas e conclua pedidos dos comerciantes. A partir do nível
           5, abrir baús também dá XP. Voltar a uma sala ou deixar objetos
           para trás não reduz o progresso. As medalhas são opcionais.
+
+          Armas de nível alto
+          A Sniper atravessa até 5 pontos de defesa física acima de 4.
+          A Bazooka atravessa até 3 de resistência ao fogo acima de 4.
+          A Gonne, os chapéus e a roda de um toque foram mantidos.
 
           Portas, baús e exploração
           A loja geral vende chaves por 10 moedas cada. Mira dá três em

@@ -148,6 +148,7 @@ Assert-GameEvidence workshop '^PASS separate reserves'
 Assert-GameEvidence workshop '^MODEL KZ(SNIPER|BAZOOK) equipped=1' 2
 Assert-GameEvidence workshop '^PASS scanner chest'
 Assert-GameEvidence workshop '^PASS Sniper single target'
+Assert-GameEvidence workshop '^ARMOR edge=' 4
 Assert-GameEvidence gnome '^GNOME level=[0-9]+ int=30 .*d20=7'
 Assert-GameEvidence gnome '^PASS mounted Copter gained altitude'
 Assert-GameEvidence recover '^PASS Tinker Copter threshold'

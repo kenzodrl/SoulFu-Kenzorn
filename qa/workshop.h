@@ -174,6 +174,29 @@ static void qa_guns(FILE *log,int id) {
     fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
     fprintf(log,"BAZOOKA hp=%d,%d ally=%d far=%d owner=%d/%d\n",targets[0][82],targets[1][82],targets[2][82],targets[3][82],a[82],health);fflush(log);
     if(targets[0][82]>=40 || targets[1][82]>=40 || targets[2][82]!=40 || targets[3][82]!=40 || health!=a[82]) exit(328);
+    // Defense values of a red dragon, with and without native signed
+    // weaknesses. Test the same visible projectiles used above.
+    for(int n=0;n<4;n++){
+        const int edge[4]={10,4,50,252},fire[4]={8,4,50,252};
+        const int least[4]={3,4,1,12},most[4]={5,6,1,14},splash[4]={2,3,1,11};
+        for(int i=0;i<2;i++){
+            unsigned char *t=targets[i];
+            t[82]=40;t[81]=0;t[97]=edge[n];t[100]=fire[n];
+            memset(t+170,0,2);
+        }
+        p=qa_round(log,id,132,12);
+        memcpy(p+62,&victim,2);p[67]=EVENT_HIT_CHARACTER;
+        fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
+        int direct=40-targets[0][82];
+        if(targets[1][82]!=40)exit(541);
+        targets[0][82]=40;targets[0][81]=0;memset(targets[0]+170,0,2);
+        p=qa_round(log,id,133,6);memcpy(p,xyz,12);p[67]=EVENT_HIT_WALL;
+        fast_run_script(kz_lookup((const KzByte*)"PGONNE\0\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,p);
+        fprintf(log,"ARMOR edge=%d fire=%d sniper=%d blast=%d,%d\n",edge[n],fire[n],direct,40-targets[0][82],40-targets[1][82]);fflush(log);
+        if(direct<least[n] || direct>most[n] || 40-targets[0][82]!=splash[n] ||
+           40-targets[1][82]!=splash[n] || a[82]!=health || targets[2][82]!=40 || targets[3][82]!=40 ||
+           targets[0][97]!=edge[n] || targets[0][100]!=fire[n])exit(542);
+    }
     for(int i=0;i<4;i++) obj_destroy(targets[i]);
     fprintf(log,"PASS Sniper single target, Bazooka splash, owner and ally safety, cost and dry fire\n");fflush(log);
 }
