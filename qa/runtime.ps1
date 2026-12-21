@@ -127,6 +127,7 @@ foreach ($class in 'Soldier','Wizard','Healer','Gnome','Elf','Mystic','Dwarf','H
 Assert-GameEvidence resume '^PASS area save restored room'
 Assert-GameEvidence shop '^PASS both pet shop rows'
 Assert-GameEvidence merchant '^PASS WSTATUS full bag'
+Assert-GameEvidence merchant '^PASS shop explains full bag, low funds and wallet limit'
 Assert-GameEvidence merchant '^PASS (Mira request|Bram level gate|town request state after reload)' 3
 Assert-GameEvidence gallery '^PASS capture ' 10
 Assert-GameEvidence gallery '^PASS reverse ' 10

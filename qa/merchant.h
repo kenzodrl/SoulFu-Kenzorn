@@ -29,16 +29,19 @@ static void qa_town_buy(FILE *trace,int id) {
     memset(a+224,35,16);
     qa_cash(a,100);
     qa_town_press(8,0);
-    if(kz_word(a+188)!=100 || a[239]!=35) exit(245);
+    if(kz_word(a+188)!=100 || a[239]!=35 || !strstr(message_get(0),"Bag full")) exit(245);
     a[239]=0;
-    qa_town_press(8,0);
+    qa_cash(a,19);qa_town_press(8,0);
+    if(kz_word(a+188)!=19 || a[239] || !strstr(message_get(0),"Not enough coins")) exit(261);
+    qa_cash(a,100);qa_town_press(8,0);
     if(kz_word(a+188)!=80 || a[239]!=34) exit(246);
     qa_cash(a,991); a[224]=34;
     qa_town_press(5,0);
-    if(kz_word(a+188)!=991 || a[224]!=34) exit(247);
+    if(kz_word(a+188)!=991 || a[224]!=34 || !strstr(message_get(0),"Wallet full")) exit(247);
     qa_cash(a,990);qa_town_press(5,0);
     if(kz_word(a+188)!=1000 || a[224]) exit(248);
     fprintf(trace,"PASS WSTATUS full bag, last slot, rejection at 991 and exact sale to 1000\n");fflush(trace);
+    fprintf(trace,"PASS shop explains full bag, low funds and wallet limit without losing items or coins\n");fflush(trace);
     // Keep INT at 15 for a 1:1 base award. Exclude an accidental early unlock.
     a[88]=15; a[73]=1;
     memset(a+70,0,2);a[90]=0;
