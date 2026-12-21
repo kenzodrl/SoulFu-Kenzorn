@@ -7,12 +7,19 @@ on:
       - lote-28-collector-guardian
       - lote-29-quick-refill
       - lote-30-class-baseline
+      - 'lote-30-fast-*'
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
 
 permissions:
   contents: read
+
+# Only opt-in iteration pushes supersede earlier checks on the same branch.
+# Full and manual runs each keep an independent concurrency group.
+concurrency:
+  group: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && format('{0}-{1}', github.workflow, github.ref) || format('{0}-{1}', github.workflow, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-') }}
 
 jobs:
   windows-portable:
@@ -333,14 +340,16 @@ jobs:
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
           path: source-tree/SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
       - name: Build isolated regression executable from same sources
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         run: bash qa/probe.sh
       - uses: actions/upload-artifact@v4
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         with:
           name: regression-tools
           path: |
@@ -358,7 +367,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || 'SoulFu-Kenzorn-v0.29.0-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
@@ -400,16 +409,24 @@ jobs:
           } finally {
             if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
           }
+      - name: Label fast result as not release-ready
+        if: ${{ github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-') }}
+        shell: pwsh
+        run: |
+          '### Smoke only: compile, file integrity and Windows launch/exit passed.' >> $env:GITHUB_STEP_SUMMARY
+          'Full gameplay, progression and regression suites did not run. Do not ship this artifact.' >> $env:GITHUB_STEP_SUMMARY
       - uses: actions/checkout@v4
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         with:
           path: project
           persist-credentials: false
       - uses: actions/download-artifact@v4
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         with:
           name: regression-tools
           path: game
       - name: Measure class progression in solo and two-player encounters
-        if: github.ref_name == 'lote-30-class-baseline'
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-')) }}
         shell: pwsh
         run: |
           ./project/qa/runtime.ps1 -ProgressionOnly
@@ -417,7 +434,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Class progression evidence failed verification" }
           Get-Content ./progression/summary.md
       - name: Retain class progression evidence
-        if: always() && github.ref_name == 'lote-30-class-baseline'
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-')) }}
         uses: actions/upload-artifact@v4
         with:
           name: class-progression
@@ -427,10 +444,11 @@ jobs:
             progression/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Run moving encounters in a separate profile
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: always()
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -440,10 +458,11 @@ jobs:
             combat/VERSION
           if-no-files-found: warn
       - name: Run integrated gameplay, saves, camera, text and mixer checks
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
-        if: always()
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics
