@@ -61,7 +61,7 @@ static QaProgressHero qa_progress_hero(int cls,int id,int tier,float pos[3],int 
            c[83]<item_type_mana[item])exit(590+cls);
         c[242+side]=item;
         if(cls==3)c[218]=6; // one normal Sniper batch; raw ammo is logged
-        if(kit==2 && cls==2)c[244]=4;  // Healer's Kiss, native special input
+        if(kit==2 && cls==2)c[244]=4;  // equip Healer's Kiss in both matched arms
         if(kit==2 && cls==5)c[242]=249; // Deflect, other hand
     }
     c[65]=c[66]=ACTION_STAND;
@@ -144,8 +144,13 @@ static void qa_run_progression_trial(FILE *log,int id,int tier,int mode){
                 unsigned short angle=(unsigned short)((int)(atan2f(ty-y,tx-x)*10430.37835f)&65535);
                 memcpy(a->actor+56,&angle,2);
                 int hp=a->actor[82];
-                character_button_function(id,BUTTON_PRESS,2,0);
-                character_button_function(id,BUTTON_UNPRESS,2,0);
+                // Invoke the same native Kiss item callback as the input
+                // handler. Counting immediately after a queued button missed
+                // the actual HP cost until the next advance of the engine.
+                unsigned short previous_item=global_item_index;
+                global_item_index=4;
+                fast_run_script(item_type_script[4],FAST_FUNCTION_EVENT,a->actor);
+                global_item_index=previous_item;
                 if(a->actor[82]<hp){cast++;if(!first_cast)first_cast=tick;}
                 last_attempt=tick;
             }

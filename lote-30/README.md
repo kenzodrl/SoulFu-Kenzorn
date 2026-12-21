@@ -29,6 +29,6 @@ Iceball, mace, Sniper, ice bow, great sword, war hammer, poison short sword).
 A Sniper begins with one batch; the end-to-end Tinker shortcut runs in its own
 fixture to avoid injecting refills into the battle. The support arms repeat
 the same Healer or Mystic build and Soldier partner with help disabled/enabled.
-Healer's Kiss spends HP and emits a real heart. Mystic's Deflect uses the
+Healer's Kiss runs the native item callback, spends HP and emits a real heart. Mystic's Deflect uses the
 normal enchantment script with the target supplied by the test. The report
 separates casts, actually restored ally HP, damage, survival and clears.
