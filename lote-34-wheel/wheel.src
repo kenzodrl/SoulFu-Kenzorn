@@ -46,6 +46,7 @@ int Slot(int id, int n, int focus, float x, float y)
   if(unlocked & (1<<(n-1)))
     tint = WHITE
   if(n == focus)
+    Sheet("FILE:=KPFOCUS.RGB",x,y,3.35,WHITE)
     r = 3.0
     if(unlocked & (1<<(n-1)))
       tint = 16768921
@@ -71,7 +72,7 @@ int Draw(int panel, int actor)
   unit = 6.0+(scale/600.0)
   SystemSet(SYS_WINDOWSCALE,0,0,scale)
   WindowBorder(FALSE,(x-panel.x)/unit,(y-panel.y)/unit,-3,-3,BORDER_NONE)
-  WindowMegaImage(-13.3,-13.3,13.3,-13.3,13.3,13.3,-13.3,13.3,0.0,0.0,1.0,1.0,13948897,ALPHA_TRANS+222,"FILE:=RWFACE.RGB")
+  WindowMegaImage(-13.3,-13.3,13.3,-13.3,13.3,13.3,-13.3,13.3,0.0,0.0,1.0,1.0,WHITE,ALPHA_TRANS+200,"FILE:=KPFRAME.RGB")
   Slot(id,1,aimed,0.0,-9.0)
   Slot(id,2,aimed,7.8,-4.5)
   Slot(id,3,aimed,7.8,4.5)

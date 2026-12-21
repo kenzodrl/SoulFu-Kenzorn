@@ -53,8 +53,10 @@ shutil.copyfile(here/'sanc.src', data/'KZPSANC.SRC')
 for dest, original in {'IPRITES':'IKISS', 'KPLOCK':'MPLOCK'}.items():
     shutil.copyfile(data/f'={original}.PCX', data/f'={dest}.PCX')
 glyphs = json.loads((here/'cartoon-assets.json').read_text())
+glyphs += json.loads((here/'wheel-trim.json').read_text())
 sizes = {'=KPBOLT.PCX':32, '=KPSANC.PCX':32, '=KPWARD.PCX':64,
-         '=KPCLNS.PCX':32, '=KPBLES.PCX':32, '=KPCONS.PCX':32}
+         '=KPCLNS.PCX':32, '=KPBLES.PCX':32, '=KPCONS.PCX':32,
+         '=KPFRAME.PCX':128, '=KPFOCUS.PCX':64}
 assert len(glyphs) == len(sizes) and {g['name'] for g in glyphs} == set(sizes)
 for glyph in glyphs:
     raw = base64.b64decode(glyph['base64'], validate=True)

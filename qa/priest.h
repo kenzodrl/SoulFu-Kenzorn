@@ -261,8 +261,8 @@ static void qa_priest_foundation(FILE *trace,int id) {
        fresh[80]<7 || fresh[80]>11)exit(642);
     unsigned char *icon=kz_lookup((const KzByte*)"=IPRITES",SDF_FILE_IS_RGB);
     if(!icon || item_type_icon[KZ_PRIEST_RITE]!=icon)exit(705);
-    const char *ui_textures[]={"=IPRITES","=KPBOLT","=KPSANC","=KPWARD","=KPCLNS","=KPBLES","=KPCONS","=KPLOCK","=KPSRING"};
-    const unsigned sizes[]={64,32,32,64,32,32,32,32,64};
+    const char *ui_textures[]={"=IPRITES","=KPBOLT","=KPSANC","=KPWARD","=KPCLNS","=KPBLES","=KPCONS","=KPLOCK","=KPSRING","=KPFRAME","=KPFOCUS"};
+    const unsigned sizes[]={64,32,32,64,32,32,32,32,64,128,64};
     for(unsigned g=0;g<sizeof ui_textures/sizeof ui_textures[0];g++){
         unsigned char *rgb=kz_lookup((const KzByte*)ui_textures[g],SDF_FILE_IS_RGB);
         unsigned int tex=0, want=sizes[g];
@@ -273,7 +273,7 @@ static void qa_priest_foundation(FILE *trace,int id) {
             fflush(trace);exit(706);
         }
     }
-    fprintf(trace,"PASS Priest six wheel glyphs, lock badge and inventory icon accepted by renderer\n");fflush(trace);
+    fprintf(trace,"PASS Priest wheel frame, focus, six glyphs, lock badge and inventory icon accepted by renderer\n");fflush(trace);
     fprintf(trace,"PASS Priest Rites native inventory glyph and starting loadout HP=%u mana=%u STR=%u DEX=%u INT=%u\n",
         fresh[80],fresh[83],fresh[86],fresh[87],fresh[88]);fflush(trace);
     const unsigned char starter_hammer=fresh[243];
