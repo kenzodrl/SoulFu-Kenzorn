@@ -98,14 +98,20 @@ int MigrateRites(int actor)
   return TRUE
 
 int LegacyOrb(int item)
-  return item >= ITEM_SPELL_MISSILE && item <= ITEM_SPELL_ICE_BRAND
+  if(item < ITEM_SPELL_MISSILE)
+    return FALSE
+  if(item > ITEM_SPELL_ICE_BRAND)
+    return FALSE
+  return TRUE
 
 int BlockLegacyOrb(int actor, int item)
-  if(LegacyOrb(item) && IsPriest(actor))
-    LocalMessage("Priest", "Use Priest spells instead of spell orbs.")
-    BuzzerSound()
-    return TRUE
-  return FALSE
+  if(!LegacyOrb(item))
+    return FALSE
+  if(!IsPriest(actor))
+    return FALSE
+  LocalMessage("Priest", "Use Priest spells instead of spell orbs.")
+  BuzzerSound()
+  return TRUE
 """
 out = data / "KZPRIEST.SRC"
 if out.exists():
