@@ -209,7 +209,10 @@ static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,in
     unsigned char *old_object=current_object_data;
     player_device_inventory_down[p]=player_device_inventory_toggle[p]=0;
     player_device_xy[p][0]=player_device_xy[p][1]=0;
+    int failures=0;
     for(int t=0;t<3;t++){
+        memcpy(a+224,old_items,sizeof old_items);
+        s[28]=s[29]=s[30]=0;s[31]=217;
         s[12]=s[13]=0;s[14]=1;s[15]=0; // Items tab.
         s[18]=s[19]=s[23]=0;s[43]=1;s[44]=0;s[45]=5; // joy_mode, joy_x (first column), joy_y (first inventory row).
         s[47]=50;s[48]=s[49]=s[51]=0;
@@ -221,12 +224,14 @@ static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,in
         if(t==2){a[224]=hammer; a[243]=0;}
         player_device_button_pressed_copy[p][t==0?2:t==1?3:1]=1;
         fast_run_script(status,FAST_FUNCTION_REFRESH,s);
+        fprintf(trace,"PRIEST_INVENTORY_PROBE case=%d stage=%u bound_class=%u index_or_slot=%u gem3=%u shop=%u drag=%u controls=%u actor=%d status_actor=%u flags=%u/%u\\n",t,s[28],s[29],s[30],s[14],s[23],s[19],player_device_controls_active[p],id,sdf_read_unsigned_short(s+220),item_type_flags[a[224]],item_type_flags[a[244]]);
         if((t==0 && (a[244]!=3 || a[245]!=KZ_PRIEST_RITE || a[224]!=1)) ||
            (t==1 && (a[244]!=3 || a[245]!=KZ_PRIEST_RITE || a[224]!=2)) ||
            (t==2 && (a[243]!=hammer || !hammer || a[224]!=0))){
             fprintf(trace,"PRIEST_INVENTORY_FAILED case=%d bag=%u hand=%u left=%u right=%u joy_hit=%u joy_mode=%u joy_x=%u joy_y=%u\n",
                 t,a[224],a[243],a[244],a[245],s[42],s[43],s[44],s[45]);
-            fflush(trace);exit(718+t);
+            failures |= 1<<t;
+            fflush(trace);
         }
     }
     memcpy(s,old_window,sizeof old_window);
@@ -237,6 +242,7 @@ static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,in
     player_device_inventory_toggle[p]=old_items_toggle;
     player_device_xy[p][0]=x;player_device_xy[p][1]=y;
     current_object_data=old_object;
+    if(failures)exit(718);
     fprintf(trace,"PASS Priest equips Pray, Rites and normal weapon through WSTATUS inventory input\n");fflush(trace);
 }
 

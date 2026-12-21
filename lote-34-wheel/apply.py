@@ -91,6 +91,9 @@ sub(p, 'int RowIcon(int icon_index, float x, float y)',
     """int PriestQuickEquip(int actor, int source, int item, int action)
   int self, slot
   self = FindSelf()
+  if(self.stat09h == 217)
+    self.stat08l = 5
+    self.stat08h = actor.class
   if(source < 224 || source >= 240)
     return FALSE
   if(item != ITEM_PRIEST_RITES && item != ITEM_PRAY)
@@ -110,7 +113,12 @@ sub(p, 'int RowIcon(int icon_index, float x, float y)',
   if(action == PLAYER_DEVICE_BUTTON_SPECIAL2)
     slot = 245
   icon_from = 65535
+  if(self.stat09h == 217)
+    self.stat08l = 6
+    self.stat09l = slot
   IconSwap(source,slot)
+  if(self.stat09h == 217)
+    self.stat08l = 7
   return TRUE
 
 int RowIcon(int icon_index, float x, float y)""")
@@ -126,8 +134,14 @@ p.write_text(pieces[0]+
 # Consume controller quick-equip in Refresh before RowIcon paints or handles
 # mouse input. Keep the original bag coordinate layout and all shop semantics.
 sub(p, '    compare_item = ITEM_NONE\n    compare_hands = 0\n    // Title bar',
-    """    if(joy_mode && gem3 && !shop_on && joy_hit < 4)
+    """    if(self.stat09h == 217)
+      self.stat08l = 1
+    if(joy_mode && gem3 && !shop_on && joy_hit < 4)
+      if(self.stat09h == 217)
+        self.stat08l = 2
       if(!SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS_DOWN))
+        if(self.stat09h == 217)
+          self.stat08l = 3
         if(joy_y >= 5 && joy_y <= 7 && joy_x <= 5)
           icon_index = 224 + joy_x + ((joy_y-5)*6)
           if(joy_y == 7)
@@ -135,6 +149,9 @@ sub(p, '    compare_item = ITEM_NONE\n    compare_hands = 0\n    // Title bar',
               icon_index = 255
             else
               icon_index--
+          if(self.stat09h == 217)
+            self.stat08l = 4
+            self.stat09l = icon_index
           if(icon_index >= 224 && icon_index < 240 && icon_drag != icon_index)
             temp = FileReadByte(binding, icon_index)
             if(PriestQuickEquip(binding,icon_index,temp,joy_hit))
