@@ -59,7 +59,7 @@ if ($PriestBalanceOnly) {
     return
 }
 if ($PriestFocusOnly) {
-    foreach ($pattern in '^PASS Priest self Bless boosts physical attacks','^PASS Priest six wheel glyphs','^PASS Priest wheel uses original Pray pose','^PASS Priest Rites native inventory glyph','^PASS Priest legacy Kiss removed','^PASS Priest simultaneous remapped wheels','^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal','^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration','^PASS Wizard and Mystic legacy Fireball unchanged') {
+    foreach ($pattern in '^PASS Priest self Bless boosts physical attacks','^PASS Priest wheel frame, focus, six glyphs','^PASS Priest Ward blue and Bless gold orbit markers','^PASS Priest wheel uses original Pray pose','^PASS Priest Rites native inventory glyph','^PASS Priest legacy Kiss removed','^PASS Priest simultaneous remapped wheels','^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal','^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration','^PASS Wizard and Mystic legacy Fireball unchanged') {
         if (!(Select-String -Path "$dir/priest.log" -Pattern $pattern -Quiet)) { throw "Missing priest evidence $pattern" }
     }
     if ((Get-Item "$dir/priest-err.log").Length) { throw 'Priest wrote to stderr' }
@@ -155,7 +155,8 @@ Assert-GameEvidence merchant '^PASS weapon comparison through bag and shop'
 Assert-GameEvidence merchant '^PASS ranged comparison:'
 Assert-GameEvidence wizard-mana '^PASS Wizard mana timer:'
 Assert-GameEvidence wizard-mana '^PASS town respawn restores full mana'
-Assert-GameEvidence priest '^PASS Priest six wheel glyphs'
+Assert-GameEvidence priest '^PASS Priest wheel frame, focus, six glyphs'
+Assert-GameEvidence priest '^PASS Priest Ward blue and Bless gold orbit markers'
 Assert-GameEvidence priest '^PASS Priest spawns with support attributes'
 Assert-GameEvidence priest '^PASS Wizard and Mystic legacy Fireball unchanged'
 Assert-GameEvidence priest '^PASS Priest simultaneous remapped wheels'
