@@ -124,55 +124,110 @@ model=forked_bow(stock)
 assert len(model)>1.5*len(stock)
 (data/'KZWILDBW.DDD').write_bytes(model)
 
-# Own cartoony glyph: split limbs, broad curling leaf shapes and gilt grip.
-n=64
-h=bytearray(128)
-h[:4]=bytes([10,5,1,8])
-pack_into('<6H',h,4,0,0,63,63,64,64)
-h[65]=1
-pack_into('<2H',h,66,64,1)
-colors=bytes.fromhex("ff00ff 191416 443226 795237 bc8e4a ffce77 24342e 426048 668461 506e4d 1b694b 49a167 b3df8f c3ab76")
-pixels=bytearray(4096)
-def polygon(ps,c):
-    for y in range(max(0,min(p[1] for p in ps)),min(64,max(p[1] for p in ps)+1)):
-        for x in range(max(0,min(p[0] for p in ps)),min(64,max(p[0] for p in ps)+1)):
-            inside=False
-            j=ps[-1]
-            for i in ps:
-                if (i[1]>y+.5)!=(j[1]>y+.5):
-                    if x+.5 < (j[0]-i[0])*(y+.5-i[1])/(j[1]-i[1])+i[0]:
-                        inside=not inside
-                j=i
-            if inside: pixels[y*64+x]=c
-def line(ps,r,c):
-    for (ax,ay),(bx,by) in zip(ps,ps[1:]):
-        dx,dy=bx-ax,by-ay
-        for y in range(max(0,int(min(ay,by)-r)),min(64,int(max(ay,by)+r+1))):
-            for x in range(max(0,int(min(ax,bx)-r)),min(64,int(max(ax,bx)+r+1))):
-                t=max(0,min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
-                if (x-ax-t*dx)**2+(y-ay-t*dy)**2<=r*r: pixels[y*64+x]=c
-def badge(a,b,k,c):
-    polygon([(a+k,a),(b-k,a),(b,a+k),(b,b-k),(b-k,b),(a+k,b),(a,b-k),(a,a+k)],c)
-badge(3,61,7,1);badge(5,59,6,3);badge(6,58,6,4);badge(9,55,5,6);badge(12,53,6,9)
-for x,y in ((9,9),(51,9),(9,51),(51,51)):
-    polygon([(x,y+2),(x+3,y),(x+6,y+2),(x+3,y+5)],5)
-bow=[(17,49),(13,42),(15,33),(21,26),(28,19),(38,15),(44,17),(49,14)]
-line([(17,49),(49,14)],1.45,1);line([(18,48),(49,14)],.59,13)
-line(bow,4.0,1);line(bow,3.0,3);line(bow,1.25,4)
-for branch in [[(14,40),(9,39),(10,31)],[(42,16),(42,12),(37,9)]]:
-    line(branch,2.7,1);line(branch,1.6,4)
-for leaf in [[(12,39),(9,34),(12,27),(17,31),(18,36),(15,41)],
-             [(14,42),(17,34),(24,29),(23,37),(17,43)],
-             [(42,19),(36,17),(31,11),(39,11),(43,14)],
-             [(43,19),(47,11),(55,8),(54,15),(49,19)],
-             [(29,21),(31,15),(37,12),(38,18),(34,23)]]:
-    polygon(leaf,10)
-    x,y=leaf[0];u,v=leaf[len(leaf)//2]
-    line([(x,y),((x+u)/2,(y+v)/2)],1.2,12)
-polygon([(15,32),(16,26),(21,21),(26,23),(28,28),(22,34)],1)
-polygon([(16,31),(17,26),(21,22),(25,24),(26,28),(21,33)],4)
-polygon([(18,29),(23,24),(25,26),(20,31)],5)
-(data/'=IWILD.PCX').write_bytes(h+pixels+bytes([12])+colors+bytes(768-len(colors)))
+# The inventory glyph is a miniature of the actual bow mesh, with the
+# original SoulFu Long Bow card border as reference (not its bow glyph).
+def inventory_icon(model):
+    from math import cos,sin,pi
+    n=64
+    ic=bytearray(128)
+    ic[:4]=bytes([10,5,1,8])
+    pack_into('<6H',ic,4,0,0,63,63,64,64)
+    ic[65]=1
+    pack_into('<2H',ic,66,64,1)
+    colors=[(255,0,255),(20,12,8),(51,25,11),(104,52,21),
+            (157,80,26),(219,135,36),(242,180,67),(255,220,120)]
+    colors += [(101+i*3,68+i*3,35+i*2) for i in range(16)]
+    colors += [(43+i*7,43+i*7,17+i*3) for i in range(16)]
+    colors += [(26+i*7,54+i*10,28+i*6) for i in range(16)]
+    colors += [(75+i*10,44+i*9,16+i*5) for i in range(16)]
+    palette=bytes(channel for triplet in colors for channel in triplet)
+    pixels=bytearray(64*64)
+    depth_buf=[-1e30]*(64*64)
+
+    for y in range(n):
+        for x in range(n):
+            dist=min(x,y,63-x,63-y)
+            cut=min(x+y,63-x+y,x+63-y,126-x-y)
+            if dist<2 or cut<8: continue
+            if dist<4 or cut<10: c=1
+            elif dist<5: c=7 if y<56 and x<56 else 3
+            elif dist<7: c=6 if y<54 and x<54 else 4
+            elif dist<8: c=3
+            elif dist<9: c=5
+            else:
+                glow=max(0,1-((x-26)**2+(y-21)**2)/1600)
+                c=8+round(8*glow+3*(1-y/63))
+            pixels[y*n+x]=c
+
+    off=12
+    for pose in range(2):
+        nv,nuv,_,_=unpack_from('>4H',model,off);off+=8
+        v=[unpack_from('>3h',model,off+i*9) for i in range(nv)];off+=nv*9
+        uv=[unpack_from('>2h',model,off+i*4) for i in range(nuv)];off+=nuv*4
+        layers=[]
+        for _ in range(4):
+            enabled=model[off];off+=1
+            if enabled:
+                _,_,num=unpack_from('>BBH',model,off);off+=4
+                layers.append([unpack_from('>6H',model,off+i*12) for i in range(num)])
+                off+=num*12
+            else: layers.append([])
+        off+=7
+
+    # Consistent silhouette with the wooden limbs swept away from the string.
+    theta=-pi*.24
+    points=[]
+    for x,y,z in v:
+        tx,ty=z+.24*y,.84*x-.47*y
+        points.append((tx*cos(theta)-ty*sin(theta),tx*sin(theta)+ty*cos(theta),y+.58*x))
+    ids={idx for f in layers[0] for idx in f[::2]} | {66,67,68,69}
+    mn=[min(points[i][j] for i in ids) for j in (0,1)]
+    mx=[max(points[i][j] for i in ids) for j in (0,1)]
+    zoom=min(51/(mx[0]-mn[0]),51/(mx[1]-mn[1]))
+    p=[(31.5+(x-(mx[0]+mn[0])*.5)*zoom,31.5+(y-(mx[1]+mn[1])*.5)*zoom,z) for x,y,z in points]
+
+    def wire(a,b,r,c):
+        dx,dy=b[0]-a[0],b[1]-a[1]
+        for y in range(4,60):
+            for x in range(4,60):
+                t=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)))
+                if (x-a[0]-t*dx)**2+(y-a[1]-t*dy)**2<=r*r:
+                    pixels[y*n+x]=c
+    wire(p[66],p[69],.95,2)
+    wire(p[66],p[69],.55,7)
+
+    for f in layers[0]:
+        ia,ib,icv=f[::2]
+        a,b,c=p[ia],p[ib],p[icv]
+        den=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+        if abs(den)<.001:continue
+        rgb_base=24
+        texel=uv[f[1]]
+        if texel in [(32,16),(32,32)]:rgb_base=40
+        elif texel==(48,16):rgb_base=56
+        elif texel in [(16,16),(16,32)]:rgb_base=56
+        normal=cross(vec(v[ib],v[ia]),vec(v[icv],v[ia]))
+        if not dot(normal,normal):continue
+        lit=round(5+10*abs(dot(unit(normal),(.43,.76,.46))))
+        if texel == (32,32):lit+=3
+        for y in range(max(3,int(min(a[1],b[1],c[1]))),min(61,int(max(a[1],b[1],c[1]))+2)):
+            for x in range(max(3,int(min(a[0],b[0],c[0]))),min(61,int(max(a[0],b[0],c[0]))+2)):
+                u=((x+.5-a[0])*(c[1]-a[1])-(y+.5-a[1])*(c[0]-a[0]))/den
+                t=((b[0]-a[0])*(y+.5-a[1])-(b[1]-a[1])*(x+.5-a[0]))/den
+                if u<0 or t<0 or u+t>1:continue
+                z=a[2]*(1-u-t)+b[2]*u+c[2]*t
+                k=y*n+x
+                if z>depth_buf[k]:
+                    depth_buf[k]=z
+                    pixels[k]=rgb_base+min(15,lit)
+    for k,z in enumerate(depth_buf):
+        if z>-1e29:
+            for q in (k-1,k+1,k-64,k+64):
+                if 0<=q<n*n and depth_buf[q]<-1e29 and pixels[q] not in (0,7):
+                    pixels[q]=1
+    return ic+pixels+bytes([12])+palette+bytes(768-len(palette))
+
+(data/'=IWILD.PCX').write_bytes(inventory_icon(model))
 
 side = 64
 header = bytearray(128)
