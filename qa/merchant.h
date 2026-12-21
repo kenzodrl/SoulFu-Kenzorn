@@ -38,6 +38,11 @@ static void qa_armor_compare(FILE *trace,int id) {
     fast_run_script(script,FAST_FUNCTION_REFRESH,s);
     if(s[31]!=92 || a[247]!=84 || a[225]!=92 || s[140]!=92 || kz_word(a+188)!=cash || memcmp(def,a+97,sizeof def)) exit(264);
     qa_image("armor-shop.bmp");
+    a[247]=0;
+    s[43]=1;s[44]=8;s[45]=0;
+    fast_run_script(script,FAST_FUNCTION_REFRESH,s);
+    if(s[31]!=92 || a[247]!=0 || a[225]!=92 || s[140]!=92 || kz_word(a+188)!=cash || memcmp(def,a+97,sizeof def)) exit(265);
+    qa_image("armor-empty.bmp");
     a[247]=body;a[225]=item;s[140]=stock;
     fprintf(trace,"PASS armor comparison from bag and shop without changing equipment, defense, stock, or coins\n");fflush(trace);
 }

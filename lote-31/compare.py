@@ -88,7 +88,7 @@ int ArmorDelta(float x, float y, int title, int change)
   line = String(13)
   hue = GREEN
   StringClear(line)
-  StringAppend(line, title, 18)
+  WindowString(WHITE, x, y, title)
   if(change > 0)
     StringAppend(line, "+", 18)
   else
@@ -96,7 +96,7 @@ int ArmorDelta(float x, float y, int title, int change)
     change = 0-change
     hue = RED
   StringAppendNumber(line, change, 18)
-  WindowString(hue, x, y, line)
+  WindowString(hue, x+6.15, y, line)
   return TRUE
 
 int DrawArmorPreview(int actor, int item, float top)
@@ -107,13 +107,22 @@ int DrawArmorPreview(int actor, int item, float top)
     return FALSE
   proposed = ArmorRatings(item)
   previous = ArmorRatings(current)
-  WindowBorder(FALSE, -9.5, top, 19, 4.25, BORDER_BOX)
-  if(current == ITEM_NONE)
-    WindowString(WHITE, 0.6, 0.3, "vs. Empty Slot")
+  WindowBorder(FALSE, -9.5, top, 19, 5.75, BORDER_BOX)
+  kind = item & 252
+  if(kind < ITEM_BODY_1)
+    caption = "Helmet Defense"
   else
-    WindowString(WHITE, 0.6, 0.3, "vs. Equipped")
+    if(kind < ITEM_LEGS_1)
+      caption = "Body Armor Defense"
+    else
+      caption = "Leg Armor Defense"
+  WindowString(WHITE, 0.65, 0.25, caption)
+  if(current == ITEM_NONE)
+    WindowString(YELLOW, 0.65, 1.20, "No armor equipped here")
+  else
+    WindowString(YELLOW, 0.65, 1.20, "Change vs. equipped")
   if(previous == proposed)
-    WindowString(WHITE, 0.6, 1.3, "No defense change")
+    WindowString(WHITE, 0.65, 2.35, "No defense change")
     return TRUE
   count = 0
   kind = 0
@@ -121,9 +130,9 @@ int DrawArmorPreview(int actor, int item, float top)
     delta = ((proposed >> (kind*4)) & 15)-((previous >> (kind*4)) & 15)
     if(delta)
       if(kind == DAMAGE_EDGE)
-        caption = "Edge"
+        caption = "Slash"
       if(kind == DAMAGE_BASH)
-        caption = "Bash"
+        caption = "Blunt"
       if(kind == DAMAGE_ACID)
         caption = "Acid"
       if(kind == DAMAGE_FIRE)
@@ -131,11 +140,11 @@ int DrawArmorPreview(int actor, int item, float top)
       if(kind == DAMAGE_ICE)
         caption = "Ice"
       if(kind == DAMAGE_VOLT)
-        caption = "Volt"
+        caption = "Shock"
       if(kind == DAMAGE_WOUND)
-        caption = "Wnd"
-      x = 0.6+((count%3)*6.1)
-      y = 1.3+(count/3)
+        caption = "Wound"
+      x = 0.65+((count%2)*9.45)
+      y = 2.05+((count/2)*0.88)
       ArmorDelta(x, y, caption, delta)
       count++
     kind++
@@ -161,12 +170,12 @@ def apply(root):
              "    compare_item = ITEM_NONE\n    // Title bar\n    TitleBar(TRUE, 0.0, 0.0, name)")
     w = once(w, "    SystemSet(SYS_CURRENTITEM, 0, 0, 200)",
              """    if(gem3)
-      y = y-4.25
+      y = y-5.75
       if(compare_item != ITEM_NONE)
         DrawArmorPreview(binding, compare_item, y+0.15)
     SystemSet(SYS_CURRENTITEM, 0, 0, 200)""")
     w = once(w, "    size = size+11.75\n  if(shop_on && gem3)",
-             "    size = size+16.0\n  if(shop_on && gem3)")
+             "    size = size+17.5\n  if(shop_on && gem3)")
     (root / "WSTATUS.SRC").write_text(w, "latin1")
     print("Compared 60 armor variants without mutating gear, stats, or prices")
 

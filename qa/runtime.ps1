@@ -127,7 +127,7 @@ foreach ($class in 'Soldier','Wizard','Healer','Gnome','Elf','Mystic','Dwarf','H
 Assert-GameEvidence resume '^PASS area save restored room'
 Assert-GameEvidence shop '^PASS both pet shop rows'
 Assert-GameEvidence merchant '^PASS armor comparison from bag and shop'
-foreach ($frame in 'armor-bag','armor-shop') {
+foreach ($frame in 'armor-bag','armor-shop','armor-empty') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }
 }
 Assert-GameEvidence merchant '^PASS WSTATUS full bag'
