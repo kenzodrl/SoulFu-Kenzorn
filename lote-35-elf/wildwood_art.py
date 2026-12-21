@@ -127,7 +127,7 @@ assert len(model)>1.5*len(stock)
 # The inventory glyph is a miniature of the actual bow mesh, inside the
 # exact stock SoulFu inventory frame. Only the item's artwork is replaced.
 def inventory_icon(model):
-    from math import cos,sin,pi
+    from math import cos,sin,pi,sqrt
     n=64
     ic=bytearray(128)
     ic[:4]=bytes([10,5,1,8])
@@ -233,22 +233,28 @@ def inventory_icon(model):
                 if z>depth_buf[k]:
                     depth_buf[k]=z
                     pixels[k]=rgb_base+min(15,lit)
-    stroke=set()
-    blend=set()
+    # Native item glyphs use bold ink, with a soft outer transition.
+    # Build coverage from the whole silhouette; keep only the outer stroke.
+    ink=(2,2,2)
+    colors[1]=ink
+    coverage={}
     for k,z in enumerate(depth_buf):
         if z<=-1e29:continue
         y,x=divmod(k,64)
-        for dy,dx in ((0,-1),(0,1),(-1,0),(1,0),(-1,-1),(-1,1),(1,-1),(1,1)):
-            xx,yy=x+dx,y+dy
-            if not (3<xx<61 and 3<yy<61):continue
-            q=yy*64+xx
-            if depth_buf[q]>-1e29 or pixels[q]:continue
-            if abs(dx)+abs(dy)==1:stroke.add(q)
-            else:blend.add(q)
-    for q in blend-stroke:
-        frame=rgb_frame[q]
-        if frame!=(255,0,255):rgb_frame[q]=tuple(round(.58*a+.42*b) for a,b in zip(frame,(13,9,3)))
-    for q in stroke:pixels[q]=1
+        for dy in range(-3,4):
+            for dx in range(-3,4):
+                xx,yy=x+dx,y+dy
+                if not (3<xx<61 and 3<yy<61):continue
+                q=yy*64+xx
+                if depth_buf[q]>-1e29 or pixels[q]:continue
+                opacity=max(0,min(1,2.72-sqrt(dx*dx+dy*dy)))
+                if opacity>coverage.get(q,0):coverage[q]=opacity
+    for q,opacity in coverage.items():
+        if opacity>=.9:
+            pixels[q]=1
+        elif rgb_frame[q]!=(255,0,255):
+            rgb_frame[q]=tuple(max(0,min(255,round(((1-opacity)*a+opacity*b)/6)*6))
+                               for a,b in zip(rgb_frame[q],ink))
 
     rgba=[colors[x] if x else rgb_frame[i] for i,x in enumerate(pixels)]
     entries={(255,0,255):0}
