@@ -38,7 +38,7 @@ def generate(root):
 
     # Verify projectile formulas before exposing their deterministic, pre-defense values.
     arrows = read("PARROW.SRC")
-    for line in ("damage = RollDice(1, 3)", "damage = damage + (owner.str/10)",
+    for line in ("damage = RollDice(1, 3)", "damage = damage + (owner.dex/10)",
                  "if((arrow_type & 4))", "damage_type = DAMAGE_FIRE", "damage_type = DAMAGE_ICE"):
         assert line in arrows, line
     guns = read("PGONNE.SRC")
@@ -211,7 +211,7 @@ int RangedLow(int actor, int item)
     return 2
   if(RangedFamily(item) != 2)
     return 0
-  lo = 1+(actor.str/10)
+  lo = 1+(actor.dex/10)
   if((item & 252) == ITEM_LONG_BOW)
     lo++
   variant = item & 3

@@ -186,6 +186,7 @@ jobs:
           python3 lote-25/defense.py source-tree
           python3 lote-30/tune_gnome.py source-tree
           python3 lote-31/inventory.py source-tree/datadir
+          python3 lote-35-elf/bow_dex.py source-tree/datadir
           python3 lote-31/compare.py source-tree/datadir
           python3 lote-32-recruit/apply.py source-tree/datadir
           python3 lote-33-mana/apply.py source-tree/datadir
