@@ -52,15 +52,20 @@ static void qa_weapon_compare(FILE *trace,int id) {
     if(!s || !script || !s[23]) exit(266);
     const unsigned char dex=a[87], left=a[242], right=a[243], bag=a[225], stock=s[140];
     const unsigned short cash=kz_word(a+188);
+    const unsigned char bonus=a[86]/10;
     // Dagger on the right, Dragon Sword on the left, Sword highlighted.
     a[87]=31; a[242]=176; a[243]=136; a[225]=152; s[140]=152;
     s[43]=1;s[44]=5;s[45]=1;
     fast_run_script(script,FAST_FUNCTION_REFRESH,s);
     if(s[31]!=152 || s[30]!=3 || a[242]!=176 || a[243]!=136 || a[225]!=152 || kz_word(a+188)!=cash) exit(267);
+    // Big-endian high/low halves of stat08 and stat10, as defined by DEFINE.TXT.
+    fprintf(trace,"WEAPON_RANGES new=%u-%u right_high=%u left_high=%u str_bonus=%u\n",s[29],s[28],s[33],s[32],bonus);fflush(trace);
+    if(s[29]!=1+bonus || s[28]!=4+bonus || s[33]!=2+bonus || s[32]!=7+bonus) exit(271);
     qa_image("weapon-bag.bmp");
     s[43]=1;s[44]=8;s[45]=0;
     fast_run_script(script,FAST_FUNCTION_REFRESH,s);
     if(s[31]!=152 || s[30]!=3 || s[140]!=152 || a[242]!=176 || a[243]!=136 || kz_word(a+188)!=cash) exit(268);
+    if(s[29]!=1+bonus || s[28]!=4+bonus || s[33]!=2+bonus || s[32]!=7+bonus) exit(272);
     qa_image("weapon-shop.bmp");
     a[242]=0;
     fast_run_script(script,FAST_FUNCTION_REFRESH,s);

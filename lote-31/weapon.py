@@ -56,48 +56,52 @@ def generate(root):
     assert ratings["ITEM_SHORT_SWORD"] == (1, 3, 0)
     assert ratings["ITEM_SWORD"] == (1, 4, 0)
     assert ratings["ITEM_HAMMER"] == (0, 2, 1)
-    lines = ["int MeleeBase(int item)", "  item = item & 248"]
+    lines = ["int MeleeRating(int item, int field)", "  item = item & 248"]
     for name, (lo, hi, kind) in ratings.items():
-        lines.extend((f"  if(item == {name})", f"    return {1 + lo + (hi << 4) + (kind << 8)}"))
+        lines.extend((f"  if(item == {name})", "    if(field == 1)", f"      return {lo}",
+                      "    if(field == 2)", f"      return {hi}", "    if(field == 3)",
+                      f"      return {kind}", "    return TRUE"))
     return "\n".join(lines) + "\n  return 0\n\n"
 
 
-DRAW = """int MeleeDamage(int actor, int item)
-  int rating, variant, lo, hi, kind, bonus
-  rating = MeleeBase(item)
-  if(!rating)
-    return 0
-  rating--
-  lo = rating & 15
-  hi = (rating >> 4) & 15
-  kind = rating >> 8
+DRAW = """int MeleeBase(int item)
+  return MeleeRating(item, 0)
+
+int MeleeKind(int item)
+  int variant
   variant = item & 7
-  bonus = actor.str/10
+  if(variant >= WEAPON_VARIANT_FIRE && variant <= WEAPON_VARIANT_VOLT)
+    return variant+1
+  return MeleeRating(item, 3)
+
+int MeleeBound(int item, int base, int strength_bonus)
+  int variant, bonus
+  variant = item & 7
+  bonus = strength_bonus
   if(variant == WEAPON_VARIANT_MAGIC)
     bonus++
   if(variant >= WEAPON_VARIANT_FIRE && variant <= WEAPON_VARIANT_VOLT)
     bonus = bonus+2
-    kind = variant+1
   if(variant == WEAPON_VARIANT_UNHOLY)
     bonus = bonus+3
-  return 1+(lo+bonus)+((hi+bonus)<<8)+(kind<<16)
+  return MeleeRating(item, base)+bonus
 
-int MeleeRange(float x, float y, int item, int damage, int hue)
-  int line, icon, effect
-  if(!damage)
+int MeleeRange(float x, float y, int item, int lo, int hi, int hue)
+  int line, icon, effect, kind
+  if(!MeleeBase(item))
     if(item == ITEM_NONE)
       WindowString(WHITE, x, y, "Empty")
     else
-      WindowString(WHITE, x, y, "Other item")
+      WindowString(WHITE, x, y, "Other")
     return FALSE
-  damage--
-  icon = ArmorDamageIcon(damage>>16)
+  kind = MeleeKind(item)
+  icon = ArmorDamageIcon(kind)
   WindowMegaImage(x,y-0.12, x+1.05,y-0.12, x+1.05,y+0.93, x,y+0.93, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, icon)
   line = String(13)
   StringClear(line)
-  StringAppendNumber(line, damage & 255, 18)
+  StringAppendNumber(line, lo, 18)
   StringAppend(line, "-", 18)
-  StringAppendNumber(line, (damage>>8) & 255, 18)
+  StringAppendNumber(line, hi, 18)
   WindowString(hue, x+1.2, y, line)
   // Elemental overlays are already represented by the damage icon.
   effect = item & 7
@@ -108,38 +112,52 @@ int MeleeRange(float x, float y, int item, int damage, int hue)
       WindowMegaImage(x,y-0.12, x+1.05,y-0.12, x+1.05,y+0.93, x,y+0.93, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, icon)
   return TRUE
 
-int DrawMeleeRow(int actor, int current, int chosen, float y, int label)
-  int old, new, hue, prior, proposal
-  old = MeleeDamage(actor, current)
-  new = MeleeDamage(actor, chosen)
+int DrawMeleeRow(int actor, int current, int chosen, float y, int hand)
+  int lo, hi, newlo, newhi, hue, bonus, self
+  self = FindSelf()
+  bonus = actor.str/10
+  lo = MeleeBound(current, 1, bonus)
+  hi = MeleeBound(current, 2, bonus)
+  newlo = MeleeBound(chosen, 1, bonus)
+  newhi = MeleeBound(chosen, 2, bonus)
+  // These spare WSTATUS bytes also expose the drawn values to the QA probe.
+  self.stat08l = newlo
+  self.stat08h = newhi
+  if(hand == 1)
+    self.stat10l = hi
+    WindowString(WHITE, 0.65, y, "Right")
+  else
+    self.stat10h = hi
+    WindowString(WHITE, 0.65, y, "Left")
   hue = WHITE
   // Only color a clear range improvement/loss for the same type and effect.
-  if(old && new && ((current & 7) == (chosen & 7)))
-    prior = old-1
-    proposal = new-1
-    if((prior >> 16) == (proposal >> 16))
-      if((proposal & 255) >= (prior & 255) && ((proposal>>8) & 255) >= ((prior>>8) & 255) && proposal != prior)
+  if(MeleeBase(current) && ((current & 7) == (chosen & 7)))
+    if(MeleeKind(current) == MeleeKind(chosen))
+      if(newlo >= lo && newhi >= hi && (newlo > lo || newhi > hi))
         hue = GREEN
-      if((proposal & 255) <= (prior & 255) && ((proposal>>8) & 255) <= ((prior>>8) & 255) && proposal != prior)
+      if(newlo <= lo && newhi <= hi && (newlo < lo || newhi < hi))
         hue = RED
-  WindowString(WHITE, 0.65, y, label)
-  MeleeRange(6.35, y, current, old, WHITE)
-  WindowString(WHITE, 12.05, y, ">")
-  MeleeRange(13.0, y, chosen, new, hue)
+  MeleeRange(6.35, y, current, lo, hi, WHITE)
+  WindowString(WHITE, 12.15, y, ">")
+  MeleeRange(13.3, y, chosen, newlo, newhi, hue)
   return TRUE
 
 int DrawWeaponPreview(int actor, int chosen, int hands, float top)
+  int self
+  self = FindSelf()
+  self.stat08w = 0
+  self.stat10w = 0
   WindowBorder(FALSE, -9.5, top, 19, 5.75, BORDER_BOX)
   WindowString(WHITE, 0.65, 0.25, "Weapon Hit Damage")
   if(!hands)
     WindowString(YELLOW, 0.65, 1.75, "Requirements not met")
     return TRUE
-  WindowString(YELLOW, 6.35, 1.45, "Equipped")
-  WindowString(YELLOW, 13.0, 1.45, "Selected")
+  WindowString(YELLOW, 6.35, 1.45, "Current")
+  WindowString(YELLOW, 13.3, 1.45, "New")
   if(hands & 1)
-    DrawMeleeRow(actor, actor.eqright, chosen, 2.80, "Right Hand")
+    DrawMeleeRow(actor, actor.eqright, chosen, 2.80, 1)
   if(hands & 2)
-    DrawMeleeRow(actor, actor.eqleft, chosen, 4.13, "Left Hand")
+    DrawMeleeRow(actor, actor.eqleft, chosen, 4.13, 2)
   return TRUE
 
 //-----------------------------------------------------------------------
