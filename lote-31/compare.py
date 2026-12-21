@@ -118,9 +118,9 @@ int DrawArmorPreview(int actor, int item, float top)
       caption = "Leg Armor Defense"
   WindowString(WHITE, 0.65, 0.25, caption)
   if(current == ITEM_NONE)
-    WindowString(YELLOW, 0.65, 1.20, "No armor equipped here")
+    WindowString(YELLOW, 0.65, 1.20, "No armor equipped")
   else
-    WindowString(YELLOW, 0.65, 1.20, "Change vs. equipped")
+    WindowString(YELLOW, 0.65, 1.20, "vs. Equipped")
   if(previous == proposed)
     WindowString(WHITE, 0.65, 2.35, "No defense change")
     return TRUE
