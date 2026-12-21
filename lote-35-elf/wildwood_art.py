@@ -206,8 +206,12 @@ def inventory_icon(model):
                 if (x-a[0]-t*dx)**2+(y-a[1]-t*dy)**2<=r*r:
                     pixels[y*n+x]=c
     colors[7]=(218,214,190)
-    wire(p[66],p[69],1.05,1)
-    wire(p[66],p[69],.57,7)
+    # Pick the upper edge of each model nock for the icon's string.
+    # The in-game model/rig and its actual string data stay untouched.
+    nock_a = (p[66][0]+1,p[66][1]-2.4,p[66][2])
+    nock_b = (p[69][0]+1,p[69][1]-2.4,p[69][2])
+    wire(nock_a,nock_b,1.21,1)
+    wire(nock_a,nock_b,.63,7)
 
     for f in layers[0]:
         ia,ib,icv=f[::2]
@@ -247,7 +251,7 @@ def inventory_icon(model):
                 if not (3<xx<61 and 3<yy<61):continue
                 q=yy*64+xx
                 if depth_buf[q]>-1e29 or pixels[q]:continue
-                opacity=max(0,min(1,2.72-sqrt(dx*dx+dy*dy)))
+                opacity=max(0,min(1,3.03-sqrt(dx*dx+dy*dy)))
                 if opacity>coverage.get(q,0):coverage[q]=opacity
     for q,opacity in coverage.items():
         if opacity>=.9:
