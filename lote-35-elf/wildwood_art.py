@@ -124,8 +124,8 @@ model=forked_bow(stock)
 assert len(model)>1.5*len(stock)
 (data/'KZWILDBW.DDD').write_bytes(model)
 
-# The inventory glyph is a miniature of the actual bow mesh, with the
-# original SoulFu Long Bow card border as reference (not its bow glyph).
+# The inventory glyph is a miniature of the actual bow mesh, inside the
+# exact stock SoulFu inventory frame. Only the item's artwork is replaced.
 def inventory_icon(model):
     from math import cos,sin,pi
     n=64
@@ -140,24 +140,36 @@ def inventory_icon(model):
     colors += [(43+i*7,43+i*7,17+i*3) for i in range(16)]
     colors += [(26+i*7,54+i*10,28+i*6) for i in range(16)]
     colors += [(75+i*10,44+i*9,16+i*5) for i in range(16)]
-    palette=bytes(channel for triplet in colors for channel in triplet)
     pixels=bytearray(64*64)
+    rgb_frame=[]
     depth_buf=[-1e30]*(64*64)
 
-    for y in range(n):
-        for x in range(n):
-            dist=min(x,y,63-x,63-y)
-            cut=min(x+y,63-x+y,x+63-y,126-x-y)
-            if dist<2 or cut<8: continue
-            if dist<4 or cut<10: c=1
-            elif dist<5: c=7 if y<56 and x<56 else 3
-            elif dist<7: c=6 if y<54 and x<54 else 4
-            elif dist<8: c=3
-            elif dist<9: c=5
-            else:
-                glow=max(0,1-((x-26)**2+(y-21)**2)/1600)
-                c=8+round(8*glow+3*(1-y/63))
-            pixels[y*n+x]=c
+    # Tripe uses the stock weapon card and its small central glyph does
+    # not touch either the border or the thin bevel around the inset.
+    card=(data/'=ITRIPE.PCX').read_bytes()
+    assert card[:4]==bytes([10,5,1,8]) and card[-769]==12
+    raw=[]
+    j=128
+    while len(raw)<4096:
+        code=card[j];j+=1
+        if code>=192:
+            raw.extend([card[j]]*(code&63));j+=1
+        else:raw.append(code)
+    assert len(raw)==4096
+    palette=card[-768:]
+    for i,c in enumerate(raw):
+        y,x=divmod(i,64)
+        color=tuple(palette[3*c:3*c+3])
+        if color[0]>220 and color[1]<35 and color[2]>205:
+            color=(255,0,255)
+        if 14<=x<=49 and 15<=y<=49:
+            diagonal=x+y
+            color=(202,158,70) if diagonal<63 else (150,106,18)
+            if 62<=diagonal<=64:
+                color=(176,132,44)
+            if y>=48:
+                color=(color[0]-4,color[1]-4,color[2])
+        rgb_frame.append(color)
 
     off=12
     for pose in range(2):
@@ -193,8 +205,9 @@ def inventory_icon(model):
                 t=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)))
                 if (x-a[0]-t*dx)**2+(y-a[1]-t*dy)**2<=r*r:
                     pixels[y*n+x]=c
-    wire(p[66],p[69],.95,2)
-    wire(p[66],p[69],.55,7)
+    colors[7]=(218,214,190)
+    wire(p[66],p[69],1.05,1)
+    wire(p[66],p[69],.57,7)
 
     for f in layers[0]:
         ia,ib,icv=f[::2]
@@ -220,12 +233,36 @@ def inventory_icon(model):
                 if z>depth_buf[k]:
                     depth_buf[k]=z
                     pixels[k]=rgb_base+min(15,lit)
+    stroke=set()
+    blend=set()
     for k,z in enumerate(depth_buf):
-        if z>-1e29:
-            for q in (k-1,k+1,k-64,k+64):
-                if 0<=q<n*n and depth_buf[q]<-1e29 and pixels[q] not in (0,7):
-                    pixels[q]=1
-    return ic+pixels+bytes([12])+palette+bytes(768-len(palette))
+        if z<=-1e29:continue
+        y,x=divmod(k,64)
+        for dy,dx in ((0,-1),(0,1),(-1,0),(1,0),(-1,-1),(-1,1),(1,-1),(1,1)):
+            xx,yy=x+dx,y+dy
+            if not (3<xx<61 and 3<yy<61):continue
+            q=yy*64+xx
+            if depth_buf[q]>-1e29 or pixels[q]:continue
+            if abs(dx)+abs(dy)==1:stroke.add(q)
+            else:blend.add(q)
+    for q in blend-stroke:
+        frame=rgb_frame[q]
+        if frame!=(255,0,255):rgb_frame[q]=tuple(round(.58*a+.42*b) for a,b in zip(frame,(13,9,3)))
+    for q in stroke:pixels[q]=1
+
+    rgba=[colors[x] if x else rgb_frame[i] for i,x in enumerate(pixels)]
+    entries={(255,0,255):0}
+    for rgb in rgba:
+        if rgb not in entries:entries[rgb]=len(entries)
+    assert len(entries)<=256, len(entries)
+    px=bytearray()
+    for rgb in rgba:
+        i=entries[rgb]
+        if i>=192:px.append(193)
+        px.append(i)
+    palette=bytes(c for rgb in entries for c in rgb)
+    return ic+px+bytes([12])+palette+bytes(768-len(palette))
+
 
 (data/'=IWILD.PCX').write_bytes(inventory_icon(model))
 
