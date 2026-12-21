@@ -52,29 +52,29 @@ static unsigned char *qa_level_ten(int n,int id,float a[3]){
     if(qa_job[n]==1){hero[83]+=5;hero[85]=hero[83];hero[87]-=5;}
     return hero;
 }
-// Focused assay only: same encounter, same distance and INT 50, real
-// animations/projectiles, natural mana regeneration, no potions or refills.
-static void qa_sniper_wizard_bench(FILE *log,int id,const float *origin){
-    const char *const shots[]={"Sniper","Missile","Iceball"};
-    const int guns[]={132,232,245};
+// Focused assay only: same encounter and distance, real animations and projectiles.
+// DEX 50 Elf vs INT 50 Wizard, equal level/point budgets, no pets or potions.
+static void qa_elf_wizard_bench(FILE *log,int id,const float *origin){
+    const char *const shots[]={"LongBow","Missile","Iceball","LongBowIce"};
+    const int guns[]={60,232,245,63};
     int trials=0;
-    for(int kind=0;kind<2;kind++)for(int seed=0;seed<5;seed++)for(int kit=0;kit<3;kit++){
+    for(int kind=0;kind<2;kind++)for(int seed=0;seed<5;seed++)for(int kit=0;kit<4;kit++){
         qa_field_clear();
         unsigned int base=(seed+1)*719u;
         next_random=base%max_random;
         float a[3]={origin[0]-3.0f,origin[1],origin[2]};
         float b[3]={a[0]+10.f,a[1],a[2]};
-        int gun=guns[kit],side=kit?0:1;
-        unsigned char *hero=qa_field_spawn("CPLAYER",kit?1:3,TEAM_GOOD,id,a);
-        int int_gain=50-hero[88];
-        int skill=40-int_gain-(kit?5:0);
-        if(int_gain<0 || skill<0 || hero[87]+skill>50)exit(681);
-        hero[73]=10;hero[74]=0;hero[88]=50;hero[87]+=skill;
+        int gun=guns[kit],side=0,wizard=kit==1 || kit==2,job=wizard?1:4;
+        unsigned char *hero=qa_field_spawn("CPLAYER",job,TEAM_GOOD,id,a);
+        int attr_gain=50-hero[wizard?88:87];
+        int extra=40-attr_gain-(wizard?5:0);
+        if(attr_gain<0 || extra<0 || hero[wizard?87:86]+extra>50)exit(681);
+        hero[73]=10;hero[74]=0;hero[wizard?88:87]=50;hero[wizard?87:86]+=extra;
         hero[80]+=5;hero[82]=hero[80];
         hero[242+side]=gun;
-        if(kit){hero[83]+=5;hero[85]=hero[83];}
-        else hero[218]=12;
-        if(hero[204]!=(kit?1:3) || hero[242+side]!=gun)exit(682);
+        if(wizard){hero[83]+=5;hero[85]=hero[83];}
+        else {memset(hero+224,0,16);memset(hero+224,10,6);}
+        if(hero[204]!=job || hero[242+side]!=gun)exit(682);
         int target=(id+1)%MAX_CHARACTER;
         next_random=(base+251)%max_random;
         unsigned char *foe=qa_field_spawn(kind?"CDRAGON":"CSKULTON",255,TEAM_MONSTER,target,b);
@@ -90,13 +90,13 @@ static void qa_sniper_wizard_bench(FILE *log,int id,const float *origin){
         hero[65]=hero[66]=ACTION_STAND;
         qa_field_pin(hero,a,0);qa_field_pin(foe,b,32768);
         character_bone_frame_all();
-        int start=kit?hero[85]:hero[218],at5=-1,landed=0,last=foe[82];
+        int start=wizard?hero[85]:qa_shots_left(hero,57),at5=-1,landed=0,last=foe[82];
         int depleted=-1,final_tick=0,first=-1,debits=0;
         next_random=(base+333)%max_random;
         main_game_frame=1000;
         for(int tick=1;tick<=1200;tick++){
             qa_field_pin(hero,a,0);qa_field_pin(foe,b,32768);
-            int before=kit?hero[85]:hero[218];
+            int before=wizard?hero[85]:qa_shots_left(hero,57);
             if(tick%3==1)character_button_function(id,BUTTON_PRESS,side,0);
             if(tick%3==2)character_button_function(id,BUTTON_UNPRESS,side,0);
             character_update_all();
@@ -108,23 +108,23 @@ static void qa_sniper_wizard_bench(FILE *log,int id,const float *origin){
             final_tick=tick;
             if(foe[82]<last){landed++;if(first<0)first=tick;}
             last=foe[82];
-            int balance=kit?hero[85]:hero[218];
+            int balance=wizard?hero[85]:qa_shots_left(hero,57);
             if(balance<before)debits+=before-balance;
             if(depleted<0 && balance<(kit==2?2:1))depleted=tick;
             if(tick==300)at5=240-last;
             if(!main_character_on[id] || !main_character_on[target] || !last || !hero[82])break;
         }
-        fprintf(log,"SNIPER_BENCH target=%s seed=%d kit=%s int=%u dex=%u edge=%d ice=%d mana_or_ammo_start=%d spent=%d damage5=%d damage20=%d hits=%d first=%d depleted=%d ticks=%d hero_hp=%u\n",
-                kind?"RedDragon":"Skulton",seed,shots[kit],hero[88],hero[87],(signed char)foe[97+DAMAGE_EDGE],(signed char)foe[97+DAMAGE_ICE],start,debits,at5,240-last,landed,first,depleted,final_tick,hero[82]);fflush(log);
-        if(!main_character_on[id] || hero[88]!=50 || last>240 || final_tick!=1200 || !debits)exit(684);
+        fprintf(log,"ELF_BENCH target=%s seed=%d kit=%s int=%u dex=%u str=%u edge=%d ice=%d mana_or_ammo_start=%d spent=%d damage5=%d damage20=%d hits=%d first=%d depleted=%d ticks=%d hero_hp=%u\n",
+                kind?"RedDragon":"Skulton",seed,shots[kit],hero[88],hero[87],hero[86],(signed char)foe[97+DAMAGE_EDGE],(signed char)foe[97+DAMAGE_ICE],start,debits,at5,240-last,landed,first,depleted,final_tick,hero[82]);fflush(log);
+        if(!main_character_on[id] || hero[wizard?88:87]!=50 || start!=(wizard?hero[83]:60) || last>240 || final_tick!=1200 || !debits)exit(684);
         trials++;
     }
-    if(trials!=30)exit(685);
-    fprintf(log,"PASS matched INT50 Sniper Wizard trials=%d\n",trials);fflush(log);
+    if(trials!=40)exit(685);
+    fprintf(log,"PASS matched DEX50 Long Bow and INT50 Wizard trials=%d\n",trials);fflush(log);
 }
 
 static void qa_field(FILE *log,int id,float *origin){
-    if(getenv("KZ_SNIPER_BENCH")){qa_sniper_wizard_bench(log,id,origin);return;}
+    if(getenv("KZ_ELF_BENCH")){qa_elf_wizard_bench(log,id,origin);return;}
     int total=0;
     for(int opponent=0;opponent<2;opponent++)for(int seed=0;seed<3;seed++)for(int n=0;n<13;n++){
         qa_field_clear();
