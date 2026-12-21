@@ -24,7 +24,8 @@ static unsigned int kz_priest_buff_apply(int source,int target,int role) {
        !main_character_on[source] || !main_character_on[target])return 0;
     unsigned char *a=main_character_data[source], *b=main_character_data[target];
     if(role==0 && source==target && b[82]){
-        const KzPriestBuffs *s=kz_priest_live_buff(target);
+        if(kz_priest_buff_room[target]!=map_current_room)return 0;
+        const KzPriestBuffs *s=kz_priest_buffs+target;
         const unsigned int elapsed=main_game_frame-s->bless_set;
         const unsigned int seconds=s->bless_amount && elapsed<KZ_BLESS_FRAMES ?
             (KZ_BLESS_FRAMES-elapsed+59u)/60u:0;

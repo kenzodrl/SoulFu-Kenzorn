@@ -48,13 +48,37 @@ p=data/'KZPRITES.SRC'
 sub(p,'int Event()',
     (here/'rites.src').read_text('latin1')+'\n'+(here/'cleanse.src').read_text('latin1')+'\nint Event()')
 
-# Compact status row uses the receiving local player's HUD, including non-Priests.
+# Buff HUD is read-only, resolved from the current validated binding index.
 p=data/'WSTATUS.SRC'
+sub(p,'  float  x, y, ypos, size\n','  int rite_status\n  float  x, y, ypos, size\n')
 sub(p,'    size = 2\n    if(gem0)\n',
     '    size = 2\n'
-    '    if(!gem0 && KZPRITES.BuffStatus(binding))\n'
-    '      size = 3.35\n'
+    '    rite_status = 0\n'
+    '    if(!gem0 && self.binding < MAX_CHARACTER && binding.hits > 0)\n'
+    '      rite_status = SystemGet(SYS_PRIESTBUFF,self.binding,self.binding<<2)\n'
+    '      if(rite_status > 0)\n'
+    '        size = 3.35\n'
     '    if(gem0)\n')
 sub(p,'        WSTATUS.DrawStatusBar(6.5, 1.0, MANA_BLUE, binding.mana, binding.manamax, binding.manatap, FALSE)\n',
     '        WSTATUS.DrawStatusBar(6.5, 1.0, MANA_BLUE, binding.mana, binding.manamax, binding.manatap, FALSE)\n'
-    '      KZPRITES.BuffHud(binding)\n')
+    '      if(rite_status > 0)\n'
+    '        RiteHud(rite_status)\n')
+with p.open('a', encoding='latin1') as stream:
+    stream.write("""
+int RiteHud(int info)
+  int charges, seconds
+  charges = info & 3
+  seconds = info >> 2
+  if(charges)
+    WindowMegaImage(0.65,1.95,1.65,1.95,1.65,2.95,0.65,2.95,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=KPWARD.RGB")
+    StringClear(String(0))
+    StringAppendNumber(String(0),charges,12)
+    WindowString(WHITE,1.9,2.0,String(0))
+  if(seconds)
+    WindowMegaImage(4.15,1.95,5.15,1.95,5.15,2.95,4.15,2.95,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=KPBLES.RGB")
+    StringClear(String(0))
+    StringAppendNumber(String(0),seconds,12)
+    StringAppend(String(0),"s",12)
+    WindowString(WHITE,5.4,2.0,String(0))
+  return TRUE
+""")
