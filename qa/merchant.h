@@ -131,9 +131,14 @@ static void qa_ranged_compare(FILE *trace,int id) {
     a[87]=50;
     qa_range_pick(s,w,8,0);
     if(s[31]!=62 || s[30]!=2 || s[72]!=9 || s[73]!=11 || s[75]!=8)exit(570);
-    a[86]=19;
+    // A high-STR archer still needs 20 DEX. A low-STR archer at
+    // exactly 20 DEX passes through the same shop comparison path.
+    a[86]=50; a[87]=19;
     qa_range_pick(s,w,8,0);
     if(s[31]!=62 || s[30]!=0 || s[72] || s[73]) exit(567);
+    a[86]=1; a[87]=20;
+    qa_range_pick(s,w,8,0);
+    if(s[31]!=62 || s[30]!=2 || s[72]!=6 || s[73]!=8 || s[75]!=5) exit(575);
     if(a[225]!=60 || a[242]!=56 || a[243]!=right || s[140]!=62 || s[29]!=merchant || kz_word(a+188)!=cash) exit(568);
     a[86]=20; a[87]=50; a[242]=60; a[225]=134;
     qa_range_pick(s,w,5,1);
@@ -147,7 +152,7 @@ static void qa_ranged_compare(FILE *trace,int id) {
     if(a[225]!=134 || a[242]!=60 || a[243]!=right || s[29]!=merchant || kz_word(a+188)!=cash)exit(573);
     fprintf(trace,"PASS Wildwood preview: 9-11 vs Long Bow 7-9 at equal DEX50 and DEX40 requirement\n");fflush(trace);
     a[86]=strength;a[87]=dex;a[88]=intel;a[242]=left;a[225]=bag;s[140]=stock;s[15]=flag;
-    fprintf(trace,"PASS ranged comparison: Gonne 2-4, Sniper 7-9, Bazooka 6, bow damage uses DEX not STR; existing requirements, no mutation\n");fflush(trace);
+    fprintf(trace,"PASS ranged comparison: Gonne 2-4, Sniper 7-9, Bazooka 6, bow damage and requirements use DEX not STR, no mutation\n");fflush(trace);
 }
 static void qa_town_buy(FILE *trace,int id) {
     unsigned char *a=main_character_data[id];
