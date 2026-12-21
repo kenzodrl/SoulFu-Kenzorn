@@ -74,17 +74,17 @@ int MeleeKind(int item)
     return variant+1
   return MeleeRating(item, 3)
 
-int MeleeBound(int item, int base, int strength_bonus)
-  int variant, bonus
+int MeleeBound(int item, int field)
+  int variant, amount
+  amount = MeleeRating(item, field)
   variant = item & 7
-  bonus = strength_bonus
   if(variant == WEAPON_VARIANT_MAGIC)
-    bonus++
+    amount++
   if(variant >= WEAPON_VARIANT_FIRE && variant <= WEAPON_VARIANT_VOLT)
-    bonus = bonus+2
+    amount = amount + 2
   if(variant == WEAPON_VARIANT_UNHOLY)
-    bonus = bonus+3
-  return MeleeRating(item, base)+bonus
+    amount = amount + 3
+  return amount
 
 int MeleeRange(float x, float y, int item, int lo, int hi, int hue)
   int line, icon, effect, kind
@@ -115,11 +115,16 @@ int MeleeRange(float x, float y, int item, int lo, int hi, int hue)
 int DrawMeleeRow(int actor, int current, int chosen, float y, int hand)
   int lo, hi, newlo, newhi, hue, bonus, self
   self = FindSelf()
-  bonus = actor.str/10
-  lo = MeleeBound(current, 1, bonus)
-  hi = MeleeBound(current, 2, bonus)
-  newlo = MeleeBound(chosen, 1, bonus)
-  newhi = MeleeBound(chosen, 2, bonus)
+  bonus = actor.str
+  bonus = (bonus / 10)
+  lo = MeleeBound(current, 1)
+  hi = MeleeBound(current, 2)
+  newlo = MeleeBound(chosen, 1)
+  newhi = MeleeBound(chosen, 2)
+  lo = lo + bonus
+  hi = hi + bonus
+  newlo = newlo + bonus
+  newhi = newhi + bonus
   // These spare WSTATUS bytes also expose the drawn values to the QA probe.
   self.stat08l = newlo
   self.stat08h = newhi
