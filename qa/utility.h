@@ -8,7 +8,7 @@ static unsigned char *qa_pickup(char *name,float *center,float dx,int item) {
     if(!p)exit(561);
     unsigned short flags=PART_SPIN_ON|PART_CHAR_COLLISION_ON|PART_SLOW_ON|PART_HIT_OWNER_ON;
     unsigned short life=1700;
-    memset(p+24,0,12);memcpy(p+60,&flags,2);memcpy(p+54,&life,2);
+    memset(p+24,0,12);memcpy(p+60,&flags,2);memcpy(p+52,&life,2);memset(p+54,0,2);
     if(!strcmp(name,"PDROP"))p[74]=item;
     if(!strcmp(name,"PCOIN"))p[51]=item;
     if(!strcmp(name,"PHEART"))p[79]=253;
@@ -51,6 +51,11 @@ static void qa_utility(FILE *log,int id){
     memcpy(&px,key,4);if(fabsf(px-origin[0]+3.3f)>.01f)exit(565);
     memcpy(&px,outside,4);if(fabsf(px-origin[0]-4.1f)>.01f)exit(566);
     obj_destroy(key);obj_destroy(outside);
+    // Active fuses are dangerous projectiles, never settled loot.
+    float check;memcpy(&check,item,4);item[54]=1;
+    kz_collect(&loot,loot.drops,item,kz_word(item+60));
+    if(memcmp(item,&check,4))exit(573);
+    item[54]=0;
     // A nearer party member has priority. A closed door blocks a pull.
     int other=(id+1)%MAX_CHARACTER;
     float nearby[3]={origin[0]+2.f,origin[1],origin[2]};

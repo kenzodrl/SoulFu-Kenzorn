@@ -148,6 +148,8 @@ jobs:
           python3 lote-15-town/apply.py source-tree/datadir
           python3 lote-16/mix.py source-tree
           python3 lote-16/scores.py source-tree/datadir
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-28/test_collect.c -lm -o "$RUNNER_TEMP/collector"
+          "$RUNNER_TEMP/collector"
           python3 lote-18/apply.py source-tree
           python3 lote-19/progress.py source-tree
           python3 lote-19/models.py source-tree

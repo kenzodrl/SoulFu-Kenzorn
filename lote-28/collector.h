@@ -58,7 +58,8 @@ static void kz_collect(const KzLoot *files,const unsigned char *script,unsigned 
     if(!script || (flags&resting)!=resting ||
        (flags&(PART_GRAVITY_ON|PART_WALL_COLLISION_ON|PART_STUCK_ON)))return;
     if(script!=files->coins && script!=files->drops && script!=files->hearts)return;
-    if(script==files->drops && !p[74])return;
+    // PDROP refuses active fuses and zero-value bouncing debris.
+    if(script==files->drops && (!p[74] || p[54] || p[55]))return;
     float pos[3];memcpy(pos,p,12);
     float best=16.f,dx=0,dy=0;
     int pull=0;
