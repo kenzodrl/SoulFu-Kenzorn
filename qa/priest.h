@@ -193,7 +193,7 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
 }
 
 // Drive the shipped WSTATUS inventory with keyboard/controller inputs, not raw equip writes.
-static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,int id) {
+static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,int id,unsigned char hammer) {
     const int p=s[16];
     if(p<0 || p>=MAX_LOCAL_PLAYER || local_player_character[p]!=id)exit(717);
     unsigned char *idx=sdf_find_filetype("WSTATUS",SDF_FILE_IS_RUN);
@@ -217,12 +217,12 @@ static void qa_priest_inventory(FILE *trace,unsigned char *a,unsigned char *s,in
         memset(player_device_button_pressed_copy[p],0,4);
         if(t==0){a[224]=3;a[244]=1;a[245]=KZ_PRIEST_RITE;}
         if(t==1){a[224]=KZ_PRIEST_RITE;a[244]=3;a[245]=2;}
-        if(t==2){a[224]=item_type_script[old_items[19]] ? old_items[19] : 0; a[243]=0;}
+        if(t==2){a[224]=hammer; a[243]=0;}
         player_device_button_pressed_copy[p][t==0?2:t==1?3:1]=1;
         fast_run_script(status,FAST_FUNCTION_REFRESH,s);
         if((t==0 && (a[244]!=3 || a[245]!=KZ_PRIEST_RITE || a[224]!=1)) ||
            (t==1 && (a[244]!=3 || a[245]!=KZ_PRIEST_RITE || a[224]!=2)) ||
-           (t==2 && (a[243]!=old_items[19] || !old_items[19] || a[224]!=0))){
+           (t==2 && (a[243]!=hammer || !hammer || a[224]!=0))){
             fprintf(trace,"PRIEST_INVENTORY_FAILED case=%d bag=%u hand=%u left=%u right=%u joy=%u,%u,%u,%u\n",
                 t,a[224],a[243],a[244],a[245],s[42],s[43],s[44],s[45]);
             fflush(trace);exit(718+t);
@@ -267,6 +267,7 @@ static void qa_priest_foundation(FILE *trace,int id) {
     fprintf(trace,"PASS Priest six wheel glyphs, lock badge and inventory icon accepted by renderer\n");fflush(trace);
     fprintf(trace,"PASS Priest Rites native inventory glyph and starting loadout HP=%u mana=%u STR=%u DEX=%u INT=%u\n",
         fresh[80],fresh[83],fresh[86],fresh[87],fresh[88]);fflush(trace);
+    const unsigned char starter_hammer=fresh[243];
     obj_destroy(fresh);
     // Exercise the live player callback with an old save's zero-sized mana pool.
     a[204]=2;a[83]=0;a[84]=0;a[85]=0;
@@ -279,7 +280,7 @@ static void qa_priest_foundation(FILE *trace,int id) {
     fast_run_script(main_character_script_start[id],FAST_FUNCTION_REFRESH,a);
     if(a[83]!=8 || a[85]!=0 || a[245]!=KZ_PRIEST_RITE)exit(648);
     a[204]=2; a[88]=50; a[73]=5; a[83]=20; a[84]=0; a[85]=20;
-    qa_priest_inventory(trace,a,s,id);
+    qa_priest_inventory(trace,a,s,id,starter_hammer);
     a[65]=1;a[66]=1; memset(a+194,0,4);
     unsigned char inv[16];memcpy(inv,a+224,sizeof inv);
     const int list[]={244,234,241,248,240,250};
