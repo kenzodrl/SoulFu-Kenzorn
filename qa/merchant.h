@@ -135,6 +135,17 @@ static void qa_ranged_compare(FILE *trace,int id) {
     qa_range_pick(s,w,8,0);
     if(s[31]!=62 || s[30]!=0 || s[72] || s[73]) exit(567);
     if(a[225]!=60 || a[242]!=56 || a[243]!=right || s[140]!=62 || s[29]!=merchant || kz_word(a+188)!=cash) exit(568);
+    a[86]=20; a[87]=50; a[242]=60; a[225]=134;
+    qa_range_pick(s,w,5,1);
+    fprintf(trace,"RANGED_WILDWOOD selected=%u hands=%u damage=%u-%u long_high=%u\n",
+            s[31],s[30],s[72],s[73],s[75]);fflush(trace);
+    if(s[31]!=134 || s[30]!=2 || s[72]!=9 || s[73]!=11 || s[75]!=9)exit(571);
+    qa_image("ranged-wildwood-vs-long-bow.bmp");
+    a[87]=39;
+    qa_range_pick(s,w,5,1);
+    if(s[31]!=134 || s[30]!=0 || s[72] || s[73])exit(572);
+    if(a[225]!=134 || a[242]!=60 || a[243]!=right || s[29]!=merchant || kz_word(a+188)!=cash)exit(573);
+    fprintf(trace,"PASS Wildwood preview: 9-11 vs Long Bow 7-9 at equal DEX50 and DEX40 requirement\n");fflush(trace);
     a[86]=strength;a[87]=dex;a[88]=intel;a[242]=left;a[225]=bag;s[140]=stock;s[15]=flag;
     fprintf(trace,"PASS ranged comparison: Gonne 2-4, Sniper 7-9, Bazooka 6, bow damage uses DEX not STR; existing requirements, no mutation\n");fflush(trace);
 }

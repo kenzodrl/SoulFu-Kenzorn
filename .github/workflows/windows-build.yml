@@ -192,6 +192,7 @@ jobs:
           python3 lote-35-elf/bows.py source-tree
           python3 lote-35-elf/wildwood.py source-tree
           python3 lote-35-elf/wildwood_art.py source-tree
+          python3 lote-35-elf/wildwood_loot_test.py source-tree
           python3 lote-31/compare.py source-tree/datadir
           python3 lote-32-recruit/apply.py source-tree/datadir
           python3 lote-33-mana/apply.py source-tree/datadir
