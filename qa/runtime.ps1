@@ -1,4 +1,4 @@
-param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly)
+param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly, [switch]$SniperFocusOnly)
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
 if (@($MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent, $GnomeFocusOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
@@ -14,6 +14,10 @@ $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel'
 if ($MotionOnly) { $phases = @('new','utility','motion') }
 if ($ProgressionOnly) { $phases = @('new','progress1','progress5','progress10') }
 if ($ClassFocusOnly) { $phases = @('new','progress10','lategear','duoroles','wheel') }
+if ($SniperFocusOnly) {
+    $phases = @('new','field')
+    $env:KZ_SNIPER_BENCH = '1'
+}
 if ($GnomeFocusOnly) { $phases = @('new','gnomearmor','gnomepack','gnome35armor','gnome35pack','workshop','wheel') }
 $independentFailures = @()
 foreach ($phase in $phases) {
@@ -47,6 +51,11 @@ foreach ($phase in $phases) {
     if ($phase -eq 'merchant' -and $independentFailures.Count) {
         throw ($independentFailures -join '; ')
     }
+}
+if ($SniperFocusOnly) {
+    if (!(Select-String -Path "$dir/field.log" -Pattern '^PASS matched INT50 Sniper Wizard trials=30' -Quiet)) { throw 'Missing matched comparison' }
+    if ((Get-Item "$dir/field-err.log").Length) { throw 'Field wrote to stderr' }
+    return
 }
 if ($GnomeFocusOnly) {
     foreach ($phase in 'gnomearmor','gnomepack','gnome35armor','gnome35pack') {

@@ -21,6 +21,7 @@ on:
       - qa-recruit-board
       - qa-v0315-unified
       - qa-wizard-mana
+      - qa-sniper-wizard-match
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -512,11 +513,11 @@ jobs:
             gnome-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Run moving encounters in a separate profile
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && github.ref_name != 'qa-sniper-wizard-match' }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && github.ref_name != 'qa-sniper-wizard-match' }}
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -525,12 +526,16 @@ jobs:
             combat/BUILD-COMMIT.txt
             combat/VERSION
           if-no-files-found: warn
+      - name: Compare Sniper with Magic Missile and Iceball at INT 50
+        if: ${{ github.ref_name == 'qa-sniper-wizard-match' }}
+        run: ./project/qa/runtime.ps1 -SniperFocusOnly
+
       - name: Run integrated gameplay, saves, camera, text and mixer checks
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && github.ref_name != 'qa-sniper-wizard-match' }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && github.ref_name != 'qa-sniper-wizard-match' }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics
