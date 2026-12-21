@@ -91,7 +91,7 @@ static void qa_elf_wizard_bench(FILE *log,int id,const float *origin){
         qa_field_pin(hero,a,0);qa_field_pin(foe,b,32768);
         character_bone_frame_all();
         int start=wizard?hero[85]:qa_shots_left(hero,57),at5=-1,landed=0,last=foe[82];
-        int depleted=-1,final_tick=0,first=-1,debits=0;
+        int depleted=-1,final_tick=0,first=-1,debits=0,total_damage=0,refills=0;
         next_random=(base+333)%max_random;
         main_game_frame=1000;
         for(int tick=1;tick<=1200;tick++){
@@ -106,16 +106,18 @@ static void qa_elf_wizard_bench(FILE *log,int id,const float *origin){
             character_refresh_items_all();
             main_game_frame++;
             final_tick=tick;
-            if(foe[82]<last){landed++;if(first<0)first=tick;}
+            if(foe[82]<last){total_damage+=last-foe[82];landed++;if(first<0)first=tick;}
             last=foe[82];
             int balance=wizard?hero[85]:qa_shots_left(hero,57);
             if(balance<before)debits+=before-balance;
             if(depleted<0 && balance<(kit==2?2:1))depleted=tick;
-            if(tick==300)at5=240-last;
+            if(tick==300)at5=total_damage;
             if(!main_character_on[id] || !main_character_on[target] || !last || !hero[82])break;
+            // Byte-sized HP: restore the test reservoir, not armor or combat state.
+            if(last<60){foe[82]=240;last=240;refills++;}
         }
-        fprintf(log,"ELF_BENCH target=%s seed=%d kit=%s int=%u dex=%u str=%u edge=%d ice=%d mana_or_ammo_start=%d spent=%d damage5=%d damage20=%d hits=%d first=%d depleted=%d ticks=%d hero_hp=%u\n",
-                kind?"RedDragon":"Skulton",seed,shots[kit],hero[88],hero[87],hero[86],(signed char)foe[97+DAMAGE_EDGE],(signed char)foe[97+DAMAGE_ICE],start,debits,at5,240-last,landed,first,depleted,final_tick,hero[82]);fflush(log);
+        fprintf(log,"ELF_BENCH target=%s seed=%d kit=%s int=%u dex=%u str=%u edge=%d ice=%d mana_or_ammo_start=%d spent=%d damage5=%d damage20=%d hits=%d first=%d depleted=%d ticks=%d hero_hp=%u reserve_refills=%d\n",
+                kind?"RedDragon":"Skulton",seed,shots[kit],hero[88],hero[87],hero[86],(signed char)foe[97+DAMAGE_EDGE],(signed char)foe[97+DAMAGE_ICE],start,debits,at5,total_damage,landed,first,depleted,final_tick,hero[82],refills);fflush(log);
         if(!main_character_on[id] || hero[wizard?88:87]!=50 || start!=(wizard?hero[83]:60) || last>240 || final_tick!=1200 || !debits)exit(684);
         trials++;
     }
