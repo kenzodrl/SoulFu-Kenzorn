@@ -1,9 +1,9 @@
-param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly)
+param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly, [switch]$PriestFocusOnly)
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
 if (@($MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent, $GnomeFocusOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
-if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly) {
-    $destination = Join-Path $PWD $(if ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } elseif ($ClassFocusOnly) { 'class-focus' } else { 'gnome-focus' })
+if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly -or $PriestFocusOnly) {
+    $destination = Join-Path $PWD $(if ($PriestFocusOnly) { 'priest-focus' } elseif ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } elseif ($ClassFocusOnly) { 'class-focus' } else { 'gnome-focus' })
     Copy-Item -Path $dir -Destination $destination -Recurse
     $dir = $destination
 }
@@ -14,6 +14,7 @@ $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel'
 if ($MotionOnly) { $phases = @('new','utility','motion') }
 if ($ProgressionOnly) { $phases = @('new','progress1','progress5','progress10') }
 if ($ClassFocusOnly) { $phases = @('new','progress10','lategear','duoroles','wheel') }
+if ($PriestFocusOnly) { $phases = @('new','priest') }
 if ($GnomeFocusOnly) { $phases = @('new','gnomearmor','gnomepack','gnome35armor','gnome35pack','workshop','wheel') }
 $independentFailures = @()
 foreach ($phase in $phases) {
@@ -47,6 +48,13 @@ foreach ($phase in $phases) {
     if ($phase -eq 'merchant' -and $independentFailures.Count) {
         throw ($independentFailures -join '; ')
     }
+}
+if ($PriestFocusOnly) {
+    foreach ($pattern in '^PASS Priest simultaneous remapped wheels','^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal','^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration','^PASS Wizard and Mystic legacy Fireball unchanged') {
+        if (!(Select-String -Path "$dir/priest.log" -Pattern $pattern -Quiet)) { throw "Missing priest evidence $pattern" }
+    }
+    if ((Get-Item "$dir/priest-err.log").Length) { throw 'Priest wrote to stderr' }
+    return
 }
 if ($GnomeFocusOnly) {
     foreach ($phase in 'gnomearmor','gnomepack','gnome35armor','gnome35pack') {

@@ -518,6 +518,10 @@ jobs:
             gnome-focus/*.log
             gnome-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
+      - name: Verify Priest effects and simultaneous input first
+        if: ${{ github.ref_name == 'qa-priest-v0319' }}
+        run: ./project/qa/runtime.ps1 -PriestFocusOnly
+
       - name: Run moving encounters in a separate profile
         if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh

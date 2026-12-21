@@ -80,6 +80,7 @@ static void qa_rite_particle_event(int i,unsigned char event,unsigned short targ
 static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned char *hero) {
     unsigned char *a=main_character_data[id],*foes[3];
     int ids[3];
+    fprintf(trace,"PRIEST_EFFECT_FIXTURE begin\n");fflush(trace);
     int bolt=qa_rite_particle("KZPBOLT",id);
     int sanctuary=qa_rite_particle("KZPSANC",id);
     if(bolt<0 || sanctuary<0)exit(664);
@@ -87,14 +88,21 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     float oldxyz[3];memcpy(oldxyz,a,sizeof oldxyz);
     float front[2];memcpy(front,a+120,sizeof front);
     unsigned char old_action=a[65],old_desired=a[66],old_mana=a[85];
-    float xyz[3]={4096.0f,4096.0f,30.0f};
+    // Keep fixtures inside the native room: CPLAYER Spawn queries room geometry.
+    float xyz[3];memcpy(xyz,oldxyz,sizeof xyz);
     const float east[2]={1.0f,0.0f};
-    memcpy(a,xyz,sizeof xyz);
     memcpy(a+120,east,sizeof east);
-    memcpy(main_particle_data[sanctuary],xyz,sizeof xyz);
+    unsigned char active[MAX_CHARACTER],oldteam[MAX_CHARACTER];
+    for(int j=0;j<MAX_CHARACTER;j++){
+        active[j]=main_character_on[j];oldteam[j]=main_character_data[j][78];
+        if(j!=id && active[j])main_character_data[j][78]=TEAM_NEUTRAL;
+    }
+    fprintf(trace,"PRIEST_EFFECT_FIXTURE particles=%d,%d\n",bolt,sanctuary);fflush(trace);
     for(int j=0;j<3;j++){
         global_spawn_class=0;
+        global_spawn_owner=MAX_CHARACTER;global_spawn_subtype=0;
         global_spawn_team=(j==0 ? a[78] : j==1 ? TEAM_NEUTRAL : TEAM_MONSTER);
+        fprintf(trace,"PRIEST_EFFECT_FIXTURE spawning actor %d\n",j);fflush(trace);
         foes[j]=obj_spawn(CHARACTER,xyz[0]+1+j*.25f,xyz[1],xyz[2],hero,MAX_CHARACTER);
         if(!foes[j])exit(665);
         ids[j]=(int)((foes[j]-main_character_data[0])/CHARACTER_SIZE);
@@ -103,12 +111,16 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
         const float fx=xyz[0]+1+j*.25f;memcpy(foes[j],&fx,4);foes[j][80]=40;foes[j][81]=0;foes[j][82]=30;
         foes[j][97+DAMAGE_BASH]=0;
     }
+    fprintf(trace,"PRIEST_EFFECT_FIXTURE actors=%d,%d,%d\n",ids[0],ids[1],ids[2]);fflush(trace);
     qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[0]);
     if(!main_particle_on[bolt] || foes[0][82]!=30)exit(666);
+    fprintf(trace,"PRIEST_EFFECT_FIXTURE ally untouched\n");fflush(trace);
     qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[1]);
     if(!main_particle_on[bolt] || foes[1][82]!=30)exit(667);
+    fprintf(trace,"PRIEST_EFFECT_FIXTURE neutral untouched\n");fflush(trace);
     qa_rite_particle_event(bolt,EVENT_HIT_CHARACTER,ids[2]);
     if(foes[2][82]!=23)exit(668);
+    fprintf(trace,"PRIEST_EFFECT_FIXTURE bolt confirmed\n");fflush(trace);
     a[80]=40;a[81]=8;a[82]=24;
     foes[0][81]=8;foes[0][82]=24;
     for(int j=0;j<7 && main_particle_on[sanctuary];j++)
@@ -144,6 +156,8 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     memcpy(a,oldxyz,sizeof oldxyz);
     memcpy(a+120,front,sizeof front);
     for(int j=0;j<3;j++)obj_destroy(foes[j]);
+    for(int j=0;j<MAX_CHARACTER;j++)if(active[j] && main_character_on[j])
+        main_character_data[j][78]=oldteam[j];
 }
 
 // Real spell callbacks in a separate disposable game process, never in the portable build.
