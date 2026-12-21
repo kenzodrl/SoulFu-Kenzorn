@@ -52,7 +52,7 @@ jobs:
           git submodule update --init --depth 1 ssc sdp slc s3mc sbca mus2xm
 
       - name: Install cross-compilation dependencies
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           packages=(gcc-mingw-w64-x86-64 cmake imagemagick wget zip autoconf libtool make)
@@ -60,7 +60,7 @@ jobs:
           fetch_packages() {
             local attempt
             for attempt in 1 2; do
-              if sudo timeout -k 10s 80s apt-get -o Acquire::Retries=1 \
+              if sudo timeout -k 10s 180s apt-get -o Acquire::Retries=1 \
                 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 "$@"; then
                 return 0
               fi
