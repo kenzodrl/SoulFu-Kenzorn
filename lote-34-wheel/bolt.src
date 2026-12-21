@@ -1,0 +1,51 @@
+// Single holy projectile. Uses the existing damage pipeline and adds an
+// explicit undead bonus instead of treating general wound defense as undead.
+int Cast(int actor)
+  int shot, rank
+  rank = actor.int/10
+  if(rank > 5)
+    rank = 5
+  shot = Spawn(PARTICLE,actor.x+(actor.frontx*0.65),actor.y+(actor.fronty*0.65),actor.z+(actor.height*0.63),0)
+  if(!shot)
+    return FALSE
+  shot.owner = FindIndex(actor)
+  shot.team = actor.team
+  shot.image = "FILE:SPARK4.RGB"
+  shot.flags = PART_LIGHT_ON | PART_WALL_COLLISION_ON | PART_CHAR_COLLISION_ON
+  shot.alpha = 250
+  shot.red = 255
+  shot.green = 218
+  shot.blue = 132
+  shot.width = 0.5
+  shot.length = 0.85
+  shot.colsize = 0.17
+  shot.trail = 222
+  shot.vx = actor.frontx*0.56
+  shot.vy = actor.fronty*0.56
+  shot.vz = 0.0
+  shot.misc4 = 2+rank
+  shot.misc5 = 1+(rank/2)
+  shot.evtimer = 36
+  PlaySound("FILE:-CASTA1.RAW",256,110)
+  return TRUE
+
+int Event()
+  int self, target, script, power, owner
+  self = FindSelf()
+  if(self.event == EVENT_HIT_CHARACTER)
+    target = FindTarget()
+    owner = FindOwner()
+    if(target && owner)
+      if(target.team != owner.team && target.team != TEAM_NEUTRAL && target.hits > 0)
+        script = CharacterScriptFile(self.target)
+        power = self.misc4
+        if(script == "FILE:CZOMBI.RUN" || script == "FILE:CWRAITHE.RUN")
+          power = power+self.misc5
+        DamageTarget(DAMAGE_BASH,power,0)
+        PSPARK.Effect(self.x,self.y,self.z,8,1)
+        GoPoof(POOF_SELF)
+        return TRUE
+    else
+      GoPoof(POOF_SELF)
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || self.event == EVENT_TIMER)
+    GoPoof(POOF_SELF)

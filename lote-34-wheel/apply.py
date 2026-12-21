@@ -1,0 +1,56 @@
+"""Install the Priest-only skill wheel after all shared UI and item patches."""
+from pathlib import Path
+import base64, hashlib, json, shutil, sys
+here = Path(__file__).parent
+root = Path(sys.argv[1])
+data, src = root/'datadir', root/'source'
+
+def sub(path, old, new):
+    s = path.read_text('latin1')
+    assert s.count(old) == 1, (path, old, s.count(old))
+    path.write_text(s.replace(old, new), 'latin1')
+
+for name in ('gesture','native'):
+    shutil.copyfile(here/(name+'.h'), src/('kz_priest_'+name+'.h'))
+for p in (src/'runsrc.c',data/'DEFINE.TXT'):
+    s=p.read_text('latin1')
+    assert 'SYS_PRIESTWHEEL' not in s
+    assert not any(x.lstrip().startswith('#define SYS_') and len(x.split())>2 and
+                   x.split()[2]=='245' for x in s.splitlines())
+    sub(p,'#define SYS_MODELCHECKHACK','#define SYS_PRIESTWHEEL            245\n#define SYS_MODELCHECKHACK')
+sub(src/'runsrc.c',
+    '                    case SYS_TINKERWHEEL:\n                        i = kz_wheel_read(j,k);',
+    '                    case SYS_PRIESTWHEEL:\n                        i = kz_priest_read(j,k);\n'
+    '                        break;\n                    case SYS_TINKERWHEEL:\n                        i = kz_wheel_read(j,k);')
+p=src/'charact.c'
+sub(p,'#include "kz_wheel.h"\nvoid character_local_player_control',
+      '#include "kz_wheel.h"\n#include "kz_priest_native.h"\nvoid character_local_player_control')
+sub(p,'        character = local_player_character[i];\n        if(kz_wheels[i].open',
+      '        character = local_player_character[i];\n'
+      '        kz_priest_sync(i,character,character < MAX_CHARACTER && main_character_on[character] &&\n'
+      '                       main_character_data[character][82] && main_character_data[character][204]==KZ_PRIEST_CLASS);\n'
+      '        if(!player_device_controls_active[i]) kz_priest_cancel(kz_priest_state+i);\n'
+      '        if(kz_wheels[i].open')
+sub(p,'int on_dial=kz_wheel_input(i,character_data);',
+      'int on_dial=kz_wheel_input(i,character_data);\n'
+      '                    if(kz_priest_init[i]) on_dial |= kz_priest_input(i,character_data);')
+sub(data/'DEFINE.TXT','// 5 is unused\n#define ITEM_HIDE', '#define ITEM_PRIEST_RITES     5\n#define ITEM_HIDE')
+sub(data/'ITEMREG.SRC','  // 5 is unused\n  RegisterItem(ITEM_HIDE',
+    '  RegisterItem(ITEM_PRIEST_RITES,    "FILE:KZPRITES.RUN","FILE:=KPBOLT.RGB", NULL, -1, ITEM_FLAG_ITEM, 0, 0, 0, 0, 0)\n  RegisterItem(ITEM_HIDE')
+sub(data/'CPLAYER.SRC','    self.item01 = ITEM_KISS\n    self.item02 = ITEM_HEAL\n    self.item03 = ITEM_HEAL\n    self.item04 = ITEM_HEAL\n    self.item05 = ITEM_FOOD\n',
+                       '    self.item01 = ITEM_PRIEST_RITES\n    self.item02 = ITEM_HEAL\n    self.item03 = ITEM_HEAL\n    self.item04 = ITEM_HEAL\n    self.item05 = ITEM_FOOD\n    self.item06 = ITEM_KISS\n')
+sub(data/'WSTATUS.SRC','        KZWHEEL.Draw(self, binding, player)\n',
+    '        KZWHEEL.Draw(self, binding, player)\n'
+    '    if(binding.class == CLASS_HEALER && !gem0 && !gem3)\n'
+    '      KZPRITES.Draw(self, binding)\n')
+shutil.copyfile(here/'wheel.src', data/'KZPRITES.SRC')
+shutil.copyfile(here/'bolt.src', data/'KZPBOLT.SRC')
+shutil.copyfile(here/'sanc.src', data/'KZPSANC.SRC')
+assets=json.loads((here/'assets.json').read_text())
+assert {a['name'] for a in assets}=={'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX'}
+for icon in assets:
+    raw=base64.b64decode(icon['base64'],validate=True)
+    assert hashlib.sha256(raw).hexdigest()==icon['sha256']
+    assert raw[:4]==b'\x0a\x05\x01\x08' and raw[-769:-765]==b'\x0c\xff\x00\xff'
+    assert not (data/icon['name']).exists()
+    (data/icon['name']).write_bytes(raw)

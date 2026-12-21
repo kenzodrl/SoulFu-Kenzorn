@@ -1,0 +1,116 @@
+int Title(int n)
+  if(n == 1)
+    return "Holy Bolt"
+  if(n == 2)
+    return "Sanctuary"
+  if(n == 3)
+    return "Ward"
+  if(n == 4)
+    return "Cleanse"
+  if(n == 5)
+    return "Bless"
+  return "Consecration"
+
+int Cost(int n)
+  if(n == 1 || n == 4)
+    return 1
+  if(n == 2 || n == 3 || n == 5)
+    return 2
+  return 4
+
+int Glyph(int n)
+  if(n == 1)
+    return "FILE:=KPBOLT.RGB"
+  if(n == 2)
+    return "FILE:=KPSANC.RGB"
+  if(n == 3)
+    return "FILE:=KPWARD.RGB"
+  if(n == 4)
+    return "FILE:=KPCLNS.RGB"
+  if(n == 5)
+    return "FILE:=KPBLES.RGB"
+  return "FILE:=KPCONS.RGB"
+
+int Sheet(int picture, float x, float y, float r, int tint)
+  WindowMegaImage(x-r,y-r,x+r,y-r,x+r,y+r,x-r,y+r,0.0,0.0,1.0,1.0,tint,ALPHA_NONE,picture)
+
+int Caption(int tint, float y, int label)
+  WindowString(tint,0.0-(StringLength(label)*0.5),y,label)
+
+int Slot(int id, int n, int focus, float x, float y)
+  int tint, unlocked
+  float r
+  tint = 11184810
+  r = 2.6
+  unlocked = SystemGet(SYS_PRIESTWHEEL,id,7)
+  if(unlocked & (1<<(n-1)))
+    tint = WHITE
+  if(n == focus)
+    r = 3.0
+    if(unlocked & (1<<(n-1)))
+      tint = 16768921
+  Sheet(Glyph(n),x,y,r,tint)
+  if(!(unlocked & (1<<(n-1))))
+    Sheet("FILE:=KPLOCK.RGB",x+1.8,y+1.8,0.85,WHITE)
+
+int Draw(int panel, int actor)
+  int id, focus, scale, previous, unlocked, tint
+  float x, y, unit
+  id = FindIndex(actor)
+  focus = SystemGet(SYS_PRIESTWHEEL,id,0)
+  if(focus < 0)
+    return FALSE
+  if(!focus)
+    focus = SystemGet(SYS_PRIESTWHEEL,id,1)
+  scale = SystemGet(SYS_PRIESTWHEEL,id,4)
+  previous = SystemGet(SYS_WINDOWSCALE,0,0)
+  unlocked = SystemGet(SYS_PRIESTWHEEL,id,7)
+  x = SystemGet(SYS_PRIESTWHEEL,id,2)*0.001
+  y = SystemGet(SYS_PRIESTWHEEL,id,3)*0.001
+  unit = 6.0+(scale/600.0)
+  SystemSet(SYS_WINDOWSCALE,0,0,scale)
+  WindowBorder(FALSE,(x-panel.x)/unit,(y-panel.y)/unit,-3,-3,BORDER_NONE)
+  WindowMegaImage(-13.3,-13.3,13.3,-13.3,13.3,13.3,-13.3,13.3,0.0,0.0,1.0,1.0,13948897,ALPHA_TRANS+222,"FILE:=RWFACE.RGB")
+  Slot(id,1,focus,0.0,-9.0)
+  Slot(id,2,focus,7.8,-4.5)
+  Slot(id,3,focus,7.8,4.5)
+  Slot(id,4,focus,0.0,9.0)
+  Slot(id,5,focus,-7.8,4.5)
+  Slot(id,6,focus,-7.8,-4.5)
+  tint = 16768921
+  if(!(unlocked & (1<<(focus-1))))
+    tint = 14408614
+  Caption(tint,-1.45,Title(focus))
+  StringClear(String(0))
+  StringAppendNumber(String(0),Cost(focus),32)
+  StringAppend(String(0)," Mana",32)
+  Caption(WHITE,0.1,String(0))
+  if(!(unlocked & (1<<(focus-1))))
+    Caption(14408614,1.65,"Locked")
+  SystemSet(SYS_WINDOWSCALE,0,0,previous)
+  return TRUE
+
+int GetName()
+  STANDARD.ItemName("PRIEST RITES", NULL, 255, 0, 0, 0, 0)
+
+int Event()
+  int self, n, mana, success
+  self = FindSelf()
+  if(!KZPRIEST.IsPriest(self))
+    return FALSE
+  n = SystemGet(SYS_PRIESTWHEEL,FindIndex(self),6)
+  if(n < 1 || n > 2)
+    return FALSE
+  mana = Cost(n)
+  if(self.mana < mana)
+    LocalMessage("Priest","Not enough mana.")
+    BuzzerSound()
+    return FALSE
+  success = FALSE
+  if(n == 1)
+    success = KZPBOLT.Cast(self)
+  if(n == 2)
+    success = KZPSANC.Cast(self)
+  if(success)
+    self.mana = self.mana-mana
+  return success

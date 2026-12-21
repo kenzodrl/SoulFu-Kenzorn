@@ -5,7 +5,7 @@ before,after=map(Path,sys.argv[1:])
 def files(folder):
     return {p.name:p.read_bytes() for p in folder.iterdir()}
 a,b=files(before),files(after)
-assert len(a)==1916 and {'KZPRIEST.SRC','KZPRIEST.RUN','KZGEAR.SRC','KZGEAR.RUN','KZSNIPER.DDD','KZBAZOOK.DDD','=KZACID.PCX','=KZREC.PCX','TOWN004.SRF'}<=a.keys() and a.keys()<=b.keys()
+assert len(a)==1929 and {'KZPRITES.SRC','KZPBOLT.SRC','KZPSANC.SRC','=KPBOLT.PCX','=KPLOCK.PCX','KZPRIEST.SRC','KZPRIEST.RUN','KZGEAR.SRC','KZGEAR.RUN','KZSNIPER.DDD','KZBAZOOK.DDD','=KZACID.PCX','=KZREC.PCX','TOWN004.SRF'}<=a.keys() and a.keys()<=b.keys()
 assert {n for n in a if a[n]!=b[n]}=={n+'.'+ext for n in ['WMAIN','WSCREEN','WBUBBLE']+submenus for ext in ('SRC','RUN')}
 assert b'FILE:=KZACID.RGB' in b['WSTATUS.RUN']
 tiles={'KZ'+group+str(i)+'.JPG' for group,count in [('A',2),('B',2),('M',8),('D',8)] for i in range(count)}

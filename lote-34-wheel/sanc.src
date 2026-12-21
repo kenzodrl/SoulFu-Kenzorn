@@ -1,0 +1,72 @@
+// A field has a finite, shared HP budget, not one budget per friendly actor.
+int Cast(int actor)
+  int check, other, zone, rank, index
+  index = FindIndex(actor)
+  check = 0
+  while(check < MAX_PARTICLE)
+    other = FindParticle(check)
+    if(other)
+      if(other.owner == index)
+        if(SystemGet(SYS_PARTICLESCRIPTFILE,0,check) == "FILE:KZPSANC.RUN")
+          LocalMessage("Priest","Sanctuary is already active.")
+          return FALSE
+    check++
+  zone = Spawn(PARTICLE,actor.x,actor.y,actor.z+0.15,0)
+  if(!zone)
+    return FALSE
+  rank = actor.int/10
+  if(rank > 5)
+    rank = 5
+  zone.flags = PART_SPIN_ON
+  zone.owner = index
+  zone.team = actor.team
+  zone.misc4 = 3+rank
+  zone.misc5 = 6
+  zone.evtimer = 1
+  PlaySound("FILE:-BELL1.RAW",256,92)
+  return TRUE
+
+int Event()
+  int self, owner, n, target, cap, best, greatest, deficit
+  float dx, dy, dz
+  self = FindSelf()
+  if(self.event != EVENT_TIMER)
+    return FALSE
+  owner = FindOwner()
+  if(!KZPRIEST.IsPriest(owner))
+    GoPoof(POOF_SELF)
+    return FALSE
+  if(owner.hits <= 0 || owner.team != self.team || self.misc5 <= 0 || self.misc4 <= 0)
+    GoPoof(POOF_SELF)
+    return FALSE
+  self.misc5--
+  self.evtimer = 45
+  PEMBER.Effect(self.x+3.6,self.y,self.z,0.0,0.0,0.01,0.6,150,14,"FILE:SPARK4.RGB")
+  PEMBER.Effect(self.x-3.6,self.y,self.z,0.0,0.0,0.01,0.6,150,14,"FILE:SPARK4.RGB")
+  PEMBER.Effect(self.x,self.y+3.6,self.z,0.0,0.0,0.01,0.6,150,14,"FILE:SPARK4.RGB")
+  PEMBER.Effect(self.x,self.y-3.6,self.z,0.0,0.0,0.01,0.6,150,14,"FILE:SPARK4.RGB")
+  n = 0
+  best = NULL
+  greatest = 0
+  while(n < MAX_CHARACTER)
+    target = FindByIndex(n)
+    if(target)
+      if(target.team == self.team && target.hits > 0)
+        dx = target.x-self.x
+        dy = target.y-self.y
+        dz = target.z-self.z
+        if((dx*dx+dy*dy) <= 16.0 && (dz*dz) < 9.0)
+          cap = target.hitsmax-target.hitstap
+          deficit = cap-target.hits
+          if(deficit > greatest)
+            best = target
+            greatest = deficit
+    n++
+  if(best)
+    best.hits++
+    self.misc4--
+    PEMBER.Effect(best.x,best.y,best.z+(best.height*0.7),0.0,0.0,0.018,0.65,210,15,"FILE:SPARK4.RGB")
+    if(self.misc4 > 0 && greatest > 1)
+      best.hits++
+      self.misc4--
+  return TRUE
