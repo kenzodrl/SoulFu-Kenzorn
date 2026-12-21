@@ -15,6 +15,7 @@ if ($MotionOnly) { $phases = @('new','utility','motion') }
 if ($ProgressionOnly) { $phases = @('new','progress1','progress5','progress10') }
 if ($ClassFocusOnly) { $phases = @('new','progress10','lategear','duoroles','wheel') }
 if ($GnomeFocusOnly) { $phases = @('new','gnomearmor','gnomepack','gnome35armor','gnome35pack','workshop','wheel') }
+$independentFailures = @()
 foreach ($phase in $phases) {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
@@ -32,6 +33,9 @@ foreach ($phase in $phases) {
         if (!$p.WaitForExit(150000)) { throw "$phase timeout" }
         if ($p.ExitCode -ne 0) { throw "$phase failed with exit code $($p.ExitCode)" }
         if ((Get-Content "$dir/probe.log" -Tail 1) -ne 'COMPLETE') { throw "$phase incomplete" }
+    } catch {
+        if ($phase -notin @('wizard-mana','merchant') -or $MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly) { throw }
+        $independentFailures += $_.Exception.Message
     } finally {
         if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
         if (Test-Path "$dir/probe.log") {
@@ -39,6 +43,9 @@ foreach ($phase in $phases) {
             Move-Item "$dir/probe.log" "$dir/$phase.log"
         }
         if (Test-Path "$dir/LOGFILE.TXT") { Move-Item "$dir/LOGFILE.TXT" "$dir/$phase-engine.log" }
+    }
+    if ($phase -eq 'merchant' -and $independentFailures.Count) {
+        throw ($independentFailures -join '; ')
     }
 }
 if ($GnomeFocusOnly) {
