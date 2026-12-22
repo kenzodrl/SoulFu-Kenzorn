@@ -350,6 +350,9 @@ def export(source, name, folder, sets=None, choice=0):
         extract_texture(source, t, folder / 'textures')
     report.update(name=name, folder=str(folder), textures=wanted,
                   texture_sets=len(sets))
+    lost = {t for s in sets for t in s['textures'] if t and t not in source}
+    if lost:
+        report['missing_textures'] = sorted(lost)
     return report
 
 

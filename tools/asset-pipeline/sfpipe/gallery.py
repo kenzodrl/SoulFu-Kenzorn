@@ -1,6 +1,7 @@
 """A static HTML gallery: open index.html, no server and no network."""
 import html
 import json
+import shutil
 from pathlib import Path
 
 from PIL import Image
@@ -64,13 +65,16 @@ def build(source, preview_exe, folder, only=None, baseline=None, jobs=2,
         for path in card['pictures'].values():
             (folder / path).unlink()
     for card in cards:
-        shots = (blender or {}).get(card['id'])
-        if shots and card['kind'] == 'modelo':
+        name = card['id'] if card['kind'] == 'modelo' else \
+            card['details'][0].split(' ')[1] \
+            if card['kind'] == 'personagem' else None
+        shots = (blender or {}).get(name)
+        if shots:
             card['edit_pictures'] = {}
-            for name, path in shots.items():
-                to = folder / 'img' / f'blender-{card["id"][:-4]}-{name}.png'
-                Image.open(path).save(to)
-                card['edit_pictures'][name] = f'img/{to.name}'
+            for view in native.VIEWS:
+                to = folder / 'img' / f'blender-{name[:-4]}-{view}.png'
+                shutil.copyfile(shots[view], to)
+                card['edit_pictures'][view] = f'img/{to.name}'
     text = json.dumps(cards, separators=(',', ':'), ensure_ascii=False)
     (folder / 'data.js').write_text('const CARDS=' + text.replace(
         '</', '<\\/') + ';\n', encoding='utf-8')

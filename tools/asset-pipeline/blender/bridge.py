@@ -4,7 +4,7 @@
   blender -b --factory-startup --python bridge.py -- save  MODEL.blend MODEL.glb
   blender -b --factory-startup --python bridge.py -- mesh  ANY.obj MESH.glb 2000
   blender -b --factory-startup --python bridge.py -- run   MODEL.blend EDIT.py
-  blender -b --factory-startup --python bridge.py -- render MODEL.blend OUT 40
+  blender -b --factory-startup --python bridge.py -- render MODEL.blend OUT 40 1
 
 `open` keeps names, clips and native numbers so that `save` gives a GLB that
 the importer accepts. `mesh` turns a foreign file into a plain GLB with at most
@@ -159,14 +159,18 @@ def run_edit(blend, script):
     bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
 
 
-def render(blend, folder, *frames):
-    """Four pictures of the edit file, one per side."""
+def render(blend, folder, frame='0', shape=None):
+    """Four pictures of the edit file, one per side. Shapes of a model stand
+    in the same place; `shape` shows only one of them."""
     bpy.ops.wm.open_mainfile(filepath=blend)
     scene = bpy.context.scene
-    scene.frame_set(int(frames[0]) if frames else 0)
+    scene.frame_set(int(frame))
     os.makedirs(folder, exist_ok=True)
-    corners = [o.matrix_world @ v.co for o in scene.objects
-               if o.type == 'MESH' for v in o.data.vertices]
+    shown = [o for o in scene.objects if o.type == 'MESH' and (
+        shape is None or o.name.startswith(f's{shape}.'))]
+    for o in scene.objects:
+        o.hide_render = o not in shown
+    corners = [o.matrix_world @ v.co for o in shown for v in o.data.vertices]
     if not corners:
         raise SystemExit('E_GLB: nothing to show')
     low = [min(c[i] for c in corners) for i in range(3)]
@@ -180,7 +184,8 @@ def render(blend, folder, *frames):
     scene.camera = camera
     scene.render.engine = 'BLENDER_WORKBENCH'
     scene.display.shading.color_type = 'TEXTURE'
-    scene.display.shading.light = 'STUDIO'
+    scene.display.shading.light = 'FLAT'
+    scene.display.shading.show_backface_culling = False
     scene.render.film_transparent = True
     scene.render.resolution_x = scene.render.resolution_y = 320
     for name, yaw, pitch in (('front', 0, 8), ('side', 90, 8),

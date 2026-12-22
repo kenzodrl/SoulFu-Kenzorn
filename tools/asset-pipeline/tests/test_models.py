@@ -120,6 +120,20 @@ class RoundTrip(Case):
                 self.assertLess(np.abs(got - want).max(), 1e-3)
 
 
+class Missing(Case):
+    def test_missing_texture(self):
+        """The model is still exported, and the report names the hole."""
+        sets = [{'textures': ['SKIN.JPG', 'GONE.PCX', None, None],
+                 'colour': 0xFFFFFF}]
+        report = glb_export.export(self.source, 'WORM.DDD', self.dir / 'm',
+                                   sets)
+        self.assertEqual(report['textures'], ['SKIN.JPG'])
+        self.assertEqual(report['missing_textures'], ['GONE.PCX'])
+        self.refused('E_MISSING', self.source.read, 'GONE.PCX')
+        self.refused('E_MISSING', glb_export.export, self.source,
+                     'WORM.DDD', self.dir / 'm', sets, 4)
+
+
 class Edits(Case):
     def test_moved_vertices(self):
         g = Glb(self.glb)

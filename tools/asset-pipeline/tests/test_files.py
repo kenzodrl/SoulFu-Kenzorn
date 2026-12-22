@@ -247,7 +247,8 @@ class Commands(Case):
 
     def test_round_trip_and_extract(self):
         report = self.tool('verify', self.game, '--round-trip')
-        self.assertEqual(report['same_bytes'], 3)
+        self.assertEqual(report['models_same_bytes'], 1)
+        self.assertEqual(report['textures'], 3)
         self.assertEqual(report['different'], {})
         self.tool('extract', self.game, self.dir / 'raw', '--png')
         for name, raw in self.before.items():

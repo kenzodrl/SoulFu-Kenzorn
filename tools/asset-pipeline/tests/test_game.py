@@ -11,7 +11,6 @@ import os
 import shutil
 import tempfile
 import unittest
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -33,19 +32,6 @@ CLIPS = ('walk', 'bash_left', 'bash_right', 'jump', 'jump_end')
 RIGID = 'LBOW SWORD HATCHET KZWILDBW KZSPEAR TANKE'.split()
 
 
-def share(work):
-    path, names = work
-    return flow.verify_round_trip(sdf.open_source(path), names)
-
-
-def round_trip(path):
-    names = [n for n in sdf.open_source(path).names()
-             if n.endswith(('.DDD', '.PCX', '.JPG'))]
-    with ProcessPoolExecutor(JOBS) as pool:
-        return list(pool.map(share, [(path, names[i::JOBS])
-                                     for i in range(JOBS)]))
-
-
 @unittest.skipUnless(GAME, 'SFPIPE_GAME is not set')
 class Game(unittest.TestCase):
     @classmethod
@@ -64,16 +50,12 @@ class Game(unittest.TestCase):
     # ---- A and the whole round trip
     def test_every_asset_comes_back(self):
         for path in filter(None, (GAME, ORIGINAL)):
-            parts = round_trip(path)
-            self.assertEqual([p['different'] for p in parts if p['different']],
-                             [])
-            models = sum(p['models'] for p in parts)
-            same = sum(p['same_bytes'] for p in parts)
-            self.assertGreater(models, 250)
-            self.assertGreaterEqual(same, models)
-            worst = max(p['jpeg_encoded_again']['largest_mean_error']
-                        for p in parts if 'jpeg_encoded_again' in p)
-            self.assertLess(worst, textures.JPEG_MEAN_ERROR)
+            report = flow.verify_round_trip(sdf.open_source(path), (), JOBS)
+            self.assertEqual(report['different'], {})
+            self.assertGreater(report['models'], 250)
+            self.assertEqual(report['models_same_bytes'], report['models'])
+            self.assertLess(report['jpeg_encoded_again']
+                            ['largest_mean_error'], textures.JPEG_MEAN_ERROR)
 
     def test_inventory(self):
         a, b = (inventory.build(self.source) for _ in range(2))

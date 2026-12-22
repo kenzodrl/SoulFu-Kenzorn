@@ -2,6 +2,7 @@
 import json
 import shutil
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -76,6 +77,20 @@ def extract(source, folder, names, kinds=(), png=False):
     write_json(folder / 'extracted.json', {
         'schema': 'sfpipe-extract', 'version': 1, 'files': lines})
     return {'folder': str(folder), 'files': len(lines)}
+
+
+def names_of(source, categories):
+    """Models and textures of some categories of the inventory."""
+    if not categories:
+        return []
+    assets = inventory.build(source)['assets']
+    known = {a['category'] for a in assets}
+    for c in categories:
+        if c not in known:
+            raise AssetError('E_MISSING', f'{c}: no such category; there are '
+                             + ', '.join(sorted(known)))
+    return [a['name'] for a in assets if a['category'] in categories
+            and a['name'].endswith(('.DDD', *TEXTURES))]
 
 
 def export(source, folder, names, choice=0, blend=False, obj=False):
@@ -306,16 +321,40 @@ def verify_source(source, names=()):
     return {'checked': count, 'problems': bad}
 
 
-def verify_round_trip(source, names=()):
+def verify_round_trip(source, names=(), jobs=1):
     """Export and import without an edit; nothing may change."""
-    out = {'models': 0, 'textures': 0, 'same_bytes': 0, 'same_content': 0,
-           'different': {}}
-    names = [full_name(source, n) for n in names] or source.names()
+    names = [full_name(source, n) for n in names] or sorted(
+        n for n in source.names() if n.rsplit('.', 1)[1] in staging.EDITABLE)
+    if jobs > 1 and len(names) > 50:
+        with ProcessPoolExecutor(jobs) as pool:
+            parts = list(pool.map(_share, [(source.path, names[i::jobs])
+                                           for i in range(jobs)]))
+    else:
+        parts = [_round_trip(source, names)]
+    out = {}
+    for key, value in parts[0].items():
+        if isinstance(value, dict):
+            out[key] = {k: v for p in parts for k, v in p[key].items()}
+        else:
+            out[key] = sum(p[key] for p in parts)
+    errors = out.pop('jpeg_mean_error')
+    if errors:
+        out['jpeg_encoded_again'] = {'files': len(errors), 'largest_mean_error':
+                                     max(errors.values())}
+    return out
+
+
+def _share(work):
+    return _round_trip(sdf.open_source(work[0]), work[1])
+
+
+def _round_trip(source, names):
+    out = {'models': 0, 'models_same_bytes': 0, 'textures': 0,
+           'textures_same_bytes': 0, 'same_content': 0, 'different': {},
+           'jpeg_mean_error': {}}
     with tempfile.TemporaryDirectory(prefix='sfpipe-') as temp:
         for name in names:
             kind = name.rsplit('.', 1)[1]
-            if kind not in staging.EDITABLE:
-                continue
             raw = source.read(name)
             try:
                 if kind == 'DDD':
@@ -334,23 +373,19 @@ def verify_round_trip(source, names=()):
                     same = textures.compare(
                         old, textures.decode(got, name))['same']
                     if not same and kind == 'JPG':
-                        out.setdefault('jpeg_mean_error', {})[name] = \
-                            report['mean_error']
+                        out['jpeg_mean_error'][name] = report['mean_error']
                         continue
             except AssetError as e:
                 out['different'][name] = str(e)
                 continue
             if got == raw:
-                out['same_bytes'] += 1
+                out['models_same_bytes' if kind == 'DDD' else
+                    'textures_same_bytes'] += 1
             elif same:
                 out['same_content'] += 1
             else:
                 out['different'][name] = report['difference'] \
                     if kind == 'DDD' else 'pixels changed'
-    errors = out.pop('jpeg_mean_error', {})
-    if errors:
-        out['jpeg_encoded_again'] = {'files': len(errors), 'largest_mean_error':
-                                     max(errors.values())}
     return out
 
 

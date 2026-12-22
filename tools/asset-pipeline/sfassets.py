@@ -72,8 +72,11 @@ def do_extract(args):
 
 
 def do_export(args):
-    show(flow.export(source_of(args.source), args.out, args.names, args.set,
-                     args.blend, args.obj))
+    source = source_of(args.source)
+    names = args.names + flow.names_of(source, args.category)
+    if not names:
+        raise AssetError('E_MISSING', 'give names or --category')
+    show(flow.export(source, args.out, names, args.set, args.blend, args.obj))
 
 
 def do_character(args):
@@ -152,7 +155,7 @@ def do_verify(args):
         return 0
     source = sdf.open_source(path)
     if args.round_trip:
-        report = flow.verify_round_trip(source, args.names)
+        report = flow.verify_round_trip(source, args.names, args.jobs)
         show(report)
         return 1 if report['different'] else 0
     report = flow.verify_source(source, args.names)
@@ -213,7 +216,7 @@ def do_preview(args):
 
 
 def do_gallery(args):
-    from sfpipe import blender, gallery
+    from sfpipe import blender, ddd, gallery, preview
     folder = flow.out_folder(args.out)
     source = archive_of(args.source, folder)
     edits = {}
@@ -221,9 +224,16 @@ def do_gallery(args):
         packages = folder / 'edit'
         report = flow.export(source, packages, args.blender, blend=True)
         for item in report['exported']:
-            shots = packages / Path(item['name']).stem / 'shots'
+            stem = Path(item['name']).stem
+            shots = packages / stem / 'shots'
+            model = ddd.decode(source.read(item['name']), item['name'])
+            if not any(x.triangles for x in model.shapes):
+                raise AssetError('E_UNSUPPORTED', f'{item["name"]}: has only '
+                                 'bones, the script adds other models to it; '
+                                 'choose one of those or use "character"')
+            frame = preview.rest_frame(model, len(model.frames) == 3)
             blender.bridge('render', Path(item['blend']).resolve(),
-                           shots.resolve(), 0)
+                           shots.resolve(), 0, model.frames[frame].base)
             edits[item['name']] = {p.stem[8:]: p for p in shots.glob('*.png')}
     show(gallery.build(source, preview_program(args), folder, args.only,
                        args.baseline and source_of(args.baseline), args.jobs,
@@ -264,7 +274,10 @@ def arguments():
     p = add('export', do_export, 'Make files to edit: GLB, PNG and metadata')
     p.add_argument('source')
     p.add_argument('out')
-    p.add_argument('names', nargs='+')
+    p.add_argument('names', nargs='*')
+    p.add_argument('--category', action='append', default=[], help='every '
+                   'asset of a category of the inventory, such as '
+                   'weapon_or_held_item')
     p.add_argument('--set', type=int, default=0, help='number of the texture '
                    'set to show, see texture_sets in the .model.json')
     p.add_argument('--blend', action='store_true', help='also a .blend')
@@ -321,6 +334,7 @@ def arguments():
     p.add_argument('names', nargs='*')
     p.add_argument('--round-trip', action='store_true', help='export and '
                    'import everything without an edit')
+    p.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
     p = add('stage', do_stage, 'Test tree: new, apply, status, revert, '
             'package')
     p.add_argument('action', choices=('new', 'apply', 'status', 'revert',

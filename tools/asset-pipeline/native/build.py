@@ -3,8 +3,8 @@
 
     python3 native/build.py OUT [--original] [--upstream FOLDER]
 
-OUT/source-tree gets the patched game: datadir, datafile.sdf, soulfu and
-sfpreview. The patch steps are read from .github/workflows/windows-build.yml,
+OUT/source-tree gets the patched game: datadir, datafile.sdf, soulfu,
+sfpreview, and sfplay, the game with the test driver of qa/nav.h (see play.py). The patch steps are read from .github/workflows/windows-build.yml,
 so this never becomes a second list of patches to maintain. Nothing is written
 outside OUT, except the temporary file that one of those steps puts in /tmp.
 """
@@ -82,6 +82,16 @@ def add_preview(tree, log):
        tree, log)
 
 
+def add_play(tree, log):
+    """sfplay: the game driven by a text script, made like qa/probe.sh."""
+    script = (tree.parent / 'qa/probe.sh').read_text()
+    a, b = script.find('python3 - <<'), script.find('make -f ')
+    if not 0 < a < b:
+        sys.exit('qa/probe.sh changed: the steps before "make" were not found')
+    sh(script[a:b] + 'make TARGET=sfplay SRC=source/probe.c FLAGS=-O1 sfplay',
+       tree, log)
+
+
 def main():
     ask = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ask.add_argument('out', type=Path)
@@ -90,13 +100,15 @@ def main():
     ask.add_argument('--upstream', type=Path,
                      help='a clone of the original game to copy, not download')
     ask.add_argument('--preview-only', action='store_true',
-                     help='only rebuild sfpreview in OUT/source-tree')
+                     help='only rebuild sfpreview and sfplay')
     args = ask.parse_args()
     out = args.out.resolve()
     log = out / 'build.log'
     tree = out / 'source-tree'
     if args.preview_only:
         add_preview(tree, log)
+        if not args.original:
+            add_play(tree, log)
         return
     if REPO == out or (out.exists() and any(out.iterdir())):
         sys.exit(f'{out}: choose a new or empty folder')
@@ -133,6 +145,8 @@ def main():
         step = found[names.index(MENU)]
         sh(step['run'], out / step['cwd'], log, RUNNER_TEMP=str(temp))
     add_preview(tree, log)
+    if not args.original:
+        add_play(tree, log)
     print(f'ready: {tree}/datafile.sdf and {tree}/sfpreview')
 
 
