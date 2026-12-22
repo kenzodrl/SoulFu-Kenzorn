@@ -1,9 +1,9 @@
-param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly, [switch]$PriestFocusOnly, [switch]$PriestBalanceOnly)
+param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly, [switch]$PriestFocusOnly, [switch]$PriestBalanceOnly, [switch]$DruidFocusOnly)
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
-if (@($MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent, $GnomeFocusOnly.IsPresent, $PriestFocusOnly.IsPresent, $PriestBalanceOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
-if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly -or $PriestFocusOnly -or $PriestBalanceOnly) {
-    $destination = Join-Path $PWD $(if ($PriestBalanceOnly) { 'priest-balance' } elseif ($PriestFocusOnly) { 'priest-focus' } elseif ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } elseif ($ClassFocusOnly) { 'class-focus' } else { 'gnome-focus' })
+if (@($MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent, $GnomeFocusOnly.IsPresent, $PriestFocusOnly.IsPresent, $PriestBalanceOnly.IsPresent, $DruidFocusOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
+if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly -or $PriestFocusOnly -or $PriestBalanceOnly -or $DruidFocusOnly) {
+    $destination = Join-Path $PWD $(if ($DruidFocusOnly) { 'druid' } elseif ($PriestBalanceOnly) { 'priest-balance' } elseif ($PriestFocusOnly) { 'priest-focus' } elseif ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } elseif ($ClassFocusOnly) { 'class-focus' } else { 'gnome-focus' })
     Copy-Item -Path $dir -Destination $destination -Recurse
     $dir = $destination
 }
@@ -17,6 +17,7 @@ if ($ClassFocusOnly) { $phases = @('new','progress10','lategear','duoroles','whe
 if ($PriestFocusOnly) { $phases = @('new','priest') }
 if ($PriestBalanceOnly) { $phases = @('new','priest-bal1','priest-bal10') }
 if ($GnomeFocusOnly) { $phases = @('new','gnomearmor','gnomepack','gnome35armor','gnome35pack','workshop','wheel') }
+if ($DruidFocusOnly) { $phases = @('new-druid','load-druid') }
 $independentFailures = @()
 foreach ($phase in $phases) {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
@@ -49,6 +50,11 @@ foreach ($phase in $phases) {
     if ($phase -eq 'merchant' -and $independentFailures.Count) {
         throw ($independentFailures -join '; ')
     }
+}
+if ($DruidFocusOnly) {
+    if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS ninth class started' -Quiet)) { throw 'Missing ninth-class spawn' }
+    if (!(Select-String -Path "$dir/load-druid.log" -Pattern '^PASS ninth class survived' -Quiet)) { throw 'Missing Druid reload' }
+    return
 }
 if ($PriestBalanceOnly) {
     foreach ($tier in @(1,10)) {

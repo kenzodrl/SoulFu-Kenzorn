@@ -70,7 +70,7 @@ static void qa_key(int scan) {
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
-    static int town_return;
+    static int town_return, druid_new, druid_load;
     static unsigned ticks;
     static FILE *trace;
     static float start[2], base_height;
@@ -82,6 +82,9 @@ static void qa_tick(void) {
         trace = fopen("probe.log","w");
         if (!trace) exit(91);
         loading = getenv("KZ_RELOAD") != NULL;
+        druid_new = loading && !strcmp(getenv("KZ_RELOAD"),"new-druid");
+        druid_load = loading && !strcmp(getenv("KZ_RELOAD"),"load-druid");
+        if(druid_new)loading=0;
         gnome_test = loading && !strcmp(getenv("KZ_RELOAD"),"gnome");
         if(loading && !strcmp(getenv("KZ_RELOAD"),"workshop")) gnome_test=2;
         if(loading && !strcmp(getenv("KZ_RELOAD"),"gallery")) gnome_test=3;
@@ -185,19 +188,33 @@ static void qa_tick(void) {
         break;
     case 6:
         if (qa_window("WSPAWN") && qa_window("WLEAVE")) {
-            if(qa_window("WSPAWN")[45]!=8 || !paying_customer) exit(238);
-            unsigned short selection=gnome_test ? (3<<8) : 0;
+            if(qa_window("WSPAWN")[45]!=9 || !paying_customer) exit(238);
+            unsigned short selection=druid_new ? (8<<8) : gnome_test ? (3<<8) : 0;
             memcpy(qa_window("WSPAWN")+38,&selection,2);
             QA_NEXT(7,"class selection");
         }
         break;
     case 7:
         if (frames>5 && qa_window("WLEAVE")) {
-            qa_image(gnome_test?"gnome.bmp":"character.bmp");
+            if(druid_new && (!qa_window("WSPAWN") || qa_window("WSPAWN")[204]!=8))exit(621);
+            qa_image(druid_new?"druid-choice.bmp":gnome_test?"gnome.bmp":"character.bmp");
             qa_window("WLEAVE")[16]=250; QA_NEXT(8,"start game callback");
         }
         break;
     case 8:
+        if(druid_new && ready && main_game_frame-ticks>65) {
+            fprintf(trace,"DRUID class=%u HP=%u STR=%u DEX=%u INT=%u mana=%u/%u right=%u body=%u\n",
+                actor[204],actor[80],actor[86],actor[87],actor[88],actor[85],actor[83],actor[243],actor[247]);
+            fflush(trace);
+            if(actor[204]!=8 || actor[80]<13 || actor[80]>21 || actor[86]<13 || actor[86]>17 ||
+               actor[87]<2 || actor[87]>6 || actor[88]<2 || actor[88]>6 || actor[83] || actor[84] ||
+               actor[85] || actor[243]!=136 || actor[247]!=84 || actor[225]!=34 || actor[226]!=129)
+                exit(622);
+            if(!kz_lookup((const KzByte*)"=IDRUID",SDF_FILE_IS_RGB))exit(624);
+            qa_image("druid-town.bmp");
+            QA_NEXT(12,"ninth class started with STR, HP, low DEX and no mana");
+            break;
+        }
         if (gnome_test && ready && main_game_frame-ticks>65) {
             if(gnome_test==4){QA_NEXT(42,"single press radial wheel");break;}
             if(gnome_test==3){QA_NEXT(41,"separate gallery session");break;}
@@ -311,6 +328,12 @@ static void qa_tick(void) {
             FILE *f=fopen("expected.bin","rb");
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || (!town_return && actor[82]!=expected[1]) || memcmp(actor+144,expected+2,16)) exit(95);
+            if(druid_load){
+                if(actor[204]!=8 || actor[83] || actor[84] || actor[85] || actor[243]!=136 ||
+                   actor[247]!=84)exit(623);
+                QA_NEXT(30,"ninth class survived a save and a clean restart");
+                break;
+            }
             qa_map(trace);
             if(loading && !strcmp(getenv("KZ_RELOAD"),"utility")){
                 qa_utility(trace,id);
