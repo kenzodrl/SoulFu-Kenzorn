@@ -17,14 +17,14 @@ change('datadir/CPLAYER.SRC','  self.hits = self.hitsmax\n  self.mana = self.man
     self.hitsmax = 5
   self.hits = self.hitsmax
   self.mana = self.manamax''')
-# XP scaling is damped only for the eight classes. Pets retain their own curve.
+# XP scaling is damped for all nine playable classes. Pets retain their own curve.
 p='source/experi.c'
 change(p,'    unsigned char intelligence;','    unsigned char intelligence;\n    int gained;')
 f=root/p
 s=f.read_text()
 a=s.index('                        intelligence = intelligence + 10;')
 b=s.index('                        // Check for level ups...',a)
-change(p,s[a:b],'''                        if(good_guy && character_data[204]<8 && !memcmp(main_character_script_name[character],"CPLAYER",8))
+change(p,s[a:b],'''                        if(good_guy && character_data[204]<9 && !memcmp(main_character_script_name[character],"CPLAYER",8))
                         {
                             gained = ((int)experience_amount * (35 + intelligence) + 25) / 50;
                         }
