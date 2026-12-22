@@ -209,13 +209,28 @@ static void qa_druid_bear(FILE *trace,unsigned id){
     main_game_frame+=13;
     kz_druid_strike(kz_druid_p,id);
     kz_druid_strike(kz_druid_p,id);
-    if(main_character_data[targets[0]][82]!=95 || main_character_data[targets[1]][82]!=95 ||
+    if(main_character_data[targets[0]][82]!=94 || main_character_data[targets[1]][82]!=94 ||
        main_character_data[targets[2]][82]!=99)exit(657);
     for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
     fprintf(trace,"PASS Wildshape Bear: 25 STR, no heal, tougher hide, ground slam once in a small area\n");
     fflush(trace);
 }
 
+// Resolve the actual projectile resource, exercise its native SRC event.
+static unsigned char *qa_druid_airshot(void){
+    unsigned char *run=kz_lookup((const KzByte*)"KZDAIR\0",SDF_FILE_IS_RUN);
+    if(!run)exit(741);
+    for(unsigned k=0;k<MAX_PARTICLE;k++)if(main_particle_on[k] && main_particle_script_start[k]==run)return main_particle_data[k];
+    exit(742);
+}
+static void qa_druid_airhit(unsigned char *shot,unsigned target){
+    unsigned char *run=kz_lookup((const KzByte*)"KZDAIR\0",SDF_FILE_IS_RUN);
+    unsigned short target_id=(unsigned short)target;
+    memcpy(shot+62,&target_id,2);
+    memcpy(shot,main_character_data[target],12);
+    shot[67]=EVENT_HIT_CHARACTER;
+    fast_run_script(run,FAST_FUNCTION_EVENT,shot);
+}
 static void qa_druid_late_gates(FILE *trace,unsigned id){
     unsigned char *a=main_character_data[id];
     const unsigned hp=a[82], armor=a[247], weapon=a[243];
@@ -238,6 +253,22 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
         const float fwd=1.f,zero=0.f;
         memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
+        // Native flight toggle sets real hover flags, keeps limits and controls,
+        // and releases gravity correctly after a second Jump or a revert.
+        if(!kz_druid_button(id,BUTTON_PRESS,2) || !kz_druid_in_flight(a) ||
+           (kz_tame_u16(a+60)&CHAR_GRAVITY_ON))exit(743);
+        kz_druid_flight_tick(id);
+        const float floor=room_heightmap_height_slow(roombuffer,x,y);
+        if(!kz_druid_in_flight(a) || kz_tame_float(a+20)<=floor || kz_tame_float(a+20)>floor+7.01f)exit(744);
+        float gotox=x+6.f;
+        memcpy(a+12,&gotox,4);memcpy(a+16,&y,4);
+        kz_druid_flight_steer(id);
+        if(kz_tame_float(a+24)<=0.f)exit(745);
+        if(!kz_druid_button(id,BUTTON_PRESS,2) || kz_druid_in_flight(a) ||
+           !(kz_tame_u16(a+60)&CHAR_GRAVITY_ON))exit(746);
+        kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+        memcpy(a+12,&x,4);memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+        fprintf(trace,"PASS Wildshape flight form=%u hover, bounded altitude, native steering and controlled landing\n",form);
         const unsigned near_id=qa_tame_actor("CRAT",x+2.4f,y+.45f,z,TEAM_EVIL);
         const unsigned side=qa_tame_actor("CRAT",x+2.4f,y-1.25f,z,TEAM_MONSTER);
         const unsigned rear=qa_tame_actor("CRAT",x-2.2f,y,z,TEAM_MONSTER);
@@ -254,9 +285,15 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(675);
         main_game_frame+=form==4?5:6;
         kz_druid_strike(kz_druid_p,id);
+        if(main_character_data[near_id][82]!=99)exit(747); // no hitscan damage
+        unsigned char *shot=qa_druid_airshot();
+        if(kz_tame_float(shot+24)<.6f)exit(748);
+        qa_druid_airhit(shot,ally);
+        if(main_character_data[ally][82]!=99)exit(749);
+        qa_druid_airhit(shot,near_id);
         const unsigned hit=main_character_data[near_id][82];
         if(hit>=99 || main_character_data[rear][82]!=99 || main_character_data[ally][82]!=99 || main_character_data[far_id][82]!=99)exit(676);
-        if(form==5 && main_character_data[side][82]>=99)exit(677);
+        if((form==5 && main_character_data[side][82]>=99) || (form==4 && main_character_data[side][82]!=99))exit(677);
         kz_druid_strike(kz_druid_p,id);
         if(main_character_data[near_id][82]!=hit)exit(678);
         main_game_frame+=60;
@@ -271,8 +308,12 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
         fprintf(trace,"PASS Wildshape late form=%u attack respects hostile target and single hit\n",form);
         fprintf(trace,"PASS Wildshape late form=%u requires %u STR and preserves HP, gear and zero mana\n",form,threshold);
+        a[65]=a[66]=ACTION_STAND;
+        kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+        if(!kz_druid_button(id,BUTTON_PRESS,2) || !kz_druid_in_flight(a))exit(750);
         qa_druid_select_xy(id,0.f,0.f,0);
-        if(a[218])exit(673);
+        if(a[218] || (kz_tame_u16(a+60)&CHAR_HOVER_ON) || !(kz_tame_u16(a+60)&CHAR_GRAVITY_ON))exit(673);
+        fprintf(trace,"PASS Wildshape revert clears hovering and restores human gravity\n");
     }
     main_game_frame+=KZ_SHAPE_RECOVER+1;
     a[86]=50;
@@ -285,7 +326,7 @@ static void qa_druid_armored(FILE *trace,unsigned id){
     unsigned char *a=main_character_data[id];
     const float zero=0.f,fwd=1.f;
     const unsigned char hp=a[82];
-    const unsigned expected[5][2]={{4,2},{2,2},{3,3},{1,1},{3,2}};
+    const unsigned expected[5][2]={{4,2},{2,2},{4,4},{3,3},{5,4}};
     const unsigned contact[5][2]={{5,3},{5,8},{7,13},{4,5},{6,6}};
     unsigned char *web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
     if(!web_script)exit(687);
@@ -315,6 +356,7 @@ static void qa_druid_armored(FILE *trace,unsigned id){
                 web[67]=EVENT_TIMER;
                 fast_run_script(web_script,FAST_FUNCTION_EVENT,web);
             }
+            if(form>=4 && side==1)qa_druid_airhit(qa_druid_airshot(),foe);
             const unsigned damage=99-c[82];
             fprintf(trace,"TRACE armored natural attack form=%u side=%u damage=%u expected=%u\n",form,side,damage,expected[form-1][side]);fflush(trace);
             if(damage!=expected[form-1][side])exit(690);
@@ -330,3 +372,4 @@ static void qa_druid_armored(FILE *trace,unsigned id){
     memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
     fprintf(trace,"PASS Wildshape high armor: all ten natural attacks damage red dragon resistance, with no repeat or self-hit\n");fflush(trace);
 }
+

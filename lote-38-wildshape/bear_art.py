@@ -57,21 +57,36 @@ def rig():
     # Deliberate silhouette key poses with a planted opposite front paw for
     # the sweep, two raised paws for the impact, and separate jump poses.
     def sw(t,side,raise_paw,drive):
-        return (10, t, {2:(side,drive,raise_paw),4:(side*.79,drive*.75,raise_paw*.80),
-                       6:(side*.43,drive*.4,raise_paw*.44),8:(side*.19,drive*.1,raise_paw*.22),
-                       22:(side*.18,0,t),23:(side*.22,drive*.18,t+120),
-                       24:(side*.18,drive*.25,t+70),25:(side*.15,drive*.22,t-60)})
+        # Strong, broad swipe: crouch through the flank, lean the shoulders and
+        # transfer weight to the planted left forepaw and hind legs. Lead with
+        # the swinging right paw, then carry the chest/head through the arc.
+        side*=1.52; raise_paw*=1.46; drive*=1.44
+        dip=-abs(side)*.16
+        return (10,t,{2:(side,drive,raise_paw),4:(side*.80,drive*.78,raise_paw*.81),
+                      6:(side*.57,drive*.52,raise_paw*.49),8:(side*.34,drive*.27,raise_paw*.26),
+                      9:(side*.12,drive*.13,dip),7:(side*.06,drive*.07,dip*.4),
+                      14:(-side*.12,-drive*.09,dip*.4),15:(-side*.13,-drive*.11,dip*.4),
+                      0:(side*.16,drive*.12,dip),1:(side*.16,drive*.14,dip),
+                      21:(side*.12,drive*.18,dip),22:(side*.26,drive*.24,dip),
+                      23:(side*.40,drive*.35,dip+raise_paw*.12),
+                      24:(side*.48,drive*.36,dip+raise_paw*.18),25:(side*.59,drive*.42,dip+raise_paw*.13),
+                      26:(side*.53,drive*.38,dip+raise_paw*.16),27:(side*.57,drive*.43,dip+raise_paw*.11)})
     def pairs(action, lift, stretch, trunk, rear=0):
+        if action==11:
+            lift*=1.48; stretch*=1.22; trunk*=1.48
         d={}
         for a,b,c,e in ((2,4,6,8),(3,5,7,9)):
             for j,k in ((a,1.),(b,.83),(c,.52),(e,.35)):
                 d[j]=(0,stretch*k,lift*k+trunk*.20)
         for j,k in ((22,.82),(23,1.),(24,.94),(25,.88)):
-            d[j]=(0,stretch*.22,trunk*k)
+            d[j]=(0,stretch*.36,trunk*k)
         for j in (28,29):
             d[j]=(0,-stretch*.21,rear)
         for j in (10,11,12,13):
             d[j]=(0,-stretch*.13,rear*.58)
+        if action==11:
+            for j,k in ((0,.25),(1,.30),(21,.46),(16,.16),(17,.12),(18,.08),(19,.13),(20,.12)):
+                d[j]=(0,stretch*k*.22,trunk*k)
         return (action,0,d)
     # Contact must stay at ticks 7/13, and recovery at 34 ticks as before.
     sway=[sw(0,*v) for v in [
@@ -180,3 +195,4 @@ assert all(any(f[0]==a for f in test) for a in (1,2,10,11,20,21,22))
 # into transparent black, which leaves angular holes across the solid mesh.
 (data/"KZBEAR.PCX").write_bytes(atlas())
 print(f"BEAR: supplied retro mesh, {len(verts)} vertices, {len(faces)} triangles, {len(frames)} native rig frames")
+

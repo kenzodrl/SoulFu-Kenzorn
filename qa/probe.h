@@ -277,20 +277,39 @@ static void qa_tick(void) {
             if(actor[218]==5)qa_image("druid-draco.bmp");
             druid_jump_floor=kz_tame_float(actor+8);
             druid_airborne=0;
-            if(!kz_druid_button(id,BUTTON_PRESS,2) || actor[65]!=ACTION_JUMP_BEGIN||
-               !(kz_tame_u16(actor+60)&CHAR_FALL_ON))exit(659);
+            if(!kz_druid_button(id,BUTTON_PRESS,2))exit(659);
+            if(kz_druid_air_form(actor[218])){
+                if(!kz_druid_in_flight(actor) || (kz_tame_u16(actor+60)&CHAR_GRAVITY_ON))exit(659);
+            }else if(actor[65]!=ACTION_JUMP_BEGIN || !(kz_tame_u16(actor+60)&CHAR_FALL_ON))exit(659);
             QA_NEXT(72,"animal jump through the live engine");
         }
         break;
     case 72:
         if(ready){
-            if(kz_tame_float(actor+8)>druid_jump_floor+.15f){
-                if(!druid_airborne && actor[218]==KZ_BEAR)qa_image("druid-bear-jump.bmp");
-                if(!druid_airborne && actor[218]==4)qa_image("druid-bat-air.bmp");
-                if(!druid_airborne && actor[218]==5)qa_image("druid-draco-air.bmp");
+            const int flying_form=kz_druid_air_form(actor[218]);
+            if(!druid_airborne && kz_tame_float(actor+8)>druid_jump_floor+(flying_form?1.25f:.15f)){
+                if(actor[218]==KZ_BEAR)qa_image("druid-bear-jump.bmp");
+                if(actor[218]==KZ_BAT)qa_image("druid-bat-air.bmp");
+                if(actor[218]==KZ_DRACO)qa_image("druid-draco-air.bmp");
                 druid_airborne=1;
             }
-            if(druid_airborne && kz_druid_stable(actor)){
+            if(flying_form){
+                if(kz_tame_float(actor+8)>druid_jump_floor+10.f)exit(751);
+                if(druid_airborne==1 && main_game_frame-ticks>28 && kz_druid_stable(actor)){
+                    if(!kz_druid_in_flight(actor))exit(752);
+                    const unsigned before=actor[65];
+                    if(!kz_druid_button(id,BUTTON_PRESS,1) || actor[65]==before)exit(753);
+                    druid_airborne=2;
+                    fprintf(trace,"PASS Wildshape launched ranged attack in actual flight form=%u\n",actor[218]);
+                    fflush(trace);break;
+                }
+                if(druid_airborne==2 && kz_druid_stable(actor)){
+                    if(!kz_druid_in_flight(actor) || !kz_druid_button(id,BUTTON_PRESS,2) ||
+                       kz_druid_in_flight(actor) || !(kz_tame_u16(actor+60)&CHAR_GRAVITY_ON))exit(754);
+                    druid_airborne=3;break;
+                }
+            }
+            if((flying_form?druid_airborne==3:druid_airborne==1) && !kz_druid_in_flight(actor) && kz_druid_stable(actor)){
                 if(kz_tame_u16(actor+60)&CHAR_FALL_ON)exit(660);
                 const unsigned shape=actor[218];
                 fprintf(trace,"PASS Wildshape live landing form=%u: recovered controls after real air time\n",shape);
@@ -708,3 +727,4 @@ static void qa_tick(void) {
     }
 #undef QA_NEXT
 }
+

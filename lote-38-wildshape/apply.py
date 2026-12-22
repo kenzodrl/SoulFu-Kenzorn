@@ -18,6 +18,8 @@ for name in ("form","engine"):
 copyfile(here/"wheel.src",data/"KZDRUID.SRC")
 copyfile(here/"web.src",data/"KZDWEB.SRC")
 copyfile(here/"draco_fx.src",data/"KZDFIRE.SRC")
+copyfile(here/"airshot.src",data/"KZDAIR.SRC")
+copyfile(here/"bear_fx.src",data/"KZDBEARF.SRC")
 for p in (src/"runsrc.c",data/"DEFINE.TXT"):
     assert not any(len(l.split())>2 and l.startswith(b"#define SYS_") and l.split()[2]==b"247" for l in p.read_bytes().splitlines())
     sub(p,"#define SYS_PRIESTWHEEL","#define SYS_DRUIDFORM              247\n#define SYS_PRIESTWHEEL")
@@ -25,6 +27,13 @@ sub(src/"runsrc.c","                    case SYS_PRIESTWHEEL:",
     "                    case SYS_DRUIDFORM:\n                        i = kz_druid_read(j,k);\n                        break;\n"
     "                    case SYS_PRIESTWHEEL:")
 p=src/"charact.c"
+# Route hover through native physics; prototypes host later class adapter.
+sub(p,"void character_update_all()\n{",
+    "static void kz_druid_flight_tick(unsigned id);\nstatic void kz_druid_flight_steer(unsigned id);\nvoid character_update_all()\n{")
+sub(p,"                // Update motion...  Gravity...\n",
+    "                kz_druid_flight_tick(i);\n                // Update motion...  Gravity...\n")
+sub(p,"            // Do frame events and callback...\n",
+    "            kz_druid_flight_steer(i);\n            // Do frame events and callback...\n")
 # The input adapter uses helper functions from the existing Tame and Priest wheel.
 sub(p,'#include "kz_priest_native.h"\nvoid character_local_player_control',
     'void character_local_player_control')
@@ -173,6 +182,14 @@ p=src/"engine.h"
 sub(p,"        memcpy(a->data,main_character_data[i],sizeof a->data);",
     '''        memcpy(a->data,main_character_data[i],sizeof a->data);
         if(a->data[204]==8 && !strncmp((const char*)a->script,"CPLAYER",8) && a->data[218]){
+            // A saved flying hero must never load as a hovering human.
+            unsigned short flags;
+            memcpy(&flags,a->data+60,2);
+            if(flags&CHAR_HOVER_ON){
+                flags=(flags&~(CHAR_HOVER_ON|CHAR_ON_GROUND|CHAR_ON_PLATFORM))|CHAR_GRAVITY_ON|CHAR_FALL_ON;
+                memcpy(a->data+60,&flags,2);
+                memset(a->data+20,0,4);
+            }
             a->data[218]=0; a->data[219]=0;
             if(a->data[82])a->data[65]=a->data[66]=ACTION_STAND;
             memset(a->data+178,0,2);
@@ -183,3 +200,4 @@ bear=runpy.run_path(str(here/"bear_art.py"),run_name="__main__")
 runpy.run_path(str(here/"flight_art.py"))["write_forms"](data,bear["motion"]["model_parts"])
 runpy.run_path(str(here/"wheel_art.py"))["write_icons"](data)
 print("WILDSHAPE: native Wuff and Tranch rigs, strength gates and stat damage")
+

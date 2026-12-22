@@ -51,42 +51,69 @@ for name,out_name in (("WUFFANIM","KZDWOLF"),("TRANCH","KZDSPID")):
     if name=="WUFFANIM":
         crouch=groups[BLOCK_BEGIN][-1]
         stretch=groups[BASH_L][5]
-        def forepaw(dx,dy,lift,lean,dip,turn):
-            f=pose(still,still,0,BASH_R,0)
-            joints,bones=shapes[still[2]]
-            assert (joints,bones)==(30,22)
-            # Pose in DDD model space; the motion header stays frozen so
-            # collision, travel and the player's aim are not affected.
-            def offset_joint(i,delta):
-                off=7+6*bones+i*6
-                xyz=unpack_from(">hhh",f,off)
-                pack_into(">hhh",f,off,*(round(x+d) for x,d in zip(xyz,delta)))
-            # Bend and rotate through the shoulders into the swipe. Leave
-            # the three supporting feet alone, but soften the bracing elbow.
-            for i,w in ((7,.33),(9,.74),(22,.28),(23,.76)):
-                offset_joint(i,(w*lean,0,w*dip))
-            # Turn the whole head/jaw together, so this never reads as a bite.
-            for i,w in ((24,.5),(25,1.),(26,.5),(27,1.)):
-                offset_joint(i,(.7*lean+w*turn,0,.65*dip))
-            # Lead with the shoulder and elbow, tuck the wrist in windup
-            # and let the paw trace the broadest part of the arc.
-            for i,w in ((2,1.),(4,.86),(6,.59),(8,.23)):
-                offset_joint(i,(w*dx+(1-w)*lean,w*dy,w*lift+(1-w)*dip))
-            return f
-        # Load to the right and back; snap forward through center at frame 3,
-        # then follow through left and down before planting the paw again.
-        # Keep the stock ten-frame duration and the same contact frame.
-        swipe=[forepaw(*p) for p in [
-          (680,-540,940,360,-190,230), (1560,-1170,2360,725,-430,510),
-          (1940,130,3180,520,-240,330), (-1090,2590,2840,-525,220,-680),
-          (-3270,1660,1910,-780,-190,-840), (-2830,760,1140,-620,-340,-560),
-          (-1830,170,650,-360,-220,-260), (-900,-110,410,-160,-115,-90),
-          (-250,-65,155,-45,-35,-20), (0,0,0,0,0,0)]]
+        # Wuff bind: +Y points forward, joints 3/28/29 are the planted feet.
+        # Aim lives on the actor; this windup/strike twist is visual only.
+        from math import cos, sin, sqrt
         first=7+6*22
+        rest=[unpack_from(">hhh",still,first+6*i) for i in range(30)]
+        links=[unpack_from(">BHH",body,len(body)-110+5*i)[1:] for i in range(22)]
+        weights=(.54,.68,1,0,.90,.11,.91,.55,.95,.95,.11,.11,
+                 .26,.26,.37,.37,.42,.49,.59,.54,.57,.48,.64,1,1,1,1,1,0,0)
+        def difference(a,b): return tuple(x-y for x,y in zip(a,b))
+        def cross(a,b):
+            return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+        def norm(v):
+            length=sqrt(sum(x*x for x in v))
+            return tuple(x/max(length,1.) for x in v)
+        def forepaw(yaw,pitch,sink,shift,paw_x,paw_y,paw_z):
+            f=pose(still,still,0,BASH_R,0)
+            assert shapes[still[2]]==(30,22)
+            joints=[]
+            for i,(x,y,z) in enumerate(rest):
+                w=weights[i]; q,r=y+2200,z-4300
+                t,u=pitch*w,yaw*w
+                fwd=q*cos(t)-r*sin(t)
+                up=q*sin(t)+r*cos(t)
+                p=(x*cos(u)-fwd*sin(u)+shift*w,
+                   x*sin(u)+fwd*cos(u)-2200,
+                   up+4300+sink*w)
+                # The paw moves furthest; the elbow folds rather than
+                # sliding the entire leg sideways like a stiff rod.
+                k={2:1.,4:.73,6:.35,8:.05}.get(i,0.)
+                p=tuple(round(v+k*d) for v,d in zip(p,(paw_x,paw_y,paw_z)))
+                joints.append(p)
+                pack_into(">hhh",f,first+6*i,*p)
+            for i,(a,b) in enumerate(links):
+                src=norm(difference(rest[b],rest[a]))
+                dst=norm(difference(joints[b],joints[a]))
+                v=cross(src,dst)
+                denom=1.+sum(x*y for x,y in zip(src,dst))
+                off=7+6*i
+                n=unpack_from(">hhh",still,off)
+                if denom>.05 and any(v):
+                    u=cross(v,n); vv=cross(v,u)
+                    n=tuple(max(-32768,min(32767,round(x+y+z/denom))) for x,y,z in zip(n,u,vv))
+                    pack_into(">hhh",f,off,*n)
+            return f
+        # Coil low to camera-right, snap through the front at frame three,
+        # overshoot to the other shoulder, and replant in ten native frames.
+        swipe=[forepaw(*p) for p in (
+          (-.20,-.13,-380,190,470,-770,870),
+          (-.41,-.19,-575,420,1010,-1290,2160),
+          (-.52,-.09,-440,355,1260,-290,3110),
+          (.19,.13,85,-380,-760,2490,3180),
+          (.53,.09,-175,-560,-1330,1550,1730),
+          (.40,-.03,-430,-475,-1330,860,1030),
+          (.23,-.08,-345,-290,-940,390,680),
+          (.10,-.06,-210,-120,-480,120,420),
+          (.04,-.02,-105,-35,-165,20,160),
+          (0,0,0,0,0,0,0))]
+        at=lambda frame,i:unpack_from(">hhh",frame,first+6*i)
+        span=lambda i:max(at(f,i)[0] for f in swipe)-min(at(f,i)[0] for f in swipe)
         assert len(swipe)==10 and swipe[-1][7:]==still[7:]
-        assert all(f[3:7]==b"\x00"*4 for f in swipe)
-        paw_x=[unpack_from(">h",f,first+2*6)[0] for f in swipe]
-        assert paw_x[2]-paw_x[3]>2800 and max(paw_x)-min(paw_x)>5000
+        assert all(f[3:7]==bytes(4) for f in swipe)
+        assert all(at(f,i)==rest[i] for f in swipe for i in (3,28,29))
+        assert span(2)>6800 and span(23)>3400 and at(swipe[3],2)[1]>5400
         frames=[f for f in frames if f[0]!=BASH_R]+swipe
     else:
         crouch=groups[BASH_L][2]

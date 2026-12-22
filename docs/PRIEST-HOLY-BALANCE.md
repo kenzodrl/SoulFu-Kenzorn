@@ -1,0 +1,3 @@
+# Priest holy damage — v0.36.7
+
+Holy Bolt and Consecration keep existing costs, cadence, INT cap and effects. Explicit CZOMBI and CWRAITHE targets resolve through native FIRE resistance (not a universal immunity bypass); other targets retain BASH. Late undead previously had +50 BASH and received no direct damage from the rites. Weakness is capped at raw damage by native damage code; no burn status is added. At INT 50: Ghoul 18/14 and Spork Wraith 12/9 for Bolt/Consecration; unarmored normal target 7/4. Native QA exercises both enemy factions, allies and neutral targets, original mana costs. Reevaluate actual encounters after the full native regression.

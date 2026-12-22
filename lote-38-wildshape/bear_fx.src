@@ -1,0 +1,8 @@
+// Visual-only radial impact sparks (no collision, damage or push).
+int Spawn()
+  int self
+  self = FindSelf()
+  PSPARK.Effect(self.x,self.y,self.z,12,1)
+  GoPoof(POOF_SELF)
+  return TRUE
+

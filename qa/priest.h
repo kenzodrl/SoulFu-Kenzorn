@@ -110,6 +110,70 @@ static void qa_rite_particle_event(FILE *trace,int i,unsigned char event,unsigne
     fast_run_script(main_particle_script_start[i],FAST_FUNCTION_EVENT,part);
     kz_qa_vm_trace=NULL;
 }
+static void qa_priest_undead_damage(FILE *trace,int id,int p) {
+    unsigned char *a=main_character_data[id], *foes[2];
+    unsigned char old_level=a[73],old_mana=a[85],old_action=a[65],old_desired=a[66];
+    unsigned short old_target;memcpy(&old_target,a+62,2);
+    a[73]=8;a[85]=20;a[65]=a[66]=ACTION_STAND;
+    float xyz[3];memcpy(xyz,a,12);
+    const char *names[]={"CZOMBI","CWRAITHE"};
+    unsigned short ids[2];
+    for(int j=0;j<2;j++){
+        unsigned char *script=kz_priest_damage_asset(names[j]);
+        if(!script)exit(751);
+        global_spawn_class=255;global_spawn_owner=MAX_CHARACTER;
+        global_spawn_team=TEAM_EVIL;global_spawn_subtype=192;
+        foes[j]=obj_spawn(CHARACTER,xyz[0]+1.5f+j*.5f,xyz[1],xyz[2],script,MAX_CHARACTER);
+        if(!foes[j])exit(751);
+        ids[j]=(unsigned short)((foes[j]-main_character_data[0])/CHARACTER_SIZE);
+        // Scripted hit math uses signed resistances, irrespective of backstab or attached hit effects.
+        unsigned short flags;memcpy(&flags,foes[j]+60,2);
+        flags|=CHAR_NO_BACKSTAB|CHAR_NO_STUCK_PARTS;memcpy(foes[j]+60,&flags,2);
+        foes[j][65]=foes[j][66]=ACTION_STAND;
+        foes[j][80]=foes[j][82]=100;foes[j][81]=0;
+        if(foes[j][78]!=TEAM_EVIL || (signed char)foes[j][97+DAMAGE_BASH]<50 ||
+           (signed char)foes[j][97+DAMAGE_FIRE]>0)exit(751);
+    }
+    for(int j=0;j<2;j++){
+        a[65]=a[66]=ACTION_STAND;kz_priest_casting[p]=1;
+        fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+        kz_priest_casting[p]=0;
+        int bolt=qa_rite_particle("KZPBOLT",id);
+        if(bolt<0 || a[85]!=19-j)exit(752);
+        foes[j][78]=a[78];
+        qa_rite_particle_event(trace,bolt,EVENT_HIT_CHARACTER,ids[j]);
+        if(foes[j][82]!=100 || !main_particle_on[bolt])exit(753);
+        foes[j][78]=TEAM_NEUTRAL;
+        qa_rite_particle_event(trace,bolt,EVENT_HIT_CHARACTER,ids[j]);
+        if(foes[j][82]!=100 || !main_particle_on[bolt])exit(753);
+        foes[j][78]=TEAM_EVIL;
+        qa_rite_particle_event(trace,bolt,EVENT_HIT_CHARACTER,ids[j]);
+        int weakness=-(signed char)foes[j][97+DAMAGE_FIRE];
+        int loss=100-foes[j][82];
+        if(loss!=10+(weakness<10?weakness:10))exit(754);
+        fprintf(trace,"PRIEST_UNDEAD_BOLT type=%s fire_weakness=%d lost=%d\n",names[j],weakness,loss);
+        foes[j][82]=100;
+    }
+    foes[0][78]=a[78];foes[1][78]=TEAM_NEUTRAL;
+    a[65]=a[66]=ACTION_STAND;kz_priest_casting[p]=6;
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    if(a[85]!=18 || foes[0][82]!=100 || foes[1][82]!=100)exit(755);
+    foes[0][78]=foes[1][78]=TEAM_EVIL;
+    a[65]=a[66]=ACTION_STAND;
+    fast_run_script(item_type_script[KZ_PRIEST_RITE],FAST_FUNCTION_EVENT,a);
+    kz_priest_casting[p]=0;
+    if(a[85]!=14)exit(755);
+    for(int j=0;j<2;j++){
+        int weakness=-(signed char)foes[j][97+DAMAGE_FIRE];
+        int loss=100-foes[j][82];
+        if(loss!=7+(weakness<7?weakness:7))exit(756);
+        fprintf(trace,"PRIEST_UNDEAD_AREA type=%s fire_weakness=%d lost=%d\n",names[j],weakness,loss);
+        obj_destroy(foes[j]);
+    }
+    a[73]=old_level;a[85]=old_mana;a[65]=old_action;a[66]=old_desired;
+    memcpy(a+62,&old_target,2);
+    fprintf(trace,"PASS Priest holy damage defeats undead bash immunity; allies and neutrals excluded, mana costs unchanged\n");fflush(trace);
+}
 // Use before the Ward tests mutate caster HP, after starter callbacks.
 static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned char *hero) {
     unsigned char *a=main_character_data[id],*foes[3];
@@ -291,6 +355,7 @@ static void qa_rite_starter_effects(FILE *trace,int id,int owner_slot,unsigned c
     memcpy(a,oldxyz,sizeof oldxyz);
     memcpy(a+120,front,sizeof front);
     for(int j=0;j<3;j++)obj_destroy(foes[j]);
+    qa_priest_undead_damage(trace,id,owner_slot);
     for(int j=0;j<MAX_CHARACTER;j++)if(active[j] && main_character_on[j])
         main_character_data[j][78]=oldteam[j];
 }

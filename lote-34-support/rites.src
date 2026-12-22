@@ -46,8 +46,11 @@ int Consecration(int actor)
           script = CharacterScriptFile(i)
           if(script == "FILE:CZOMBI.RUN" || script == "FILE:CWRAITHE.RUN")
             damage = damage + 1 + rank/2
-          actor.target = i
-          DamageTarget(DAMAGE_BASH,damage,0)
+            actor.target = i
+            DamageTarget(DAMAGE_FIRE,damage,0)
+          else
+            actor.target = i
+            DamageTarget(DAMAGE_BASH,damage,0)
           PEMBER.Effect(victim.x,victim.y,victim.z+0.7,0.0,0.0,0.02,0.65,200,15,"FILE:SPARK4.RGB")
           hit++
     i++

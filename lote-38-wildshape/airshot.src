@@ -1,0 +1,108 @@
+// Actual moving Druid ranged projectile: Bat echolocation bolt or Draco breath ember.
+// The owner and hostile-faction checks also cover friendly players and Tame pets.
+int Spawn()
+  int self, owner, form, strength
+  self = FindSelf()
+  owner = FindOwner()
+  if(!owner)
+    GoPoof(POOF_SELF)
+    return FALSE
+  form = FileReadByte(owner, 218)
+  if(owner.class != CLASS_DRUID || (form != 4 && form != 5))
+    GoPoof(POOF_SELF)
+    return FALSE
+  strength = owner.str
+  if(strength > 50)
+    strength = 50
+  self.misc4 = 2+(strength/10)
+  self.misc5 = form
+  self.flags = PART_LIGHT_ON | PART_CHAR_COLLISION_ON | PART_WALL_COLLISION_ON
+  self.alpha = 230
+  self.width = 0.90
+  self.length = 1.3
+  self.colsize = 0.5
+  self.image = "FILE:SPARK4.RGB"
+  self.red = 168
+  self.green = 142
+  self.blue = 255
+  self.trail = 205
+  self.vx = owner.frontx*0.94
+  self.vy = owner.fronty*0.94
+  if(form == 5)
+    self.misc4++
+    self.width = 1.45
+    self.length = 1.75
+    self.colsize = 0.70
+    self.image = "FILE:FIRE1.RGB"
+    self.red = 255
+    self.green = 169
+    self.blue = 40
+    self.vx = owner.frontx*0.86
+    self.vy = owner.fronty*0.86
+  self.vz = 0.0
+  self.evtimer = 20
+  return TRUE
+
+int Hurt(int victim, int kind, int owner, int amount)
+  int defense, pen
+  if(kind == DAMAGE_FIRE)
+    defense = victim.deffire
+  else
+    defense = victim.defbash
+  if(defense > 127)
+    defense = defense-256
+  defense = defense-4
+  if(defense < 0)
+    defense = 0
+  pen = SystemGet(SYS_DRUIDFORM,FindIndex(owner),5)
+  if(pen > defense)
+    pen = defense
+  if(pen < 0)
+    pen = 0
+  SystemSet(SYS_DAMAGECHARACTER,FindIndex(victim),(kind<<16)|((amount+pen)<<8),FindIndex(owner))
+  return TRUE
+
+int Event()
+  int self, owner, target, victim, index, form
+  float dx,dy,dz,tx,ty,tz
+  self = FindSelf()
+  owner = FindOwner()
+  if(!owner)
+    GoPoof(POOF_SELF)
+    return FALSE
+  form = self.misc5
+  if(owner.class != CLASS_DRUID || !owner.hits || owner.team != self.team || FileReadByte(owner,218) != form)
+    GoPoof(POOF_SELF)
+    return FALSE
+  if(self.event == EVENT_HIT_CHARACTER)
+    target = FindTarget()
+    if(target)
+      if((target.team == TEAM_MONSTER || target.team == TEAM_EVIL) && target.team != self.team && target.hits > 0)
+        if(form == 4)
+          Hurt(target,DAMAGE_BASH,owner,self.misc4)
+        else
+          tx = target.x
+          ty = target.y
+          tz = target.z
+          Hurt(target,DAMAGE_FIRE,owner,self.misc4)
+          index = 0
+          while(index < MAX_CHARACTER)
+            victim = FindByIndex(index)
+            if(victim)
+              if(victim != target && (victim.team == TEAM_MONSTER || victim.team == TEAM_EVIL) && victim.team != self.team && victim.hits > 0)
+                dx = victim.x-tx
+                dy = victim.y-ty
+                dz = victim.z-tz
+                if(dx*dx+dy*dy <= 4.0 && dz < 2.5 && dz > -2.5 && RoomHeightXY(tx+dx*0.5,ty+dy*0.5) <= tz+dz*0.5+0.8)
+                  Hurt(victim,DAMAGE_FIRE,owner,self.misc4-2)
+            index++
+        PSPARK.Effect(self.x,self.y,self.z,8,2)
+        GoPoof(POOF_SELF)
+        return TRUE
+    return FALSE
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || self.event == EVENT_TIMER)
+    PSPARK.Effect(self.x,self.y,self.z,4,2)
+    GoPoof(POOF_SELF)
+    return TRUE
+  return FALSE
+

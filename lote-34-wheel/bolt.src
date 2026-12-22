@@ -1,5 +1,5 @@
-// Single holy projectile. Uses the existing damage pipeline and adds an
-// explicit undead bonus instead of treating general wound defense as undead.
+// Single holy projectile. Explicit undead use the native fire resistance
+// channel for holy damage (no added ignite/status); other targets use BASH.
 int Cast(int actor)
   int shot, rank
   rank = actor.int/10
@@ -47,7 +47,9 @@ int Event()
   power = self.misc4
   if(script == "FILE:CZOMBI.RUN" || script == "FILE:CWRAITHE.RUN")
     power = power+self.misc5
-  DamageTarget(DAMAGE_BASH,power,0)
+    DamageTarget(DAMAGE_FIRE,power,0)
+  else
+    DamageTarget(DAMAGE_BASH,power,0)
   PFLASH.Effect(target,"FILE:LITESPRK.RGB",16768382,TRUE,0.75)
   PSPARK.Effect(self.x,self.y,self.z,8,1)
   GoPoof(POOF_SELF)

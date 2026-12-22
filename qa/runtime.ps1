@@ -84,6 +84,7 @@ if ($DruidFocusOnly) {
     foreach ($form in @(4,5)) {
         if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape late form=$form requires" -Quiet)) { throw "Missing late form gate $form" }
         if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape late form=$form attack" -Quiet)) { throw "Missing late form attack $form" }
+        if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape flight form=$form hover" -Quiet)) { throw "Missing controlled flight evidence $form" }
     }
     if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS Wildshape high armor:' -Quiet)) { throw 'Missing high armor Druid evidence' }
     if (!(Select-String -Path "$dir/load-druid.log" -Pattern '^PASS ninth class survived' -Quiet)) { throw 'Missing Druid reload' }
@@ -98,7 +99,7 @@ if ($PriestBalanceOnly) {
     return
 }
 if ($PriestFocusOnly) {
-    foreach ($pattern in '^PASS Priest self Bless boosts physical attacks','^PASS Priest wheel frame, focus, six glyphs','^PASS Priest Ward blue and Bless gold orbit markers','^PASS Priest spherical billboards','^PASS Bow native impacts','^PASS Priest wheel uses original Pray pose','^PASS Priest Rites native inventory glyph','^PASS Priest legacy Kiss removed','^PASS Priest simultaneous remapped wheels','^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal','^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration','^PASS Wizard and Mystic legacy Fireball unchanged') {
+    foreach ($pattern in '^PASS Priest self Bless boosts physical attacks','^PASS Priest wheel frame, focus, six glyphs','^PASS Priest Ward blue and Bless gold orbit markers','^PASS Priest spherical billboards','^PASS Bow native impacts','^PASS Priest wheel uses original Pray pose','^PASS Priest Rites native inventory glyph','^PASS Priest legacy Kiss removed','^PASS Priest simultaneous remapped wheels','^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal','^PASS Priest holy damage defeats undead bash immunity','^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration','^PASS Wizard and Mystic legacy Fireball unchanged') {
         if (!(Select-String -Path "$dir/priest.log" -Pattern $pattern -Quiet)) { throw "Missing priest evidence $pattern" }
     }
     if ((Get-Item "$dir/priest-err.log").Length) { throw 'Priest wrote to stderr' }
@@ -214,6 +215,7 @@ Assert-GameEvidence priest '^PASS Priest spawns with support attributes'
 Assert-GameEvidence priest '^PASS Wizard and Mystic legacy Fireball unchanged'
 Assert-GameEvidence priest '^PASS Priest simultaneous remapped wheels'
 Assert-GameEvidence priest '^PASS Priest Holy Bolt hostile-only and Sanctuary shared heal'
+Assert-GameEvidence priest '^PASS Priest holy damage defeats undead bash immunity'
 Assert-GameEvidence priest '^PASS Priest support gestures, Ward absorption, Cleanse and late-game Consecration'
 foreach ($frame in 'armor-bag','armor-shop','armor-empty','weapon-bag','weapon-shop') {
     if ((Get-Item "$dir/$frame.bmp").Length -lt 1024) { throw "Missing $frame" }

@@ -61,6 +61,10 @@ static void qa_druid_motion(FILE *log,int id){
             kz_druid_p[0].actor=id;kz_druid_p[0].room=map_current_room;
             kz_druid_p[0].generation=kz_tame_generation[id];
             if(hero[218]!=form || !model_slot_get_ptr(hero+256) || hero[85])exit(684);
+            if(layout==2 && kz_druid_air_form(form)){
+                player_device_controls_active[0]=1;
+                if(!kz_druid_button(id,BUTTON_PRESS,2) || !kz_druid_in_flight(hero))exit(755);
+            }
             const int hp=hero[82],str=hero[86],dex=hero[87];
             int foe[3],remain[3],faced[3]={0},initial=0;
             float initial_x[3],initial_y[3];
@@ -93,11 +97,11 @@ static void qa_druid_motion(FILE *log,int id){
                 unsigned char *q=main_character_data[near_id];
                 // Supply a movement goal, never a new position. The engine
                 // handles speed, facing, knockback, stun, reach and recovery.
-                float reach=form==2 && side==1?5.5f:form==5 && side==1?5.2f:2.5f;
+                float reach=form==2 && side==1?5.5f:kz_druid_air_form(form) && side==1?9.f:2.5f;
                 if(best>reach*reach)memcpy(hero+12,q,8);else memcpy(hero+12,hero,8);
                 memset(hero+176,0,2);
-                if(best<((form==2||form==5) && side==1?64.f:20.25f))opportunities++;
-                if(tick%3==1 && best<((form==2||form==5) && side==1?64.f:20.25f)){
+                if(best<((form==2||kz_druid_air_form(form)) && side==1?(form==2?64.f:144.f):20.25f))opportunities++;
+                if(tick%3==1 && best<((form==2||kz_druid_air_form(form)) && side==1?(form==2?64.f:144.f):20.25f)){
                     const unsigned before=kz_druid_p[0].strike;
                     character_button_function(id,BUTTON_PRESS,side,0);attacked=1;
                     if(before!=kz_druid_p[0].strike)started++;
@@ -412,3 +416,4 @@ static void qa_motion(FILE *log,int id){
     qa_druid_motion(log,id);
     qa_soldier_elf_motion(log,id);
 }
+
