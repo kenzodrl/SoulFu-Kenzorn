@@ -29,3 +29,5 @@ test "$(grep -c 'character_draw_on_pass\[qa_portrait_anchor\]' source/probe.c)" 
 make -f Makefile.mingw64 TARGET=probe.exe SRC=source/probe.c probe.exe
 if grep -aq KZ_TEST_PROFILE soulfu.exe; then exit 1; fi
 grep -aq KZ_TEST_PROFILE probe.exe
+# Items above ID 255 for -ItemFocusOnly. A separate data file, never packaged.
+bash ../qa/item-ids/build.sh . qa-items.sdf

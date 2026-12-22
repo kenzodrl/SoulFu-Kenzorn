@@ -1,0 +1,102 @@
+//-----------------------------------------------------------------------
+// QA ONLY.  Compares the loot functions with the ones of v0.36.0 and loads
+// rooms the way the game and the room editor do.  See KZQAITM.SRC.
+// The probe sets the random seed, and self.keys carries the level.
+//-----------------------------------------------------------------------
+// OldSpellOrb and OldTreasure are copies of RANDOM.SRC in v0.36.0...
+int OldSpellOrb(int level)
+  int item
+  if(level < 0)
+    level = 0
+  if(level > 4)
+    level = 4
+  if(level == 0)
+    level = RollDice(1, 4)
+  item = (RollDice(1, 6)-1) + ((level-1)*6)
+  item = ((item>>2)<<5) + (item&3) + 28
+  return FileReadByte("FILE:RANDITEM.DAT", item)
+
+//-----------------------------------------------------------------------
+int OldTreasure(int level)
+  int type, enchant, chance
+  if(level < 0)
+    level = 0
+  if(level > 6)
+    level = 6
+  if(level == 0)
+    level = RollDice(1, 6)
+  level--
+  chance = 6
+  if(level > 0)
+    chance--
+  if(level > 1)
+    chance--
+  type = (level << 5) + (RollDice(1, 255)&31)
+  type = FileReadByte("FILE:RANDITEM.DAT", type)
+  if(type >= ITEM_DAGGER && type <= (ITEM_WAR_HAMMER+7))
+    // Weapon item...  Possibly enchanted...
+    type = type & 248
+    if(RollDice(1, chance) == 1)
+      if(RollDice(1, 3) == 1 && level > 0)
+        // Major enchantment...
+        type = type | (RollDice(1, 6)+1)
+      else
+        // Minor enchantment...
+        type = type | WEAPON_VARIANT_MAGIC
+  else
+    if(type >= ITEM_SHIELD && type <= (ITEM_LEGS_5+3))
+      // Armor item...  Possibly enchanted...
+      type = type & 252
+      if(RollDice(1, chance) == 1)
+        if(RollDice(1, 3) == 1 && level > 0)
+          // Major enchantment...
+          type = type | (RollDice(1, 2)+1)
+        else
+          // Minor enchantment...
+          type = type | ARMOR_VARIANT_MAGIC
+  return type
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  return RANDOM.Treasure(self.keys)
+
+//-----------------------------------------------------------------------
+int FrameEvent()
+  int self
+  self = FindSelf()
+  return OldTreasure(self.keys)
+
+//-----------------------------------------------------------------------
+int Unpressed()
+  int self
+  self = FindSelf()
+  return RANDOM.SpellOrb(self.keys)
+
+//-----------------------------------------------------------------------
+int AIScript()
+  int self
+  self = FindSelf()
+  return OldSpellOrb(self.keys)
+
+//-----------------------------------------------------------------------
+// The metal box row of the room editor, on the QA room...
+int Refresh()
+  WindowBorder(FALSE, 0.0, 0.0, 12, 4, BORDER_BOX)
+  WRAND.RowIcon(0.0, 0.0, 35, 0-4, "FILE:KZQAROOM.SRF", FALSE, TRUE)
+
+//-----------------------------------------------------------------------
+// Loads the room chosen by self.keys...  0 is the current map room.
+int Setup()
+  int self
+  self = FindSelf()
+  GoPoof(POOF_ALL_PARTICLES)
+  if(self.keys == 0)
+    MAPGEN.SetCurrentRoom(SystemGet(SYS_MAPROOM, 0, MAP_ROOM_CURRENT))
+  if(self.keys == 1)
+    SystemSet(SYS_ROOMUNCOMPRESS, "FILE:CELLR007.SRF", "FILE:WALLSET0.DDD", -1)
+  if(self.keys == 2)
+    SystemSet(SYS_ROOMUNCOMPRESS, "FILE:KZQAROOM.SRF", "FILE:WALLSET0.DDD", -1)
+
+//-----------------------------------------------------------------------

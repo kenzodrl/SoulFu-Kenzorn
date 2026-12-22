@@ -1,9 +1,9 @@
-param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly, [switch]$PriestFocusOnly, [switch]$PriestBalanceOnly, [switch]$DruidFocusOnly)
+param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly, [switch]$PriestFocusOnly, [switch]$PriestBalanceOnly, [switch]$DruidFocusOnly, [switch]$ItemFocusOnly)
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
-if (@($MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent, $GnomeFocusOnly.IsPresent, $PriestFocusOnly.IsPresent, $PriestBalanceOnly.IsPresent, $DruidFocusOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
-if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly -or $PriestFocusOnly -or $PriestBalanceOnly -or $DruidFocusOnly) {
-    $destination = Join-Path $PWD $(if ($DruidFocusOnly) { 'druid' } elseif ($PriestBalanceOnly) { 'priest-balance' } elseif ($PriestFocusOnly) { 'priest-focus' } elseif ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } elseif ($ClassFocusOnly) { 'class-focus' } else { 'gnome-focus' })
+if (@($MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent, $GnomeFocusOnly.IsPresent, $PriestFocusOnly.IsPresent, $PriestBalanceOnly.IsPresent, $DruidFocusOnly.IsPresent, $ItemFocusOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
+if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly -or $PriestFocusOnly -or $PriestBalanceOnly -or $DruidFocusOnly -or $ItemFocusOnly) {
+    $destination = Join-Path $PWD $(if ($ItemFocusOnly) { 'item-focus' } elseif ($DruidFocusOnly) { 'druid' } elseif ($PriestBalanceOnly) { 'priest-balance' } elseif ($PriestFocusOnly) { 'priest-focus' } elseif ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } elseif ($ClassFocusOnly) { 'class-focus' } else { 'gnome-focus' })
     Copy-Item -Path $dir -Destination $destination -Recurse
     $dir = $destination
 }
@@ -18,12 +18,19 @@ if ($PriestFocusOnly) { $phases = @('new','priest') }
 if ($PriestBalanceOnly) { $phases = @('new','priest-bal1','priest-bal10') }
 if ($GnomeFocusOnly) { $phases = @('new','gnomearmor','gnomepack','gnome35armor','gnome35pack','workshop','wheel') }
 if ($DruidFocusOnly) { $phases = @('new-druid','load-druid') }
+if ($ItemFocusOnly) {
+    # QA items above ID 255 live in their own data file. The last phase opens
+    # the same save with the shipped data, which must refuse it.
+    $phases = @('new','items','items-load','items-unknown')
+    Copy-Item "$dir/datafile.sdf" "$dir/shipped.sdf"
+    Copy-Item "$dir/qa-items.sdf" "$dir/datafile.sdf" -Force
+}
 $independentFailures = @()
 foreach ($phase in $phases) {
     if ($phase -eq 'mixer') { $env:SDL_AUDIODRIVER = 'dummy' }
     if ($phase -ne 'new') { $env:KZ_RELOAD = $phase }
     if ($phase -eq 'recover') {
-        if ((Get-Item $slot).Length -ne 508008) { throw 'Bad initial save size' }
+        if ((Get-Item $slot).Length -ne 511208) { throw 'Bad initial save size' }
         [IO.File]::WriteAllBytes($slot, [byte[]](1,2,3))
     }
     if ($phase -eq 'damaged') {
@@ -31,6 +38,7 @@ foreach ($phase in $phases) {
         $backup[200] = $backup[200] -bxor 1
         [IO.File]::WriteAllBytes("$slot.bak", $backup)
     }
+    if ($phase -eq 'items-unknown') { Copy-Item "$dir/shipped.sdf" "$dir/datafile.sdf" -Force }
     $p = Start-Process -FilePath "$dir/probe.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/$phase-out.log" -RedirectStandardError "$dir/$phase-err.log"
     try {
         if (!$p.WaitForExit(150000)) { throw "$phase timeout" }
@@ -50,6 +58,20 @@ foreach ($phase in $phases) {
     if ($phase -eq 'merchant' -and $independentFailures.Count) {
         throw ($independentFailures -join '; ')
     }
+}
+if ($ItemFocusOnly) {
+    $evidence = @{
+        'items' = @('item registry: IDs 0-255 unchanged','item properties: assign','high items equip, swap and return','high armor and shield: comparator','bag full of 256 and 4094','high items run their own use','high items buy and sell','high items drop, wait on the floor','high items survive leaving town','random loot: all 4096 seeds at every level','random loot above 255: families keep the odds','random items above 255 come out of a real chest','orbs on new equipment: Enchant, Flame and Ice Brand','disenchant returns twin mana','orbs on items 0-255 match v0\.36\.0','Levitate flies new family weapons','random item editor steps','room box items: 146 shipped rooms unchanged','v0\.36\.0 save opens with items 0-255 intact','high items save and load in slot 6')
+        'items-load' = @('after a restart both heroes keep every high item')
+        'items-unknown' = @('save with unregistered items refused')
+    }
+    foreach ($phase in $evidence.Keys) {
+        foreach ($pattern in $evidence[$phase]) {
+            if (!(Select-String -Path "$dir/$phase.log" -Pattern "^PASS $pattern" -Quiet)) { throw "Missing item evidence: $pattern" }
+        }
+        if ((Get-Item "$dir/$phase-err.log").Length) { throw "$phase wrote to stderr" }
+    }
+    return
 }
 if ($DruidFocusOnly) {
     if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS ninth class started' -Quiet)) { throw 'Missing ninth-class spawn' }
