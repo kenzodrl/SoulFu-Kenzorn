@@ -1,22 +1,19 @@
-# four players, lockstep
+# two players, lockstep
 # The same fight and the same buttons with the shared camera. navigation.ps1 compares both trace.log files.
 window 640 360
 config 103 0
 spot 0 -14 -6
 spot 1 14 -6
-spot 2 6 14
-spot 3 -8 -14
 foe CPORC 0 0
 foe CZOMBI 10 8
 foe CEYEBAT -10 8
 foe CSLIME 4 -10
 wait 5
+expect split = 0
 trace on
 wait 40
 tap 0 A 3
 tap 1 X 2
-tap 2 B 2
-tap 3 A 4
 wait 40
 tap 0 LB
 wait 20

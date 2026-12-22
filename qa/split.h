@@ -10,6 +10,7 @@
 //   twins, same (all views with one camera, then compare the pictures)   kill P   mousedown   mouseup   ride P SCRIPT (a vehicle under hero P)   window W H   fault (the graphics refuse the next layout)
 //   foe SCRIPT X Y       a monster in the room
 //   trace on|off         one line for each tick in trace.log: state of the game, not of the camera
+//   extra                one random number too many: the traces must then differ
 //   bench NAME N         time of N frames, in bench.log
 // A script with "lockstep" in its first line runs with a fixed seed and one tick for each frame (KZ_NAV_SEED).
 static float qa_split_from(int p, int axis);
@@ -42,6 +43,13 @@ static unsigned qa_hash(unsigned h, const void *data, size_t size) {
     while(size--) h=(h^*b++)*16777619u;
     return h;
 }
+// Every sound that a script starts, with its volume, side and pitch.
+static unsigned qa_sounds, qa_sound_hash;
+static void qa_heard(unsigned volume, unsigned pan, unsigned pitch) {
+    const unsigned v[3]={volume,pan,pitch};
+    qa_sounds++;
+    qa_sound_hash=qa_hash(qa_sound_hash,v,sizeof v);
+}
 static int qa_compare_ms(const void *a, const void *b) { const float x=*(const float*)a, y=*(const float*)b; return x<y?-1:x>y; }
 // End of a frame.
 static void qa_split_tick(void) {
@@ -49,8 +57,8 @@ static void qa_split_tick(void) {
         unsigned c=2166136261u, q=2166136261u, on=0, bits=0;
         for(int i=0;i<MAX_CHARACTER;i++) if(main_character_on[i]) { on++; c=qa_hash(c,main_character_data[i],CHARACTER_SIZE); }
         for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i]) { bits++; q=qa_hash(q,main_particle_data[i],PARTICLE_SIZE); }
-        fprintf(qa_split_trace,"%u room %d random %u characters %u %08x particles %u %08x\n",
-            main_game_frame,map_current_room,(unsigned)next_random,on,c,bits,q);
+        fprintf(qa_split_trace,"%u room %d random %u characters %u %08x particles %u %08x sounds %u %08x\n",
+            main_game_frame,map_current_room,(unsigned)next_random,on,c,bits,q,qa_sounds,qa_sound_hash);
     }
     if(qa_bench.left) {
         const Uint64 now=SDL_GetPerformanceCounter();
@@ -168,6 +176,11 @@ static int qa_split_command(const char *word, const char *rest) {
         if(!made) return 0;
         made[78]=h[78];
         at[2]+=14.f; memcpy(h,at,sizeof at);
+        return 1;
+    }
+    if(!strcmp(word,"extra")) {
+        // Negative control: one random number more than the other game, as a second simulation would take.
+        next_random++;
         return 1;
     }
     if(!strcmp(word,"twins")) {

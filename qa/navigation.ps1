@@ -1,11 +1,15 @@
 # Menus and inventory driven by virtual pads, keyboard and mouse. One profile and one folder for each script.
 # The probe injects input at SDL level: this is not evidence of a physical controller.
-param([string[]]$Only, [int]$Together = 2)
+# -Only and -Except take names or patterns: -Only split-* runs the Split Screen scripts alone.
+param([string[]]$Only, [string[]]$Except, [int]$Together = 2)
 $ErrorActionPreference = 'Stop'
 $game = (Resolve-Path game).Path
 $root = (New-Item -ItemType Directory -Force -Path nav).FullName
 $scripts = Get-ChildItem "$PSScriptRoot/nav/*.txt" | Where-Object { $_.Name -notlike '_*' }
-if ($Only) { $scripts = $scripts | Where-Object { $_.BaseName -in $Only } }
+function Test-Name($name, $patterns) { foreach ($pattern in $patterns) { if ($name -like $pattern) { return $true } }; $false }
+if ($Only) { $scripts = $scripts | Where-Object { Test-Name $_.BaseName $Only } }
+if ($Except) { $scripts = $scripts | Where-Object { !(Test-Name $_.BaseName $Except) } }
+if (!$scripts) { throw 'No script to run' }
 $play = Get-Content "$PSScriptRoot/nav/_play.txt" -Raw
 $two = Get-Content "$PSScriptRoot/nav/_two.txt" -Raw
 $three = Get-Content "$PSScriptRoot/nav/_three.txt" -Raw
@@ -65,4 +69,23 @@ function Invoke-Scripts($list) {
 $later = @($scripts | Where-Object { (Get-Content $_.FullName -TotalCount 1) -match 'after [\w-]+' })
 Invoke-Scripts @($scripts | Where-Object { $_.Name -notin $later.Name })
 if ($later.Count) { Invoke-Scripts $later }
+
+# One simulation: the same game with one camera and with several must be the same, tick by tick.
+function Compare-Game($name, $other, [bool]$same) {
+    $a, $b = foreach ($n in $name, $other) { ,@(Get-Content "$root/$n/trace.log" -ErrorAction SilentlyContinue) }
+    $limit = [Math]::Min($a.Count, $b.Count)
+    $first = 0
+    while ($first -lt $limit -and $a[$first] -ceq $b[$first]) { $first++ }
+    $equal = $a.Count -eq $b.Count -and $first -eq $limit
+    # A trace in which nothing happens would prove nothing.
+    $states = @($a | ForEach-Object { ($_ -split ' ', 2)[1] } | Select-Object -Unique).Count
+    $why = if ($a.Count -lt 300) { "only $($a.Count) ticks" } elseif ($states -lt 200) { "only $states different states" } elseif ($equal -ne $same) { "equal=$equal" }
+    Write-Host "== $name / ${other}: $($a.Count) ticks, $states states, equal=$equal, first difference at line $first : $(if ($why) { "FAIL, $why" } else { 'ok' })"
+    if ($why) { $script:failures += "$name / ${other}: $why" }
+}
+$done = @($scripts.BaseName)
+foreach ($heroes in 2, 3, 4) {
+    if ("split-same$heroes-shared" -in $done -and "split-same$heroes-split" -in $done) { Compare-Game "split-same$heroes-shared" "split-same$heroes-split" $true }
+}
+if ('split-same4-extra' -in $done -and 'split-same4-shared' -in $done) { Compare-Game 'split-same4-shared' 'split-same4-extra' $false }
 if ($failures.Count) { throw ($failures -join '; ') }

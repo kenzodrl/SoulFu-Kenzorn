@@ -522,7 +522,7 @@ static int kz_split_owner(int id) {
 }
 // Text size inside a view: the one from Settings, or less if the open pages need it.
 static float kz_split_text_size(const unsigned char *script) {
-    float columns=18.6f, rows=33.f;                     // A companion's window with its list of actions
+    float columns=18.6f, rows=35.f;                     // A companion's window with its list of actions
     if(script==kz_split_script("WBOOK")) { columns=42.f; rows=32.f; }
     else if(script==kz_split_script("WSTATUS")) {
         // The pages of JustifyVertical() in WSTATUS.SRC, plus the name above them and the help line.
