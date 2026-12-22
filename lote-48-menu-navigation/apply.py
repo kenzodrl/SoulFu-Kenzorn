@@ -180,7 +180,7 @@ edit(src/"runsrc.c",
       "                }\n"
       "                else if(kz_nav_flags & KZ_NAV_CONFIRM)\n"
       "                {\n"
-      "                    if(kz_nav.driver > 0)\n"
+      "                    if(kz_nav_pad_types())\n"
       "                    {\n"
       "                        kz_nav_keyboard_open(call_address, i);\n"
       "                    }\n"
@@ -200,7 +200,20 @@ edit(src/"runsrc.c",
      # Local to the interpreter: a widget may be drawn by a nested script.
      ("    intptr_t int_stack[MAX_STACK];\n", "    intptr_t int_stack[MAX_STACK];\n    unsigned kz_nav_flags = 0;\n"))
 
+# The item can be used from the bag. Ammunition only answers with a buzz.
+raw = (src/"kz_items.h").read_text()
+assert raw.rstrip().endswith("#endif")
+(src/"kz_items.h").write_text(raw.rstrip()[:-6] + '''static int kz_nav_usable(int id) {
+    return kz_item_known(id) && item_type_script[id] && !item_type_ammo[id] &&
+           sdf_read_unsigned_short(item_type_script[id]+FAST_FUNCTION_DIRECTUSAGE)!=0;
+}
+#endif
+''')
+
 # --------------------------------------------------------------- scripts ----
 sys.path.insert(0, str(here))
 from screens import screens
+from inventory import inventory
 screens(data, edit)
+copyfile(here/"bag.src", data/"KZBAG.SRC")
+inventory(data, edit)

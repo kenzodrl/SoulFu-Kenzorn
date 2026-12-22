@@ -1,0 +1,86 @@
+# Pet shop, then giving items to a companion and naming it, with one pad.
+set bag:0 0
+set herow:0+188 900
+set item:0+224 34
+set item:0+225 144
+pet 0 CKITTEN
+wait 10
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+tap 0 A
+wait 5
+tap 0 UP 3
+shot pets-actions
+tap 0 A
+wait 5
+shot pets-give
+tap 0 B
+wait 5
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect item:0+224 = 0
+expect win:WSTATUS+43 = 1
+pass give to the companion
+tap 0 RB 3
+until win:WHELPER = 1
+wait 8
+shot pets-pack
+# give it back
+tap 0 A
+wait 5
+tap 0 UP 3
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect bag:0:34 = 1
+pass and back
+tap 0 DOWN
+wait 4
+shot pets-name
+tap 0 A
+wait 5
+expect kbd = 1
+tap 0 A
+tap 0 RIGHT
+tap 0 A
+wait 4
+shot pets-keys
+tap 0 START
+wait 6
+expect kbd = 0
+expect pause = 0
+shot pets-named
+pass name typed with the pad
+tap 0 RB
+wait 10
+expect win:WHELPER = 0
+expect win:WSTATUS+15 = 1
+expect win:WSTATUS+43 = 1
+tap 0 RB 3
+until win:WHELPER = 1
+wait 5
+tap 0 B
+wait 10
+expect win:WHELPER = 0
+expect win:WSTATUS+43 = 0
+expect state:0 = 0
+pass pages and Back
+# the companion limit is still the class limit
+shop 0 15
+wait 20
+expect win:WSTATUS+53 = 1
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+shot pets-shop
+expect herow:0+188 = 900
+tap 0 A
+wait 12
+shot pets-limit
+expect herow:0+188 = 900
+pass no money taken at the companion limit
+quit

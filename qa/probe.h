@@ -216,7 +216,8 @@ static void qa_tick(void) {
             fprintf(trace,"DRUID class=%u HP=%u STR=%u DEX=%u INT=%u mana=%u/%u right=%u body=%u\n",
                 actor[204],actor[80],actor[86],actor[87],actor[88],actor[85],actor[83],actor[243],actor[247]);
             fflush(trace);
-            if(actor[204]!=8 || actor[80]<13 || actor[80]>21 || actor[86]<13 || actor[86]>17 ||
+            // CPLAYER raises a low hit roll to 5 before it adds 0-4 and 13, so 22 is a real roll.
+            if(actor[204]!=8 || actor[80]<13 || actor[80]>22 || actor[86]<13 || actor[86]>17 ||
                actor[87]<2 || actor[87]>6 || actor[88]<2 || actor[88]>6 || actor[83] || actor[84] ||
                actor[85] || actor[243]!=136 || actor[247]!=84 || actor[225]!=34 || actor[226]!=129)
                 exit(622);

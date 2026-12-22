@@ -6,8 +6,8 @@ data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
 src = {p.stem for p in data.glob('*.SRC')}
 run = {p.stem for p in data.glob('*.RUN') if p.stat().st_size}
-assert src == run and len(run) == 272, (len(src), len(run), src ^ run)
-assert {'KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB','KZDFIRE'} <= run
+assert src == run and len(run) == 273, (len(src), len(run), src ^ run)
+assert {'KZBAG','KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB','KZDFIRE'} <= run
 assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX','=KPFRAME.PCX','=KPFOCUS.PCX','=KPWGLO.PCX','=KPBGLO.PCX'} <= {p.name for p in data.glob('*.PCX')}
 assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()

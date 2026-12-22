@@ -1,0 +1,129 @@
+# Shop with one pad: buy, sell, no money, full bag, full wallet, merchant buttons.
+set bag:0 0
+set herow:0+188 100
+shop 0 0
+wait 20
+expect win:WSTATUS+23 = 1
+expect state:0 = 0
+shot shop-hint
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 10
+expect win:WSTATUS+44 = 8
+shot shop-open
+tap 0 A
+wait 5
+shot shop-buy
+tap 0 A
+wait 6
+expect herow:0+188 = 80
+expect bag:0:34 = 1
+pass buy
+tap 0 A
+wait 5
+tap 0 B
+wait 5
+expect herow:0+188 = 80
+expect win:WSTATUS+43 = 1
+pass cancel costs nothing
+set herow:0+188 19
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect herow:0+188 = 19
+expect bag:0:34 = 1
+set herow:0+188 20
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect herow:0+188 = 0
+expect bag:0:34 = 2
+pass exact coins buy, one short does not
+# the price is checked again when the choice is confirmed
+set herow:0+188 100
+tap 0 A
+wait 5
+set herow:0+188 5
+tap 0 A
+wait 6
+expect herow:0+188 = 5
+expect bag:0:34 = 2
+pass money gone before the confirmation
+set herow:0+188 500
+set bag:0 125
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect herow:0+188 = 500
+expect bag:0:125 = 16
+expect bag:0:34 = 0
+pass full bag buys nothing
+# sell
+set bag:0 0
+set item:0+224 34
+tap 0 RB
+wait 4
+expect win:WSTATUS+44 = 5
+tap 0 A
+wait 5
+shot shop-sell
+tap 0 A
+wait 6
+expect herow:0+188 = 510
+expect bag:0:34 = 0
+tap 0 A
+wait 6
+expect herow:0+188 = 510
+pass a cheap item sells once
+set herow:0+188 100
+set item:0+224 176
+tap 0 A
+wait 5
+tap 0 A
+wait 5
+shot shop-sell-ask
+tap 0 A
+wait 5
+expect herow:0+188 = 100
+expect item:0+224 = 176
+tap 0 A
+wait 5
+tap 0 A
+wait 5
+tap 0 DOWN
+tap 0 A
+wait 6
+expect bag:0:176 = 0
+expect herow:0+188 = 600
+pass an expensive item asks first
+set item:0+224 34
+set herow:0+188 995
+let rich herow:0+188
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect herow:0+188 = $rich
+expect item:0+224 = 34
+pass full wallet keeps the item
+# the merchant and request buttons
+tap 0 RB
+wait 4
+tap 0 DOWN
+wait 3
+expect win:WSTATUS+44 = 9
+shot shop-talk
+tap 0 A
+wait 12
+shot shop-talking
+tap 0 DOWN
+wait 3
+shot shop-request
+tap 0 B
+wait 6
+expect win:WSTATUS+43 = 0
+expect state:0 = 0
+quit

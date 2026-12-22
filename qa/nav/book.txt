@@ -1,0 +1,58 @@
+# Books opened from the bag with one pad, including the game inside one of them.
+set bag:0 0
+set item:0+224 40
+set item:0+225 44
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+tap 0 A
+wait 5
+tap 0 A
+until win:WBOOK = 1
+wait 12
+expect hold = 1
+shot book-open
+let page win:WBOOK+12
+tap 0 RIGHT
+wait 45
+shot book-next
+expect win:WSTATUS+45 = 0
+tap 0 LEFT
+wait 45
+tap 0 RB
+wait 45
+tap 0 LB
+wait 45
+expect win:WSTATUS+43 = 1
+tap 0 B
+wait 8
+expect win:WBOOK = 0
+expect win:WSTATUS+43 = 1
+expect hold = 0
+pass handbook
+tap 0 RIGHT
+wait 3
+tap 0 A
+wait 5
+tap 0 A
+until win:WBOOK = 1
+wait 12
+tap 0 RB
+wait 45
+shot book-game
+tap 0 A
+wait 12
+tap 0 RIGHT 2
+tap 0 DOWN 2
+wait 6
+shot book-game-on
+expect win:WBOOK = 1
+tap 0 B
+wait 8
+expect win:WBOOK = 0
+pass game book
+mark
+tap 0 B
+wait 6
+expect state:0 = 0
+quit

@@ -18,10 +18,10 @@
 // SYS_UINAV commands. Keep in step with DEFINE.TXT.
 enum { KZ_SET_MODAL=1, KZ_SET_HOLD, KZ_SET_SKIP, KZ_SET_PREFER, KZ_SET_MEMORY, KZ_SET_LISTEN,
        KZ_SET_CONFIG, KZ_SET_WAITPAD, KZ_SET_MANUAL, KZ_SET_PROMPT, KZ_SET_RESET,
-       KZ_SET_DEFAULTS };
+       KZ_SET_DEFAULTS, KZ_SET_NOTE, KZ_SET_MARK, KZ_SET_HELP, KZ_SET_POPUP, KZ_SET_UNCAST, KZ_SET_NAMING };
 enum { KZ_GET_TAKE=1, KZ_GET_PLAYER, KZ_GET_DEVICE, KZ_GET_NAME, KZ_GET_MEMORY, KZ_GET_ANYKEY,
        KZ_GET_PADNAME, KZ_GET_OWNER, KZ_GET_MENUKEY, KZ_GET_UNUSEDPAD,
-       KZ_GET_CANCEL, KZ_GET_AXIS };
+       KZ_GET_CANCEL, KZ_GET_AXIS, KZ_GET_NOTE, KZ_GET_USABLE, KZ_GET_CASTER, KZ_GET_ONLINE, KZ_GET_HELD };
 
 enum { KZ_NAV_FOCUS=1, KZ_NAV_CONFIRM=2, KZ_NAV_OFF=4 };
 
@@ -104,21 +104,30 @@ static struct {
     const unsigned char *modal, *claim;             // Window that owns every action
     int owner, scoped;                              // Source that opened the pause
     unsigned char hold, hold_next;                  // Players whose input belongs to a window
+    const unsigned char *holder[MAX_LOCAL_PLAYER];  // That window
     unsigned char listen, listen_next, listen_stop, prompt, prompt_next;  // listen is player+1
     int list_pick;
 
     unsigned char state[MAX_LOCAL_PLAYER];          // 0 playing, 1 own inventory, 2 menu
     unsigned char swallow[MAX_LOCAL_PLAYER][5];     // Wait for the button to come up
     unsigned char owed[MAX_LOCAL_PLAYER][4];        // Released inside a menu, still held by the hero
-    char text_at;
+    // Personal inventory windows, one set for each player.
+    int note[MAX_LOCAL_PLAYER][16];                 // Focus notes of KZBAG
+    unsigned char popup, popup_next;                // Players with an open list: Escape goes back
+    unsigned char mark_next;                        // Style of the next widget box: 1 focus, 2 origin
+    unsigned char naming, key_for;                  // Player+1 who types a companion's name
+    unsigned char quiet;                            // Pads only and the mouse is at rest: no cursor
+    struct { int style, player; const unsigned char *win; float l,t,r,b; } mark[MAX_LOCAL_PLAYER*2];
+    int marks;
+    struct { unsigned char mode; float x, y; } help[MAX_LOCAL_PLAYER];
 
-    struct { unsigned char on, shift, op, x, y, cap; KzNavBox box; char before[128], text[128]; } key;
+    struct { unsigned char on, player, shift, op, x, y, cap; KzNavBox box; char before[128], text[128]; } key;
 } kz_nav={.driver=-2,.owner=KZ_NAV_ANYONE};
 
 static int kz_nav_scope(void) { return !play_game_active || kz_nav.modal; }
 static int kz_nav_shown(void) { return kz_nav_scope() && kz_nav.driver!=KZ_NAV_MOUSE; }
 // The cursor points at widgets unless another device drives the open menu.
-static int kz_nav_cursor(void) { return !kz_nav_shown(); }
+static int kz_nav_cursor(void) { return !kz_nav_shown() && !kz_nav.quiet; }
 
 static int kz_nav_source(int player) {
     const int type=player_device_type[player&(MAX_LOCAL_PLAYER-1)];
@@ -156,7 +165,7 @@ static void kz_nav_drop_escape(void) {
     for(int p=0;p<MAX_LOCAL_PLAYER;p++) kz_nav.hand_edge[p]&=~KZ_UI_BIT(KZ_UI_MENU);
 }
 static int kz_nav_take(int action) {
-    if(action<0 || action>=KZ_UI_ACTIONS || kz_nav.key.on || kz_nav.listen) return 0;
+    if(action<0 || action>=KZ_UI_ACTIONS || (kz_nav.key.on && !kz_nav.key.player) || kz_nav.listen) return 0;
     const unsigned char *win=kz_nav.running;
     const int here=kz_nav.modal ? kz_nav.modal==win : !play_game_active;
     if(!here && (kz_nav.modal || action!=KZ_UI_MENU)) return 0;
@@ -170,14 +179,21 @@ static int kz_nav_take(int action) {
     }
     return 0;
 }
+// LB opens the inventory on the default pad layout, so it cannot also turn pages.
+static int kz_nav_page_free(int player, int action) {
+    const int s=kz_nav_source(player);
+    if(s<=0 || ((kz_nav.hold>>player)&1)) return 1;
+    const int button=kz_pad_map[s-1][action==KZ_UI_PREV ? KZ_PAD_LB : KZ_PAD_RB];
+    return button && button!=player_device_button[player][PLAYER_DEVICE_BUTTON_ITEMS];
+}
 // Actions of one player, for the inventory and other personal windows.
 static int kz_nav_take_player(int player, int action) {
     if(player<0 || player>=MAX_LOCAL_PLAYER || action<0 || action>=KZ_UI_ACTIONS || kz_nav.modal) return 0;
     const int s=kz_nav_source(player);
-    if(s<0) return 0;
+    if(s<0 || (((kz_nav.hold>>player)&1) && kz_nav.holder[player]!=kz_nav.running)) return 0;
     if(!kz_nav_take_from(s ? kz_nav.edge+s : kz_nav.hand_edge+player,action)) return 0;
     if(!s && action==KZ_UI_MENU) kz_nav_drop_escape();
-    return 1;
+    return action!=KZ_UI_PREV && action!=KZ_UI_NEXT ? 1 : kz_nav_page_free(player,action);
 }
 
 // ---------------------------------------------------------------- devices ----
@@ -255,6 +271,12 @@ static void kz_nav_devices(void) {
         }
         kz_nav.edge[pad+1]=kz_nav_step(kz_nav.src+pad+1,down,tap,now);
     }
+    const int first=kz_nav_first_keyboard();
+    if(first>=0 && !kz_nav.modal && ((kz_nav.popup>>first)&1) && (kz_nav.hand_edge[first]&KZ_UI_BIT(KZ_UI_MENU))) {
+        // Escape leaves the list of this player first. The next one opens the pause.
+        kz_nav.hand_edge[first]=(kz_nav.hand_edge[first]&~KZ_UI_BIT(KZ_UI_MENU))|KZ_UI_BIT(KZ_UI_BACK);
+        kz_nav.edge[0]&=~quit;
+    }
     // One button used for both must not confirm and close at once.
     if(kz_nav.modal) for(int s=0;s<KZ_NAV_SOURCES;s++)
         if(kz_nav.edge[s] & KZ_UI_BIT(KZ_UI_CONFIRM)) kz_nav.edge[s]&=~quit;
@@ -330,10 +352,10 @@ static void kz_nav_find_focus(void) {
         if(alive && kz_nav.missing++<12) return;       // A pressed button is not drawn as a widget
         if(alive) {
             // The text size setting moves everything, but keeps the order.
-            int near=-1;
-            for(int i=0;i<n && near<0;i++) if(list[i].win==kz_nav.focus.win && list[i].kind==kz_nav.focus.kind && list[i].item==kz_nav.focus.item) near=i;
-            if(near<0) near=kz_nav_near(list,n,&kz_nav.focus);
-            if(near>=0) { kz_nav.focus=list[near]; kz_nav.missing=0; return; }
+            int nearest=-1;
+            for(int i=0;i<n && nearest<0;i++) if(list[i].win==kz_nav.focus.win && list[i].kind==kz_nav.focus.kind && list[i].item==kz_nav.focus.item) nearest=i;
+            if(nearest<0) nearest=kz_nav_near(list,n,&kz_nav.focus);
+            if(nearest>=0) { kz_nav.focus=list[nearest]; kz_nav.missing=0; return; }
         }
         kz_nav_remember();
         kz_nav.has_focus=0;
@@ -360,6 +382,15 @@ static void kz_nav_begin(void) {
     int source=-1;
     if(kz_nav_scope()) for(int s=0;s<KZ_NAV_SOURCES;s++) if(kz_nav.edge[s] && kz_nav_allowed(s)) source=s;
     if(source>=0) kz_nav.driver=source;
+    // In the game the cursor stays for a keyboard player, who aims with it.
+    if(kz_nav_scope() || kz_nav.driver==KZ_NAV_MOUSE) kz_nav.quiet=0;
+    if(!kz_nav_scope()) {
+        int pads=1;
+        for(int p=0;p<MAX_LOCAL_PLAYER;p++) if(kz_nav_source(p)==0 && local_player_character[p]<MAX_CHARACTER) pads=0;
+        for(int s=1;s<KZ_NAV_SOURCES;s++) if(kz_nav.edge[s] && pads) { kz_nav.quiet=1; kz_nav.driver=s; }
+        if(!pads) kz_nav.quiet=0;
+        if(kz_nav.quiet) { kz_nav.rest_x=mouse_x; kz_nav.rest_y=mouse_y; }
+    }
     if(kz_nav.driver==KZ_NAV_MOUSE || source>=0) { kz_nav.rest_x=mouse_x; kz_nav.rest_y=mouse_y; }
 
     kz_nav.listen_stop=0;
@@ -371,7 +402,15 @@ static void kz_nav_begin(void) {
         memset(kz_nav.edge,0,sizeof kz_nav.edge); 
         memset(kz_nav.hand_edge,0,sizeof kz_nav.hand_edge);
     }
-    if(!kz_nav_scope()) { if(kz_nav.has_focus) kz_nav_remember(); kz_nav.has_focus=0; kz_nav.key.on=0; return; }
+    if(!kz_nav_scope()) {
+        if(kz_nav.has_focus) kz_nav_remember();
+        kz_nav.has_focus=0;
+        const int typist=kz_nav.key.player ? kz_nav_source(kz_nav.key.player-1) : -1;
+        if(typist<1) kz_nav.key.on=0;
+        if(kz_nav.key.on) { kz_nav_keyboard_step(kz_nav.edge[typist]); kz_nav.edge[typist]=0; }
+        return;
+    }
+    if(kz_nav.key.player) kz_nav.key.on=kz_nav.key.player=0;
     if(kz_nav.key.on) {
         unsigned hit=0;
         for(int s=0;s<KZ_NAV_SOURCES;s++) { if(kz_nav_allowed(s)) hit|=kz_nav.edge[s]; kz_nav.edge[s]=0; }
@@ -411,14 +450,28 @@ static void kz_nav_begin(void) {
 
 static void kz_nav_enter_window(const unsigned char *win) {
     kz_nav.running=win;
-    kz_nav.skip=kz_nav.manual=kz_nav.prefer=0;
+    kz_nav.skip=kz_nav.manual=kz_nav.prefer=kz_nav.mark_next=0;
 }
 
 // Reports one widget and says how to treat it on this frame.
 static unsigned kz_nav_widget(int kind, const unsigned char *win, int item, float l, float t, float r, float b) {
     if(win!=kz_nav.running || !win) return 0;
+    if(kz_nav.mark_next && (kind==KZ_BOX_BUTTON || kind==KZ_BOX_TEXT)) {
+        if(kz_nav.marks<MAX_LOCAL_PLAYER*2) {
+            kz_nav.mark[kz_nav.marks].style=kz_nav.mark_next&3;
+            kz_nav.mark[kz_nav.marks].player=kz_nav.mark_next>>2; kz_nav.mark[kz_nav.marks].win=win;
+            kz_nav.mark[kz_nav.marks].l=l; kz_nav.mark[kz_nav.marks].t=t;
+            kz_nav.mark[kz_nav.marks].r=r; kz_nav.mark[kz_nav.marks++].b=b;
+        }
+        kz_nav.mark_next=0;
+    }
+    if(kz_nav.naming && kind==KZ_BOX_TEXT) {
+        kz_nav.key_for=kz_nav.naming; kz_nav.naming=0;
+        kz_nav.focus=(KzNavBox){win,kz_nav_script_of(win),item,kind,0,l,t,r,b};
+        return KZ_NAV_CONFIRM;
+    }
     if(kz_nav.modal && (kz_nav.modal!=win || kz_nav.claim!=win)) return KZ_NAV_OFF;
-    if(kz_nav.stale || (kz_nav.key.on && kind!=KZ_BOX_TEXT)) return KZ_NAV_OFF;
+    if(kz_nav.stale || (kz_nav.key.on && !kz_nav.key.player && kind!=KZ_BOX_TEXT)) return KZ_NAV_OFF;
     if(!kz_nav_scope() || kz_nav.skip || kz_nav.manual || r-l<1.f || b-t<1.f) return 0;
     const KzNavBox now={win,kz_nav_script_of(win),item,kind,kz_nav.prefer,l,t,r,b};
     kz_nav.prefer=0;
@@ -434,10 +487,18 @@ static int kz_nav_axis(int less, int more) { return kz_nav_take(more)-kz_nav_tak
 // ------------------------------------------------------ on-screen keyboard ----
 static const char *const kz_nav_rows[3]={"ABCDEFGHIJ","KLMNOPQRST","UVWXYZ'- ^"};
 enum { KZ_KEY_ADD=1, KZ_KEY_DELETE, KZ_KEY_CANCEL, KZ_KEY_DONE };
+// TRUE when the text field was chosen with a pad.  A keyboard types into it directly.
+static int kz_nav_pad_types(void) {
+    if(!kz_nav.key_for) return kz_nav.driver>0;
+    const int pad=kz_nav_source(kz_nav.key_for-1)>0;
+    if(!pad) kz_nav.key_for=0;
+    return pad;
+}
 static void kz_nav_keyboard_open(const unsigned char *bytes, int size) {
     const char *text=(const char*)bytes;
     memset(&kz_nav.key,0,sizeof kz_nav.key);
     kz_nav.key.on=1;
+    kz_nav.key.player=kz_nav.key_for; kz_nav.key_for=0;
     kz_nav.key.cap=size>120 ? 120 : size;
     kz_nav.key.box=kz_nav.focus;
     snprintf(kz_nav.key.before,sizeof kz_nav.key.before,"%s",text);
@@ -447,7 +508,7 @@ static void kz_nav_keyboard_open(const unsigned char *bytes, int size) {
 }
 static void kz_nav_keyboard_step(unsigned hit) {
     if(kz_nav.missing++>3 || kz_nav_script_of(kz_nav.key.box.win)!=kz_nav.key.box.script) { kz_nav.key.on=0; return; }
-    if(mouse_pressed[0]) { kz_nav.key.op=KZ_KEY_DONE; return; }
+    if(mouse_pressed[0] && !kz_nav.key.player) { kz_nav.key.op=KZ_KEY_DONE; return; }
     int x=kz_nav.key.x, y=kz_nav.key.y;     // The last row has three wide keys: 0, 4 and 7
     if(hit&KZ_UI_BIT(KZ_UI_UP)) y=(y+3)&3;
     if(hit&KZ_UI_BIT(KZ_UI_DOWN)) y=(y+1)&3;
@@ -565,6 +626,83 @@ static void kz_nav_prompt(const char *text, float y) {
     kz_nav_fill(x-5.f,y+size+1.6f,x+w*size+5.f,y+size+2.2f,0xa5670b,255);
     kz_nav_print(text,x,y,size,0xfff6de);
 }
+// Slot under the focus: bright corners. Origin of a moving item: a blue frame.
+static void kz_nav_slot(int style, float l, float t, float r, float b) {
+    for(int pass=0;pass<2;pass++) {
+        const float g=pass ? 0.f : .5f, w=.7f, len=style==1 ? (r-l)*.3f : (r-l);
+        const float tall=style!=1 ? b-t : len<(b-t)*.4f ? len : (b-t)*.4f;
+        const unsigned rgb=pass ? (style==1 ? 0xffdd5a : 0x6fd0ff) : 0x120406;
+        for(int c=0;c<4;c++) {
+            const float x=c&1 ? r-len : l, y=c&2 ? b-w : t, x2=c&1 ? r-w : l, y2=c&2 ? b-tall : t;
+            kz_nav_fill(x-g,y-g,x+len+g,y+w+g,rgb,255);
+            kz_nav_fill(x2-g,y2-g,x2+w+g,y2+tall+g,rgb,255);
+        }
+    }
+}
+// One line above the window of each player that is using it.
+static const char *kz_nav_items_name(int p) {
+    static char number[16];
+    const int s=kz_nav_source(p), b=player_device_button[p][PLAYER_DEVICE_BUTTON_ITEMS];
+    const char *n=s ? kz_nav_pad_name(s-1,b) : SDL_GetScancodeName(b<MAX_KEY ? b : 0);
+    if(*n) return n;
+    snprintf(number,sizeof number,"Button %d",b);
+    return number;
+}
+static void kz_nav_draw_help(int p) {
+    const int mode=kz_nav.help[p].mode, s=kz_nav_source(p);
+    if(!mode || s<0) return;
+    char text[120];
+    char page[40];
+    #define KZ_N(a) kz_nav_action_name(s,KZ_UI_##a)
+    const int less=kz_nav_page_free(p,KZ_UI_PREV), more=kz_nav_page_free(p,KZ_UI_NEXT);
+    snprintf(page,sizeof page,"%s%s%s",less?KZ_N(PREV):"",less && more?"/":"",more?KZ_N(NEXT):"");
+    const char *const yes=KZ_N(CONFIRM), *const no=KZ_N(BACK);
+    if(!s && p!=kz_nav_first_keyboard()) {
+        // Only one player can own Enter and Backspace. The other keyboard hero has the item shortcuts.
+        snprintf(text,sizeof text,"P%d  Attack keys: use, equip, trade",p+1);
+    } else switch(mode) {
+        case 1: snprintf(text,sizeof text,"P%d  %s Actions  %s Close  %s Page",p+1,yes,no,page); break;
+        case 2: snprintf(text,sizeof text,"P%d  %s Select  %s Close  %s Shop/Bag",p+1,yes,no,page); break;
+        case 3: snprintf(text,sizeof text,"P%d  %s Choose  %s Back",p+1,yes,no); break;
+        case 4: snprintf(text,sizeof text,"P%d  %s Place here  %s Cancel",p+1,yes,no); break;
+        case 5: snprintf(text,sizeof text,"P%d  %s Close  %s Page",p+1,no,page); break;
+        case 6: snprintf(text,sizeof text,"P%d  %s Raise  %s Close  %s Page",p+1,yes,no,page); break;
+        case 7:
+            if(s) snprintf(text,sizeof text,"P%d  %s This item  %s Yourself  %s Cancel",p+1,yes,KZ_N(ALT),no);
+            else snprintf(text,sizeof text,"P%d  %s This item  %s Cancel",p+1,yes,no);
+            break;
+        case 9: snprintf(text,sizeof text,"P%d  Left/Right Turn page  %s Close",p+1,no); break;
+        case 10:
+            if(s) snprintf(text,sizeof text,"P%d  %s Start  Hold %s Use  %s Dig  %s Close",p+1,yes,KZ_N(ALT),KZ_N(DEL),no);
+            else snprintf(text,sizeof text,"P%d  %s Turn page  %s Close",p+1,page,no);
+            break;
+        case 11: snprintf(text,sizeof text,"P%d  %s Shop",p+1,kz_nav_items_name(p)); break;
+        case 12: snprintf(text,sizeof text,"P%d  %s Rename  %s Close  %s Page",p+1,yes,no,page); break;
+        default: snprintf(text,sizeof text,"P%d  %s Actions  %s Close  %s Page",p+1,yes,no,page); break;
+    }
+    #undef KZ_N
+    const float n=(float)strlen(text), wide=virtual_x*.5f-14.f;
+    const float size=n*6.f>wide ? wide/n : 6.f, w=n*size;
+    float x=kz_nav.help[p].x-w*.5f, y=kz_nav.help[p].y;
+    x=x<6.f ? 6.f : x+w>virtual_x-6.f ? virtual_x-6.f-w : x;
+    if(y<3.f) y=3.f;
+    kz_nav_fill(x-3.f,y-1.5f,x+w+3.f,y+size+1.5f,0x0a0206,225);
+    kz_nav_fill(x-3.f,y+size+1.5f,x+w+3.f,y+size+2.1f,0xa5670b,255);
+    kz_nav_print(text,x,y,size,0xfff6de);
+}
+static void kz_nav_draw_personal(void) {
+    if(play_game_active && !kz_nav.modal) {
+        for(int i=0;i<kz_nav.marks;i++) {
+            // A book or another window over it has the actions now.
+            const int p=kz_nav.mark[i].player;
+            if(((kz_nav.hold>>p)&1) && kz_nav.holder[p]!=kz_nav.mark[i].win) continue;
+            kz_nav_slot(kz_nav.mark[i].style,kz_nav.mark[i].l,kz_nav.mark[i].t,kz_nav.mark[i].r,kz_nav.mark[i].b);
+        }
+        for(int p=0;p<MAX_LOCAL_PLAYER;p++) kz_nav_draw_help(p);
+    }
+    kz_nav.marks=0;
+    for(int p=0;p<MAX_LOCAL_PLAYER;p++) kz_nav.help[p].mode=0;
+}
 static void kz_nav_draw_keyboard(void) {
     const float u=11.f, w=u*20.f, x=(virtual_x-w)*.5f, y=112.f;
     kz_nav_frame(x-4.f,y-22.f,x+w+4.f,y+u*7.2f);
@@ -593,7 +731,7 @@ static void kz_nav_draw_keyboard(void) {
         if(on) kz_nav_mark(l+1.5f,t+1.5f,r-1.5f,t+u*1.6f-1.5f);
     }
     char help[120];
-    const int s=kz_nav.driver;
+    const int s=kz_nav.key.player ? kz_nav_source(kz_nav.key.player-1) : kz_nav.driver;
     snprintf(help,sizeof help,"%s Type   %s Delete   %s Upper/lower   %s Done   %s Cancel",kz_nav_action_name(s,KZ_UI_CONFIRM),
         kz_nav_action_name(s,KZ_UI_DEL),kz_nav_action_name(s,KZ_UI_ALT),kz_nav_action_name(s,KZ_UI_MENU),kz_nav_action_name(s,KZ_UI_BACK));
     kz_nav_prompt(help,291.f);
@@ -607,6 +745,9 @@ static void kz_nav_end(void) {
     if(kz_nav.listen && !kz_nav.listen_next) kz_nav_block_all();
     kz_nav.listen=kz_nav.listen_next; kz_nav.listen_next=0;
     kz_nav.prompt=kz_nav.prompt_next; kz_nav.prompt_next=0;
+    kz_nav.popup=kz_nav.popup_next; kz_nav.popup_next=0;
+    kz_nav_draw_personal();
+    if(kz_nav.key.on && kz_nav.key.player && !kz_nav.modal) kz_nav_draw_keyboard();
     if(before!=kz_nav.modal) {
         // Boxes seen before the dialog claimed the screen belong to what is behind it.
         kz_nav_remember();
@@ -671,6 +812,12 @@ static void kz_nav_gate(void) {
         const int before=kz_nav.state[p];
         const int now=!play_game_active ? 0 : kz_nav_captured(p) ? 2 : !player_device_controls_active[p] ? 1 : 0;
         kz_nav.state[p]=now;
+        if(now==1 && before!=1) {
+            // Walking into the inventory must not walk the selection as well.
+            const int s=kz_nav_source(p);
+            if(s>0) { kz_nav_block(kz_nav.src+s); kz_nav.edge[s]&=KZ_UI_BIT(KZ_UI_MENU); }
+            kz_nav_block(kz_nav.hand+p); kz_nav.hand_edge[p]=0;
+        }
         const int id=local_player_character[p];
         const unsigned char *hero=id<MAX_CHARACTER && main_character_on[id] ? main_character_data[id] : NULL;
         if(now && !before) for(int b=0;b<4;b++) kz_nav.owed[p][b]=hero && ((hero[199]>>(4+b))&1);
@@ -686,7 +833,8 @@ static void kz_nav_gate(void) {
             if(now) {
                 player_device_button_unpressed[p][b]=FALSE;
                 if(now==2) player_device_button_pressed[p][b]=FALSE;
-                player_device_button_pressed_copy[p][b]=now==1 && player_device_button_pressed[p][b] && !kz_nav_reserved(p,b);
+                player_device_button_pressed_copy[p][b]=now==1 && player_device_button_pressed[p][b] &&
+                    (player_device_inventory_down[p] || !kz_nav_reserved(p,b));
                 continue;
             }
             const int down=kz_nav_is_down(p,b);
@@ -758,13 +906,14 @@ static int kz_nav_axis_held(int vertical) {
 }
 
 // ---------------------------------------------------------------- scripts ----
+static int kz_nav_usable(int id);       // In kz_items.h, which is read later
 static void kz_nav_set(int command, int key, int value) {
     switch(command) {
         case KZ_SET_MODAL:
             if(kz_nav.claim!=kz_nav.running) kz_nav.count=0;
             kz_nav.claim=kz_nav.running;
             break;
-        case KZ_SET_HOLD: if(value>=0 && value<MAX_LOCAL_PLAYER) kz_nav.hold_next|=1<<value; break;
+        case KZ_SET_HOLD: if(value>=0 && value<MAX_LOCAL_PLAYER) { kz_nav.hold_next|=1<<value; kz_nav.holder[value]=kz_nav.running; } break;
         case KZ_SET_SKIP: kz_nav.skip=value!=0; break;
         case KZ_SET_PREFER: kz_nav.prefer=value>1 ? 2 : 1; break;
         case KZ_SET_RESET: kz_nav.stale=1; kz_nav.has_focus=0; kz_nav.count=0; kz_nav.missing=0; kz_nav_block_all(); break;
@@ -775,6 +924,20 @@ static void kz_nav_set(int command, int key, int value) {
         case KZ_SET_DEFAULTS: if(value>=0 && value<MAX_LOCAL_PLAYER) kz_nav_defaults(value); break;
         case KZ_SET_MANUAL: kz_nav.manual=1; break;
         case KZ_SET_PROMPT: kz_nav.prompt_next=value; break;
+        case KZ_SET_NOTE: if(key>=0 && key<MAX_LOCAL_PLAYER*16) kz_nav.note[key>>4][key&15]=value; break;
+        case KZ_SET_MARK: kz_nav.mark_next=value|(key&3)<<2; break;
+        case KZ_SET_NAMING: kz_nav.naming=1+(value&3); break;
+        case KZ_SET_POPUP: if(value>=0 && value<MAX_LOCAL_PLAYER) kz_nav.popup_next|=1<<value; break;
+        case KZ_SET_UNCAST: enchant_cursor_active=FALSE; break;
+        case KZ_SET_HELP:
+            if(key>=0 && key<MAX_LOCAL_PLAYER && kz_nav.running) {
+                float at[2];
+                memcpy(at,kz_nav.running,sizeof at);
+                kz_nav.help[key].mode=value;
+                kz_nav.help[key].x=at[0];
+                kz_nav.help[key].y=at[1]-(value==9 || value==10 ? 10.6f : 3.3f)*script_window_scale;
+            }
+            break;
     }
 }
 static intptr_t kz_nav_get(int command, int key) {
@@ -794,6 +957,15 @@ static intptr_t kz_nav_get(int command, int key) {
         case KZ_GET_MENUKEY: return kz_nav_menu_key(key&(MAX_LOCAL_PLAYER-1));
         case KZ_GET_CANCEL: return kz_nav.listen_stop;
         case KZ_GET_AXIS: return kz_nav_axis_held(key&1);
+        case KZ_GET_NOTE: return key>=0 && key<MAX_LOCAL_PLAYER*16 ? kz_nav.note[key>>4][key&15] : 0;
+        case KZ_GET_USABLE: return kz_nav_usable(key);
+        case KZ_GET_CASTER: return enchant_cursor_active ? enchant_cursor_character : 65535;
+        case KZ_GET_HELD: {
+            const int s=kz_nav_source(player);
+            const KzNavSource *src=s>0 ? kz_nav.src+s : kz_nav.hand+player;
+            return s>=0 && ((src->held & ~src->block)>>action)&1;
+        }
+        case KZ_GET_ONLINE: { const int s=kz_nav_source(key&(MAX_LOCAL_PLAYER-1)); return s<0 ? 0 : s ? 2 : 1; }
         case KZ_GET_UNUSEDPAD: return kz_nav.driver>0 && kz_nav_player(kz_nav.driver)<0;
     }
     return 0;

@@ -1,0 +1,85 @@
+# Level up points, the pages, and an enchantment aimed with the pad.
+set hero:0+74 2
+set bag:0 0
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 10
+expect win:WSTATUS+44 = 0
+shot stats-open
+let str hero:0+86
+let dex hero:0+87
+tap 0 DOWN 2
+expect win:WSTATUS+44 = 2
+tap 0 A
+wait 6
+expect hero:0+74 = 1
+expect hero:0+86 > $str
+expect hero:0+87 = $dex
+tap 0 DOWN
+tap 0 A
+wait 6
+expect hero:0+74 = 0
+expect hero:0+87 > $dex
+let str hero:0+86
+tap 0 A
+wait 6
+expect hero:0+86 = $str
+pass points spent once each
+tap 0 B
+wait 6
+expect state:0 = 0
+# pages: items, stats, virtue and around
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+15 = 1
+tap 0 RB
+wait 6
+expect win:WSTATUS+13 = 1
+shot stats-page
+tap 0 RB
+wait 6
+expect win:WSTATUS+12 = 1
+shot stats-virtue
+tap 0 RB
+wait 6
+expect win:WSTATUS+15 = 1
+expect win:WSTATUS+43 = 1
+pass pages
+# enchant: cancel, then a weapon of the bag
+set hero:0+83 60
+set hero:0+85 60
+set hero:0+88 50
+set item:0+224 241
+set item:0+225 144
+wait 3
+tap 0 A
+wait 5
+shot stats-orb
+tap 0 A
+wait 8
+expect aim = 1
+shot stats-aim
+tap 0 B
+wait 6
+expect aim = 0
+expect item:0+224 = 241
+expect win:WSTATUS+43 = 1
+pass Back cancels the spell and keeps the orb
+tap 0 A
+wait 5
+tap 0 A
+wait 8
+expect aim = 1
+tap 0 RIGHT
+wait 3
+expect win:WSTATUS+45 = 1
+tap 0 A
+wait 15
+shot stats-cast
+expect aim = 0
+expect item:0+225 != 144
+expect bag:0:241 = 1
+expect hero:0+85 < 60
+pass enchanted the chosen sword
+quit

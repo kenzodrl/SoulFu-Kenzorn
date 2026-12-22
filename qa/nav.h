@@ -10,11 +10,14 @@
 //   key NAME             keydown NAME   keyup NAME
 //   mouse X Y            click X Y      cursor in virtual units, from the engine state
 //   wait N (frames, and at least 16 ms each)   until A OP B   expect A OP B   set TERM VALUE   let NAME TERM
+//   shop P TYPE          player P walks into a shop counter of that type (PSHOP.SRC)
+//   pet P SCRIPT         a companion owned by player P next to them
 //   shot NAME            dump           pass TEXT       quit
 //
 // Terms: number, play, pause, modal, driver, owner, focus, focuswin:NAME, kbd, boxes,
 //   win:NAME, win:NAME+OFFSET (byte), winw:NAME+OFFSET (word), NAME:I:... picks window I
-//   hero:P+OFFSET, down:P:B, act:P (action), bind:P:B, type:P, menu:P, moved:P, hold, state:P, $name
+//   item:P+SLOT, bag:P:ID (copies held), set bag:P ID (fills the bag),
+//   aim (enchantment cursor), note:P:N (KZBAG notes), hero:P+OFFSET, down:P:B, act:P (action), bind:P:B, type:P, menu:P, moved:P, hold, state:P, $name
 #include <ctype.h>
 
 static struct { char name[16]; int value; } qa_nav_var[32];
@@ -65,6 +68,8 @@ static int qa_nav_term(const char *t) {
     if(!strcmp(t,"boxes")) return kz_nav.old_count;
     if(!strcmp(t,"hold")) return kz_nav.hold;
     if(!strcmp(t,"room")) return map_current_room;
+    if(!strcmp(t,"aim")) return enchant_cursor_active;
+    if(sscanf(t,"note:%d:%d",&a,&b)==2) return kz_nav.note[a&3][b&15];
     if(sscanf(t,"focuswin:%23s",name)==1) return kz_nav.has_focus && !strcmp(qa_nav_script_name(kz_nav.focus.win),name);
     if(sscanf(t,"down:%d:%d",&a,&b)==2) return player_device_button_pressed_copy[a][b];
     if(sscanf(t,"bind:%d:%d",&a,&b)==2) return player_device_button[a][b];
@@ -80,6 +85,13 @@ static int qa_nav_term(const char *t) {
     }
     if(sscanf(t,"hero:%d+%d",&a,&b)==2) { unsigned char *h=qa_nav_hero(a); return h ? h[b] : -1; }
     if(sscanf(t,"herow:%d+%d",&a,&b)==2) { unsigned char *h=qa_nav_hero(a); unsigned short v=0; if(h) memcpy(&v,h+b,2); return h ? v : -1; }
+    if(sscanf(t,"item:%d+%d",&a,&b)==2) { unsigned char *h=qa_nav_hero(a); return h ? kz_item_get(h,b) : -1; }
+    if(sscanf(t,"bag:%d:%d",&a,&b)==2) {
+        // Copies of one item in the bag and the equipment.
+        unsigned char *h=qa_nav_hero(a); int n=0;
+        for(int i=224;h && i<249;i++) if(i<240 || i>241) n+=kz_item_get(h,i)==b;
+        return n;
+    }
     const int word=!strncmp(t,"winw:",5);
     if(word || !strncmp(t,"win:",4)) {
         const char *s=t+(word?5:4);
@@ -247,8 +259,32 @@ static void qa_nav(void) {
         if(!strcmp(word,"set")) {
             char name[24]; int p;
             if(sscanf(a,"hero:%d+%d",&p,&y)==2 && qa_nav_hero(p)) qa_nav_hero(p)[y]=qa_nav_term(b);
+            else if(sscanf(a,"herow:%d+%d",&p,&y)==2 && qa_nav_hero(p)) { unsigned short v=qa_nav_term(b); memcpy(qa_nav_hero(p)+y,&v,2); }
+            else if(sscanf(a,"item:%d+%d",&p,&y)==2 && qa_nav_hero(p)) kz_item_set(qa_nav_hero(p),y,qa_nav_term(b));
+            else if(sscanf(a,"bag:%d",&p)==1 && qa_nav_hero(p)) for(int i=224;i<240;i++) kz_item_set(qa_nav_hero(p),i,qa_nav_term(b));
             else if(sscanf(a,"win:%23[^+]+%d",name,&y)==2 && qa_nav_window(name,0)) qa_nav_window(name,0)[y]=qa_nav_term(b);
             else qa_nav_fail("cannot set",a);
+            continue;
+        }
+        if(!strcmp(word,"shop") || !strcmp(word,"pet")) {
+            const int p=atoi(a);
+            unsigned char *h=qa_nav_hero(p), *made;
+            const unsigned short id=local_player_character[p&3];
+            float at[3];
+            if(!h) qa_nav_fail("no hero",a);
+            memcpy(at,h,sizeof at);
+            unsigned char *run=sdf_find_filetype(word[0]=='s' ? "PSHOP" : b,SDF_FILE_IS_RUN);
+            if(!run) qa_nav_fail("no script",b);
+            run=sdf_index_get_data(run);
+            made=obj_spawn(word[0]=='s' ? PARTICLE : CHARACTER,at[0]+(word[0]=='s' ? 0.f : 4.f),at[1],at[2]+5.f,run,word[0]=='s' ? MAX_PARTICLE : MAX_CHARACTER);
+            if(!made) qa_nav_fail("not spawned",b);
+            if(word[0]=='s') {
+                made[75]=atoi(b);
+                memcpy(made+62,&id,2);
+                made[67]=EVENT_HIT_CHARACTER;
+                fast_run_script(run,FAST_FUNCTION_EVENT,made);
+                obj_destroy(made);
+            } else { memcpy(made+76,&id,2); made[78]=h[78]; }
             continue;
         }
         if(!strcmp(word,"mark")) {
