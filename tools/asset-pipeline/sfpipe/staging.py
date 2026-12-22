@@ -75,7 +75,7 @@ class Stage:
 
     def verify(self):
         """Problems found: files changed by hand, lost backups, bad assets."""
-        out, expected = [], {}
+        out, expected, before = [], {}, {}
         for change in self.changes:
             expected[change['name']] = change['after']
             if change['before'] is not None:
@@ -84,6 +84,8 @@ class Stage:
                     out.append(f'{kept.name}: the backup is gone')
                 elif sha256(kept.read_bytes()) != change['before']:
                     out.append(f'{kept.name}: the backup was changed')
+                else:
+                    before.setdefault(change['name'], kept.read_bytes())
         source = self.source()
         for name, digest in expected.items():
             there = name in source
@@ -91,7 +93,7 @@ class Stage:
                 out.append(f'{name}: was changed outside this tool')
                 continue
             try:
-                check_asset(name, source.read(name))
+                check_asset(name, source.read(name), before.get(name))
             except AssetError as e:
                 out.append(str(e))
         started = self.data['files']

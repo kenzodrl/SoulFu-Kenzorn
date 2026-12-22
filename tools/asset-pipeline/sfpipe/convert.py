@@ -28,7 +28,8 @@ def convert(path, template, name, turn=(0, 0, 0), size=None, fit=True,
     if template.link:
         raise AssetError('E_LINK', 'the template takes its frames from '
                          'another file')
-    mesh = _read(path, report)
+    with gltf.reading(path):
+        mesh = _read(path, report)
     if len(mesh['faces']) > max_triangles:
         raise AssetError('E_LIMIT', f'{path}: {len(mesh["faces"])} triangles, '
                          f'limit {max_triangles}; use --reduce to simplify it '

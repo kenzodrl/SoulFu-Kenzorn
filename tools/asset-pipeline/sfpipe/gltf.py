@@ -2,6 +2,7 @@
 import base64
 import json
 import struct
+from contextlib import contextmanager
 
 import numpy as np
 
@@ -69,6 +70,17 @@ class Writer:
             out.write(struct.pack('<2I', len(text), JSON_CHUNK) + text)
             out.write(struct.pack('<2I', len(self.data), BIN_CHUNK))
             out.write(self.data)
+
+
+@contextmanager
+def reading(path):
+    """glTF is free JSON: a wrong or missing field ends as a clear refusal."""
+    try:
+        yield
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError,
+            OverflowError, MemoryError) as e:
+        raise AssetError('E_GLB', f'{path}: the structure is not valid glTF '
+                         f'({type(e).__name__}: {e})') from e
 
 
 class Reader:

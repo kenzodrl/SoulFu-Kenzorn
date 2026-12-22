@@ -13,7 +13,7 @@ import numpy as np
 from . import ddd, gltf, rig
 from .errors import AssetError
 from .glb_export import SCHEMA, VERSION
-from .sdf import sha256
+from .sdf import check_name, sha256
 
 BONE = re.compile(r's(\d+)\.b(\d+)(\.skin)?')
 JOINT = re.compile(r's(\d+)\.j(\d+)')
@@ -48,16 +48,18 @@ def load_sidecar(folder, stem):
                              'again and keep the files together')
     try:
         data = json.loads(side.read_text(encoding='utf-8'))
-    except ValueError as e:
-        raise AssetError('E_SIDECAR', f'{side}: {e}') from e
-    if data.get('schema') != SCHEMA or data.get('version') != VERSION:
+        made = data['schema'], data['version']
+        digest, name = data['native_sha256'], check_name(data['name'])
+    except (ValueError, KeyError, TypeError) as e:
+        raise AssetError('E_SIDECAR', f'{side}: damaged ({e!r})') from e
+    if made != (SCHEMA, VERSION):
         raise AssetError('E_SIDECAR', f'{side}: made by another version '
-                         f'({data.get("schema")} {data.get("version")})')
+                         f'{made}')
     raw = copy.read_bytes()
-    if sha256(raw) != data['native_sha256']:
+    if sha256(raw) != digest:
         raise AssetError('E_SIDECAR', f'{copy}: is not the model described in '
                          f'{side.name}')
-    return data, ddd.decode(raw, data['name'])
+    return data, ddd.decode(raw, name)
 
 
 class _Scene:
@@ -635,6 +637,9 @@ def convert(glb_path, native, options=None):
                 for i, a, b in zip(rows, joints, fronts):
                     made[i] = (a, b)
         for f, (joints, fronts), event in zip(sources, made, events):
+            if not (np.isfinite(joints).all() and np.isfinite(fronts).all()):
+                raise AssetError('E_RANGE', f'{clip.name}: a key is not a '
+                                 'number')
             whole = np.round(joints / unit)
             if np.abs(whole).max(initial=0) > 32767:
                 raise AssetError('E_RANGE', 'a joint moves outside what this '
@@ -708,7 +713,8 @@ def import_glb(glb_path, options=None, folder=None, stem=None):
     glb_path = Path(glb_path)
     stem = stem or glb_path.stem
     data, native = load_sidecar(folder or glb_path.parent, stem)
-    model, report = convert(glb_path, native, options)
+    with gltf.reading(glb_path):
+        model, report = convert(glb_path, native, options)
     raw = ddd.encode(model)
     difference = ddd.compare(native, model)
     report.update(
