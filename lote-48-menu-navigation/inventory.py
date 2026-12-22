@@ -47,7 +47,7 @@ def inventory(data, edit):
          ("""    if(spawn_delay > 0)
       spawn_delay--
 """, """    if(joy_mode)
-      if(binding.hits < 1 || !SystemGet(SYS_UINAV, UI_ONLINE, player))
+      if(binding.hits < 1 || !SystemGet(SYS_UINAV, UI_ONLINE, player) || SystemGet(SYS_UINAV, UI_ARRIVED, 0))
         // Nobody can answer a question now.  Every item stays where it is.
         KZBAG.Shut(self)
         JustifyVertical(self, TRUE)
@@ -133,6 +133,9 @@ def inventory(data, edit):
 
     edit(data/"WSTATUS.SRC",
          ("                start_spawn = FALSE\n", "                start_spawn = FALSE\n                JustifyVertical(self, TRUE)\n"))
+
+    # Long names stay inside the screen.
+    edit(data/"WSTATUS.SRC", ("        MockText(x+1.5, y+4.0, NAME_STRING)\n", "        KZBAG.NameTag(self, x+1.5, y+4.0, NAME_STRING)\n"))
 
     # The selected button has the same corners as a selected slot.
     text = (data/"WSTATUS.SRC").read_bytes().decode("latin-1")

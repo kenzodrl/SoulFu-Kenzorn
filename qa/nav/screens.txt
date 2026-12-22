@@ -1,0 +1,55 @@
+# from boot
+# Every other screen of the main menu and of the pause, with one pad.
+until win:KZINTRO = 1
+wait 5
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 10
+tap 0 DOWN 2
+tap 0 A
+until win:WNETMAP = 1
+wait 14
+expect focus = 0
+shot screens-network
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 DOWN 4
+tap 0 A
+until win:WHISCORE = 1
+wait 14
+shot screens-scores
+tap 0 DOWN 3
+tap 0 B
+until win:WMAIN = 1
+wait 14
+expect play = 0
+# held Confirm must not cross a transition
+tap 0 UP 3
+down 0 A
+until win:WSETTING = 1
+wait 30
+expect win:WSETTING = 1
+up 0 A
+wait 4
+expect win:WSETTING = 1
+down 0 B
+until win:WMAIN = 1
+wait 30
+expect win:WMAIN = 1
+up 0 B
+pass a held button does one thing
+# the last device decides who draws the cursor and the focus
+expect driver = 1
+mouse 260 230
+wait 3
+expect driver = -1
+tap 0 DOWN
+wait 3
+expect driver = 1
+key Down
+wait 3
+expect driver = 0
+pass devices take turns
+quit

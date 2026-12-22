@@ -33,6 +33,7 @@ expect type:0 = 1
 key Down
 key Return
 wait 5
+seek key Down pick 0
 shot keyboard-class
 key Return
 wait 6

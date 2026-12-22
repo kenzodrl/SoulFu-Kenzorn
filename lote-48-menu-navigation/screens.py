@@ -14,7 +14,7 @@ def screens(data, edit):
               # SystemGet(SYS_UINAV, command, key)
               ("UI_TAKE", 1), ("UI_PLAYER", 2), ("UI_DEVICE", 3), ("UI_NAME", 4), ("UI_REMEMBER", 5),
               ("UI_ANYKEY", 6), ("UI_PADNAME", 7), ("UI_OWNER", 8), ("UI_MENUKEY", 9), ("UI_UNUSEDPAD", 10),
-              ("UI_CANCEL", 11), ("UI_AXIS", 12), ("UI_USABLE", 14), ("UI_CASTER", 15), ("UI_ONLINE", 16), ("UI_HELD", 17),
+              ("UI_CANCEL", 11), ("UI_AXIS", 12), ("UI_USABLE", 14), ("UI_CASTER", 15), ("UI_ONLINE", 16), ("UI_HELD", 17), ("UI_ARRIVED", 18),
               # Actions
               ("ACT_UP", 0), ("ACT_DOWN", 1), ("ACT_LEFT", 2), ("ACT_RIGHT", 3), ("ACT_CONFIRM", 4),
               ("ACT_BACK", 5), ("ACT_MENU", 6), ("ACT_PREV", 7), ("ACT_NEXT", 8), ("ACT_DEL", 9), ("ACT_ALT", 10)))),

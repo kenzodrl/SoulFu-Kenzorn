@@ -10,10 +10,11 @@
 //   key NAME             keydown NAME   keyup NAME
 //   mouse X Y            click X Y      cursor in virtual units, from the engine state
 //   hit WINDOW ITEM [N]  click on a reported widget, the Nth with that number
+//   drag X Y X2 Y2 | door P (hero P crosses an open door)
 //   wait N (frames, and at least 16 ms each)   until A OP B   expect A OP B   set TERM VALUE   let NAME TERM
 //   shop P TYPE          player P walks into a shop counter of that type (PSHOP.SRC)
 //   pet P SCRIPT         a companion owned by player P next to them
-//   seek PAD BUTTON TERM VALUE  press until the term has the value
+//   seek PAD BUTTON TERM VALUE  (PAD may be the word key) press until the term has the value
 //   leave                close the game the normal way (quit stops at once)
 //   shot NAME            dump           pass TEXT       quit
 //
@@ -286,6 +287,23 @@ static void qa_nav(void) {
             else qa_nav_fail("cannot set",a);
             continue;
         }
+        if(!strcmp(word,"door")) {
+            // Hero P walks into an open door of this room.
+            const int p=atoi(a);
+            if(!qa_nav_hero(p)) qa_nav_fail("no hero",a);
+            qa_passage(qa_nav_log,local_player_character[p],-1);
+            return;
+        }
+        if(!strcmp(word,"drag")) {
+            // Hold the mouse button on one point and let go on another: drag X Y X2 Y2
+            float to[2];
+            if(sscanf(rest,"%*s %*s %f %f",to,to+1)!=2) qa_nav_fail("bad drag",line);
+            mouse_x=phase<4 ? atof(a) : to[0]; mouse_y=phase<4 ? atof(b) : to[1];
+            if(phase==1) { mouse_pressed[0]=mouse_down[0]=TRUE; }
+            if(phase==8) { mouse_down[0]=FALSE; mouse_unpressed[0]=TRUE; }
+            if(++phase<12) have=1;
+            return;
+        }
         if(!strcmp(word,"shop") || !strcmp(word,"pet")) {
             const int p=atoi(a);
             unsigned char *h=qa_nav_hero(p), *made;
@@ -328,7 +346,7 @@ static void qa_nav(void) {
             if(sscanf(rest,"%*s %*s %31s %31s",term,goal)!=2) qa_nav_fail("bad seek",line);
             if(!phase && qa_nav_term(term)==qa_nav_term(goal)) continue;
             if(repeat>40) qa_nav_fail("never reached",line);
-            qa_nav_button(atoi(a),b,phase==0);
+            if(!strcmp(a,"key")) qa_nav_key(b,phase==0); else qa_nav_button(atoi(a),b,phase==0);
             wait=phase ? 3 : 1;
             rest_until=SDL_GetTicks()+20;
             phase^=1; repeat++; have=1;

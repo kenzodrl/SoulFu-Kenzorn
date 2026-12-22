@@ -106,7 +106,7 @@ edit(src/"runsrc.c",
       "                        // Keyboard or pad...  Open, move the mark, then confirm or cancel...\n"
       "                        if(opcode < 129)\n"
       "                        {\n"
-      "                            opcode = 128;\n"
+      "                            opcode = 48;  // The frame shows the focus, a full glow hides the words\n"
       "                            if(kz_nav_flags & KZ_NAV_CONFIRM)\n"
       "                            {\n"
       "                                opcode = 129;\n"

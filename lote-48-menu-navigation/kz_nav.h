@@ -21,7 +21,7 @@ enum { KZ_SET_MODAL=1, KZ_SET_HOLD, KZ_SET_SKIP, KZ_SET_PREFER, KZ_SET_MEMORY, K
        KZ_SET_DEFAULTS, KZ_SET_NOTE, KZ_SET_MARK, KZ_SET_HELP, KZ_SET_POPUP, KZ_SET_UNCAST, KZ_SET_NAMING };
 enum { KZ_GET_TAKE=1, KZ_GET_PLAYER, KZ_GET_DEVICE, KZ_GET_NAME, KZ_GET_MEMORY, KZ_GET_ANYKEY,
        KZ_GET_PADNAME, KZ_GET_OWNER, KZ_GET_MENUKEY, KZ_GET_UNUSEDPAD,
-       KZ_GET_CANCEL, KZ_GET_AXIS, KZ_GET_NOTE, KZ_GET_USABLE, KZ_GET_CASTER, KZ_GET_ONLINE, KZ_GET_HELD };
+       KZ_GET_CANCEL, KZ_GET_AXIS, KZ_GET_NOTE, KZ_GET_USABLE, KZ_GET_CASTER, KZ_GET_ONLINE, KZ_GET_HELD, KZ_GET_ARRIVED };
 
 enum { KZ_NAV_FOCUS=1, KZ_NAV_CONFIRM=2, KZ_NAV_OFF=4 };
 
@@ -116,6 +116,7 @@ static struct {
     unsigned char popup, popup_next;                // Players with an open list: Escape goes back
     unsigned char mark_next;                        // Style of the next widget box: 1 focus, 2 origin
     unsigned char naming, key_for;                  // Player+1 who types a companion's name
+    unsigned char arrived;                          // The party has just entered another room
     unsigned char quiet;                            // Pads only and the mouse is at rest: no cursor
     struct { int style, player; const unsigned char *win; float l,t,r,b; } mark[MAX_LOCAL_PLAYER*2];
     int marks;
@@ -388,7 +389,13 @@ static void kz_nav_find_focus(void) {
 
 static void kz_nav_keyboard_step(unsigned hit);
 
+extern unsigned short map_current_room;
 static void kz_nav_begin(void) {
+    // True for one frame after the party enters another room.
+    static int room=-1;
+    const int now_in=play_game_active ? map_current_room : -1;
+    kz_nav.arrived=room>=0 && now_in>=0 && now_in!=room;
+    room=now_in;
     if(!kz_nav.ready) { kz_nav.ready=1; kz_nav.rest_x=mouse_x; kz_nav.rest_y=mouse_y; }
     memcpy(kz_nav.old,kz_nav.box,sizeof(KzNavBox)*kz_nav.count);
     kz_nav.old_count=kz_nav.count;
@@ -1000,6 +1007,7 @@ static intptr_t kz_nav_get(int command, int key) {
             const KzNavSource *src=s>0 ? kz_nav.src+s : kz_nav.hand+player;
             return s>=0 && ((src->held & ~src->block)>>action)&1;
         }
+        case KZ_GET_ARRIVED: return kz_nav.arrived;
         case KZ_GET_ONLINE: { const int s=kz_nav_source(key&(MAX_LOCAL_PLAYER-1)); return s<0 ? 0 : s ? 2 : 1; }
         case KZ_GET_UNUSEDPAD: return kz_nav.driver>0 && kz_nav_player(kz_nav.driver)<0;
     }

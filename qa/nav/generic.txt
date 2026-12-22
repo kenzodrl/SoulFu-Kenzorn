@@ -1,0 +1,58 @@
+# from boot
+# A pad that SDL does not know: numbered buttons, Menu chosen in Controls and kept.
+until win:KZINTRO = 1
+wait 5
+attach 1 raw
+wait 5
+tap 0 1
+until win:WMAIN = 1
+wait 14
+tap 0 DOWN 4
+tap 0 1
+until win:WCONTROL = 1
+wait 14
+tap 0 1
+wait 4
+seek 0 DOWN pick 2
+tap 0 1
+wait 14
+expect type:0 = 2
+expect menu:0 = 0
+shot generic-before
+# every command has a button except Menu, which the player chooses here
+seek 0 DOWN focus 11
+tap 0 1
+wait 5
+tap 0 10
+wait 5
+expect menu:0 = 10
+shot generic-after
+pass Menu chosen on a pad without a layout
+seek 0 UP focus 22
+tap 0 5
+wait 4
+expect focus = 0
+tap 0 1
+until win:WMAIN = 1
+wait 14
+tap 0 UP 4
+tap 0 1
+until win:WSPAWN = 1
+wait 14
+tap 0 6
+wait 4
+seek 0 RIGHT focus 1
+tap 0 1
+until play = 1
+until state:0 = 0
+wait 60
+tap 0 10
+until modal = 1
+expect act:0 = 1
+wait 4
+tap 0 10
+wait 6
+expect modal = 0
+expect pause = 0
+pass Menu opens and closes the pause
+quit

@@ -1,0 +1,95 @@
+# from boot
+# Player 1 on the keyboard, player 2 on a pad. Both use their inventory, the mouse still works.
+until win:KZINTRO = 1
+wait 5
+attach 1
+key Return
+until win:WMAIN = 1
+wait 10
+key Down 4
+key Return
+until win:WCONTROL = 1
+wait 14
+key PageDown
+wait 4
+key Return
+wait 4
+seek 0 DOWN pick 2
+key Return
+wait 14
+expect type:0 = 1
+expect type:1 = 2
+expect bind:1:0 = 1
+shot mixed-controls
+key PageUp 2
+wait 4
+key Return
+until win:WMAIN = 1
+wait 14
+key Up 4
+key Return
+until win:WSPAWN:1 = 1
+wait 14
+hit WLEAVE 1
+until play = 1
+until state:0 = 0
+until state:1 = 0
+wait 60
+set bag:0 0
+set bag:1 0
+set item:0+224 34
+set item:0+225 64
+set item:0+246 0
+set item:1+224 48
+set item:1+225 136
+pass keyboard and pad in the same game
+# the pad walks while the keyboard owns a bag, and the other way around
+key O
+until state:0 = 1
+wait 8
+mark
+axis 0 0 30000
+wait 25
+axis 0 0 0
+wait 6
+expect moved:1 > 20
+expect moved:0 < 5
+key Right
+wait 3
+expect win:WSTATUS:0+45 = 1
+tap 0 LB
+until state:1 = 1
+wait 8
+tap 0 RIGHT
+wait 3
+expect win:WSTATUS:1+45 = 1
+expect win:WSTATUS:0+45 = 1
+key Right
+wait 3
+expect win:WSTATUS:0+45 = 2
+expect win:WSTATUS:1+45 = 1
+shot mixed-both
+tap 0 B
+wait 6
+expect state:1 = 0
+mark
+key D
+wait 4
+expect moved:1 < 5
+expect win:WSTATUS:0+45 = 3
+pass keyboard and pad do not steal each other
+# Escape opens the pause only from the list upward
+key Left 3
+wait 2
+key Return
+wait 5
+expect note:0:0 = 1
+key Escape
+wait 5
+expect note:0:0 = 0
+expect modal = 0
+key Backspace
+wait 6
+expect state:0 = 0
+pass Escape backs out of the list first
+quit

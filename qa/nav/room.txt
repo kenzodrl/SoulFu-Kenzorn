@@ -1,0 +1,41 @@
+# two players
+# Leaving a room with inventories, lists and a grabbed item open.
+set item:0+224 136
+set item:1+224 48
+let from room
+tap 0 LB
+tap 1 LB
+until state:1 = 1
+wait 8
+seek 1 LEFT win:WSTATUS:1+45 0
+seek 0 LEFT win:WSTATUS:0+45 0
+tap 1 A
+wait 5
+expect note:1:0 = 1
+door 0
+wait 60
+expect room != $from
+expect item:0+224 = 136
+expect item:1+224 = 48
+expect state:0 = 0
+expect state:1 = 0
+expect note:1:0 = 0
+expect hold = 0
+shot room-new
+pass a new room closes both inventories, items stay
+tap 1 LB
+until state:1 = 1
+wait 8
+expect state:1 = 1
+expect note:1:0 = 0
+tap 1 B
+wait 6
+expect state:1 = 0
+mark
+axis 1 0 -30000
+wait 20
+axis 1 0 0
+wait 4
+expect moved:1 > 5
+pass both can open it again and walk
+quit

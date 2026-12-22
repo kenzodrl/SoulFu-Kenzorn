@@ -337,6 +337,20 @@ jobs:
           linha Camera e acione a direção ou o botão desejado. Clique
           em Save Changes e feche o jogo normalmente para gravar as alterações.
 
+          Jogo inteiro pelo controle (novo na v0.37.0)
+          Nos menus, use o direcional ou o analógico esquerdo. A confirma,
+          B volta, LB e RB trocam de painel. Em Controls, escolha Joystick
+          no painel do jogador e salve. O herói só obedece ao controle depois disso.
+          Start abre e fecha a pausa. ESC continua igual no teclado. O botão
+          pode ser trocado na linha Menu, em Controls. Controle sem nome de
+          botões começa sem Menu: escolha um botão nessa linha.
+          No jogo, LB abre o inventário. A mostra as ações do item, B fecha,
+          RB troca de página. Descartar, vender caro e sair sem salvar
+          pedem confirmação. Na loja, RB alterna entre loja e mochila.
+          Teclado: setas escolhem, Enter confirma, Backspace fecha o
+          inventário, PgUp e PgDn trocam de página. O mouse continua igual.
+          Cada jogador tem seu próprio inventário e seu próprio foco.
+
           Para testar o G'nome, coloque pontos em INT. Com 30 INT,
           selecione o ícone do Copter no Tinker para tentar montá-lo.
           GUIDE explica as receitas e SPELLS mostra o custo dos feitiços.
