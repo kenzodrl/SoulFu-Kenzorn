@@ -12,6 +12,13 @@ asset=json.loads(Path(__file__).with_name("bear_mesh.json").read_text())
 verts,faces,colors=asset["v"],asset["f"],asset["c"]
 assert 400<len(verts)<4000 and 500<len(faces)<4500 and 1<=len(colors)<=16
 
+def signed_six_volume(face):
+    a,b,c=map(verts.__getitem__,face[:3])
+    return (a[0]*(b[1]*c[2]-b[2]*c[1])
+           -a[1]*(b[0]*c[2]-b[2]*c[0])
+           +a[2]*(b[0]*c[1]-b[1]*c[0]))
+assert sum(signed_six_volume(f) for f in faces if f[4]==0)>0
+
 # DDD's first frame doubles as bind pose. Same joint indices and two-weight
 # encoding as the shipped quadruped, refit to the new mesh's feet and muzzle.
 bind=[
@@ -100,8 +107,10 @@ for group,flags in ((0,16),(1,64|16|4)):
     base.extend(pack(">BBBH",1,flags,255,len(layer)))
     for a,b,c,m,g in layer:
         assert len({a,b,c})==3 and min(a,b,c)>=0 and max(a,b,c)<len(verts) and 0<=m<len(colors)
-        # SoulFu treats clockwise triangles as front faces.
-        base.extend(pack(">6H",a,m,c,m,b,m))
+        # Source Wuff geometry encloses positive signed volume in native
+        # coordinates. The two-axis rotation in extract_bear_mesh preserves that
+        # order; reversing it would put the black expanded backfaces in front.
+        base.extend(pack(">6H",a,m,b,m,c,m))
 base.extend(b"\0\0")
 base.extend(bone_table)
 new=head+base+b"".join(frames)
