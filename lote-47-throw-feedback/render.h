@@ -1,0 +1,110 @@
+// Render the four thrown weapons with their equipped RDY geometry/materials.
+// Keep the native particle for hit and lifetime logic; only replace its draw.
+static unsigned char *kz_thrown_resource(char *name, int type) {
+    unsigned char *entry=sdf_find_filetype(name,type);
+    return entry?sdf_index_get_data(entry):NULL;
+}
+// Lookup once per game frame. Most particles are not weapons; don't scan
+// the entire SDF index for every dust/spark particle drawn.
+static unsigned char *kz_thrown_script(void) {
+    static unsigned char *script;
+    static unsigned int frame;
+    static unsigned char initialized;
+    if(!initialized || frame!=main_game_frame){
+        script=kz_thrown_resource("KZPTHROW",SDF_FILE_IS_RUN);
+        frame=main_game_frame;initialized=1;
+    }
+    return script;
+}
+static int kz_throw_visual_assets(unsigned item,unsigned char **model,unsigned char **tex) {
+    char *model_name, *texture_name;
+    if(item==30 || item==31) {
+        model_name=item==31?"BAXE":"HATCHET";
+        texture_name=item==31?"RED":"ORANGE";
+        tex[0]=kz_thrown_resource("STEEL",SDF_FILE_IS_RGB);
+        tex[1]=kz_thrown_resource("=PICK",SDF_FILE_IS_RGB);
+        tex[2]=kz_thrown_resource("LITESWIP",SDF_FILE_IS_RGB);
+        tex[3]=kz_thrown_resource(texture_name,SDF_FILE_IS_RGB);
+    } else if(item==32 || item==4) {
+        model_name=item==4?"KZLANCE":"KZSPEAR";
+        tex[0]=kz_thrown_resource(model_name,SDF_FILE_IS_RGB);
+        tex[1]=tex[2]=tex[3]=kz_thrown_resource("WHITE",SDF_FILE_IS_RGB);
+    } else return 0;
+    *model=kz_thrown_resource(model_name,SDF_FILE_IS_RDY);
+    tex[4]=(unsigned char*)(uintptr_t)0xffffff;
+    return *model && tex[0] && tex[1] && tex[2] && tex[3];
+}
+// World rotation with model Z along the spear's shaft; axe rotates around
+// its transverse axis. Unit basis retains native world model dimensions.
+static void kz_throw_visual_matrix(const unsigned char *p,unsigned item,float m[12]) {
+    const float *pos=(const float*)p, *vel=(const float*)(p+24);
+    float yaw;
+    const float xy=sqrtf(vel[0]*vel[0]+vel[1]*vel[1]);
+    unsigned short spin;memcpy(&spin,p+56,2);
+    yaw=(float)spin*(2.0f*PI/65536.0f);
+    float fx=xy>0.001f?vel[0]/xy:cosf(yaw), fy=xy>0.001f?vel[1]/xy:sinf(yaw);
+    float horizontal=1.0f, vertical=0.0f;
+    if(item==30 || item==31) {
+        horizontal=sinf(yaw);vertical=cosf(yaw);
+    } else if(p[73]!=3 && p[73]!=4) {
+        const float speed=sqrtf(xy*xy+vel[2]*vel[2]);
+        if(speed>0.001f){horizontal=xy/speed;vertical=vel[2]/speed;}
+    }
+    // right, front=cross(up,right), up; all are orthonormal.
+    m[0]=-fy; m[1]=fx; m[2]=0;
+    m[3]=-vertical*fx; m[4]=-vertical*fy; m[5]=horizontal;
+    m[6]=horizontal*fx; m[7]=horizontal*fy; m[8]=vertical;
+    m[9]=pos[0];m[10]=pos[1];m[11]=pos[2];
+    if((item==32 || item==4) && p[73]==3) {
+        const float floor=room_heightmap_height(roombuffer,pos[0],pos[1])+0.22f;
+        if(m[11]<floor)m[11]=floor;
+    }
+}
+// The native hand-bone matrix can have non-unit scale along the grip.
+// Reuse its three column lengths so a projectile has precisely the same
+// scale as the held model, including different character body sizes.
+static void kz_throw_grip_scale(const unsigned char *p,float m[12]) {
+    unsigned short owner;memcpy(&owner,p+76,2);
+    if(owner>=MAX_CHARACTER || !main_character_on[owner] ||
+       !temp_character_bone_frame[owner] || p[71]>1)return;
+    unsigned char *actor=main_character_data[owner];
+    unsigned char *base=model_slot_get_ptr(actor+256);
+    if(!base)return;
+    float saved[12];unsigned char bones[8];
+    memcpy(saved,script_matrix,sizeof saved);
+    memcpy(bones,temp_character_bone_number,sizeof bones);
+    render_fill_temp_character_bone_number(base);
+    const unsigned bone=temp_character_bone_number[1+p[71]];
+    if(bone<255){
+        script_matrix_good_bone(bone,temp_character_bone_frame[owner],actor);
+        for(int i=0;i<3;i++){
+            const float *v=script_matrix+3*i;
+            float scale=sqrtf(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);
+            if(scale>0.01f && scale<4.0f)for(int d=0;d<3;d++)m[3*i+d]*=scale;
+        }
+    }
+    memcpy(script_matrix,saved,sizeof saved);
+    memcpy(temp_character_bone_number,bones,sizeof bones);
+}
+static int kz_throw_draw_3d(unsigned char *p) {
+    if(!kz_item_record(p,main_particle_data[0],PARTICLE_SIZE,MAX_PARTICLE))return 0;
+    unsigned index=(unsigned)(((uintptr_t)p-(uintptr_t)main_particle_data[0])/PARTICLE_SIZE);
+    const unsigned char *script=kz_thrown_script();
+    if(!script || main_particle_script_start[index]!=script)return 0;
+    unsigned item=kz_item_get(p,KZ_SHOT_THROWN);
+    if(!p[79])return 1;
+    unsigned char *model=NULL,*tex[5];
+    if(!kz_throw_visual_assets(item,&model,tex))return 0;
+    float m[12];kz_throw_visual_matrix(p,item,m);kz_throw_grip_scale(p,m);
+    unsigned char *old=onscreen_joint_character_data;
+    unsigned char old_active=onscreen_joint_active;
+    onscreen_joint_character_data=p;
+    onscreen_joint_active=FALSE;
+    display_cull_on();display_zbuffer_write_on();display_blend_off();
+    render_generate_model_world_data(model,1,m,fourthbuffer);
+    render_rdy(model,1,WIN_3D_MODEL,tex,255,fourthbuffer,0,0);
+    display_depth_scene();display_texture_on();
+    display_cull_off();display_zbuffer_write_off();display_blend_trans();
+    onscreen_joint_character_data=old;onscreen_joint_active=old_active;
+    return 1;
+}

@@ -32,8 +32,48 @@ static void qa_throwkit(FILE *log,int id){
     main_game_frame+=16;kz_throw_button(id,BUTTON_UNPRESS,1,0);
     if(a[198]&2)exit(716);
     a[86]=40;kz_throw_button(id,BUTTON_PRESS,1,0);
-    main_game_frame+=16;kz_throw_button(id,BUTTON_UNPRESS,1,0);
+    main_game_frame+=29;kz_throw_sync(0,id);
+    if(a[198]&2)exit(717);
+    main_game_frame++;kz_throw_sync(0,id);
     if(!(a[198]&2) || kz_throw_read(id,3)!=1 || kz_throw_read(id,3)!=2)exit(717);
+    a[198]=0;kz_throw_button(id,BUTTON_UNPRESS,1,0);
+    if(a[198]&2)exit(717); // release after the auto-throw cannot melee or throw again
+    unsigned char *script=kz_thrown_resource("KZPTHROW",SDF_FILE_IS_RUN);
+    if(!script)exit(725);
+    unsigned char *shot=obj_spawn(PARTICLE,xyz[0],xyz[1],xyz[2]+2,script,MAX_PARTICLE);
+    if(!shot)exit(725);
+    unsigned slot=(unsigned)(((uintptr_t)shot-(uintptr_t)main_particle_data[0])/PARTICLE_SIZE);
+    unsigned short owner=id;memcpy(shot+76,&owner,2);shot[71]=1;shot[79]=255;
+    kz_item_set(shot,KZ_SHOT_THROWN,4);
+    if(!kz_throw_read(id,9) || !kz_throw_read(id,5) || !kz_throw_spear_live(id,1,4))exit(726);
+    shot[73]=2;shot[67]=EVENT_HIT_FLOOR;
+    fast_run_script(script,FAST_FUNCTION_EVENT,shot);
+    if(shot[73]!=3 || shot[79]!=255 || !main_particle_on[slot])exit(727);
+    shot[67]=EVENT_TIMER;fast_run_script(script,FAST_FUNCTION_EVENT,shot);
+    if(shot[73]!=4 || shot[79]!=0 || !main_particle_on[slot])exit(728);
+    kz_throw_sync(0,id);if(!kz_throw_read(id,5))exit(728);
+    shot[67]=EVENT_TIMER;fast_run_script(script,FAST_FUNCTION_EVENT,shot);
+    if(main_particle_on[slot])exit(729);
+    kz_throw_sync(0,id);if(kz_throw_read(id,5))exit(729);
+    // Every projectile uses exactly the equipped RDY and material resources,
+    // not the old sprite representation. Check orientation has no scaling.
+    const int visual_ids[]={30,31,32,4};
+    memset(kz_throw_p,0,sizeof kz_throw_p);
+    for(int k=0;k<4;k++){
+        kz_item_set(a,KZ_RIGHT,visual_ids[k]);kz_throw_sync(0,id);kz_throw_sync(0,id);
+        fast_run_script(main_character_script_start[id],FAST_FUNCTION_MODELSETUP,a);
+        unsigned char *model=NULL,*tex[5],*hand[5];
+        if(!kz_throw_visual_assets(visual_ids[k],&model,tex) || model!=model_slot_get_ptr(a+544))exit(730);
+        model_slot_resolve_textures(a+544,hand);
+        for(int t=0;t<5;t++)if(tex[t]!=hand[t])exit(730);
+        unsigned char pose[PARTICLE_SIZE]={0};float velocity[3]={1.0f,0.4f,-0.2f},matrix[12];
+        memcpy(pose+24,velocity,12);kz_throw_visual_matrix(pose,visual_ids[k],matrix);
+        for(int j=0;j<3;j++)for(int m=0;m<3;m++){
+            float dot=0;for(int d=0;d<3;d++)dot+=matrix[j*3+d]*matrix[m*3+d];
+            if(fabsf(dot-(j==m?1.0f:0.0f))>0.0001f)exit(731);
+        }
+    }
+    fprintf(log,"PASS throw feedback: spear fires at 30 held ticks, release does not repeat, lands, vanishes and recovers; four native RDY and material slots equal equipped models\n");fflush(log);
     // Modern Priest can own the old Kiss position without automatic deletion.
     qa_field_clear();a=qa_field_spawn("CPLAYER",2,TEAM_GOOD,id,xyz);
     a[83]=8;a[85]=8;a[230]=4;
@@ -81,8 +121,8 @@ static void qa_throw_motion(FILE *log,int id){
                 if(tick%3==1 && distance<144.f)character_button_function(id,BUTTON_PRESS,1,0);
                 if(tick%3==2)character_button_function(id,BUTTON_UNPRESS,1,0);
             }else{
-                if(tick%18==1 && distance<225.f){character_button_function(id,BUTTON_PRESS,1,0);held=1;}
-                if(held&&tick%18==15){character_button_function(id,BUTTON_UNPRESS,1,0);held=0;}
+                if(tick%42==1 && distance<225.f){character_button_function(id,BUTTON_PRESS,1,0);held=1;}
+                if(held&&tick%42==15){character_button_function(id,BUTTON_UNPRESS,1,0);held=0;}
             }
             if(global_luck_timer)global_luck_timer--;
             character_update_all();character_collide_all();particle_update_all();
