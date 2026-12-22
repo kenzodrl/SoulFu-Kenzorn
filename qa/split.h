@@ -10,6 +10,7 @@
 //   twins, same (all views with one camera, then compare the pictures)   kill P   mousedown   mouseup   ride P SCRIPT (a vehicle under hero P)   window W H   fault (the graphics refuse the next layout)
 //   foe SCRIPT X Y       a monster in the room
 //   trace on|off         one line for each tick in trace.log: state of the game, not of the camera
+//   fullscreen   focus 0|1 (Alt+Tab)
 //   visit WHERE          the party goes to a room: water, lava, sand, or the start of its name
 //   extra                one random number too many: the traces must then differ
 //   bench NAME N         time of N frames, in bench.log
@@ -177,6 +178,25 @@ static int qa_split_command(const char *word, const char *rest) {
         if(!made) return 0;
         made[78]=h[78];
         at[2]+=14.f; memcpy(h,at,sizeof at);
+        return 1;
+    }
+    if(!strcmp(word,"fullscreen")) {
+        SDL_Window *window=SDL_GetWindowFromID(1);
+        SDL_Event e={0};
+        SDL_SetWindowFullscreen(window,SDL_WINDOW_FULLSCREEN_DESKTOP);
+        display_full_screen=TRUE;
+        SDL_GL_GetDrawableSize(window,&w,&h);
+        e.type=SDL_WINDOWEVENT; e.window.event=SDL_WINDOWEVENT_RESIZED; e.window.windowID=1;
+        e.window.data1=w; e.window.data2=h;
+        SDL_PushEvent(&e);
+        return 1;
+    }
+    if(!strcmp(word,"focus") && sscanf(rest,"%d",&p)==1) {
+        // Alt+Tab as the system tells it: focus 0 leaves, focus 1 comes back.
+        SDL_Event e={0};
+        e.type=SDL_WINDOWEVENT; e.window.windowID=1;
+        e.window.event=p?SDL_WINDOWEVENT_FOCUS_GAINED:SDL_WINDOWEVENT_FOCUS_LOST;
+        SDL_PushEvent(&e);
         return 1;
     }
     if(!strcmp(word,"visit")) {
