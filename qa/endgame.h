@@ -3,7 +3,7 @@
 // forced hits, artificial target HP, or post-spawn teleports.
 typedef struct {const char *name;int cls,kind;} QaEndKit;
 static const QaEndKit qa_end_kits[]={
-    {"GnomeSniper",3,0}
+    {"GnomeSniperGuardian",3,0}
 };
 typedef struct {const char *script;unsigned subtype,team;} QaEndFoe;
 typedef struct {const char *name,*source;int count;QaEndFoe foes[3];} QaEndLayout;
@@ -134,7 +134,8 @@ static int qa_endgame(FILE *log,int id,int layout) {
                 a[245]=KZ_PRIEST_RITE;break;
             case 3:
                 qa_end_stat(a,88,50,&pts);qa_end_stat(a,87,50,&pts);qa_end_stat(a,86,50,&pts);
-                a[243]=k->kind==2?8:k->kind==1?133:132;a[242]=184;a[218]=12;a[219]=6;
+                a[243]=132;a[242]=184;a[218]=12;a[219]=6;
+                a[94]|=(2<<5);a[95]=(a[95]&~28)|(5<<2); // crafted, legally unlocked Guardian hat at level 10/INT 50
                 if(k->kind==2){
                     // 12 real Gonne bullets: stack 20 = 10, stack 28 = 2.
                     for(int i=224;i<240;i++)if(a[i]>=20 && a[i]<30)a[i]=0;
