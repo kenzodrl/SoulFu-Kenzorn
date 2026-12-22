@@ -1,7 +1,7 @@
 """Pilot the stock Wuff and Tranch rigs without replacing the player actor."""
 from pathlib import Path
 from shutil import copyfile
-import sys
+import sys, runpy
 root=Path(sys.argv[1])
 src,data=root/"source",root/"datadir"
 
@@ -40,8 +40,8 @@ raw=p.read_bytes()
 begin=raw.index(b"// Give character velocity for next time, based on frame")
 anchor=b"                    vely = (vely + (vely*dexterity*0.02f));"
 at=raw.index(anchor,begin)+len(anchor)
-p.write_bytes(raw[:at]+b"\n                    if(character_data[204]==8 && character_data[218]==1 && character_data[65]==ACTION_WALK)"
-    b"\n                    { velx*=1.22f; vely*=1.22f; }"+raw[at:])
+p.write_bytes(raw[:at]+b"\n                    if(character_data[204]==8 && character_data[218] && character_data[65]==ACTION_WALK)"
+    b"\n                    { const float pace=character_data[218]==1?1.42f:2.25f; velx*=pace; vely*=pace; }"+raw[at:])
 
 p=data/"CPLAYER.SRC"
 sub(p, "  int openfile, offset\n  self = FindSelf()", "  int openfile, offset, form, colors\n  self = FindSelf()")
@@ -52,8 +52,10 @@ sub(p, "  // Animations (bones)", '''  if(self.class == CLASS_DRUID)
       self.eqcol01 = 0
       if(form == 1)
         CWUFF.ModelSetup()
+        ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDWOLF.RDY")
       else
         CTRANCH.ModelSetup()
+        ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDSPID.RDY")
       self.eqcol01 = colors
       return TRUE
 
@@ -107,4 +109,6 @@ sub(p,"        memcpy(a->data,main_character_data[i],sizeof a->data);",
             memset(a->data+178,0,2);
             a->data[198]=a->data[199]=0;
         }''')
+sys.argv=[str(here/"motion_art.py"),str(data)]
+runpy.run_path(str(here/"motion_art.py"),run_name="__main__")
 print("WILDSHAPE: native Wuff and Tranch rigs, strength gates and stat damage")
