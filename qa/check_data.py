@@ -6,20 +6,20 @@ data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
 src = {p.stem for p in data.glob('*.SRC')}
 run = {p.stem for p in data.glob('*.RUN') if p.stat().st_size}
-assert src == run and len(run) == 269, (len(src), len(run), src ^ run)
-assert {'KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB'} <= run
+assert src == run and len(run) == 270, (len(src), len(run), src ^ run)
+assert {'KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB','KZDFIRE'} <= run
 assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX','=KPFRAME.PCX','=KPFOCUS.PCX','=KPWGLO.PCX','=KPBGLO.PCX'} <= {p.name for p in data.glob('*.PCX')}
 assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
-assert len(list(data.glob('*.DDD'))) == 279
+assert len(list(data.glob('*.DDD'))) == 281
 assert len(list(data.glob('KZ*.JPG'))) == 20
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 269 script pairs, 20 menu tiles, 146 rooms, 279 models')
+print(f'Kenzorn {version}: 270 script pairs, 20 menu tiles, 146 rooms, 281 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -77,7 +77,7 @@ assert b'KZWHEEL.PLAN' in (data/'ITINKER.RUN').read_bytes()
 assert b'Workshop open' not in (data/'KZGEAR.RUN').read_bytes()
 print('Single-release Tinker wheel: 24 original keyed images and native draw/commit links')
 
-for model in ("KZDWOLF","KZDSPID","KZDBEAR"):
+for model in ("KZDWOLF","KZDSPID","KZDBEAR","KZDBAT","KZDDRACO"):
     assert (data/(model+".DDD")).is_file() and (model+".RDY").encode() in (data/"CPLAYER.RUN").read_bytes()
 
 bear=(data/"KZDBEAR.DDD").read_bytes()
@@ -92,7 +92,7 @@ assert bear_atlas[8:12]==bytes([63,0,63,0]) and bear_atlas[-769]==12
 assert not (data/"=KZBEAR.PCX").exists()
 
 # Wildshape wheel symbols use the same indexed size, keyed transparency and stock focus/lock system.
-for sym in ("=KDWWOLF","=KDWSPID","=KDWBEAR"):
+for sym in ("=KDWWOLF","=KDWSPID","=KDWBEAR","=KDWBAT","=KDWDRAC"):
     pcx=(data/(sym+".PCX")).read_bytes()
     assert pcx[0]==10 and pcx[8:12]==bytes((31,0,31,0))
     assert (sym+".RGB").encode() in (data/"KZDRUID.RUN").read_bytes()

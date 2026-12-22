@@ -56,6 +56,13 @@ if ($DruidFocusOnly) {
     if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS Wildshape Wuff and Tranch rigs' -Quiet)) { throw 'Missing Wildshape evidence' }
     if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS Wildshape motion:' -Quiet)) { throw 'Missing new Wildshape movement evidence' }
     if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS Wildshape web' -Quiet)) { throw 'Missing new Wildshape web evidence' }
+    foreach ($form in @(3,1,2,4,5)) {
+        if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape live landing form=${form}:" -Quiet)) { throw "Missing live landing evidence for form $form" }
+    }
+    foreach ($form in @(4,5)) {
+        if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape late form=$form requires" -Quiet)) { throw "Missing late form gate $form" }
+        if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape late form=$form attack" -Quiet)) { throw "Missing late form attack $form" }
+    }
     if (!(Select-String -Path "$dir/load-druid.log" -Pattern '^PASS ninth class survived' -Quiet)) { throw 'Missing Druid reload' }
     return
 }

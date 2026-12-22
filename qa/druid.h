@@ -1,3 +1,19 @@
+// Select native radial direction through the real Special II input adapter.
+static void qa_druid_select_xy(unsigned id,float dx,float dy,unsigned expected){
+    unsigned char *a=main_character_data[id];
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    player_device_xy[0][0]=player_device_xy[0][1]=0.f;
+    player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
+    kz_druid_input(0,id);
+    main_game_frame+=KZ_SHAPE_HOLD;
+    player_device_xy[0][0]=dx; player_device_xy[0][1]=dy;
+    kz_druid_input(0,id);
+    if(!a[218] && kz_druid_read(id,0)!=(int)expected)exit(668);
+    player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
+    kz_druid_input(0,id);
+    player_device_xy[0][0]=player_device_xy[0][1]=0.f;
+}
 static void qa_druid_select(unsigned id,float direction) {
     unsigned char *a=main_character_data[id];
     a[65]=a[66]=ACTION_STAND;
@@ -193,5 +209,69 @@ static void qa_druid_bear(FILE *trace,unsigned id){
        main_character_data[targets[2]][82]!=99)exit(657);
     for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
     fprintf(trace,"PASS Wildshape Bear: 25 STR, no heal, tougher hide, ground slam once in a small area\n");
+    fflush(trace);
+}
+
+static void qa_druid_late_gates(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    const unsigned hp=a[82], armor=a[247], weapon=a[243];
+    qa_druid_select_xy(id,0.f,0.f,0);
+    if(a[218])exit(669);
+    for(unsigned form=4;form<=5;form++){
+        const unsigned threshold=form==4?35:45;
+        const float dx=form==4?-.8f:.8f;
+        main_game_frame+=KZ_SHAPE_RECOVER+1;
+        a[86]=(unsigned char)(threshold-1);
+        qa_druid_select_xy(id,dx,.8f,form);
+        if(a[218])exit(670);
+        a[86]=(unsigned char)threshold;
+        qa_druid_select_xy(id,dx,.8f,form);
+        if(a[218]!=form || a[82]!=hp || a[83] || a[84] || a[85] || a[247]!=armor || a[243]!=weapon)exit(671);
+        const unsigned char *anim=model_slot_get_ptr(a+256);
+        if(anim!=kz_lookup((const KzByte*)(form==4?"KZDBAT\0":"KZDDRACO"),SDF_FILE_IS_RDY))exit(679);
+        if(!anim || kz_tame_u16(anim+6+2*ACTION_STAND)==65535 ||
+           kz_tame_u16(anim+6+2*ACTION_BASH_RIGHT)==65535)exit(672);
+        const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+        const float fwd=1.f,zero=0.f;
+        memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
+        const unsigned near_id=qa_tame_actor("CRAT",x+2.4f,y+.45f,z,TEAM_MONSTER);
+        const unsigned side=qa_tame_actor("CRAT",x+2.4f,y-1.25f,z,TEAM_MONSTER);
+        const unsigned rear=qa_tame_actor("CRAT",x-2.2f,y,z,TEAM_MONSTER);
+        const unsigned ally=qa_tame_actor("CRAT",x+2.0f,y+.90f,z,TEAM_GOOD);
+        const unsigned foes[]={near_id,side,rear,ally};
+        for(unsigned k=0;k<4;k++){
+            unsigned char *c=main_character_data[foes[k]];
+            memset(c+97,0,7);c[80]=99;c[82]=99;
+        }
+        main_game_frame+=60;
+        a[65]=a[66]=ACTION_STAND;
+        kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+        if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(675);
+        main_game_frame+=form==4?5:12;
+        kz_druid_strike(kz_druid_p,id);
+        const unsigned hit=main_character_data[near_id][82];
+        if(hit>=99 || main_character_data[rear][82]!=99 || main_character_data[ally][82]!=99)exit(676);
+        if(form==5 && main_character_data[side][82]>=99)exit(677);
+        kz_druid_strike(kz_druid_p,id);
+        if(main_character_data[near_id][82]!=hit)exit(678);
+        main_game_frame+=60;
+        a[65]=a[66]=ACTION_STAND;
+        kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+        if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(680);
+        main_game_frame+=form==4?4:9;
+        kz_druid_strike(kz_druid_p,id);
+        if(main_character_data[near_id][82]>=hit)exit(681);
+        if(main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99)exit(682);
+        for(unsigned k=0;k<4;k++)obj_destroy(main_character_data[foes[k]]);
+        memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+        fprintf(trace,"PASS Wildshape late form=%u attack respects hostile target and single hit\n",form);
+        fprintf(trace,"PASS Wildshape late form=%u requires %u STR and preserves HP, gear and zero mana\n",form,threshold);
+        qa_druid_select_xy(id,0.f,0.f,0);
+        if(a[218])exit(673);
+    }
+    main_game_frame+=KZ_SHAPE_RECOVER+1;
+    a[86]=50;
+    qa_druid_select_xy(id,0.f,-1.f,3);
+    if(a[218]!=3)exit(674);
     fflush(trace);
 }

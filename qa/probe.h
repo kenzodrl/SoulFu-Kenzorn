@@ -217,6 +217,7 @@ static void qa_tick(void) {
             qa_image("druid-town.bmp");
             qa_druid_forms(trace,id);
             qa_druid_bear(trace,id);
+            qa_druid_late_gates(trace,id);
             QA_NEXT(71,"ninth class started with STR, HP, low DEX and no mana");
             break;
         }
@@ -266,6 +267,8 @@ static void qa_tick(void) {
     case 71:
         if(ready && main_game_frame-ticks>30 && kz_druid_stable(actor)){
             if(druid_jump_cycle==0 && actor[218]==KZ_BEAR)qa_image("druid-bear-retro.bmp");
+            if(actor[218]==4)qa_image("druid-bat.bmp");
+            if(actor[218]==5)qa_image("druid-draco.bmp");
             druid_jump_floor=kz_tame_float(actor+8);
             druid_airborne=0;
             if(!kz_druid_button(id,BUTTON_PRESS,2) || actor[65]!=ACTION_JUMP_BEGIN||
@@ -277,6 +280,8 @@ static void qa_tick(void) {
         if(ready){
             if(kz_tame_float(actor+8)>druid_jump_floor+.15f){
                 if(!druid_airborne && actor[218]==KZ_BEAR)qa_image("druid-bear-jump.bmp");
+                if(!druid_airborne && actor[218]==4)qa_image("druid-bat-air.bmp");
+                if(!druid_airborne && actor[218]==5)qa_image("druid-draco-air.bmp");
                 druid_airborne=1;
             }
             if(druid_airborne && kz_druid_stable(actor)){
@@ -286,7 +291,7 @@ static void qa_tick(void) {
                 fflush(trace);
                 const unsigned before=actor[65];
                 if(!kz_druid_button(id,BUTTON_PRESS,1) || actor[65]==before)exit(661);
-                if(++druid_jump_cycle>=3){
+                if(++druid_jump_cycle>=5){
                     qa_druid_select(id,0.f);
                     if(actor[218])exit(665);
                     main_game_frame+=KZ_SHAPE_RECOVER;
@@ -298,10 +303,12 @@ static void qa_tick(void) {
                 qa_druid_select(id,0.f);
                 if(actor[218])exit(662);
                 main_game_frame+=KZ_SHAPE_RECOVER;
-                qa_druid_select(id,druid_jump_cycle==1?-1.f:1.f);
-                if(actor[218]!=(druid_jump_cycle==1?KZ_WOLF:KZ_SPIDER))exit(663);
+                const unsigned next=druid_jump_cycle==1?1:druid_jump_cycle==2?2:druid_jump_cycle==3?4:5;
+                const float dx=(next==1||next==4)?-.8f:.8f;
+                qa_druid_select_xy(id,dx,next>=4?.8f:0.f,next);
+                if(actor[218]!=next)exit(663);
                 QA_NEXT(71,"next animal form");
-            } else if(main_game_frame-ticks>175)exit(664);
+            } else if(main_game_frame-ticks>250)exit(664);
         }
         break;
     case 73:

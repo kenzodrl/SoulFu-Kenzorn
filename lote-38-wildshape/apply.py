@@ -17,6 +17,7 @@ for name in ("form","engine"):
     copyfile(here/(name+".h"),src/("kz_druid_"+name+".h"))
 copyfile(here/"wheel.src",data/"KZDRUID.SRC")
 copyfile(here/"web.src",data/"KZDWEB.SRC")
+copyfile(here/"draco_fx.src",data/"KZDFIRE.SRC")
 for p in (src/"runsrc.c",data/"DEFINE.TXT"):
     assert not any(len(l.split())>2 and l.startswith(b"#define SYS_") and l.split()[2]==b"247" for l in p.read_bytes().splitlines())
     sub(p,"#define SYS_PRIESTWHEEL","#define SYS_DRUIDFORM              247\n#define SYS_PRIESTWHEEL")
@@ -42,7 +43,7 @@ begin=raw.index(b"// Give character velocity for next time, based on frame")
 anchor=b"                    vely = (vely + (vely*dexterity*0.02f));"
 at=raw.index(anchor,begin)+len(anchor)
 p.write_bytes(raw[:at]+b"\n                    if(character_data[204]==8 && character_data[218] && character_data[65]==ACTION_WALK)"
-    b"\n                    { const float pace=character_data[218]==1?1.42f:character_data[218]==3?.86f:2.25f; velx*=pace; vely*=pace; }"+raw[at:])
+    b"\n                    { const float pace=character_data[218]==1?1.42f:character_data[218]==3?.86f:character_data[218]==4?2.40f:character_data[218]==5?1.10f:2.25f; velx*=pace; vely*=pace; }"+raw[at:])
 
 sub(src/"damage.c","            resistance = (signed char) character_data[97+DAMAGE_WOUND];",
     "            if(damage_amount && !friendly_fire && (damage_type==DAMAGE_EDGE || damage_type==DAMAGE_BASH) &&\n"
@@ -78,7 +79,7 @@ p=data/"CPLAYER.SRC"
 sub(p, "  int openfile, offset\n  self = FindSelf()", "  int openfile, offset, form, colors\n  self = FindSelf()")
 sub(p, "  // Animations (bones)", '''  if(self.class == CLASS_DRUID)
     form = FileReadByte(self, 218)
-    if(form >= 1 && form <= 3)
+    if(form >= 1 && form <= 5)
       colors = self.eqcol01
       self.eqcol01 = 0
       if(form == 1)
@@ -93,8 +94,21 @@ sub(p, "  // Animations (bones)", '''  if(self.class == CLASS_DRUID)
           ModelAssign(self+MODEL_BASE_TEX0, "FILE:KZBEAR.RGB")
           ModelAssign(self+MODEL_BASE_TEX1, "FILE:KZBEAR.RGB")
         else
-          CTRANCH.ModelSetup()
-          ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDSPID.RDY")
+          if(form == 2)
+            CTRANCH.ModelSetup()
+            ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDSPID.RDY")
+          else
+            ModelAssign(self+MODEL_HEAD_FILE, NULL)
+            ModelAssign(self+MODEL_CHEST_FILE, NULL)
+            ModelAssign(self+MODEL_LEFT_FILE, NULL)
+            ModelAssign(self+MODEL_RIGHT_FILE, NULL)
+            if(form == 4)
+              CBAT.ModelSetup()
+              ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDBAT.RDY")
+            else
+              self.eqcol01 = 64
+              CDRAGON.ModelSetup()
+              ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDDRACO.RDY")
       self.eqcol01 = colors
       return TRUE
 
@@ -165,6 +179,7 @@ sub(p,"        memcpy(a->data,main_character_data[i],sizeof a->data);",
             a->data[198]=a->data[199]=0;
         }''')
 sys.argv=[str(here/"bear_art.py"),str(data)]
-runpy.run_path(str(here/"bear_art.py"),run_name="__main__")
+bear=runpy.run_path(str(here/"bear_art.py"),run_name="__main__")
+runpy.run_path(str(here/"flight_art.py"))["write_forms"](data,bear["motion"]["model_parts"])
 runpy.run_path(str(here/"wheel_art.py"))["write_icons"](data)
 print("WILDSHAPE: native Wuff and Tranch rigs, strength gates and stat damage")

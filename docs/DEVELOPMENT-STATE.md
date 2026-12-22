@@ -1,6 +1,12 @@
 # SoulFu: Kenzorn — development state
 
-## Current work — 20 December 2026
+## Current Druid integration — 22 December 2026
+
+The last verified portable Windows x64 build is **v0.34.7** from [c10c6652](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/c10c6652c8c586a3992a4e9df924c817d9e15e0f), [Windows run 50967432320](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50967432320). All 109 integrated checks passed; live jump/landing and attacks for Wolf, Spider and Bear, save/reload and radial cancellation were verified. The new opaque Bear texture removed the erroneous black patches in the actual game captures.
+
+The **lote-44-druid-complete** integration candidate targets **v0.35.0** with Bat and Draco at 35/45 Strength respectively, using adapted existing animal models and form-specific native controls. The full five-form radial, gated form transition, safe landing, attacks, damage area, inventory and saves are covered by the focused regression. The candidate is not final until its GitHub run and capture review pass. Physical controller/co-op and aesthetic playtesting remain manual; the main branch and historical releases are unchanged.
+
+## Historical work — 20 December 2026
 
 The active integration branch is **lote-28-collector-guardian**. The last full campaign audit below covers the v0.27.0 base. The verified Windows x64 test package **v0.27.0** comes from [78f2ae27](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/78f2ae27780735437ad667f4a77adfb16e8c6d73) and [Windows run 50699659206](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50699659206). The [portable artifact 17395033878](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50699659206/artifacts/17395033878) wraps the playable ZIP. Extract the inner ZIP to one folder and run soulfu.exe. The 1.0 decision remains open.
 

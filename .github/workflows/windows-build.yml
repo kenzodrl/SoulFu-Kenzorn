@@ -34,6 +34,7 @@ on:
       - fix/druid-landing-swipe
       - lote-42-druid-retro-bear
       - lote-43-druid-polish
+      - lote-44-druid-complete
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -283,13 +284,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.34.7'
+          test "$(cat ../qa/VERSION)" = '0.35.0'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf soulfu.jpg Chest.ico dist/
           python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.34.7 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.35.0 — pacote de teste Windows 64-bit
 
           Direção de SoulFu: Kenzorn: Kenzo Luckmann.
           SoulFu original criado por Aaron Bishop. Veja os créditos completos
@@ -395,14 +396,14 @@ jobs:
           SAVE*.DAT são mantidos separados e não são importados.
 
           Druid é a nona classe: vida e força altas, pouca destreza e sem mana.
-          Equipe Talk num botão Special. Toque para falar normalmente.
-          Segure o botão, aponte para a esquerda (Wolf, 13 STR) ou direita
-          (Spider, 20 STR), depois solte para confirmar. Em forma animal,
-          um toque no mesmo botão volta à forma humana.
-          Lobo: esquerda, mordida com bote e recuperação; direita, patada.
-          Aranha: esquerda, bote; direita, teia de média distância em área.
-          Os pulos normais também melhoraram. Escudos não equipam.
-          As formas são experimentais e voltam a humano ao recarregar ou trocar de sala.
+          Segure Special II, aponte para a transformação e solte para confirmar:
+          Wolf (esquerda, 13 STR), Spider (direita, 20 STR), Bear (acima, 25 STR),
+          Bat (inferior esquerda, 35 STR), Draco (inferior direita, 45 STR).
+          Em forma animal, toque Special II para voltar à forma humana em solo.
+          Lobo: mordida com bote e patada. Aranha: bote e teia em área.
+          Urso: patada e impacto no chão. Morcego: mobilidade. Draco: dano em área.
+          Ataques animais escalam com força, armadura continua válida.
+          Escudos não equipam. As formas voltam a humano ao recarregar ou trocar de sala.
 
           Este pacote é uma compilação de teste. A execução em diferentes
           computadores Windows ainda precisa ser validada.
@@ -411,14 +412,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.34.7-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.34.7-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.35.0-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.35.0-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.34.7-Windows-x64-PORTABLE' }}
-          path: source-tree/SoulFu-Kenzorn-v0.34.7-Windows-x64-PORTABLE.zip
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.35.0-Windows-x64-PORTABLE' }}
+          path: source-tree/SoulFu-Kenzorn-v0.35.0-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -444,15 +445,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.34.7-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.35.0-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.34.7-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.35.0-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.34.7') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.35.0') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {
@@ -590,7 +591,7 @@ jobs:
             combat/VERSION
           if-no-files-found: warn
       - name: Verify ninth class creation and reload
-        if: ${{ (github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish') }}
+        if: ${{ (github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -DruidFocusOnly
       - name: Run integrated gameplay, saves, camera, text and mixer checks
