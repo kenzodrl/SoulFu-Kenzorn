@@ -52,6 +52,18 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     player_device_xy[0][0]=0.f;
     const float none=0.f;
     memcpy(a+24,&none,4);memcpy(a+32,&none,4);
+    main_game_frame+=25;a[65]=a[66]=ACTION_STAND;
+    if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT ||
+       !a[219] || kz_tame_float(a+24)<.7f)exit(644);
+    main_game_frame+=5;
+    kz_druid_strike(kz_druid_p,id);
+    if(enemy[82]!=91)exit(645);
+    const unsigned char before=a[82];
+    damage_character(id,DAMAGE_EDGE,4,0,TEAM_MONSTER);
+    if(a[82]>=before)exit(646);
+    a[82]=(unsigned char)hp;
+    a[219]=0;
+    main_game_frame+=30;
     a[243]=(unsigned char)weapon;
     obj_destroy(enemy);
     qa_image("druid-wolf.bmp");
@@ -73,14 +85,29 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     a[65]=a[66]=ACTION_STAND;
     kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
     const unsigned spider_foe=qa_tame_actor("CRAT",x+3.80f,y+1.20f,z,TEAM_MONSTER);
-    unsigned char *spider_enemy=main_character_data[spider_foe];
-    memset(spider_enemy+97,0,7);spider_enemy[80]=99;spider_enemy[82]=99;
+    const unsigned extra_foe=qa_tame_actor("CRAT",x+3.80f,y+1.9f,z,TEAM_MONSTER);
+    const unsigned outside=qa_tame_actor("CRAT",x+3.80f,y+3.0f,z,TEAM_MONSTER);
+    const unsigned targets[]={spider_foe,extra_foe,outside};
+    for(unsigned j=0;j<3;j++){
+        unsigned char *c=main_character_data[targets[j]];
+        memset(c+97,0,7);c[80]=99;c[82]=99;
+    }
     if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(639);
     main_game_frame+=3;kz_druid_strike(kz_druid_p,id);
-    if(spider_enemy[82]!=99)exit(640);
+    if(main_character_data[spider_foe][82]!=99)exit(640);
     main_game_frame+=5;kz_druid_strike(kz_druid_p,id);
-    if(spider_enemy[82]!=96)exit(641);
-    obj_destroy(spider_enemy);
+    unsigned char *web=NULL,*web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
+    if(!web_script)exit(641);
+    for(unsigned j=0;j<MAX_PARTICLE;j++)
+        if(main_particle_on[j] && main_particle_script_start[j]==web_script){web=main_particle_data[j];break;}
+    if(!web || kz_tame_float(web+24)<.5f || kz_tame_u16(web+76)!=id)exit(642);
+    memcpy(web,main_character_data[spider_foe],12);
+    web[67]=EVENT_TIMER;
+    fast_run_script(web_script,FAST_FUNCTION_EVENT,web);
+    if(main_character_data[spider_foe][82]!=96 || main_character_data[extra_foe][82]!=96 ||
+       main_character_data[outside][82]!=99)exit(643);
+    for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
+    fprintf(trace,"PASS Wildshape web hits two nearby enemies and excludes an outside target\n");
     a[65]=a[66]=ACTION_STAND;
     if(!kz_druid_button(id,BUTTON_PRESS,2) || kz_tame_float(a+32)<.86f || a[65]!=ACTION_JUMP_BEGIN)exit(632);
     const float zero=0.f;

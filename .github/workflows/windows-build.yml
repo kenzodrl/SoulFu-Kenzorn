@@ -394,8 +394,9 @@ jobs:
           Segure o botão, aponte para a esquerda (Wolf, 13 STR) ou direita
           (Spider, 20 STR), depois solte para confirmar. Em forma animal,
           um toque no mesmo botão volta à forma humana.
-          Ataque na mão direita; no Lobo, a esquerda dá um bote.
-          Na Aranha, o salto habitual alcança mais alto. Escudos não equipam.
+          Lobo: esquerda, mordida com bote e recuperação; direita, patada.
+          Aranha: esquerda, bote; direita, teia de média distância em área.
+          Os pulos normais também melhoraram. Escudos não equipam.
           As formas são experimentais e voltam a humano ao recarregar ou trocar de sala.
 
           Este pacote é uma compilação de teste. A execução em diferentes

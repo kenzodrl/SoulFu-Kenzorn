@@ -28,7 +28,7 @@ static void kz_druid_refresh(unsigned id,int function) {
 }
 static void kz_druid_form(unsigned id,int form) {
     unsigned char *c=main_character_data[id];
-    c[KZ_FORM_BYTE]=(unsigned char)form;
+    c[KZ_FORM_BYTE]=(unsigned char)form;c[219]=0;
     c[65]=c[66]=ACTION_STAND;
     // Set the actual first frame of the new rig, not a stale old rig frame.
     kz_druid_refresh(id,FAST_FUNCTION_MODELSETUP);
@@ -71,12 +71,13 @@ static int kz_druid_input(unsigned p,unsigned id) {
     }
     if(!c[82]){
         // Use the animal's death animation, then restore the human rig on revival.
-        s->dead=1;s->active=0;s->attack=0;return 0;
+        s->dead=1;s->active=0;s->attack=0;c[219]=0;return 0;
     }
     if(s->dead){
         if(c[KZ_FORM_BYTE])kz_druid_form(id,KZ_HUMAN);
         s->dead=0;s->cooling=0;s->hit_cooldown=0;
     }
+    if(c[219] && main_game_frame-s->strike>=27u)c[219]=0;
     if(!pause_active)kz_druid_strike(s,id);
     if(!player_device_controls_active[p] || pause_active || player_device_inventory_toggle[p] ||
        !player_device_type[p] || !kz_druid_stable(c)){
@@ -128,12 +129,12 @@ static int kz_druid_can_hit(const unsigned char *a,const unsigned char *b,
     const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
     const float dx=kz_tame_float(b)-x,dy=kz_tame_float(b+4)-y,dz=kz_tame_float(b+8)-z;
     const float radius=fminf(1.35f,fmaxf(.30f,kz_tame_float(b+160)));
-    const float reach=(form==KZ_WOLF?(attack==2?4.8f:4.3f):4.0f)+radius;
+    const float reach=(form==KZ_WOLF?(attack==2?4.8f:4.3f):4.4f)+radius;
     const float front=dx*kz_tame_float(a+120)+dy*kz_tame_float(a+124);
     *d=dx*dx+dy*dy;
     // Clip the actual target collider against the strike's front cone, not just its center.
     if(*d>reach*reach || fabsf(dz)>(attack==2?2.5f:2.1f) ||
-       front<-.18f || front+radius<(form==KZ_WOLF?.37f:.24f)*sqrtf(*d))return 0;
+       front<-.10f || front+radius<(attack==2?(form==KZ_WOLF?.82f:.65f):.08f)*sqrtf(*d))return 0;
     for(int n=1;n<5;n++){
         const float t=n*.20f;
         if(room_heightmap_height_slow(roombuffer,x+t*dx,y+t*dy)>z+t*dz+.8f)return 0;
@@ -149,8 +150,19 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
        a[65]!=(attack==2?ACTION_BASH_LEFT:ACTION_BASH_RIGHT)){
         s->attack=0;return;
     }
-    const unsigned contact=attack==2?5u:form==KZ_WOLF?3u:8u;
+    const unsigned contact=attack==2?5u:attack==3?8u:3u;
     if(age<contact)return;
+    if(attack==3){
+        s->attack=0;
+        unsigned char *file=sdf_find_filetype("KZDWEB",SDF_FILE_IS_RUN);
+        if(file){
+            const float fx=kz_tame_float(a+120),fy=kz_tame_float(a+124);
+            global_spawn_team=a[78];global_spawn_owner=id;
+            obj_spawn(PARTICLE,kz_tame_float(a)+fx*.72f,kz_tame_float(a+4)+fy*.72f,
+                      kz_tame_float(a+8)+1.25f,sdf_index_get_data(file),MAX_PARTICLE);
+        }
+        return;
+    }
     if(age>contact+(attack==2?12u:4u)){
         s->attack=0;return;
     }
@@ -167,7 +179,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
         const int previous=global_attacker;
         s->attack=0; // Each action lands at most once.
         global_attacker=id;
-        damage_character(best,DAMAGE_EDGE,kz_shape_damage(form,a[86]),0,a[78]);
+        damage_character(best,DAMAGE_EDGE,kz_shape_damage(form,a[86])+(attack==2?(form==KZ_WOLF?2u:1u):0u),0,a[78]);
         global_attacker=previous;
     }
 }
@@ -193,13 +205,15 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
         memcpy(a+24,&vx,4);memcpy(a+28,&vy,4);memcpy(a+32,&vz,4);
         return 1;
     }
-    if(b>=2 || (s->hit_cooldown && main_game_frame-s->strike<(form==KZ_WOLF?16u:24u)))return 1;
+    if(b>=2 || (s->hit_cooldown && main_game_frame-s->strike<(a[219]?27u:form==KZ_WOLF?14u:25u)))return 1;
     s->hit_cooldown=1;s->strike=main_game_frame;
-    s->attack=(form==KZ_WOLF && b==0)?2:1;
+    s->attack=b==0?2:form==KZ_SPIDER?3:1;
+    if(s->attack==2 && form==KZ_WOLF)a[219]=1;
     a[65]=s->attack==2?ACTION_BASH_LEFT:ACTION_BASH_RIGHT;
     a[66]=ACTION_STAND;
     if(s->attack==2){
-        vx=kz_tame_float(a+120)*.79f;vy=kz_tame_float(a+124)*.79f;vz=.41f;
+        const float thrust=form==KZ_WOLF?.79f:.63f;
+        vx=kz_tame_float(a+120)*thrust;vy=kz_tame_float(a+124)*thrust;vz=form==KZ_WOLF?.41f:.51f;
         memcpy(a+24,&vx,4);memcpy(a+28,&vy,4);memcpy(a+32,&vz,4);
     }
     return 1;

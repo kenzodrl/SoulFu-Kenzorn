@@ -16,6 +16,7 @@ here=Path(__file__).parent
 for name in ("form","engine"):
     copyfile(here/(name+".h"),src/("kz_druid_"+name+".h"))
 copyfile(here/"wheel.src",data/"KZDRUID.SRC")
+copyfile(here/"web.src",data/"KZDWEB.SRC")
 for p in (src/"runsrc.c",data/"DEFINE.TXT"):
     assert not any(len(l.split())>2 and l.startswith(b"#define SYS_") and l.split()[2]==b"247" for l in p.read_bytes().splitlines())
     sub(p,"#define SYS_PRIESTWHEEL","#define SYS_DRUIDFORM              247\n#define SYS_PRIESTWHEEL")
@@ -42,6 +43,11 @@ anchor=b"                    vely = (vely + (vely*dexterity*0.02f));"
 at=raw.index(anchor,begin)+len(anchor)
 p.write_bytes(raw[:at]+b"\n                    if(character_data[204]==8 && character_data[218] && character_data[65]==ACTION_WALK)"
     b"\n                    { const float pace=character_data[218]==1?1.42f:2.25f; velx*=pace; vely*=pace; }"+raw[at:])
+
+sub(src/"damage.c","            resistance = (signed char) character_data[97+DAMAGE_WOUND];",
+    "            if(damage_amount && !friendly_fire && (damage_type==DAMAGE_EDGE || damage_type==DAMAGE_BASH) &&\n"
+    "               character_data[204]==8 && character_data[218]==1 && character_data[219])++damage_amount;\n"
+    "            resistance = (signed char) character_data[97+DAMAGE_WOUND];")
 
 p=data/"CPLAYER.SRC"
 sub(p, "  int openfile, offset\n  self = FindSelf()", "  int openfile, offset, form, colors\n  self = FindSelf()")
@@ -104,7 +110,7 @@ p=src/"engine.h"
 sub(p,"        memcpy(a->data,main_character_data[i],sizeof a->data);",
     '''        memcpy(a->data,main_character_data[i],sizeof a->data);
         if(a->data[204]==8 && !strncmp((const char*)a->script,"CPLAYER",8) && a->data[218]){
-            a->data[218]=0;
+            a->data[218]=0; a->data[219]=0;
             if(a->data[82])a->data[65]=a->data[66]=ACTION_STAND;
             memset(a->data+178,0,2);
             a->data[198]=a->data[199]=0;
