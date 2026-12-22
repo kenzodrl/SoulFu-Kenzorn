@@ -2,7 +2,7 @@ name: Bear art native preview
 on:
   push:
     branches: ['lote-30-fast-bear-polish-lote55']
-    paths: ['lote-55-bear-polish/**','lote-38-wildshape/apply.py','.github/workflows/bear-preview.yml']
+    paths: ['lote-55-bear-polish/**','lote-38-wildshape/apply.py','qa/check_data.py','.github/workflows/bear-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
