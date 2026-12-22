@@ -1,0 +1,158 @@
+// Split Screen terms and commands of the interface driver (nav.h). Diagnostic executable only.
+//
+// Terms: split (views on the screen, 0 for the shared camera), view:P, px:P:0..3 (x y w h of the view, pixels),
+//   units:P:0|1 (interface size of the view), turn:P and turn:S (camera angle, S is shared), zoom:P (10ths),
+//   off:P (hundredths between the camera focus and the hero), head:P (degrees between the way walked since
+//   mark and "up" on that hero's own screen),
+//   ring:P (state of the hero's wheel), aimed:P (character under the hero's ring), window:0|1 (drawable size)
+// Commands: config N VALUE   face P ANGLE (turns one camera)   zoom P VALUE   at P X Y (cursor in the view of P)
+//   window W H          fault (the graphics refuse the next layout)
+//   foe SCRIPT X Y       a monster in the room
+//   trace on|off         one line for each tick in trace.log: state of the game, not of the camera
+//   bench NAME N         time of N frames, in bench.log
+// A script with "lockstep" in its first line runs with a fixed seed and one tick for each frame (KZ_NAV_SEED).
+static float qa_split_from(int p, int axis);
+static FILE *qa_split_trace;
+static struct { char name[24]; int left, count, views; unsigned tick; Uint64 last, start; float ms[4000]; } qa_bench;
+
+static int qa_lockstep(void) {
+    static int on=-1;
+    if(on<0) on=getenv("KZ_NAV_SEED")!=NULL;
+    return on;
+}
+// Start of a frame, before the ticks.
+static void qa_frame(void) { if(qa_lockstep()) main_timer_length=16; }
+
+static unsigned qa_hash(unsigned h, const void *data, size_t size) {
+    const unsigned char *b=data;
+    while(size--) h=(h^*b++)*16777619u;
+    return h;
+}
+static int qa_compare_ms(const void *a, const void *b) { const float x=*(const float*)a, y=*(const float*)b; return x<y?-1:x>y; }
+// End of a frame.
+static void qa_split_tick(void) {
+    if(qa_split_trace) {
+        unsigned c=2166136261u, q=2166136261u, on=0, bits=0;
+        for(int i=0;i<MAX_CHARACTER;i++) if(main_character_on[i]) { on++; c=qa_hash(c,main_character_data[i],CHARACTER_SIZE); }
+        for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i]) { bits++; q=qa_hash(q,main_particle_data[i],PARTICLE_SIZE); }
+        fprintf(qa_split_trace,"%u room %d random %u characters %u %08x particles %u %08x\n",
+            main_game_frame,map_current_room,(unsigned)next_random,on,c,bits,q);
+    }
+    if(qa_bench.left) {
+        const Uint64 now=SDL_GetPerformanceCounter();
+        const double unit=1000./SDL_GetPerformanceFrequency();
+        if(qa_bench.last) qa_bench.ms[qa_bench.count++]=(float)((now-qa_bench.last)*unit);
+        else { qa_bench.start=now; qa_bench.tick=main_game_frame; }
+        qa_bench.last=now;
+        if(!--qa_bench.left) {
+            const int n=qa_bench.count;
+            const double total=(now-qa_bench.start)*unit;
+            FILE *f=fopen("bench.log","a");
+            qsort(qa_bench.ms,n,sizeof *qa_bench.ms,qa_compare_ms);
+            if(f) {
+                fprintf(f,"%s views %d size %dx%d frames %d fps %.1f median %.2f p95 %.2f ticks/s %.1f\n",qa_bench.name,
+                    kz_split.active?kz_split.count:1,screen_x,screen_y,n,n*1000./total,qa_bench.ms[n/2],qa_bench.ms[n*95/100],
+                    (main_game_frame-qa_bench.tick)*1000./total);
+                fclose(f);
+            }
+        }
+    }
+}
+
+static int qa_split_term(const char *t, int *value) {
+    int a=0,b=0;
+    if(!strcmp(t,"bench")) { *value=qa_bench.left; return 1; }
+    if(!strcmp(t,"tick")) { *value=main_game_frame; return 1; }
+    if(!strcmp(t,"split")) { *value=kz_split.active ? kz_split.count : 0; return 1; }
+    if(sscanf(t,"window:%d",&a)==1) { int w=0,h=0; SDL_GL_GetDrawableSize(SDL_GetWindowFromID(1),&w,&h); *value=a?h:w; return 1; }
+    if(!strcmp(t,"turn:S")) { *value=camera_rotation_xy[X]; return 1; }
+    if(!strcmp(t,"zoom:S")) { *value=(int)(camera_distance*10); return 1; }
+    if(!strcmp(t,"mouseview")) { *value=kz_split.mouse; return 1; }
+    if(sscanf(t,"view:%d",&a)==1) { *value=kz_split_view(a)!=NULL; return 1; }
+    if(sscanf(t,"px:%d:%d",&a,&b)==2) { const KzRect r=kz_split.view[a&3].px; const int v[4]={r.x,r.y,r.w,r.h}; *value=v[b&3]; return 1; }
+    if(sscanf(t,"units:%d:%d",&a,&b)==2) { *value=(int)(b?kz_split.view[a&3].virtual_y:kz_split.view[a&3].virtual_x); return 1; }
+    if(sscanf(t,"turn:%d",&a)==1) { *value=kz_split.view[a&3].rotation[X]; return 1; }
+    if(sscanf(t,"zoom:%d",&a)==1) { *value=(int)(kz_split.view[a&3].distance*10); return 1; }
+    if(sscanf(t,"off:%d",&a)==1) {
+        unsigned char *h=kz_split_hero(a&3); float at[2];
+        if(!h) { *value=-1; return 1; }
+        memcpy(at,h,sizeof at);
+        *value=(int)(100*hypotf(at[0]-kz_split.view[a&3].target[0],at[1]-kz_split.view[a&3].target[1]));
+        return 1;
+    }
+    if(sscanf(t,"head:%d",&a)==1) {
+        unsigned char *h=kz_split_hero(a&3); float at[2];
+        const float *side=kz_split_view(a&3) ? kz_split.view[a&3].side : map_side_xy;
+        if(!h) { *value=-1; return 1; }
+        memcpy(at,h,sizeof at);
+        const float dx=at[0]-qa_split_from(a&3,0), dy=at[1]-qa_split_from(a&3,1), far=hypotf(dx,dy);
+        *value=far<.5f ? 999 : (int)(acosf(fmaxf(-1.f,fminf(1.f,(dx*side[1]-dy*side[0])/(far*hypotf(side[0],side[1])))))*180/PI);
+        return 1;
+    }
+    if(sscanf(t,"ring:%d",&a)==1) {
+        a&=3;
+        const int id=local_player_character[a];
+        *value=kz_wheels[a].open ? 1 : kz_priest_init[a] && kz_priest_state[a].phase==KZ_PRIEST_OPEN ? 2 : kz_druid_read(id,1)>=0 ? 3 : 0;
+        return 1;
+    }
+    if(sscanf(t,"aimed:%d",&a)==1) { *value=kz_aims[a&3].kind ? kz_aims[a&3].target.slot : -1; return 1; }
+    if(sscanf(t,"slot:%d",&a)==1) { *value=local_player_character[a&3]; return 1; }
+    if(sscanf(t,"rideof:%d",&a)==1) { unsigned char *h=kz_split_hero(a&3); unsigned short m=65535; if(h) memcpy(&m,h+164,2); *value=m<MAX_CHARACTER; return 1; }
+    return 0;
+}
+static int qa_split_command(const char *word, const char *rest) {
+    int p=0; float a=0,b=0;
+    int w=0, h=0;
+    if(!strcmp(word,"window") && sscanf(rest,"%d %d",&w,&h)==2) {
+        // A window of exactly this size, also when the game began in full screen.
+        SDL_Window *window=SDL_GetWindowFromID(1);
+        SDL_Event e={0};
+        SDL_SetWindowFullscreen(window,0);
+        display_full_screen=FALSE;
+        SDL_SetWindowSize(window,w,h);
+        e.type=SDL_WINDOWEVENT; e.window.event=SDL_WINDOWEVENT_RESIZED; e.window.windowID=1;
+        e.window.data1=w; e.window.data2=h;
+        SDL_PushEvent(&e);
+        return 1;
+    }
+    const int n=sscanf(rest,"%d %f %f",&p,&a,&b);
+    if(!strcmp(word,"config") && n==2) {
+        unsigned char *e=sdf_find_filetype("CONFIG",SDF_FILE_IS_DAT);
+        ((unsigned char*)sdf_index_get_data(e))[p]=(unsigned char)a;
+        return 1;
+    }
+    if(!strcmp(word,"face") && n==2) { kz_split.view[p&3].rotation[X]=(unsigned short)a; return 1; }
+    if(!strcmp(word,"zoom") && n==2) { kz_split.view[p&3].to_distance=kz_split.view[p&3].distance=a; return 1; }
+    if(!strcmp(word,"at") && n==3) {
+        // The cursor goes to a place inside a view, in the units of that view.
+        const KzView *v=kz_split.view+(p&3);
+        mouse_x=(v->px.x+a*v->px.w/v->virtual_x)*virtual_x/screen_x;
+        mouse_y=(v->px.y+b*v->px.h/v->virtual_y)*virtual_y/screen_y;
+        return 1;
+    }
+    if(!strcmp(word,"trace")) {
+        if(qa_split_trace) { fclose(qa_split_trace); qa_split_trace=NULL; }
+        if(!strncmp(rest,"on",2)) qa_split_trace=fopen("trace.log","a");
+        return 1;
+    }
+    if(!strcmp(word,"bench")) {
+        memset(&qa_bench,0,sizeof qa_bench);
+        if(sscanf(rest,"%23s %d",qa_bench.name,&qa_bench.left)!=2 || qa_bench.left>=4000) return 0;
+        qa_bench.left++;
+        return 1;
+    }
+    if(!strcmp(word,"foe")) {
+        char name[16];
+        if(sscanf(rest,"%15s %f %f",name,&a,&b)!=3) return 0;
+        unsigned char *run=sdf_find_filetype(name,SDF_FILE_IS_RUN);
+        return run && obj_spawn(CHARACTER,a,b,room_heightmap_height_slow(roombuffer,a,b)+1.f,sdf_index_get_data(run),MAX_CHARACTER);
+    }
+    if(!strcmp(word,"fault")) { kz_split.active=0; kz_split.fault=1; return 1; }
+    if(!strcmp(word,"spot") && n==3) {
+        // Hero P stands at a place of the room.
+        unsigned char *h=kz_split_hero(p&3);
+        if(h) { float at[3]={a,b,0}; at[2]=room_heightmap_height_slow(roombuffer,a,b); memcpy(h,at,sizeof at); memcpy(h+12,at,8); }
+        return 1;
+    }
+    return 0;
+}

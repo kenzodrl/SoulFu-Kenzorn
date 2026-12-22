@@ -239,6 +239,9 @@ jobs:
           python3 lote-49-targeting/apply.py source-tree
           python3 lote-51-sniper/apply.py source-tree
           python3 lote-48-menu-navigation/apply.py source-tree
+          python3 lote-54-split-screen/apply.py source-tree
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-54-split-screen/split_test.c -o "$RUNNER_TEMP/split-screen"
+          "$RUNNER_TEMP/split-screen"
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-48-menu-navigation/nav_test.c -lm -o "$RUNNER_TEMP/menu-nav"
           "$RUNNER_TEMP/menu-nav"
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-46-item-ids/items_test.c -o "$RUNNER_TEMP/item-ids"

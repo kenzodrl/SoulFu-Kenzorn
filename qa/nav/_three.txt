@@ -1,0 +1,51 @@
+# Three pads, players 1 to 3, from Controls to the town.
+until win:KZINTRO = 1
+wait 5
+attach 3
+tap 0 A
+until win:WMAIN = 1
+wait 10
+tap 0 DOWN 4
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+wait 3
+seek 0 DOWN pick 2
+tap 0 A
+wait 14
+tap 0 RB
+wait 4
+tap 0 A
+wait 4
+seek 0 DOWN pick 3
+tap 0 A
+wait 14
+tap 0 RB
+wait 4
+tap 0 A
+wait 4
+seek 0 DOWN pick 4
+tap 0 A
+wait 14
+expect type:0 = 2
+expect type:1 = 3
+expect type:2 = 4
+expect bind:1:0 = 1
+tap 0 RB 2
+wait 4
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 UP 4
+tap 0 A
+until win:WSPAWN:2 = 1
+wait 14
+tap 0 LB
+wait 3
+seek 0 RIGHT focus 1
+tap 0 A
+until play = 1
+until state:0 = 0
+until state:2 = 0
+wait 60

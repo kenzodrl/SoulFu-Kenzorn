@@ -23,8 +23,12 @@ Path('source/runsrc-priest-probe.c').write_text('static FILE *kz_qa_vm_trace;\ns
 PY
 sed -e 's/^#include "runsrc.c"/#include "runsrc-priest-probe.c"/' -e '/^#include "runsrc-priest-probe.c"/a #include "../../qa/probe.h"' \
     -e '/^      character_draw_all_prime();/a\      if(qa_portrait_anchor>=0) character_draw_on_pass[qa_portrait_anchor]=255;' \
+    -e '/^    kz_split_begin_frame();/i\    qa_frame();' \
+    -e 's/^#include "gameseed.c"/#define time(x) (getenv("KZ_NAV_SEED") ? (time_t)atoi(getenv("KZ_NAV_SEED")) : time(x))\n#include "gameseed.c"\n#undef time/' \
     -e '/^    input_read();/a\    qa_tick();' source/soulfu.c > source/probe.c
 test "$(grep -c 'qa_tick();' source/probe.c)" = 1
+test "$(grep -c 'qa_frame();' source/probe.c)" = 1
+test "$(grep -c 'KZ_NAV_SEED' source/probe.c)" = 1
 test "$(grep -c 'character_draw_on_pass\[qa_portrait_anchor\]' source/probe.c)" = 1
 make -f Makefile.mingw64 TARGET=probe.exe SRC=source/probe.c probe.exe
 if grep -aq KZ_TEST_PROFILE soulfu.exe; then exit 1; fi
