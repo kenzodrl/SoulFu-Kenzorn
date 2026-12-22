@@ -29,7 +29,7 @@ replace("WHISCORE.SRC", "            StringAppend(String(0), StringLanguage(84+c
         '            if(class == CLASS_DRUID)\n              StringAppend(String(0), "Druid", 255)\n'
         '            else\n              StringAppend(String(0), StringLanguage(84+class), 255)')
 replace("CPLAYER.SRC", "  offset = (self.class & 7) * 80",
-        "  offset = (self.class & 7) * 80\n  if(self.class == CLASS_DRUID)\n    offset = CLASS_MYSTIC * 80")
+        "  offset = (self.class & 7) * 80\n  if(self.class == CLASS_DRUID)\n    offset = CLASS_ELF * 80")
 replace("CPLAYER.SRC", "  self.hits = self.hitsmax\n  self.mana = self.manamax",
         "  if(self.class == CLASS_DRUID)\n"
         "    self.hitsmax = self.hitsmax + self.manamax + 13\n"

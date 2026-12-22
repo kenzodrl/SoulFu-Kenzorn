@@ -2,7 +2,7 @@
   
 The ninth class is selectable as Druid. Class set 0–7 is unchanged. English
 labels are local to the selection, load preview and high scores so no
-existing language table offsets change. Appearance uses Mystic's human
+existing language table offsets change. Appearance uses the Elf's human
 profile; class remains ID 8 through save/load.
 
 Starting ranges: 13–21 HP, 13–17 STR, 2–6 DEX and 2–6 INT; no mana. The
