@@ -320,8 +320,8 @@ static void qa_tick(void) {
                     qa_druid_select(id,0.f);
                     if(actor[218])exit(665);
                     main_game_frame+=KZ_SHAPE_RECOVER;
-                    player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
-                    kz_druid_input(0,id);
+                    // Exercise the actual held keyboard binding, not a synthetic
+                    // one-frame press that the next physical input poll releases.
                     QA_NEXT(73,"all animal forms land and can attack");
                     break;
                 }
@@ -337,12 +337,33 @@ static void qa_tick(void) {
         }
         break;
     case 73:
-        if(ready && main_game_frame-ticks>KZ_SHAPE_HOLD+5){
-            if(kz_druid_read(id,0)<0)exit(666);
-            qa_image("druid-wheel-polish.bmp");
-            player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
-            kz_druid_input(0,id);
-            if(actor[218])exit(667);
+        if(ready && main_game_frame-ticks>5 && kz_druid_stable(actor)){
+            const int shape_key=player_device_button[0][PLAYER_DEVICE_BUTTON_SPECIAL2]%MAX_KEY;
+            if(!shape_key)exit(666);
+            key_pressed[shape_key]=key_down[shape_key]=TRUE;
+            QA_NEXT(74,"hold the mapped Wildshape key");
+        }
+        break;
+    case 74:
+        if(ready){
+            const int shape_key=player_device_button[0][PLAYER_DEVICE_BUTTON_SPECIAL2]%MAX_KEY;
+            key_down[shape_key]=TRUE;
+            if(main_game_frame-ticks>KZ_SHAPE_HOLD+5){
+                if(kz_druid_read(id,0)<0){
+                    fprintf(trace,"WHEEL_LIVE_FAIL active=%u pending=%u action=%u flags=%u held=%u age=%u focus=%u\\n",
+                        kz_druid_p[0].active,kz_druid_p[0].pending,actor[65],kz_tame_u16(actor+60),
+                        key_down[shape_key],main_game_frame-kz_druid_p[0].pressed,kz_druid_p[0].focus);
+                    fflush(trace);exit(666);
+                }
+                qa_image("druid-wheel-polish.bmp");
+                key_down[shape_key]=FALSE; key_unpressed[shape_key]=TRUE;
+                QA_NEXT(75,"release held Wildshape key neutrally");
+            }
+        }
+        break;
+    case 75:
+        if(ready && main_game_frame-ticks>5){
+            if(actor[218] || kz_druid_read(id,0)>=0 || kz_druid_p[0].pending)exit(667);
             QA_NEXT(12,"Wildshape wheel opened and cancelled without casting");
         }
         break;
