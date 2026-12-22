@@ -173,7 +173,6 @@ static void qa_druid_bear(FILE *trace,unsigned id){
     }
     if(a[82]!=hp || (signed char)a[97]!=human_edge+2 || (signed char)a[98]!=human_bash+2 ||
        model_slot_get_ptr(a+256)!=kz_lookup((const KzByte*)"KZDBEAR",SDF_FILE_IS_RDY))exit(655);
-    qa_image("druid-bear.bmp");
     const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
     const unsigned targets[]={qa_tame_actor("CRAT",x+1.55f,y+.70f,z,TEAM_MONSTER),
         qa_tame_actor("CRAT",x+1.52f,y-1.70f,z,TEAM_MONSTER),

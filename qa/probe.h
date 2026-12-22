@@ -263,6 +263,10 @@ static void qa_tick(void) {
         break;
     case 12:
         if (ready && main_game_frame-ticks>45 && (map_room_data[map_current_room][13]&MAP_ROOM_FLAG_TOWN)) {
+            if(druid_new){
+                if(actor[218]!=KZ_BEAR)exit(658);
+                qa_image("druid-bear.bmp"); // capture after the room has rendered the transformed actor
+            }
             qa_key(SDL_SCANCODE_ESCAPE); QA_NEXT(13,"town pause request");
         }
         break;
