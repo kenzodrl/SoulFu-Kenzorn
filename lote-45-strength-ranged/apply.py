@@ -57,7 +57,7 @@ for level,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
     start=(level-1)*32
     for item in items:
         counts=Counter(r[start:start+28])
-        k=max((v for v in counts if v>=136 and counts[v]>2),key=counts.get)
+        k=max((v for v in counts if 136<=v<232 and counts[v]>1),key=counts.get)
         j=r.index(k,start,start+28)
         r[j]=item
 p.write_bytes(r)
