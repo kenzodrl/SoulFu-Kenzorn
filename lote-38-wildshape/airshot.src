@@ -32,6 +32,7 @@ int Spawn()
   self.vx = owner.frontx*0.94
   self.vy = owner.fronty*0.94
   if(form == 5)
+    self.misc7 = 36
     self.misc4++
     self.width = 1.45
     self.length = 1.75
@@ -72,7 +73,7 @@ int Hurt(int victim, int kind, int owner, int amount)
 // Native flame, smoke and sparks are visual only. We own damage exactly once
 // so the original owner-hit explosion cannot hurt friendly players or pets.
 int FireballImpact(int self, int owner, int target)
-  int victim, index, n, blocked
+  int victim, index, n, blocked, explosion
   float dx,dy,dz,tx,ty,tz,k
   tx = self.x
   ty = self.y
@@ -102,7 +103,9 @@ int FireballImpact(int self, int owner, int target)
           if(!blocked)
             Hurt(victim,DAMAGE_FIRE,owner,self.misc4-2)
     index++
-  PEXPLODE.Effect(self.x,self.y,self.z,0.0,0.0,0.025,DAMAGE_FIRE,0,0,FindIndex(owner),self.team,"FILE:FIRE1.RGB",128,40)
+  explosion = PEXPLODE.Effect(self.x,self.y,self.z,0.0,0.0,0.12,DAMAGE_FIRE,0,0,FindIndex(owner),self.team,"FILE:FIRE1.RGB",128,56)
+  if(explosion)
+    explosion.alpha = 245
   PSPARK.Effect(self.x,self.y,self.z,8,7)
   PlaySound("FILE:BAD4.RAW", 245, 200)
   GoPoof(POOF_SELF)
@@ -146,8 +149,12 @@ int Event()
         PSPARK.Effect(self.x,self.y,self.z,8,2)
         GoPoof(POOF_SELF)
         return TRUE
+      // Neutral scenery triggers an explosion, without hurting the object
+      // or turning the projectile into friendly fire.
+      if(form == 5 && target.team == TEAM_NEUTRAL)
+        return FireballImpact(self,owner,NULL)
     return FALSE
-  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED)
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || (form == 5 && self.event == EVENT_HIT_WATER))
     if(form == 5)
       return FireballImpact(self,owner,NULL)
     PSPARK.Effect(self.x,self.y,self.z,4,2)

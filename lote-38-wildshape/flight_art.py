@@ -1,5 +1,6 @@
 """Build player-sized flight and distinct bite/ranged variants from the monster rigs."""
 from struct import pack_into, unpack_from
+from math import sin, cos, sqrt, pi
 
 def write_forms(data, parts):
     for source, target, scale in (("BATANIM","KZDBAT",1.),("DRAGON","KZDDRACO",.63)):
@@ -60,23 +61,61 @@ def write_forms(data, parts):
                             if 3<=joint<=8: x=round(x*(1+.09*envelope));z+=round(500*envelope)
                         pack_into(">hhh",f,o,x,y,z)
                 elif action==10:
-                    # Original Dragon has two clawed feet at 18-20-22 and
-                    # 19-21-23. Rake forward with the first, not the jaw.
-                    wind=max(0.,1.-abs(index-2)/3.)
-                    strike=max(0.,1.-abs(index-contact)/4.)
-                    for joint,w in ((18,.32),(20,.70),(22,1.0)):
-                        o=first+6*joint
-                        x,y,z=unpack_from(">hhh",f,o)
-                        x+=round(w*(1600*wind-2100*strike))
-                        y+=round(w*(-1150*wind+4650*strike))
-                        z+=round(w*(2200*wind+360*strike))
-                        pack_into(">hhh",f,o,x,y,z)
-                    for joint,w in ((0,.5),(2,.7),(4,.9),(6,1.),(8,.45),(9,.65),(10,.65)):
-                        o=first+6*joint
-                        x,y,z=unpack_from(">hhh",f,o)
-                        x-=round(650*w*strike)
-                        z-=round(820*w*strike)
-                        pack_into(">hhh",f,o,x,y,z)
+                    # A readable two-claw rake: rise and tuck both legs,
+                    # brace/flare wings, thrust both feet down and forward,
+                    # then recover. Bones are rotated with the new joints.
+                    def curve(t,keys):
+                        for (a,x),(b,y) in zip(keys,keys[1:]):
+                            if a<=t<=b:
+                                u=(t-a)/(b-a)
+                                return x+(y-x)*(.5-.5*cos(pi*u))
+                        return keys[-1][1]
+                    wind=curve(index,[(0,0),(8,1),(13,0),(29,0)])
+                    strike=curve(index,[(0,0),(8,0),(13,1),(17,.82),(23,.25),(29,0)])
+                    old=[unpack_from(">hhh",f,first+6*k) for k in range(j)]
+                    new=[]
+                    # Lift the chest visibly, then snap the trunk forward.
+                    for k,(x,y,z) in enumerate(old):
+                        pitch=.24*wind-.27*strike
+                        dy,dz=y+260,z-4100
+                        yy=dy*cos(pitch)-dz*sin(pitch)-260
+                        zz=dy*sin(pitch)+dz*cos(pitch)+4100
+                        yy+=1000*strike-420*wind
+                        zz+=850*wind-900*strike
+                        # Wing brace: visible shoulder-to-wing-tip fold and rebound.
+                        if k in (0,1,2,3,4,5,6,7):
+                            w={0:.15,1:.15,2:.28,3:.28,4:.54,5:.54,6:1.,7:1.}[k]
+                            x*=1.-w*(.21*wind+.25*strike)
+                            yy-=w*(400*wind+1250*strike)
+                            zz+=w*(1100*wind+600*strike)
+                        new.append([x,yy,zz])
+                    for hip,knee,foot,side in ((18,20,22,1),(19,21,23,-1)):
+                        base=new[hip]
+                        # Joint chains move together, with farthest travel in claws.
+                        for k,w in ((knee,.55),(foot,1.)):
+                            x,y,z=new[k]
+                            dy,dz=y-base[1],z-base[2]
+                            turn=-.48*wind+1.25*strike
+                            new[k]=[x+side*w*(1350*wind-420*strike),
+                                    base[1]+dy*cos(turn)-dz*sin(turn)+w*(420*wind+2050*strike),
+                                    base[2]+dy*sin(turn)+dz*cos(turn)+w*(1400*wind-650*strike)]
+                    new=[tuple(round(v) for v in xyz) for xyz in new]
+                    for k,xyz in enumerate(new):
+                        pack_into(">hhh",f,first+k*6,*xyz)
+                    def norm(v):
+                        size=sqrt(sum(x*x for x in v))
+                        return tuple(x/max(size,1.) for x in v)
+                    def diff(a,b):return tuple(x-y for x,y in zip(a,b))
+                    def cross(a,b):
+                        return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+                    for k in range(b):
+                        lo,hi=unpack_from(">BHH",model,len(model)-b*5+5*k)[1:]
+                        a1=norm(diff(old[hi],old[lo]));a2=norm(diff(new[hi],new[lo]))
+                        v=cross(a1,a2);denom=1.+sum(x*y for x,y in zip(a1,a2))
+                        if denom>.05 and any(v):
+                            n=unpack_from(">hhh",frame,7+6*k)
+                            u=cross(v,n);vv=cross(v,u)
+                            pack_into(">hhh",f,7+6*k,*(max(-32768,min(32767,round(x+y+z/denom))) for x,y,z in zip(n,u,vv)))
                 else:
                     # Ranged: draw the mouth back, then release the fireball.
                     for joint,w in ((8,.20),(9,.14),(14,.82),(15,1.),(16,.9),(17,.66)):
@@ -89,7 +128,7 @@ def write_forms(data, parts):
                 result.append(f)
             return result
         if source=="DRAGON":
-            part(10,strike_frames(10,(air+air)[2:18],6))
+            part(10,strike_frames(10,(air*4)[2:32],13))
             part(11,strike_frames(11,groups[11],6))
         else:
             # One whole-body bite and a different wide-wing sonic cast.
@@ -104,10 +143,15 @@ def write_forms(data, parts):
         _,_,check,_=parts(raw)
         assert {0,1,2,6,7,10,11,20,21,22}<={f[0] for f in check}
         if source=="DRAGON":
-            claws=[unpack_from(">hhh",frame,first+22*6) for frame in check if frame[0]==10]
-            headpos=[unpack_from(">hhh",frame,first+15*6) for frame in check if frame[0]==10]
+            attack=[frame for frame in check if frame[0]==10]
+            assert len(attack)==30
             span=lambda seq,k:max(p[k] for p in seq)-min(p[k] for p in seq)
-            assert span(claws,1)>3000 and span(headpos,1)<800
+            for joint in (22,23):
+                claws=[unpack_from(">hhh",frame,first+joint*6) for frame in attack]
+                assert span(claws,1)>3000 and span(claws,2)>1200
+                assert claws[13][1]>claws[2][1]+1800
+            chest=[unpack_from(">hhh",frame,first+10*6) for frame in attack]
+            assert span(chest,2)>950
         (data/(target+".DDD")).write_bytes(raw)
         print(f"{target}: {len(check)} validated native frames")
 

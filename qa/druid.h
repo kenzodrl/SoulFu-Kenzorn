@@ -229,6 +229,19 @@ static void qa_druid_bear(FILE *trace,unsigned id){
     kz_druid_strike(kz_druid_p,id);
     if(main_character_data[targets[0]][82]!=94 || main_character_data[targets[1]][82]!=94 ||
        main_character_data[targets[2]][82]!=99)exit(657);
+    // Heavier swipe commits later than the wolf. No premature impact.
+    main_game_frame+=40;a[65]=a[66]=ACTION_STAND;
+    const float fwd=1.f,zero=0.f;
+    memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
+    main_character_data[targets[0]][82]=99;
+    if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(656);
+    main_game_frame+=7;kz_druid_strike(kz_druid_p,id);
+    if(main_character_data[targets[0]][82]!=99)exit(657);
+    main_game_frame+=7;kz_druid_strike(kz_druid_p,id);
+    if(main_character_data[targets[0]][82]>=99)exit(657);
+    const unsigned swipe_hp=main_character_data[targets[0]][82];
+    kz_druid_strike(kz_druid_p,id);
+    if(main_character_data[targets[0]][82]!=swipe_hp)exit(657);
     for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
     fprintf(trace,"PASS Wildshape Bear: 25 STR, no heal, tougher hide, ground slam once in a small area\n");
     fflush(trace);
@@ -306,6 +319,18 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         if(main_character_data[near_id][82]!=99)exit(747); // no hitscan damage
         unsigned char *shot=qa_druid_airshot();
         if(kz_tame_float(shot+24)<.6f)exit(748);
+        if(shot[75]!=(form==5?36:20))exit(748);
+        if(form==5){
+            // Verify a fireball is still alive after the old maximum life.
+            unsigned char *run=kz_lookup((const KzByte*)"KZDAIR\0",SDF_FILE_IS_RUN);
+            for(int tick=0;tick<10;tick++){
+                shot[67]=EVENT_TIMER;
+                fast_run_script(run,FAST_FUNCTION_EVENT,shot);
+                if(shot[75]!=36-2*(tick+1))exit(748);
+            }
+            if(qa_druid_airshot()!=shot)exit(748);
+            fprintf(trace,"PASS Draco fireball lifetime extends beyond original range\n");
+        }
         qa_druid_airhit(shot,ally);
         if(main_character_data[ally][82]!=99)exit(749);
         qa_druid_airhit(shot,near_id);
@@ -319,7 +344,7 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
         if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(680);
         if(form==4 && kz_tame_float(a+24)<.45f)exit(680); // distinct bite swoop
-        main_game_frame+=form==4?4:6;
+        main_game_frame+=form==4?4:13;
         kz_druid_strike(kz_druid_p,id);
         if(main_character_data[near_id][82]>=hit)exit(681);
         if(main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99)exit(682);
@@ -336,6 +361,18 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
             if(main_character_data[near_id][82]>=99 || main_character_data[side][82]>=99 ||
                main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99 || main_character_data[far_id][82]!=99)exit(751);
             fprintf(trace,"PASS Draco fireball terrain explosion hits clustered hostiles, not allies or distant actors\n");
+            // Neutral scenery also detonates the shot, without friendly damage.
+            for(unsigned k=0;k<5;k++)main_character_data[foes[k]][82]=99;
+            const unsigned obstacle=qa_tame_actor("CRAT",x+2.4f,y+.6f,z,TEAM_NEUTRAL);
+            unsigned char *ob=main_character_data[obstacle];ob[80]=ob[82]=99;
+            main_game_frame+=60;a[65]=a[66]=ACTION_STAND;
+            if(!kz_druid_button(id,BUTTON_PRESS,1))exit(750);
+            main_game_frame+=6;kz_druid_strike(kz_druid_p,id);
+            qa_druid_airhit(qa_druid_airshot(),obstacle);
+            if(ob[82]!=99 || main_character_data[near_id][82]>=99 ||
+               main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99)exit(751);
+            obj_destroy(ob);
+            fprintf(trace,"PASS Draco fireball detonates on neutral scenery without hurting neutral or friendly actors\n");
         }
         for(unsigned k=0;k<5;k++)obj_destroy(main_character_data[foes[k]]);
         memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
@@ -360,7 +397,7 @@ static void qa_druid_armored(FILE *trace,unsigned id){
     const float zero=0.f,fwd=1.f;
     const unsigned char hp=a[82];
     const unsigned expected[5][2]={{4,2},{2,2},{4,4},{3,3},{5,4}};
-    const unsigned contact[5][2]={{5,6},{5,8},{7,13},{4,5},{6,6}};
+    const unsigned contact[5][2]={{5,6},{5,8},{14,13},{4,5},{13,6}};
     unsigned char *web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
     if(!web_script)exit(687);
     a[86]=50;

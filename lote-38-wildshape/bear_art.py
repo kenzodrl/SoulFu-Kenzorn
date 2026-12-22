@@ -71,12 +71,12 @@ def rig():
     def sw(t,side,raise_paw,drive):
         # Rotate the whole trunk around the planted hind feet; one forepaw
         # folds back and then sweeps across the front with the chest.
-        yaw=side*.00023; pitch=raise_paw*.00009
-        d={i:rotate(i,yaw,pitch,-abs(side)*.35,side*.21,(-2100,3200))
+        yaw=side*.00030; pitch=raise_paw*.00014
+        d={i:rotate(i,yaw,pitch,-abs(side)*.47,side*.31,(-2100,3200))
            for i in range(30)}
         for j,k in ((2,1.),(4,.76),(6,.42),(8,.12)):
             dx,dy,dz=d[j]
-            d[j]=(dx-side*k*1.35,dy+drive*k*1.55,dz+raise_paw*k*1.80)
+            d[j]=(dx-side*k*1.62,dy+drive*k*1.92,dz+raise_paw*k*2.10)
         return (10,t,d)
     def pairs(action,lift,stretch,trunk,rear=0):
         d={}
@@ -140,12 +140,19 @@ def rig():
                     (21,.25),(22,.60),(23,.95),(24,1.),(25,1.),(26,.9),(27,.85)):
             d[j]=(0,(front_y*.14+rear_y*.09)*k,(chest*k+hips*(1.-k)))
         return (action,0,d)
-    # Contact must stay at ticks 7/13, and recovery at 34 ticks as before.
-    sway=[sw(0,*v) for v in [
+    # Heavy swipe has a long anticipation and recovery; hit at tick 14.
+    # Keep the slam at tick 13 and the 34 tick cooldown.
+    swipe_keys=[
       (0,0,0),(450,310,-190),(1050,850,-520),(1400,1320,-640),
       (1420,1560,-340),(870,1610,420),(-220,1380,1230),
       (-1480,1030,1660),(-2050,900,1480),(-2210,730,1130),
-      (-1910,580,700),(-1340,410,430),(-840,250,250),(-420,130,140),(-160,60,60),(0,0,0)]]
+      (-1910,580,700),(-1340,410,430),(-840,250,250),(-420,130,140),(-160,60,60),(0,0,0)]
+    sway=[]
+    for k in range(len(swipe_keys)-1):
+        left,right=swipe_keys[k:k+2]
+        sway.extend(sw(0,*(a+(b-a)*t for a,b in zip(left,right))) for t in (0.,.5))
+    sway.append(sw(0,*swipe_keys[-1]))
+    assert len(sway)==31
     slam=[pairs(11,*v) for v in [
       (0,0,0),(10,0,-120),(25,-50,-250),(180,-80,-180),
       (440,0,-40),(860,90,230),(1240,210,530),(1620,330,820),
@@ -274,7 +281,9 @@ assert all(any(f[0]==a for f in test) for a in (1,2,10,11,20,21,22))
 def span(action,joint,axis):
     values=[unpack_from(">hhh",f,7+22*6+6*joint)[axis] for f in test if f[0]==action]
     return max(values)-min(values)
-assert span(10,2,0)>7000 and span(10,23,0)>2000
+assert len([f for f in test if f[0]==10])==31
+assert span(10,2,0)>8800 and span(10,23,0)>2700
+assert span(10,2,2)>4800
 assert span(11,2,2)>5500 and span(11,3,2)>5500
 assert span(11,28,2)==span(11,29,2)==0
 walk_frames=[f for f in test if f[0]==2]

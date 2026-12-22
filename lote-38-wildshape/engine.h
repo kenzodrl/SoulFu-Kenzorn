@@ -265,7 +265,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
     if(!form || !a[82] || kz_tame_u16(a+42) || (a[65]!=expected && !airborne_pounce)){
         s->attack=0;return;
     }
-    const unsigned contact=attack==6?4u:attack==7?5u:attack==8?6u:attack==9?6u:attack==4?13u:attack==5?7u:attack==2?5u:attack==3?8u:6u;
+    const unsigned contact=attack==6?4u:attack==7?5u:attack==8?13u:attack==9?6u:attack==4?13u:attack==5?14u:attack==2?5u:attack==3?8u:6u;
     if(age<contact)return;
     if(attack==3){
         s->attack=0;
@@ -306,7 +306,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
         // Modest 3D aim assistance only in the aimed forward cone.
         const float muzzle=form==KZ_DRACO?1.8f:1.05f;
         const float speed=form==KZ_DRACO?.86f:.94f;
-        float best=225.f,vz=0.f;
+        float best=form==KZ_DRACO?784.f:225.f,vz=0.f;
         for(unsigned t=0;t<MAX_CHARACTER;t++){
             if(!main_character_on[t])continue;
             const unsigned char *c=main_character_data[t];
