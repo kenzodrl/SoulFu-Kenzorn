@@ -238,8 +238,9 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         const unsigned side=qa_tame_actor("CRAT",x+2.4f,y-1.25f,z,TEAM_MONSTER);
         const unsigned rear=qa_tame_actor("CRAT",x-2.2f,y,z,TEAM_MONSTER);
         const unsigned ally=qa_tame_actor("CRAT",x+2.0f,y+.90f,z,TEAM_GOOD);
-        const unsigned foes[]={near_id,side,rear,ally};
-        for(unsigned k=0;k<4;k++){
+        const unsigned far_id=qa_tame_actor("CRAT",x+5.8f,y,z,TEAM_MONSTER);
+        const unsigned foes[]={near_id,side,rear,ally,far_id};
+        for(unsigned k=0;k<5;k++){
             unsigned char *c=main_character_data[foes[k]];
             memset(c+97,0,7);c[80]=99;c[82]=99;
         }
@@ -250,7 +251,7 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         main_game_frame+=form==4?5:12;
         kz_druid_strike(kz_druid_p,id);
         const unsigned hit=main_character_data[near_id][82];
-        if(hit>=99 || main_character_data[rear][82]!=99 || main_character_data[ally][82]!=99)exit(676);
+        if(hit>=99 || main_character_data[rear][82]!=99 || main_character_data[ally][82]!=99 || main_character_data[far_id][82]!=99)exit(676);
         if(form==5 && main_character_data[side][82]>=99)exit(677);
         kz_druid_strike(kz_druid_p,id);
         if(main_character_data[near_id][82]!=hit)exit(678);
@@ -262,7 +263,7 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         kz_druid_strike(kz_druid_p,id);
         if(main_character_data[near_id][82]>=hit)exit(681);
         if(main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99)exit(682);
-        for(unsigned k=0;k<4;k++)obj_destroy(main_character_data[foes[k]]);
+        for(unsigned k=0;k<5;k++)obj_destroy(main_character_data[foes[k]]);
         memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
         fprintf(trace,"PASS Wildshape late form=%u attack respects hostile target and single hit\n",form);
         fprintf(trace,"PASS Wildshape late form=%u requires %u STR and preserves HP, gear and zero mana\n",form,threshold);
