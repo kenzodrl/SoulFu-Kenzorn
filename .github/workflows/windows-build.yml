@@ -759,7 +759,12 @@ jobs:
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run the Split Screen scripts and compare the simulations
         shell: pwsh
-        run: ./project/qa/navigation.ps1 -Only split-*
+        run: ./project/qa/navigation.ps1 -Only split-* -Except split-bench*
+      - name: Measure frame times, one game at a time
+        shell: pwsh
+        run: |
+          ./project/qa/navigation.ps1 -Only split-bench* -Together 1
+          Get-Content nav/split-bench*/bench.log
       - name: Retain Split Screen evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
