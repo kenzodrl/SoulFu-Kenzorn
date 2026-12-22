@@ -157,9 +157,9 @@ for v in verts:
     base.extend(pack(">hhhBBB",*sculpt(*v),*attach(v)))
 for i in range(len(colors)):
     base.extend(pack(">hh",i%4*64+32,i//4*64+32))
-# The imported mesh has open seams around the jaw/shoulders. Render the base
-# two-sided so the ink pass cannot show through the skin when the rig bends.
-for group,flags in ((0,16|4),(1,64|16|4)):
+# The layered imported mesh is not a closed hull: inverted-hull ink fills
+# its jaw/shoulder seams. Keep the two-tone skin, but do not backface-expand it.
+for group,flags in ((0,64|16|4),(1,64|16|4)):
     layer=[f for f in faces if f[4]==group]
     assert layer and len(layer)<65536
     base.extend(pack(">BBBH",1,flags,255,len(layer)))

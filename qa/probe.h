@@ -275,7 +275,10 @@ static void qa_tick(void) {
         break;
     case 72:
         if(ready){
-            if(kz_tame_float(actor+8)>druid_jump_floor+.15f)druid_airborne=1;
+            if(kz_tame_float(actor+8)>druid_jump_floor+.15f){
+                if(!druid_airborne && actor[218]==KZ_BEAR)qa_image("druid-bear-jump.bmp");
+                druid_airborne=1;
+            }
             if(druid_airborne && kz_druid_stable(actor)){
                 if(kz_tame_u16(actor+60)&CHAR_FALL_ON)exit(660);
                 const unsigned shape=actor[218];
