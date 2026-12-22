@@ -28,7 +28,7 @@ edit("PGONNE.SRC",
         damage = damage+KZGEAR.SniperPierce(armored.defedge, self.misc5)
         // Extra precision against ordinary heavy armor; do not bypass undead immunity.
         if(armored.defedge >= 6 && armored.defedge < 30)
-          damage = damage+2*self.misc5'''))
+          damage = damage+2*self.misc5+(self.misc5/2)'''))
 edit("WSTATUS.SRC",
     ('''  if(item == 132)
     return 7''','''  if(item == 132)

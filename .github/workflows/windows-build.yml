@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - qa-sniper-tune-a
+      - qa-sniper-tune-b
       - lote-28-collector-guardian
       - lote-29-quick-refill
       - lote-30-class-baseline
@@ -443,7 +443,7 @@ jobs:
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.ref_name == 'qa-sniper-tune-a') && 'QA-SNIPER-TUNE-A-Windows-x64' || (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.36.6-Windows-x64-PORTABLE' }}
+          name: ${{ (github.ref_name == 'qa-sniper-tune-b') && 'QA-SNIPER-TUNE-B-Windows-x64' || (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.36.6-Windows-x64-PORTABLE' }}
           path: source-tree/SoulFu-Kenzorn-v0.36.6-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
@@ -471,7 +471,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.ref_name == 'qa-sniper-tune-a') && 'QA-SNIPER-TUNE-A-Windows-x64' || (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.36.6-Windows-x64-PORTABLE' }}
+          name: ${{ (github.ref_name == 'qa-sniper-tune-b') && 'QA-SNIPER-TUNE-B-Windows-x64' || (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.36.6-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
@@ -603,11 +603,11 @@ jobs:
           if-no-files-found: warn
 
       - name: Benchmark endgame class and equipment balance (diagnostic)
-        if: ${{ github.ref_name == 'qa-sniper-tune-a' }}
+        if: ${{ github.ref_name == 'qa-sniper-tune-b' }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -EndgameOnly
       - name: Retain endgame balance results
-        if: ${{ always() && github.ref_name == 'qa-sniper-tune-a' }}
+        if: ${{ always() && github.ref_name == 'qa-sniper-tune-b' }}
         uses: actions/upload-artifact@v4
         with:
           name: endgame-balance
@@ -617,11 +617,11 @@ jobs:
             endgame/VERSION
           if-no-files-found: warn
       - name: Run moving encounters in a separate profile
-        if: ${{ github.ref_name != 'qa-sniper-tune-a' && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ github.ref_name != 'qa-sniper-tune-b' && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: ${{ github.ref_name != 'qa-sniper-tune-a' && always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ github.ref_name != 'qa-sniper-tune-b' && always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -649,11 +649,11 @@ jobs:
         shell: pwsh
         run: ./project/qa/runtime.ps1 -DruidFocusOnly
       - name: Run integrated gameplay, saves, camera, text and mixer checks
-        if: ${{ github.ref_name != 'qa-sniper-tune-a' && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ github.ref_name != 'qa-sniper-tune-b' && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
-        if: ${{ github.ref_name != 'qa-sniper-tune-a' && always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: ${{ github.ref_name != 'qa-sniper-tune-b' && always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics

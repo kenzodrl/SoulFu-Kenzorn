@@ -63,8 +63,8 @@ foreach ($phase in $phases) {
 if ($EndgameOnly) {
     foreach ($i in 0..5) {
         $log = "$dir/endgame$i.log"
-        if (@(Select-String -Path $log -Pattern '^ENDGAME ').Count -ne 5) { throw "Wrong trial count endgame$i" }
-        if (!(Select-String -Path $log -Pattern '^PASS endgame layout=.* trials=5' -Quiet)) { throw "Missing endgame run $i" }
+        if (@(Select-String -Path $log -Pattern '^ENDGAME ').Count -ne 10) { throw "Wrong trial count endgame$i" }
+        if (!(Select-String -Path $log -Pattern '^PASS endgame layout=.* trials=10' -Quiet)) { throw "Missing endgame run $i" }
         if ((Get-Item "$dir/endgame$i-err.log").Length) { throw "Endgame wrote stderr $i" }
     }
     return
