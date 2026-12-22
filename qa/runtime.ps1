@@ -87,6 +87,7 @@ if ($DruidFocusOnly) {
         if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape flight form=$form hover" -Quiet)) { throw "Missing controlled flight evidence $form" }
     }
     if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS Wildshape high armor:' -Quiet)) { throw 'Missing high armor Druid evidence' }
+    if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS Wildshape direct transitions' -Quiet)) { throw 'Missing direct transformation evidence' }
     if (!(Select-String -Path "$dir/load-druid.log" -Pattern '^PASS ninth class survived' -Quiet)) { throw 'Missing Druid reload' }
     return
 }

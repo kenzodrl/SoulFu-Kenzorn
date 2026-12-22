@@ -3,6 +3,8 @@
 enum { KZ_DRUID=8, KZ_FORM_BYTE=218, KZ_SHAPE_BUTTON=3, KZ_SHAPE_SLOT=245, KZ_JUMP=1 };
 typedef struct {
     uint32_t generation, pressed, reverted, strike;
+    uint32_t shift_at, shift_damage, wheel_damage, last_shift;
+    unsigned char pending, next_form, shifted;
     unsigned char attack; // wolf, spider, bear, bat and draco actions
     unsigned short room, actor;
     unsigned char active, button, focus, cooling, hit_cooldown, dead, flight;
@@ -51,6 +53,15 @@ static void kz_druid_form(unsigned id,int form) {
     if(rdy)kz_druid_u16put(c+178,kz_tame_u16(rdy+6+2*ACTION_STAND));
     c[198]=c[199]=0;
 }
+enum { KZ_SHIFT_FRAMES=10, KZ_SHIFT_RECOVER=35 };
+static void kz_druid_shift_fx(unsigned id){
+    unsigned char *c=main_character_data[id];
+    unsigned char *file=sdf_find_filetype("KZDSHIFT",SDF_FILE_IS_RUN);
+    if(file){
+        global_spawn_team=c[78];global_spawn_owner=id;
+        obj_spawn(PARTICLE,kz_tame_float(c),kz_tame_float(c+4),kz_tame_float(c+8)+.65f,sdf_index_get_data(file),MAX_PARTICLE);
+    }
+}
 static int kz_druid_choose(unsigned p,unsigned id,int form) {
     if(!kz_druid_actor(id))return 0;
     KzDruidInput *s=kz_druid_p+p;
@@ -61,17 +72,35 @@ static int kz_druid_choose(unsigned p,unsigned id,int form) {
                     "Wolf Form requires 13 Strength.":"Spider Form requires 20 Strength.",NULL,0);
         return 0;
     }
-    if(c[KZ_FORM_BYTE]==form)return 0;
+    if(c[KZ_FORM_BYTE]==form || s->pending)return 0;
+    if(form!=KZ_HUMAN && s->shifted && main_game_frame-s->last_shift<KZ_SHIFT_RECOVER){
+        message_add("Wildshape is recovering.",NULL,0);return 0;
+    }
     if(form!=KZ_HUMAN && s->cooling && main_game_frame-s->reverted<KZ_SHAPE_RECOVER){
         message_add("Wildshape is recovering.",NULL,0);
         return 0;
     }
-    if(form!=KZ_HUMAN && c[KZ_FORM_BYTE]){
-        message_add("Revert before taking another form.",NULL,0);
-        return 0;
+    s->pending=1;s->next_form=(unsigned char)form;s->shift_at=main_game_frame;s->shift_damage=kz_tame_damage_serial[id];
+    s->attack=0;kz_druid_shift_fx(id);
+    return 1;
+}
+static int kz_druid_shift_tick(unsigned p,unsigned id){
+    KzDruidInput *s=kz_druid_p+p;
+    if(!s->pending)return 0;
+    unsigned char *c=main_character_data[id];
+    unsigned age=main_game_frame-s->shift_at;
+    if(!player_device_controls_active[p] || pause_active || player_device_inventory_toggle[p] ||
+       !player_device_type[p] || !kz_druid_stable(c) || s->shift_damage!=kz_tame_damage_serial[id] ||
+       age>KZ_SHIFT_FRAMES+3 || !kz_shape_allowed(s->next_form,c[86])){
+        s->pending=0;return 0;
     }
+    if(age<KZ_SHIFT_FRAMES)return 1;
+    const unsigned form=s->next_form;
+    s->pending=0;
     kz_druid_form(id,form);
+    s->last_shift=main_game_frame;s->shifted=1;
     if(form==KZ_HUMAN){s->cooling=1;s->reverted=main_game_frame;}
+    kz_druid_shift_fx(id);
     message_add(form==KZ_WOLF?"Wolf Form":form==KZ_SPIDER?"Spider Form":form==KZ_BEAR?"Bear Form":form==KZ_BAT?"Bat Form":form==KZ_DRACO?"Draco Form":"Human Form",NULL,0);
     return 1;
 }
@@ -96,11 +125,16 @@ static int kz_druid_input(unsigned p,unsigned id) {
     }
     if(!c[82]){
         // Use the animal's death animation, then restore the human rig on revival.
-        s->dead=1;s->active=0;s->attack=0;s->flight=0; if(kz_druid_air_form(c[KZ_FORM_BYTE]))kz_druid_land(c);c[219]=0;return 0;
+        s->dead=1;s->active=0;s->pending=0;s->attack=0;s->flight=0; if(kz_druid_air_form(c[KZ_FORM_BYTE]))kz_druid_land(c);c[219]=0;return 0;
     }
     if(s->dead){
         if(c[KZ_FORM_BYTE])kz_druid_form(id,KZ_HUMAN);
-        s->dead=0;s->cooling=0;s->hit_cooldown=0;
+        s->dead=0;s->cooling=0;s->hit_cooldown=0;s->shifted=0;
+    }
+    if(s->pending){
+        // Consume the class input while the visible transition is underway.
+        player_device_button_pressed[p][KZ_SHAPE_BUTTON]=player_device_button_unpressed[p][KZ_SHAPE_BUTTON]=0;
+        return kz_druid_shift_tick(p,id);
     }
     if(c[219] && main_game_frame-s->strike>=27u)c[219]=0;
     if(!pause_active)kz_druid_strike(s,id);
@@ -116,19 +150,20 @@ static int kz_druid_input(unsigned p,unsigned id) {
     unsigned pressed=player_device_button_pressed[p][b],released=player_device_button_unpressed[p][b];
     player_device_button_pressed[p][b]=player_device_button_unpressed[p][b]=0;
     if(pressed && !s->active){
-        s->active=1;s->button=(unsigned char)b;s->focus=0;s->pressed=main_game_frame;
+        s->active=1;s->button=(unsigned char)b;s->focus=0;s->pressed=main_game_frame;s->wheel_damage=kz_tame_damage_serial[id];
     }
     if(!s->active)return 0;
-    const int open=!c[KZ_FORM_BYTE] && main_game_frame-s->pressed>=KZ_SHAPE_HOLD;
+    if(s->wheel_damage!=kz_tame_damage_serial[id]){s->active=0;return 0;}
+    const int open=main_game_frame-s->pressed>=KZ_SHAPE_HOLD;
     if(open){
         const float dx=player_device_xy[p][0],dy=player_device_xy[p][1];
         s->focus=dy>.32f && dx<-.32f?KZ_BAT:dy>.32f && dx>.32f?KZ_DRACO:dy<-.32f && -dy>=fabsf(dx)?KZ_BEAR:dx<-.32f?KZ_WOLF:dx>.32f?KZ_SPIDER:0;
     }
     if(released){
         s->active=0;
-        if(c[KZ_FORM_BYTE])kz_druid_choose(p,id,KZ_HUMAN);
-        else if(open){if(s->focus)kz_druid_choose(p,id,s->focus);}
-        return 0;
+        if(open){if(s->focus)kz_druid_choose(p,id,s->focus);}
+        else if(c[KZ_FORM_BYTE])kz_druid_choose(p,id,KZ_HUMAN);
+        return s->pending;
     }
     return open;
 }
@@ -139,7 +174,7 @@ static int kz_druid_read(unsigned id,int mode) {
     for(int p=0;p<MAX_LOCAL_PLAYER;p++){
         const KzDruidInput *s=kz_druid_p+p;
         if(local_player_character[p]!=id || !s->active || s->actor!=id ||
-           main_game_frame-s->pressed<KZ_SHAPE_HOLD || main_character_data[id][KZ_FORM_BYTE])continue;
+           main_game_frame-s->pressed<KZ_SHAPE_HOLD)continue;
         float x,y,u;kz_priest_layout(p,&x,&y,&u);
         if(mode==0)return s->focus;
         if(mode==1)return (int)(x*1000.f);
@@ -184,7 +219,7 @@ static void kz_druid_flight_steer(unsigned id){
     if(!kz_druid_in_flight(c))return;
     const float x=kz_tame_float(c+12)-kz_tame_float(c),y=kz_tame_float(c+16)-kz_tame_float(c+4);
     const float dist=sqrtf(x*x+y*y);
-    const float pace=c[KZ_FORM_BYTE]==KZ_BAT?.29f:.24f;
+    const float pace=(c[KZ_FORM_BYTE]==KZ_BAT?.42f:.34f)*(1.f+.006f*fmaxf(0.f,fminf(50.f,c[87])-10.f));
     float vx=kz_tame_float(c+24),vy=kz_tame_float(c+28);
     if((c[65]==ACTION_STAND || c[65]==ACTION_WALK) && dist>.20f){
         const float target=pace*fminf(1.f,dist/3.f);
@@ -347,7 +382,10 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
     if(!kz_druid_actor(id))return 0;
     unsigned char *a=main_character_data[id];
     const int form=a[KZ_FORM_BYTE];
-    if(!form || code==BUTTON_HANDLED)return 0;
+    if(code==BUTTON_HANDLED)return 0;
+    for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++)
+        if(local_player_character[p]==id && kz_druid_p[p].pending)return 1;
+    if(!form)return 0;
     // Never hand an animal's attack to the equipped human weapon script.
     if(code==BUTTON_UNPRESS || !kz_druid_stable(a))return 1;
     unsigned p;
@@ -369,8 +407,8 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
             kz_druid_u16put(a+60,(kz_tame_u16(a+60)&~(CHAR_GRAVITY_ON|CHAR_FALL_ON|CHAR_ON_GROUND|CHAR_ON_PLATFORM))|CHAR_HOVER_ON);
             return 1;
         }
-        const float ahead=form==KZ_BAT?.70f:form==KZ_DRACO?.35f:form==KZ_BEAR?.13f:form==KZ_WOLF?.45f:.28f;
-        vz=form==KZ_BEAR?.45f:form==KZ_SPIDER?.89f:form==KZ_BAT?.77f:.67f;
+        const float ahead=form==KZ_BAT?.70f:form==KZ_DRACO?.35f:form==KZ_BEAR?.18f:form==KZ_WOLF?.50f:.28f;
+        vz=form==KZ_BEAR?.55f:form==KZ_SPIDER?.89f:form==KZ_BAT?.77f:.74f;
         const float dx=player_device_xy[p][0],dy=player_device_xy[p][1];
         const float travel=dx*dx+dy*dy>.11f ? ahead : 0.f;
         vx=kz_tame_float(a+120)*travel;vy=kz_tame_float(a+124)*travel;
@@ -395,4 +433,5 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
     }
     return 1;
 }
+
 

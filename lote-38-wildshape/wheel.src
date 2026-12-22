@@ -70,6 +70,7 @@ int Draw(int panel, int actor)
     if(pick)
       Caption(WHITE,0.0,12.0,"Release to change")
     else
-      Caption(WHITE,0.0,12.0,"Aim to choose")
+      Caption(WHITE,0.0,12.0,"Aim to choose | Tap to revert")
   SystemSet(SYS_WINDOWSCALE,0,0,previous)
   return TRUE
+

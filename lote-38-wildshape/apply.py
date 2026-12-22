@@ -20,6 +20,7 @@ copyfile(here/"web.src",data/"KZDWEB.SRC")
 copyfile(here/"draco_fx.src",data/"KZDFIRE.SRC")
 copyfile(here/"airshot.src",data/"KZDAIR.SRC")
 copyfile(here/"bear_fx.src",data/"KZDBEARF.SRC")
+copyfile(here/"shift_fx.src",data/"KZDSHIFT.SRC")
 for p in (src/"runsrc.c",data/"DEFINE.TXT"):
     assert not any(len(l.split())>2 and l.startswith(b"#define SYS_") and l.split()[2]==b"247" for l in p.read_bytes().splitlines())
     sub(p,"#define SYS_PRIESTWHEEL","#define SYS_DRUIDFORM              247\n#define SYS_PRIESTWHEEL")
@@ -52,7 +53,7 @@ begin=raw.index(b"// Give character velocity for next time, based on frame")
 anchor=b"                    vely = (vely + (vely*dexterity*0.02f));"
 at=raw.index(anchor,begin)+len(anchor)
 p.write_bytes(raw[:at]+b"\n                    if(character_data[204]==8 && character_data[218] && character_data[65]==ACTION_WALK)"
-    b"\n                    { const float pace=character_data[218]==1?1.42f:character_data[218]==3?.86f:character_data[218]==4?2.40f:character_data[218]==5?1.10f:2.25f; velx*=pace; vely*=pace; }"+raw[at:])
+    b"\n                    { const float pace=character_data[218]==1?1.42f:character_data[218]==3?1.02f:character_data[218]==4?2.85f:character_data[218]==5?2.80f:2.60f; velx*=pace; vely*=pace; }"+raw[at:])
 
 sub(src/"damage.c","            resistance = (signed char) character_data[97+DAMAGE_WOUND];",
     "            if(damage_amount && !friendly_fire && (damage_type==DAMAGE_EDGE || damage_type==DAMAGE_BASH) &&\n"
@@ -200,4 +201,5 @@ bear=runpy.run_path(str(here/"bear_art.py"),run_name="__main__")
 runpy.run_path(str(here/"flight_art.py"))["write_forms"](data,bear["motion"]["model_parts"])
 runpy.run_path(str(here/"wheel_art.py"))["write_icons"](data)
 print("WILDSHAPE: native Wuff and Tranch rigs, strength gates and stat damage")
+
 

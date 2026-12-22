@@ -1,4 +1,16 @@
 // Select native radial direction through the real Special II input adapter.
+static void qa_druid_finish_shift(unsigned id){
+    if(kz_druid_p[0].pending){
+        const unsigned before=main_character_data[id][218];
+        if(before==kz_druid_p[0].next_form)exit(756);
+        main_game_frame+=KZ_SHIFT_FRAMES-1;
+        kz_druid_input(0,id);
+        if(main_character_data[id][218]!=before)exit(757);
+        main_game_frame++;
+        kz_druid_input(0,id);
+        if(kz_druid_p[0].pending || main_character_data[id][218]==before)exit(758);
+    }
+}
 static void qa_druid_select_xy(unsigned id,float dx,float dy,unsigned expected){
     unsigned char *a=main_character_data[id];
     a[65]=a[66]=ACTION_STAND;
@@ -6,12 +18,13 @@ static void qa_druid_select_xy(unsigned id,float dx,float dy,unsigned expected){
     player_device_xy[0][0]=player_device_xy[0][1]=0.f;
     player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
     kz_druid_input(0,id);
-    main_game_frame+=KZ_SHAPE_HOLD;
+    if(!a[218] || dx!=0.f || dy!=0.f)main_game_frame+=KZ_SHAPE_HOLD;
     player_device_xy[0][0]=dx; player_device_xy[0][1]=dy;
     kz_druid_input(0,id);
-    if(!a[218] && kz_druid_read(id,0)!=(int)expected)exit(668);
+    if((!a[218] || dx!=0.f || dy!=0.f) && kz_druid_read(id,0)!=(int)expected)exit(668);
     player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
     kz_druid_input(0,id);
+    qa_druid_finish_shift(id);
     player_device_xy[0][0]=player_device_xy[0][1]=0.f;
 }
 static void qa_druid_select(unsigned id,float direction) {
@@ -21,12 +34,13 @@ static void qa_druid_select(unsigned id,float direction) {
     player_device_xy[0][0]=0.f;
     player_device_button_pressed[0][3]=1;
     kz_druid_input(0,id);
-    main_game_frame+=KZ_SHAPE_HOLD;
+    if(!a[218] || direction!=0.f)main_game_frame+=KZ_SHAPE_HOLD;
     player_device_xy[0][0]=direction;
     kz_druid_input(0,id);
-    if(!a[218] && kz_druid_read(id,0)!=(direction<0?KZ_WOLF:direction>0?KZ_SPIDER:0))exit(625);
+    if((!a[218] || direction!=0.f) && kz_druid_read(id,0)!=(direction<0?KZ_WOLF:direction>0?KZ_SPIDER:0))exit(625);
     player_device_button_unpressed[0][3]=1;
     kz_druid_input(0,id);
+    qa_druid_finish_shift(id);
     player_device_xy[0][0]=0.f;
 }
 static void qa_druid_forms(FILE *trace,unsigned id){
@@ -189,6 +203,7 @@ static void qa_druid_bear(FILE *trace,unsigned id){
         if(kz_druid_read(id,0)!=KZ_BEAR)exit(653);
         player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
         kz_druid_input(0,id);
+        qa_druid_finish_shift(id);
         player_device_xy[0][1]=0.f;
         if(a[218]!=(str==25?KZ_BEAR:KZ_HUMAN))exit(654);
     }
@@ -371,5 +386,41 @@ static void qa_druid_armored(FILE *trace,unsigned id){
     kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
     memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
     fprintf(trace,"PASS Wildshape high armor: all ten natural attacks damage red dragon resistance, with no repeat or self-hit\n");fflush(trace);
+    // Direct selection from existing animal, no transient human form.
+    main_game_frame+=KZ_SHAPE_RECOVER+1;
+    qa_druid_select_xy(id,-.8f,0.f,KZ_WOLF);
+    if(a[218]!=KZ_WOLF)exit(759);
+    qa_druid_select_xy(id,.8f,0.f,KZ_SPIDER);
+    if(a[218]!=KZ_WOLF)exit(760); // direct change cooldown
+    main_game_frame+=KZ_SHIFT_RECOVER;
+    qa_druid_select_xy(id,.8f,0.f,KZ_SPIDER);
+    if(a[218]!=KZ_SPIDER)exit(761);
+    main_game_frame+=KZ_SHIFT_RECOVER;
+    a[86]=19;qa_druid_select_xy(id,.8f,.8f,KZ_DRACO);
+    if(a[218]!=KZ_SPIDER)exit(762);
+    a[86]=50;
+    qa_druid_select_xy(id,-.8f,0.f,KZ_WOLF);
+    if(a[218]!=KZ_WOLF)exit(763);
+    main_game_frame+=KZ_SHIFT_RECOVER;
+    // Interrupted anticipation must leave original form unchanged.
+    if(!kz_druid_choose(0,id,KZ_SPIDER) || !kz_druid_p[0].pending)exit(764);
+    kz_tame_damage_serial[id]++;
+    main_game_frame+=KZ_SHIFT_FRAMES;kz_druid_input(0,id);
+    if(a[218]!=KZ_WOLF || kz_druid_p[0].pending)exit(765);
+    qa_druid_select_xy(id,-.8f,.8f,KZ_BAT);
+    if(a[218]!=KZ_BAT)exit(766);
+    main_game_frame+=KZ_SHIFT_RECOVER;
+    if(!kz_druid_button(id,BUTTON_PRESS,2) || !kz_druid_in_flight(a))exit(767);
+    qa_druid_select_xy(id,.8f,.8f,KZ_DRACO);
+    if(a[218]!=KZ_DRACO || (kz_tame_u16(a+60)&CHAR_HOVER_ON) ||
+       !(kz_tame_u16(a+60)&CHAR_GRAVITY_ON))exit(768);
+    qa_druid_select_xy(id,0.f,0.f,0);
+    if(a[218] || a[82]!=hp)exit(769);
+    main_game_frame+=KZ_SHAPE_RECOVER+1;
+    kz_druid_form(id,KZ_BEAR);
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    fprintf(trace,"PASS Wildshape direct transitions Wolf-Spider-Wolf and Bat-Draco; gating, interruption, cooldown and tap revert\n");fflush(trace);
 }
+
 
