@@ -111,8 +111,8 @@ static int qa_split_term(const char *t, int *value) {
         const float *side=kz_split_view(a&3) ? kz_split.view[a&3].side : map_side_xy;
         if(!h) { *value=-1; return 1; }
         memcpy(at,h,sizeof at);
-        const float dx=at[0]-qa_split_from(a&3,0), dy=at[1]-qa_split_from(a&3,1), far=hypotf(dx,dy);
-        *value=far<.5f ? 999 : (int)(acosf(fmaxf(-1.f,fminf(1.f,(dx*side[1]-dy*side[0])/(far*hypotf(side[0],side[1])))))*180/PI);
+        const float dx=at[0]-qa_split_from(a&3,0), dy=at[1]-qa_split_from(a&3,1), gap=hypotf(dx,dy);
+        *value=gap<.5f ? 999 : (int)(acosf(fmaxf(-1.f,fminf(1.f,(dx*side[1]-dy*side[0])/(gap*hypotf(side[0],side[1])))))*180/PI);
         return 1;
     }
     if(sscanf(t,"ring:%d",&a)==1) {
@@ -126,8 +126,8 @@ static int qa_split_term(const char *t, int *value) {
         // Degrees between the aim and "up" on that hero's own screen.
         a&=3;
         const float *side=kz_split_view(a) ? kz_split.view[a].side : map_side_xy;
-        const float dx=kz_aims[a].dx, dy=kz_aims[a].dy, far=hypotf(dx,dy);
-        *value=!kz_aims[a].kind || far<.5f ? 999 : (int)(acosf(fmaxf(-1.f,fminf(1.f,(dx*side[1]-dy*side[0])/(far*hypotf(side[0],side[1])))))*180/PI);
+        const float dx=kz_aims[a].dx, dy=kz_aims[a].dy, gap=hypotf(dx,dy);
+        *value=!kz_aims[a].kind || gap<.5f ? 999 : (int)(acosf(fmaxf(-1.f,fminf(1.f,(dx*side[1]-dy*side[0])/(gap*hypotf(side[0],side[1])))))*180/PI);
         return 1;
     }
     if(sscanf(t,"slot:%d",&a)==1) { *value=local_player_character[a&3]; return 1; }
