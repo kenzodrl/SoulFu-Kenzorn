@@ -22,6 +22,8 @@ typedef struct {
     unsigned short rotation[2];
     int rotation_add[2];
     float distance, to_distance, target[3], camera[3], side[2];
+    unsigned short id;                                  // Hero that it follows
+    unsigned generation;
 } KzView;
 
 static struct {
@@ -30,6 +32,8 @@ static struct {
     int roster, wide, high;                             // What the layout was made for
     unsigned stamp;                                     // Changes with the layout
     int failed, wanted;                                 // The graphics refused. The setting stays
+    const char *notice;                                 // Said on the screen for a few seconds
+    int notice_left;
     int drawing, ui, mouse, drag;                       // Player whose view is in use now, or -1
     int running;                                        // Window that is being drawn
     int check, fault;                                   // fault is only set by the test driver
@@ -71,11 +75,25 @@ static int kz_split_saved(void) {
     return entry ? ((unsigned char*)sdf_index_get_data(entry))[KZ_SPLIT_BYTE] : KZ_CAMERA_SHARED;
 }
 
+static void kz_split_refuse(const char *why) {
+    kz_split.failed=1;
+    kz_split.notice=why;
+    kz_split.notice_left=60*6;
+    message_add((char*)why,NULL,FALSE);
+}
+
 // ----------------------------------------------------------------- camera ----
 // The same steps as display_camera_position(), for one hero instead of the group.
 static void kz_split_follow(int player, int frames, float weight, float z_weight) {
     KzView *v=kz_split.view+player;
     const unsigned char *hero=kz_split_hero(player);
+    if(hero) {
+        // A defeated hero leaves a free slot, and a monster may take it. The camera waits where it was.
+        const unsigned short id=local_player_character[player];
+        if(id==v->id && kz_tame_generation[id]!=v->generation && hero[78]!=TEAM_GOOD &&
+           strncmp(main_character_script_name[id],"CPLAYER",7)) hero=NULL;
+        else { v->id=id; v->generation=kz_tame_generation[id]; }
+    }
     float to[3]={v->target[X],v->target[Y],v->target[Z]}, extra=0.f;
     if(hero) {
         unsigned short mount;
@@ -185,8 +203,7 @@ static void kz_split_begin_frame(void) {
     kz_split.wanted=saved;
     int views=kz_split_views(saved,heroes);
     if(views>1 && !kz_split.failed && !kz_split_fits(views,screen_x,screen_y)) {
-        kz_split.failed=1;
-        message_add("The window is too small for Split Screen. Using the Shared camera.",NULL,FALSE);
+        kz_split_refuse("Window too small for Split Screen. Using Shared.");
     }
     if(kz_split.failed) views=1;
     if(views<2) {
@@ -208,6 +225,7 @@ static void kz_split_begin_frame(void) {
             if(!v->on) {
                 // Starts as the shared camera, looking at this hero.
                 v->on=1;
+                v->id=MAX_CHARACTER;
                 memcpy(v->rotation,camera_rotation_xy,sizeof v->rotation);
                 v->rotation_add[X]=v->rotation_add[Y]=0;
                 v->distance=camera_distance>50.f ? 50.f : camera_distance; v->to_distance=camera_to_distance;
@@ -379,8 +397,7 @@ static int kz_split_draw(int n) {
         GLint at[4]={0};
         glGetIntegerv(GL_VIEWPORT,at);
         if(glGetError()!=GL_NO_ERROR || at[2]!=v->px.w || at[3]!=v->px.h || kz_split.fault) {
-            kz_split.failed=1;
-            message_add("Split Screen is not available here. Using the Shared camera.",NULL,FALSE);
+            kz_split_refuse("Split Screen is not available here. Using Shared.");
         }
         kz_split.check=kz_split.fault=0;
     }
@@ -503,6 +520,18 @@ static int kz_split_owner(int id) {
     }
     return kz_split.window[id].owner=p;
 }
+// Text size inside a view: the one from Settings, or less if the open pages need it.
+static float kz_split_text_size(const unsigned char *script) {
+    float columns=18.6f, rows=33.f;                     // A companion's window with its list of actions
+    if(script==kz_split_script("WBOOK")) { columns=42.f; rows=32.f; }
+    else if(script==kz_split_script("WSTATUS")) {
+        // The pages of JustifyVertical() in WSTATUS.SRC, plus the name above them and the help line.
+        const unsigned char *win=main_window_data[kz_split.running];
+        rows=(win[13] ? 8.75f : 2.75f)+(win[12] ? 7.75f : 0.f)+(win[15] ? 11.75f : 0.f)
+            +(win[14] ? win[23] ? 26.9f : 19.15f : 0.f)+4.35f;
+    }
+    return kz_split_text(script_window_scale,virtual_x,virtual_y,columns,rows);
+}
 static void kz_split_windows_begin(void) {
     unsigned char seen[MAX_WINDOW]={0};
     for(int n=0;n<main_used_window_count;n++) seen[main_window_order[n]]=1;
@@ -549,22 +578,15 @@ static void kz_split_window_in(int id) {
     at[X]=virtual_x*.5f;
     if(at[Y]<6.f) at[Y]=6.f;
     if(at[Y]>virtual_y-12.f) at[Y]=virtual_y-12.f;
+    if(main_window_script_start[id]==kz_split_script("WHELPER")) {
+        // The list of actions opens below the pack.
+        const float most=virtual_y-29.4f*kz_split_text_size(main_window_script_start[id]);
+        if(at[Y]>most) at[Y]=most;
+    }
     memcpy(win,at,sizeof at);
 }
 static void kz_split_window_out(void) { kz_split_ui_out(); }
 
-// Text size inside a view: the one from Settings, or less if the open pages need it.
-static float kz_split_text_size(const unsigned char *script) {
-    float columns=18.6f, rows=27.f;
-    if(script==kz_split_script("WBOOK")) { columns=42.f; rows=32.f; }
-    else if(script==kz_split_script("WSTATUS")) {
-        // The pages of JustifyVertical() in WSTATUS.SRC, plus the name above them and the help line.
-        const unsigned char *win=main_window_data[kz_split.running];
-        rows=(win[13] ? 8.75f : 2.75f)+(win[12] ? 7.75f : 0.f)+(win[15] ? 11.75f : 0.f)
-            +(win[14] ? win[23] ? 26.9f : 19.15f : 0.f)+4.35f;
-    }
-    return kz_split_text(script_window_scale,virtual_x,virtual_y,columns,rows);
-}
 // WSTATUS asks before it is drawn: 0 stay, 1 keep it on the screen, 2 back to the lower edge.
 static int kz_split_arrange(int player, int state) {
     for(int id=0;id<MAX_WINDOW;id++) if(main_window_data[id]==current_object_data) {

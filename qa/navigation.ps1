@@ -25,7 +25,7 @@ function Start-Script($file) {
     elseif ($first -notmatch 'from boot') { $text = $play + "`n" + $text }
     [IO.File]::WriteAllText("$dir/script.txt", $text.Replace("`r", ''))
     $home_dir = (New-Item -ItemType Directory -Path "$dir/profile").FullName
-    if ($first -match 'after (\w+)') { Copy-Item "$root/$($Matches[1])/profile/*" $home_dir -Recurse -Force }
+    if ($first -match 'after ([\w-]+)') { Copy-Item "$root/$($Matches[1])/profile/*" $home_dir -Recurse -Force }
     $env:HOME = $home_dir
     $env:KZ_TEST_PROFILE = $home_dir
     $env:KZ_NAV_SCRIPT = 'script.txt'
@@ -62,7 +62,7 @@ function Invoke-Scripts($list) {
         }
     }
 }
-$later = @($scripts | Where-Object { (Get-Content $_.FullName -TotalCount 1) -match 'after \w+' })
+$later = @($scripts | Where-Object { (Get-Content $_.FullName -TotalCount 1) -match 'after [\w-]+' })
 Invoke-Scripts @($scripts | Where-Object { $_.Name -notin $later.Name })
 if ($later.Count) { Invoke-Scripts $later }
 if ($failures.Count) { throw ($failures -join '; ') }

@@ -1,0 +1,45 @@
+# four players
+# Split Screen: targets of the Priest and the Elf, each aimed on the screen of its hero.
+window 1280 720
+config 103 1
+spot 0 -16 10
+spot 1 16 12
+spot 2 16 -10
+spot 3 -12 -14
+set hero:0+204 2
+set hero:0+73 8
+set hero:0+88 50
+set hero:0+84 20
+set hero:0+85 20
+set item:0+243 5
+set hero:1+204 4
+set item:1+243 135
+set hero:1+88 50
+face 0 0
+face 1 16384
+face 2 32768
+face 3 49152
+foe CPORC -16 2
+foe CWUFF 8 12
+wait 30
+down 1 B
+wait 12
+print aimed:1
+print hero:0+82
+down 0 B
+wait 20
+axis 0 1 32000
+wait 20
+shot split-aim-a
+up 0 B
+axis 0 1 0
+wait 5
+print aimed:0
+print aimed:1
+axis 0 1 -20000
+wait 8
+axis 0 1 0
+wait 3
+shot split-aim-b
+print aimed:0
+quit

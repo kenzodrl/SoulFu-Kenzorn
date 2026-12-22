@@ -1,0 +1,21 @@
+# two players
+# Split Screen: the cursor belongs to the view under it.
+window 1280 720
+config 103 1
+wait 10
+expect split = 2
+mouse 100 100
+wait 3
+expect mouseview = 0
+mouse 400 100
+wait 3
+expect mouseview = 1
+pass free mouse, both views
+# open the inventory of each hero and click one slot in each view
+tap 0 LB
+tap 1 LB
+until state:1 = 1
+wait 12
+dump
+shot split-mouse-bags
+quit

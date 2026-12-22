@@ -1,0 +1,33 @@
+# two players
+# The pause has the same choice when there is more than one hero.
+window 1280 720
+wait 5
+expect split = 0
+tap 1 START
+until modal = 1
+wait 8
+shot split-pause-shared
+seek 1 DOWN focus 3
+tap 1 A
+wait 8
+expect config:103 = 1
+expect split = 2
+expect modal = 1
+shot split-pause-split
+tap 1 START
+wait 6
+expect modal = 0
+expect split = 2
+pass chosen in the pause and used at once
+tap 0 START
+until modal = 1
+wait 8
+seek 0 DOWN focus 3
+tap 0 A
+wait 8
+expect split = 0
+expect config:103 = 0
+tap 0 START
+wait 6
+pass and back
+quit

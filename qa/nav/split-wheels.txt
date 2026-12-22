@@ -1,0 +1,52 @@
+# four players
+# Split Screen: wheels of three classes open at the same time, each in the view of its hero.
+window 1280 720
+config 103 1
+spot 0 -14 -6
+spot 1 14 -6
+spot 2 6 14
+spot 3 -8 -14
+wait 20
+expect split = 4
+set hero:0+204 3
+set hero:1+204 2
+set hero:2+204 8
+set hero:3+204 3
+set item:0+243 7
+set item:3+243 7
+set item:1+243 5
+set hero:1+86 50
+set hero:1+88 50
+set hero:2+86 50
+set hero:2+88 50
+wait 20
+down 0 B
+down 1 B
+down 2 Y
+down 3 B
+until ring:0 = 1
+until ring:1 = 2
+until ring:2 = 3
+until ring:3 = 1
+wait 20
+shot split-wheels-4
+pass four wheels, one for each view
+# one hero lets go, the others keep theirs
+up 0 B
+wait 20
+expect ring:0 = 0
+expect ring:1 = 2
+expect ring:3 = 1
+# the pad goes away and the wheel closes, the layout stays
+detach 3
+wait 20
+expect ring:3 = 0
+expect split = 4
+expect ring:1 = 2
+pass a lost pad closes one wheel only
+up 1 B
+up 2 Y
+wait 30
+expect ring:1 = 0
+expect ring:2 = 0
+quit

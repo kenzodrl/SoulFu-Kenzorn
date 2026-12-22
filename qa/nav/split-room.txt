@@ -1,0 +1,24 @@
+# four players
+# Split Screen: another room, a mount, defeat, a new pad, the window and the way back to town.
+window 1280 720
+config 103 1
+wait 10
+let before room
+let a turn:S
+let b turn:1
+door 0
+until room != $before
+wait 40
+expect split = 4
+expect off:0 < 100
+expect off:1 < 100
+expect off:2 < 100
+expect off:3 < 100
+shot split-room-new
+pass every camera arrives with its hero
+let far zoom:0
+pet 0 CKART
+wait 60
+shot split-room-kart
+print rideof:0
+quit

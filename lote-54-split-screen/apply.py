@@ -103,9 +103,12 @@ edit(src/"runsrc.c",
       "                        i = (int) (kz_split_object_view(current_object_data) ? kz_split_object_view(current_object_data)->rotation : camera_rotation_xy)[X];\n"))
 
 # Wheels stay in the upper outer corner of their own view.
+# In a quarter of the screen they grow to about the size they have on the whole one.
 edit(src/"kz_wheel.h",
+     ("    *u=fminf(3.6f,virtual_x/58.0f);\n", "    *u=fminf(kz_split_view(p) && virtual_y<250.f?4.4f:3.6f,virtual_x/58.0f);\n"),
      ("    *y=p<2?17.0f*(*u):266.0f-17.0f*(*u);\n", "    *y=p<2 || kz_split_view(p)?17.0f*(*u):266.0f-17.0f*(*u);\n"))
 edit(src/"kz_priest_native.h",
+     ("fminf(3.06f,", "fminf(kz_split_view(p) && virtual_y<250.f?4.4f:3.06f,"),
      ("    *y=p<2?84.f:182.f;\n", "    *y=p<2 || kz_split_view(p)?84.f:182.f;\n"))
 edit(src/"kz_target_aim.h",
      ("    if(!d)return;\n", "    if(!d)return;\n    kz_split_note_mark(d);\n"))
@@ -133,6 +136,9 @@ edit(src/"kz_nav.h",
       "    const float u=fminf(11.f,(virtual_x-16.f)/20.f), w=u*20.f, x=(virtual_x-w)*.5f, y=virtual_y<250.f ? 78.f : 112.f;\n"),
      ("    kz_nav_prompt(help,291.f);\n}\n\nstatic void kz_nav_end",
       "    kz_nav_prompt(help,virtual_y-9.f);\n}\n\nstatic void kz_nav_end"),
+     ("    kz_nav_draw_personal();\n    if(kz_nav.key.on",
+      "    kz_nav_draw_personal();\n    if(kz_split.notice_left>0) {\n        kz_split.notice_left-=main_frame_skip;\n"
+      "        kz_nav_prompt(kz_split.notice,24.f);\n    }\n    if(kz_nav.key.on"),
      ("    if(kz_nav.key.on && kz_nav.key.player && !kz_nav.modal) kz_nav_draw_keyboard();\n",
       "    if(kz_nav.key.on && kz_nav.key.player && !kz_nav.modal) {\n        const int own=kz_split_ui_in(kz_nav.key.player-1);\n"
       "        kz_nav_draw_keyboard();\n        if(own) kz_split_ui_out();\n    }\n"))
@@ -164,9 +170,10 @@ edit(data/"WSETTING.SRC",
      ("    FileWriteByte(file, 102, flip_pan_on)\n", "    FileWriteByte(file, 102, flip_pan_on)\n    FileWriteByte(file, 103, (coop_camera>>8)&1)\n"),
      ("  TitleBar(FALSE, 0.0, -8.5, StringLanguage(2))", "  TitleBar(FALSE, 0.0, -9.0, StringLanguage(2))"),
      ("  WindowBorder(FALSE, -0.5*i, 10.85, i, 2, BORDER_FULL)\n", "  WindowBorder(FALSE, -0.5*i, 11.35, i, 2, BORDER_FULL)\n"),
-     ("  WindowBorder(FALSE, -10.0, -8.5, 20, 17, BORDER_FULL)\n", "  WindowBorder(FALSE, -10.0, -9.0, 20, 18, BORDER_FULL)\n"),
+     ("  WindowBorder(FALSE, -10.0, -8.5, 20, 17, BORDER_FULL)\n", "  WindowBorder(FALSE, -13.0, -9.0, 26, 18, BORDER_FULL)\n"),
      ("0.0, 15.0, 13.0, 2.0,", "0.0, 16.0, 13.0, 2.0,"),
-     ("13.0, 15.0, 7.0, 2.0,", "13.0, 16.0, 7.0, 2.0,"))
+     ("13.0, 15.0, 7.0, 2.0,", "13.0, 16.0, 13.0, 2.0,"),
+     (".0, 12, ", ".0, 18, ", 7))
 text = (data/"WSETTING.SRC").read_bytes().decode("latin-1")
 start = text.index("  // Skip intro on/off")
 end = text.index("  // Screen settings...")
@@ -176,8 +183,8 @@ for n in range(14, 3, -1):
     body = body.replace(f", {n}.0", f", {n+1}.0")
 nl = "\r\n" if "\r\n" in text else "\n"
 body += nl.join(("  // One camera for the group, or one for each hero...",
-                 "  WindowString(WHITE, 0.0, 4.0, \"Co-op Camera\")",
-                 "  coop_camera = WindowMiniList(8.0, 4.0, 12, 2, coop_camera, \"Shared,Split Screen\")",
+                 "  WindowString(WHITE, 0.0, 4.0, \"Co-op Camera:\")",
+                 "  coop_camera = WindowMiniList(13.0, 4.0, 13, 2, coop_camera, \"Shared,Split Screen\")",
                  "", "", ""))
 (data/"WSETTING.SRC").write_bytes((text[:start]+body+text[end:]).encode("latin-1"))
 
