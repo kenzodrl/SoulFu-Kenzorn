@@ -1,0 +1,101 @@
+# A new game with an Elf who gets a Long Bow and rides a Tranch, using one pad.
+# Commands: see qa/nav.h. The start is the one of qa/nav/_play.txt.
+until win:KZINTRO = 1
+wait 14
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 10
+tap 0 DOWN 4
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+tap 0 DOWN
+tap 0 A
+wait 14
+expect type:0 = 2
+tap 0 LB
+wait 14
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 UP 4
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 5
+seek 0 DOWN pick 4
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 4
+set win:WSPAWN+38 0
+set win:WSPAWN+39 0
+wait 5
+tap 0 RB
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 60
+set hero:0+85 40
+set hero:0+86 50
+set hero:0+87 50
+set hero:0+88 50
+set bag:0 0
+set item:0+224 60
+set item:0+242 0
+# equip the bow from the bag
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+tap 0 A
+wait 5
+tap 0 A
+wait 5
+expect item:0+242 = 60
+tap 0 B
+wait 10
+shot bow
+axis 0 0 20000
+axis 0 1 14000
+wait 45
+axis 0 0 0
+axis 0 1 0
+wait 60
+set hero:0+78 2
+pet 0 CTRANCH
+wait 60
+# jump onto the spider
+tap 0 X
+wait 3
+axis 0 0 -20000
+wait 13
+axis 0 0 0
+wait 50
+expect herow:0+164 != 65535
+shot mounted
+axis 0 0 20000
+axis 0 1 9000
+wait 20
+shot walk0
+wait 4
+shot walk1
+wait 4
+shot walk2
+wait 4
+shot walk3
+wait 4
+shot walk4
+wait 4
+shot walk5
+wait 4
+shot walk6
+wait 4
+shot walk7
+wait 4
+pass bow in the hand, spider ridden
+quit

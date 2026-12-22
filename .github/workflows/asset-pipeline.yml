@@ -1,0 +1,93 @@
+# Checks of tools/asset-pipeline only. The game itself is built and tested by
+# windows-build.yml; here it is only compiled for Linux to look at assets.
+name: Asset pipeline
+
+on:
+  push:
+    branches: ['lote-52-**']
+    paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
+  pull_request:
+    paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asset-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  invented-assets:
+    name: Tests without the game (${{ matrix.os }}, ${{ matrix.versions }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        versions: [newest]
+        include:
+          - {os: ubuntu-24.04, versions: oldest}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/asset-pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q -r requirements.txt
+      - if: matrix.versions == 'oldest'
+        run: python -m pip install -q numpy==1.26.4 Pillow==10.3.0
+      - run: python -m unittest discover -v -t . -s tests
+
+  real-assets:
+    name: Real assets, Blender and the engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: tools/asset-pipeline
+    env:
+      SFPIPE_GAME: ${{ github.workspace }}/../game/source-tree/datafile.sdf
+      SFPIPE_ORIGINAL: ${{ github.workspace }}/../original/source-tree/datafile.sdf
+      SFPIPE_PREVIEW: ${{ github.workspace }}/../game/source-tree/sfpreview
+      RESULTS: ${{ github.workspace }}/../results
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: bash setup.sh blender engine
+      - name: Build the original and the Kenzorn test game
+        run: |
+          python native/build.py ../../../original --original
+          python native/build.py ../../../game
+      - name: Test
+        run: python -m unittest discover -v -t . -s tests
+      - name: Edit three assets and play with them
+        run: |
+          mkdir -p "$RESULTS"
+          bash examples/demo.sh ../../../game "$RESULTS/demo"
+      - name: Inventory and gallery
+        run: |
+          python sfassets.py inventory "$SFPIPE_GAME" "$RESULTS/inventory" \
+            --baseline "$SFPIPE_ORIGINAL"
+          python sfassets.py gallery "$SFPIPE_GAME" "$RESULTS/gallery" \
+            --baseline "$SFPIPE_ORIGINAL" --blender LBOW --blender TRANCH
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p "$RESULTS"
+          git rev-parse HEAD > "$RESULTS/COMMIT.txt"
+          cp ../../../game/build.log "$RESULTS/build.log" || true
+          rm -rf "$RESULTS"/demo/stage/{tree,datafile.sdf}
+          mv "$RESULTS" "$GITHUB_WORKSPACE/results"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: asset-pipeline-results
+          path: results
+          retention-days: 30
