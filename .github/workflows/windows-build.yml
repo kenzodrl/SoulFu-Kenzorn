@@ -2,9 +2,60 @@ name: Windows 64-bit build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+      - lote-28-collector-guardian
+      - lote-29-quick-refill
+      - lote-30-class-baseline
+      - 'lote-30-fast-*'
+      - lote-30-targeted-classes
+      - lote-30-gnome-candidate
+      # The verified branch runs full QA before publishing the portable download.
+      - lote-30-gnome-verified
+      - lote-31-inventory-economy
+      - lote-31-armor-compare
+      - qa-armor-readability
+      - qa-weapon-comparison
+      - qa-gnome-bazooka-crates
+      - qa-item-tooltip-layout
+      - qa-recruit-board
+      - qa-v0315-unified
+      - qa-priest-v0319
+      - qa-priest-loadout
+      - qa-priest-paladin-hud
+      - lote-35-elf-bow-dex
+      - lote-36-gnome-bands-collector
+      - fix/elf-tame-dex
+      - lote-37-druid-foundation
+      - lote-38-wildshape-pilot
+      - lote-39-wildshape-motion
+      - lote-40-wildshape-wheel
+      - lote-41-wildshape-bear
+      - fix/druid-landing-swipe
+      - lote-42-druid-retro-bear
+      - lote-43-druid-polish
+      - lote-44-druid-complete
+      - lote-45-strength-ranged
+      - lote-46-item-id-expansion
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 permissions:
   contents: read
+
+# Only opt-in iteration pushes supersede earlier checks on the same branch.
+# Full and manual runs each keep an independent concurrency group.
+concurrency:
+  group: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && format('{0}-{1}', github.workflow, github.ref) || format('{0}-{1}', github.workflow, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-') }}
 
 jobs:
   windows-portable:
@@ -17,14 +68,32 @@ jobs:
 
       - name: Checkout original SoulFu source and tools
         run: |
-          git clone --depth 1 https://github.com/szymor/soulfu.git source-tree
+          git clone https://github.com/soulfu-dev/soulfu.git source-tree
           cd source-tree
+          git checkout ac6840327d61d279305f12a135e84678626677c8
           git submodule update --init --depth 1 ssc sdp slc s3mc sbca mus2xm
 
       - name: Install cross-compilation dependencies
+        timeout-minutes: 28
         run: |
-          sudo apt-get update
-          sudo apt-get install -y mingw-w64 cmake wget zip autoconf libtool make
+          set -euo pipefail
+          packages=(gcc-mingw-w64-x86-64 cmake imagemagick wget zip autoconf libtool make)
+          # Retry downloads only. Never interrupt dpkg to start another installer.
+          fetch_packages() {
+            local attempt
+            for attempt in 1 2; do
+              if sudo timeout -k 10s 360s apt-get -o Acquire::Retries=1 \
+                -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 "$@"; then
+                return 0
+              fi
+              echo "::warning::Package download failed on attempt $attempt"
+            done
+            return 1
+          }
+          fetch_packages update
+          fetch_packages -y --download-only --no-install-recommends install "${packages[@]}"
+          sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l \
+            apt-get -y --no-download --no-install-recommends install "${packages[@]}"
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
@@ -36,7 +105,161 @@ jobs:
           git -C source-tree apply --unidiff-zero ../patches/kenzorn-helpers.patch
           echo 'Kenzorn gameplay and helper-command patches applied successfully.'
 
+      - name: Apply SoulFu Kenzorn Lote 3 gameplay refinements
+        run: |
+          set -euo pipefail
+          git -C source-tree apply --unidiff-zero --check ../patches/kenzorn-lote3.patch
+          git -C source-tree apply --unidiff-zero ../patches/kenzorn-lote3.patch
+          echo 'Kenzorn Lote 3 patch applied successfully.'
+
+      - name: Apply SoulFu Kenzorn Lote 4 AI combat fix
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("source-tree/datadir/CSQUIRE.SRC")
+          text = path.read_text()
+
+          anchor = "// Do not rush without a shield..."
+          if text.count(anchor) != 1:
+              raise SystemExit(f"Lote 4 aborted: expected one shield-rule anchor, found {text.count(anchor)}.")
+
+          start = text.index(anchor)
+          end = text.find("\n", start)
+          if end < 0:
+              end = len(text)
+          block_end = text.find("\n\n", start)
+          if block_end < 0:
+              block_end = min(len(text), start + 500)
+          block = text[start:block_end]
+
+          candidates = [line for line in block.splitlines()
+                        if "self.aistate" in line and "STANDARD_AISTATE_ATTACK_FOLLOW" in line]
+          if len(candidates) != 1:
+              raise SystemExit("Lote 4 aborted: expected exactly one Apprentice state line below shield rule; found " + str(len(candidates)) + ". Block: " + repr(block))
+
+          old_line = candidates[0]
+          if "self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW" in old_line:
+              print("Lote 4 Apprentice shield-rule assignment already correct; no edit needed.")
+          elif "self.aistate == STANDARD_AISTATE_ATTACK_FOLLOW" in old_line:
+              new_line = old_line.replace("==", "=", 1)
+              text = text.replace(old_line, new_line, 1)
+              if text.count(new_line) != 1:
+                  raise SystemExit("Lote 4 verification failed: corrected assignment is not unique.")
+              path.write_text(text)
+              print("Lote 4 Apprentice shield-rule state assignment applied and verified.")
+          else:
+              raise SystemExit("Lote 4 aborted: unexpected Apprentice state line: " + repr(old_line))
+          PY
+
+      - name: Apply SoulFu Kenzorn Lote 5 stability fix
+        run: |
+          set -euo pipefail
+          git -C source-tree apply --check ../patches/kenzorn-lote5.patch
+          git -C source-tree apply ../patches/kenzorn-lote5.patch
+          grep -nF 'main_window_data[i]+j' source-tree/source/object.c
+          echo 'Kenzorn Lote 5 window-memory initialization fix applied and verified against both window data loops.'
+
+      - name: Apply and test Lote 6 stabilization
+        run: |
+          set -euo pipefail
+          python3 lote-6/stabilize.py source-tree/datadir
+          python3 lote-6/tests.py source-tree/datadir
+          grep -F 'SoulFu: Kenzorn v0.6.2' source-tree/datadir/WMAIN.SRC
+
+      - name: Test native persistence and wire it into the engine
+        run: |
+          set -euo pipefail
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined native-save/test_store.c -o "$RUNNER_TEMP/storage"
+          (cd "$RUNNER_TEMP" && ./storage)
+          python3 native-save/apply.py source-tree
+          python3 lote-15-camera/defaults.py source-tree/datadir
+          python3 lote-8/companions.py source-tree/datadir
+          python3 lote-8/tests.py source-tree/datadir
+          python3 lote-9/special.py source-tree/datadir
+          python3 lote-10/controls.py source-tree
+          python3 lote-15-camera/preset.py source-tree/datadir
+          python3 lote-11/pilot.py source-tree
+          python3 lote-12/creatures.py source-tree/datadir
+          python3 lote-12/tests.py source-tree/datadir
+          python3 lote-13/map.py source-tree
+          python3 lote-13/test.py source-tree
+          python3 lote-14/books.py source-tree/datadir
+          python3 lote-15/trade.py source-tree/datadir
+          python3 lote-15/tests.py source-tree/datadir
+          python3 lote-15-balance/apply.py source-tree
+          python3 lote-15-balance/check.py source-tree/datadir
+          python3 lote-15-town/apply.py source-tree/datadir
+          python3 lote-16/mix.py source-tree
+          python3 lote-16/scores.py source-tree/datadir
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-28/test_collect.c -lm -o "$RUNNER_TEMP/collector"
+          "$RUNNER_TEMP/collector"
+          python3 lote-18/apply.py source-tree
+          python3 lote-19/progress.py source-tree
+          python3 lote-19/models.py source-tree
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror lote-21/icons.cpp -o "$RUNNER_TEMP/forge-icons"
+          "$RUNNER_TEMP/forge-icons" source-tree/datadir
+          python3 lote-21/fit.py source-tree
+          bash lote-21/bounds.sh source-tree
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror lote-22/art.cpp -o "$RUNNER_TEMP/dial"
+          "$RUNNER_TEMP/dial" source-tree/datadir
+          python3 lote-22/apply.py source-tree
+          python3 lote-23/apply.py source-tree
+          python3 lote-25/defense.py source-tree
+          python3 lote-30/tune_gnome.py source-tree
+          python3 lote-31/inventory.py source-tree/datadir
+          python3 lote-35-elf/bows.py source-tree
+          python3 lote-35-elf/wildwood.py source-tree
+          python3 lote-35-elf/wildwood_art.py source-tree
+          python3 lote-35-elf/wildwood_loot_test.py source-tree
+          python3 lote-31/compare.py source-tree/datadir
+          python3 lote-32-recruit/apply.py source-tree/datadir
+          python3 lote-33-mana/apply.py source-tree/datadir
+          python3 lote-34-priest/apply.py source-tree
+          python3 lote-26/apply.py source-tree
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-26/graph_test.c -o "$RUNNER_TEMP/keys"
+          "$RUNNER_TEMP/keys"
+          python3 lote-27/apply.py source-tree
+          python3 lote-34-wheel/apply.py source-tree
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-34-wheel/gesture_test.c -lm -o "$RUNNER_TEMP/priest-wheel"
+          "$RUNNER_TEMP/priest-wheel"
+          python3 lote-34-support/apply.py source-tree
+          python3 lote-35-tame/apply.py source-tree
+          python3 lote-37-druid/apply.py source-tree
+          python3 lote-38-wildshape/apply.py source-tree
+          python3 lote-45-strength-ranged/apply.py source-tree
+          python3 lote-46-item-ids/limit_before.py source-tree
+          python3 lote-46-item-ids/apply.py source-tree
+          python3 lote-46-item-ids/audit.py source-tree
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-46-item-ids/items_test.c -o "$RUNNER_TEMP/item-ids"
+          "$RUNNER_TEMP/item-ids"
+          gcc -std=c11 -O2 -Wall -Wextra -Werror lote-38-wildshape/form_test.c -o "$RUNNER_TEMP/wildshape"
+          "$RUNNER_TEMP/wildshape"
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-34-support/buffs_test.c -o "$RUNNER_TEMP/priest-buffs"
+          "$RUNNER_TEMP/priest-buffs"
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-35-tame/rules_test.c -o "$RUNNER_TEMP/elf-tame-rules"
+          "$RUNNER_TEMP/elf-tame-rules"
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-27/light_test.c -o "$RUNNER_TEMP/regions"
+          "$RUNNER_TEMP/regions"
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-22/test.c -lm -o "$RUNNER_TEMP/test-wheel"
+          "$RUNNER_TEMP/test-wheel"
+          python3 lote-19/test.py source-tree
+          gcc -Wall -Wextra -Werror lote-11/test_light.c -o "$RUNNER_TEMP/light"
+          "$RUNNER_TEMP/light"
+          python3 lote-6/tests.py source-tree/datadir
+
+      - name: Cache pinned Windows build dependencies
+        id: sdk
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/mingw64-sysroot
+            source-tree/packaging/win64
+          key: win64-ubuntu22-${{ hashFiles('source-tree/packaging/setup_win64_sysroot.sh') }}
+
       - name: Prepare Windows libraries
+        if: steps.sdk.outputs.cache-hit != 'true'
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
 
@@ -63,32 +286,364 @@ jobs:
           make -f Makefile.mingw64
           test -s soulfu.exe
           test -s datafile.sdf
+          file soulfu.exe | grep -E 'PE32\+.*x86-64'
+          for name in STANDARD CSQUIRE WSAVE WLOADER WMAIN; do
+            test -s "datadir/$name.RUN"
+          done
+
+      - name: Rebuild native menu and test packaged scripts
+        run: bash qa/menu.sh
 
       - name: Assemble portable package
         working-directory: source-tree
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp soulfu.exe datafile.sdf Manual.htm soulfu.jpg Chest.ico dist/
+          test "$(cat ../qa/VERSION)" = '0.36.1'
+          cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
+          cp soulfu.exe datafile.sdf soulfu.jpg Chest.ico dist/
+          python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.36.1 — pacote de teste Windows 64-bit
+
+          Direção de SoulFu: Kenzorn: Kenzo Luckmann.
+          SoulFu original criado por Aaron Bishop. Veja os créditos completos
+          em Manual.htm e os avisos de autoria em NOTICES.txt.
+
+          Armas e armaduras: a comparação aparece na ficha do próprio item.
+          Inclui arcos, Gonne, Sniper e Bazooka. O poder de ferimento
+          (Wound) foi ocultado nas fichas; o combate não mudou.
+          A Bazooka quebra caixas próximas, sem alterar baús.
+          No salão de recrutamento, aproxime-se do quadro e pressione Items
+          (O na configuração padrão de teclado do jogador 1).
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
           precisam permanecer ao lado dele.
 
+          No primeiro uso, o jogador 1 usa o teclado. Movimente-se com WASD.
+          Use U e I para as mãos, J e K para especiais e O para o inventário.
+
+          No menu Controls, selecione o joystick do jogador. O analógico
+          esquerdo move o personagem. O direito gira a câmera para os lados
+          e ajusta o zoom para cima e para baixo. O jogo mantém os perfis
+          anteriores. Para aplicar o novo padrão a um jogador, clique em
+          R-Stick no painel dele. Para personalizar, clique no valor de uma
+          linha Camera e acione a direção ou o botão desejado. Clique
+          em Save Changes e feche o jogo normalmente para gravar as alterações.
+
+          Para testar o G'nome, coloque pontos em INT. Com 30 INT,
+          selecione o ícone do Copter no Tinker para tentar montá-lo.
+          GUIDE explica as receitas e SPELLS mostra o custo dos feitiços.
+
+          Progressão
+          O XP permite chegar ao nível 10 sem medalhas. Combata, explore
+          novas salas e conclua pedidos dos comerciantes. A partir do nível
+          5, abrir baús também dá XP. Voltar a uma sala ou deixar objetos
+          para trás não reduz o progresso. As medalhas são opcionais.
+
+          Armas de nível alto
+          O Gnome ganha perfuração com a Sniper a cada 5 pontos de INT acima de 30.
+          A Bazooka amplia a explosão e ganha dano ao atingir grupos a cada 5 pontos acima de INT 35.
+          As duas progressões param em INT 50. A Gonne e os custos de munição não mudaram.
+          A Gonne, os chapéus e a roda de um toque foram mantidos.
+
+          Portas, baús e exploração
+          A loja geral vende chaves por 10 moedas cada. Mira dá três em
+          troca de um peixe. Portas e baús podem gastar uma chave.
+          Algumas grades abrem ao saltar em uma placa ou ao vencer os
+          inimigos da sala. Voltar por salas conhecidas é permitido.
+          A iluminação muda conforme a região.
+
+          O Abismo
+          Na última área, procure a sala dos dois dragões no mapa.
+          Atravesse a ponte e pule na placa para abrir a passagem.
+          Os dois guardiões despertam quando você se aproxima.
+          Cada derrota fica registrada na campanha. Depois da vitória,
+          você pode recolher os tesouros, sair e continuar explorando.
+
+          Oficina do G'nome
+          Equipe o Tinker em Special. Segure o botão, aponte para um dos
+          16 ícones e solte o mesmo botão para confirmar. Solte no centro
+          para cancelar. A roda fecha sempre que você solta o botão.
+
+          No controle, aponte com o analógico esquerdo. Se já estiver
+          apontando, basta um toque rápido no Tinker. Um toque com o
+          analógico em repouso cancela. O direito controla a câmera.
+          Teclado: mova o mouse, sem clicar, ou percorra a roda pelas
+          teclas de movimento esquerda e direita. Baixo cancela a seleção.
+          Para fabricar munição sem mirar a roda, mantenha o Tinker\n          pressionado com a seleção no centro, toque no ataque da mão\n          direita e solte o Tinker. Funciona com Gonne, Sniper e Bazooka.\n          O cadeado mostra um requisito pendente. A marca indica um item
+          aprendido ou uma arma na mochila ou mão direita.
+
+          Chapéus gratuitos, um por vez. A chance de montagem começa
+          em 70% e aumenta 5 pontos por INT adicional, até 95%. Uma vez
+          aprendido, escolha o mesmo chapéu para equipar ou retirar.
+          Collector INT 20, Detector 25, Mira 30, Engenharia 35, Guardian 40
+          e Coroa 50. Sniper INT 30 e nível 6. Bazuca INT 35 e nível 8.
+
+          O Collector atrai moedas, itens e corações a menos de 7 unidades.
+          Se estiver com a vida cheia, os corações ficam no chão.
+          O Guardian dá +4 contra corte e impacto e +2 contra fogo.
+          Ele protege apenas quem o usa. O Copter mantém a subida normal.
+          O detector sinaliza baús, armadilhas e ameaças ocultas próximas.
+          A coroa repara veículos próprios sem gastar munição.
+          Deixe uma vaga na mochila para construir cada arma. Equipe na
+          mão direita. Repita a receita com a arma equipada ou na mochila
+          para fabricar munição. A sniper recebe 6 cartuchos (máximo 12)
+          e a bazuca 3 foguetes (máximo 6). Cada tiro gasta uma unidade.
+          Cada Gnome mantém suas reservas separadas. A Gonne continua
+          usando a munição comum. O Flamer mantém o limite de calor.
+
+          Na loja geral, fale com Mira e leve um peixe na mochila para ganhar
+          três chaves. A partir do nível 3, Bram paga 40 moedas por uma espada
+          curta comum na mochila. Use o botão com o nome do comerciante ou
+          a linha depois da compra de chaves no controle. Volte à mesma opção
+          para entregar o item. Cada personagem recebe cada recompensa uma vez.
+
+          Para comparar armas corpo a corpo, selecione uma arma na mochila
+          ou na loja com o inventário aberto. O painel mostra o dano por
+          golpe antes da defesa, comparado separadamente em cada mão.
+          Não soma as duas armas nem escolhe qual delas será trocada.
+
+          Esta versão integra a expansão validada de IDs. O jogo não ganhou itens
+          novos: mudou só a forma de guardar o número de cada item.
+          Saves da v0.36.0 abrem normalmente. Ao salvar por cima, o arquivo
+          antigo fica guardado com o final .v1. A v0.36.0 não abre os saves
+          gravados aqui. Copie a pasta .soulfu antes de atualizar.
+
+          Os novos slots KZ1-1.DAT a KZ1-12.DAT ficam em .soulfu no perfil
+          do usuário. A versão anterior válida fica em .bak. Saves antigos
+          SAVE*.DAT são mantidos separados e não são importados.
+
+          Druid é a nona classe: vida e força altas, pouca destreza e sem mana.
+          Segure Special II, aponte para a transformação e solte para confirmar:
+          Wolf (esquerda, 13 STR), Spider (direita, 20 STR), Bear (acima, 25 STR),
+          Bat (inferior esquerda, 35 STR), Draco (inferior direita, 45 STR).
+          Em forma animal, toque Special II para voltar à forma humana em solo.
+          Lobo: mordida com bote e patada. Aranha: bote e teia em área.
+          Urso: patada e impacto no chão. Morcego: mobilidade. Draco: dano em área.
+          Ataques animais escalam com força, armadura continua válida.
+          Escudos não equipam. As formas voltam a humano ao recarregar ou trocar de sala.
+
           Este pacote é uma compilação de teste. A execução em diferentes
           computadores Windows ainda precisa ser validada.
           Créditos e licença do projeto original permanecem aplicáveis.
           EOF
+          printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
-          zip -9 -r ../SoulFu-Kenzorn-Windows-x64.zip .
+          sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
+          zip -9 -r ../SoulFu-Kenzorn-v0.36.1-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.36.1-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-Windows-x64
-          path: source-tree/SoulFu-Kenzorn-Windows-x64.zip
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.36.1-Windows-x64-PORTABLE' }}
+          path: source-tree/SoulFu-Kenzorn-v0.36.1-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Build isolated regression executable from same sources
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        run: bash qa/probe.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        with:
+          name: regression-tools
+          path: |
+            source-tree/probe.exe
+            source-tree/qa-items.sdf
+            source-tree/english-catalog.json
+            source-tree/ui-catalog.json
+          retention-days: 2
+          if-no-files-found: error
+
+  windows-smoke:
+    name: Verify current Windows portable package
+    needs: windows-portable
+    runs-on: windows-2022
+    timeout-minutes: 24
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.36.1-Windows-x64-PORTABLE' }}
+          path: package
+      - name: Verify package and build identity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive package/SoulFu-Kenzorn-v0.36.1-Windows-x64-PORTABLE.zip -DestinationPath game
+          $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.36.1') { throw "Unexpected version" }
+          if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
+          $seen = @{}
+          foreach ($line in Get-Content game/SHA256SUMS.txt) {
+            if ($line -notmatch '^([a-fA-F0-9]{64})  ([A-Za-z0-9._-]+)$') { throw "Invalid checksum entry" }
+            $hash = $Matches[1]
+            $name = $Matches[2]
+            if ($name -cnotin $required) { throw "Unexpected checksum entry" }
+            if ($seen.ContainsKey($name)) { throw "Duplicate checksum: $name" }
+            $seen[$name] = $true
+            if ((Get-FileHash (Join-Path game $name) -Algorithm SHA256).Hash -ne $hash) { throw "Checksum mismatch: $name" }
+          }
+          foreach ($name in $required) {
+            if (!$seen.ContainsKey($name) -or !(Test-Path (Join-Path game $name))) { throw "Missing verified file: $name" }
+          }
+          if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne $env:GITHUB_SHA) { throw "Build commit mismatch" }
+      - name: Observe startup and clean shutdown
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = (Resolve-Path game).Path
+          $env:HOME = (New-Item -ItemType Directory -Path "$dir/smoke-profile").FullName
+          $p = Start-Process -FilePath (Join-Path $dir 'soulfu.exe') -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/stdout.log" -RedirectStandardError "$dir/stderr.log"
+          try {
+            Start-Sleep -Seconds 20
+            $p.Refresh()
+            if ($p.HasExited) { throw "Game exited during startup: $($p.ExitCode)" }
+            if ($p.MainWindowHandle -eq 0) { throw "No main window detected" }
+            if (!$p.CloseMainWindow()) { throw "Could not request window close" }
+            if (!$p.WaitForExit(15000)) { throw "Game did not exit after window close" }
+            if ($p.ExitCode -ne 0) { throw "Nonzero exit code: $($p.ExitCode)" }
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+      - name: Label fast result as not release-ready
+        if: ${{ github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-') }}
+        shell: pwsh
+        run: |
+          '### Smoke only: compile, file integrity and Windows launch/exit passed.' >> $env:GITHUB_STEP_SUMMARY
+          'Full gameplay, progression and regression suites did not run. Do not ship this artifact.' >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/checkout@v4
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        with:
+          name: regression-tools
+          path: game
+      - name: Measure class progression in solo and two-player encounters
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-') || (github.event_name == 'workflow_dispatch' && github.ref_name == 'lote-30-targeted-classes')) }}
+        shell: pwsh
+        run: |
+          ./project/qa/runtime.ps1 -ProgressionOnly
+          python ./project/lote-30/analyze.py ./progression
+          if ($LASTEXITCODE -ne 0) { throw "Class progression evidence failed verification" }
+          Get-Content ./progression/summary.md
+      - name: Retain class progression evidence
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-') || (github.event_name == 'workflow_dispatch' && github.ref_name == 'lote-30-targeted-classes')) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: class-progression
+          path: |
+            progression/*.log
+            progression/summary.md
+            progression/BUILD-COMMIT.txt
+          if-no-files-found: warn
+      - name: Compare level-10 equipment and duo support
+        if: ${{ github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes' }}
+        shell: pwsh
+        run: |
+          ./project/qa/runtime.ps1 -ClassFocusOnly
+          python ./project/lote-30/focused.py ./class-focus
+          if ($LASTEXITCODE -ne 0) { throw "Focused class evidence failed verification" }
+          Get-Content ./class-focus/summary.md
+      - name: Retain focused class results
+        if: ${{ always() && (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: class-focus
+          path: |
+            class-focus/*.log
+            class-focus/summary.md
+            class-focus/BUILD-COMMIT.txt
+          if-no-files-found: warn
+      - name: Measure Gnome progression with INT 50 and no mana
+        if: ${{ (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') || github.ref_name == 'lote-30-gnome-verified' }}
+        shell: pwsh
+        run: |
+          ./project/qa/runtime.ps1 -GnomeFocusOnly
+      - name: Retain Gnome progression results
+        if: ${{ always() && ((github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') || github.ref_name == 'lote-30-gnome-verified') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gnome-int50
+          path: |
+            gnome-focus/*.log
+            gnome-focus/BUILD-COMMIT.txt
+          if-no-files-found: warn
+      - name: Verify Priest effects and simultaneous input first
+        if: ${{ (github.ref_name == 'qa-priest-loadout' || github.ref_name == 'qa-priest-paladin-hud') }}
+        run: ./project/qa/runtime.ps1 -PriestFocusOnly
+
+      - name: Retain Priest verification traces
+        if: ${{ always() && (github.ref_name == 'qa-priest-loadout' || github.ref_name == 'qa-priest-paladin-hud') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: priest-verification
+          path: priest-focus/*.log
+          if-no-files-found: warn
+
+      - name: Measure Priest solo and support in matched fights
+        if: ${{ github.ref_name == 'qa-priest-paladin-hud' }}
+        run: ./project/qa/runtime.ps1 -PriestBalanceOnly
+      - name: Retain paired Priest trials
+        if: ${{ always() && github.ref_name == 'qa-priest-paladin-hud' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: priest-balance
+          path: priest-balance/*.log
+          if-no-files-found: warn
+
+      - name: Run moving encounters in a separate profile
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        shell: pwsh
+        run: ./project/qa/runtime.ps1 -MotionOnly
+      - name: Retain moving encounter results
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: moving-encounters
+          path: |
+            combat/*.log
+            combat/BUILD-COMMIT.txt
+            combat/VERSION
+          if-no-files-found: warn
+      - name: Verify items above ID 255 through inventory, shop, loot and saves
+        if: ${{ github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' }}
+        shell: pwsh
+        run: ./project/qa/runtime.ps1 -ItemFocusOnly
+      - name: Retain high item evidence
+        if: ${{ always() && (github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: item-ids
+          path: |
+            item-focus/*.log
+            item-focus/item-*.bmp
+            item-focus/BUILD-COMMIT.txt
+          if-no-files-found: warn
+      - name: Verify ninth class creation and reload
+        if: ${{ (github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion') }}
+        shell: pwsh
+        run: ./project/qa/runtime.ps1 -DruidFocusOnly
+      - name: Run integrated gameplay, saves, camera, text and mixer checks
+        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        shell: pwsh
+        run: ./project/qa/runtime.ps1
+      - name: Retain diagnostics
+        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-diagnostics
+          path: |
+            druid/*.log
+            druid/druid-*.bmp
+            game/*.log
+            game/integrated.json
+            game/*.bmp
+            game/LOGFILE.TXT
+          if-no-files-found: warn

@@ -1,0 +1,182 @@
+"""Bind Kenzo's retro bear mesh to a quadruped skeleton and write native DDD/PCX."""
+from pathlib import Path
+from struct import pack, pack_into, unpack_from
+import json
+import runpy
+import sys
+
+data=Path(sys.argv[1])
+motion=runpy.run_path(str(Path(__file__).with_name("motion_art.py")))
+parts,pose=motion["model_parts"],motion["pose"]
+asset=json.loads(Path(__file__).with_name("bear_mesh.json").read_text())
+verts,faces,colors=asset["v"],asset["f"],asset["c"]
+assert 400<len(verts)<4000 and 500<len(faces)<4500 and 1<=len(colors)<=16
+
+def signed_six_volume(face):
+    a,b,c=map(verts.__getitem__,face[:3])
+    return (a[0]*(b[1]*c[2]-b[2]*c[1])
+           -a[1]*(b[0]*c[2]-b[2]*c[0])
+           +a[2]*(b[0]*c[1]-b[1]*c[0]))
+assert sum(signed_six_volume(f) for f in faces if f[4]==0)>0
+
+# DDD's first frame doubles as bind pose. Same joint indices and two-weight
+# encoding as the shipped quadruped, refit to the new mesh's feet and muzzle.
+bind=[
+(0,-1600,3790),(0,-1550,5370),
+(1720,1710,140),(-1780,1700,140),(1630,1510,920),(-1680,1500,920),
+(1670,1340,2370),(-1720,1330,2370),(1500,1150,3750),(-1550,1140,3750),
+(1440,-4290,980),(-1360,-4240,980),(1510,-3530,2260),(-1440,-3500,2260),
+(1340,-3250,3350),(-1300,-3210,3350),(0,-4380,3430),(0,-4870,3220),
+(0,-5450,2440),(0,-5230,2890),(0,-5360,2690),(0,-3480,3650),
+(0,-1150,3950),(0,1410,4070),(0,3630,3470),(0,5240,2340),
+(0,3150,2160),(0,4060,1490),(1430,-4005,133),(-1320,-3920,143)]
+assert len(bind)==30
+
+def sculpt(x,y,z):
+    # The tank is visibly bigger at the normal play camera, with a much larger
+    # head. Blend the change over the neck; do not stretch the face or the legs.
+    neck=max(0.,min(1.,(y-1850)/1650))
+    neck=neck*neck*(3.-2.*neck)
+    return (round(x*(1.34+.32*neck)),
+            round(y*1.28+neck*(270+.19*(y-3400))),
+            round(z*1.31+neck*(.30*(z-3000)+220)))
+
+def shadow_layer():
+    # Stock soft circle, stretched to a broad contact oval under the feet.
+    return pack(">B8h",178,-3200,-6800,3200,-6800,3200,6800,-3200,6800)+bytes(3)
+
+
+def rig():
+    header,base,frames,shapes=parts((data/"KZDWOLF.DDD").read_bytes())
+    assert shapes==[(30,22)]
+    stock=lambda action:[f for f in frames if f[0]==action]
+    still=stock(1)[0]
+    frames=stock(1)+[f for f in frames if f[0]!=1]
+    assert frames[0]==still
+    frames=[f for f in frames if f[0] not in (10,11,20,21,22)]
+    # Deliberate silhouette key poses with a planted opposite front paw for
+    # the sweep, two raised paws for the impact, and separate jump poses.
+    def sw(t,side,raise_paw,drive):
+        return (10, t, {2:(side,drive,raise_paw),4:(side*.79,drive*.75,raise_paw*.80),
+                       6:(side*.43,drive*.4,raise_paw*.44),8:(side*.19,drive*.1,raise_paw*.22),
+                       22:(side*.18,0,t),23:(side*.22,drive*.18,t+120),
+                       24:(side*.18,drive*.25,t+70),25:(side*.15,drive*.22,t-60)})
+    def pairs(action, lift, stretch, trunk, rear=0):
+        d={}
+        for a,b,c,e in ((2,4,6,8),(3,5,7,9)):
+            for j,k in ((a,1.),(b,.83),(c,.52),(e,.35)):
+                d[j]=(0,stretch*k,lift*k+trunk*.20)
+        for j,k in ((22,.82),(23,1.),(24,.94),(25,.88)):
+            d[j]=(0,stretch*.22,trunk*k)
+        for j in (28,29):
+            d[j]=(0,-stretch*.21,rear)
+        for j in (10,11,12,13):
+            d[j]=(0,-stretch*.13,rear*.58)
+        return (action,0,d)
+    # Contact must stay at ticks 7/13, and recovery at 34 ticks as before.
+    sway=[sw(0,*v) for v in [
+      (0,0,0),(450,310,-190),(1050,850,-520),(1400,1320,-640),
+      (1420,1560,-340),(870,1610,420),(-220,1380,1230),
+      (-1480,1030,1660),(-2050,900,1480),(-2210,730,1130),
+      (-1910,580,700),(-1340,410,430),(-840,250,250),(-420,130,140),(-160,60,60),(0,0,0)]]
+    slam=[pairs(11,*v) for v in [
+      (0,0,0),(10,0,-120),(25,-50,-250),(180,-80,-180),
+      (440,0,-40),(860,90,230),(1240,210,530),(1620,330,820),
+      (2030,440,1110),(2430,530,1430),(2580,600,1570),(2440,740,1410),
+      (1260,910,610),(0,490,-430),(0,350,-590),(0,260,-490),
+      (0,170,-360),(0,90,-215),(0,35,-100),(0,0,0)]]
+    takeoff=[pairs(20,*v) for v in [(0,0,-420),(170,125,-250),(620,450,210),(930,650,640)]]
+    flight=[pairs(21,880,690,500,490)]
+    land=[pairs(22,*v) for v in [(0,390,-580),(0,220,-620),(0,90,-380),(0,22,-155),(0,0,0)]]
+    custom=sway+slam+takeoff+flight+land
+    custom_start=len(frames)
+    frames=frames+[pose(still,still,0,action,0.050 if action==21 else 0)
+                   for action,_,_ in custom]
+    first=7+22*6
+    old=[unpack_from(">hhh",still,first+6*i) for i in range(30)]
+    out=[]
+    for ix,f in enumerate(frames):
+        b=bytearray(f)
+        offsets=custom[ix-custom_start][2] if ix>=custom_start else {}
+        for i,target in enumerate(bind):
+            v=unpack_from(">hhh",f,first+6*i)
+            # Dampen the old, long-limbed strides and head swing to suit a tank.
+            weights=(.68,.73,.80) if 2<=i<=15 or i>=28 else (.62,.65,.77)
+            p=[round(target[k]+(v[k]-old[i][k])*weights[k]) for k in range(3)]
+            delta=offsets.get(i,(0,0,0))
+            pack_into(">hhh",b,first+6*i,*sculpt(*(p[k]+delta[k] for k in range(3))))
+        # All poses have a stable custom contact footprint, not the old Wuff shadow lobes.
+        out.append(b[:first+30*6]+shadow_layer())
+    # One simple circular texture (SHADCIR at index 0), parsed by both graphics modes.
+    header[8:12]=bytes(4)
+    pack_into(">H",header,6,len(out))
+    joints_bones=base[-(30+22*5):]
+    return header,out,joints_bones
+
+def attach(p):
+    x,y,z=p; right=x>=0
+    # Use the trunk across the centreline and pass only leg regions to limb bones.
+    spine=4 if y < -1500 else 3 if y < 1150 else 2 if y < 3500 else 1
+    # Crossfade across the trunk instead of discontinuously flipping bone at
+    # each slice. Smooth shoulders and flanks reduce sawtooth shadow edges.
+    blend=(spine,spine,127)
+    for point,left,right_spine in ((-1500,4,3),(1150,3,2),(3500,2,1)):
+        if abs(y-point)<430:
+            blend=(left,right_spine,round(127*(point+430-y)/860))
+            break
+    if y>3650 or abs(x)<660 or z>3850:
+        return blend
+    if y>260 and z<3450:
+        lower=10 if right else 13
+        if z<920:return (lower,lower+1,round(78+49*(1-z/920)))
+        if z<2400:return (lower+1,lower+2,round(127-83*((z-920)/1480)))
+        return (lower+2,spine,round(114-73*((z-2400)/1050)))
+    if y < -1820 and z<3250:
+        lower=16 if right else 19
+        if z<980:return (lower,lower+1,round(127-49*z/980))
+        if z<2220:return (lower+1,lower+2,round(125-75*((z-980)/1240)))
+        return (lower+2,spine,round(121-74*((z-2220)/1030)))
+    return blend
+
+def atlas():
+    # 64 x 64 indexed PCX. UVs use a point safely inside each 16 x 16 swatch.
+    h=bytearray(128);h[:4]=bytes([10,5,1,8]);pack_into("<HHHHHH",h,4,0,0,63,63,64,64)
+    h[65]=1;pack_into("<HH",h,66,64,1)
+    p=bytearray(771);p[0]=12
+    for i,c in enumerate(colors):
+        assert all(0<=a<=255 for a in c)
+        p[1+3*i:4+3*i]=bytes(c)
+    rle=bytearray()
+    for y in range(64):
+        for x in range(4):rle.extend((192+16,min(len(colors)-1,4*(y//16)+x)))
+    return h+rle+p[:769]
+
+head,frames,bone_table=rig()
+base=bytearray(pack(">4H",len(verts),len(colors),30,22))
+for v in verts:
+    base.extend(pack(">hhhBBB",*sculpt(*v),*attach(v)))
+for i in range(len(colors)):
+    base.extend(pack(">hh",i%4*64+32,i//4*64+32))
+# Ink the body only; the attached eye/muzzle/leaf detail does not need an
+# expanded shell. The atlas is opaque so all brown body swatches remain solid.
+for group,flags in ((0,16|4),(1,64|16|4)):
+    layer=[f for f in faces if f[4]==group]
+    assert layer and len(layer)<65536
+    base.extend(pack(">BBBH",1,flags,255,len(layer)))
+    for a,b,c,m,g in layer:
+        assert len({a,b,c})==3 and min(a,b,c)>=0 and max(a,b,c)<len(verts) and 0<=m<len(colors)
+        # Source Wuff geometry encloses positive signed volume in native
+        # coordinates. The two-axis rotation in extract_bear_mesh preserves that
+        # order; reversing it would put the black expanded backfaces in front.
+        base.extend(pack(">6H",a,m,b,m,c,m))
+base.extend(b"\0\0")
+base.extend(bone_table)
+new=head+base+b"".join(frames)
+h,_,test,shapes=parts(new)
+assert len(test)==len(frames) and shapes==[(30,22)]
+assert all(any(f[0]==a for f in test) for a in (1,2,10,11,20,21,22))
+(data/"KZDBEAR.DDD").write_bytes(new)
+# "=" is the native keyed-sprite prefix. It turns the top-left fur color
+# into transparent black, which leaves angular holes across the solid mesh.
+(data/"KZBEAR.PCX").write_bytes(atlas())
+print(f"BEAR: supplied retro mesh, {len(verts)} vertices, {len(faces)} triangles, {len(frames)} native rig frames")

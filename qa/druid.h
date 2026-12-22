@@ -1,0 +1,328 @@
+// Select native radial direction through the real Special II input adapter.
+static void qa_druid_select_xy(unsigned id,float dx,float dy,unsigned expected){
+    unsigned char *a=main_character_data[id];
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    player_device_xy[0][0]=player_device_xy[0][1]=0.f;
+    player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
+    kz_druid_input(0,id);
+    main_game_frame+=KZ_SHAPE_HOLD;
+    player_device_xy[0][0]=dx; player_device_xy[0][1]=dy;
+    kz_druid_input(0,id);
+    if(!a[218] && kz_druid_read(id,0)!=(int)expected)exit(668);
+    player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
+    kz_druid_input(0,id);
+    player_device_xy[0][0]=player_device_xy[0][1]=0.f;
+}
+static void qa_druid_select(unsigned id,float direction) {
+    unsigned char *a=main_character_data[id];
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    player_device_xy[0][0]=0.f;
+    player_device_button_pressed[0][3]=1;
+    kz_druid_input(0,id);
+    main_game_frame+=KZ_SHAPE_HOLD;
+    player_device_xy[0][0]=direction;
+    kz_druid_input(0,id);
+    if(!a[218] && kz_druid_read(id,0)!=(direction<0?KZ_WOLF:direction>0?KZ_SPIDER:0))exit(625);
+    player_device_button_unpressed[0][3]=1;
+    kz_druid_input(0,id);
+    player_device_xy[0][0]=0.f;
+}
+static void qa_druid_forms(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    const unsigned hp=a[82],armor=a[247],weapon=a[243],dex=a[87],mana=a[85];
+    const int saved_def=(signed char)a[97];
+    unsigned char original_bag[16];
+    memcpy(original_bag,a+224,sizeof original_bag);
+    if(a[224]!=2 || a[244]!=KZ_JUMP || a[KZ_SHAPE_SLOT]!=0 ||
+       kz_druid_read(id,4)!=1 ||
+       !kz_lookup((const KzByte*)"=IDRUID",SDF_FILE_IS_RGB))exit(647);
+    // A full legacy bag must not lose the original action or any item.
+    memset(a+224,129,sizeof original_bag);a[KZ_SHAPE_SLOT]=2;
+    if(kz_druid_wheel_slot(a) || a[KZ_SHAPE_SLOT]!=2 || kz_druid_read(id,4)!=0)exit(648);
+    a[239]=0;
+    if(!kz_druid_wheel_slot(a) || a[KZ_SHAPE_SLOT] || a[239]!=2 || a[238]!=129)exit(649);
+    memcpy(a+224,original_bag,sizeof original_bag);
+    // Brief press and neutral release are safe; the class action is not Talk.
+    kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+    a[65]=a[66]=ACTION_STAND;
+    player_device_xy[0][0]=-1.f;
+    player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
+    kz_druid_input(0,id);
+    player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
+    kz_druid_input(0,id);
+    if(a[218] || player_device_button_pressed[0][KZ_SHAPE_BUTTON] ||
+       player_device_button_unpressed[0][KZ_SHAPE_BUTTON])exit(650);
+    player_device_xy[0][0]=0.f;
+    qa_druid_select(id,0.f);
+    if(a[218])exit(651);
+    fprintf(trace,"PASS Wildshape Special II: separate from Talk and Jump, no tap cast, safe legacy bag migration\n");
+    fflush(trace);
+    a[86]=13;
+    qa_druid_select(id,1.f);
+    if(a[218]!=KZ_HUMAN)exit(626);
+    qa_druid_select(id,-1.f);
+    if(a[218]!=KZ_WOLF || model_slot_get_ptr(a+256)!=kz_lookup((const KzByte*)"KZDWOLF\0",SDF_FILE_IS_RDY))exit(627);
+    {
+        const unsigned char *anim=model_slot_get_ptr(a+256);
+        if(kz_tame_u16(anim+6+2*ACTION_JUMP_BEGIN)==65535 ||
+           kz_tame_u16(anim+6+2*ACTION_JUMP)==65535 ||
+           kz_tame_u16(anim+6+2*ACTION_JUMP_END)==65535 ||
+           kz_tame_u16(anim+6+2*ACTION_BASH_RIGHT)==65535)exit(637);
+    }
+    if(a[82]!=hp || a[247]!=armor || a[243]!=weapon || a[87]!=dex || a[85]!=mana || (signed char)a[97]!=saved_def+1)exit(628);
+    // A neutral fixture with no defenses reveals the final damage passed to
+    // the engine, including any accidental use of the enchanted human weapon.
+    const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+    const float fwd=1.f,zero_f=0.f;
+    memcpy(a+120,&fwd,4);memcpy(a+124,&zero_f,4);
+    const unsigned foe=qa_tame_actor("CRAT",x+4.10f,y+1.0f,z,TEAM_MONSTER);
+    unsigned char *enemy=main_character_data[foe];
+    memset(enemy+97,0,7);enemy[80]=99;enemy[82]=99;
+    a[243]=136|2;
+    if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT || enemy[82]!=99)exit(633);
+    main_game_frame+=3;
+    kz_druid_strike(kz_druid_p,id);
+    if(enemy[82]!=96 || a[243]!=(136|2))exit(634);
+    kz_druid_strike(kz_druid_p,id);
+    if(enemy[82]!=96)exit(635);
+    a[65]=a[66]=ACTION_STAND;
+    player_device_xy[0][0]=1.f;
+    if(!kz_druid_button(id,BUTTON_PRESS,2) || a[65]!=ACTION_JUMP_BEGIN ||
+       kz_tame_float(a+32)<.65f || kz_tame_float(a+24)<.40f ||
+       !(kz_tame_u16(a+60)&CHAR_FALL_ON))exit(636);
+    player_device_xy[0][0]=0.f;
+    const float none=0.f;
+    memcpy(a+24,&none,4);memcpy(a+32,&none,4);
+    main_game_frame+=25;a[65]=a[66]=ACTION_STAND;
+    if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT ||
+       !a[219] || kz_tame_float(a+24)<.7f)exit(644);
+    main_game_frame+=5;
+    kz_druid_strike(kz_druid_p,id);
+    if(enemy[82]!=91)exit(645);
+    const unsigned char before=a[82];
+    damage_character(id,DAMAGE_EDGE,4,0,TEAM_MONSTER);
+    if(a[82]>=before)exit(646);
+    a[82]=(unsigned char)hp;
+    a[219]=0;
+    main_game_frame+=30;
+    a[243]=(unsigned char)weapon;
+    obj_destroy(enemy);
+    qa_image("druid-wolf.bmp");
+    fprintf(trace,"TRACE Wolf attacks and jump completed\n");fflush(trace);
+    qa_druid_select(id,0.f);
+    if(a[218]!=KZ_HUMAN)exit(629);
+    a[86]=20;
+    qa_druid_select(id,1.f);
+    if(a[218]!=KZ_HUMAN)exit(630);
+    main_game_frame+=KZ_SHAPE_RECOVER;
+    qa_druid_select(id,1.f);
+    if(a[218]!=KZ_SPIDER || model_slot_get_ptr(a+256)!=kz_lookup((const KzByte*)"KZDSPID\0",SDF_FILE_IS_RDY))exit(631);
+    {
+        const unsigned char *anim=model_slot_get_ptr(a+256);
+        if(kz_tame_u16(anim+6+2*ACTION_JUMP_BEGIN)==65535 ||
+           kz_tame_u16(anim+6+2*ACTION_JUMP)==65535 ||
+           kz_tame_u16(anim+6+2*ACTION_JUMP_END)==65535 ||
+           kz_tame_u16(anim+6+2*ACTION_BASH_RIGHT)==65535)exit(638);
+    }
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+    fprintf(trace,"TRACE Spider rig and actions loaded\n");fflush(trace);
+    const unsigned spider_foe=qa_tame_actor("CRAT",x+3.80f,y+1.20f,z,TEAM_MONSTER);
+    const unsigned extra_foe=qa_tame_actor("CRAT",x+3.80f,y+1.9f,z,TEAM_MONSTER);
+    const unsigned outside=qa_tame_actor("CRAT",x+3.80f,y+3.0f,z,TEAM_MONSTER);
+    const unsigned targets[]={spider_foe,extra_foe,outside};
+    for(unsigned j=0;j<3;j++){
+        unsigned char *c=main_character_data[targets[j]];
+        memset(c+97,0,7);c[80]=99;c[82]=99;
+    }
+    if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(639);
+    main_game_frame+=3;kz_druid_strike(kz_druid_p,id);
+    if(main_character_data[spider_foe][82]!=99)exit(640);
+    main_game_frame+=5;kz_druid_strike(kz_druid_p,id);
+    unsigned char *web=NULL,*web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
+    if(!web_script)exit(641);
+    for(unsigned j=0;j<MAX_PARTICLE;j++)
+        if(main_particle_on[j] && main_particle_script_start[j]==web_script){web=main_particle_data[j];break;}
+    if(!web || kz_tame_float(web+24)<.5f || kz_tame_u16(web+76)!=id)exit(642);
+    fprintf(trace,"TRACE Spider launched projectile before collision\n");fflush(trace);
+    memcpy(web,main_character_data[spider_foe],12);
+    web[67]=EVENT_TIMER;
+    fast_run_script(web_script,FAST_FUNCTION_EVENT,web);
+    fprintf(trace,"TRACE Spider web timer event returned\n");fflush(trace);
+    if(main_character_data[spider_foe][82]!=96 || main_character_data[extra_foe][82]!=96 ||
+       main_character_data[outside][82]!=99)exit(643);
+    for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
+    fprintf(trace,"PASS Wildshape web hits two nearby enemies and excludes an outside target\n");
+    a[65]=a[66]=ACTION_STAND;
+    if(!kz_druid_button(id,BUTTON_PRESS,2) || kz_tame_float(a+32)<.86f || a[65]!=ACTION_JUMP_BEGIN)exit(632);
+    const float zero=0.f;
+    memcpy(a+32,&zero,4);
+    a[65]=a[66]=ACTION_STAND;
+    qa_image("druid-spider.bmp");
+    fprintf(trace,"PASS Wildshape motion: extended bite, one impact, and distinct forward and high jumps\n");
+    fprintf(trace,"PASS Wildshape Wuff and Tranch rigs, force gates, higher jump, defense, reversion and no heal\n");
+    fflush(trace);
+}
+
+static void qa_druid_bear(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    qa_druid_select(id,0.f);
+    if(a[218])exit(652);
+    main_game_frame+=KZ_SHAPE_RECOVER+1;
+    const int human_edge=(signed char)a[97],human_bash=(signed char)a[98];
+    const unsigned hp=a[82];
+    for(unsigned str=24;str<=25;str++){
+        a[86]=(unsigned char)str;
+        a[65]=a[66]=ACTION_STAND;
+        kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+        player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
+        kz_druid_input(0,id);
+        main_game_frame+=KZ_SHAPE_HOLD;
+        player_device_xy[0][1]=-1.f;
+        kz_druid_input(0,id);
+        if(kz_druid_read(id,0)!=KZ_BEAR)exit(653);
+        player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
+        kz_druid_input(0,id);
+        player_device_xy[0][1]=0.f;
+        if(a[218]!=(str==25?KZ_BEAR:KZ_HUMAN))exit(654);
+    }
+    if(a[82]!=hp || (signed char)a[97]!=human_edge+2 || (signed char)a[98]!=human_bash+2 ||
+       model_slot_get_ptr(a+256)!=kz_lookup((const KzByte*)"KZDBEAR",SDF_FILE_IS_RDY))exit(655);
+    const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+    const unsigned targets[]={qa_tame_actor("CRAT",x+1.55f,y+.70f,z,TEAM_MONSTER),
+        qa_tame_actor("CRAT",x+1.52f,y-1.70f,z,TEAM_MONSTER),
+        qa_tame_actor("CRAT",x+4.80f,y+0.f,z,TEAM_MONSTER)};
+    for(unsigned j=0;j<3;j++){
+        unsigned char *enemy=main_character_data[targets[j]];
+        memset(enemy+97,0,7);enemy[80]=99;enemy[82]=99;
+    }
+    main_game_frame+=40;
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+    if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(656);
+    main_game_frame+=13;
+    kz_druid_strike(kz_druid_p,id);
+    kz_druid_strike(kz_druid_p,id);
+    if(main_character_data[targets[0]][82]!=95 || main_character_data[targets[1]][82]!=95 ||
+       main_character_data[targets[2]][82]!=99)exit(657);
+    for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
+    fprintf(trace,"PASS Wildshape Bear: 25 STR, no heal, tougher hide, ground slam once in a small area\n");
+    fflush(trace);
+}
+
+static void qa_druid_late_gates(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    const unsigned hp=a[82], armor=a[247], weapon=a[243];
+    qa_druid_select_xy(id,0.f,0.f,0);
+    if(a[218])exit(669);
+    for(unsigned form=4;form<=5;form++){
+        const unsigned threshold=form==4?35:45;
+        const float dx=form==4?-.8f:.8f;
+        main_game_frame+=KZ_SHAPE_RECOVER+1;
+        a[86]=(unsigned char)(threshold-1);
+        qa_druid_select_xy(id,dx,.8f,form);
+        if(a[218])exit(670);
+        a[86]=(unsigned char)threshold;
+        qa_druid_select_xy(id,dx,.8f,form);
+        if(a[218]!=form || a[82]!=hp || a[83] || a[84] || a[85] || a[247]!=armor || a[243]!=weapon)exit(671);
+        const unsigned char *anim=model_slot_get_ptr(a+256);
+        if(anim!=kz_lookup((const KzByte*)(form==4?"KZDBAT\0":"KZDDRACO"),SDF_FILE_IS_RDY))exit(679);
+        if(!anim || kz_tame_u16(anim+6+2*ACTION_STAND)==65535 ||
+           kz_tame_u16(anim+6+2*ACTION_BASH_RIGHT)==65535)exit(672);
+        const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+        const float fwd=1.f,zero=0.f;
+        memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
+        const unsigned near_id=qa_tame_actor("CRAT",x+2.4f,y+.45f,z,TEAM_MONSTER);
+        const unsigned side=qa_tame_actor("CRAT",x+2.4f,y-1.25f,z,TEAM_MONSTER);
+        const unsigned rear=qa_tame_actor("CRAT",x-2.2f,y,z,TEAM_MONSTER);
+        const unsigned ally=qa_tame_actor("CRAT",x+2.0f,y+.90f,z,TEAM_GOOD);
+        const unsigned far_id=qa_tame_actor("CRAT",x+8.0f,y,z,TEAM_MONSTER);
+        const unsigned foes[]={near_id,side,rear,ally,far_id};
+        for(unsigned k=0;k<5;k++){
+            unsigned char *c=main_character_data[foes[k]];
+            memset(c+97,0,7);c[80]=99;c[82]=99;
+        }
+        main_game_frame+=60;
+        a[65]=a[66]=ACTION_STAND;
+        kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+        if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(675);
+        main_game_frame+=form==4?5:6;
+        kz_druid_strike(kz_druid_p,id);
+        const unsigned hit=main_character_data[near_id][82];
+        if(hit>=99 || main_character_data[rear][82]!=99 || main_character_data[ally][82]!=99 || main_character_data[far_id][82]!=99)exit(676);
+        if(form==5 && main_character_data[side][82]>=99)exit(677);
+        kz_druid_strike(kz_druid_p,id);
+        if(main_character_data[near_id][82]!=hit)exit(678);
+        main_game_frame+=60;
+        a[65]=a[66]=ACTION_STAND;
+        kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+        if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(680);
+        main_game_frame+=form==4?4:6;
+        kz_druid_strike(kz_druid_p,id);
+        if(main_character_data[near_id][82]>=hit)exit(681);
+        if(main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99)exit(682);
+        for(unsigned k=0;k<5;k++)obj_destroy(main_character_data[foes[k]]);
+        memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+        fprintf(trace,"PASS Wildshape late form=%u attack respects hostile target and single hit\n",form);
+        fprintf(trace,"PASS Wildshape late form=%u requires %u STR and preserves HP, gear and zero mana\n",form,threshold);
+        qa_druid_select_xy(id,0.f,0.f,0);
+        if(a[218])exit(673);
+    }
+    main_game_frame+=KZ_SHAPE_RECOVER+1;
+    a[86]=50;
+    qa_druid_select_xy(id,0.f,-1.f,3);
+    if(a[218]!=3)exit(674);
+    fflush(trace);
+}
+
+static void qa_druid_armored(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    const float zero=0.f,fwd=1.f;
+    const unsigned char hp=a[82];
+    const unsigned expected[5][2]={{4,2},{2,2},{3,3},{1,1},{3,2}};
+    const unsigned contact[5][2]={{5,3},{5,8},{7,13},{4,5},{6,6}};
+    unsigned char *web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
+    if(!web_script)exit(687);
+    a[86]=50;
+    for(unsigned form=1;form<=5;form++){
+        kz_druid_form(id,form);
+        for(unsigned side=0;side<2;side++){
+            main_game_frame+=100;
+            a[65]=a[66]=ACTION_STAND;
+            kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+            memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
+            memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+            const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+            const unsigned foe=qa_tame_actor("CRAT",x+2.4f,y+.3f,z,TEAM_MONSTER);
+            unsigned char *c=main_character_data[foe];
+            memset(c+97,0,7);c[80]=c[82]=99;
+            c[97+DAMAGE_EDGE]=10;c[97+DAMAGE_BASH]=6;c[97+DAMAGE_FIRE]=8;
+            if(!kz_druid_button(id,BUTTON_PRESS,side))exit(688);
+            main_game_frame+=contact[form-1][side];
+            kz_druid_strike(kz_druid_p,id);
+            if(form==2 && side==1){
+                unsigned char *web=NULL;
+                for(unsigned k=0;k<MAX_PARTICLE;k++)
+                    if(main_particle_on[k] && main_particle_script_start[k]==web_script){web=main_particle_data[k];break;}
+                if(!web)exit(689);
+                memcpy(web,c,12);
+                web[67]=EVENT_TIMER;
+                fast_run_script(web_script,FAST_FUNCTION_EVENT,web);
+            }
+            const unsigned damage=99-c[82];
+            fprintf(trace,"TRACE armored natural attack form=%u side=%u damage=%u expected=%u\n",form,side,damage,expected[form-1][side]);fflush(trace);
+            if(damage!=expected[form-1][side])exit(690);
+            kz_druid_strike(kz_druid_p,id);
+            if(99-c[82]!=damage || a[82]!=hp)exit(691);
+            obj_destroy(c);
+        }
+    }
+    main_game_frame+=100;
+    kz_druid_form(id,KZ_BEAR);
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+    fprintf(trace,"PASS Wildshape high armor: all ten natural attacks damage red dragon resistance, with no repeat or self-hit\n");fflush(trace);
+}

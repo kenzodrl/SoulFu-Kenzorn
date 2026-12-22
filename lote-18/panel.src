@@ -1,0 +1,59 @@
+int Workshop(int actor)
+  int i, row, known, compass, color, held
+  float y
+  i = 1
+  known = FileReadByte(actor,94)
+  held = ITALK.ExpressionFromAxis(actor.baxis)
+  WindowBorder(FALSE, -10.5, -15.0, 21, 12, BORDER_BOX)
+  WindowString(YELLOW, 0.5, 0.0, "TINKER    LV INT  #")
+  while(i <= 8)
+    y = i
+    color = WHITE
+    if(!KZGEAR.Ready(actor, i))
+      color = 16753526
+    if(i <= 6 && (known & (2<<i)))
+      color = GREEN
+    if(KZGEAR.Hat(actor) == i)
+      color = YELLOW
+    if(held == i)
+      color = CYAN
+    if(i == 1)
+      compass = "N"
+    if(i == 2)
+      compass = "NE"
+    if(i == 3)
+      compass = "E"
+    if(i == 4)
+      compass = "SE"
+    if(i == 5)
+      compass = "S"
+    if(i == 6)
+      compass = "SW"
+    if(i == 7)
+      compass = "W"
+    if(i == 8)
+      compass = "NW"
+    WindowString(color, 0.0, y, compass)
+    WindowString(color, 2.9, y, KZGEAR.Title(i))
+    StringClear(String(0))
+    if(i <= 6)
+      StringAppend(String(0), "-", 4)
+    else
+      StringAppendNumber(String(0), KZGEAR.Rank(i), 16)
+    WindowString(color, 11.0, y, String(0))
+    StringClear(String(0))
+    StringAppendNumber(String(0), KZGEAR.Skill(i), 16)
+    WindowString(color, 14.0, y, String(0))
+    StringClear(String(0))
+    if(i <= 6)
+      if(known & (2<<i))
+        StringAppend(String(0), "OK", 4)
+      else
+        StringAppendNumber(String(0), KZGEAR.Odds(actor, i), 4)
+    else
+      StringAppendNumber(String(0), KZGEAR.Stock(actor, i+125), 4)
+    WindowString(color, 18.0, y, String(0))
+    i++
+  WindowString(WHITE, 0.2, 9.1, "Hats free / rolls %")
+  WindowString(WHITE, 0.2, 10.1, "Guns: build / refill")
+  WindowString(YELLOW, 0.2, 11.0, "Center: cancel")

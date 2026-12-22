@@ -1,0 +1,30 @@
+// Cure poison, including on an ally whose HP bar is already full.
+// Nearest eligible character wins, with self at distance zero.
+int Cleanse(int actor)
+  int index, probe, target, active
+  float dx, dy, dz, distance, best
+  index = 0
+  best = 36.001
+  target = NULL
+  while(index < MAX_CHARACTER)
+    probe = FindByIndex(index)
+    if(probe)
+      if(probe.team == actor.team && probe.hits > 0 && probe.pstimer > 0)
+        dx = probe.x-actor.x
+        dy = probe.y-actor.y
+        dz = probe.z-actor.z
+        distance = dx*dx+dy*dy
+        if(distance < best && dz*dz < 9.0)
+          target = probe
+          best = distance
+    index++
+  if(!target)
+    LocalMessage("Priest","No poisoned ally nearby.")
+    return FALSE
+  active = target.pstimer
+  if(active <= 0)
+    return FALSE
+  target.pstimer = 0
+  PCOLLECT.Effect(target.x,target.y,target.z,0.025,target.boxsize,14,200)
+  PlaySound("FILE:-BELL1.RAW",256,92)
+  return TRUE

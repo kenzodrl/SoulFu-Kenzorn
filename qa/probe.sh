@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd source-tree
+test -s soulfu.exe && test -s resource.res
+# Build a separate executable with frame-level instrumentation. Never package it.
+python3 - <<'PY'
+from pathlib import Path
+p = Path('source/runsrc.c')
+s = p.read_text()
+anchor = '        opcode = *address;'
+i = s.index(anchor, s.index('signed char run_script('))
+probe = r'''        if(kz_qa_vm_trace && kz_qa_vm_budget > 0) {
+            fprintf(kz_qa_vm_trace,"PRIEST_VM base=%p opaddr=%p obj=%p inthead=%u top=%llx prev=%llx\\n",
+                (void*)file_start,(void*)address,(void*)current_object_data,int_stack_head,
+                int_stack_head?(unsigned long long)int_stack[int_stack_head-1]:0,
+                int_stack_head>1?(unsigned long long)int_stack[int_stack_head-2]:0);
+            fflush(kz_qa_vm_trace);
+            kz_qa_vm_budget--;
+        }
+'''
+probe=probe.replace('\\\\n','\\n')
+Path('source/runsrc-priest-probe.c').write_text('static FILE *kz_qa_vm_trace;\nstatic unsigned int kz_qa_vm_budget;\n'+s[:i]+probe+s[i:])
+PY
+sed -e 's/^#include "runsrc.c"/#include "runsrc-priest-probe.c"/' -e '/^#include "runsrc-priest-probe.c"/a #include "../../qa/probe.h"' \
+    -e '/^      character_draw_all_prime();/a\      if(qa_portrait_anchor>=0) character_draw_on_pass[qa_portrait_anchor]=255;' \
+    -e '/^    input_read();/a\    qa_tick();' source/soulfu.c > source/probe.c
+test "$(grep -c 'qa_tick();' source/probe.c)" = 1
+test "$(grep -c 'character_draw_on_pass\[qa_portrait_anchor\]' source/probe.c)" = 1
+make -f Makefile.mingw64 TARGET=probe.exe SRC=source/probe.c probe.exe
+if grep -aq KZ_TEST_PROFILE soulfu.exe; then exit 1; fi
+grep -aq KZ_TEST_PROFILE probe.exe
+# Items above ID 255 for -ItemFocusOnly. A separate data file, never packaged.
+bash ../qa/item-ids/build.sh . qa-items.sdf
