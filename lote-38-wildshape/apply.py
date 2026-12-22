@@ -85,6 +85,11 @@ old=b"        if(main_character_on[i])"
 assert block.count(old)==1
 p.write_bytes(raw[:start]+block.replace(old,b"        if(main_character_on[i] && (!volumetric_shadows_on ||\n"
     b"           (main_character_data[i][204]==8 && main_character_data[i][218]==3)))")+raw[end:])
+# Actor slots are recycled; the original spawn clears 216/217 but leaves
+# 218/219 stale. Always initialize new Druids before their first ModelSetup.
+sub(src/"object.c","                main_character_data[i][216] = 0;  // Enchant flags...",
+    "                main_character_data[i][216] = 0;  // Enchant flags...\n"
+    "                if(new_class==8){main_character_data[i][218]=0;main_character_data[i][219]=0;}")
 p=data/"CPLAYER.SRC"
 sub(p, "  int openfile, offset\n  self = FindSelf()", "  int openfile, offset, form, colors\n  self = FindSelf()")
 sub(p, "  // Animations (bones)", '''  if(self.class == CLASS_DRUID)
