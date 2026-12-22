@@ -2,7 +2,10 @@ int Spawn()
   int self, owner
   self = FindSelf()
   owner = FindOwner()
-  if(!owner || owner.class != CLASS_DRUID)
+  if(!owner)
+    GoPoof(POOF_SELF)
+    return FALSE
+  if(owner.class != CLASS_DRUID)
     GoPoof(POOF_SELF)
     return FALSE
   self.image = "FILE:SPARK4.RGB"
@@ -27,17 +30,24 @@ int Impact()
   float dx, dy, dz
   self = FindSelf()
   owner = FindOwner()
-  if(owner && owner.class == CLASS_DRUID && owner.team == self.team)
-    index = 0
-    while(index < 128)
-      victim = FindByIndex(index)
-      if(victim && victim.team == TEAM_MONSTER && victim.hits > 0)
+  if(!owner)
+    GoPoof(POOF_SELF)
+    return FALSE
+  if(owner.class != CLASS_DRUID || owner.team != self.team)
+    GoPoof(POOF_SELF)
+    return FALSE
+  index = 0
+  while(index < MAX_CHARACTER)
+    victim = FindByIndex(index)
+    // SoulFu's logical opcodes evaluate both sides. Check the pointer first.
+    if(victim)
+      if(victim.team == TEAM_MONSTER && victim.hits > 0)
         dx = victim.x - self.x
         dy = victim.y - self.y
         dz = victim.z - self.z
         if(dx*dx + dy*dy <= 1.69 && dz < 2.1 && dz > -2.1)
           SystemSet(SYS_DAMAGECHARACTER, index, (DAMAGE_BASH<<16)|(self.misc4<<8), self.owner)
-      index++
+    index++
   PSPARK.Effect(self.x,self.y,self.z,9,2)
   GoPoof(POOF_SELF)
   return TRUE
@@ -47,8 +57,9 @@ int Event()
   self = FindSelf()
   if(self.event == EVENT_HIT_CHARACTER)
     target = FindTarget()
-    if(target && target.team == TEAM_MONSTER)
-      return Impact()
+    if(target)
+      if(target.team == TEAM_MONSTER)
+        return Impact()
     return FALSE
   if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED)
     // A wall stops the web instead of allowing the area damage through it.

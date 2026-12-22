@@ -67,6 +67,7 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     a[243]=(unsigned char)weapon;
     obj_destroy(enemy);
     qa_image("druid-wolf.bmp");
+    fprintf(trace,"TRACE Wolf attacks and jump completed\n");fflush(trace);
     qa_druid_select(id,0.f);
     if(a[218]!=KZ_HUMAN)exit(629);
     a[86]=20;
@@ -84,6 +85,7 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     }
     a[65]=a[66]=ACTION_STAND;
     kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+    fprintf(trace,"TRACE Spider rig and actions loaded\n");fflush(trace);
     const unsigned spider_foe=qa_tame_actor("CRAT",x+3.80f,y+1.20f,z,TEAM_MONSTER);
     const unsigned extra_foe=qa_tame_actor("CRAT",x+3.80f,y+1.9f,z,TEAM_MONSTER);
     const unsigned outside=qa_tame_actor("CRAT",x+3.80f,y+3.0f,z,TEAM_MONSTER);
@@ -101,9 +103,11 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     for(unsigned j=0;j<MAX_PARTICLE;j++)
         if(main_particle_on[j] && main_particle_script_start[j]==web_script){web=main_particle_data[j];break;}
     if(!web || kz_tame_float(web+24)<.5f || kz_tame_u16(web+76)!=id)exit(642);
+    fprintf(trace,"TRACE Spider launched projectile before collision\n");fflush(trace);
     memcpy(web,main_character_data[spider_foe],12);
     web[67]=EVENT_TIMER;
     fast_run_script(web_script,FAST_FUNCTION_EVENT,web);
+    fprintf(trace,"TRACE Spider web timer event returned\n");fflush(trace);
     if(main_character_data[spider_foe][82]!=96 || main_character_data[extra_foe][82]!=96 ||
        main_character_data[outside][82]!=99)exit(643);
     for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
