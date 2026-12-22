@@ -49,11 +49,11 @@ sub(src/"damage.c","            resistance = (signed char) character_data[97+DAM
     "               character_data[204]==8 && character_data[218]==1 && character_data[219])++damage_amount;\n"
     "            resistance = (signed char) character_data[97+DAMAGE_WOUND];")
 
-# Use the native cartoon outline on the Bear only; no change to Lobo/Aranha or globally.
+# Use a shallow native ink pass on the Bear only; large normal offsets cross its creases.
 sub(src/"render.c","        cartoon_line_size = (distance_to_camera+60.0f)*CHAR_LINE_SIZE;",
     "        cartoon_line_size = (distance_to_camera+60.0f)*CHAR_LINE_SIZE;\n"
     "        if(onscreen_joint_character_data[204]==8 && onscreen_joint_character_data[218]==3)\n"
-    "            cartoon_line_size *= 1.24f;")
+    "            cartoon_line_size *= 0.42f;")
 
 # Exclude only the Bear's complex mesh from stencil volume shadows, and
 # still draw a soft native ground contact shadow in both settings.
