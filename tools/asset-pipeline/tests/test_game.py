@@ -6,6 +6,8 @@
 
 Checks that need Blender are skipped when it is not installed.
 """
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -14,8 +16,10 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from .fixtures import Glb
+import sfassets
 from sfpipe import (assembly, blender, character_glb, ddd, flow, glb_export,
                     glb_import, gltf, inventory, native, preview, rig, sdf,
                     staging, textures)
@@ -246,6 +250,56 @@ class Game(unittest.TestCase):
         self.assertAlmostEqual(shots['new'][1][:, 2].max()
                                - shots['old'][1][:, 2].max(), 0.2, 2)
         self.assertGreater(np.abs(shots['new'][2] - shots['old'][2]).max(), 60)
+
+    def test_preview_command(self):
+        """From an archive, from plain folders and from a test tree."""
+        for label in ('one', 'two'):
+            (self.dir / label).mkdir()
+            for name in self.source.names():
+                (self.dir / label / name).write_bytes(self.source.read(name))
+        paint = textures.decode(self.source.read('DYELLOW.PCX'),
+                                'DYELLOW.PCX')
+        rgba = textures.edit_view(paint)
+        rgba[..., :3] = rgba[..., [2, 1, 0]]
+        raw, _ = textures.import_rgba(rgba, 'DYELLOW.PCX', paint)
+        (self.dir / 'two' / 'DYELLOW.PCX').write_bytes(raw)
+        tree = staging.new(self.dir / 'tree', self.source)
+        tree.apply('DYELLOW.PCX', raw)
+        seen = []
+        for after, before in (('two', self.dir / 'one'),
+                              ('tree', self.source.path)):
+            out = self.dir / f'pictures-{after}'
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sfassets.main([
+                    'preview', 'CTRANCH', str(out), '--source',
+                    str(self.dir / after), '--before', str(before),
+                    '--program', PREVIEW]), 0)
+            seen.append([np.asarray(Image.open(
+                out / f'CTRANCH-{when}-3-4.png').convert('RGB')).astype(int)
+                for when in ('before', 'after')])
+            self.assertEqual(list(out.glob('*.sdf')), [])
+        self.assertTrue(np.array_equal(seen[0][0], seen[1][0]))
+        self.assertTrue(np.array_equal(seen[0][1], seen[1][1]))
+        self.assertGreater(np.abs(seen[0][0] - seen[0][1]).max(), 60)
+
+    def test_gallery_command(self):
+        """The same pictures from an archive and from a plain folder."""
+        plain = self.dir / 'plain'
+        plain.mkdir()
+        for name in self.source.names():
+            (plain / name).write_bytes(self.source.read(name))
+        shots = []
+        for source in (self.source.path, plain):
+            out = self.dir / f'gallery-{len(shots)}'
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sfassets.main([
+                    'gallery', str(source), str(out), '--only', 'LBOW',
+                    '--jobs', '2', '--program', PREVIEW]), 0)
+            self.assertIn('LONG BOW', (out / 'data.js').read_text())
+            shots.append({p.name: np.asarray(Image.open(p)).tobytes()
+                          for p in (out / 'img').glob('*.png')})
+        self.assertEqual(len(shots[0]), 8)
+        self.assertEqual(shots[0], shots[1])
 
     @staticmethod
     def _taller(g):

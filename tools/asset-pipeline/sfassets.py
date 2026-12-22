@@ -7,9 +7,12 @@ JSON on the standard output. Exit code: 0 done, 1 a check found a problem,
 docs/ASSET-PIPELINE.md.
 """
 import argparse
+import atexit
 import json
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 from sfpipe import errors, flow, inventory, sdf, staging
@@ -37,14 +40,18 @@ def preview_program(args):
     return found
 
 
-def archive_of(path, folder):
-    """The archive to draw; a test tree is packed into itself first."""
+def archive_of(path):
+    """The archive to draw. A test tree is packed into itself first, and a
+    folder into a temporary file."""
     if (Path(path) / 'manifest.json').is_file():
         return sdf.open_source(staging.Stage(path).package())
     source = sdf.open_source(path)
     if source.kind == 'archive':
         return source
-    target = flow.out_folder(folder, source) / 'preview.sdf'
+    # Not TemporaryDirectory: a forked worker would drop it, and so delete it.
+    temp = tempfile.mkdtemp(prefix='sfpipe-')
+    atexit.register(shutil.rmtree, temp, True)
+    target = Path(temp) / 'datafile.sdf'
     sdf.write_archive(source, target)
     return sdf.open_source(target)
 
@@ -207,9 +214,10 @@ def do_preview(args):
                          'the game')
     sources = {}
     if args.before:
-        sources['before'] = archive_of(args.before, args.out)
-    sources['after' if args.before else 'game'] = archive_of(args.source,
-                                                             args.out)
+        flow.out_folder(args.out, source_of(args.before))
+        sources['before'] = archive_of(args.before)
+    flow.out_folder(args.out, source_of(args.source))
+    sources['after' if args.before else 'game'] = archive_of(args.source)
     show(flow.engine_preview(preview_program(args), sources, args.out,
                              args.target, args.values, args.size,
                              args.motion, args.texture, args.colour))
@@ -217,8 +225,8 @@ def do_preview(args):
 
 def do_gallery(args):
     from sfpipe import blender, ddd, gallery, preview
-    folder = flow.out_folder(args.out)
-    source = archive_of(args.source, folder)
+    folder = flow.out_folder(args.out, source_of(args.source))
+    source = archive_of(args.source)
     edits = {}
     if args.blender:
         packages = folder / 'edit'

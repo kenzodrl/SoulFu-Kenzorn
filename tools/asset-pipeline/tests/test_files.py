@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 import random
 import tempfile
 import unittest
@@ -255,6 +256,9 @@ class Commands(Case):
             self.assertEqual((self.dir / 'raw' / name).read_bytes(), raw)
 
     def test_exit_codes(self):
+        kept = os.environ.pop('SFPIPE_PREVIEW', None)
+        if kept:
+            self.addCleanup(os.environ.__setitem__, 'SFPIPE_PREVIEW', kept)
         bad = self.dir / 'BAD.DDD'
         bad.write_bytes(self.before['WORM.DDD'][:50])
         for words, code in (
