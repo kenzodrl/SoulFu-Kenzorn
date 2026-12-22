@@ -63,6 +63,7 @@ static void qa_key(int scan) {
 #include "priest.h"
 #include "tame.h"
 #include "druid.h"
+#include "endgame.h"
 #include "../lote-26/keyshop.h"
 #include "mixer.h"
 #include "workshop.h"
@@ -466,6 +467,13 @@ static void qa_tick(void) {
                 if(!tier)exit(586);
                 qa_run_progression_trial(trace,id,tier,0);
                 QA_NEXT(30,"class progression session complete");
+                break;
+            }
+            if(loading && !strncmp(getenv("KZ_RELOAD"),"endgame",7)){
+                int layout=atoi(getenv("KZ_RELOAD")+7);
+                if(layout<0 || layout>=6)exit(819);
+                qa_endgame(trace,id,layout);
+                QA_NEXT(30,"endgame balance session complete");
                 break;
             }
             if(loading && !strcmp(getenv("KZ_RELOAD"),"motion")){
