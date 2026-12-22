@@ -10,6 +10,7 @@
 //   twins, same (all views with one camera, then compare the pictures)   kill P   mousedown   mouseup   ride P SCRIPT (a vehicle under hero P)   window W H   fault (the graphics refuse the next layout)
 //   foe SCRIPT X Y       a monster in the room
 //   trace on|off         one line for each tick in trace.log: state of the game, not of the camera
+//   visit WHERE          the party goes to a room: water, lava, sand, or the start of its name
 //   extra                one random number too many: the traces must then differ
 //   bench NAME N         time of N frames, in bench.log
 // A script with "lockstep" in its first line runs with a fixed seed and one tick for each frame (KZ_NAV_SEED).
@@ -177,6 +178,39 @@ static int qa_split_command(const char *word, const char *rest) {
         made[78]=h[78];
         at[2]+=14.f; memcpy(h,at,sizeof at);
         return 1;
+    }
+    if(!strcmp(word,"visit")) {
+        // The whole party goes to a real room of this map: by name (ABYSS0, BOSS000), or with water, lava or sand
+        // on the floor. The first open door here leads there for once, as if from a neighbour of that room.
+        const char *liquid[3]={"water","lava","sand"};
+        for(int r=1;r<num_map_room;r++) {
+            unsigned char name[9]={0}, *entry, *srf;
+            if(!kz_name(map_room_data[r],name,SDF_FILE_IS_SRF)) continue;
+            int fits=!strncmp((char*)name,rest,strlen(rest));
+            if((entry=sdf_find_filetype((char*)name,SDF_FILE_IS_SRF)) && (srf=sdf_index_get_data(entry)))
+                for(int k=0;k<3;k++) if(!strcmp(rest,liquid[k])) fits=srf[33]==k && srf[34]>100 && strncmp((char*)name,"TOWN",4) && strncmp((char*)name,"ARENA",5);
+            if(!fits) continue;
+            int from=-1;
+            for(int d=0;d<5 && from<0;d++) if(kz_word(map_room_data[r]+14+2*d)<num_map_room) from=kz_word(map_room_data[r]+14+2*d);
+            for(int i=0;i<MAX_CHARACTER && from>=0;i++) if(qa_room_script("CDOOR",i) && main_character_data[i][66]==ACTION_KNOCK_OUT && (main_character_data[i][240]&15)<5) {
+                unsigned char *way=map_room_data[from]+14+2*(main_character_data[i][240]&15), was[2];
+                const unsigned short to=r;
+                memcpy(was,way,2); memcpy(way,&to,2);
+                map_current_room=from;
+                qa_passage(qa_nav_log,local_player_character[kz_split.order[0]],r);
+                memcpy(way,was,2);
+                fprintf(qa_nav_log,"visit %s: room %d %s\n",rest,r,name);
+                return 1;
+            }
+        }
+        // Nothing found: say what the map has.
+        for(int r=0;r<num_map_room;r++) {
+            unsigned char name[9]={0}, *entry, *srf=NULL;
+            if(kz_name(map_room_data[r],name,SDF_FILE_IS_SRF) && (entry=sdf_find_filetype((char*)name,SDF_FILE_IS_SRF))) srf=sdf_index_get_data(entry);
+            fprintf(qa_nav_log,"room %d %s liquid %d level %d\n",r,name,srf?srf[33]:-1,srf?srf[34]:-1);
+        }
+        for(int i=0;i<MAX_CHARACTER;i++) if(qa_room_script("CDOOR",i)) fprintf(qa_nav_log,"door %d state %d\n",main_character_data[i][240],main_character_data[i][66]);
+        return 0;
     }
     if(!strcmp(word,"extra")) {
         // Negative control: one random number more than the other game, as a second simulation would take.

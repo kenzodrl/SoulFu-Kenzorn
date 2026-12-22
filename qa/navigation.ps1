@@ -37,7 +37,7 @@ function Start-Script($file) {
     $env:KZ_NAV_SEED = if ($first -match 'lockstep') { '1' } else { $null }
     $p = Start-Process -FilePath "$dir/probe.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/out.log" -RedirectStandardError "$dir/err.log"
     $null = $p.Handle
-    [pscustomobject]@{ Name = $name; Dir = $dir; Process = $p; Limit = (Get-Date).AddMinutes(4) }
+    [pscustomobject]@{ Name = $name; Dir = $dir; Process = $p; Limit = (Get-Date).AddMinutes(4); Peak = 0 }
 }
 function Complete-Script($run) {
     $p = $run.Process
@@ -50,7 +50,7 @@ function Complete-Script($run) {
     if (!$why -and (Get-Item "$($run.Dir)/err.log").Length) { $why = 'wrote to stderr' }
     # The high item script asks for ids that the registry must refuse, and the game logs each refusal.
     if (!$why -and $run.Name -notlike '*-ids' -and (Select-String -Path "$($run.Dir)/LOGFILE.TXT" -Pattern 'ERROR' -Quiet)) { $why = 'script error in LOGFILE.TXT' }
-    Write-Host "== $($run.Name): $(if ($why) { "FAIL, $why" } else { 'ok' })"
+    Write-Host "== $($run.Name): $(if ($why) { "FAIL, $why" } else { 'ok' }), peak memory $([int]($run.Peak / 1MB)) MB"
     $log | Where-Object { $_ -match '^(PASS|FAIL|got)' } | ForEach-Object { Write-Host "   $_" }
     if ($why) { $script:failures += "$($run.Name): $why" }
 }
@@ -60,6 +60,7 @@ function Invoke-Scripts($list) {
     while ($waiting.Count -or $running.Count) {
         while ($waiting.Count -and $running.Count -lt $Together) { $running += Start-Script $waiting.Dequeue() }
         Start-Sleep -Milliseconds 300
+        foreach ($run in $running) { try { $run.Process.Refresh(); $run.Peak = [Math]::Max($run.Peak, $run.Process.PeakWorkingSet64) } catch { } }
         foreach ($run in @($running | Where-Object { $_.Process.HasExited -or (Get-Date) -gt $_.Limit })) {
             Complete-Script $run
             $running = @($running | Where-Object { $_.Name -ne $run.Name })
