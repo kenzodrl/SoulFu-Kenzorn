@@ -355,20 +355,20 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
     if(p==MAX_LOCAL_PLAYER)return 1;
     KzDruidInput *s=kz_druid_p+p;
     float vx,vy,vz;
-    if(b>=2 && a[242+b]==KZ_JUMP && kz_druid_air_form(form)){
-        if(code!=BUTTON_PRESS)return 1;
-        if(kz_druid_in_flight(a)){
-            s->flight=0;s->attack=0;kz_druid_land(a);return 1;
-        }
-        const float floor=room_heightmap_height_slow(roombuffer,kz_tame_float(a),kz_tame_float(a+4));
-        if(floor<ROOM_PIT_HURT_LEVEL+2.f || floor>ROOM_CEILING_BUMP_Z-2.0f)return 1;
-        s->flight=1;s->flight_floor=floor;s->attack=0;s->room=map_current_room;s->actor=id;s->generation=kz_tame_generation[id];
-        float hover=fminf(floor+(form==KZ_BAT?5.f:7.f),ROOM_CEILING_BUMP_Z-1.25f),up=.24f;
-        memcpy(a+20,&hover,4);memcpy(a+32,&up,4);
-        kz_druid_u16put(a+60,(kz_tame_u16(a+60)&~(CHAR_GRAVITY_ON|CHAR_FALL_ON|CHAR_ON_GROUND|CHAR_ON_PLATFORM))|CHAR_HOVER_ON);
-        return 1;
-    }
     if(b>=2 && a[242+b]==KZ_JUMP){
+        if(kz_druid_air_form(form)){
+            if(code!=BUTTON_PRESS)return 1;
+            if(kz_druid_in_flight(a)){
+                s->flight=0;s->attack=0;kz_druid_land(a);return 1;
+            }
+            const float floor=room_heightmap_height_slow(roombuffer,kz_tame_float(a),kz_tame_float(a+4));
+            if(floor<ROOM_PIT_HURT_LEVEL+2.f || floor>ROOM_CEILING_BUMP_Z-2.0f)return 1;
+            s->flight=1;s->flight_floor=floor;s->attack=0;s->room=map_current_room;s->actor=id;s->generation=kz_tame_generation[id];
+            float hover=fminf(floor+(form==KZ_BAT?5.f:7.f),ROOM_CEILING_BUMP_Z-1.25f),up=.24f;
+            memcpy(a+20,&hover,4);memcpy(a+32,&up,4);
+            kz_druid_u16put(a+60,(kz_tame_u16(a+60)&~(CHAR_GRAVITY_ON|CHAR_FALL_ON|CHAR_ON_GROUND|CHAR_ON_PLATFORM))|CHAR_HOVER_ON);
+            return 1;
+        }
         const float ahead=form==KZ_BAT?.70f:form==KZ_DRACO?.35f:form==KZ_BEAR?.13f:form==KZ_WOLF?.45f:.28f;
         vz=form==KZ_BEAR?.45f:form==KZ_SPIDER?.89f:form==KZ_BAT?.77f:.67f;
         const float dx=player_device_xy[p][0],dy=player_device_xy[p][1];
