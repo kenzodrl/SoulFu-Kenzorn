@@ -2,7 +2,7 @@
 from pathlib import Path
 from struct import pack, pack_into, unpack_from
 import json
-from math import sin, cos, sqrt
+from math import sin, cos, sqrt, pi
 import runpy
 import sys
 
@@ -33,10 +33,10 @@ bind=[
 (0,3150,2160),(0,4060,1490),(1430,-4005,133),(-1320,-3920,143)]
 assert len(bind)==30
 
-def sculpt(x,y,z):
+def sculpt(x,y,z,neck_y=None):
     # The tank is visibly bigger at the normal play camera, with a much larger
     # head. Blend the change over the neck; do not stretch the face or the legs.
-    neck=max(0.,min(1.,(y-1850)/1650))
+    neck=max(0.,min(1.,((y if neck_y is None else neck_y)-1850)/1650))
     neck=neck*neck*(3.-2.*neck)
     return (round(x*(1.34+.32*neck)),
             round(y*1.28+neck*(270+.19*(y-3400))),
@@ -54,7 +54,7 @@ def rig():
     still=stock(1)[0]
     frames=stock(1)+[f for f in frames if f[0]!=1]
     assert frames[0]==still
-    frames=[f for f in frames if f[0] not in (10,11,20,21,22)]
+    frames=[f for f in frames if f[0] not in (2,10,11,20,21,22)]
     # Deliberate silhouette key poses with a planted opposite front paw for
     # the sweep, two raised paws for the impact, and separate jump poses.
     weights=(.45,.48,1.,0.,.85,.15,.55,.28,.32,.32,.06,.06,
@@ -100,6 +100,46 @@ def rig():
         for j in (10,11,12,13):
             d[j]=(0,-stretch*.13,rear*.58)
         return (action,0,d)
+    # A four-beat walking cycle: each paw is planted for most of the
+    # stride, lifts briefly and swings forward. The original root speed
+    # is retained, but there is no Wuff gait or below-floor paw motion.
+    chains=((2,4,6,8),(3,5,7,9),(28,10,12,14),(29,11,13,15))
+    def gait(frame):
+        t=frame/36.
+        d={}
+        sway=220*sin(t*2*pi)
+        bob=150*cos(t*4*pi)-90
+        for i,w in ((0,.7),(1,.6),(16,.55),(17,.6),(18,.6),(19,.6),(20,.6),
+                    (21,.7),(22,.9),(23,1.),(24,1.),(25,1.),(26,1.),(27,1.)):
+            d[i]=(sway*w,110*sin(t*2*pi)*w,bob*w+165*sin(t*4*pi)*w)
+        for leg,chain in enumerate(chains):
+            phase=(t+(0.,.5,.25,.75)[leg])%1.
+            if phase<.68:
+                forward=2000.-4000.*phase/.68
+                lift=0.
+                out=0.
+            else:
+                u=(phase-.68)/.32
+                forward=-2000.+4000.*(.5-.5*cos(pi*u))
+                lift=1320.*sin(pi*u)
+                out=140.*sin(pi*u)*(1 if leg%2==0 else -1)
+            for index,j in enumerate(chain):
+                k=(1.,.83,.48,.15)[index]
+                d[j]=(out*k+sway*(1.-k),forward*k,
+                      lift*k+bob*(1.-k))
+        return (2,t,d)
+    def jump_pose(action,front_y,front_z,rear_y,rear_z,chest,hips):
+        d={}
+        for leg,chain in enumerate(chains):
+            fore=leg<2
+            dy,dz,body= (front_y,front_z,chest) if fore else (rear_y,rear_z,hips)
+            for j,k in zip(chain,(1.,.75,.45,.15)):
+                # Paws at contact remain above their neutral floor height.
+                d[j]=(0,dy*k,max(-bind[j][2]+20,dz*k+body*(1.-k)))
+        for j,k in ((0,.45),(1,.45),(16,.2),(17,.23),(18,.18),(19,.23),(20,.20),
+                    (21,.25),(22,.60),(23,.95),(24,1.),(25,1.),(26,.9),(27,.85)):
+            d[j]=(0,(front_y*.14+rear_y*.09)*k,(chest*k+hips*(1.-k)))
+        return (action,0,d)
     # Contact must stay at ticks 7/13, and recovery at 34 ticks as before.
     sway=[sw(0,*v) for v in [
       (0,0,0),(450,310,-190),(1050,850,-520),(1400,1320,-640),
@@ -112,12 +152,21 @@ def rig():
       (2030,440,1110),(2430,530,1430),(2580,600,1570),(2440,740,1410),
       (1260,910,610),(0,490,-430),(0,350,-590),(0,260,-490),
       (0,170,-360),(0,90,-215),(0,35,-100),(0,0,0)]]
-    takeoff=[pairs(20,*v) for v in [(0,0,-420),(170,125,-250),(620,450,210),(930,650,640)]]
-    flight=[pairs(21,880,690,500,490)]
-    land=[pairs(22,*v) for v in [(0,390,-580),(0,220,-620),(0,90,-380),(0,22,-155),(0,0,0)]]
-    custom=sway+slam+takeoff+flight+land
+    walk=[gait(i) for i in range(36)]
+    takeoff=[jump_pose(20,*v) for v in [
+        (0,0,0,0,-200,-160),(0,0,0,0,-660,-440),
+        (120,0,-120,0,-890,-640),(650,750,-280,180,350,-110),
+        (1250,1400,-700,900,920,550)]]
+    flight=[jump_pose(21,*v) for v in [
+        (1250,1700,-850,1500,950,720),(950,1980,-560,1870,1000,780),
+        (720,1770,-320,1960,960,800),(980,1550,-600,1690,910,740)]]
+    land=[jump_pose(22,*v) for v in [
+        (500,0,-400,550,-780,-330),(410,0,-280,0,-1170,-780),
+        (300,0,-170,0,-1080,-680),(180,0,-90,0,-780,-440),
+        (85,0,-40,0,-440,-240),(20,0,-15,0,-180,-90),(0,0,0,0,0,0)]]
+    custom=walk+sway+slam+takeoff+flight+land
     custom_start=len(frames)
-    frames=frames+[pose(still,still,0,action,0.050 if action==21 else 0)
+    frames=frames+[pose(still,still,0,action,60./256. if action==2 else .050 if action==21 else 0)
                    for action,_,_ in custom]
     first=7+22*6
     old=[unpack_from(">hhh",still,first+6*i) for i in range(30)]
@@ -138,7 +187,7 @@ def rig():
             weights=(.68,.73,.80) if 2<=i<=15 or i>=28 else (.62,.65,.77)
             p=[round(target[k]+(v[k]-old[i][k])*weights[k]) for k in range(3)]
             delta=offsets.get(i,(0,0,0))
-            pack_into(">hhh",b,first+6*i,*sculpt(*(p[k]+delta[k] for k in range(3))))
+            pack_into(">hhh",b,first+6*i,*sculpt(*(p[k]+delta[k] for k in range(3)),neck_y=target[1]))
         joints=[unpack_from(">hhh",b,first+6*i) for i in range(30)]
         for k,(lo,hi) in enumerate(links):
             src=norm(diff(old[hi],old[lo]))
@@ -228,6 +277,14 @@ def span(action,joint,axis):
 assert span(10,2,0)>7000 and span(10,23,0)>2000
 assert span(11,2,2)>5500 and span(11,3,2)>5500
 assert span(11,28,2)==span(11,29,2)==0
+walk_frames=[f for f in test if f[0]==2]
+assert len(walk_frames)==36 and all(unpack_from(">hh",f,3)==(0,60) for f in walk_frames)
+assert all(min(unpack_from(">hhh",f,7+22*6+6*joint)[2] for f in walk_frames)>0 for joint in (2,3,28,29))
+assert all(span(2,joint,2)>1350 for joint in (2,3,28,29))
+assert len([f for f in test if f[0]==21])==4
+for joint in (2,3,28,29):
+    assert min(unpack_from(">hhh",f,7+22*6+6*joint)[2] for f in test if f[0]==21)>1600
+assert span(22,23,2)>1300
 (data/"KZDBEAR.DDD").write_bytes(new)
 # "=" is the native keyed-sprite prefix. It turns the top-left fur color
 # into transparent black, which leaves angular holes across the solid mesh.
