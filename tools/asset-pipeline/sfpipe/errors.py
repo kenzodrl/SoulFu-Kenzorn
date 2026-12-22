@@ -1,0 +1,45 @@
+"""Errors with stable codes, so that a script (or an AI) can react to them.
+
+Exit status of the command line: 0 ok, 1 a verification found a difference,
+2 the input was refused. The original file is never touched in any case.
+"""
+
+
+class AssetError(Exception):
+    """A refused input. `code` is stable, the text explains what to change."""
+
+    def __init__(self, code, message, **details):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.details = details
+
+    def __str__(self):
+        extra = ''.join(f' {k}={v}' for k, v in self.details.items())
+        return f'[{self.code}] {self.message}{extra}'
+
+
+CODES = {
+    'E_TRUNCATED': 'the file ends before its own header says it should',
+    'E_TRAILING': 'extra bytes after the last record',
+    'E_HEADER': 'a header field has a value the engine does not accept',
+    'E_LIMIT': 'a count is above what the engine or the format can hold',
+    'E_RANGE': 'a coordinate, UV or offset does not fit the 16-bit field',
+    'E_INDEX': 'a triangle points to a vertex or UV that does not exist',
+    'E_DEGENERATE': 'a triangle has no area',
+    'E_JOINT': 'a bone or vertex points to a joint or bone that does not exist',
+    'E_WEIGHT': 'a vertex has weights that the engine cannot represent',
+    'E_RIG': 'the skeleton in the edited file does not match the native one',
+    'E_ANIM': 'an animation is missing or has the wrong number of frames',
+    'E_LINK': 'the model takes its frames from another file that is missing',
+    'E_TEXTURE': 'a texture has a size, palette or format the engine refuses',
+    'E_MISSING': 'a file or asset was not found',
+    'E_NAME': 'the name is not a valid SoulFu 8.3 name',
+    'E_COLLISION': 'two files would become the same asset',
+    'E_UNSUPPORTED': 'this asset or option is outside the supported scope',
+    'E_GLB': 'the GLB file is not valid or lacks a required part',
+    'E_SIDECAR': 'the metadata file is missing or belongs to another model',
+    'E_PROTECTED': 'the target is an original tree and must not be written',
+    'E_SDF': 'the data archive is not valid',
+    'E_MANIFEST': 'the staging manifest is not valid or was changed by hand',
+}
