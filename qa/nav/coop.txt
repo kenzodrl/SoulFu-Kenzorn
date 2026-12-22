@@ -29,12 +29,13 @@ expect state:1 = 1
 pass the partner keeps playing
 # the owner of the bag does not walk
 mark
+# held long enough, the focus goes around the row, so it is looked at while it moves
 axis 1 0 30000
+until win:WSTATUS:1+45 > 0
 wait 20
 axis 1 0 0
 wait 8
 expect moved:1 < 5
-expect win:WSTATUS:1+45 > 0
 pass the bag keeps its own stick
 until win:WSTATUS:1+44 = 5
 tap 1 LB
