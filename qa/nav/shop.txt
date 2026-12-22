@@ -1,15 +1,23 @@
 # Shop with one pad: buy, sell, no money, full bag, full wallet, merchant buttons.
 set bag:0 0
 set herow:0+188 100
+# Legacy mouse-shop preference must still wait for input.
+set win:WSTATUS+52 1
 shop 0 0
 wait 20
 expect win:WSTATUS+23 = 1
+expect win:WSTATUS+14 = 0
+expect win:WSTATUS+43 = 0
 expect state:0 = 0
 shot shop-hint
-tap 0 LB
+tap 0 START
 until win:WSTATUS+43 = 1
 wait 10
 expect win:WSTATUS+44 = 8
+expect win:WSTATUS+14 = 1
+expect modal = 0
+expect pause = 0
+pass first Start opens shop without inventory detour
 shot shop-open
 tap 0 A
 wait 5
@@ -125,5 +133,14 @@ shot shop-request
 tap 0 B
 wait 6
 expect win:WSTATUS+43 = 0
+expect win:WSTATUS+14 = 0
 expect state:0 = 0
+tap 0 START
+until win:WSTATUS+43 = 1
+expect win:WSTATUS+44 = 8
+tap 0 START
+until state:0 = 0
+expect win:WSTATUS+14 = 0
+expect pause = 0
+pass Start toggles the nearby shop, no global pause
 quit

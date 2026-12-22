@@ -2,6 +2,25 @@
 
 
 def inventory(data, edit):
+    # Proximity stocks the shop; only explicit input opens it.
+    edit(data/"PSHOP.SRC",
+         ("""      // Open the window...
+      shop_on = TRUE
+      if(mouse_shop)
+        gem0 = FALSE
+        gem1 = FALSE
+        gem2 = TRUE
+        gem3 = TRUE
+        WSTATUS.CenterVertical(wstatus_data)
+""", """      // Stock is ready, but no panel opens on contact.
+      shop_on = TRUE
+      KZBAG.Shut(wstatus_data)
+      gem0 = FALSE
+      gem1 = FALSE
+      gem2 = FALSE
+      gem3 = FALSE
+      WSTATUS.JustifyVertical(wstatus_data, TRUE)
+"""))
     edit(data/"WSTATUS.SRC",
          ("//self.stat17h is unused\n", "#define helper    self.stat17h   // Used by WHELPER and KZBAG\n"),
          ("""  // Figure funky stuff for joystick/keyboard access mode...
@@ -104,6 +123,37 @@ def inventory(data, edit):
 """),
          ("      if(joy_mode && !gem3 && !shop_on && (binding.statpts == 0 || !gem0))\n",
           "      if(joy_mode && !gem3 && !shop_on && (binding.statpts == 0 || !gem0) && KZBAG.Note(self, 4) == 0)\n"))
+    # Route Menu to the nearby merchant instead of global pause.
+    # Items remains an intentional alternative on keyboard or pad.
+    edit(data/"WSTATUS.SRC",
+         ("    recruit_open = FALSE\n", """    recruit_open = FALSE
+    c = SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS)
+    if((shop_on || recruit_near) && SystemGet(SYS_UINAV, UI_ONLINE, player) == 2)
+      if(KZBAG.Press(self, ACT_MENU))
+        c = TRUE
+"""),
+         ("    if(recruit_near && !shop_on && spawn_delay == 0)\n      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS))\n",
+          "    if(recruit_near && !shop_on && spawn_delay == 0)\n      if(c)\n"),
+         ("    c = SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS)\n    if(KZBAG.Leave(self))\n",
+          "    if(KZBAG.Leave(self))\n"),
+         ("""          if(!mouse_shop)
+            gem0 = FALSE
+            gem1 = FALSE
+            gem2 = FALSE
+            gem3 = FALSE
+            JustifyVertical(self, TRUE)
+""", """          gem0 = FALSE
+          gem1 = FALSE
+          gem2 = FALSE
+          gem3 = FALSE
+          JustifyVertical(self, TRUE)
+"""),
+         ("      MockText(8.5, 0.58, \"Recruit Companions [Items]\")\n",
+          """      if(SystemGet(SYS_UINAV, UI_ONLINE, player) == 2)
+        MockText(8.5, 0.58, "Recruit Companions [Menu]")
+      else
+        MockText(8.5, 0.58, "Recruit Companions [Items]")
+"""))
     text = (data/"WSTATUS.SRC").read_bytes().decode("latin-1")
     start = text.index("      x = SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_MOVE_LEFT)")
     stop = text.index("    if(self.stat09h == 217)", start)

@@ -116,9 +116,16 @@ set herow:1+188 20
 shop 0 0
 shop 1 0
 wait 10
-tap 0 LB
-tap 1 LB
+expect win:WSTATUS:0+14 = 0
+expect win:WSTATUS:1+14 = 0
+tap 0 START
+until state:0 = 1
+expect state:1 = 0
+expect modal = 0
+tap 1 START
+until state:1 = 1
 wait 12
+expect modal = 0
 shot coop-shops
 down 0 A
 down 1 A
@@ -139,6 +146,11 @@ expect bag:1:34 = 1
 pass two purchases at once, one item and one payment each
 tap 0 B
 tap 1 B
+wait 8
+# Leaving the merchant restores the normal Menu/Start action.
+axis 1 1 -30000
+until win:WSTATUS:1+23 = 0
+axis 1 1 0
 wait 8
 # player 2 pauses: only that pad drives the menu
 tap 1 START

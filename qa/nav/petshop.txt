@@ -3,7 +3,8 @@ set herow:0+188 100
 shop 0 15
 wait 20
 expect win:WSTATUS+53 = 1
-tap 0 LB
+expect win:WSTATUS+14 = 0
+tap 0 START
 until win:WSTATUS+43 = 1
 wait 8
 expect win:WSTATUS+44 = 8

@@ -188,6 +188,24 @@ static void kz_nav_drop_escape(void) {
     kz_nav.edge[0]&=~(KZ_UI_BIT(KZ_UI_BACK)|KZ_UI_BIT(KZ_UI_MENU));
     for(int p=0;p<MAX_LOCAL_PLAYER;p++) kz_nav.hand_edge[p]&=~KZ_UI_BIT(KZ_UI_MENU);
 }
+// A nearby merchant's Menu belongs to the requesting player, not pause.
+// WSTATUS player byte 16, shop_on byte 23, recruit proximity byte 69.
+static int kz_nav_shop_context(int p) {
+    if(p<0 || p>=MAX_LOCAL_PLAYER || local_player_character[p]>=MAX_CHARACTER) return 0;
+    unsigned char *entry=sdf_find_filetype("WSTATUS",SDF_FILE_IS_RUN);
+    if(!entry) return 0;
+    for(int n=0;n<main_used_window_count;n++) {
+        const int id=main_window_order[n];
+        const unsigned char *win=main_window_data[id];
+        if(main_window_script_start[id]!=sdf_index_get_data(entry) || win[16]!=p) continue;
+        unsigned short actor;
+        memcpy(&actor,win+220,2);
+        if(actor!=local_player_character[p] || !main_character_on[actor]) continue;
+        if(((kz_nav.hold>>p)&1) && kz_nav.holder[p]!=win) return 0;
+        return win[23] || win[69];
+    }
+    return 0;
+}
 static int kz_nav_take(int action) {
     if(action<0 || action>=KZ_UI_ACTIONS || (kz_nav.key.on && !kz_nav.key.player) || kz_nav.listen) return 0;
     const unsigned char *win=kz_nav.running;
@@ -196,6 +214,8 @@ static int kz_nav_take(int action) {
     for(int s=0;s<KZ_NAV_SOURCES;s++) {
         // Escape always closes what it opened. Other pads never touch the owner's menu.
         if(!kz_nav_allowed(s) && !(s==0 && action==KZ_UI_MENU)) continue;
+        if(s>0 && action==KZ_UI_MENU && play_game_active && !kz_nav.modal &&
+           kz_nav_shop_context(kz_nav_player(s))) continue;
         if(!kz_nav_take_from(kz_nav.edge+s,action)) continue;
         if(s==0 && (action==KZ_UI_MENU || action==KZ_UI_BACK)) kz_nav_drop_escape();
         if(!kz_nav.modal && play_game_active) kz_nav.owner=s;
@@ -646,15 +666,24 @@ static const char *kz_nav_action_name(int source, int action) {
     snprintf(plain[turn],sizeof plain[turn],"Btn %d",button);
     return plain[turn];
 }
+// Native SoulFu window art and a small contrasting label shadow.
+static void kz_nav_label(const char *text,float x,float y,float size) {
+    kz_nav_print(text,x+.35f,y+.45f,size,0x1a0b05);
+    kz_nav_print(text,x,y,size,0xffffff);
+}
+static void kz_nav_help_frame(float x,float y,float w,float h) {
+    const float scale=2.8f;
+    display_window(x-2.f,y-1.f,(w+4.f)/scale,(h+2.f)/scale,scale,65520);
+}
 static void kz_nav_prompt(const char *text, float y) {
-    float size=6.f;
+    float size=7.f;
     const float w=(float)strlen(text);
     if(w*size>virtual_x-16.f) size=(virtual_x-16.f)/w;
     const float x=(virtual_x-w*size)*.5f;
-    kz_nav_fill(x-5.f,y-1.6f,x+w*size+5.f,y+size+1.6f,0x0a0206,215);
-    kz_nav_fill(x-5.f,y-2.2f,x+w*size+5.f,y-1.6f,0xa5670b,255);
-    kz_nav_fill(x-5.f,y+size+1.6f,x+w*size+5.f,y+size+2.2f,0xa5670b,255);
-    kz_nav_print(text,x,y,size,0xfff6de);
+    if(y+size>296.f) y=296.f-size;
+    if(y<4.f) y=4.f;
+    kz_nav_help_frame(x,y,w*size,size);
+    kz_nav_label(text,x,y,size);
 }
 // Slot under the focus: bright corners. Origin of a moving item: a blue frame.
 static void kz_nav_slot(int style, float l, float t, float r, float b) {
@@ -691,8 +720,8 @@ static void kz_nav_draw_help(int p) {
         // Only one player can own Enter and Backspace. The other keyboard hero has the item shortcuts.
         snprintf(text,sizeof text,"P%d  Attack keys: use, equip, trade",p+1);
     } else switch(mode) {
-        case 1: snprintf(text,sizeof text,"P%d  %s Actions  %s Close  %s Page",p+1,yes,no,page); break;
-        case 2: snprintf(text,sizeof text,"P%d  %s Select  %s Close  %s Shop/Bag",p+1,yes,no,page); break;
+        case 1: snprintf(text,sizeof text,"P%d  %s: Actions  %s: Close  %s: Page",p+1,yes,no,page); break;
+        case 2: snprintf(text,sizeof text,"P%d  %s: Select  %s: Close  %s: Shop/Bag",p+1,yes,no,page); break;
         case 3: snprintf(text,sizeof text,"P%d  %s Choose  %s Back",p+1,yes,no); break;
         case 4: snprintf(text,sizeof text,"P%d  %s Place here  %s Cancel",p+1,yes,no); break;
         case 5: snprintf(text,sizeof text,"P%d  %s Close  %s Page",p+1,no,page); break;
@@ -706,31 +735,33 @@ static void kz_nav_draw_help(int p) {
             if(s) snprintf(text,sizeof text,"P%d  %s Start  Hold %s Use  %s Dig  %s Close",p+1,yes,KZ_N(ALT),KZ_N(DEL),no);
             else snprintf(text,sizeof text,"P%d  %s Turn page  %s Close",p+1,page,no);
             break;
-        case 11: snprintf(text,sizeof text,"P%d  %s Shop",p+1,kz_nav_items_name(p)); break;
+        case 11: snprintf(text,sizeof text,"P%d  %s: Open shop",p+1,s>0?KZ_N(MENU):kz_nav_items_name(p)); break;
         case 12: snprintf(text,sizeof text,"P%d  %s Rename  %s Close  %s Page",p+1,yes,no,page); break;
-        default: snprintf(text,sizeof text,"P%d  %s Actions  %s Close  %s Page",p+1,yes,no,page); break;
+        default: snprintf(text,sizeof text,"P%d  %s: Actions  %s: Close  %s: Page",p+1,yes,no,page); break;
     }
     #undef KZ_N
     // Three or four columns: two short lines instead of tiny letters.
-    const float wide=virtual_x/(kz_nav_crowd>2 ? kz_nav_crowd : 2)-(kz_nav_crowd>2 ? 8.f : 14.f);
+    int players=0;
+    for(int i=0;i<MAX_LOCAL_PLAYER;i++) if(local_player_character[i]<MAX_CHARACTER) players++;
+    if(players<1) players=1;
+    const float wide=virtual_x/players-16.f;
     char *second=NULL;
-    if(strlen(text)*5.f>wide) for(char *c=text;(c=strstr(c,"  "));c+=2) {
+    if(strlen(text)*7.f>wide) for(char *c=text;(c=strstr(c,"  "));c+=2) {
         if(second && (size_t)(c-text)>strlen(text)/2) break;
         second=c;
     }
     if(second) { *second=0; second+=2; }
     float n=(float)strlen(text);
     if(second && strlen(second)>n) n=(float)strlen(second);
-    const float size=n*6.f>wide ? wide/n : 6.f, w=n*size;
-    float x=kz_nav.help[p].x-w*.5f, y=kz_nav.help[p].y;
+    const float size=n*7.f>wide ? wide/n : 7.f, w=n*size;
+    float x=kz_nav.help[p].x-w*.5f, y=kz_nav.help[p].y-2.f;
     x=x<6.f ? 6.f : x+w>virtual_x-6.f ? virtual_x-6.f-w : x;
     if(second) y-=size+1.f;
-    if(y<3.f) y=3.f;
-    const float low=second ? y+size*2.f+1.f : y+size;
-    kz_nav_fill(x-3.f,y-1.5f,x+w+3.f,low+1.5f,0x0a0206,225);
-    kz_nav_fill(x-3.f,low+1.5f,x+w+3.f,low+2.1f,0xa5670b,255);
-    kz_nav_print(text,x,y,size,0xfff6de);
-    if(second) kz_nav_print(second,x,y+size+1.f,size,0xfff6de);
+    if(y<4.f) y=4.f;
+    const float h=second ? size*2.f+1.f : size;
+    kz_nav_help_frame(x,y,w,h);
+    kz_nav_label(text,x+(w-strlen(text)*size)*.5f,y,size);
+    if(second) kz_nav_label(second,x+(w-strlen(second)*size)*.5f,y+size+1.f,size);
 }
 static void kz_nav_draw_personal(void) {
     if(play_game_active && !kz_nav.modal) {

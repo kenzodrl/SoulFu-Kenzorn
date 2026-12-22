@@ -6,11 +6,17 @@ static void qa_town_contact(int id,int type) {
     float pos[3];memcpy(pos,main_character_data[id],12);
     unsigned char *p=obj_spawn(PARTICLE,pos[0],pos[1],pos[2]+5.0f,script,MAX_PARTICLE);
     if(!s || !p) exit(241);
-    s[23]=0;s[52]=1;
+    s[23]=0;s[52]=1;s[43]=0;s[14]=0;
     memcpy(p+62,&id,2);p[67]=EVENT_HIT_CHARACTER;p[75]=type;
     fast_run_script(script,FAST_FUNCTION_EVENT,p);
     obj_destroy(p);
-    if(!s[23] || !s[14] || s[53] || s[29]!=type+1) exit(242);
+    if(!s[23] || s[14] || s[43] || s[53] || s[29]!=type+1) exit(242);
+    unsigned char *panel=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    if(!panel) exit(242);
+    player_device_inventory_toggle[0]=TRUE;
+    fast_run_script(panel,FAST_FUNCTION_REFRESH,s);
+    player_device_inventory_toggle[0]=FALSE;
+    if(!s[14] || !s[43] || s[44]!=8) exit(242);
 }
 static void qa_town_press(int row,int column) {
     unsigned char *s=qa_window("WSTATUS");

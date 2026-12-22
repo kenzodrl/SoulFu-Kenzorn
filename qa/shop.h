@@ -9,7 +9,7 @@ static void qa_shop_open(FILE *trace,int id) {
     if(!script || !status || kz_word(status+220)!=id) exit(216);
     unsigned char *shop=obj_spawn(PARTICLE,xyz[0],xyz[1],xyz[2]+5.0f,script,MAX_PARTICLE);
     if(!shop) exit(217);
-    status[52]=1; // mouse shop, PSHOP opens the full panel immediately
+    status[52]=1; // Even the legacy mouse-shop preference must not auto-open.
     shop[75]=15; // SHOP_TYPE_PET
     memcpy(shop+62,&id,2);
     shop[67]=EVENT_HIT_CHARACTER;
@@ -18,7 +18,15 @@ static void qa_shop_open(FILE *trace,int id) {
     fprintf(trace,"SHOP open=%u pet=%u gem=%u prices=%u/%u\n",status[23],status[53],
             status[14],status[55]*10,status[54]*10);
     fflush(trace);
-    if(!status[23] || !status[53] || !status[14] || status[54]!=20 || status[55]!=20) exit(218);
+    if(!status[23] || !status[53] || status[14] || status[43] || status[54]!=20 || status[55]!=20) exit(218);
+    unsigned char *panel=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
+    if(!panel) exit(219);
+    player_device_inventory_toggle[0]=TRUE;
+    fast_run_script(panel,FAST_FUNCTION_REFRESH,status);
+    player_device_inventory_toggle[0]=FALSE;
+    if(!status[14] || !status[43] || status[44]!=8) exit(218);
+    fprintf(trace,"PASS shop contact keeps panel closed even with legacy mouse setting, explicit Items opens it\n");
+    fflush(trace);
 }
 
 static void qa_shop_buy(FILE *trace,int id) {
