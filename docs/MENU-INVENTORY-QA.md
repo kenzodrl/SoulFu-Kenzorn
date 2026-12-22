@@ -1,11 +1,14 @@
 # Lote 48: menus e inventário por controle, teclado e mouse (v0.37.0)
 
 - Base: `main` v0.36.1, `9a91cb0e0ee0ccb8a002f9e513f1fd5fa399a13c`
+- Os commits depois do código testado mudam só este documento.
 - Branch: `lote-48-menu-inventory-navigation`
 - Versão candidata: `0.37.0`
-- Código testado: `7f24e6882d0d77006437e68d0e1b80f0f4fcf826`
-- Execução do Windows: em andamento
-- ZIP: aguardando a execução
+- Código testado: `ba176eb0e6b9f27c850692c0ff145148ee7d452b`
+- Execução do Windows: [51141467583](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51141467583), aprovada
+- ZIP: [SoulFu-Kenzorn-v0.37.0-Windows-x64-PORTABLE](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51141467583/artifacts/17581662522), 12.724.994 bytes. Exige login no GitHub e
+  expira em 21/01/2027. SHA-256: `7a9107f2a0a8337a4414b04d88b3a6a4a9b444df016f4ebe4e4e64866c6b2200`
+- Registros e capturas do Windows: [menu-navigation](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51141467583/artifacts/17583307855), até 22/03/2027
 
 **Os testes usam controles virtuais do SDL. Nenhum controle físico foi testado.** O teste manual no fim deste
 documento continua obrigatório para aprovar o lote.
@@ -92,46 +95,65 @@ cortado para 8 bits.
 ## B a E. Matriz de testes
 
 Cada roteiro é um texto em `qa/nav/`, executado no jogo real com eventos de dispositivo SDL. Rodam no Windows pelo
-trabalho `Drive menus and inventory without a mouse`. Todos já passaram no Linux de desenvolvimento. O resultado do Windows ainda será registrado aqui.
+trabalho `Drive menus and inventory without a mouse`. "Passou" vale para o Windows e para o Linux de desenvolvimento.
 
 | Tela ou regra | Controle | Teclado | Mouse | Roteiro | Resultado |
 |---|---|---|---|---|---|
-| Abertura até o jogo salvo | sim | sim | sim | `full`, `keyboard`, `mouse` | aguardando Windows |
-| Fechar o jogo, abrir de novo, carregar | sim | | | `reload` | aguardando Windows |
-| As 9 classes, do New Game ao inventário | sim | | | `classes1`, `classes2` | aguardando Windows |
-| Controls: conflito, captura, Cancel, Defaults | sim | sim | | `controls` | aguardando Windows |
-| Controle sem nomes de botões | sim | | | `generic` | aguardando Windows |
-| Analógico: zona morta, passo, repetição | sim | | | `stick` | aguardando Windows |
-| Configurações, rede, recordes, troca de dispositivo | sim | sim | sim | `screens` | aguardando Windows |
-| Nova resolução: pergunta, confirmar, recusar | sim | | | `video`, `video-keep`, `video-back` | aguardando Windows |
-| Redimensionar com inventário e pausa abertos | sim | | sim | `resize` | aguardando Windows |
-| Pausa: abre uma vez, nada vaza para o herói | sim | sim | | `pause` | aguardando Windows |
-| Equipar, mover, usar, descartar, mochila cheia, requisitos | sim | | | `bag` | aguardando Windows |
-| Itens 0, 1, 254 a 257, 511, 1024 e 4095, e recusados 3000 e 4096 | sim | | | `bag-ids` | aguardando Windows |
-| Arrastar com o mouse | | sim | sim | `drag` | aguardando Windows |
-| Loja: comprar, vender, falta de moeda, cheio, troca no meio | sim | | | `shop` | aguardando Windows |
-| Loja de animais e companheiros | sim | | | `petshop`, `pets` | aguardando Windows |
-| Pontos, páginas e encantamento mirado | sim | | | `stats` | aguardando Windows |
-| Livros e jogo do livro | sim | | | `book` | aguardando Windows |
-| Dois controles iguais, listas e compras simultâneas, dar item | sim | | | `coop` | aguardando Windows |
-| Teclado com controle | sim | sim | | `mixed` | aguardando Windows |
-| Desconectar, reconectar, morrer, sair com inventário aberto | sim | | | `coop-lost` | aguardando Windows |
-| Trocar de sala com inventário aberto | sim | | | `room` | aguardando Windows |
-| Quatro controles, quatro inventários | sim | | | `four` | aguardando Windows |
-| Imagens das telas principais | sim | | | `capture` | aguardando Windows |
+| Abertura até o jogo salvo | sim | sim | sim | `full`, `keyboard`, `mouse` | passou |
+| Fechar o jogo, abrir de novo, carregar | sim | | | `reload` | passou |
+| As 9 classes, do New Game ao inventário | sim | | | `classes1`, `classes2` | passou |
+| Controls: conflito, captura, Cancel, Defaults | sim | sim | | `controls` | passou |
+| Controle sem nomes de botões | sim | | | `generic` | passou |
+| Analógico: zona morta, passo, repetição | sim | | | `stick` | passou |
+| Configurações, rede, recordes, troca de dispositivo | sim | sim | sim | `screens` | passou |
+| Nova resolução: pergunta, confirmar, recusar | sim | | | `video`, `video-keep`, `video-back` | passou |
+| Redimensionar com inventário e pausa abertos | sim | | sim | `resize` | passou |
+| Pausa: abre uma vez, nada vaza para o herói | sim | sim | | `pause` | passou |
+| Equipar, mover, usar, descartar, mochila cheia, requisitos | sim | | | `bag` | passou |
+| Itens 0, 1, 254 a 257, 511, 1024 e 4095, e recusados 3000 e 4096 | sim | | | `bag-ids` | passou |
+| Arrastar com o mouse | | sim | sim | `drag` | passou |
+| Loja: comprar, vender, falta de moeda, cheio, troca no meio | sim | | | `shop` | passou |
+| Loja de animais e companheiros | sim | | | `petshop`, `pets` | passou |
+| Pontos, páginas e encantamento mirado | sim | | | `stats` | passou |
+| Livros e jogo do livro | sim | | | `book` | passou |
+| Dois controles iguais, listas e compras simultâneas, dar item | sim | | | `coop` | passou |
+| Teclado com controle | sim | sim | | `mixed` | passou |
+| Desconectar, reconectar, morrer, sair com inventário aberto | sim | | | `coop-lost` | passou |
+| Trocar de sala com inventário aberto | sim | | | `room` | passou |
+| Quatro controles, quatro inventários | sim | | | `four` | passou |
+| Imagens das telas principais | sim | | | `capture` | passou |
 
 `nav_test.c` testa a parte lógica (borda, repetição, bloqueio, escolha do vizinho) com verificação de memória, a cada
 compilação.
 
 ### Regressão anterior
 
-A execução citada no topo também rodou tudo o que já existia para esta branch: Priest, itens acima de 255, Druid e a
-sequência integrada completa (Abismo, viagem, roda, oficina, saves, câmera, loja, Elf, G'nome, áudio), além de
-identidade, SHA-256, abertura e fechamento do pacote. Resultado: aguardando a execução
+A execução citada no topo também rodou, sobre o mesmo ZIP:
 
-Não rodaram nesta branch, porque o workflow só os liga em branches próprias de medição: progressão por nível
-(`-ProgressionOnly`), foco por classe, G'nome INT 50, balanceamento do Priest e encontros em movimento. Eles medem
-combate, que este lote não altera. Parte deles rodou no Linux (`progress1`, `lategear`) e passou.
+- identidade do pacote: lista exata de arquivos, SHA-256 de cada um, versão, `BUILD-COMMIT.txt`, abrir e fechar;
+- encontros em movimento, itens acima de 255, criação e recarga do Druid;
+- a sequência integrada: `new`, `abyss`, `retreat`, `rematch`, `cleared`, `field`, `travel`, `wheel`, `workshop`,
+  `gallery`, `reload`, `resume`, `shop`, `wizard-mana`, `merchant`, `elf-tame`, `priest`, `gnome`, `recover`,
+  `damaged`, `camera`, `profile` e `mixer`.
+
+Resultado: tudo passou.
+
+**Medições desligadas, sem cobertura no Windows nesta branch:** progressão por classe (`-ProgressionOnly`), foco por
+classe, G'nome com INT 50 e balanceamento do Priest (`-PriestBalanceOnly`). O workflow só as liga em branches próprias.
+Elas medem combate, que este lote não altera. `progress1` e `lategear` rodaram no Linux e passaram. As outras não rodaram.
+
+### Execuções anteriores que falharam
+
+Nenhuma falha foi escondida ou desligada. Todas ocorreram no Windows e foram corrigidas na origem.
+
+| Execução | Falha | Causa |
+|---|---|---|
+| [51122153393](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51122153393) | compilação | recurso do Python ausente na versão 3.10 |
+| [51125343209](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51125343209) | `keyboard` | classe sorteada não podia usar o item do teste |
+| [51129356608](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51129356608), [51131133777](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51131133777) | `coop`, `pause` | o teste olhava o golpe depois que ele já tinha acabado |
+| [51134527921](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51134527921), [51137605366](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51137605366) | `stick`, `coop` | o foco deu a volta na lista e parou onde começou |
+
+Fora a primeira, todas eram erros do teste. O jogo não precisou mudar por causa delas.
 
 ### Mudanças em testes existentes
 
@@ -142,6 +164,9 @@ combate, que este lote não altera. Parte deles rodou no Linux (`progress1`, `la
 
 ## Limitações conhecidas
 
+- `bag` falhou uma vez no ensaio local da junção, com o computador sobrecarregado: a lista de ações não estava aberta e B
+  fechou o inventário. Não se repetiu em 168 tentativas a poucos quadros por segundo, nem em três novas execuções. A causa
+  provável é um passo repetido a mais do foco, mas isso não foi provado.
 - Dois controles iguais desconectados ao mesmo tempo voltam na ordem dos jogadores, porque o SDL não os distingue.
 - Só um jogador de teclado usa Enter e as setas. Um segundo jogador no mesmo teclado mantém os atalhos de ataque
   sobre o item.
@@ -150,22 +175,27 @@ combate, que este lote não altera. Parte deles rodou no Linux (`progress1`, `la
 - Com 4 jogadores em 1024×768 as letras do inventário ficam menores para caber.
 - O teclado na tela, durante o jogo, cobre o centro da imagem enquanto se renomeia um companheiro.
 - Ao redimensionar com um menu aberto, a janela do menu fica onde estava e pode sair do centro, como antes.
+- O ZIP e as imagens do Windows não puderam ser baixados para o ambiente de desenvolvimento, que bloqueia o endereço de
+  download do GitHub. A conferência do ZIP foi feita pela própria execução do Windows.
 - As imagens em 1280×720 e 1920×1080 vieram do Linux. O Windows do GitHub usa a tela dele.
 
 ## Conflito provável com o PR #12
 
-O PR #12 (`fix/throwing-weapons-feedback`) não foi alterado. Comparado no commit
-`adb32d99b4292de32c1de304bd32d78cfc34099a` (v0.36.6), só dois arquivos conflitam:
+O PR #12 (`fix/throwing-weapons-feedback`) não foi alterado e continua recebendo commits. Comparado no commit
+`5ac2bb8` (v0.36.8), quatro arquivos conflitam. Nenhum deles é código do jogo:
 
-1. `.github/workflows/windows-build.yml`: números de versão e a lista de patches.
-2. `qa/VERSION`.
+| Arquivo | Como resolver |
+|---|---|
+| `.github/workflows/windows-build.yml` | manter os dois. Ordem dos patches: `lote-47-throw-feedback`, `lote-49-targeting`, `lote-48-menu-navigation` |
+| `qa/VERSION` | versão escolhida pelo diretor técnico |
+| `native-menu/verify.py` | 1990 arquivos, unindo as duas listas |
+| `qa/check_data.py` | 276 scripts, unindo as duas listas |
 
-Resolução sugerida: manter `0.37.0` ou a versão que o diretor técnico escolher e aplicar nesta ordem:
-`lote-47-throw-feedback`, `lote-49-targeting`, `lote-48-menu-navigation`.
-
-Um ensaio local dessa junção, não publicado, aplicou todos os patches e passou em `new`, `priest`, `elf-tame`,
-`new-druid`, `bag`, `stats`, `shop`, `coop` e `full` no Linux. A junção definitiva ainda precisa da própria execução
-no Windows.
+Um ensaio local dessa junção, não publicado, foi feito com o commit `5f73667` do PR #12. Todos os patches se aplicaram,
+e `new`, `priest`, `elf-tame`, `bag`, `coop`, `shop` e `full` passaram no Linux. O teste `new-druid` parou na abertura da roda.
+Ele para no mesmo ponto com o PR #12 sozinho, no Linux e também na
+[execução do Windows daquele PR](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51140790538). Os commits seguintes
+do PR #12 tratam disso e não entraram no ensaio. A junção definitiva precisa da própria execução no Windows.
 
 ## Teste manual (cerca de 40 minutos)
 
