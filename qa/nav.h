@@ -15,13 +15,15 @@
 //   shop P TYPE          player P walks into a shop counter of that type (PSHOP.SRC)
 //   pet P SCRIPT         a companion owned by player P next to them
 //   seek PAD BUTTON TERM VALUE  (PAD may be the word key) press until the term has the value
+//   ends SCREEN FULL     the game closes by itself with these display values
+//   size W H             resize the window (term wide: virtual width)
 //   leave                close the game the normal way (quit stops at once)
 //   shot NAME            dump           pass TEXT       quit
 //
 // Terms: number, play, pause, modal, pick (row of an open list), driver, owner, focus, focuswin:NAME, kbd, boxes,
 //   win:NAME, win:NAME+OFFSET (byte), winw:NAME+OFFSET (word), NAME:I:... picks window I
 //   item:P+SLOT, bag:P:ID (copies held), set bag:P ID (fills the bag),
-//   aim (enchantment cursor), note:P:N (KZBAG notes), hero:P+OFFSET, down:P:B, act:P (action), bind:P:B, type:P, menu:P, moved:P, hold, state:P, $name
+//   aim (enchantment cursor), note:P:N (KZBAG notes), hero:P+OFFSET, down:P:B, act:P (action), bind:P:B, type:P, menu:P, config:N (byte), moved:P, hold, state:P, $name
 #include <ctype.h>
 
 static struct { char name[16]; int value; } qa_nav_var[32];
@@ -81,8 +83,13 @@ static int qa_nav_term(const char *t) {
     if(!strcmp(t,"hold")) return kz_nav.hold;
     if(!strcmp(t,"pick")) return kz_nav.list_pick;
     if(!strcmp(t,"room")) return map_current_room;
+    if(!strcmp(t,"wide")) return (int)virtual_x;
     if(!strcmp(t,"aim")) return enchant_cursor_active;
     if(sscanf(t,"note:%d:%d",&a,&b)==2) return kz_nav.note[a&3][b&15];
+    if(sscanf(t,"config:%d",&a)==1) {
+        unsigned char *e=sdf_find_filetype("CONFIG",SDF_FILE_IS_DAT);
+        return e && a>=0 && a<512 ? ((unsigned char*)sdf_index_get_data(e))[a] : -1;
+    }
     if(sscanf(t,"focuswin:%23s",name)==1) return kz_nav.has_focus && !strcmp(qa_nav_script_name(kz_nav.focus.win),name);
     if(sscanf(t,"down:%d:%d",&a,&b)==2) return player_device_button_pressed_copy[a][b];
     if(sscanf(t,"bind:%d:%d",&a,&b)==2) return player_device_button[a][b];
@@ -121,6 +128,14 @@ static int qa_nav_term(const char *t) {
     }
     qa_nav_fail("unknown term",t);
     return 0;
+}
+static int qa_nav_end[3];
+static void qa_nav_ended(void) {
+    const int late=(int)SDL_GetTicks()-qa_nav_end[2];
+    if(late>5000 || !quitgame || qa_nav_term("config:73")!=0 || qa_nav_term("config:68")!=qa_nav_end[0] || qa_nav_term("config:72")!=qa_nav_end[1])
+        fprintf(qa_nav_log,"FAIL closed after %d ms, screen %d, full %d\n",late,qa_nav_term("config:68"),qa_nav_term("config:72"));
+    else fprintf(qa_nav_log,"PASS the game closed with the safe display\nCOMPLETE\n");
+    fclose(qa_nav_log);
 }
 static int qa_nav_test(const char *line) {
     char a[48],op[4],b[48];
@@ -287,6 +302,14 @@ static void qa_nav(void) {
             else qa_nav_fail("cannot set",a);
             continue;
         }
+        if(!strcmp(word,"size")) {
+            // Like dragging the window border.
+            SDL_Event e={0};
+            SDL_SetWindowSize(SDL_GetWindowFromID(1),atoi(a),atoi(b));
+            e.type=SDL_WINDOWEVENT; e.window.event=SDL_WINDOWEVENT_RESIZED; e.window.windowID=1;
+            e.window.data1=atoi(a); e.window.data2=atoi(b);
+            SDL_PushEvent(&e); wait=3; return;
+        }
         if(!strcmp(word,"door")) {
             // Hero P walks into an open door of this room.
             const int p=atoi(a);
@@ -354,6 +377,8 @@ static void qa_nav(void) {
         }
         // Closes the game the normal way, which writes CONFIG.DAT.
         if(!strcmp(word,"leave")) { fprintf(qa_nav_log,"COMPLETE\n"); fclose(qa_nav_log); done=1; quitgame=TRUE; return; }
+        // The game must close by itself now, with these two CONFIG.DAT bytes.
+        if(!strcmp(word,"ends")) { atexit(qa_nav_ended); qa_nav_end[0]=atoi(a); qa_nav_end[1]=atoi(b); qa_nav_end[2]=SDL_GetTicks(); done=1; return; }
         if(!strcmp(word,"quit")) { fprintf(qa_nav_log,"COMPLETE\n"); fclose(qa_nav_log); quitgame=TRUE; exit(0); }
         qa_nav_fail("unknown command",line);
     }

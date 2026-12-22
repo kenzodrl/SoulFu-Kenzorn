@@ -1,0 +1,30 @@
+# from boot
+# A new window size is asked about at the next start.
+until win:KZINTRO = 1
+wait 5
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 DOWN 3
+tap 0 A
+until win:WSETTING = 1
+wait 14
+expect config:68 = 5
+expect config:73 = 0
+tap 0 A
+wait 3
+tap 0 UP
+tap 0 A
+wait 4
+seek 0 DOWN focus 1
+tap 0 LEFT
+wait 3
+expect focus = 0
+tap 0 A
+until win:WMAIN = 1
+wait 14
+expect config:68 = 4
+expect config:73 = 1
+pass a new size waits for the question
+leave
