@@ -1,6 +1,6 @@
 """Check the extracted file actually shipped to Windows."""
 from pathlib import Path
-import sys
+import sys, json, hashlib
 
 data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
@@ -81,7 +81,14 @@ for model in ("KZDWOLF","KZDSPID","KZDBEAR","KZDBAT","KZDDRACO"):
     assert (data/(model+".DDD")).is_file() and (model+".RDY").encode() in (data/"CPLAYER.RUN").read_bytes()
 
 bear=(data/"KZDBEAR.DDD").read_bytes()
-assert int.from_bytes(bear[12:14],"big")>700
+# The former >700 vertex check described the discarded Meshy sculpt.
+# The intentionally low-poly replacement is 452 vertices; demand its exact
+# reviewed bytes as well as the native rig/frame identity.
+bear_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-55-bear-polish/payload.json').read_text())
+assert int.from_bytes(bear[12:14],"big")==452
+assert int.from_bytes(bear[6:8],"big")==327 and bear[5]==1
+assert int.from_bytes(bear[16:18],"big")==30 and int.from_bytes(bear[18:20],"big")==22
+assert hashlib.sha256(bear).hexdigest()==bear_payload['KZDBEAR.DDD']['after']
 # The native renderer treats "=" and "-" textures as color-keyed sprites.
 # Bear fur uses the top-left palette swatch on solid triangles, not as a key.
 bear_script=(data/"CPLAYER.RUN").read_bytes()
@@ -89,6 +96,7 @@ assert b"FILE:KZBEAR.RGB" in bear_script
 assert b"=KZBEAR.RGB" not in bear_script and b"-KZBEAR.RGB" not in bear_script
 bear_atlas=(data/"KZBEAR.PCX").read_bytes()
 assert bear_atlas[8:12]==bytes([63,0,63,0]) and bear_atlas[-769]==12
+assert hashlib.sha256(bear_atlas).hexdigest()==bear_payload["KZBEAR.PCX"]["after"]
 assert not (data/"=KZBEAR.PCX").exists()
 
 # Wildshape wheel symbols use the same indexed size, keyed transparency and stock focus/lock system.

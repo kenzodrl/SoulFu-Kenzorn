@@ -14,9 +14,10 @@ ddd.check(new,'KZDBEAR.DDD',old)
 assert old.runs()==new.runs() and len(old.frames)==len(new.frames)==327
 assert np.array_equal(old.shapes[0].bone_joints,new.shapes[0].bone_joints)
 assert np.array_equal(old.shapes[0].joint_sizes,new.shapes[0].joint_sizes)
+assert len(new.shapes[0].verts)==452 and new.shapes[0].triangles==768
 for a,b in zip(old.shapes,new.shapes):
  for x,y in zip(a.layers,b.layers):
-  assert x.flags==y.flags and x.mode==y.mode and x.alpha==y.alpha and len(x.tris)==len(y.tris)
+  assert x.flags==y.flags and x.mode==y.mode and x.alpha==y.alpha 
 for a,b in zip(old.frames,new.frames):
  assert a.events==b.events and np.array_equal(a.offset,b.offset)
  assert all(x[0]==y[0] and np.array_equal(x[1],y[1]) for x,y in zip(a.shadows,b.shadows))
