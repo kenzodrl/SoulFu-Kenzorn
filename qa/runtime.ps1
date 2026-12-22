@@ -1,9 +1,9 @@
-param([switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly, [switch]$PriestFocusOnly, [switch]$PriestBalanceOnly, [switch]$DruidFocusOnly, [switch]$ItemFocusOnly)
+param([switch]$EndgameOnly, [switch]$MotionOnly, [switch]$ProgressionOnly, [switch]$ClassFocusOnly, [switch]$GnomeFocusOnly, [switch]$PriestFocusOnly, [switch]$PriestBalanceOnly, [switch]$DruidFocusOnly, [switch]$ItemFocusOnly)
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path game).Path
-if (@($MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent, $GnomeFocusOnly.IsPresent, $PriestFocusOnly.IsPresent, $PriestBalanceOnly.IsPresent, $DruidFocusOnly.IsPresent, $ItemFocusOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
-if ($MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly -or $PriestFocusOnly -or $PriestBalanceOnly -or $DruidFocusOnly -or $ItemFocusOnly) {
-    $destination = Join-Path $PWD $(if ($ItemFocusOnly) { 'item-focus' } elseif ($DruidFocusOnly) { 'druid' } elseif ($PriestBalanceOnly) { 'priest-balance' } elseif ($PriestFocusOnly) { 'priest-focus' } elseif ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } elseif ($ClassFocusOnly) { 'class-focus' } else { 'gnome-focus' })
+if (@($EndgameOnly.IsPresent, $MotionOnly.IsPresent, $ProgressionOnly.IsPresent, $ClassFocusOnly.IsPresent, $GnomeFocusOnly.IsPresent, $PriestFocusOnly.IsPresent, $PriestBalanceOnly.IsPresent, $DruidFocusOnly.IsPresent, $ItemFocusOnly.IsPresent).Where({$_}).Count -gt 1) { throw "Choose only one QA mode" }
+if ($EndgameOnly -or $MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $GnomeFocusOnly -or $PriestFocusOnly -or $PriestBalanceOnly -or $DruidFocusOnly -or $ItemFocusOnly) {
+    $destination = Join-Path $PWD $(if ($EndgameOnly) { 'endgame' } elseif ($ItemFocusOnly) { 'item-focus' } elseif ($DruidFocusOnly) { 'druid' } elseif ($PriestBalanceOnly) { 'priest-balance' } elseif ($PriestFocusOnly) { 'priest-focus' } elseif ($MotionOnly) { 'combat' } elseif ($ProgressionOnly) { 'progression' } elseif ($ClassFocusOnly) { 'class-focus' } else { 'gnome-focus' })
     Copy-Item -Path $dir -Destination $destination -Recurse
     $dir = $destination
 }
@@ -11,6 +11,7 @@ $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
 $slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
 $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','wizard-mana','merchant','elf-tame','priest','gnome','recover','damaged','camera','profile','mixer')
+if ($EndgameOnly) { $phases = @('new','endgame0','endgame1','endgame2','endgame3','endgame4','endgame5') }
 if ($MotionOnly) { $phases = @('new','utility','motion') }
 if ($ProgressionOnly) { $phases = @('new','progress1','progress5','progress10') }
 if ($ClassFocusOnly) { $phases = @('new','progress10','lategear','duoroles','wheel') }
@@ -41,7 +42,7 @@ foreach ($phase in $phases) {
     if ($phase -eq 'items-unknown') { Copy-Item "$dir/shipped.sdf" "$dir/datafile.sdf" -Force }
     $p = Start-Process -FilePath "$dir/probe.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/$phase-out.log" -RedirectStandardError "$dir/$phase-err.log"
     try {
-        if (!$p.WaitForExit(150000)) { throw "$phase timeout" }
+        if (!$p.WaitForExit($(if ($EndgameOnly) {240000} else {150000}))) { throw "$phase timeout" }
         if ($p.ExitCode -ne 0) { throw "$phase failed with exit code $($p.ExitCode)" }
         if ((Get-Content "$dir/probe.log" -Tail 1) -ne 'COMPLETE') { throw "$phase incomplete" }
     } catch {
@@ -58,6 +59,15 @@ foreach ($phase in $phases) {
     if ($phase -eq 'merchant' -and $independentFailures.Count) {
         throw ($independentFailures -join '; ')
     }
+}
+if ($EndgameOnly) {
+    foreach ($i in 0..5) {
+        $log = "$dir/endgame$i.log"
+        if (@(Select-String -Path $log -Pattern '^ENDGAME ').Count -ne 80) { throw "Wrong trial count endgame$i" }
+        if (!(Select-String -Path $log -Pattern '^PASS endgame layout=.* trials=80' -Quiet)) { throw "Missing endgame run $i" }
+        if ((Get-Item "$dir/endgame$i-err.log").Length) { throw "Endgame wrote stderr $i" }
+    }
+    return
 }
 if ($ItemFocusOnly) {
     $evidence = @{
