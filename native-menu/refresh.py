@@ -86,7 +86,7 @@ Refresh()
   KZSKIN.Caption(u,4.0,205.0,10.3,"SoulFu: Kenzorn vVERSION")
   KZSKIN.Caption(u,4.0,233.0,9.4,"A Community Edition of SoulFu")
 '''.replace('vVERSION','v'+version)
-    idx=main.index('  if(SystemGet(SYS_KEYPRESSED, 81')
+    idx=main.index('  if(SystemGet(SYS_UINAV, UI_TAKE, ACT_DOWN')
     main=main[:idx]+overlay+main[idx:]
     # The background is created before all interactive windows.
     def insert(m):

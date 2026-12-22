@@ -39,7 +39,9 @@ for mask,mount,action,hold in itertools.product(range(16),[0,1],range(3),[0,10])
     count+=1
 print(count,'jump decisions passed')
 w=read('WSAVE').split('Refresh()')[1]
-segment=w[w.index('  if(slot_save'):w.index('  if(SystemGet(SYS_KEYPRESSED')]+w[w.index('  curroom ='):w.index('  //Continue Button')]
+# The menu layer (lote 48) replaces the Escape check that follows the save block.
+cancel=next(a for a in ('  SystemSet(SYS_UINAV, UI_MODAL','  if(SystemGet(SYS_KEYPRESSED') if a in w)
+segment=w[w.index('  if(slot_save'):w.index(cancel)]+w[w.index('  curroom ='):w.index('  //Continue Button')]
 ctx=dict(SYS_LOAD=1,SYS_SAVE=2,SYS_MAINFRAMESKIP=3,SYS_PAUSE=4,MAP_ROOM_FLAG_TOWN=32,FALSE=False,CHEAT=False,POOF_SELF=1,ButtonSound=lambda:None,BuzzerSound=lambda:None)
 exec('def check(slot,slot_save,pending_slot,save_timer,button_one):\n'+translate(segment)+'\n  return slot_save,pending_slot,save_timer',ctx)
 def check(n=146,room=0,town=True,occupied=True,slot=0,previous=0,pending=0,timer=0,click=250):
