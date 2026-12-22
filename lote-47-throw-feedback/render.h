@@ -34,29 +34,67 @@ static int kz_throw_visual_assets(unsigned item,unsigned char **model,unsigned c
     tex[4]=(unsigned char*)(uintptr_t)0xffffff;
     return *model && tex[0] && tex[1] && tex[2] && tex[3];
 }
-// World rotation with model Z along the spear's shaft; axe rotates around
-// its transverse axis. Unit basis retains native world model dimensions.
-static void kz_throw_visual_matrix(const unsigned char *p,unsigned item,float m[12]) {
-    const float *pos=(const float*)p, *vel=(const float*)(p+24);
-    float yaw;
-    const float xy=sqrtf(vel[0]*vel[0]+vel[1]*vel[1]);
-    unsigned short spin;memcpy(&spin,p+56,2);
-    yaw=(float)spin*(2.0f*PI/65536.0f);
-    float fx=xy>0.001f?vel[0]/xy:cosf(yaw), fy=xy>0.001f?vel[1]/xy:sinf(yaw);
-    float horizontal=1.0f, vertical=0.0f;
-    if(item==30 || item==31) {
-        horizontal=sinf(yaw);vertical=cosf(yaw);
-    } else if(p[73]!=3 && p[73]!=4) {
-        const float speed=sqrtf(xy*xy+vel[2]*vel[2]);
-        if(speed>0.001f){horizontal=xy/speed;vertical=vel[2]/speed;}
+// The flight direction is captured once on the first physics tick. The
+// particle's three unused misc bytes hold heading (u16) and pitch (degrees
+// biased by 128, zero before initialization). No save/layout changes.
+static float kz_throw_angle(const unsigned char *p) {
+    const float *v=(const float*)(p+24);
+    unsigned short heading;
+    if(p[70])memcpy(&heading,p+68,2);
+    else if(v[0]*v[0]+v[1]*v[1]>0.000001f)
+        return atan2f(v[1],v[0]);
+    else memcpy(&heading,p+56,2);
+    return (float)heading*(2.0f*PI/65536.0f);
+}
+static int kz_throw_pitch_target(const unsigned char *p) {
+    const float *v=(const float*)(p+24);
+    if(p[73]>=3)return 0;
+    return (int)(atan2f(v[2],sqrtf(v[0]*v[0]+v[1]*v[1]))*180.0f/PI);
+}
+static void kz_throw_pose_tick(unsigned char *p,unsigned item) {
+    const int axe=item==30 || item==31;
+    if(!axe && item!=32 && item!=4)return;
+    if(!p[70]) {
+        float yaw=kz_throw_angle(p);
+        unsigned short heading=(unsigned short)(int)(yaw*65536.0f/(2.0f*PI));
+        memcpy(p+68,&heading,2);
+        p[70]=(unsigned char)(128+(axe?0:kz_throw_pitch_target(p)));
     }
-    // right, front=cross(up,right), up; all are orthonormal.
+    if(!axe) {
+        int pitch=(int)p[70]-128, target=kz_throw_pitch_target(p);
+        int delta=target-pitch;
+        if(delta>8)delta=8;
+        if(delta< -8)delta=-8;
+        p[70]=(unsigned char)(128+pitch+delta);
+        // Carry some forward momentum after impact, gently slowing as
+        // gravity takes over. The fixed yaw avoids the old 90-degree snap.
+        if(p[73]==2) {
+            float *v=(float*)(p+24);
+            v[0]*=0.76f;v[1]*=0.76f;
+        }
+    }
+}
+static void kz_throw_visual_matrix(const unsigned char *p,unsigned item,float m[12]) {
+    const float *pos=(const float*)p;
+    float yaw=kz_throw_angle(p),fx=cosf(yaw),fy=sinf(yaw);
+    const int axe=item==30 || item==31;
+    float horizontal,vertical;
+    if(axe) {
+        unsigned short phase;memcpy(&phase,p+56,2);
+        float roll=(float)phase*(2.0f*PI/65536.0f);
+        horizontal=sinf(roll);vertical=cosf(roll);
+    } else {
+        float pitch=(float)(p[70]?(int)p[70]-128:kz_throw_pitch_target(p))*PI/180.0f;
+        horizontal=cosf(pitch);vertical=sinf(pitch);
+    }
+    // All three columns are orthonormal. Axe rotation is exclusively
+    // about one fixed transverse axis; spear pitch eases along that plane.
     m[0]=-fy; m[1]=fx; m[2]=0;
     m[3]=-vertical*fx; m[4]=-vertical*fy; m[5]=horizontal;
     m[6]=horizontal*fx; m[7]=horizontal*fy; m[8]=vertical;
     m[9]=pos[0];m[10]=pos[1];m[11]=pos[2];
-    if((item==32 || item==4) && p[73]==3) {
-        const float floor=room_heightmap_height(roombuffer,pos[0],pos[1])+0.22f;
+    if(!axe && p[73]==3) {
+        const float floor=room_heightmap_height(roombuffer,pos[0],pos[1])+0.22f+fabsf(vertical)*0.8f;
         if(m[11]<floor)m[11]=floor;
     }
 }
@@ -96,6 +134,9 @@ static int kz_throw_draw_3d(unsigned char *p) {
     unsigned char *model=NULL,*tex[5];
     if(!kz_throw_visual_assets(item,&model,tex))return 0;
     float m[12];kz_throw_visual_matrix(p,item,m);kz_throw_grip_scale(p,m);
+    // Same native axe asset/material, with a modest 18% reduction in
+    // flight only. Spears retain their original held dimensions.
+    if(item==30 || item==31)for(int d=0;d<9;d++)m[d]*=0.82f;
     unsigned char *old=onscreen_joint_character_data;
     unsigned char old_active=onscreen_joint_active;
     onscreen_joint_character_data=p;

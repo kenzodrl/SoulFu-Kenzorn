@@ -145,6 +145,7 @@ if ($MotionOnly) {
     }
     if (!(Select-String -Path "$dir/utility.log" -Pattern '^PASS STR weapons:' -Quiet)) { throw "Missing STR gesture evidence" }
     if (!(Select-String -Path "$dir/utility.log" -Pattern '^PASS throw feedback:' -Quiet)) { throw "Missing throw feedback evidence" }
+    if (!(Select-String -Path "$dir/utility.log" -Pattern '^PASS throw trajectory:' -Quiet)) { throw "Missing throw trajectory evidence" }
     if (!(Select-String -Path "$dir/motion.log" -Pattern '^PASS 40 live strength ranged trials' -Quiet)) { throw "Missing STR live combat evidence" }
     if ((Get-Item "$dir/motion-err.log").Length) { throw "Motion wrote to stderr" }
     Write-Host "PASS movement, company and retaliation"

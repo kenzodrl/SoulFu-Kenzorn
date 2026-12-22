@@ -73,6 +73,38 @@ static void qa_throwkit(FILE *log,int id){
             if(fabsf(dot-(j==m?1.0f:0.0f))>0.0001f)exit(731);
         }
     }
+    // Visual axis remains locked across every spin phase and reverse
+    // return velocity, and spear pitch evolves by at most 8 degrees/tick.
+    unsigned char pose[PARTICLE_SIZE]={0};
+    float *v=(float*)(pose+24),m[12],axis[3];
+    v[0]=1.0f;v[1]=0.5f;v[2]=0.0f;
+    kz_throw_pose_tick(pose,30);kz_throw_visual_matrix(pose,30,m);
+    memcpy(axis,m,12);
+    for(unsigned step=1;step<=16;step++){
+        unsigned short phase=step*4096;memcpy(pose+56,&phase,2);
+        if(step==8){v[0]=-1.0f;v[1]=-0.5f;}
+        kz_throw_pose_tick(pose,30);kz_throw_visual_matrix(pose,30,m);
+        for(int d=0;d<3;d++)if(fabsf(m[d]-axis[d])>0.0001f)exit(732);
+    }
+    memset(pose,0,sizeof pose);v[0]=1.15f;v[1]=0.4f;
+    kz_throw_pose_tick(pose,32);kz_throw_visual_matrix(pose,32,m);memcpy(axis,m,12);
+    pose[73]=2;
+    int previous=pose[70];
+    for(int step=0;step<20;step++){
+        v[2]-=0.05f;kz_throw_pose_tick(pose,32);kz_throw_visual_matrix(pose,32,m);
+        if(abs((int)pose[70]-previous)>8)exit(733);
+        for(int d=0;d<3;d++)if(fabsf(m[d]-axis[d])>0.0001f)exit(733);
+        previous=pose[70];
+    }
+    if(pose[70]>=120 || fabsf(v[0])>=0.1f)exit(734);
+    pose[73]=3;
+    for(int step=0;step<12;step++){
+        kz_throw_pose_tick(pose,32);
+        if(abs((int)pose[70]-previous)>8)exit(734);
+        previous=pose[70];
+    }
+    if(pose[70]!=128)exit(734);
+    fprintf(log,"PASS throw trajectory: fixed axe spin plane through reversal; spear pitch bounded and settles level, horizontal momentum decays\n");fflush(log);
     fprintf(log,"PASS throw feedback: spear fires at 30 held ticks, release does not repeat, lands, vanishes and recovers; four native RDY and material slots equal equipped models\n");fflush(log);
     // Modern Priest can own the old Kiss position without automatic deletion.
     qa_field_clear();a=qa_field_spawn("CPLAYER",2,TEAM_GOOD,id,xyz);
@@ -122,7 +154,7 @@ static void qa_throw_motion(FILE *log,int id){
                 if(tick%3==2)character_button_function(id,BUTTON_UNPRESS,1,0);
             }else{
                 if(tick%42==1 && distance<225.f){character_button_function(id,BUTTON_PRESS,1,0);held=1;}
-                if(held&&tick%42==15){character_button_function(id,BUTTON_UNPRESS,1,0);held=0;}
+                if(held&&tick%42==36){character_button_function(id,BUTTON_UNPRESS,1,0);held=0;}
             }
             if(global_luck_timer)global_luck_timer--;
             character_update_all();character_collide_all();particle_update_all();
