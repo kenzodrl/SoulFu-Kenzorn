@@ -15,7 +15,10 @@ static unsigned char *qa_mobility_spawn(const QaMobilityKit *k,int id,int dex,un
     local_player_character[0]=id;player_device_controls_active[0]=1;player_device_type[0]=PLAYER_DEVICE_KEYBOARD;
     player_device_inventory_toggle[0]=0;
     for(int p=1;p<MAX_LOCAL_PLAYER;p++){local_player_character[p]=MAX_CHARACTER;player_device_type[p]=PLAYER_DEVICE_NONE;player_device_controls_active[p]=0;}
+    // Baseline diagnostic isolates the known recycled-form initialization defect.
+    if(k->cls==8){main_character_data[id][218]=0;main_character_data[id][219]=0;}
     unsigned char *a=qa_field_spawn("CPLAYER",k->cls,TEAM_GOOD,id,xyz);
+    if(k->cls==8 && (a[KZ_FORM_BYTE] || a[219]))exit(836);
     if(!a || !a[82])exit(830);
     a[73]=10;a[86]=50;a[87]=dex;
     a[65]=a[66]=ACTION_STAND;
@@ -79,7 +82,7 @@ static int qa_endgame(FILE *log,int id,int layout){
         }
         player_device_xy[0][0]=player_device_xy[0][1]=0.f;
         // Report failed jump/landing separately; do not discard a valid measured ground pace.
-        if(maxz<.1f||!landed)fprintf(log,"MOBILITY_JUMP_WARN kit=%s dex=%d seed=%d jump=%.3f landed=%d flags=%u action=%u slot=%u\\n",k->name,dex,seed,maxz,landed,kz_tame_u16(a+60),a[65],a[244]);
+        if(maxz<.1f||!landed){fprintf(log,"MOBILITY_JUMP_WARN kit=%s dex=%d seed=%d jump=%.3f landed=%d flags=%u action=%u slot=%u\\n",k->name,dex,seed,maxz,landed,kz_tame_u16(a+60),a[65],a[244]);fflush(log);exit(835);}
         fprintf(log,"MOBILITY kit=%s dex=%d seed=%d form=%d fly=%d t3=%d t10=%d speed10=%.3f peak5=%.3f maxz=%.3f airtravel=%.3f airticks=%d landing=%d hover=%.3f\n",
            k->name,dex,seed,k->form,k->fly,t3,t10,600.f/t10,best,maxz,airtravel,airticks,landed,alt);fflush(log);
         (void)used;
