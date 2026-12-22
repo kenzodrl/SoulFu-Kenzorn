@@ -41,5 +41,7 @@ CODES = {
     'E_SIDECAR': 'the metadata file is missing or belongs to another model',
     'E_PROTECTED': 'the target is an original tree and must not be written',
     'E_SDF': 'the data archive is not valid',
+    'E_TOOL': 'a program that this command needs is not there',
+    'E_NATIVE': 'the game itself refused the asset in the native preview',
     'E_MANIFEST': 'the staging manifest is not valid or was changed by hand',
 }

@@ -284,8 +284,11 @@ class World:
 
     def put(self, pointer, name, value):
         if isinstance(pointer, Pointer) and name in self.offsets:
-            store = pointer.thing.items if self.kinds[name] == 'E' \
+            kind = self.kinds[name]
+            store = pointer.thing.items if kind == 'E' \
                 else pointer.thing.memory
+            if kind in 'BW' and isinstance(value, int):
+                value &= 0xFF if kind == 'B' else 0xFFFF
             store[pointer.offset + self.offsets[name]] = value
 
 

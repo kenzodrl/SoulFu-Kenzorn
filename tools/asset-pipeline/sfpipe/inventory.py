@@ -145,9 +145,10 @@ def variants(world, script):
     out = []
     fixed = [{}]
     if script == 'CPLAYER':
-        fixed = [{'class_': c, 'team': 2} for c in range(assembly.CLASSES)] + [
-            {'class_': world.value('CLASS_DRUID'), 'byte_218': form,
-             'team': 2} for form in range(1, 6)]
+        fixed = [{'class_': c, 'team': 2} for c in range(assembly.CLASSES)]
+        if 'CLASS_DRUID' in world.defines:
+            fixed += [{'class_': world.value('CLASS_DRUID'), 'byte_218': form,
+                       'team': 2} for form in range(1, 6)]
     for base in fixed:
         for colour in range(0, 256, 8):
             got = assembly.character(world, script, **base, eqcol01=colour)
