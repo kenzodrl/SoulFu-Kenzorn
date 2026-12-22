@@ -4,7 +4,7 @@ enum { KZ_TAME_ITEM=135, KZ_ELF_CLASS=4 };
 typedef struct {
     KzTameIdentity actor, companion, preview;
     KzTameHold hold;
-    KzTameWindow offer;
+    KzTameWindow offer, bloom;
     uint32_t damage, actor_damage;
     unsigned char owns, held, needs_release, button, aiming, pose;
 } KzTamePlayer;
@@ -109,7 +109,7 @@ static int kz_tame_actor_busy(unsigned i) {
            kz_tame_equal(kz_tame_players[p].actor,kz_tame_id(i)))return 1;
     return 0;
 }
-static int kz_tame_owned(KzTamePlayer *s) {
+static int kz_tame_owned(const KzTamePlayer *s) {
     return s->owns && kz_tame_alive(s->companion) &&
            kz_tame_u16(main_character_data[s->companion.slot]+76)==s->actor.slot;
 }
@@ -154,6 +154,7 @@ static void kz_tame_capture(KzTamePlayer *s,KzTameIdentity id) {
     a[249]=255; // Stock MAPOBJECTDEFEATED marker: no respawn farming.
     memset(a+224,0,6);
     s->companion=id; s->owns=1; s->offer.active=0;
+    kz_tame_window_set(&s->bloom,id,main_game_frame);
     kz_tame_grow(s);
     if(had)kz_tame_release(old);
     fast_run_script(main_character_script_start[id.slot],FAST_FUNCTION_MODELSETUP,a);
@@ -213,6 +214,10 @@ static void kz_tame_input(unsigned p,unsigned character) {
                 s->actor_damage=kz_tame_damage_serial[character];
                 kz_tame_start(&s->hold,s->preview,main_game_frame,main_character_data[best][82]);
                 s->pose=1;
+                const unsigned char *beast=main_character_data[best];
+                const float dx=kz_tame_float(beast)-kz_tame_float(a),dy=kz_tame_float(beast+4)-kz_tame_float(a+4);
+                if(dx*dx+dy*dy>.025f)
+                    kz_tame_put16(a+56,(unsigned short)(int)(atan2f(dy,dx)*(65536.f/(2.f*PI))));
                 a[65]=a[66]=ACTION_MAGIC; // Animation only; no spell, item or mana effect.
                 memcpy(a+12,a,8);
                 message_add("Taming... Keep holding.",NULL,0);
@@ -265,8 +270,7 @@ static int kz_tame_hesitate(unsigned animal) {
     return 0;
 }
 
-/* An aim marker is a pair of four-corner brackets; a bond is a heart with
- * 1–4 pips. Shapes and pip count still identify the status without color. */
+/* Aim brackets are independent from the bond badge and its owner pips. */
 static int kz_tame_marker_owner(unsigned animal) {
     for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++)
         if(kz_tame_players[p].companion.slot==animal && kz_tame_owned(kz_tame_players+p))
@@ -283,6 +287,56 @@ static void kz_tame_bracket(float x,float y,float z,float r) {
         kz_tame_vertex(x,y,z,ix*r,iy*r*.64f);
         kz_tame_vertex(x,y,z,ix*(r-.38f),iy*r*.64f);
     }
+}
+static void kz_tame_leaf(float x,float y,float z,float k,float angle) {
+    static const float shape[][2]={{.10f,-.05f},{.78f,.83f},{.10f,.78f},{-.36f,.57f},
+        {-.61f,.12f},{-.48f,-.30f},{-.14f,-.46f},{.29f,-.32f},{.61f,.12f},{.78f,.83f}};
+    const float c=cosf(angle)*k,s=sinf(angle)*k;
+    glBegin(GL_TRIANGLE_FAN);
+    for(unsigned f=0;f<sizeof(shape)/sizeof(shape[0]);f++)
+        kz_tame_vertex(x,y,z,c*shape[f][0]-s*shape[f][1],s*shape[f][0]+c*shape[f][1]);
+    glEnd();
+}
+enum { KZ_TAME_BLOOM = 40 };
+static int kz_tame_has_bloom(const KzTamePlayer *s) {
+    return kz_tame_owned(s) &&
+        kz_tame_window_has(&s->bloom,s->companion,main_game_frame,KZ_TAME_BLOOM);
+}
+static void kz_tame_draw_cast(const KzTamePlayer *s,const unsigned char *b) {
+    const unsigned char *a=main_character_data[s->actor.slot];
+    const float progress=fminf(1.f,(main_game_frame-s->hold.started)/(float)KZ_TAME_HOLD);
+    const float bx=kz_tame_float(b),by=kz_tame_float(b+4),bz=kz_tame_float(b+8)+b[175]*.58f;
+    const float ax=kz_tame_float(a),ay=kz_tame_float(a+4);
+    const float x=ax+.62f*kz_tame_float(a+120),y=ay+.62f*kz_tame_float(a+124);
+    const float z=kz_tame_float(a+8)+a[175]*.62f;
+    glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+    // Staggered leaves unfurl from the caster's hands and arc to the locked target.
+    for(unsigned n=0;n<8;n++){
+        const float t=progress*1.32f-n*.073f;
+        if(t<=0.f || t>=1.f)continue;
+        const float arc=sinf(t*PI),r=.32f+.16f*arc,spin=t*5.f+n*1.3f;
+        const float j=.30f*sinf(spin)*arc;
+        const float px=x+(bx-x)*t+camera_side_xyz[0]*j;
+        const float py=y+(by-y)*t+camera_side_xyz[1]*j;
+        const float pz=z+(bz-z)*t+.82f*arc;
+        glColor4ub(27,57,22,170);kz_tame_leaf(px,py,pz,r*1.14f,spin*.4f);
+        if(n&1)glColor4ub(246,208,92,238);else glColor4ub(150,236,93,244);
+        kz_tame_leaf(px,py,pz,r,spin*.4f);
+    }
+    glDisable(GL_BLEND);
+}
+static void kz_tame_draw_bloom(float x,float y,float z,unsigned age) {
+    const float t=age/(float)KZ_TAME_BLOOM;
+    glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+    for(unsigned n=0;n<8;n++){
+        const float a=(n/8.f)*2.f*PI+t*1.1f;
+        const float r=.35f+t*1.60f;
+        if(n&1)glColor4ub(255,220,118,(GLubyte)(240.f*(1.f-t)));
+        else glColor4ub(167,245,99,(GLubyte)(240.f*(1.f-t)));
+        kz_tame_leaf(x+r*cosf(a),y+r*sinf(a),z+.23f+sinf(t*PI)*1.15f,
+                     .32f-.10f*t,a);
+    }
+    glDisable(GL_BLEND);
 }
 static void kz_tame_draw_ui(void) {
     static const GLubyte palette[4][3]={{255,210,71},{118,225,255},{181,249,103},{251,148,255}};
@@ -306,27 +360,24 @@ static void kz_tame_draw_ui(void) {
             glBegin(GL_LINES);kz_tame_bracket(x,y,z,r);glEnd();
             glLineWidth(s->hold.active?3.f:2.f);glColor3ubv(palette[p]);
             glBegin(GL_LINES);kz_tame_bracket(x,y,z,r);glEnd();
+            if(s->hold.active)kz_tame_draw_cast(s,b);
         }
         if(kz_tame_marker_owner(s->companion.slot)==(int)p){
             const unsigned char *a=main_character_data[s->companion.slot];
             const float x=kz_tame_float(a),y=kz_tame_float(a+4);
-            const float z=kz_tame_float(a+8)+a[175]+.85f;
-            for(unsigned pass=0;pass<2;pass++){
-                const float k=pass?.52f:.64f;
-                if(pass)glColor3ubv(palette[p]);else glColor3ub(25,18,13);
-                glBegin(GL_TRIANGLE_FAN);
-                kz_tame_vertex(x,y,z,0,0);
-                kz_tame_vertex(x,y,z,0,k*.23f);
-                kz_tame_vertex(x,y,z,-k*.58f,k*.55f);
-                kz_tame_vertex(x,y,z,-k,k*.25f);
-                kz_tame_vertex(x,y,z,-k,-k*.20f);
-                kz_tame_vertex(x,y,z,0,-k*.91f);
-                kz_tame_vertex(x,y,z,k,-k*.20f);
-                kz_tame_vertex(x,y,z,k,k*.25f);
-                kz_tame_vertex(x,y,z,k*.58f,k*.55f);
-                kz_tame_vertex(x,y,z,0,k*.23f);
-                glEnd();
-            }
+            const float bob=.09f*sinf((main_game_frame+p*8)*.09f);
+            const float z=kz_tame_float(a+8)+a[175]+1.05f+bob;
+            if(kz_tame_has_bloom(s))kz_tame_draw_bloom(x,y,z-.90f,main_game_frame-s->bloom.started);
+            // Broad green enamel leaf with a player-colored rim and stem.
+            glColor3ub(27,26,17);kz_tame_leaf(x,y,z,1.01f,.08f);
+            glColor3ubv(palette[p]);kz_tame_leaf(x,y,z,.90f,.08f);
+            glColor3ub(72,151,63);kz_tame_leaf(x,y,z,.72f,.08f);
+            glColor3ub(231,245,170);glLineWidth(2.f);
+            glBegin(GL_LINES);
+            kz_tame_vertex(x,y,z,-.54f,-.73f);kz_tame_vertex(x,y,z,.46f,.51f);
+            kz_tame_vertex(x,y,z,-.22f,-.33f);kz_tame_vertex(x,y,z,-.33f,.14f);
+            kz_tame_vertex(x,y,z,.02f,-.02f);kz_tame_vertex(x,y,z,.34f,.06f);
+            glEnd();
             glColor3ub(255,247,220);
             for(unsigned pip=0;pip<=p;pip++){
                 const float u=((float)pip-.5f*p)*.33f;

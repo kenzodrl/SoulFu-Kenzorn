@@ -62,6 +62,10 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     kz_tame_input(0,player);
     if(!kz_tame_owned(kz_tame_players) || w[82]!=full ||
        w[78]!=TEAM_GOOD || kz_tame_u16(w+76)!=player)exit(607);
+    if(!kz_tame_has_bloom(kz_tame_players))exit(624);
+    main_game_frame+=KZ_TAME_BLOOM;
+    if(kz_tame_has_bloom(kz_tame_players) || kz_tame_marker_owner(wuff)!=0)exit(625);
+    fprintf(trace,"PASS Elf Tame bloom starts on success and expires without clearing the owner mark\n");
     qa_tame_unpress(0,player);
     const unsigned prev_dex=w[87];
     a[87]=40;a[73]=8;
