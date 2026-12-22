@@ -121,7 +121,10 @@ int ModelSetup()
       ModelAssign(self+grip+4,"FILE:STEEL.RGB")
       ModelAssign(self+grip+8,"FILE:=PICK.RGB")
       ModelAssign(self+grip+12,"FILE:LITESWIP.RGB")
-      ModelAssign(self+grip+16,"FILE:ORANGE.RGB")
+      if(Late(item))
+        ModelAssign(self+grip+16,"FILE:RED.RGB")
+      else
+        ModelAssign(self+grip+16,"FILE:ORANGE.RGB")
     else
       if(Late(item))
         model = "FILE:KZLANCE.RDY"
