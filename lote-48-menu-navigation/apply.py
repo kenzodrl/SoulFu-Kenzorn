@@ -74,7 +74,9 @@ edit(src/"input.c",
 edit(src/"soulfu.c",
      ("    promotion_count = 0;\n", "    promotion_count = 0;\n    kz_nav_begin();\n"),
      ("      fast_run_script(main_window_script_start[j], FAST_FUNCTION_REFRESH, main_window_data[j]);\n",
-      "      kz_nav_enter_window(main_window_data[j]);\n      fast_run_script(main_window_script_start[j], FAST_FUNCTION_REFRESH, main_window_data[j]);\n"),
+      "      kz_nav_enter_window(main_window_data[j]);\n      kz_nav_scale_in(main_window_script_start[j]);\n"
+      "      fast_run_script(main_window_script_start[j], FAST_FUNCTION_REFRESH, main_window_data[j]);\n"
+      "      kz_nav_scale_out();\n"),
      ("    // Handle funky enchantment targeting clicks...\n", "    kz_nav_end();\n\n    // Handle funky enchantment targeting clicks...\n"),
      ("        if(mouse_down[BUTTON0])\n        {\n          // Draw a click cursor...\n",
       "        if(!kz_nav_cursor())\n        {\n          // Another device drives this menu...\n        }\n"

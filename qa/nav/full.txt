@@ -1,0 +1,120 @@
+# from boot
+# One pad from the first screen: settings, controls, every step to a saved game. No mouse, no keyboard.
+until win:KZINTRO = 1
+wait 5
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 10
+shot full-main
+tap 0 DOWN 3
+tap 0 A
+until win:WSETTING = 1
+wait 12
+shot full-settings
+tap 0 B
+until win:WMAIN = 1
+wait 12
+tap 0 DOWN
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+wait 3
+tap 0 DOWN
+tap 0 A
+wait 14
+expect type:0 = 2
+expect menu:0 = 8
+shot full-controls
+tap 0 LB
+wait 4
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 UP 4
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+# name on the screen keyboard
+tap 0 A
+wait 4
+expect kbd = 1
+tap 0 X 20
+tap 0 A
+tap 0 RIGHT
+tap 0 A
+shot full-name
+tap 0 START
+wait 5
+expect kbd = 0
+tap 0 DOWN
+tap 0 A
+wait 5
+seek 0 DOWN pick 5
+shot full-classes
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 5
+tap 0 RB
+wait 4
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 60
+pass new game with the pad
+tap 0 START
+until modal = 1
+wait 4
+expect pause = 1
+shot full-pause
+tap 0 START
+wait 6
+expect modal = 0
+expect pause = 0
+expect state:0 = 0
+pass pause opens and closes with one press each
+tap 0 LB
+until state:0 = 1
+wait 8
+let bag item:0+224
+let hand item:0+243
+print $bag
+print $hand
+tap 0 B
+wait 6
+# save, then leave to the main menu
+tap 0 START
+until modal = 1
+wait 4
+tap 0 DOWN 3
+tap 0 A
+until win:WSAVE = 1
+wait 10
+shot full-save
+tap 0 DOWN
+wait 3
+tap 0 A
+wait 14
+shot full-saved
+tap 0 B
+wait 8
+expect modal = 1
+# quit asks, and the first answer stays
+tap 0 UP
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect play = 1
+tap 0 UP
+tap 0 A
+wait 5
+tap 0 RIGHT
+tap 0 A
+until win:WMAIN = 1
+wait 14
+expect play = 0
+pass saved and back at the main menu
+leave

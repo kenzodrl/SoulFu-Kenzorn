@@ -1,0 +1,43 @@
+# The pause and the hero: nothing leaks in either direction.
+
+mark
+tap 0 Y
+wait 6
+wait 60
+tap 0 START
+until modal = 1
+wait 14
+down 0 Y
+wait 14
+expect act:0 = 1
+expect down:0:3 = 0
+tap 0 START
+wait 30
+expect modal = 0
+expect act:0 = 1
+up 0 Y
+wait 14
+expect act:0 = 1
+down 0 Y
+wait 4
+up 0 Y
+wait 60
+axis 0 0 30000
+wait 30
+tap 0 START
+wait 14
+mark
+wait 30
+key Escape
+wait 14
+expect modal = 0
+wait 30
+axis 0 0 0
+key Escape
+wait 14
+expect modal = 1
+key Escape
+wait 14
+expect modal = 0
+expect pause = 0
+quit

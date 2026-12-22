@@ -1,0 +1,46 @@
+# from boot
+# The same path with the mouse only.
+until win:KZINTRO = 1
+wait 5
+click 200 150
+until win:WMAIN = 1
+wait 14
+click 203 146
+until win:WSETTING = 1
+wait 14
+hit WSETTING 1
+until win:WMAIN = 1
+wait 14
+click 203 158
+until win:WCONTROL = 1
+wait 14
+hit WCLOSER 1
+until win:WMAIN = 1
+wait 14
+click 203 109
+until win:WSPAWN = 1
+wait 14
+# a class from the list
+hit WSPAWN 11
+wait 6
+shot mouse-class
+click 80 78
+wait 8
+print win:WSPAWN+204
+hit WLEAVE 1
+until play = 1
+until state:0 = 0
+wait 60
+expect boxes = 0
+pass new game
+set bag:0 0
+set item:0+224 34
+set item:0+246 0
+key O
+until state:0 = 1
+wait 8
+expect win:WSTATUS+43 = 1
+mouse 200 150
+wait 6
+shot mouse-bag
+quit

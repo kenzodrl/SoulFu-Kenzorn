@@ -104,7 +104,7 @@ def inventory(data, edit):
 """),
          ("      if(joy_mode && !gem3 && !shop_on && (binding.statpts == 0 || !gem0))\n",
           "      if(joy_mode && !gem3 && !shop_on && (binding.statpts == 0 || !gem0) && KZBAG.Note(self, 4) == 0)\n"))
-    text = (data/"WSTATUS.SRC").read_text(encoding="latin-1", newline="")
+    text = (data/"WSTATUS.SRC").read_bytes().decode("latin-1")
     start = text.index("      x = SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_MOVE_LEFT)")
     stop = text.index("    if(self.stat09h == 217)", start)
     old = text[start:stop]
@@ -130,6 +130,9 @@ def inventory(data, edit):
          # A comparison would hide where the item is going.
          ("      if(gem3 && !icon_drag && (icon_index == joy_index",
           "      if(gem3 && !icon_drag && (!joy_mode || KZBAG.Note(self, 0) != 2) && (icon_index == joy_index"))
+
+    edit(data/"WSTATUS.SRC",
+         ("                start_spawn = FALSE\n", "                start_spawn = FALSE\n                JustifyVertical(self, TRUE)\n"))
 
     # The selected button has the same corners as a selected slot.
     text = (data/"WSTATUS.SRC").read_bytes().decode("latin-1")

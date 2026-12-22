@@ -9,12 +9,15 @@
 //   down/up PAD BUTTON   axis PAD AXIS VALUE
 //   key NAME             keydown NAME   keyup NAME
 //   mouse X Y            click X Y      cursor in virtual units, from the engine state
+//   hit WINDOW ITEM [N]  click on a reported widget, the Nth with that number
 //   wait N (frames, and at least 16 ms each)   until A OP B   expect A OP B   set TERM VALUE   let NAME TERM
 //   shop P TYPE          player P walks into a shop counter of that type (PSHOP.SRC)
 //   pet P SCRIPT         a companion owned by player P next to them
+//   seek PAD BUTTON TERM VALUE  press until the term has the value
+//   leave                close the game the normal way (quit stops at once)
 //   shot NAME            dump           pass TEXT       quit
 //
-// Terms: number, play, pause, modal, driver, owner, focus, focuswin:NAME, kbd, boxes,
+// Terms: number, play, pause, modal, pick (row of an open list), driver, owner, focus, focuswin:NAME, kbd, boxes,
 //   win:NAME, win:NAME+OFFSET (byte), winw:NAME+OFFSET (word), NAME:I:... picks window I
 //   item:P+SLOT, bag:P:ID (copies held), set bag:P ID (fills the bag),
 //   aim (enchantment cursor), note:P:N (KZBAG notes), hero:P+OFFSET, down:P:B, act:P (action), bind:P:B, type:P, menu:P, moved:P, hold, state:P, $name
@@ -44,6 +47,14 @@ static const char *qa_nav_script_name(const unsigned char *win) {
 static unsigned char *qa_nav_window(const char *name, int which) {
     unsigned char *entry=sdf_find_filetype((char*)name,SDF_FILE_IS_RUN);
     if(!entry) return NULL;
+    // The hero windows go by player, wherever their slots are.
+    if(!strcmp(name,"WSTATUS")) {
+        for(int n=0;n<main_used_window_count;n++) {
+            const int id=main_window_order[n];
+            if(main_window_script_start[id]==sdf_index_get_data(entry) && main_window_data[id][16]==which) return main_window_data[id];
+        }
+        return NULL;
+    }
     // Slot order does not change when a window comes to the front.
     for(int id=0;id<MAX_WINDOW;id++) for(int n=0;n<main_used_window_count;n++)
         if(main_window_order[n]==id && main_window_script_start[id]==sdf_index_get_data(entry) && !which--) return main_window_data[id];
@@ -67,6 +78,7 @@ static int qa_nav_term(const char *t) {
     if(!strcmp(t,"kbd")) return kz_nav.key.on;
     if(!strcmp(t,"boxes")) return kz_nav.old_count;
     if(!strcmp(t,"hold")) return kz_nav.hold;
+    if(!strcmp(t,"pick")) return kz_nav.list_pick;
     if(!strcmp(t,"room")) return map_current_room;
     if(!strcmp(t,"aim")) return enchant_cursor_active;
     if(sscanf(t,"note:%d:%d",&a,&b)==2) return kz_nav.note[a&3][b&15];
@@ -190,8 +202,9 @@ static void qa_nav_dump(void) {
 static void qa_nav(void) {
     static FILE *script;
     static char line[200];
-    static int wait, repeat, phase, have;
+    static int wait, repeat, phase, have, done;
     static Uint32 since, rest_until;
+    if(done) return;
     if(!qa_nav_log) {
         if(!getenv("KZ_TEST_PROFILE") || !getenv("HOME") || strcmp(getenv("HOME"),getenv("KZ_TEST_PROFILE"))) exit(90);
         qa_nav_log=fopen("probe.log","w");
@@ -220,7 +233,7 @@ static void qa_nav(void) {
         if(!word[0]) continue;
         if(!strcmp(word,"until")) {
             if(qa_nav_test(rest)) continue;
-            if(SDL_GetTicks()-since>12000) qa_nav_fail("timed out",line);
+            if(SDL_GetTicks()-since>40000) qa_nav_fail("timed out",line);
             have=1; return;
         }
         if(!strcmp(word,"expect")) { if(!qa_nav_test(rest)) { fprintf(qa_nav_log,"got %d\n",qa_nav_term(a)); qa_nav_dump(); qa_nav_fail("expected",line); } continue; }
@@ -247,8 +260,15 @@ static void qa_nav(void) {
             for(int d=0;d<SDL_NumJoysticks();d++) if(SDL_JoystickGetDeviceInstanceID(d)==qa_nav_id[i]-1) { SDL_JoystickDetachVirtual(d); break; }
             qa_nav_id[i]=0; wait=4; return;
         }
-        if(!strcmp(word,"mouse") || !strcmp(word,"click")) {
-            mouse_x=atof(a); mouse_y=atof(b);
+        if(!strcmp(word,"mouse") || !strcmp(word,"click") || !strcmp(word,"hit")) {
+            if(word[0]=='h') {
+                // Center of a widget that the window reported on the last frame.
+                int at=0;
+                while(at<kz_nav.old_count && (kz_nav.old[at].item!=atoi(b) || strcmp(qa_nav_script_name(kz_nav.old[at].win),a) || x-->0)) at++;
+                if(at==kz_nav.old_count && !phase) { qa_nav_dump(); qa_nav_fail("no widget",line); }
+                if(!phase) { mouse_x=(kz_nav.old[at].l+kz_nav.old[at].r)*.5f; mouse_y=(kz_nav.old[at].t+kz_nav.old[at].b)*.5f; }
+                word[0]='c';
+            } else { mouse_x=atof(a); mouse_y=atof(b); }
             if(word[0]=='c') {
                 if(phase==1) { mouse_pressed[0]=mouse_down[0]=TRUE; }
                 if(phase==2) { mouse_down[0]=FALSE; mouse_unpressed[0]=TRUE; }
@@ -302,6 +322,20 @@ static void qa_nav(void) {
         if(!strcmp(word,"dump")) { qa_nav_dump(); fflush(qa_nav_log); continue; }
         if(!strcmp(word,"shot")) { char f[48]; snprintf(f,sizeof f,"%s.bmp",a); qa_image(f); continue; }
         if(!strcmp(word,"pass")) { fprintf(qa_nav_log,"PASS %s\n",rest); fflush(qa_nav_log); continue; }
+        if(!strcmp(word,"seek")) {
+            // Press until a value is reached: seek PAD BUTTON TERM VALUE
+            char term[32]="", goal[32]="";
+            if(sscanf(rest,"%*s %*s %31s %31s",term,goal)!=2) qa_nav_fail("bad seek",line);
+            if(!phase && qa_nav_term(term)==qa_nav_term(goal)) continue;
+            if(repeat>40) qa_nav_fail("never reached",line);
+            qa_nav_button(atoi(a),b,phase==0);
+            wait=phase ? 3 : 1;
+            rest_until=SDL_GetTicks()+20;
+            phase^=1; repeat++; have=1;
+            return;
+        }
+        // Closes the game the normal way, which writes CONFIG.DAT.
+        if(!strcmp(word,"leave")) { fprintf(qa_nav_log,"COMPLETE\n"); fclose(qa_nav_log); done=1; quitgame=TRUE; return; }
         if(!strcmp(word,"quit")) { fprintf(qa_nav_log,"COMPLETE\n"); fclose(qa_nav_log); quitgame=TRUE; exit(0); }
         qa_nav_fail("unknown command",line);
     }

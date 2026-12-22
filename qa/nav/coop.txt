@@ -1,0 +1,155 @@
+# two players
+# Each pad has its own inventory, focus and list.
+set item:0+224 136
+set item:0+225 34
+set item:1+224 48
+set item:1+225 64
+mark
+tap 1 LB
+until state:1 = 1
+wait 8
+expect state:0 = 0
+expect win:WSTATUS:1+43 = 1
+expect win:WSTATUS:0+43 = 0
+shot coop-one
+# player 1 still walks while player 2 looks at the bag
+axis 0 1 -30000
+wait 25
+axis 0 1 0
+wait 8
+expect moved:0 > 20
+expect moved:1 < 5
+expect win:WSTATUS:1+45 = 0
+expect win:WSTATUS:1+44 = 5
+pass the partner keeps playing
+# the owner of the bag does not walk
+mark
+axis 1 0 30000
+wait 20
+axis 1 0 0
+wait 8
+expect moved:1 < 5
+expect win:WSTATUS:1+45 > 0
+pass the bag keeps its own stick
+until win:WSTATUS:1+44 = 5
+tap 1 LB
+wait 8
+expect state:1 = 0
+tap 1 LB
+until state:1 = 1
+tap 0 LB
+until state:0 = 1
+wait 8
+let two win:WSTATUS:1+45
+tap 0 RIGHT
+wait 3
+expect win:WSTATUS:0+45 = 1
+expect win:WSTATUS:1+45 = $two
+tap 0 LEFT
+wait 3
+tap 1 RIGHT 5
+tap 1 LEFT 5
+wait 3
+expect win:WSTATUS:0+45 = 0
+shot coop-both
+pass two focuses
+# two lists at once
+seek 1 LEFT win:WSTATUS:1+45 0
+tap 0 A
+wait 5
+expect note:0:0 = 1
+expect note:1:0 = 0
+tap 1 A
+wait 5
+expect note:1:0 = 1
+shot coop-lists
+tap 0 B
+wait 4
+expect note:0:0 = 0
+expect note:1:0 = 1
+expect state:0 = 1
+tap 1 A
+wait 5
+expect item:1+242 = 48
+expect item:0+224 = 136
+expect item:0+242 = 0
+pass one list does not touch the other
+# give: full bag refuses, then it arrives once
+set bag:1 125
+tap 0 A
+wait 5
+tap 0 UP 3
+shot coop-give
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect item:0+224 = 136
+expect bag:1:125 = 16
+set item:1+230 0
+tap 0 A
+wait 5
+tap 0 UP 3
+tap 0 A
+wait 5
+tap 0 A
+wait 6
+expect item:0+224 = 0
+expect bag:1:136 = 1
+pass give between players
+# both press the shop at the same moment
+tap 0 B
+tap 1 B
+wait 8
+expect state:0 = 0
+expect state:1 = 0
+set bag:1 0
+set bag:0 0
+set herow:0+188 20
+set herow:1+188 20
+shop 0 0
+shop 1 0
+wait 10
+tap 0 LB
+tap 1 LB
+wait 12
+shot coop-shops
+down 0 A
+down 1 A
+wait 2
+up 0 A
+up 1 A
+wait 5
+down 0 A
+down 1 A
+wait 2
+up 0 A
+up 1 A
+wait 6
+expect herow:0+188 = 0
+expect herow:1+188 = 0
+expect bag:0:34 = 1
+expect bag:1:34 = 1
+pass two purchases at once, one item and one payment each
+tap 0 B
+tap 1 B
+wait 8
+# player 2 pauses: only that pad drives the menu
+tap 1 START
+until modal = 1
+expect owner = 2
+wait 4
+let was focus
+tap 0 DOWN
+wait 3
+expect focus = $was
+tap 1 DOWN
+wait 3
+expect focus != $was
+tap 1 START
+wait 6
+expect modal = 0
+expect pause = 0
+expect act:0 != 5
+pass the pause belongs to who opened it
+quit

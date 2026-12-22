@@ -124,6 +124,29 @@ static struct {
     struct { unsigned char on, player, shift, op, x, y, cap; KzNavBox box; char before[128], text[128]; } key;
 } kz_nav={.driver=-2,.owner=KZ_NAV_ANYONE};
 
+// Three or four heroes share the screen: their windows shrink until each inventory fits
+// its own column. One or two heroes keep the size chosen in Settings.
+static int kz_nav_crowd;                            // Most heroes seen in this game
+static float kz_nav_scale;
+static float kz_nav_crowd_scale(const unsigned char *script) {
+    int heroes=0;
+    if(!play_game_active) { kz_nav_crowd=0; return script_window_scale; }
+    for(int p=0;p<MAX_LOCAL_PLAYER;p++) if(local_player_character[p]<MAX_CHARACTER) heroes++;
+    if(heroes>kz_nav_crowd) kz_nav_crowd=heroes;
+    if(kz_nav_crowd<3) return script_window_scale;
+    unsigned char *status=sdf_find_filetype("WSTATUS",SDF_FILE_IS_RUN), *helper=sdf_find_filetype("WHELPER",SDF_FILE_IS_RUN);
+    if(!(status && script==sdf_index_get_data(status)) && !(helper && script==sdf_index_get_data(helper))) return script_window_scale;
+    const float most=virtual_x/(kz_nav_crowd*18.6f);
+    return script_window_scale<most ? script_window_scale : most;
+}
+
+static void kz_nav_scale_in(const unsigned char *script) {
+    const float size=kz_nav_crowd_scale(script);
+    kz_nav_scale=size<script_window_scale ? script_window_scale : 0.f;
+    script_window_scale=size;
+}
+static void kz_nav_scale_out(void) { if(kz_nav_scale>0.f) script_window_scale=kz_nav_scale; kz_nav_scale=0.f; }
+
 static int kz_nav_scope(void) { return !play_game_active || kz_nav.modal; }
 static int kz_nav_shown(void) { return kz_nav_scope() && kz_nav.driver!=KZ_NAV_MOUSE; }
 // The cursor points at widgets unless another device drives the open menu.
@@ -403,7 +426,7 @@ static void kz_nav_begin(void) {
         memset(kz_nav.hand_edge,0,sizeof kz_nav.hand_edge);
     }
     if(!kz_nav_scope()) {
-        if(kz_nav.has_focus) kz_nav_remember();
+        // The last focus was on a screen outside the game. It opens on its first option again.
         kz_nav.has_focus=0;
         const int typist=kz_nav.key.player ? kz_nav_source(kz_nav.key.player-1) : -1;
         if(typist<1) kz_nav.key.on=0;
@@ -681,14 +704,26 @@ static void kz_nav_draw_help(int p) {
         default: snprintf(text,sizeof text,"P%d  %s Actions  %s Close  %s Page",p+1,yes,no,page); break;
     }
     #undef KZ_N
-    const float n=(float)strlen(text), wide=virtual_x*.5f-14.f;
+    // Three or four columns: two short lines instead of tiny letters.
+    const float wide=virtual_x/(kz_nav_crowd>2 ? kz_nav_crowd : 2)-(kz_nav_crowd>2 ? 8.f : 14.f);
+    char *second=NULL;
+    if(strlen(text)*5.f>wide) for(char *c=text;(c=strstr(c,"  "));c+=2) {
+        if(second && (size_t)(c-text)>strlen(text)/2) break;
+        second=c;
+    }
+    if(second) { *second=0; second+=2; }
+    float n=(float)strlen(text);
+    if(second && strlen(second)>n) n=(float)strlen(second);
     const float size=n*6.f>wide ? wide/n : 6.f, w=n*size;
     float x=kz_nav.help[p].x-w*.5f, y=kz_nav.help[p].y;
     x=x<6.f ? 6.f : x+w>virtual_x-6.f ? virtual_x-6.f-w : x;
+    if(second) y-=size+1.f;
     if(y<3.f) y=3.f;
-    kz_nav_fill(x-3.f,y-1.5f,x+w+3.f,y+size+1.5f,0x0a0206,225);
-    kz_nav_fill(x-3.f,y+size+1.5f,x+w+3.f,y+size+2.1f,0xa5670b,255);
+    const float low=second ? y+size*2.f+1.f : y+size;
+    kz_nav_fill(x-3.f,y-1.5f,x+w+3.f,low+1.5f,0x0a0206,225);
+    kz_nav_fill(x-3.f,low+1.5f,x+w+3.f,low+2.1f,0xa5670b,255);
     kz_nav_print(text,x,y,size,0xfff6de);
+    if(second) kz_nav_print(second,x,y+size+1.f,size,0xfff6de);
 }
 static void kz_nav_draw_personal(void) {
     if(play_game_active && !kz_nav.modal) {

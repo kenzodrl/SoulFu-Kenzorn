@@ -237,6 +237,11 @@ Spawn()
     row = "WindowImage(9.0, i+1, 11.0, 1.0, NULL, NULL, 0) == 255"
     gap = "    while(i < 9)\n      WindowImage(9.0, i+1, 0.0, 0.0, NULL, NULL, 0)\n"
     edit(data/"WCONTROL.SRC",
+         # The original settings of players 2 to 4 leave the left hand of a pad without a button.
+         ("      // Load settings from the config file...\n      LoadBindings()\n",
+          "      // Load settings from the config file...\n      LoadBindings()\n      if(i > 1)\n"
+          "        if(SystemGet(SYS_PLAYERDEVICE, player, 0) == 0)\n          SystemSet(SYS_UINAV, UI_DEFAULTS, 0, player)\n"))
+    edit(data/"WCONTROL.SRC",
          # Load and save the tenth command in the free bytes of each record.
          ("      key = key | FileReadByte(file, offset+(i<<1)+1)\n      SystemSet(SYS_PLAYERDEVICE, player, i, key)\n      i++\n",
           "      key = key | FileReadByte(file, offset+(i<<1)+1)\n      SystemSet(SYS_PLAYERDEVICE, player, i, key)\n      i++\n"
