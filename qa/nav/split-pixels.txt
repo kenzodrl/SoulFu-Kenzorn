@@ -1,0 +1,21 @@
+# four players, lockstep
+# Four cameras in the same place must draw the same picture: nothing is left over from one view to the next.
+window 1280 720
+config 103 1
+spot 0 0 14
+spot 1 0 14
+spot 2 0 14
+spot 3 0 14
+wait 5
+twins
+wait 1
+same
+pass the four views are the same picture
+door 0
+wait 60
+twins
+wait 1
+same
+shot split-pixels
+pass and in another room
+quit

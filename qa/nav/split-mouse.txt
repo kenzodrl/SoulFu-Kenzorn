@@ -1,5 +1,5 @@
 # two players
-# Split Screen: the cursor belongs to the view under it.
+# Split Screen: the cursor belongs to the view under it, down to the slots of an inventory.
 window 1280 720
 config 103 1
 wait 10
@@ -11,11 +11,25 @@ mouse 400 100
 wait 3
 expect mouseview = 1
 pass free mouse, both views
-# open the inventory of each hero and click one slot in each view
-tap 0 LB
-tap 1 LB
-until state:1 = 1
+set item:0+224 300
+set item:0+224 34
+set item:1+224 144
+# the lowest gem of each status window opens the bag, by the mouse only
+at 0 66.6 295
+wait 3
+mousedown
+wait 3
+mouseup
 wait 12
-dump
-shot split-mouse-bags
+shot split-mouse-one
+at 1 66.6 295
+wait 3
+mousedown
+wait 3
+mouseup
+wait 12
+shot split-mouse-both
+expect win:WSTATUS:0+14 = 1
+expect win:WSTATUS:1+14 = 1
+pass each click opens the window under it
 quit

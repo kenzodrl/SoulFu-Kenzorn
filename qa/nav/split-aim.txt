@@ -19,27 +19,31 @@ face 0 0
 face 1 16384
 face 2 32768
 face 3 49152
-foe CPORC -16 2
 foe CWUFF 8 12
 wait 30
 down 1 B
 wait 12
-print aimed:1
-print hero:0+82
+expect aimed:1 != 65535
+expect aimed:1 != -1
+shot split-aim-tame
+pass the ring of the Elf
 down 0 B
 wait 20
-axis 0 1 32000
-wait 20
-shot split-aim-a
+axis 0 1 -32000
+wait 10
+shot split-aim-rite
 up 0 B
+wait 3
 axis 0 1 0
 wait 5
-print aimed:0
-print aimed:1
-axis 0 1 -20000
-wait 8
+expect ring:0 = 0
+expect aimed:0 != -1
+axis 0 1 -32000
+wait 1
+expect aimhead:0 < 10
 axis 0 1 0
 wait 3
-shot split-aim-b
-print aimed:0
+wait 3
+shot split-aim-target
+pass the ring moves by the camera of its hero
 quit

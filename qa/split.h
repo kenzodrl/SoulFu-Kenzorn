@@ -1,17 +1,20 @@
 // Split Screen terms and commands of the interface driver (nav.h). Diagnostic executable only.
 //
 // Terms: split (views on the screen, 0 for the shared camera), view:P, px:P:0..3 (x y w h of the view, pixels),
+//   layouts (how many times the layout was made), alive:P,
 //   units:P:0|1 (interface size of the view), turn:P and turn:S (camera angle, S is shared), zoom:P (10ths),
 //   off:P (hundredths between the camera focus and the hero), head:P (degrees between the way walked since
 //   mark and "up" on that hero's own screen),
-//   ring:P (state of the hero's wheel), aimed:P (character under the hero's ring), window:0|1 (drawable size)
+//   ring:P (state of the hero's wheel), button (left mouse button), aimed:P (character under the hero's ring), window:0|1 (drawable size)
 // Commands: config N VALUE   face P ANGLE (turns one camera)   zoom P VALUE   at P X Y (cursor in the view of P)
-//   window W H          fault (the graphics refuse the next layout)
+//   twins, same (all views with one camera, then compare the pictures)   kill P   mousedown   mouseup   ride P SCRIPT (a vehicle under hero P)   window W H   fault (the graphics refuse the next layout)
 //   foe SCRIPT X Y       a monster in the room
 //   trace on|off         one line for each tick in trace.log: state of the game, not of the camera
 //   bench NAME N         time of N frames, in bench.log
 // A script with "lockstep" in its first line runs with a fixed seed and one tick for each frame (KZ_NAV_SEED).
 static float qa_split_from(int p, int axis);
+static FILE *qa_nav_log;
+static void qa_nav_fail(const char *why, const char *what);
 static FILE *qa_split_trace;
 static struct { char name[24]; int left, count, views; unsigned tick; Uint64 last, start; float ms[4000]; } qa_bench;
 
@@ -21,7 +24,18 @@ static int qa_lockstep(void) {
     return on;
 }
 // Start of a frame, before the ticks.
-static void qa_frame(void) { if(qa_lockstep()) main_timer_length=16; }
+static int qa_split_twins;
+static void qa_frame(void) {
+    if(qa_lockstep()) main_timer_length=16;
+    if(qa_split_twins) for(int n=1;n<kz_split.count;n++) {
+        const KzView *a=kz_split.view+kz_split.order[0];
+        KzView *b=kz_split.view+kz_split.order[n];
+        memcpy(b->rotation,a->rotation,sizeof a->rotation);
+        memcpy(b->target,a->target,sizeof a->target);
+        b->rotation_add[0]=a->rotation_add[0]; b->rotation_add[1]=a->rotation_add[1];
+        b->distance=a->distance; b->to_distance=a->to_distance;
+    }
+}
 
 static unsigned qa_hash(unsigned h, const void *data, size_t size) {
     const unsigned char *b=data;
@@ -65,8 +79,11 @@ static int qa_split_term(const char *t, int *value) {
     if(!strcmp(t,"tick")) { *value=main_game_frame; return 1; }
     if(!strcmp(t,"split")) { *value=kz_split.active ? kz_split.count : 0; return 1; }
     if(sscanf(t,"window:%d",&a)==1) { int w=0,h=0; SDL_GL_GetDrawableSize(SDL_GetWindowFromID(1),&w,&h); *value=a?h:w; return 1; }
+    if(sscanf(t,"alive:%d",&a)==1) { unsigned char *h=kz_split_hero(a&3); *value=h && h[82]; return 1; }
     if(!strcmp(t,"turn:S")) { *value=camera_rotation_xy[X]; return 1; }
     if(!strcmp(t,"zoom:S")) { *value=(int)(camera_distance*10); return 1; }
+    if(!strcmp(t,"layouts")) { *value=kz_split.stamp; return 1; }
+    if(!strcmp(t,"button")) { *value=mouse_down[0]; return 1; }
     if(!strcmp(t,"mouseview")) { *value=kz_split.mouse; return 1; }
     if(sscanf(t,"view:%d",&a)==1) { *value=kz_split_view(a)!=NULL; return 1; }
     if(sscanf(t,"px:%d:%d",&a,&b)==2) { const KzRect r=kz_split.view[a&3].px; const int v[4]={r.x,r.y,r.w,r.h}; *value=v[b&3]; return 1; }
@@ -96,6 +113,14 @@ static int qa_split_term(const char *t, int *value) {
         return 1;
     }
     if(sscanf(t,"aimed:%d",&a)==1) { *value=kz_aims[a&3].kind ? kz_aims[a&3].target.slot : -1; return 1; }
+    if(sscanf(t,"aimhead:%d",&a)==1) {
+        // Degrees between the aim and "up" on that hero's own screen.
+        a&=3;
+        const float *side=kz_split_view(a) ? kz_split.view[a].side : map_side_xy;
+        const float dx=kz_aims[a].dx, dy=kz_aims[a].dy, far=hypotf(dx,dy);
+        *value=!kz_aims[a].kind || far<.5f ? 999 : (int)(acosf(fmaxf(-1.f,fminf(1.f,(dx*side[1]-dy*side[0])/(far*hypotf(side[0],side[1])))))*180/PI);
+        return 1;
+    }
     if(sscanf(t,"slot:%d",&a)==1) { *value=local_player_character[a&3]; return 1; }
     if(sscanf(t,"rideof:%d",&a)==1) { unsigned char *h=kz_split_hero(a&3); unsigned short m=65535; if(h) memcpy(&m,h+164,2); *value=m<MAX_CHARACTER; return 1; }
     return 0;
@@ -128,6 +153,51 @@ static int qa_split_command(const char *word, const char *rest) {
         const KzView *v=kz_split.view+(p&3);
         mouse_x=(v->px.x+a*v->px.w/v->virtual_x)*virtual_x/screen_x;
         mouse_y=(v->px.y+b*v->px.h/v->virtual_y)*virtual_y/screen_y;
+        return 1;
+    }
+    if(!strcmp(word,"mousedown")) { mouse_pressed[0]=mouse_down[0]=TRUE; return 1; }
+    if(!strcmp(word,"mouseup")) { mouse_down[0]=FALSE; mouse_unpressed[0]=TRUE; return 1; }
+    if(!strcmp(word,"ride")) {
+        // A vehicle under hero P, who falls into the saddle: ride P SCRIPT
+        char name[16];
+        unsigned char *h, *run, *made;
+        float at[3];
+        if(sscanf(rest,"%d %15s",&p,name)!=2 || !(h=kz_split_hero(p&3)) || !(run=sdf_find_filetype(name,SDF_FILE_IS_RUN))) return 0;
+        memcpy(at,h,sizeof at);
+        made=obj_spawn(CHARACTER,at[0],at[1],at[2]+.5f,sdf_index_get_data(run),MAX_CHARACTER);
+        if(!made) return 0;
+        made[78]=h[78];
+        at[2]+=14.f; memcpy(h,at,sizeof at);
+        return 1;
+    }
+    if(!strcmp(word,"twins")) {
+        // From now on every view uses the camera of the first one, until "same".
+        qa_split_twins=1;
+        return 1;
+    }
+    if(!strcmp(word,"same")) {
+        // Compares the inner part of the views, without divider, cursor and windows.
+        qa_split_twins=0;
+        const KzRect r=kz_split.view[kz_split.order[0]].px;
+        const int w=r.w-120, h=r.h/2-60;
+        unsigned char *one=malloc(w*h*3), *two=malloc(w*h*3);
+        int bad=0;
+        if(!one || !two) return 0;
+        glPixelStorei(GL_PACK_ALIGNMENT,1);
+        for(int n=0;n<kz_split.count;n++) {
+            const KzRect v=kz_split.view[kz_split.order[n]].px;
+            glReadPixels(v.x+60,screen_y-v.y-60-h,w,h,GL_RGB,GL_UNSIGNED_BYTE,n?two:one);
+            if(n) for(int i=0;i<w*h*3;i++) bad+=abs(one[i]-two[i])>2;
+        }
+        free(one); free(two);
+        fprintf(qa_nav_log,"different bytes %d of %d\n",bad,w*h*3*(kz_split.count-1));
+        if(bad) qa_nav_fail("views differ","same");
+        return 1;
+    }
+    if(!strcmp(word,"kill")) {
+        // Hero P takes a blow of the monsters.
+        if(!kz_split_hero(p&3)) return 0;
+        damage_character(local_player_character[p&3],0,60000,0,TEAM_MONSTER);
         return 1;
     }
     if(!strcmp(word,"trace")) {
