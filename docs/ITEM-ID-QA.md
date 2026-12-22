@@ -2,13 +2,13 @@
 
 - Base: `836c9e3f0ee545ababc832ba89ce846bf9fb9a66` (`lote-45-strength-ranged`, v0.36.0)
 - Branch: `lote-46-item-id-expansion`
-- Commit de código: `2f54d61ba4bc8b8d578e29c835a3a4111aa3c981` (depois dele, só documentação)
+- Commit de código: `2b070fff4348f2c33115127e73a6f7cd47f74ffe` (depois dele, só documentação)
 - Versão candidata: `0.36.1`
 - PR: https://github.com/kenzodrl/SoulFu-Kenzorn/pull/11 (rascunho)
-- **Windows no GitHub Actions: PASSOU.** [Execução 51075828493](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51075828493), no commit
-  `d6f34969463e8c80608b451df40066ea30c63504`. Os commits seguintes só mudam `docs/`
-- ZIP da candidata: [SoulFu-Kenzorn-v0.36.1-CANDIDATE-Windows-x64-PORTABLE](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51075828493/artifacts/17553657519). Exige login no GitHub e expira em
-  21/01/2027. SHA-256 do artefato: `eeef5792e6d2454f2e58993a24caf816a925b2764bc1ac4b5139ec650d19b233`
+- **Windows no GitHub Actions: PASSOU.** [Execução 51084783517](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51084783517), no commit
+  `2b070fff4348f2c33115127e73a6f7cd47f74ffe`. Os commits seguintes só mudam `docs/`
+- ZIP da candidata: [SoulFu-Kenzorn-v0.36.1-CANDIDATE-Windows-x64-PORTABLE](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51084783517/artifacts/17558013252). Exige login no GitHub e expira em
+  21/01/2027. SHA-256 do artefato: `813d8b56be94bd8461d9d0ed108247f6e2c44117bd242fe133283e10faf542e2`
 
 ## Resultado no Windows
 
@@ -16,7 +16,7 @@
 |---|---|
 | Limite antigo reproduzido, auditoria estática, testes em C dos IDs e do save | Passou |
 | Pacote conferido, jogo abre e fecha normalmente | Passou |
-| IDs altos (`-ItemFocusOnly`): inventário, uso, loja, loot, respawn, save, reinício, recusa | Passou |
+| IDs altos (`-ItemFocusOnly`): inventário, uso, loja, loot, drops aleatórios, salas, encantamentos, editores, respawn, save, reinício, recusa | Passou |
 | Druid (`-DruidFocusOnly`) e combate em movimento (`-MotionOnly`) | Passou |
 | Regressão completa, 23 fases, incluindo `abyss` | Passou |
 
