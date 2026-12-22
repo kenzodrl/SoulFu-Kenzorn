@@ -1,0 +1,85 @@
+# two players
+# Unplugging, death and leaving the game with inventories open.
+set item:0+224 136
+set item:1+224 48
+tap 0 LB
+tap 1 LB
+until state:1 = 1
+wait 8
+tap 1 A
+wait 5
+expect note:1:0 = 1
+detach 1
+wait 10
+expect state:0 = 1
+expect win:WSTATUS:0+43 = 1
+expect win:WSTATUS:1+43 = 0
+expect note:1:0 = 0
+expect item:1+224 = 48
+expect item:0+224 = 136
+shot lost-pad
+pass unplugged: only that inventory closes, nothing is lost
+attach 1
+wait 20
+expect type:1 = 3
+expect state:1 = 0
+tap 1 LB
+until state:1 = 1
+wait 8
+expect win:WSTATUS:1+43 = 1
+expect win:WSTATUS:1+45 = 0
+expect note:1:0 = 0
+pass plugged in again: same player, clean focus
+# the pause owner disappears: the other pad can close it
+tap 0 B
+tap 1 B
+wait 8
+tap 1 START
+until modal = 1
+expect owner = 2
+detach 1
+wait 10
+expect modal = 1
+tap 0 START
+wait 8
+expect modal = 0
+expect pause = 0
+pass the pause survives its owner
+attach 1
+wait 20
+# death with a list open
+tap 1 LB
+until state:1 = 1
+wait 8
+tap 1 A
+wait 5
+expect note:1:0 = 1
+set hero:1+82 0
+wait 40
+print hero:1+82
+expect win:WSTATUS:1+43 = 0
+expect note:1:0 = 0
+expect win:WSTATUS:0+43 = 0
+shot lost-dead
+pass death closes the list
+# back to the main menu with an inventory open
+tap 0 LB
+until state:0 = 1
+wait 8
+tap 0 START
+until modal = 1
+wait 4
+shot lost-pause
+tap 0 UP
+tap 0 A
+wait 5
+tap 0 RIGHT
+tap 0 A
+until win:WMAIN = 1
+wait 10
+expect play = 0
+expect state:0 = 0
+expect state:1 = 0
+expect hold = 0
+pass out of the game with an inventory open
+quit

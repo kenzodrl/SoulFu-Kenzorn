@@ -1,0 +1,96 @@
+# from boot
+# Controls: the Menu command, conflicts, capture, cancel, save and defaults with one pad.
+until win:KZINTRO = 1
+wait 14
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 10
+tap 0 DOWN 4
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+tap 0 DOWN
+tap 0 A
+wait 14
+expect type:0 = 2
+shot ctl0
+expect menu:0 = 8
+tap 0 DOWN 10
+expect focus = 11
+tap 0 A
+wait 14
+shot listen
+tap 0 Y
+wait 14
+expect menu:0 = 4
+expect bind:0:3 = 8
+shot remap
+tap 0 UP 6
+expect focus = 5
+tap 0 A
+wait 14
+tap 0 Y
+wait 14
+expect bind:0:3 = 4
+expect menu:0 = 8
+pass conflict swapped both ways
+tap 0 A
+wait 14
+keydown Escape
+wait 3
+keyup Escape
+wait 14
+expect bind:0:3 = 4
+expect win:WCONTROL = 1
+pass escape cancels a capture only
+tap 0 A
+wait 14
+tap 0 X
+wait 14
+tap 0 B
+until win:WMAIN = 1
+wait 14
+expect type:0 = 1
+expect bind:0:9 = 0
+pass cancel restored the keyboard
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 RB
+tap 0 LB
+tap 0 A
+tap 0 DOWN
+tap 0 A
+wait 14
+tap 0 DOWN 10
+tap 0 A
+wait 14
+tap 0 BACK
+wait 14
+expect menu:0 = 7
+tap 0 LB
+wait 14
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+expect menu:0 = 7
+expect type:0 = 2
+tap 0 LB
+tap 0 RIGHT 2
+tap 0 A
+wait 14
+shot defaults
+tap 0 A
+wait 14
+expect menu:0 = 8
+tap 0 B
+until win:WMAIN = 1
+wait 14
+expect menu:0 = 7
+pass defaults and cancel
+quit

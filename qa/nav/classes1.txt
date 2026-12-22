@@ -1,0 +1,255 @@
+# from boot
+# Every class from New Game to its inventory and back, with one pad.
+until win:KZINTRO = 1
+wait 5
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 10
+tap 0 DOWN 4
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+wait 3
+tap 0 DOWN
+tap 0 A
+wait 14
+expect type:0 = 2
+tap 0 LB
+wait 4
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 UP 4
+# Soldier
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 5
+seek 0 DOWN pick 0
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 0
+tap 0 RB
+wait 3
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 40
+expect hero:0+204 = 0
+tap 0 LB
+until state:0 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+shot class-0
+let has item:0+224
+tap 0 A
+wait 5
+expect note:0:0 = 1
+tap 0 B
+wait 4
+expect item:0+224 = $has
+tap 0 B
+wait 6
+expect state:0 = 0
+tap 0 START
+until modal = 1
+wait 4
+tap 0 UP
+tap 0 A
+wait 5
+tap 0 RIGHT
+tap 0 A
+until win:WMAIN = 1
+wait 14
+pass Soldier
+# Wizard
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 5
+seek 0 DOWN pick 1
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 1
+tap 0 RB
+wait 3
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 40
+expect hero:0+204 = 1
+tap 0 LB
+until state:0 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+shot class-1
+let has item:0+224
+tap 0 A
+wait 5
+expect note:0:0 = 1
+tap 0 B
+wait 4
+expect item:0+224 = $has
+tap 0 B
+wait 6
+expect state:0 = 0
+tap 0 START
+until modal = 1
+wait 4
+tap 0 UP
+tap 0 A
+wait 5
+tap 0 RIGHT
+tap 0 A
+until win:WMAIN = 1
+wait 14
+pass Wizard
+# Priest
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 5
+seek 0 DOWN pick 2
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 2
+tap 0 RB
+wait 3
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 40
+expect hero:0+204 = 2
+tap 0 LB
+until state:0 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+shot class-2
+let has item:0+224
+tap 0 A
+wait 5
+expect note:0:0 = 1
+tap 0 B
+wait 4
+expect item:0+224 = $has
+tap 0 B
+wait 6
+expect state:0 = 0
+tap 0 START
+until modal = 1
+wait 4
+tap 0 UP
+tap 0 A
+wait 5
+tap 0 RIGHT
+tap 0 A
+until win:WMAIN = 1
+wait 14
+pass Priest
+# G'nome
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 5
+seek 0 DOWN pick 3
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 3
+tap 0 RB
+wait 3
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 40
+expect hero:0+204 = 3
+tap 0 LB
+until state:0 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+shot class-3
+let has item:0+224
+tap 0 A
+wait 5
+expect note:0:0 = 1
+tap 0 B
+wait 4
+expect item:0+224 = $has
+tap 0 B
+wait 6
+expect state:0 = 0
+tap 0 START
+until modal = 1
+wait 4
+tap 0 UP
+tap 0 A
+wait 5
+tap 0 RIGHT
+tap 0 A
+until win:WMAIN = 1
+wait 14
+pass G'nome
+# Elf
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 5
+seek 0 DOWN pick 4
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 4
+tap 0 RB
+wait 3
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 40
+expect hero:0+204 = 4
+tap 0 LB
+until state:0 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+shot class-4
+let has item:0+224
+tap 0 A
+wait 5
+expect note:0:0 = 1
+tap 0 B
+wait 4
+expect item:0+224 = $has
+tap 0 B
+wait 6
+expect state:0 = 0
+tap 0 START
+until modal = 1
+wait 4
+tap 0 UP
+tap 0 A
+wait 5
+tap 0 RIGHT
+tap 0 A
+until win:WMAIN = 1
+wait 14
+pass Elf
+quit

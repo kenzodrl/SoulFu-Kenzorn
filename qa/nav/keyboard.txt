@@ -1,0 +1,102 @@
+# from boot
+# The same path with the keyboard only.
+until win:KZINTRO = 1
+wait 5
+key Return
+until win:WMAIN = 1
+wait 14
+key Down 3
+wait 2
+key Return
+until win:WSETTING = 1
+wait 12
+key Down 4
+wait 2
+key Right 3
+wait 3
+shot keyboard-settings
+key Escape
+until win:WMAIN = 1
+wait 12
+key Down
+key Return
+until win:WCONTROL = 1
+wait 14
+key Escape
+until win:WMAIN = 1
+wait 14
+key Up 4
+key Return
+until win:WSPAWN = 1
+wait 14
+expect type:0 = 1
+key Down
+key Return
+wait 5
+seek key Down pick 0
+shot keyboard-class
+key Return
+wait 6
+key PageDown
+wait 3
+key Right
+key Return
+until play = 1
+until state:0 = 0
+wait 60
+pass new game
+set bag:0 0
+set item:0+224 34
+set item:0+225 64
+set item:0+246 0
+key O
+until state:0 = 1
+wait 8
+shot keyboard-bag
+expect win:WSTATUS+45 = 0
+key D
+wait 3
+expect win:WSTATUS+45 = 1
+key Left
+wait 3
+expect win:WSTATUS+45 = 0
+key Right
+wait 3
+key Return
+wait 5
+shot keyboard-list
+expect note:0:0 = 1
+key Escape
+wait 5
+expect note:0:0 = 0
+expect state:0 = 1
+expect modal = 0
+key Return
+wait 5
+key Return
+wait 5
+expect item:0+246 = 64
+pass inventory
+key Backspace
+wait 6
+expect state:0 = 0
+key Escape
+until modal = 1
+wait 4
+expect owner = 0
+key Escape
+wait 6
+expect modal = 0
+expect pause = 0
+key Escape
+until modal = 1
+wait 4
+key Up
+key Return
+wait 5
+key Right
+key Return
+until win:WMAIN = 1
+wait 10
+pass pause and out
+quit

@@ -1,0 +1,46 @@
+# from boot
+# Analog stick: deadzone, one step for a push, repeat while held, and no repeat for Confirm or Menu.
+until win:KZINTRO = 1
+wait 5
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 DOWN 3
+tap 0 A
+until win:WSETTING = 1
+wait 14
+let at focus
+axis 0 1 6000
+wait 40
+expect focus = $at
+pass a stick at rest inside the deadzone does nothing
+axis 0 1 0
+wait 5
+axis 0 1 30000
+wait 3
+axis 0 1 0
+wait 5
+let one focus
+expect focus != $at
+wait 20
+expect focus = $one
+pass one push, one step
+axis 0 1 30000
+until focus != $one
+let two focus
+until focus != $two
+let three focus
+until focus != $three
+axis 0 1 0
+wait 4
+let far focus
+print focus
+wait 20
+expect focus = $far
+pass held stick repeats and stops
+# the stick also opens a list and slides a value
+tap 0 B
+until win:WMAIN = 1
+wait 14
+quit

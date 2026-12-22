@@ -1,0 +1,44 @@
+# from boot
+# Mouse in the inventory: a drag, a click, and a focus that waits for the pad or the keyboard.
+until win:KZINTRO = 1
+wait 5
+key Return
+until win:WMAIN = 1
+wait 14
+click 203 109
+until win:WSPAWN = 1
+wait 14
+hit WLEAVE 1
+until play = 1
+until state:0 = 0
+wait 60
+set bag:0 0
+set item:0+224 34
+set item:0+225 64
+set item:0+246 0
+key O
+until state:0 = 1
+wait 10
+# bag slots 1 and 3 on a 4:3 screen
+drag 137 183 181 183
+wait 5
+expect item:0+224 = 0
+expect item:0+226 = 34
+shot drag-after
+# drag to the right hand: the two weapons trade places
+set item:0+228 136
+set item:0+243 144
+wait 3
+drag 234 183 178 100
+wait 6
+expect item:0+228 = 144
+expect item:0+243 = 136
+pass dragging moves and equips
+# the keyboard goes on from its own slot
+key Left
+wait 3
+expect state:0 = 1
+key Backspace
+wait 6
+expect state:0 = 0
+quit

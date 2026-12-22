@@ -38,6 +38,8 @@ on:
       - lote-44-druid-complete
       - lote-45-strength-ranged
       - lote-46-item-id-expansion
+      - lote-48-menu-inventory-navigation
+      - integration/v0.37.1
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -234,6 +236,9 @@ jobs:
           python3 lote-46-item-ids/audit.py source-tree
           python3 lote-47-throw-feedback/apply.py source-tree
           python3 lote-49-targeting/apply.py source-tree
+          python3 lote-48-menu-navigation/apply.py source-tree
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-48-menu-navigation/nav_test.c -lm -o "$RUNNER_TEMP/menu-nav"
+          "$RUNNER_TEMP/menu-nav"
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-46-item-ids/items_test.c -o "$RUNNER_TEMP/item-ids"
           "$RUNNER_TEMP/item-ids"
           gcc -std=c11 -O2 -Wall -Wextra -Werror lote-38-wildshape/form_test.c -o "$RUNNER_TEMP/wildshape"
@@ -301,13 +306,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.36.8'
+          test "$(cat ../qa/VERSION)" = '0.37.1'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf soulfu.jpg Chest.ico dist/
           python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.36.8 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.37.1 — pacote de teste Windows 64-bit
 
           Direção de SoulFu: Kenzorn: Kenzo Luckmann.
           SoulFu original criado por Aaron Bishop. Veja os créditos completos
@@ -334,6 +339,23 @@ jobs:
           R-Stick no painel dele. Para personalizar, clique no valor de uma
           linha Camera e acione a direção ou o botão desejado. Clique
           em Save Changes e feche o jogo normalmente para gravar as alterações.
+
+          Jogo inteiro pelo controle (novo na v0.37.1)
+          Nos menus, use o direcional ou o analógico esquerdo. A confirma,
+          B volta, LB e RB trocam de painel. Em Controls, escolha Joystick
+          no painel do jogador e salve. O herói só obedece ao controle depois disso.
+          Start abre e fecha a pausa. ESC continua igual no teclado. O botão
+          pode ser trocado na linha Menu, em Controls. Controle sem nome de
+          botões começa sem Menu: escolha um botão nessa linha.
+          No jogo, LB abre o inventário. A mostra as ações do item, B fecha,
+          RB troca de página. Descartar, vender caro e sair sem salvar
+          pedem confirmação. Na loja, RB alterna entre loja e mochila.
+          Teclado: setas escolhem, Enter confirma, Backspace fecha o
+          inventário, PgUp e PgDn trocam de página. O mouse continua igual.
+          Cada jogador tem seu próprio inventário e seu próprio foco.
+          Druida: segure Special II para escolher outra forma; toque para
+          retornar à forma humana. Morcego e Draco decolam/pousam com Jump.
+          Armas de força: toque usando a lança para estocar, segure para lançar.
 
           Para testar o G'nome, coloque pontos em INT. Com 30 INT,
           selecione o ícone do Copter no Tinker para tentar montá-lo.
@@ -408,8 +430,9 @@ jobs:
           golpe antes da defesa, comparado separadamente em cada mão.
           Não soma as duas armas nem escolhe qual delas será trocada.
 
-          Esta versão inclui ajustes de jogabilidade nas quatro armas de arremesso. O lote anterior não ganhou itens
-          novos: mudou só a forma de guardar o número de cada item.
+          Esta versão conjunta integra os menus e inventário com as melhorias
+          das armas de arremesso, mira de Priest/Elf, e formas do Druida.
+          A expansão anterior dos IDs mudou apenas o armazenamento dos itens.
           Saves da v0.36.0 abrem normalmente. Ao salvar por cima, o arquivo
           antigo fica guardado com o final .v1. A v0.36.0 não abre os saves
           gravados aqui. Copie a pasta .soulfu antes de atualizar.
@@ -435,14 +458,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.36.8-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.36.8-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.37.1-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.37.1-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.36.8-Windows-x64-PORTABLE' }}
-          path: source-tree/SoulFu-Kenzorn-v0.36.8-Windows-x64-PORTABLE.zip
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.37.1-Windows-x64-PORTABLE' }}
+          path: source-tree/SoulFu-Kenzorn-v0.37.1-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -469,15 +492,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.36.8-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.37.1-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.36.8-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.37.1-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.36.8') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.37.1') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {
@@ -615,11 +638,11 @@ jobs:
             combat/VERSION
           if-no-files-found: warn
       - name: Verify items above ID 255 through inventory, shop, loot and saves
-        if: ${{ github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' }}
+        if: ${{ github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -ItemFocusOnly
       - name: Retain high item evidence
-        if: ${{ always() && (github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion') }}
+        if: ${{ always() && (github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1') }}
         uses: actions/upload-artifact@v4
         with:
           name: item-ids
@@ -629,7 +652,7 @@ jobs:
             item-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Verify ninth class creation and reload
-        if: ${{ (github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion') }}
+        if: ${{ (github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -DruidFocusOnly
       - name: Run integrated gameplay, saves, camera, text and mixer checks
@@ -648,4 +671,45 @@ jobs:
             game/integrated.json
             game/*.bmp
             game/LOGFILE.TXT
+          if-no-files-found: warn
+
+  # Separate job: menus and inventory with virtual pads, keyboard and mouse.
+  windows-navigation:
+    name: Drive menus and inventory without a mouse
+    needs: windows-portable
+    if: ${{ github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.37.1-Windows-x64-PORTABLE' }}
+          path: package
+      - uses: actions/checkout@v4
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: regression-tools
+          path: tools
+      - name: Unpack game and test driver
+        shell: pwsh
+        run: |
+          Expand-Archive package/SoulFu-Kenzorn-v0.37.1-Windows-x64-PORTABLE.zip -DestinationPath game
+          Copy-Item tools/probe.exe, tools/qa-items.sdf game
+      - name: Run every navigation script
+        shell: pwsh
+        run: ./project/qa/navigation.ps1
+      - name: Retain navigation evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: menu-navigation
+          path: |
+            nav/*/probe.log
+            nav/*/LOGFILE.TXT
+            nav/*/err.log
+            nav/*/*.bmp
+            nav/*/BUILD-COMMIT.txt
           if-no-files-found: warn

@@ -1,0 +1,89 @@
+# The same screens with 12-bit item numbers (QA data with items above 255).
+set hero:0+86 50
+set hero:0+87 50
+set hero:0+88 50
+set hero:0+85 20
+set bag:0 0
+set item:0+224 257
+set item:0+225 511
+set item:0+226 4095
+set item:0+227 254
+set item:0+228 255
+set item:0+229 256
+expect item:0+226 = 4095
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 10
+shot ids-open
+let hand item:0+243
+tap 0 A
+wait 4
+tap 0 A
+wait 5
+expect item:0+243 = 257
+expect item:0+224 = $hand
+tap 0 RIGHT
+tap 0 A
+wait 5
+shot ids-actions
+tap 0 UP 3
+tap 0 A
+wait 4
+tap 0 DOWN
+wait 3
+tap 0 A
+wait 5
+expect item:0+231 = 511
+expect item:0+225 = 0
+tap 0 UP
+tap 0 RIGHT
+wait 3
+expect win:WSTATUS+45 = 2
+tap 0 A
+wait 5
+tap 0 UP 2
+tap 0 A
+wait 5
+tap 0 DOWN
+tap 0 A
+wait 5
+expect bag:0:4095 = 0
+expect bag:0:255 = 1
+expect bag:0:254 = 1
+expect bag:0:256 = 1
+pass 254 to 257, 511 and 4095 keep their number
+# 1024 is registered in the QA data, 3000 and 4096 are not and never enter a slot.
+set item:0+224 4096
+expect item:0+224 != 4096
+set item:0+224 1024
+tap 0 LEFT 2
+wait 3
+expect win:WSTATUS+45 = 0
+tap 0 A
+wait 5
+tap 0 B
+wait 4
+expect item:0+224 = 1024
+set item:0+224 3000
+expect item:0+224 = 1024
+set item:0+224 0
+wait 3
+tap 0 A
+wait 5
+shot ids-empty
+tap 0 B
+wait 5
+expect win:WSTATUS+43 = 0
+pass 0, 1024, 3000 and 4096
+# Jump is a basic ability: it moves but cannot be thrown away or sold
+set item:0+224 1
+tap 0 LB
+wait 12
+tap 0 A
+wait 5
+shot ids-basic
+tap 0 B
+wait 4
+expect item:0+224 = 1
+pass 1
+quit

@@ -1,0 +1,116 @@
+# from boot
+# Four pads, four heroes, four inventories.
+until win:KZINTRO = 1
+wait 5
+attach 4
+tap 0 A
+until win:WMAIN = 1
+wait 10
+tap 0 DOWN 4
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+wait 3
+seek 0 DOWN pick 2
+tap 0 A
+wait 14
+tap 0 RB
+wait 4
+tap 0 A
+wait 4
+seek 0 DOWN pick 3
+tap 0 A
+wait 14
+tap 0 RB
+wait 4
+tap 0 A
+wait 4
+seek 0 DOWN pick 4
+tap 0 A
+wait 14
+tap 0 RB
+wait 4
+tap 0 A
+wait 4
+seek 0 DOWN pick 5
+tap 0 A
+wait 14
+shot four-controls
+expect type:0 = 2
+expect type:1 = 3
+expect type:2 = 4
+expect type:3 = 5
+expect bind:1:0 = 1
+expect bind:3:0 = 1
+expect bind:3:4 = 5
+expect menu:3 = 8
+tap 0 RB
+wait 4
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 UP 4
+tap 0 A
+until win:WSPAWN:3 = 1
+wait 14
+shot four-new
+tap 0 LB
+wait 3
+seek 0 RIGHT focus 1
+tap 0 A
+until play = 1
+until state:0 = 0
+until state:3 = 0
+wait 60
+shot four-town
+tap 0 LB
+tap 1 LB
+tap 2 LB
+tap 3 LB
+until state:3 = 1
+wait 8
+expect state:0 = 1
+expect state:1 = 1
+expect state:2 = 1
+shot four-bags
+set item:3+224 136
+tap 1 RIGHT
+wait 1
+tap 2 RIGHT 2
+tap 3 RIGHT 3
+wait 4
+expect win:WSTATUS:0+45 = 0
+expect win:WSTATUS:1+45 = 1
+expect win:WSTATUS:2+45 = 2
+expect win:WSTATUS:3+45 = 3
+tap 2 A
+tap 3 LEFT 3
+tap 3 A
+wait 5
+shot four-lists
+tap 3 B
+wait 4
+tap 3 B
+wait 6
+expect state:3 = 0
+expect state:0 = 1
+pass four focuses, one for each pad
+tap 0 B
+tap 1 B
+tap 2 B
+wait 4
+tap 2 B
+wait 8
+expect state:2 = 0
+tap 3 START
+until modal = 1
+expect owner = 4
+tap 0 START
+wait 5
+expect modal = 1
+tap 3 START
+wait 6
+expect modal = 0
+pass player 4 pauses
+quit

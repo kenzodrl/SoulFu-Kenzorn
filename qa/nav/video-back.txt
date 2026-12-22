@@ -1,0 +1,8 @@
+# from boot, after video
+# Back refuses the new display: the original game goes to its safe values and closes.
+until win:WSCREEN = 1
+wait 5
+attach 1
+wait 10
+down 0 B
+ends 3 1

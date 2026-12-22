@@ -70,8 +70,10 @@ static void qa_key(int scan) {
 #include "utility.h"
 #include "throwkit.h"
 #include "items.h"
+#include "nav.h"
 
 static void qa_tick(void) {
+    if(getenv("KZ_NAV_SCRIPT")) { qa_nav(); return; }
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
     static int town_return, druid_new, druid_load, items, unknown;
     static int druid_jump_cycle, druid_airborne;
@@ -214,7 +216,8 @@ static void qa_tick(void) {
             fprintf(trace,"DRUID class=%u HP=%u STR=%u DEX=%u INT=%u mana=%u/%u right=%u body=%u\n",
                 actor[204],actor[80],actor[86],actor[87],actor[88],actor[85],actor[83],actor[243],actor[247]);
             fflush(trace);
-            if(actor[204]!=8 || actor[80]<13 || actor[80]>21 || actor[86]<13 || actor[86]>17 ||
+            // A roll of 22 HP is legal in CPLAYER's existing formula.
+            if(actor[204]!=8 || actor[80]<13 || actor[80]>22 || actor[86]<13 || actor[86]>17 ||
                actor[87]<2 || actor[87]>6 || actor[88]<2 || actor[88]>6 || actor[83] || actor[84] ||
                actor[85] || actor[243]!=136 || actor[247]!=84 || actor[225]!=34 || actor[226]!=129)
                 exit(622);

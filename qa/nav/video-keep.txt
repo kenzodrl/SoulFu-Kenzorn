@@ -1,0 +1,15 @@
+# from boot, after video
+# The question about the new display, answered with the pad.
+until win:WSCREEN = 1
+wait 5
+attach 1
+wait 10
+expect focus = 0
+shot video-question
+tap 0 A
+until win:WMAIN = 1
+wait 14
+expect config:68 = 4
+expect config:73 = 0
+pass Confirm keeps the new size
+quit

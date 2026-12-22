@@ -1,0 +1,63 @@
+# from boot, after full
+# A new process with the saved profile: the pad still works, the save loads, saving again asks.
+until win:KZINTRO = 1
+wait 5
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 14
+expect type:0 = 2
+expect menu:0 = 8
+tap 0 DOWN
+tap 0 A
+until win:WLOADER = 1
+wait 14
+# an empty slot cannot be loaded
+tap 0 A
+wait 4
+tap 0 DOWN 2
+tap 0 A
+wait 8
+shot reload-empty
+tap 0 DOWN
+wait 2
+seek 0 RIGHT focus 2
+tap 0 A
+wait 30
+expect play = 0
+expect win:WLOADER = 1
+seek 0 UP focus 0
+tap 0 A
+wait 4
+tap 0 UP 2
+tap 0 A
+wait 8
+shot reload-slot
+tap 0 DOWN
+wait 2
+seek 0 RIGHT focus 2
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 60
+expect hero:0+204 = 5
+pass loaded the hero made in the other process
+tap 0 START
+until modal = 1
+wait 4
+tap 0 DOWN 3
+tap 0 A
+until win:WSAVE = 1
+wait 10
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 10
+shot reload-overwrite
+tap 0 B
+wait 6
+tap 0 B
+wait 6
+expect modal = 0
+expect pause = 0
+quit

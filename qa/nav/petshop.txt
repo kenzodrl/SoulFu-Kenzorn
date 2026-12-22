@@ -1,0 +1,25 @@
+# Pet shop with one pad: no coins, then the second row.
+set herow:0+188 100
+shop 0 15
+wait 20
+expect win:WSTATUS+53 = 1
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+44 = 8
+tap 0 A
+wait 8
+expect herow:0+188 = 100
+set herow:0+188 200
+tap 0 DOWN
+wait 3
+expect win:WSTATUS+44 = 9
+shot petshop
+tap 0 A
+wait 12
+expect herow:0+188 = 0
+tap 0 B
+wait 5
+tap 0 LB
+wait 5
+quit

@@ -1,0 +1,45 @@
+# The window changes size while menus are open: same focus, same widget, nothing pressed.
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+tap 0 RIGHT 2
+wait 4
+let at win:WSTATUS+45
+let up win:WSTATUS+44
+size 800 450
+wait 10
+expect wide = 533
+expect win:WSTATUS+45 = $at
+expect win:WSTATUS+44 = $up
+shot resize-bag-wide
+size 640 480
+wait 10
+expect wide = 400
+expect win:WSTATUS+45 = $at
+expect win:WSTATUS+44 = $up
+shot resize-bag-small
+tap 0 RIGHT
+wait 4
+expect win:WSTATUS+45 != $at
+tap 0 B
+wait 10
+expect win:WSTATUS+43 = 0
+pass inventory
+tap 0 START
+until modal = 1
+wait 14
+tap 0 DOWN
+wait 3
+let row focus
+size 900 506
+wait 10
+expect modal = 1
+expect focus = $row
+shot resize-pause
+# a click lands on the widget at its new place
+hit WFADER 0
+wait 10
+expect modal = 0
+expect pause = 0
+pass pause and mouse
+quit

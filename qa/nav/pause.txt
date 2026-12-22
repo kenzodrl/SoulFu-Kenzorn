@@ -1,0 +1,60 @@
+# The pause and the hero: nothing leaks in either direction.
+# a button held when the pause closes is spent, a new press works
+tap 0 START
+until modal = 1
+wait 14
+expect pause = 1
+down 0 Y
+wait 14
+expect act:0 = 1
+expect down:0:3 = 0
+tap 0 START
+wait 30
+expect modal = 0
+expect act:0 = 1
+up 0 Y
+wait 14
+expect act:0 = 1
+down 0 B
+until act:0 != 1
+up 0 B
+until act:0 = 1
+pass no attack or skill comes out of the pause
+# holding Start opens it once
+down 0 START
+until modal = 1
+wait 60
+expect modal = 1
+up 0 START
+wait 10
+expect modal = 1
+tap 0 START
+wait 8
+expect modal = 0
+pass holding Menu opens it once
+# a hero who was walking stops, then goes on
+axis 0 0 30000
+wait 20
+tap 0 START
+wait 14
+expect modal = 1
+mark
+wait 30
+expect moved:0 < 2
+key Escape
+wait 14
+expect modal = 0
+mark
+wait 20
+expect moved:0 > 5
+axis 0 0 0
+pass the stick held through the pause
+key Escape
+wait 14
+expect modal = 1
+key Escape
+wait 14
+expect modal = 0
+expect pause = 0
+pass Escape opens and closes
+quit

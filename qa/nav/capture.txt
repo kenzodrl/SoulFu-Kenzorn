@@ -1,0 +1,125 @@
+# from boot
+# Pictures for docs/MENU-INVENTORY-QA.md: two pads, every kind of screen.
+until win:KZINTRO = 1
+wait 5
+attach 2
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 DOWN 4
+wait 3
+shot main
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+wait 3
+seek 0 DOWN pick 2
+tap 0 A
+wait 14
+tap 0 RB
+wait 4
+tap 0 A
+wait 4
+seek 0 DOWN pick 3
+tap 0 A
+wait 14
+tap 0 LB
+wait 4
+shot controls
+tap 0 LB
+wait 4
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 UP
+tap 0 A
+until win:WSETTING = 1
+wait 14
+shot settings
+tap 0 B
+until win:WMAIN = 1
+wait 14
+tap 0 UP 3
+tap 0 A
+until win:WSPAWN:1 = 1
+wait 14
+tap 0 DOWN
+tap 0 A
+wait 5
+shot creation
+tap 0 B
+wait 5
+tap 0 UP
+tap 0 A
+wait 5
+shot name
+tap 0 B
+wait 5
+tap 0 RB 2
+wait 3
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+until state:1 = 0
+wait 60
+set hero:0+86 50
+set hero:0+87 50
+set hero:0+80 40
+set hero:0+82 33
+set hero:1+86 50
+set hero:1+87 50
+set bag:0 0
+set item:0+224 48
+set item:0+225 136
+set item:0+226 34
+set item:0+242 0
+set item:0+243 144
+set bag:1 0
+set item:1+224 64
+set item:1+225 34
+set item:1+246 0
+set herow:0+188 90
+tap 0 START
+until modal = 1
+wait 4
+tap 0 DOWN 3
+wait 3
+shot pause
+tap 0 UP 4
+wait 2
+tap 0 A
+wait 5
+shot quit-question
+tap 0 B
+wait 3
+tap 0 START
+wait 8
+tap 0 LB
+until state:0 = 1
+wait 8
+tap 0 RIGHT
+wait 4
+shot inventory
+tap 0 A
+wait 5
+shot actions
+tap 0 B
+wait 4
+tap 1 LB
+until state:1 = 1
+wait 8
+shot coop
+tap 1 B
+tap 0 B
+wait 8
+shop 0 0
+wait 12
+tap 0 LB
+wait 14
+shot shop
+tap 0 A
+wait 5
+shot shop-question
+quit
