@@ -22,8 +22,28 @@ int AbilityIcon(float x, float y)
 int Caption(int color, float x, float y, int text)
   WindowString(color,x-(StringLength(text)*0.5),y,text)
 
+int Sheet(int picture, float x, float y, float r, int tint)
+  WindowMegaImage(x-r,y-r,x+r,y-r,x+r,y+r,x-r,y+r,0.0,0.0,1.0,1.0,tint,ALPHA_NONE,picture)
+
+int Slot(int pick, int n, int unlocked, float x, float y, int glyph, int name, int requirement)
+  int tint
+  float r
+  tint = WHITE
+  r = 2.65
+  if(pick == n)
+    Sheet("FILE:=KPFOCUS.RGB",x,y,3.25,WHITE)
+    r = 2.9
+    tint = 16768921
+  if(!unlocked)
+    tint = 11184810
+  Sheet(glyph,x,y,r,tint)
+  if(!unlocked)
+    Sheet("FILE:=KPLOCK.RGB",x+1.86,y+1.8,0.8,WHITE)
+  Caption(tint,x,y+3.1,name)
+  Caption(tint,x,y+4.55,requirement)
+
 int Draw(int panel, int actor)
-  int id, pick, previous, scale, left, right, top
+  int id, pick, previous, scale, locked
   float x, y, u
   id = FindIndex(actor)
   pick = SystemGet(SYS_DRUIDFORM,id,0)
@@ -36,32 +56,18 @@ int Draw(int panel, int actor)
   u = 6.0+(scale/600.0)
   SystemSet(SYS_WINDOWSCALE,0,0,scale)
   WindowBorder(FALSE,(x-panel.x)/u,(y-panel.y)/u,-3,-3,BORDER_NONE)
-  WindowMegaImage(-11.5,-11.5,11.5,-11.5,11.5,11.5,-11.5,11.5,0.0,0.0,1.0,1.0,WHITE,ALPHA_TRANS+210,"FILE:=KPFRAME.RGB")
-  WindowMegaImage(-1.9,-5.2,1.9,-5.2,1.9,-1.4,-1.9,-1.4,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=IDRUID.RGB")
-  top = WHITE
-  if(pick == 3)
-    top = 16769024
-  if(actor.str < 25)
-    top = 11184810
-  Caption(top,0.0,-9.0,"^ Bear")
-  Caption(top,0.0,-7.4,"25 STR")
-  left = WHITE
-  right = WHITE
-  if(pick == 1)
-    left = 16769024
-  if(pick == 2)
-    right = 16769024
-  if(actor.str < 13)
-    left = 11184810
-  if(actor.str < 20)
-    right = 11184810
-  Caption(left,-5.7,0.0,"< Wolf")
-  Caption(right,5.7,0.0,"Spider >")
-  Caption(left,-5.7,1.6,"13 STR")
-  Caption(right,5.7,1.6,"20 STR")
-  if(pick)
-    Caption(WHITE,0.0,5.6,"Release to change")
+  WindowMegaImage(-12.8,-12.8,12.8,-12.8,12.8,12.8,-12.8,12.8,0.0,0.0,1.0,1.0,WHITE,ALPHA_TRANS+205,"FILE:=KPFRAME.RGB")
+  Slot(pick,3,actor.str >= 25,0.0,-8.1,"FILE:=KDWBEAR.RGB","Bear","25 STR")
+  Slot(pick,1,actor.str >= 13,-7.0,-0.4,"FILE:=KDWWOLF.RGB","Wolf","13 STR")
+  Slot(pick,2,actor.str >= 20,7.0,-0.4,"FILE:=KDWSPID.RGB","Spider","20 STR")
+  Sheet("FILE:=IDRUID.RGB",0.0,0.25,1.65,WHITE)
+  locked = (pick == 1 && actor.str < 13) || (pick == 2 && actor.str < 20) || (pick == 3 && actor.str < 25)
+  if(locked)
+    Caption(14408614,0.0,6.3,"Not enough STR")
   else
-    Caption(WHITE,0.0,5.6,"Aim to choose")
+    if(pick)
+      Caption(WHITE,0.0,6.3,"Release to change")
+    else
+      Caption(WHITE,0.0,6.3,"Aim to choose")
   SystemSet(SYS_WINDOWSCALE,0,0,previous)
   return TRUE

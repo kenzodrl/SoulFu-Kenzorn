@@ -32,6 +32,20 @@ bind=[
 (0,3150,2160),(0,4060,1490),(1430,-4005,133),(-1320,-3920,143)]
 assert len(bind)==30
 
+def sculpt(x,y,z):
+    # The tank is visibly bigger at the normal play camera, with a much larger
+    # head. Blend the change over the neck; do not stretch the face or the legs.
+    neck=max(0.,min(1.,(y-1850)/1650))
+    neck=neck*neck*(3.-2.*neck)
+    return (round(x*(1.34+.32*neck)),
+            round(y*1.28+neck*(270+.19*(y-3400))),
+            round(z*1.31+neck*(.30*(z-3000)+220)))
+
+def shadow_layer():
+    # Stock soft circle, stretched to a broad contact oval under the feet.
+    return pack(">B8h",178,-3200,-6800,3200,-6800,3200,6800,-3200,6800)+bytes(3)
+
+
 def rig():
     header,base,frames,shapes=parts((data/"KZDWOLF.DDD").read_bytes())
     assert shapes==[(30,22)]
@@ -39,27 +53,62 @@ def rig():
     still=stock(1)[0]
     frames=stock(1)+[f for f in frames if f[0]!=1]
     assert frames[0]==still
-    lift=stock(10)[5]
-    crouch=stock(17)[-1]
-    # Preserve the swing / windup / recovery timings already tested with the old pilot.
-    swipe=[pose(still,lift,t,10,.018) for t in (.08,.18,.33,.48,.59,.70,.77,.80)]
-    swipe += [pose(swipe[-1],still,t,10,0) for t in (.25,.55,.82,1)]
-    slam=[pose(still,lift,t,11,0) for t in (.08,.16,.23,.34,.46,.58,.69,.79,.90,1,1)]
-    slam += [pose(slam[-1],crouch,t,11,0) for t in (.38,.75,1)]
-    slam += [pose(crouch,still,t,11,0) for t in (.18,.40,.66,.88,1)]
-    frames=[f for f in frames if f[0] not in (10,11)]+swipe+slam
+    frames=[f for f in frames if f[0] not in (10,11,20,21,22)]
+    # Deliberate silhouette key poses with a planted opposite front paw for
+    # the sweep, two raised paws for the impact, and separate jump poses.
+    def sw(t,side,raise_paw,drive):
+        return (10, t, {2:(side,drive,raise_paw),4:(side*.79,drive*.75,raise_paw*.80),
+                       6:(side*.43,drive*.4,raise_paw*.44),8:(side*.19,drive*.1,raise_paw*.22),
+                       22:(side*.18,0,t),23:(side*.22,drive*.18,t+120),
+                       24:(side*.18,drive*.25,t+70),25:(side*.15,drive*.22,t-60)})
+    def pairs(action, lift, stretch, trunk, rear=0):
+        d={}
+        for a,b,c,e in ((2,4,6,8),(3,5,7,9)):
+            for j,k in ((a,1.),(b,.83),(c,.52),(e,.35)):
+                d[j]=(0,stretch*k,lift*k+trunk*.20)
+        for j,k in ((22,.82),(23,1.),(24,.94),(25,.88)):
+            d[j]=(0,stretch*.22,trunk*k)
+        for j in (28,29):
+            d[j]=(0,-stretch*.21,rear)
+        for j in (10,11,12,13):
+            d[j]=(0,-stretch*.13,rear*.58)
+        return (action,0,d)
+    # Contact must stay at ticks 7/13, and recovery at 34 ticks as before.
+    sway=[sw(0,*v) for v in [
+      (0,0,0),(450,310,-190),(1050,850,-520),(1400,1320,-640),
+      (1420,1560,-340),(870,1610,420),(-220,1380,1230),
+      (-1480,1030,1660),(-2050,900,1480),(-2210,730,1130),
+      (-1910,580,700),(-1340,410,430),(-840,250,250),(-420,130,140),(-160,60,60),(0,0,0)]]
+    slam=[pairs(11,*v) for v in [
+      (0,0,0),(10,0,-120),(25,-50,-250),(180,-80,-180),
+      (440,0,-40),(860,90,230),(1240,210,530),(1620,330,820),
+      (2030,440,1110),(2430,530,1430),(2580,600,1570),(2440,740,1410),
+      (1260,910,610),(0,490,-430),(0,350,-590),(0,260,-490),
+      (0,170,-360),(0,90,-215),(0,35,-100),(0,0,0)]]
+    takeoff=[pairs(20,*v) for v in [(0,0,-420),(170,125,-250),(620,450,210),(930,650,640)]]
+    flight=[pairs(21,880,690,500,490)]
+    land=[pairs(22,*v) for v in [(0,390,-580),(0,220,-620),(0,90,-380),(0,22,-155),(0,0,0)]]
+    custom=sway+slam+takeoff+flight+land
+    custom_start=len(frames)
+    frames=frames+[pose(still,still,0,action,0.050 if action==21 else 0)
+                   for action,_,_ in custom]
     first=7+22*6
     old=[unpack_from(">hhh",still,first+6*i) for i in range(30)]
     out=[]
-    for f in frames:
+    for ix,f in enumerate(frames):
         b=bytearray(f)
+        offsets=custom[ix-custom_start][2] if ix>=custom_start else {}
         for i,target in enumerate(bind):
             v=unpack_from(">hhh",f,first+6*i)
             # Dampen the old, long-limbed strides and head swing to suit a tank.
             weights=(.68,.73,.80) if 2<=i<=15 or i>=28 else (.62,.65,.77)
             p=[round(target[k]+(v[k]-old[i][k])*weights[k]) for k in range(3)]
-            pack_into(">hhh",b,first+6*i,*p)
-        out.append(b)
+            delta=offsets.get(i,(0,0,0))
+            pack_into(">hhh",b,first+6*i,*sculpt(*(p[k]+delta[k] for k in range(3))))
+        # All poses have a stable custom contact footprint, not the old Wuff shadow lobes.
+        out.append(b[:first+30*6]+shadow_layer())
+    # One simple circular texture (SHADCIR at index 0), parsed by both graphics modes.
+    header[8:12]=bytes(4)
     pack_into(">H",header,6,len(out))
     joints_bones=base[-(30+22*5):]
     return header,out,joints_bones
@@ -68,8 +117,15 @@ def attach(p):
     x,y,z=p; right=x>=0
     # Use the trunk across the centreline and pass only leg regions to limb bones.
     spine=4 if y < -1500 else 3 if y < 1150 else 2 if y < 3500 else 1
+    # Crossfade across the trunk instead of discontinuously flipping bone at
+    # each slice. Smooth shoulders and flanks reduce sawtooth shadow edges.
+    blend=(spine,spine,127)
+    for point,left,right_spine in ((-1500,4,3),(1150,3,2),(3500,2,1)):
+        if abs(y-point)<430:
+            blend=(left,right_spine,round(127*(point+430-y)/860))
+            break
     if y>3650 or abs(x)<660 or z>3850:
-        return (spine,spine,127)
+        return blend
     if y>260 and z<3450:
         lower=10 if right else 13
         if z<920:return (lower,lower+1,round(78+49*(1-z/920)))
@@ -80,7 +136,7 @@ def attach(p):
         if z<980:return (lower,lower+1,round(127-49*z/980))
         if z<2220:return (lower+1,lower+2,round(125-75*((z-980)/1240)))
         return (lower+2,spine,round(121-74*((z-2220)/1030)))
-    return (spine,spine,127)
+    return blend
 
 def atlas():
     # 64 x 64 indexed PCX. UVs use a point safely inside each 16 x 16 swatch.
@@ -98,7 +154,7 @@ def atlas():
 head,frames,bone_table=rig()
 base=bytearray(pack(">4H",len(verts),len(colors),30,22))
 for v in verts:
-    base.extend(pack(">hhhBBB",*v,*attach(v)))
+    base.extend(pack(">hhhBBB",*sculpt(*v),*attach(v)))
 for i in range(len(colors)):
     base.extend(pack(">hh",i%4*64+32,i//4*64+32))
 for group,flags in ((0,16),(1,64|16|4)):

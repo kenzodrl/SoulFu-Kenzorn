@@ -51,23 +51,42 @@ for name,out_name in (("WUFFANIM","KZDWOLF"),("TRANCH","KZDSPID")):
     if name=="WUFFANIM":
         crouch=groups[BLOCK_BEGIN][-1]
         stretch=groups[BASH_L][5]
-        def forepaw(dx,dy,lift):
-            f=pose(still,still,.0,BASH_R,0)
+        def forepaw(dx,dy,lift,lean,dip,turn):
+            f=pose(still,still,0,BASH_R,0)
             joints,bones=shapes[still[2]]
             assert (joints,bones)==(30,22)
-            # Right forelimb chain: paw, wrist, elbow, shoulder. No jaw or
-            # head joints move, and the other three feet stay planted.
-            for i,weight in ((2,1.),(4,.76),(6,.46),(8,.16)):
+            # Pose in DDD model space; the motion header stays frozen so
+            # collision, travel and the player's aim are not affected.
+            def offset_joint(i,delta):
                 off=7+6*bones+i*6
-                x,y,z=unpack_from(">hhh",still,off)
-                pack_into(">hhh",f,off,round(x+weight*dx),round(y+weight*dy),round(z+weight*lift))
+                xyz=unpack_from(">hhh",f,off)
+                pack_into(">hhh",f,off,*(round(x+d) for x,d in zip(xyz,delta)))
+            # Bend and rotate through the shoulders into the swipe. Leave
+            # the three supporting feet alone, but soften the bracing elbow.
+            for i,w in ((7,.33),(9,.74),(22,.28),(23,.76)):
+                offset_joint(i,(w*lean,0,w*dip))
+            # Turn the whole head/jaw together, so this never reads as a bite.
+            for i,w in ((24,.5),(25,1.),(26,.5),(27,1.)):
+                offset_joint(i,(.7*lean+w*turn,0,.65*dip))
+            # Lead with the shoulder and elbow, tuck the wrist in windup
+            # and let the paw trace the broadest part of the arc.
+            for i,w in ((2,1.),(4,.86),(6,.59),(8,.23)):
+                offset_joint(i,(w*dx+(1-w)*lean,w*dy,w*lift+(1-w)*dip))
             return f
-        # A brief windup, a clear sweep across the body and a quick recovery.
-        # The apex crosses the muzzle line at the actual damage frame.
-        swipe=[forepaw(*p) for p in [(340,-240,690),(790,-550,1760),
-          (850,440,2390),(-1460,1690,2210),(-2420,1080,1820),(-2060,540,1320),
-          (-1280,200,910),(-560,100,600),(-180,0,220),(0,0,0)]]
-        assert swipe[3][7+6*22+6*2:7+6*22+6*3]!=still[7+6*22+6*2:7+6*22+6*3]
+        # Load to the right and back; snap forward through center at frame 3,
+        # then follow through left and down before planting the paw again.
+        # Keep the stock ten-frame duration and the same contact frame.
+        swipe=[forepaw(*p) for p in [
+          (680,-540,940,360,-190,230), (1560,-1170,2360,725,-430,510),
+          (1940,130,3180,520,-240,330), (-1090,2590,2840,-525,220,-680),
+          (-3270,1660,1910,-780,-190,-840), (-2830,760,1140,-620,-340,-560),
+          (-1830,170,650,-360,-220,-260), (-900,-110,410,-160,-115,-90),
+          (-250,-65,155,-45,-35,-20), (0,0,0,0,0,0)]]
+        first=7+6*22
+        assert len(swipe)==10 and swipe[-1][7:]==still[7:]
+        assert all(f[3:7]==b"\x00"*4 for f in swipe)
+        paw_x=[unpack_from(">h",f,first+2*6)[0] for f in swipe]
+        assert paw_x[2]-paw_x[3]>2800 and max(paw_x)-min(paw_x)>5000
         frames=[f for f in frames if f[0]!=BASH_R]+swipe
     else:
         crouch=groups[BASH_L][2]

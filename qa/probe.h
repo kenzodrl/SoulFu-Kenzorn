@@ -283,7 +283,15 @@ static void qa_tick(void) {
                 fflush(trace);
                 const unsigned before=actor[65];
                 if(!kz_druid_button(id,BUTTON_PRESS,1) || actor[65]==before)exit(661);
-                if(++druid_jump_cycle>=3){QA_NEXT(12,"all animal forms land and can attack");break;}
+                if(++druid_jump_cycle>=3){
+                    qa_druid_select(id,0.f);
+                    if(actor[218])exit(665);
+                    main_game_frame+=KZ_SHAPE_RECOVER;
+                    player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
+                    kz_druid_input(0,id);
+                    QA_NEXT(73,"all animal forms land and can attack");
+                    break;
+                }
                 qa_druid_select(id,0.f);
                 if(actor[218])exit(662);
                 main_game_frame+=KZ_SHAPE_RECOVER;
@@ -291,6 +299,16 @@ static void qa_tick(void) {
                 if(actor[218]!=(druid_jump_cycle==1?KZ_WOLF:KZ_SPIDER))exit(663);
                 QA_NEXT(71,"next animal form");
             } else if(main_game_frame-ticks>175)exit(664);
+        }
+        break;
+    case 73:
+        if(ready && main_game_frame-ticks>KZ_SHAPE_HOLD+5){
+            if(kz_druid_read(id,0)<0)exit(666);
+            qa_image("druid-wheel-polish.bmp");
+            player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
+            kz_druid_input(0,id);
+            if(actor[218])exit(667);
+            QA_NEXT(12,"Wildshape wheel opened and cancelled without casting");
         }
         break;
     case 12:

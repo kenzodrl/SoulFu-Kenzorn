@@ -83,3 +83,9 @@ for model in ("KZDWOLF","KZDSPID","KZDBEAR"):
 bear=(data/"KZDBEAR.DDD").read_bytes()
 assert int.from_bytes(bear[12:14],"big")>700
 assert b"=KZBEAR.RGB" in (data/"CPLAYER.RUN").read_bytes()
+
+# Wildshape wheel symbols use the same indexed size, keyed transparency and stock focus/lock system.
+for sym in ("=KDWWOLF","=KDWSPID","=KDWBEAR"):
+    pcx=(data/(sym+".PCX")).read_bytes()
+    assert pcx[0]==10 and pcx[8:12]==bytes((31,0,31,0))
+    assert (sym+".RGB").encode() in (data/"KZDRUID.RUN").read_bytes()

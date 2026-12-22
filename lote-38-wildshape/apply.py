@@ -53,8 +53,27 @@ sub(src/"damage.c","            resistance = (signed char) character_data[97+DAM
 sub(src/"render.c","        cartoon_line_size = (distance_to_camera+60.0f)*CHAR_LINE_SIZE;",
     "        cartoon_line_size = (distance_to_camera+60.0f)*CHAR_LINE_SIZE;\n"
     "        if(onscreen_joint_character_data[204]==8 && onscreen_joint_character_data[218]==3)\n"
-    "            cartoon_line_size *= 1.65f;")
+    "            cartoon_line_size *= 1.24f;")
 
+# Exclude only the Bear's complex mesh from stencil volume shadows, and
+# still draw a soft native ground contact shadow in both settings.
+for p in (src/"volume.c",):
+    raw=p.read_bytes()
+    old=b"!(main_character_data[i][104] & MORE_FLAG_NOSHADOW))"
+    new=b"!(main_character_data[i][104] & MORE_FLAG_NOSHADOW) &&\n                !(main_character_data[i][204]==8 && main_character_data[i][218]==3))"
+    assert raw.count(old)==2
+    p.write_bytes(raw.replace(old,new))
+sub(src/"soulfu.c", "        volume_shadow_draw_all();\n      }",
+    "        volume_shadow_draw_all();\n        character_shadow_draw_all();\n      }")
+p=src/"charact.c"
+raw=p.read_bytes()
+start=raw.index(b"void character_shadow_draw_all()")
+end=raw.index(b"unsigned char character_draw_on_pass[MAX_CHARACTER];",start)
+block=raw[start:end]
+old=b"        if(main_character_on[i])"
+assert block.count(old)==1
+p.write_bytes(raw[:start]+block.replace(old,b"        if(main_character_on[i] && (!volumetric_shadows_on ||\n"
+    b"           (main_character_data[i][204]==8 && main_character_data[i][218]==3)))")+raw[end:])
 p=data/"CPLAYER.SRC"
 sub(p, "  int openfile, offset\n  self = FindSelf()", "  int openfile, offset, form, colors\n  self = FindSelf()")
 sub(p, "  // Animations (bones)", '''  if(self.class == CLASS_DRUID)
@@ -147,4 +166,5 @@ sub(p,"        memcpy(a->data,main_character_data[i],sizeof a->data);",
         }''')
 sys.argv=[str(here/"bear_art.py"),str(data)]
 runpy.run_path(str(here/"bear_art.py"),run_name="__main__")
+runpy.run_path(str(here/"wheel_art.py"))["write_icons"](data)
 print("WILDSHAPE: native Wuff and Tranch rigs, strength gates and stat damage")
