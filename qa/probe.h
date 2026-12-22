@@ -214,6 +214,7 @@ static void qa_tick(void) {
             if(!kz_lookup((const KzByte*)"=IDRUID",SDF_FILE_IS_RGB))exit(624);
             qa_image("druid-town.bmp");
             qa_druid_forms(trace,id);
+            qa_druid_bear(trace,id);
             QA_NEXT(12,"ninth class started with STR, HP, low DEX and no mana");
             break;
         }

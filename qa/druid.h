@@ -148,3 +148,50 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     fprintf(trace,"PASS Wildshape Wuff and Tranch rigs, force gates, higher jump, defense, reversion and no heal\n");
     fflush(trace);
 }
+
+static void qa_druid_bear(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    qa_druid_select(id,0.f);
+    if(a[218])exit(652);
+    main_game_frame+=KZ_SHAPE_RECOVER+1;
+    const int human_edge=(signed char)a[97],human_bash=(signed char)a[98];
+    const unsigned hp=a[82];
+    for(unsigned str=24;str<=25;str++){
+        a[86]=(unsigned char)str;
+        a[65]=a[66]=ACTION_STAND;
+        kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+        player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
+        kz_druid_input(0,id);
+        main_game_frame+=KZ_SHAPE_HOLD;
+        player_device_xy[0][1]=-1.f;
+        kz_druid_input(0,id);
+        if(kz_druid_read(id,0)!=KZ_BEAR)exit(653);
+        player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
+        kz_druid_input(0,id);
+        player_device_xy[0][1]=0.f;
+        if(a[218]!=(str==25?KZ_BEAR:KZ_HUMAN))exit(654);
+    }
+    if(a[82]!=hp || (signed char)a[97]!=human_edge+2 || (signed char)a[98]!=human_bash+2 ||
+       model_slot_get_ptr(a+256)!=kz_lookup((const KzByte*)"KZDBEAR",SDF_FILE_IS_RDY))exit(655);
+    qa_image("druid-bear.bmp");
+    const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+    const unsigned targets[]={qa_tame_actor("CRAT",x+1.55f,y+.70f,z,TEAM_MONSTER),
+        qa_tame_actor("CRAT",x+1.52f,y-1.70f,z,TEAM_MONSTER),
+        qa_tame_actor("CRAT",x+4.80f,y+0.f,z,TEAM_MONSTER)};
+    for(unsigned j=0;j<3;j++){
+        unsigned char *enemy=main_character_data[targets[j]];
+        memset(enemy+97,0,7);enemy[80]=99;enemy[82]=99;
+    }
+    main_game_frame+=40;
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+    if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(656);
+    main_game_frame+=13;
+    kz_druid_strike(kz_druid_p,id);
+    kz_druid_strike(kz_druid_p,id);
+    if(main_character_data[targets[0]][82]!=95 || main_character_data[targets[1]][82]!=95 ||
+       main_character_data[targets[2]][82]!=99)exit(657);
+    for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
+    fprintf(trace,"PASS Wildshape Bear: 25 STR, no heal, tougher hide, ground slam once in a small area\n");
+    fflush(trace);
+}
