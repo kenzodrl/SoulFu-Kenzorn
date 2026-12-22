@@ -28,6 +28,11 @@ patch(src/"object.c", "                kz_priest_clear_buff(i);\n               
 patch(src/"damage.c", "            // Run the damage event on the target",
       "            if(character_data[82] < start_hits) ++kz_tame_damage_serial[character];\n"
       "            // Run the damage event on the target")
+patch(src/"charact.c", "void character_draw_all(unsigned char after_water, unsigned char draw_only_doors)",
+      "static void kz_tame_draw_ui(void);\nvoid character_draw_all(unsigned char after_water, unsigned char draw_only_doors)")
+patch(src/"charact.c", "    // Reset the depth buffer stuff (funky thing for making layer'd textures not blip...)\n    display_depth_scene();",
+      "    if(after_water && !draw_only_doors)kz_tame_draw_ui();\n"
+      "    // Reset the depth buffer stuff (funky thing for making layer'd textures not blip...)\n    display_depth_scene();")
 patch(src/"charact.c", "void character_update_all()",
       '#include "kz_tame_engine.h"\nvoid character_update_all()')
 patch(src/"charact.c", "                    fast_run_script(main_character_script_start[i], FAST_FUNCTION_AISCRIPT, character_data);",
@@ -35,7 +40,7 @@ patch(src/"charact.c", "                    fast_run_script(main_character_scrip
       "                        fast_run_script(main_character_script_start[i], FAST_FUNCTION_AISCRIPT, character_data);")
 patch(src/"charact.c", "        button&=3;\n        code&=3;\n        switch(code)",
       "        button&=3;\n        code&=3;\n"
-      "        if((code == BUTTON_PRESS || code == BUTTON_PRESS_AND_HOLD) && kz_tame_hesitate(character)) return;\n"
+      "        if((code == BUTTON_PRESS || code == BUTTON_PRESS_AND_HOLD) && (kz_tame_actor_busy(character) || kz_tame_hesitate(character))) return;\n"
       "        switch(code)")
 patch(src/"charact.c", "        kz_priest_sync(i,character,",
       "        kz_tame_input(i,character);\n        kz_priest_sync(i,character,")

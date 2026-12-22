@@ -2,11 +2,11 @@
 
 enum { KZ_TAME_ITEM=135, KZ_ELF_CLASS=4 };
 typedef struct {
-    KzTameIdentity actor, companion;
+    KzTameIdentity actor, companion, preview;
     KzTameHold hold;
     KzTameWindow offer;
     uint32_t damage, actor_damage;
-    unsigned char owns, held, needs_release, button;
+    unsigned char owns, held, needs_release, button, aiming, pose;
 } KzTamePlayer;
 typedef struct {
     KzTameWindow retry;
@@ -54,7 +54,7 @@ static int kz_tame_check(unsigned player,KzTameIdentity actor,KzTameIdentity tar
        !kz_tame_eligible(kz_tame_rank(target.slot),a[73],a[87]) ||
        (b[96]&2) || b[80]>=255 || b[79]<64 || (kz_tame_u16(b+60)&CHAR_NO_COLLISION) ||
        kz_tame_u16(b+42) || kz_tame_u16(b+106)<MAX_CHARACTER ||
-       kz_tame_u16(b+164)<MAX_CHARACTER || !kz_tame_idle(a) || !kz_tame_idle(b) ||
+       kz_tame_u16(b+164)<MAX_CHARACTER || (!kz_tame_idle(a) && !(kz_tame_players[player].pose && a[65]==ACTION_MAGIC)) || !kz_tame_idle(b) ||
        kz_tame_reserved(player,target))return 0;
     const unsigned owner=kz_tame_u16(b+76), focused=kz_tame_u16(b+62);
     if(owner<MAX_CHARACTER && owner!=target.slot && main_character_on[owner])return 0;
@@ -68,7 +68,7 @@ static int kz_tame_check(unsigned player,KzTameIdentity actor,KzTameIdentity tar
     const int hovering=!!(kz_tame_u16(b+60)&CHAR_HOVER_ON);
     if(dx*dx+dy*dy>36.f || fabsf(z0-z1)>(hovering?6.f:1.3f))return 0;
     if(hovering && fabsf(kz_tame_float(a+44)-kz_tame_float(b+44))>1.3f)return 0;
-    if(initial && dx*kz_tame_float(a+120)+dy*kz_tame_float(a+124)<0.f)return 0;
+    if(initial && dx*kz_tame_float(a+120)+dy*kz_tame_float(a+124)<.40f*sqrtf(dx*dx+dy*dy))return 0;
     for(unsigned q=1;q<4;q++){
         const float t=q*.25f;
         const float floor=room_heightmap_height_slow(roombuffer,kz_tame_float(a)+dx*t,kz_tame_float(a+4)+dy*t);
@@ -76,6 +76,38 @@ static int kz_tame_check(unsigned player,KzTameIdentity actor,KzTameIdentity tar
     }
     if(initial && kz_tame_window_has(&kz_tame_animals[target.slot].retry,target,main_game_frame,KZ_TAME_RETRY))return 0;
     return 1;
+}
+/* Prefer the center of the facing cone; distance breaks close ties. The
+ * same selector feeds the preview and the capture so they cannot disagree. */
+static KzTameIdentity kz_tame_aim(unsigned player,KzTameIdentity actor) {
+    KzTameIdentity best=kz_tame_id(MAX_CHARACTER);
+    float score=-2.f;
+    const unsigned char *a=main_character_data[actor.slot];
+    for(unsigned j=0;j<MAX_CHARACTER;j++){
+        const KzTameIdentity cand=kz_tame_id(j);
+        if(!kz_tame_check(player,actor,cand,1))continue;
+        const unsigned char *b=main_character_data[j];
+        float dx=kz_tame_float(b)-kz_tame_float(a),dy=kz_tame_float(b+4)-kz_tame_float(a+4);
+        float d=sqrtf(dx*dx+dy*dy);
+        const float aim=d>.01f?(dx*kz_tame_float(a+120)+dy*kz_tame_float(a+124))/d:1.f;
+        const float rank=aim-.025f*d;
+        if(rank>score){score=rank;best=cand;}
+    }
+    return best;
+}
+static void kz_tame_pose_end(KzTamePlayer *s) {
+    if(s->pose && kz_tame_alive(s->actor)){
+        unsigned char *a=main_character_data[s->actor.slot];
+        if(a[65]==ACTION_MAGIC)a[65]=ACTION_STAND;
+        if(a[66]==ACTION_MAGIC)a[66]=ACTION_STAND;
+    }
+    s->pose=0;
+}
+static int kz_tame_actor_busy(unsigned i) {
+    for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++)
+        if(kz_tame_players[p].pose && kz_tame_players[p].hold.active &&
+           kz_tame_equal(kz_tame_players[p].actor,kz_tame_id(i)))return 1;
+    return 0;
 }
 static int kz_tame_owned(KzTamePlayer *s) {
     return s->owns && kz_tame_alive(s->companion) &&
@@ -132,6 +164,8 @@ static void kz_tame_stop(KzTamePlayer *s) {
         kz_tame_window_set(&kz_tame_animals[s->hold.target.slot].retry,s->hold.target,main_game_frame);
     s->hold.active=0;
     s->held=0;
+    s->aiming=0;
+    kz_tame_pose_end(s);
 }
 static void kz_tame_input(unsigned p,unsigned character) {
     KzTamePlayer *s=kz_tame_players+p;
@@ -150,12 +184,19 @@ static void kz_tame_input(unsigned p,unsigned character) {
     kz_tame_grow(s);
     if(!player_device_controls_active[p] || !player_device_type[p] ||
        player_device_inventory_toggle[p] || pause_active || kz_tame_u16(a+42) ||
-       kz_tame_u16(a+164)<MAX_CHARACTER || !kz_tame_idle(a)){
+       kz_tame_u16(a+164)<MAX_CHARACTER ||
+       (!kz_tame_idle(a) && !(s->pose && a[65]==ACTION_MAGIC))){
         kz_tame_stop(s);
         return;
     }
     if(a[242+s->button]!=KZ_TAME_ITEM){kz_tame_stop(s);s->needs_release=0;}
     if(s->needs_release && player_device_button_unpressed[p][s->button])s->needs_release=0;
+    s->aiming=0;
+    for(unsigned b=0;b<4;b++)if(a[242+b]==KZ_TAME_ITEM){
+        if(!s->hold.active)s->preview=kz_tame_aim(p,actor);
+        s->aiming=1;
+        break;
+    }
     for(unsigned b=0;b<4;b++)if(a[242+b]==KZ_TAME_ITEM){
         const int pressed=player_device_button_pressed[p][b];
         const int released=player_device_button_unpressed[p][b];
@@ -163,24 +204,23 @@ static void kz_tame_input(unsigned p,unsigned character) {
         player_device_button_unpressed[p][b]=0;
         if(released && b==s->button){s->held=0;s->needs_release=0;}
         if(pressed && !released && !s->hold.active && !s->needs_release){
-            unsigned best=MAX_CHARACTER;
-            float distance=37.f;
-            for(unsigned j=0;j<MAX_CHARACTER;j++){
-                const KzTameIdentity cand=kz_tame_id(j);
-                if(!kz_tame_check(p,actor,cand,1))continue;
-                const float d=kz_tame_range_sq(a,main_character_data[j]);
-                if(d<distance){distance=d;best=j;}
-            }
-            if(best<MAX_CHARACTER){
+            // Recheck the displayed identity; do not substitute another
+            // target mid-press. An active hold never re-runs the selector.
+            const unsigned best=s->preview.slot;
+            if(s->aiming && best<MAX_CHARACTER && kz_tame_check(p,actor,s->preview,1)){
                 s->button=(unsigned char)b;s->held=1;s->needs_release=1;
                 s->damage=kz_tame_damage_serial[best];
                 s->actor_damage=kz_tame_damage_serial[character];
-                kz_tame_start(&s->hold,kz_tame_id(best),main_game_frame,main_character_data[best][82]);
+                kz_tame_start(&s->hold,s->preview,main_game_frame,main_character_data[best][82]);
+                s->pose=1;
+                a[65]=a[66]=ACTION_MAGIC; // Animation only; no spell, item or mana effect.
+                memcpy(a+12,a,8);
                 message_add("Taming... Keep holding.",NULL,0);
             }else message_add("No eligible animal in reach.",NULL,0);
         }
     }
     if(!s->hold.active)return;
+    if(s->pose)memcpy(a+12,a,8);
     const KzTameIdentity target=s->hold.target;
     const int good=kz_tame_check(p,actor,target,0);
     const int occupied=kz_tame_owned(s);
@@ -190,14 +230,17 @@ static void kz_tame_input(unsigned p,unsigned character) {
            good&&(s->damage!=kz_tame_damage_serial[target.slot] ||
                   s->actor_damage!=kz_tame_damage_serial[character]),occupied,confirmed)){
         case KZ_TAME_CANCEL:
+            kz_tame_pose_end(s);
             kz_tame_window_set(&kz_tame_animals[target.slot].retry,target,main_game_frame);
             message_add("Taming interrupted.",NULL,0);
             break;
         case KZ_TAME_REPLACE:
+            kz_tame_pose_end(s);
             kz_tame_window_set(&s->offer,target,main_game_frame);
             message_add("Release, then hold Tame again to switch.",NULL,0);
             break;
         case KZ_TAME_READY:
+            kz_tame_pose_end(s);
             kz_tame_capture(s,target);
             message_add("Animal tamed!",NULL,0);
             break;
@@ -220,4 +263,79 @@ static int kz_tame_hesitate(unsigned animal) {
         return 1;
     }
     return 0;
+}
+
+/* An aim marker is a pair of four-corner brackets; a bond is a heart with
+ * 1–4 pips. Shapes and pip count still identify the status without color. */
+static int kz_tame_marker_owner(unsigned animal) {
+    for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++)
+        if(kz_tame_players[p].companion.slot==animal && kz_tame_owned(kz_tame_players+p))
+            return (int)p;
+    return -1;
+}
+static void kz_tame_vertex(float x,float y,float z,float u,float v) {
+    glVertex3f(x+camera_side_xyz[0]*u,y+camera_side_xyz[1]*u,z+camera_side_xyz[2]*u+v);
+}
+static void kz_tame_bracket(float x,float y,float z,float r) {
+    for(int ix=-1;ix<=1;ix+=2)for(int iy=-1;iy<=1;iy+=2){
+        kz_tame_vertex(x,y,z,ix*r,iy*(r*.64f-.38f));
+        kz_tame_vertex(x,y,z,ix*r,iy*r*.64f);
+        kz_tame_vertex(x,y,z,ix*r,iy*r*.64f);
+        kz_tame_vertex(x,y,z,ix*(r-.38f),iy*r*.64f);
+    }
+}
+static void kz_tame_draw_ui(void) {
+    static const GLubyte palette[4][3]={{255,210,71},{118,225,255},{181,249,103},{251,148,255}};
+    int any=0;
+    for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++)
+        if(kz_tame_players[p].aiming || kz_tame_players[p].owns){any=1;break;}
+    if(!any || !play_game_active || pause_active)return;
+    glPushAttrib(GL_ENABLE_BIT|GL_COLOR_BUFFER_BIT|GL_CURRENT_BIT|GL_LINE_BIT|GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_TEXTURE_2D);glDisable(GL_LIGHTING);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);
+    glEnable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);
+    for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++){
+        const KzTamePlayer *s=kz_tame_players+p;
+        if(!kz_tame_alive(s->actor) || local_player_character[p]!=s->actor.slot)continue;
+        const KzTameIdentity id=s->hold.active?s->hold.target:s->preview;
+        if(s->aiming && kz_tame_alive(id)){
+            const unsigned char *b=main_character_data[id.slot];
+            const float x=kz_tame_float(b),y=kz_tame_float(b+4);
+            const float z=kz_tame_float(b+8)+b[175]*.55f;
+            const float r=fmaxf(.9f,kz_tame_float(b+160)+.32f)+.12f*p;
+            glLineWidth(5.f);glColor3ub(25,18,13);
+            glBegin(GL_LINES);kz_tame_bracket(x,y,z,r);glEnd();
+            glLineWidth(s->hold.active?3.f:2.f);glColor3ubv(palette[p]);
+            glBegin(GL_LINES);kz_tame_bracket(x,y,z,r);glEnd();
+        }
+        if(kz_tame_marker_owner(s->companion.slot)==(int)p){
+            const unsigned char *a=main_character_data[s->companion.slot];
+            const float x=kz_tame_float(a),y=kz_tame_float(a+4);
+            const float z=kz_tame_float(a+8)+a[175]+.85f;
+            for(unsigned pass=0;pass<2;pass++){
+                const float k=pass?.52f:.64f;
+                if(pass)glColor3ubv(palette[p]);else glColor3ub(25,18,13);
+                glBegin(GL_TRIANGLE_FAN);
+                kz_tame_vertex(x,y,z,0,0);
+                kz_tame_vertex(x,y,z,0,k*.23f);
+                kz_tame_vertex(x,y,z,-k*.58f,k*.55f);
+                kz_tame_vertex(x,y,z,-k,k*.25f);
+                kz_tame_vertex(x,y,z,-k,-k*.20f);
+                kz_tame_vertex(x,y,z,0,-k*.91f);
+                kz_tame_vertex(x,y,z,k,-k*.20f);
+                kz_tame_vertex(x,y,z,k,k*.25f);
+                kz_tame_vertex(x,y,z,k*.58f,k*.55f);
+                kz_tame_vertex(x,y,z,0,k*.23f);
+                glEnd();
+            }
+            glColor3ub(255,247,220);
+            for(unsigned pip=0;pip<=p;pip++){
+                const float u=((float)pip-.5f*p)*.33f;
+                glBegin(GL_TRIANGLE_STRIP);
+                kz_tame_vertex(x,y,z,u-.09f,-.69f);kz_tame_vertex(x,y,z,u+.09f,-.69f);
+                kz_tame_vertex(x,y,z,u-.09f,-.90f);kz_tame_vertex(x,y,z,u+.09f,-.90f);
+                glEnd();
+            }
+        }
+    }
+    glPopAttrib();
 }

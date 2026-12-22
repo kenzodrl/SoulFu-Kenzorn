@@ -36,6 +36,9 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     const unsigned tougher=qa_tame_actor("CTRANCH",x+.9f,y,z,TEAM_MONSTER);
     const unsigned outsider=qa_tame_actor("CPLAYER",x+1.1f,y,z,TEAM_MONSTER);
     const unsigned wuff=qa_tame_actor("CRAT",x+1.4f,y,z,TEAM_MONSTER);
+    const unsigned off_axis=qa_tame_actor("CRAT",x+.60f,y+1.20f,z,TEAM_MONSTER);
+    kz_tame_input(0,player);
+    if(!kz_tame_players[0].aiming || kz_tame_players[0].preview.slot!=wuff)exit(621);
     unsigned char *w=main_character_data[wuff];
     const unsigned char full=w[80];
     if(!full || w[82]!=full || !kz_tame_check(0,kz_tame_id(player),kz_tame_id(wuff),1) ||
@@ -43,10 +46,15 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
        kz_tame_check(0,kz_tame_id(player),kz_tame_id(outsider),1))exit(604);
     qa_tame_press(0,player);
     if(!kz_tame_players[0].hold.active || kz_tame_players[0].hold.target.slot!=wuff ||
-       !kz_tame_hesitate(wuff) || kz_tame_hesitate(tougher))exit(605);
+       !kz_tame_hesitate(wuff) || kz_tame_hesitate(tougher) || a[65]!=ACTION_MAGIC)exit(605);
+    memcpy(a+120,&zero,4);memcpy(a+124,&unity,4);
+    kz_tame_input(0,player);
+    if(!kz_tame_players[0].hold.active || kz_tame_players[0].hold.target.slot!=wuff)exit(622);
+    memcpy(a+120,&unity,4);memcpy(a+124,&zero,4);
+    obj_destroy(main_character_data[off_axis]);
     ++kz_tame_damage_serial[wuff];
     kz_tame_input(0,player);
-    if(kz_tame_players[0].hold.active || kz_tame_hesitate(wuff) || w[78]!=TEAM_MONSTER)exit(606);
+    if(kz_tame_players[0].hold.active || kz_tame_hesitate(wuff) || w[78]!=TEAM_MONSTER || a[65]==ACTION_MAGIC)exit(606);
     qa_tame_unpress(0,player);
     main_game_frame+=KZ_TAME_RETRY+1;
     qa_tame_press(0,player);
@@ -108,6 +116,8 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     kz_tame_input(1,second);
     if(kz_tame_players[1].companion.slot!=partner || kz_tame_players[0].companion.slot!=tougher ||
        kz_tame_u16(main_character_data[partner]+76)!=second)exit(615);
+    if(kz_tame_marker_owner(tougher)!=0 || kz_tame_marker_owner(partner)!=1 || kz_tame_marker_owner(wuff)!=-1)exit(623);
+    fprintf(trace,"PASS Elf Tame UI: center aim, locked target, animated cast, distinct owner marks and released pet cleared\n");
     qa_tame_unpress(1,second);
     const int room=map_current_room;
     const int dest=qa_passage(trace,player,-1);
