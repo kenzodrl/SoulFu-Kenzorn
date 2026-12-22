@@ -1,8 +1,15 @@
-// Visual-only radial impact sparks (no collision, damage or push).
+// Visual-only impact: expanding ground ring and dust lend scale to the slam.
 int Spawn()
-  int self
+  int self, child
   self = FindSelf()
-  PSPARK.Effect(self.x,self.y,self.z,12,1)
+  PSPARK.Effect(self.x,self.y,self.z,16,3)
+  child = PCHARGE.BallAlphaEffect(self.x,self.y,self.z,3.5,"FILE:LITERING.RGB",195)
+  if(child)
+    child.flags = PART_FLAT_ON | PART_LIGHT_ON
+    child.red = 236
+    child.green = 194
+    child.blue = 126
+    child.timer = 6
+  PlaySound("FILE:BAD4.RAW", 180, 170)
   GoPoof(POOF_SELF)
   return TRUE
-

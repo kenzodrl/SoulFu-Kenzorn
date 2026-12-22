@@ -59,18 +59,37 @@ def write_forms(data, parts):
                             if joint in (0,1,2): y+=round((900 if joint==0 else 340)*envelope);z+=round((1300 if joint==0 else 620)*envelope)
                             if 3<=joint<=8: x=round(x*(1+.09*envelope));z+=round(500*envelope)
                         pack_into(">hhh",f,o,x,y,z)
+                elif action==10:
+                    # Original Dragon has two clawed feet at 18-20-22 and
+                    # 19-21-23. Rake forward with the first, not the jaw.
+                    wind=max(0.,1.-abs(index-2)/3.)
+                    strike=max(0.,1.-abs(index-contact)/4.)
+                    for joint,w in ((18,.32),(20,.70),(22,1.0)):
+                        o=first+6*joint
+                        x,y,z=unpack_from(">hhh",f,o)
+                        x+=round(w*(1600*wind-2100*strike))
+                        y+=round(w*(-1150*wind+4650*strike))
+                        z+=round(w*(2200*wind+360*strike))
+                        pack_into(">hhh",f,o,x,y,z)
+                    for joint,w in ((0,.5),(2,.7),(4,.9),(6,1.),(8,.45),(9,.65),(10,.65)):
+                        o=first+6*joint
+                        x,y,z=unpack_from(">hhh",f,o)
+                        x-=round(650*w*strike)
+                        z-=round(820*w*strike)
+                        pack_into(">hhh",f,o,x,y,z)
                 else:
+                    # Ranged: draw the mouth back, then release the fireball.
                     for joint,w in ((8,.20),(9,.14),(14,.82),(15,1.),(16,.9),(17,.66)):
                         o=first+6*joint
                         x,y,z=unpack_from(">hhh",f,o)
-                        y+=round((1800 if action==10 else 850)*w*envelope)
-                        if action==11 and joint in (16,17):z-=round(1400*w*envelope)
-                        if action==11 and joint in (14,15):z+=round(640*w*envelope)
+                        y+=round(850*w*envelope)
+                        if joint in (16,17):z-=round(1400*w*envelope)
+                        if joint in (14,15):z+=round(640*w*envelope)
                         pack_into(">hhh",f,o,x,y,z)
                 result.append(f)
             return result
         if source=="DRAGON":
-            part(10,strike_frames(10,groups[10],6))
+            part(10,strike_frames(10,(air+air)[2:18],6))
             part(11,strike_frames(11,groups[11],6))
         else:
             # One whole-body bite and a different wide-wing sonic cast.
@@ -84,6 +103,11 @@ def write_forms(data, parts):
         raw=head+model+b"".join(map(scaled,keep))
         _,_,check,_=parts(raw)
         assert {0,1,2,6,7,10,11,20,21,22}<={f[0] for f in check}
+        if source=="DRAGON":
+            claws=[unpack_from(">hhh",frame,first+22*6) for frame in check if frame[0]==10]
+            headpos=[unpack_from(">hhh",frame,first+15*6) for frame in check if frame[0]==10]
+            span=lambda seq,k:max(p[k] for p in seq)-min(p[k] for p in seq)
+            assert span(claws,1)>3000 and span(headpos,1)<800
         (data/(target+".DDD")).write_bytes(raw)
         print(f"{target}: {len(check)} validated native frames")
 

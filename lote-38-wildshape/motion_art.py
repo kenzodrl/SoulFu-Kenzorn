@@ -114,7 +114,13 @@ for name,out_name in (("WUFFANIM","KZDWOLF"),("TRANCH","KZDSPID")):
         assert all(f[3:7]==bytes(4) for f in swipe)
         assert all(at(f,i)==rest[i] for f in swipe for i in (3,28,29))
         assert span(2)>6800 and span(23)>3400 and at(swipe[3],2)[1]>5400
-        frames=[f for f in frames if f[0]!=BASH_R]+swipe
+        # Retain the approved arc but interpolate between key poses: 19 frames.
+        slow=[]
+        for index in range(len(swipe)-1):
+            slow.extend((swipe[index],pose(swipe[index],swipe[index+1],.50,BASH_R,0)))
+        slow.append(swipe[-1])
+        assert len(slow)==19 and slow[-1][7:]==still[7:]
+        frames=[f for f in frames if f[0]!=BASH_R]+slow
     else:
         crouch=groups[BASH_L][2]
         stretch=groups[BASH_L][10]

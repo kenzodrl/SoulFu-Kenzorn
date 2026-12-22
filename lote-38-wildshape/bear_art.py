@@ -2,6 +2,7 @@
 from pathlib import Path
 from struct import pack, pack_into, unpack_from
 import json
+from math import sin, cos, sqrt
 import runpy
 import sys
 
@@ -56,25 +57,39 @@ def rig():
     frames=[f for f in frames if f[0] not in (10,11,20,21,22)]
     # Deliberate silhouette key poses with a planted opposite front paw for
     # the sweep, two raised paws for the impact, and separate jump poses.
+    weights=(.45,.48,1.,0.,.85,.15,.55,.28,.32,.32,.06,.06,
+             .14,.14,.26,.26,.32,.38,.47,.48,.35,.54,.70,1.,1.,1.,1.,1.,0.,0.)
+    def rotate(i,yaw,pitch,sink,shift,pivot,weight=None):
+        x,y,z=bind[i]
+        q,r=y-pivot[0],z-pivot[1]
+        w=weights[i] if weight is None else weight; t,u=pitch*w,yaw*w
+        fwd=q*cos(t)-r*sin(t)
+        up=q*sin(t)+r*cos(t)
+        return (x*cos(u)-fwd*sin(u)+shift*w-x,
+                x*sin(u)+fwd*cos(u)+pivot[0]-y,
+                up+pivot[1]+sink*w-z)
     def sw(t,side,raise_paw,drive):
-        # Strong, broad swipe: crouch through the flank, lean the shoulders and
-        # transfer weight to the planted left forepaw and hind legs. Lead with
-        # the swinging right paw, then carry the chest/head through the arc.
-        side*=1.52; raise_paw*=1.46; drive*=1.44
-        dip=-abs(side)*.16
-        return (10,t,{2:(side,drive,raise_paw),4:(side*.80,drive*.78,raise_paw*.81),
-                      6:(side*.57,drive*.52,raise_paw*.49),8:(side*.34,drive*.27,raise_paw*.26),
-                      9:(side*.12,drive*.13,dip),7:(side*.06,drive*.07,dip*.4),
-                      14:(-side*.12,-drive*.09,dip*.4),15:(-side*.13,-drive*.11,dip*.4),
-                      0:(side*.16,drive*.12,dip),1:(side*.16,drive*.14,dip),
-                      21:(side*.12,drive*.18,dip),22:(side*.26,drive*.24,dip),
-                      23:(side*.40,drive*.35,dip+raise_paw*.12),
-                      24:(side*.48,drive*.36,dip+raise_paw*.18),25:(side*.59,drive*.42,dip+raise_paw*.13),
-                      26:(side*.53,drive*.38,dip+raise_paw*.16),27:(side*.57,drive*.43,dip+raise_paw*.11)})
-    def pairs(action, lift, stretch, trunk, rear=0):
-        if action==11:
-            lift*=1.48; stretch*=1.22; trunk*=1.48
+        # Rotate the whole trunk around the planted hind feet; one forepaw
+        # folds back and then sweeps across the front with the chest.
+        yaw=side*.00023; pitch=raise_paw*.00009
+        d={i:rotate(i,yaw,pitch,-abs(side)*.35,side*.21,(-2100,3200))
+           for i in range(30)}
+        for j,k in ((2,1.),(4,.76),(6,.42),(8,.12)):
+            dx,dy,dz=d[j]
+            d[j]=(dx-side*k*1.35,dy+drive*k*1.55,dz+raise_paw*k*1.80)
+        return (10,t,d)
+    def pairs(action,lift,stretch,trunk,rear=0):
         d={}
+        if action==11:
+            # Rear up on hind feet and slam both paws with the whole chest.
+            pitch=lift*.00026
+            for i in range(30):
+                w={3:1.,5:.85,7:.55,9:.32}.get(i,weights[i])
+                d[i]=rotate(i,0.,pitch,trunk*.39,0.,(-4100,250),w)
+            for j,k in ((2,1.),(3,1.),(4,.8),(5,.8),(6,.45),(7,.45),(8,.16),(9,.16)):
+                dx,dy,dz=d[j]
+                d[j]=(dx,dy+stretch*k*1.35,max(-bind[j][2]+30,dz+lift*k*.34))
+            return (11,0,d)
         for a,b,c,e in ((2,4,6,8),(3,5,7,9)):
             for j,k in ((a,1.),(b,.83),(c,.52),(e,.35)):
                 d[j]=(0,stretch*k,lift*k+trunk*.20)
@@ -84,9 +99,6 @@ def rig():
             d[j]=(0,-stretch*.21,rear)
         for j in (10,11,12,13):
             d[j]=(0,-stretch*.13,rear*.58)
-        if action==11:
-            for j,k in ((0,.25),(1,.30),(21,.46),(16,.16),(17,.12),(18,.08),(19,.13),(20,.12)):
-                d[j]=(0,stretch*k*.22,trunk*k)
         return (action,0,d)
     # Contact must stay at ticks 7/13, and recovery at 34 ticks as before.
     sway=[sw(0,*v) for v in [
@@ -109,6 +121,13 @@ def rig():
                    for action,_,_ in custom]
     first=7+22*6
     old=[unpack_from(">hhh",still,first+6*i) for i in range(30)]
+    # Skinning basis tracks the actual bones instead of the old Wuff pose.
+    links=[unpack_from(">BHH",base,len(base)-110+5*i)[1:] for i in range(22)]
+    def norm(vec):
+        length=sqrt(sum(v*v for v in vec))
+        return tuple(v/max(length,1.) for v in vec)
+    def diff(a,b):return tuple(x-y for x,y in zip(a,b))
+    def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
     out=[]
     for ix,f in enumerate(frames):
         b=bytearray(f)
@@ -120,6 +139,18 @@ def rig():
             p=[round(target[k]+(v[k]-old[i][k])*weights[k]) for k in range(3)]
             delta=offsets.get(i,(0,0,0))
             pack_into(">hhh",b,first+6*i,*sculpt(*(p[k]+delta[k] for k in range(3))))
+        joints=[unpack_from(">hhh",b,first+6*i) for i in range(30)]
+        for k,(lo,hi) in enumerate(links):
+            src=norm(diff(old[hi],old[lo]))
+            dst=norm(diff(joints[hi],joints[lo]))
+            v=cross(src,dst)
+            denom=1.+sum(a*c for a,c in zip(src,dst))
+            off=7+6*k
+            n=unpack_from(">hhh",still,off)
+            if denom>.05 and any(v):
+                u=cross(v,n); vv=cross(v,u)
+                n=tuple(max(-32768,min(32767,round(a+c+d/denom))) for a,c,d in zip(n,u,vv))
+                pack_into(">hhh",b,off,*n)
         # All poses have a stable custom contact footprint, not the old Wuff shadow lobes.
         out.append(b[:first+30*6]+shadow_layer())
     # One simple circular texture (SHADCIR at index 0), parsed by both graphics modes.
@@ -190,6 +221,13 @@ new=head+base+b"".join(frames)
 h,_,test,shapes=parts(new)
 assert len(test)==len(frames) and shapes==[(30,22)]
 assert all(any(f[0]==a for f in test) for a in (1,2,10,11,20,21,22))
+# Measure the actual in-game bones rather than only checking frame names.
+def span(action,joint,axis):
+    values=[unpack_from(">hhh",f,7+22*6+6*joint)[axis] for f in test if f[0]==action]
+    return max(values)-min(values)
+assert span(10,2,0)>7000 and span(10,23,0)>2000
+assert span(11,2,2)>5500 and span(11,3,2)>5500
+assert span(11,28,2)==span(11,29,2)==0
 (data/"KZDBEAR.DDD").write_bytes(new)
 # "=" is the native keyed-sprite prefix. It turns the top-left fur color
 # into transparent black, which leaves angular holes across the solid mesh.

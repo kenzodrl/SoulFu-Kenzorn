@@ -265,7 +265,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
     if(!form || !a[82] || kz_tame_u16(a+42) || (a[65]!=expected && !airborne_pounce)){
         s->attack=0;return;
     }
-    const unsigned contact=attack==6?4u:attack==7?5u:attack==8?6u:attack==9?6u:attack==4?13u:attack==5?7u:attack==2?5u:attack==3?8u:3u;
+    const unsigned contact=attack==6?4u:attack==7?5u:attack==8?6u:attack==9?6u:attack==4?13u:attack==5?7u:attack==2?5u:attack==3?8u:6u;
     if(age<contact)return;
     if(attack==3){
         s->attack=0;
@@ -420,12 +420,17 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
         memcpy(a+24,&vx,4);memcpy(a+28,&vy,4);memcpy(a+32,&vz,4);
         return 1;
     }
-    if(b>=2 || (s->hit_cooldown && main_game_frame-s->strike<(form==KZ_DRACO?40u:form==KZ_BEAR?34u:form==KZ_BAT?21u:a[219]?27u:form==KZ_WOLF?14u:25u)))return 1;
+    if(b>=2 || (s->hit_cooldown && main_game_frame-s->strike<(form==KZ_DRACO?40u:form==KZ_BEAR?34u:form==KZ_BAT?21u:a[219]?27u:form==KZ_WOLF?19u:25u)))return 1;
     s->hit_cooldown=1;s->strike=main_game_frame;
     s->attack=form==KZ_BAT?(b==0?6:7):form==KZ_DRACO?(b==0?8:9):form==KZ_BEAR?(b==0?5:4):b==0?2:form==KZ_SPIDER?3:1;
     if(s->attack==2 && form==KZ_WOLF)a[219]=1;
     a[65]=(s->attack==2 || s->attack==5 || s->attack==6 || s->attack==8)?ACTION_BASH_LEFT:ACTION_BASH_RIGHT;
     a[66]=ACTION_STAND;
+    if(s->attack==6){
+        // A forward swoop, without changing native hover height or collision.
+        vx=kz_tame_float(a+120)*.53f;vy=kz_tame_float(a+124)*.53f;
+        memcpy(a+24,&vx,4);memcpy(a+28,&vy,4);
+    }
     if(s->attack==2){
         const float thrust=form==KZ_BAT?.71f:form==KZ_WOLF?.79f:.63f;
         vx=kz_tame_float(a+120)*thrust;vy=kz_tame_float(a+124)*thrust;vz=form==KZ_BAT?0.f:form==KZ_WOLF?.41f:.51f;

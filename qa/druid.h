@@ -98,6 +98,9 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT || enemy[82]!=99)exit(633);
     main_game_frame+=3;
     kz_druid_strike(kz_druid_p,id);
+    if(enemy[82]!=99)exit(634);
+    main_game_frame+=3;
+    kz_druid_strike(kz_druid_p,id);
     if(enemy[82]!=96 || a[243]!=(136|2))exit(634);
     kz_druid_strike(kz_druid_p,id);
     if(enemy[82]!=96)exit(635);
@@ -315,10 +318,25 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         a[65]=a[66]=ACTION_STAND;
         kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
         if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(680);
+        if(form==4 && kz_tame_float(a+24)<.45f)exit(680); // distinct bite swoop
         main_game_frame+=form==4?4:6;
         kz_druid_strike(kz_druid_p,id);
         if(main_character_data[near_id][82]>=hit)exit(681);
         if(main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99)exit(682);
+        if(form==5){
+            // The original fireball explodes on terrain as well as on contact.
+            for(unsigned k=0;k<5;k++)main_character_data[foes[k]][82]=99;
+            main_game_frame+=60;a[65]=a[66]=ACTION_STAND;
+            if(!kz_druid_button(id,BUTTON_PRESS,1))exit(750);
+            main_game_frame+=6;kz_druid_strike(kz_druid_p,id);
+            shot=qa_druid_airshot();
+            memcpy(shot,main_character_data[near_id],12);
+            shot[67]=EVENT_HIT_WALL;
+            fast_run_script(kz_lookup((const KzByte*)"KZDAIR\0",SDF_FILE_IS_RUN),FAST_FUNCTION_EVENT,shot);
+            if(main_character_data[near_id][82]>=99 || main_character_data[side][82]>=99 ||
+               main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99 || main_character_data[far_id][82]!=99)exit(751);
+            fprintf(trace,"PASS Draco fireball terrain explosion hits clustered hostiles, not allies or distant actors\n");
+        }
         for(unsigned k=0;k<5;k++)obj_destroy(main_character_data[foes[k]]);
         memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
         fprintf(trace,"PASS Wildshape late form=%u attack respects hostile target and single hit\n",form);
@@ -342,7 +360,7 @@ static void qa_druid_armored(FILE *trace,unsigned id){
     const float zero=0.f,fwd=1.f;
     const unsigned char hp=a[82];
     const unsigned expected[5][2]={{4,2},{2,2},{4,4},{3,3},{5,4}};
-    const unsigned contact[5][2]={{5,3},{5,8},{7,13},{4,5},{6,6}};
+    const unsigned contact[5][2]={{5,6},{5,8},{7,13},{4,5},{6,6}};
     unsigned char *web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
     if(!web_script)exit(687);
     a[86]=50;
