@@ -238,7 +238,7 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         const unsigned side=qa_tame_actor("CRAT",x+2.4f,y-1.25f,z,TEAM_MONSTER);
         const unsigned rear=qa_tame_actor("CRAT",x-2.2f,y,z,TEAM_MONSTER);
         const unsigned ally=qa_tame_actor("CRAT",x+2.0f,y+.90f,z,TEAM_GOOD);
-        const unsigned far_id=qa_tame_actor("CRAT",x+5.8f,y,z,TEAM_MONSTER);
+        const unsigned far_id=qa_tame_actor("CRAT",x+8.0f,y,z,TEAM_MONSTER);
         const unsigned foes[]={near_id,side,rear,ally,far_id};
         for(unsigned k=0;k<5;k++){
             unsigned char *c=main_character_data[foes[k]];
@@ -248,7 +248,7 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         a[65]=a[66]=ACTION_STAND;
         kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
         if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(675);
-        main_game_frame+=form==4?5:12;
+        main_game_frame+=form==4?5:6;
         kz_druid_strike(kz_druid_p,id);
         const unsigned hit=main_character_data[near_id][82];
         if(hit>=99 || main_character_data[rear][82]!=99 || main_character_data[ally][82]!=99 || main_character_data[far_id][82]!=99)exit(676);
@@ -259,7 +259,7 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         a[65]=a[66]=ACTION_STAND;
         kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
         if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(680);
-        main_game_frame+=form==4?4:9;
+        main_game_frame+=form==4?4:6;
         kz_druid_strike(kz_druid_p,id);
         if(main_character_data[near_id][82]>=hit)exit(681);
         if(main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99)exit(682);
@@ -282,7 +282,7 @@ static void qa_druid_armored(FILE *trace,unsigned id){
     const float zero=0.f,fwd=1.f;
     const unsigned char hp=a[82];
     const unsigned expected[5][2]={{4,2},{2,2},{3,3},{1,1},{3,2}};
-    const unsigned contact[5][2]={{5,3},{5,8},{7,13},{4,5},{9,12}};
+    const unsigned contact[5][2]={{5,3},{5,8},{7,13},{4,5},{6,6}};
     unsigned char *web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
     if(!web_script)exit(687);
     a[86]=50;

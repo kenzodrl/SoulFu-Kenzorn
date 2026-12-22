@@ -143,7 +143,7 @@ static int kz_druid_can_hit(const unsigned char *a,const unsigned char *b,
     const float front=dx*kz_tame_float(a+120)+dy*kz_tame_float(a+124);
     *d=dx*dx+dy*dy;
     // Clip the actual target collider against the strike's front cone, not just its center.
-    const float vertical=(form==KZ_BAT || form==KZ_DRACO)?4.0f:attack==2?2.8f:2.1f;
+    const float vertical=(form==KZ_BAT || form==KZ_DRACO)?4.5f:form==KZ_WOLF || form==KZ_SPIDER?3.8f:3.0f;
     if(*d>reach*reach || fabsf(dz)>vertical ||
        front<-.10f || front+radius<(attack==2?(form==KZ_WOLF?.82f:.65f):.08f)*sqrtf(*d))return 0;
     for(int n=1;n<5;n++){
@@ -163,11 +163,16 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
     unsigned char *a=main_character_data[id];
     const unsigned form=a[KZ_FORM_BYTE],attack=s->attack;
     const unsigned age=main_game_frame-s->strike;
-    if(!form || !a[82] || kz_tame_u16(a+42) ||
-       a[65]!=((attack==2 || attack==5 || attack==6 || attack==8)?ACTION_BASH_LEFT:ACTION_BASH_RIGHT)){
+    const int expected=(attack==2 || attack==5 || attack==6 || attack==8)?ACTION_BASH_LEFT:ACTION_BASH_RIGHT;
+    // A pounce can enter the native airborne animation before the contact
+    // tick. Retain just that committed attack, never an unrelated jump.
+    const int airborne_pounce=attack==2 && age<=17u &&
+        (a[65]==ACTION_JUMP_BEGIN || a[65]==ACTION_JUMP || a[65]==ACTION_JUMP_END) &&
+        (kz_tame_u16(a+60)&CHAR_FALL_ON);
+    if(!form || !a[82] || kz_tame_u16(a+42) || (a[65]!=expected && !airborne_pounce)){
         s->attack=0;return;
     }
-    const unsigned contact=attack==6?4u:attack==7?5u:attack==8?9u:attack==9?12u:attack==4?13u:attack==5?7u:attack==2?5u:attack==3?8u:3u;
+    const unsigned contact=attack==6?4u:attack==7?5u:attack==8?6u:attack==9?6u:attack==4?13u:attack==5?7u:attack==2?5u:attack==3?8u:3u;
     if(age<contact)return;
     if(attack==3){
         s->attack=0;
@@ -210,11 +215,11 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
             if(c[78]!=TEAM_MONSTER || !c[82])continue;
             const float dx=kz_tame_float(c)-x,dy=kz_tame_float(c+4)-y;
             const float dz=kz_tame_float(c+8)-z;
-            if(fabsf(dz)>(draco?5.2f:2.8f))continue;
+            if(fabsf(dz)>(draco?7.5f:2.8f))continue;
             if(draco){
                 const float fx=kz_tame_float(a+120),fy=kz_tame_float(a+124);
-                const float ex=dx-2.4f*fx,ey=dy-2.4f*fy;
-                if(dx*fx+dy*fy<=0.f || ex*ex+ey*ey>9.61f)continue;
+                const float ex=dx-4.0f*fx,ey=dy-4.0f*fy;
+                if(dx*fx+dy*fy<=0.f || ex*ex+ey*ey>12.25f)continue;
             }else if(dx*dx+dy*dy>12.25f)continue;
             int blocked=0;
             for(int n=1;n<5;n++){

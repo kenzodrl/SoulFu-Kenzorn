@@ -93,11 +93,11 @@ static void qa_druid_motion(FILE *log,int id){
                 unsigned char *q=main_character_data[near_id];
                 // Supply a movement goal, never a new position. The engine
                 // handles speed, facing, knockback, stun, reach and recovery.
-                float reach=form==2 && side==1?5.5f:form==5 && side==1?3.0f:2.5f;
+                float reach=form==2 && side==1?5.5f:form==5 && side==1?5.2f:2.5f;
                 if(best>reach*reach)memcpy(hero+12,q,8);else memcpy(hero+12,hero,8);
                 memset(hero+176,0,2);
-                if(best<(form==2 && side==1?64.f:20.25f))opportunities++;
-                if(tick%3==1 && best<(form==2 && side==1?64.f:20.25f)){
+                if(best<((form==2||form==5) && side==1?64.f:20.25f))opportunities++;
+                if(tick%3==1 && best<((form==2||form==5) && side==1?64.f:20.25f)){
                     const unsigned before=kz_druid_p[0].strike;
                     character_button_function(id,BUTTON_PRESS,side,0);attacked=1;
                     if(before!=kz_druid_p[0].strike)started++;
@@ -108,7 +108,7 @@ static void qa_druid_motion(FILE *log,int id){
                 // The normal input loop delivers deferred animal hit contacts.
                 // This synthetic motion loop calls that same contact routine before updating actors.
                 const unsigned attack=kz_druid_p[0].attack;
-                const unsigned contact=attack==6?4u:attack==7?5u:attack==8?9u:attack==9?12u:
+                const unsigned contact=attack==6?4u:attack==7?5u:attack==8?6u:attack==9?6u:
                                        attack==4?13u:attack==5?7u:attack==2?5u:attack==3?8u:3u;
                 if(attack && main_game_frame-kz_druid_p[0].strike>=contact && last_contact!=kz_druid_p[0].strike){
                     last_contact=kz_druid_p[0].strike;contacts++;
@@ -236,7 +236,7 @@ static void qa_soldier_elf_motion(FILE *log,int id){
             }
             character_bone_frame_all();next_random=(base+333)%max_random;
             int first=0,received=0,dealt=0,steps=0,kills=0,dead=0,prior=hp,spent=0;
-            int held=-1,side=elf?0:1,attempts=0,started=0,opportunity=0;
+            int held=-1,side=elf?0:1,attempts=0,started=0,opportunity=0,press_left=0,press_right=0;
             float walk=0.f,foe_dist=0.f;
             for(int tick=1;tick<=limit;tick++){
                 int near_id=-1;float best=1e9f;
@@ -252,14 +252,15 @@ static void qa_soldier_elf_motion(FILE *log,int id){
                 memset(hero+176,0,2);
                 // Geometric range window is a proxy, not guaranteed contact.
                 if(best<(elf?256.f:20.25f) && (elf || dz<3.0f))opportunity++;
+                const unsigned action=hero[65],left_timer=kz_tame_u16(hero+194),right_timer=kz_tame_u16(hero+196);
                 if(tick%3==1 && best<(elf?256.f:20.25f)){
-                    const unsigned action=hero[65];
+                    // Alternate legal hand inputs even when the engine queues
+                    // the animation until its next update. Prefer a ready hand.
+                    if(dual && kz_tame_u16(hero+194+side*2) && !kz_tame_u16(hero+194+(1-side)*2))side=1-side;
                     character_button_function(id,BUTTON_PRESS,side,0);
                     held=side;attempts++;
-                    if((action==ACTION_STAND||action==ACTION_WALK)&&hero[65]!=action&&hero[65]!=ACTION_WALK&&hero[65]!=ACTION_STAND){
-                        started++;
-                        if(dual)side=1-side;
-                    }
+                    if(side)press_right++;else press_left++;
+                    if(dual)side=1-side;
                 }else if(tick%3==2 && held>=0){
                     character_button_function(id,BUTTON_UNPRESS,held,0);held=-1;
                 }
@@ -267,6 +268,9 @@ static void qa_soldier_elf_motion(FILE *log,int id){
                 character_update_all();character_collide_all();particle_update_all();
                 character_bone_frame_all();character_refresh_items_all();main_game_frame++;
                 steps=tick;
+                const unsigned next_action=hero[65];
+                if(kz_tame_u16(hero+194)>left_timer || kz_tame_u16(hero+196)>right_timer ||
+                   ((next_action>=ACTION_BASH_LEFT && next_action<=ACTION_SLASH_RIGHT) && next_action!=action))started++;
                 for(int i=0;i<count;i++)if(remain[i]){
                     unsigned char *victim=main_character_data[foe[i]];
                     const int active=main_character_on[foe[i]],life=active?victim[82]:0;
@@ -292,8 +296,8 @@ static void qa_soldier_elf_motion(FILE *log,int id){
                 if(kills==count)break;
             }
             if(!steps||!isfinite(walk)||!isfinite(foe_dist))exit(699);
-            fprintf(log,"SE_MOTION layout=%s seed=%d kit=%s str=%d dex=%d armor=%d left=%d right=%d hp=%d enemy_hp=%d ticks=%d first=%d damage=%d incoming=%d targets=%d kills=%d dead=%d opportunity=%d attempts=%d started=%d spent=%d walk=%.2f enemy_move=%.2f\n",
-                opponents[layout],seed,kitname[kit],str,dex,tier+1,left,right,hp,initial,steps,first,dealt,received,faced[0]+faced[1]+faced[2],kills,dead,opportunity,attempts,started,spent,walk,foe_dist);
+            fprintf(log,"SE_MOTION layout=%s seed=%d kit=%s str=%d dex=%d armor=%d left=%d right=%d hp=%d enemy_hp=%d ticks=%d first=%d damage=%d incoming=%d targets=%d kills=%d dead=%d opportunity=%d attempts=%d started=%d press_left=%d press_right=%d spent=%d walk=%.2f enemy_move=%.2f\n",
+                opponents[layout],seed,kitname[kit],str,dex,tier+1,left,right,hp,initial,steps,first,dealt,received,faced[0]+faced[1]+faced[2],kills,dead,opportunity,attempts,started,press_left,press_right,spent,walk,foe_dist);
             fflush(log);samples++;
         }
     }
