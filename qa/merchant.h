@@ -111,14 +111,19 @@ static void qa_ranged_compare(FILE *trace,int id) {
         s[31],s[30],s[72],s[73],s[74],s[75],a[204],a[73],a[88],a[225],a[243],s[43],s[44],s[45]);
     fflush(trace);
     qa_image("ranged-sniper-debug.bmp");
-    if(s[31]!=132 || s[30]!=1 || s[72]!=7 || s[73]!=9 || s[74]!=4) exit(561);
+    if(s[31]!=132 || s[30]!=1 || s[72]!=11 || s[73]!=13 || s[74]!=4) exit(561);
+    a[88]=30;
+    qa_range_pick(s,w,5,1);
+    if(s[31]!=132 || s[30]!=1 || s[72]!=7 || s[73]!=9 || s[74]!=4)exit(561);
+    a[88]=50;
+    qa_range_pick(s,w,5,1);
     qa_image("ranged-sniper-bag.bmp");
     a[225]=8; a[243]=132;
     qa_range_pick(s,w,5,1);
-    if(s[31]!=8 || s[30]!=1 || s[72]!=2 || s[73]!=4 || s[74]!=9) exit(562);
+    if(s[31]!=8 || s[30]!=1 || s[72]!=2 || s[73]!=4 || s[74]!=13) exit(562);
     s[140]=133; s[15]=0;
     qa_range_pick(s,w,8,0);
-    if(s[31]!=133 || s[30]!=1 || s[72]!=6 || s[73]!=6 || s[74]!=9) exit(563);
+    if(s[31]!=133 || s[30]!=1 || s[72]!=6 || s[73]!=6 || s[74]!=13) exit(563);
     qa_image("ranged-bazooka-shop-compact.bmp");
     a[73]=7;
     qa_range_pick(s,w,8,0);
@@ -158,7 +163,7 @@ static void qa_ranged_compare(FILE *trace,int id) {
     if(a[225]!=134 || a[242]!=60 || a[243]!=right || s[29]!=merchant || kz_word(a+188)!=cash)exit(573);
     fprintf(trace,"PASS Wildwood preview: 9-11 vs Long Bow 7-9 at equal DEX50 and DEX40 requirement\n");fflush(trace);
     a[86]=strength;a[87]=dex;a[88]=intel;a[242]=left;a[225]=bag;s[140]=stock;s[15]=flag;
-    fprintf(trace,"PASS ranged comparison: Gonne 2-4, Sniper 7-9, Bazooka 6, bow damage and requirements use DEX not STR, no mutation\n");fflush(trace);
+    fprintf(trace,"PASS ranged comparison: Gonne 2-4, Sniper 7-9 at INT30 / 11-13 at INT50, Bazooka 6, bow damage and requirements use DEX not STR, no mutation\n");fflush(trace);
 }
 static void qa_town_buy(FILE *trace,int id) {
     unsigned char *a=main_character_data[id];

@@ -180,7 +180,7 @@ static void qa_guns(FILE *log,int id) {
     // weaknesses. Test the same visible projectiles used above.
     for(int n=0;n<4;n++){
         const int edge[4]={10,4,50,252},fire[4]={8,4,50,252};
-        const int least[4]={7,8,1,12},most[4]={9,10,1,14},splash[4]={5,6,1,14};
+        const int least[4]={21,12,1,16},most[4]={23,14,1,18},splash[4]={5,6,1,14};
         for(int i=0;i<2;i++){
             unsigned char *t=targets[i];
             t[82]=40;t[81]=0;t[97]=edge[n];t[100]=fire[n];
