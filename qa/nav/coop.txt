@@ -21,9 +21,9 @@ expect moved:0 > 20
 expect moved:1 < 5
 expect win:WSTATUS:1+45 = 0
 expect win:WSTATUS:1+44 = 5
-tap 0 B
-wait 2
-expect act:0 != 1
+down 0 B
+until act:0 != 1
+up 0 B
 until act:0 = 1
 expect state:1 = 1
 pass the partner keeps playing

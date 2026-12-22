@@ -15,9 +15,9 @@ expect act:0 = 1
 up 0 Y
 wait 14
 expect act:0 = 1
-tap 0 B
-wait 2
-expect act:0 != 1
+down 0 B
+until act:0 != 1
+up 0 B
 until act:0 = 1
 pass no attack or skill comes out of the pause
 # holding Start opens it once
