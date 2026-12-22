@@ -8,7 +8,7 @@ static void qa_druid_select(unsigned id,float direction) {
     main_game_frame+=KZ_SHAPE_HOLD;
     player_device_xy[0][0]=direction;
     kz_druid_input(0,id);
-    if(!a[218] && direction && kz_druid_read(id,0)!=(direction<0?KZ_WOLF:KZ_SPIDER))exit(625);
+    if(!a[218] && kz_druid_read(id,0)!=(direction<0?KZ_WOLF:direction>0?KZ_SPIDER:0))exit(625);
     player_device_button_unpressed[0][3]=1;
     kz_druid_input(0,id);
     player_device_xy[0][0]=0.f;
@@ -17,6 +17,32 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     unsigned char *a=main_character_data[id];
     const unsigned hp=a[82],armor=a[247],weapon=a[243],dex=a[87],mana=a[85];
     const int saved_def=(signed char)a[97];
+    unsigned char original_bag[16];
+    memcpy(original_bag,a+224,sizeof original_bag);
+    if(a[224]!=2 || a[244]!=KZ_JUMP || a[KZ_SHAPE_SLOT]!=0 ||
+       kz_druid_read(id,4)!=1 ||
+       !kz_lookup((const KzByte*)"=IDRUID",SDF_FILE_IS_RGB))exit(647);
+    // A full legacy bag must not lose the original action or any item.
+    memset(a+224,129,sizeof original_bag);a[KZ_SHAPE_SLOT]=2;
+    if(kz_druid_wheel_slot(a) || a[KZ_SHAPE_SLOT]!=2 || kz_druid_read(id,4)!=0)exit(648);
+    a[239]=0;
+    if(!kz_druid_wheel_slot(a) || a[KZ_SHAPE_SLOT] || a[239]!=2 || a[238]!=129)exit(649);
+    memcpy(a+224,original_bag,sizeof original_bag);
+    // Brief press and neutral release are safe; the class action is not Talk.
+    kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+    a[65]=a[66]=ACTION_STAND;
+    player_device_xy[0][0]=-1.f;
+    player_device_button_pressed[0][KZ_SHAPE_BUTTON]=1;
+    kz_druid_input(0,id);
+    player_device_button_unpressed[0][KZ_SHAPE_BUTTON]=1;
+    kz_druid_input(0,id);
+    if(a[218] || player_device_button_pressed[0][KZ_SHAPE_BUTTON] ||
+       player_device_button_unpressed[0][KZ_SHAPE_BUTTON])exit(650);
+    player_device_xy[0][0]=0.f;
+    qa_druid_select(id,0.f);
+    if(a[218])exit(651);
+    fprintf(trace,"PASS Wildshape Special II: separate from Talk and Jump, no tap cast, safe legacy bag migration\n");
+    fflush(trace);
     a[86]=13;
     qa_druid_select(id,1.f);
     if(a[218]!=KZ_HUMAN)exit(626);

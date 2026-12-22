@@ -91,6 +91,12 @@ sub(p,"int ButtonEvent()\n  STANDARD.ButtonEvent()",
   STANDARD.ButtonEvent()''')
 # For stale equipped shields: keep ownership, but ignore stats, visuals and block
 # input. Choosing the item in the tools remains possible to move/sell it.
+# New characters carry Talk in their bag. Existing saves migrate in the
+# controller path, including saves with a nonstandard item in that slot.
+sub(data/"CPLAYER.SRC", "    self.item01 = ITEM_HEAL\n    self.item02 = ITEM_FOOD",
+    "    self.eqspec2 = ITEM_NONE\n    self.item00 = ITEM_TALK\n"
+    "    self.item01 = ITEM_HEAL\n    self.item02 = ITEM_FOOD")
+
 p=data/"WSTATUS.SRC"
 anchor="  // Check for transfering unsellable/undroppable items 'tween characters..."
 sub(p,anchor,'''  if(!KZDRUID.EquipOkay(binding, value1, icon2))
@@ -101,6 +107,12 @@ sub(p,anchor,'''  if(!KZDRUID.EquipOkay(binding, value1, icon2))
 '''+anchor)
 sub(p,"      KZPRITES.Draw(self, binding)",
     "      KZPRITES.Draw(self, binding)\n    if(binding.class == CLASS_DRUID && !gem0 && !gem3)\n      KZDRUID.Draw(self, binding)")
+# Show the class action in the same control position as other Specials,
+# with the existing Druid icon. No registration or fake item required.
+sub(p, "  // Get the image...  Some slots have special images...",
+    '  if(icon_index == 245 && binding.class == CLASS_DRUID && item_type == ITEM_NONE)\n'
+    '    return KZDRUID.AbilityIcon(x, y)\n\n'
+    "  // Get the image...  Some slots have special images...")
 p=data/"INONE.SRC"
 sub(p,"if(self.str >= min_str && self.dex >= min_dex && self.int >= min_int && self.manamax >= min_mana)",
       "if(self.str >= min_str && self.dex >= min_dex && self.int >= min_int && self.manamax >= min_mana && KZDRUID.EquipOkay(self, item_type, offset))")

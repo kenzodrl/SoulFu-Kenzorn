@@ -1,6 +1,6 @@
 // Druid stays CPLAYER, with the original inventory, team and save identity.
 #include "kz_druid_form.h"
-enum { KZ_DRUID=8, KZ_FORM_BYTE=218, KZ_TALK=2, KZ_JUMP=1 };
+enum { KZ_DRUID=8, KZ_FORM_BYTE=218, KZ_SHAPE_BUTTON=3, KZ_SHAPE_SLOT=245, KZ_JUMP=1 };
 typedef struct {
     uint32_t generation, pressed, reverted, strike;
     unsigned char attack; // 1 = normal, 2 = pounce; cleared on impact/interruption.
@@ -61,6 +61,16 @@ static int kz_druid_choose(unsigned p,unsigned id,int form) {
     return 1;
 }
 static void kz_druid_strike(KzDruidInput *s,unsigned id);
+// Wildshape is a class action, not an item ID. Keep the existing save
+// layout and move legacy Special II equipment without overwriting the bag.
+static int kz_druid_wheel_slot(unsigned char *c) {
+    if(!c[KZ_SHAPE_SLOT])return 1;
+    for(unsigned i=224;i<240;i++)if(!c[i]){
+        c[i]=c[KZ_SHAPE_SLOT];c[KZ_SHAPE_SLOT]=0;
+        return 1;
+    }
+    return 0;
+}
 static int kz_druid_input(unsigned p,unsigned id) {
     KzDruidInput *s=kz_druid_p+p;
     if(!kz_druid_actor(id)){memset(s,0,sizeof *s);return 0;}
@@ -83,11 +93,10 @@ static int kz_druid_input(unsigned p,unsigned id) {
        !player_device_type[p] || !kz_druid_stable(c)){
         s->active=0;return 0;
     }
-    // Talk remains available as a short tap in human form. No global item
-    // registry slot is reused and other classes keep the original behavior.
-    unsigned b=4;
-    for(unsigned n=2;n<4;n++)if(c[242+n]==KZ_TALK){b=n;break;}
-    if(b==4){s->active=0;return 0;}
+    // Special II is reserved for this class only. A completely full legacy
+    // bag leaves its old item usable until the player makes space.
+    if(!kz_druid_wheel_slot(c)){s->active=0;return 0;}
+    const unsigned b=KZ_SHAPE_BUTTON;
     if(s->active && s->button!=b)s->active=0;
     unsigned pressed=player_device_button_pressed[p][b],released=player_device_button_unpressed[p][b];
     player_device_button_pressed[p][b]=player_device_button_unpressed[p][b]=0;
@@ -98,20 +107,19 @@ static int kz_druid_input(unsigned p,unsigned id) {
     const int open=!c[KZ_FORM_BYTE] && main_game_frame-s->pressed>=KZ_SHAPE_HOLD;
     if(open){
         const float dx=player_device_xy[p][0];
-        if(dx<-.32f)s->focus=KZ_WOLF;
-        if(dx>.32f)s->focus=KZ_SPIDER;
+        s->focus=dx<-.32f?KZ_WOLF:dx>.32f?KZ_SPIDER:0;
     }
     if(released){
         s->active=0;
         if(c[KZ_FORM_BYTE])kz_druid_choose(p,id,KZ_HUMAN);
         else if(open){if(s->focus)kz_druid_choose(p,id,s->focus);}
-        else {player_device_button_pressed[p][b]=1;player_device_button_unpressed[p][b]=1;}
         return 0;
     }
     return open;
 }
 static int kz_druid_read(unsigned id,int mode) {
     if(!kz_druid_actor(id))return -1;
+    if(mode==4)return !main_character_data[id][KZ_SHAPE_SLOT];
     for(int p=0;p<MAX_LOCAL_PLAYER;p++){
         const KzDruidInput *s=kz_druid_p+p;
         if(local_player_character[p]!=id || !s->active || s->actor!=id ||

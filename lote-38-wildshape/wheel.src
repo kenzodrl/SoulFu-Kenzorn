@@ -3,14 +3,27 @@ int Shield(int item)
   return (item == ITEM_SHIELD || item == ITEM_MIRROR_SHIELD)
 
 int EquipOkay(int actor, int item, int slot)
-  if(actor && actor.class == CLASS_DRUID && slot >= 242 && slot <= 248)
+  if(!actor)
+    return TRUE
+  if(actor.class == CLASS_DRUID && slot >= 242 && slot <= 248)
     if(Shield(item))
       LocalMessage("Druid", "Druids cannot equip shields.")
       return FALSE
+    if(slot == 245 && item != ITEM_NONE)
+      LocalMessage("Druid", "Special II is reserved for Wildshape.")
+      return FALSE
   return TRUE
 
+int AbilityIcon(float x, float y)
+  WindowMegaImage(x,y,x+3.0,y,x+3.0,y+3.0,x,y+3.0,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=IDRUID.RGB")
+  WindowImage(x,y,3.0,3.0,NULL,"Wildshape",0)
+  return FALSE
+
+int Caption(int color, float x, float y, int text)
+  WindowString(color,x-(StringLength(text)*0.5),y,text)
+
 int Draw(int panel, int actor)
-  int id, pick, previous, scale, tint
+  int id, pick, previous, scale, left, right
   float x, y, u
   id = FindIndex(actor)
   pick = SystemGet(SYS_DRUIDFORM,id,0)
@@ -22,20 +35,27 @@ int Draw(int panel, int actor)
   previous = SystemGet(SYS_WINDOWSCALE,0,0)
   u = 6.0+(scale/600.0)
   SystemSet(SYS_WINDOWSCALE,0,0,scale)
-  WindowBorder(FALSE,(x-panel.x)/u-11,(y-panel.y)/u-2.5,22,6,BORDER_FULL)
-  WindowString(WHITE,7.0,0.2,"Wildshape")
-  tint = WHITE
+  WindowBorder(FALSE,(x-panel.x)/u,(y-panel.y)/u,-3,-3,BORDER_NONE)
+  WindowMegaImage(-11.5,-11.5,11.5,-11.5,11.5,11.5,-11.5,11.5,0.0,0.0,1.0,1.0,WHITE,ALPHA_TRANS+210,"FILE:=KPFRAME.RGB")
+  WindowMegaImage(-1.9,-5.2,1.9,-5.2,1.9,-1.4,-1.9,-1.4,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=IDRUID.RGB")
+  Caption(WHITE,0.0,-7.4,"Wildshape")
+  left = WHITE
+  right = WHITE
   if(pick == 1)
-    tint = 16769024
-  WindowString(tint,1.0,2.0,"< Wolf")
-  tint = WHITE
+    left = 16769024
   if(pick == 2)
-    tint = 16769024
+    right = 16769024
+  if(actor.str < 13)
+    left = 11184810
   if(actor.str < 20)
-    tint = 11184810
-  WindowString(tint,12.0,2.0,"Spider >")
-  if(actor.str < 20)
-    WindowString(11184810,12.0,3.5,"20 STR")
-  WindowString(WHITE,1.0,4.6,"Release to change")
+    right = 11184810
+  Caption(left,-5.7,0.0,"< Wolf")
+  Caption(right,5.7,0.0,"Spider >")
+  Caption(left,-5.7,1.6,"13 STR")
+  Caption(right,5.7,1.6,"20 STR")
+  if(pick)
+    Caption(WHITE,0.0,5.6,"Release to change")
+  else
+    Caption(WHITE,0.0,5.6,"Aim left or right")
   SystemSet(SYS_WINDOWSCALE,0,0,previous)
   return TRUE

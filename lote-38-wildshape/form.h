@@ -1,7 +1,7 @@
 #ifndef KZ_DRUID_FORM_H
 #define KZ_DRUID_FORM_H
 enum { KZ_HUMAN=0, KZ_WOLF=1, KZ_SPIDER=2 };
-enum { KZ_WOLF_STR=13, KZ_SPIDER_STR=20, KZ_SHAPE_HOLD=21, KZ_SHAPE_RECOVER=180 };
+enum { KZ_WOLF_STR=13, KZ_SPIDER_STR=20, KZ_SHAPE_HOLD=12, KZ_SHAPE_RECOVER=180 };
 static inline int kz_shape_allowed(int form, unsigned strength) {
     return form==KZ_HUMAN || (form==KZ_WOLF && strength>=KZ_WOLF_STR) ||
         (form==KZ_SPIDER && strength>=KZ_SPIDER_STR);
