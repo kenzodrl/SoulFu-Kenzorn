@@ -187,5 +187,6 @@ Rodar: `python3 -m unittest discover -t . -s tests`. Com `SFPIPE_GAME`, `SFPIPE_
 ## Integração
 
 - Só arquivos novos: `tools/asset-pipeline/`, `docs/ASSET-PIPELINE.md`, `docs/asset-pipeline/` e `.github/workflows/asset-pipeline.yml`. Sem conflito com Druid ou Sniper; pode entrar em qualquer ordem.
+- Base: `f73b565` (v0.37.3). Testado também junto de `integration/v0.37.1` em `3b0b5c9` (v0.37.6): mesmos testes e mesma partida, tudo passa.
 - `native/build.py` lê os passos do `windows-build.yml` e de `qa/probe.sh` pelo nome. Se um desses nomes mudar, ele para e diz qual.
 - A licença e os créditos do SoulFu continuam os mesmos. O código deste diretório que entra no jogo de teste (`native/preview.c`) segue a GPL do motor. As imagens são do próprio jogo.
