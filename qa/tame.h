@@ -39,7 +39,7 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     player_device_controls_active[0]=1; player_device_type[0]=PLAYER_DEVICE_KEYBOARD;
     player_device_inventory_toggle[0]=0;
     kz_tame_input(0,player);
-    const unsigned tougher=qa_tame_actor("CTRANCH",x+.9f,y,z,TEAM_MONSTER);
+    const unsigned tougher=qa_tame_actor("CTRANCH",x+.9f,y,z,TEAM_EVIL);
     const unsigned outsider=qa_tame_actor("CPLAYER",x+1.1f,y,z,TEAM_MONSTER);
     const unsigned wuff=qa_tame_actor("CRAT",x+1.4f,y,z,TEAM_MONSTER);
     unsigned char *w=main_character_data[wuff];
@@ -47,7 +47,16 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     if(!full || w[82]!=full || !kz_tame_check(0,kz_tame_id(player),kz_tame_id(wuff),1) ||
        kz_tame_check(0,kz_tame_id(player),kz_tame_id(tougher),1) ||
        kz_tame_check(0,kz_tame_id(player),kz_tame_id(outsider),1))exit(604);
-    const unsigned far_rat=qa_tame_actor("CRAT",x+3.5f,y,z,TEAM_MONSTER);
+    const unsigned far_rat=qa_tame_actor("CRAT",x+3.5f,y,z,TEAM_EVIL);
+    // A hostile animal on either faction is eligible; neutral and allied animals are never eligible.
+    unsigned char *candidate=main_character_data[far_rat];
+    if(!kz_tame_check(0,kz_tame_id(player),kz_tame_id(far_rat),1))exit(739);
+    candidate[78]=TEAM_NEUTRAL;
+    if(kz_tame_check(0,kz_tame_id(player),kz_tame_id(far_rat),1))exit(739);
+    candidate[78]=TEAM_GOOD;
+    if(kz_tame_check(0,kz_tame_id(player),kz_tame_id(far_rat),1))exit(739);
+    candidate[78]=TEAM_EVIL;
+    fprintf(trace,"PASS Tame: both enemy factions eligible, friendly and neutral animals excluded\n");fflush(trace);
     float oldcamera[2]={map_side_xy[0],map_side_xy[1]};
     float oldaxis[2]={player_device_xy[0][0],player_device_xy[0][1]};
     map_side_xy[0]=1;map_side_xy[1]=0;
@@ -86,7 +95,7 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     main_game_frame+=KZ_TAME_HOLD;
     kz_tame_input(0,player);
     if(kz_tame_players[0].companion.slot!=wuff || !kz_tame_players[0].offer.active ||
-       main_character_data[tougher][78]!=TEAM_MONSTER)exit(610);
+       main_character_data[tougher][78]!=TEAM_EVIL)exit(610);
     qa_tame_unpress(0,player);
     qa_tame_press(0,player);
     main_game_frame+=KZ_TAME_HOLD;

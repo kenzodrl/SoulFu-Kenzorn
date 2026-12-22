@@ -50,7 +50,7 @@ static int kz_tame_reserved(unsigned player,KzTameIdentity id) {
 static int kz_tame_check(unsigned player,KzTameIdentity actor,KzTameIdentity target,int initial) {
     if(!kz_tame_alive(actor)||!kz_tame_alive(target)||target.slot==actor.slot)return 0;
     const unsigned char *a=main_character_data[actor.slot],*b=main_character_data[target.slot];
-    if(a[204]!=KZ_ELF_CLASS || a[78]!=TEAM_GOOD || b[78]!=TEAM_MONSTER ||
+    if(a[204]!=KZ_ELF_CLASS || a[78]!=TEAM_GOOD || (b[78]!=TEAM_MONSTER && b[78]!=TEAM_EVIL) ||
        !kz_tame_eligible(kz_tame_rank(target.slot),a[73],a[87]) ||
        (b[96]&2) || b[80]>=255 || b[79]<64 || (kz_tame_u16(b+60)&CHAR_NO_COLLISION) ||
        kz_tame_u16(b+42) || kz_tame_u16(b+106)<MAX_CHARACTER ||

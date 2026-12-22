@@ -89,7 +89,7 @@ int Event()
   if(self.event == EVENT_HIT_CHARACTER)
     target = FindTarget()
     if(target)
-      if(target.team == TEAM_MONSTER && target.hits > 0)
+      if((target.team == TEAM_MONSTER || target.team == TEAM_EVIL) && target.team != self.team && target.hits > 0)
         resist = target.defedge
         if(resist > 127)
           resist = resist-256

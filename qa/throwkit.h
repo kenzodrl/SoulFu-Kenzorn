@@ -137,6 +137,25 @@ static void qa_throwkit(FILE *log,int id){
     if(pose[70]!=128)exit(734);
     fprintf(log,"PASS throw trajectory: native X/Z axe blade plane spins about fixed local Y; actual spear flight-to-floor pose continuous, pitch <=28 deg, 3 deg/tick and settles level\n");fflush(log);
     fprintf(log,"PASS throw feedback: spear fires at 30 held ticks, release does not repeat, lands, vanishes and recovers; four native RDY and material slots equal equipped models\n");fflush(log);
+    // Exercise actual script collision callbacks for every weapon and faction, not just the engine's collision filtering.
+    for(int k=0;k<4;k++)for(int faction=0;faction<4;faction++){
+        const unsigned teams[]={TEAM_MONSTER,TEAM_EVIL,TEAM_GOOD,TEAM_NEUTRAL};
+        unsigned target=qa_tame_actor("CRAT",xyz[0]+1.5f,xyz[1],xyz[2],teams[faction]);
+        unsigned char *b=main_character_data[target];memset(b+97,0,7);b[80]=99;b[82]=99;
+        global_spawn_owner=id;global_spawn_team=TEAM_GOOD;
+        unsigned char *p=obj_spawn(PARTICLE,xyz[0],xyz[1],xyz[2]+1,script,MAX_PARTICLE);
+        if(!p)exit(740);
+        unsigned short owner_id=id, target_id=target;
+        memcpy(p+76,&owner_id,2);memcpy(p+62,&target_id,2);
+        p[78]=TEAM_GOOD;p[73]=0;p[74]=8;p[75]=0;p[67]=EVENT_HIT_CHARACTER;
+        kz_item_set(p,KZ_SHOT_THROWN,visual_ids[k]);
+        fast_run_script(script,FAST_FUNCTION_EVENT,p);
+        if((faction<2 && b[82]>=99) || (faction>=2 && b[82]!=99))exit(740);
+        obj_destroy(b);
+        unsigned ps=(unsigned)((p-main_particle_data[0])/PARTICLE_SIZE);
+        if(ps<MAX_PARTICLE && main_particle_on[ps])obj_destroy(p);
+    }
+    fprintf(log,"PASS thrown weapons: all four damage both enemy factions, never allied or neutral targets\n");fflush(log);
     // Modern Priest can own the old Kiss position without automatic deletion.
     qa_field_clear();a=qa_field_spawn("CPLAYER",2,TEAM_GOOD,id,xyz);
     a[83]=8;a[85]=8;a[230]=4;
@@ -167,7 +186,7 @@ static void qa_throw_motion(FILE *log,int id){
         float pos[3]={center[0]+6,center[1],center[2]};
         next_random=(base+251)%max_random;
         int foe=(id+1)%MAX_CHARACTER;
-        unsigned char *b=qa_field_spawn(layout?"CDRAGON":"CSKULTON",255,TEAM_MONSTER,foe,pos);
+        unsigned char *b=qa_field_spawn(layout?"CDRAGON":"CSKULTON",255,layout?TEAM_MONSTER:TEAM_EVIL,foe,pos);
         qa_trial_pose(foe,32768,1);
         character_bone_frame_all();next_random=(base+333)%max_random;
         unsigned remain=b[82],initial=remain;int first=0,steps=0,starts=0,held=0,dealt=0;

@@ -1,0 +1,3 @@
+# Hostile target correction — 0.36.6
+
+Endgame diagnostic 51121864685 identified attacks that accepted only TEAM_MONSTER (1), excluding enemies on TEAM_EVIL (3). Druid direct/area attacks and web (collision and splash), thrown Strength projectiles and Elf Tame now accept both hostile factions without accepting the caster's allies or neutral characters. Tame retains species, rank, ownership and boss restrictions. No damage, gear, economy, attack cadence or resource changes. Tests cover hostile factions, full-health animals, ally/neutral exclusions, and the four throwing weapons against live moving TEAM_EVIL opponents. Run the same six-encounter benchmark after validation.

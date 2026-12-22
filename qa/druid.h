@@ -77,7 +77,7 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
     const float fwd=1.f,zero_f=0.f;
     memcpy(a+120,&fwd,4);memcpy(a+124,&zero_f,4);
-    const unsigned foe=qa_tame_actor("CRAT",x+4.10f,y+1.0f,z,TEAM_MONSTER);
+    const unsigned foe=qa_tame_actor("CRAT",x+4.10f,y+1.0f,z,TEAM_EVIL);
     unsigned char *enemy=main_character_data[foe];
     memset(enemy+97,0,7);enemy[80]=99;enemy[82]=99;
     a[243]=136|2;
@@ -130,10 +130,12 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
     fprintf(trace,"TRACE Spider rig and actions loaded\n");fflush(trace);
     const unsigned spider_foe=qa_tame_actor("CRAT",x+3.80f,y+1.20f,z,TEAM_MONSTER);
-    const unsigned extra_foe=qa_tame_actor("CRAT",x+3.80f,y+1.9f,z,TEAM_MONSTER);
+    const unsigned extra_foe=qa_tame_actor("CRAT",x+3.80f,y+1.9f,z,TEAM_EVIL);
     const unsigned outside=qa_tame_actor("CRAT",x+3.80f,y+3.0f,z,TEAM_MONSTER);
-    const unsigned targets[]={spider_foe,extra_foe,outside};
-    for(unsigned j=0;j<3;j++){
+    const unsigned ally_web=qa_tame_actor("CRAT",x+3.80f,y+1.4f,z,TEAM_GOOD);
+    const unsigned neutral_web=qa_tame_actor("CRAT",x+3.80f,y+1.7f,z,TEAM_NEUTRAL);
+    const unsigned targets[]={spider_foe,extra_foe,outside,ally_web,neutral_web};
+    for(unsigned j=0;j<5;j++){
         unsigned char *c=main_character_data[targets[j]];
         memset(c+97,0,7);c[80]=99;c[82]=99;
     }
@@ -148,13 +150,15 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     if(!web || kz_tame_float(web+24)<.5f || kz_tame_u16(web+76)!=id)exit(642);
     fprintf(trace,"TRACE Spider launched projectile before collision\n");fflush(trace);
     memcpy(web,main_character_data[spider_foe],12);
-    web[67]=EVENT_TIMER;
+    web[67]=EVENT_HIT_CHARACTER;
+    {unsigned short target=(unsigned short)extra_foe;memcpy(web+62,&target,2);}
     fast_run_script(web_script,FAST_FUNCTION_EVENT,web);
-    fprintf(trace,"TRACE Spider web timer event returned\n");fflush(trace);
+    fprintf(trace,"TRACE Spider web hostile collision event returned\n");fflush(trace);
     if(main_character_data[spider_foe][82]!=96 || main_character_data[extra_foe][82]!=96 ||
-       main_character_data[outside][82]!=99)exit(643);
-    for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
-    fprintf(trace,"PASS Wildshape web hits two nearby enemies and excludes an outside target\n");
+       main_character_data[outside][82]!=99 || main_character_data[ally_web][82]!=99 ||
+       main_character_data[neutral_web][82]!=99)exit(643);
+    for(unsigned j=0;j<5;j++)obj_destroy(main_character_data[targets[j]]);
+    fprintf(trace,"PASS Wildshape web hits both hostile factions; excludes friendly, neutral and outside targets\n");
     a[65]=a[66]=ACTION_STAND;
     if(!kz_druid_button(id,BUTTON_PRESS,2) || kz_tame_float(a+32)<.86f || a[65]!=ACTION_JUMP_BEGIN)exit(632);
     const float zero=0.f;
@@ -192,7 +196,7 @@ static void qa_druid_bear(FILE *trace,unsigned id){
        model_slot_get_ptr(a+256)!=kz_lookup((const KzByte*)"KZDBEAR",SDF_FILE_IS_RDY))exit(655);
     const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
     const unsigned targets[]={qa_tame_actor("CRAT",x+1.55f,y+.70f,z,TEAM_MONSTER),
-        qa_tame_actor("CRAT",x+1.52f,y-1.70f,z,TEAM_MONSTER),
+        qa_tame_actor("CRAT",x+1.52f,y-1.70f,z,TEAM_EVIL),
         qa_tame_actor("CRAT",x+4.80f,y+0.f,z,TEAM_MONSTER)};
     for(unsigned j=0;j<3;j++){
         unsigned char *enemy=main_character_data[targets[j]];
@@ -234,7 +238,7 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
         const float fwd=1.f,zero=0.f;
         memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
-        const unsigned near_id=qa_tame_actor("CRAT",x+2.4f,y+.45f,z,TEAM_MONSTER);
+        const unsigned near_id=qa_tame_actor("CRAT",x+2.4f,y+.45f,z,TEAM_EVIL);
         const unsigned side=qa_tame_actor("CRAT",x+2.4f,y-1.25f,z,TEAM_MONSTER);
         const unsigned rear=qa_tame_actor("CRAT",x-2.2f,y,z,TEAM_MONSTER);
         const unsigned ally=qa_tame_actor("CRAT",x+2.0f,y+.90f,z,TEAM_GOOD);

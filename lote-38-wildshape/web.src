@@ -41,7 +41,7 @@ int Impact()
     victim = FindByIndex(index)
     // SoulFu's logical opcodes evaluate both sides. Check the pointer first.
     if(victim)
-      if(victim.team == TEAM_MONSTER && victim.hits > 0)
+      if((victim.team == TEAM_MONSTER || victim.team == TEAM_EVIL) && victim.team != self.team && victim.hits > 0)
         dx = victim.x - self.x
         dy = victim.y - self.y
         dz = victim.z - self.z
@@ -69,7 +69,7 @@ int Event()
   if(self.event == EVENT_HIT_CHARACTER)
     target = FindTarget()
     if(target)
-      if(target.team == TEAM_MONSTER)
+      if((target.team == TEAM_MONSTER || target.team == TEAM_EVIL) && target.team != self.team)
         return Impact()
     return FALSE
   if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED)

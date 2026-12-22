@@ -190,7 +190,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
                 for(unsigned t=0;t<MAX_CHARACTER;t++){
                     if(!main_character_on[t])continue;
                     const unsigned char *c=main_character_data[t];
-                    if(c[78]!=TEAM_MONSTER || !c[82])continue;
+                    if((c[78]!=TEAM_MONSTER && c[78]!=TEAM_EVIL) || c[78]==a[78] || !c[82])continue;
                     const float dx=kz_tame_float(c)-x,dy=kz_tame_float(c+4)-y;
                     const float dist=dx*dx+dy*dy,front=dx*fx+dy*fy;
                     if(dist<.64f || dist>=best || front<.70f*sqrtf(dist))continue;
@@ -212,7 +212,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
         for(unsigned t=0;t<MAX_CHARACTER;t++){
             if(!main_character_on[t])continue;
             const unsigned char *c=main_character_data[t];
-            if(c[78]!=TEAM_MONSTER || !c[82])continue;
+            if((c[78]!=TEAM_MONSTER && c[78]!=TEAM_EVIL) || c[78]==a[78] || !c[82])continue;
             const float dx=kz_tame_float(c)-x,dy=kz_tame_float(c+4)-y;
             const float dz=kz_tame_float(c+8)-z;
             if(fabsf(dz)>(draco?7.5f:2.8f))continue;
@@ -250,7 +250,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
         if(!main_character_on[t])continue;
         const unsigned char *c=main_character_data[t];
         float d;
-        if(c[78]!=TEAM_MONSTER || !c[82] || !kz_druid_can_hit(a,c,form,attack,&d) || d>=nearest_sq)continue;
+        if((c[78]!=TEAM_MONSTER && c[78]!=TEAM_EVIL) || c[78]==a[78] || !c[82] || !kz_druid_can_hit(a,c,form,attack,&d) || d>=nearest_sq)continue;
         nearest_sq=d;best=t;
     }
     if(best<MAX_CHARACTER){
