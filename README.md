@@ -41,3 +41,5 @@ A compilação do Lote 4 utiliza o projeto comunitário [SoulFu: Back From The D
 ## Diretriz para a interface de criação de personagem
 O preview deve reutilizar a montagem e o renderizador 3D nativos do SoulFu. A tela original `WSPAWN.SRC` já chama `CPLAYER.ModelSetup()` e desenha o esqueleto, as partes e as animações com `Window3DModel()`. Não substituir esse fluxo por um parser parcial de DDD. Ver [investigação técnica do preview](docs/CHARACTER-PREVIEW-RESEARCH.md).
 
+## Licença e créditos
+SoulFu foi criado por Aaron Bishop (c) 2007. O motor e as modificações do Kenzorn usam a GNU GPL versão 3 ou posterior, com preservação obrigatória dos créditos, incluindo o do autor original. Ver [CREDITS.txt](CREDITS.txt) e [LICENSE.txt](LICENSE.txt).

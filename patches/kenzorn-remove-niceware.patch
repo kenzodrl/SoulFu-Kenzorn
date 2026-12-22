@@ -1,0 +1,74 @@
+diff --git a/datadir/WMAIN.SRC b/datadir/WMAIN.SRC
+index ad99449..65fa5fa 100644
+--- a/datadir/WMAIN.SRC
++++ b/datadir/WMAIN.SRC
+@@ -230,14 +230,6 @@ Refresh()
+       Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WMESSAGE.RUN")
+       Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WTOOLS.RUN")
+       GoPoof(POOF_SELF)
+-    else
+-      if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0) == FALSE)
+-        ButtonSound()
+-        GoPoof(POOF_ALL_OTHER_WINDOWS)
+-        Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WMONEY.RUN")
+-        GoPoof(POOF_SELF)
+-      else
+-        PlaySound("FILE:-THANKS.RAW", 256, 255)
+   if(button6 == 250)
+     StopMusic()
+     ButtonSound()
+@@ -266,8 +258,11 @@ Refresh()
+   WindowString(WHITE, 15.0-(0.5*StringLength(StringLanguage(62))), 1.0, StringLanguage(62))
+ 
+ 
+-  // Main window
+-  WindowBorder(FALSE, -8.0, -7.0, 16, 16, BORDER_FULL)
++  // Main window (one row taller when the dev tools button is shown)
++  i = 14
++  if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
++    i = 16
++  WindowBorder(FALSE, -8.0, -7.0, 16, i, BORDER_FULL)
+ 
+ 
+   // Button images
+@@ -276,24 +271,10 @@ Refresh()
+   button2 = ButtonImage(button2, 0.0, 4.0, 16.0, 2.0, StringLanguage(16))   // Network Game
+   button3 = ButtonImage(button3, 0.0, 6.0, 16.0, 2.0, StringLanguage(2))    // Settings
+   button4 = ButtonImage(button4, 0.0, 8.0, 16.0, 2.0, StringLanguage(17))   // Controls
++  button6 = ButtonImage(button6, 0.0, 10.0, 16.0, 2.0, StringLanguage(186))          // High Scores
++  button7 = ButtonImage(button7, 0.0, 12.0, 16.0, 2.0, StringLanguage(19))   // Quit
+   if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
+-    button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(181)) // Tools
+-  else
+-    if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
+-      button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(182)) // Thanks!
+-    else
+-      if(timer & 128)
+-        if(timer & 64)
+-          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(183))      // Want More?
+-        else
+-          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(184))          // Be Nice!
+-      else
+-        if(timer & 64)
+-          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(185))  // It's Free!
+-        else
+-          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(184))        // Be Nice!
+-  button6 = ButtonImage(button6, 0.0,12.0, 16.0, 2.0, StringLanguage(186))          // High Scores
+-  button7 = ButtonImage(button7, 0.0,14.0, 16.0, 2.0, StringLanguage(19))   // Quit
++    button5 = ButtonImage(button5, 0.0, 14.0, 16.0, 2.0, StringLanguage(181)) // Tools
+ 
+ 
+   // Language Flags
+diff --git a/source/soulfu.c b/source/soulfu.c
+index 03d7125..3922ad8 100644
+--- a/source/soulfu.c
++++ b/source/soulfu.c
+@@ -1058,7 +1058,7 @@ unsigned char* random_table = NULL;  // The random number table
+ unsigned char main_game_active;         // TRUE if the local machine has joined or started a game
+ unsigned char play_game_active;         // TRUE if the local players are actually playing (ie characters are spawned and runnin' around)
+ unsigned char pause_active = FALSE;     // TRUE if game simulation is paused (F9 or escape menu)
+-unsigned char paying_customer = FALSE;  // Is the local machine a paying customer?
++unsigned char paying_customer = TRUE;   // Full version always unlocked (Niceware oath removed)
+ unsigned char update_active = FALSE;    // For updating files in the datafile...
+ unsigned int time_since_i_got_heartbeat;// Frames since I got a heartbeat from somebody...
+ unsigned int time_since_i_sent_heartbeat;// Frames since I sent a heartbeat from somebody...

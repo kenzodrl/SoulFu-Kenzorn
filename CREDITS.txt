@@ -1,0 +1,39 @@
+SoulFu: Kenzorn - Créditos e licença / Credits and license
+
+JOGO ORIGINAL / ORIGINAL GAME
+  Secret of Ultimate Legendary Fantasy: Unleashed (SoulFu)
+  Copyright (C) 2007 Aaron Bishop
+  http://www.aaronbishopgames.com
+
+BASE COMUNITÁRIA / COMMUNITY-MAINTAINED SOURCE
+  https://github.com/szymor/soulfu (szymor and contributors)
+
+MODIFICAÇÕES KENZORN / KENZORN MODIFICATIONS
+  Copyright (C) 2026 kenzodrl, rytix
+  Esta é uma versão modificada do SoulFu, alterada em 2026.
+  This is a modified version of SoulFu, changed in 2026.
+
+LICENÇA / LICENSE
+  O código do motor e as modificações do Kenzorn são distribuídos sob a
+  GNU General Public License, versão 3 ou posterior (ver LICENSE.txt), sem
+  qualquer garantia. Os demais dados do jogo (scripts, arte, sons e músicas)
+  pertencem aos seus autores e são usados com a permissão de Aaron Bishop,
+  conforme informado por rytix, colaborador do projeto Kenzorn.
+
+  The engine code and the Kenzorn modifications are distributed under the
+  GNU General Public License, version 3 or later (see LICENSE.txt), with no
+  warranty. Other game data (scripts, art, sound and music) belongs to its
+  authors and is used with Aaron Bishop's permission, as reported by
+  rytix, a Kenzorn project contributor.
+
+ATRIBUIÇÃO OBRIGATÓRIA / REQUIRED ATTRIBUTION
+  Termo adicional das modificações do Kenzorn, conforme a seção 7(b) da
+  GPLv3: cópias e versões derivadas devem preservar este aviso de autoria,
+  incluindo o crédito a Aaron Bishop como autor original.
+
+  Additional term for the Kenzorn modifications under GPLv3 section 7(b):
+  copies and derivative versions must preserve this author attribution,
+  including the credit to Aaron Bishop as the original author.
+
+SDL2, SDL2_net e outras bibliotecas mantêm suas próprias licenças.
+SDL2, SDL2_net and other libraries remain under their own licenses.

@@ -112,7 +112,9 @@ jobs:
           git -C source-tree apply /tmp/kenzorn-gameplay.patch
           git -C source-tree apply --unidiff-zero --check ../patches/kenzorn-helpers.patch
           git -C source-tree apply --unidiff-zero ../patches/kenzorn-helpers.patch
-          echo 'Kenzorn gameplay and helper-command patches applied successfully.'
+          git -C source-tree apply --check ../patches/kenzorn-remove-niceware.patch
+          git -C source-tree apply ../patches/kenzorn-remove-niceware.patch
+          echo 'Kenzorn gameplay, helper-command and Niceware-removal patches applied successfully.'
 
       - name: Apply SoulFu Kenzorn Lote 3 gameplay refinements
         run: |
@@ -329,16 +331,15 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           test "$(cat ../qa/VERSION)" = '0.38.5'
-          cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
+          cp ../qa/NOTICES.txt ../qa/VERSION ../LICENSE.txt ../CREDITS.txt dist/
           cp soulfu.exe datafile.sdf soulfu.jpg Chest.ico dist/
-          python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
           SoulFu: Kenzorn v0.38.5 — pacote de teste Windows 64-bit
 
           Direção de SoulFu: Kenzorn: Kenzo Luckmann.
           SoulFu original criado por Aaron Bishop. Veja os créditos completos
-          em Manual.htm e os avisos de autoria em NOTICES.txt.
+          em CREDITS.txt e os avisos de autoria em NOTICES.txt.
 
           Armas e armaduras: a comparação aparece na ficha do próprio item.
           Inclui arcos, Gonne, Sniper e Bazooka. O poder de ferimento
@@ -481,11 +482,12 @@ jobs:
 
           Este pacote é uma compilação de teste. A execução em diferentes
           computadores Windows ainda precisa ser validada.
-          Créditos e licença do projeto original permanecem aplicáveis.
+          Jogo original criado por Aaron Bishop (c) 2007.
+          Créditos em CREDITS.txt e licença (GPLv3) em LICENSE.txt.
           EOF
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
-          sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
+          sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION LICENSE.txt CREDITS.txt > SHA256SUMS.txt
           zip -9 -r ../SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip .
           unzip -t ../SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip
 
@@ -527,7 +529,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           Expand-Archive package/SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip -DestinationPath game
-          $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
+          $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','LICENSE.txt','CREDITS.txt')
           if ((Get-Content game/VERSION -Raw).Trim() -ne '0.38.5') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
