@@ -1,7 +1,7 @@
 static void qa_druid_select(unsigned id,float direction) {
     unsigned char *a=main_character_data[id];
     a[65]=a[66]=ACTION_STAND;
-    kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
     player_device_xy[0][0]=0.f;
     player_device_button_pressed[0][3]=1;
     kz_druid_input(0,id);
@@ -74,7 +74,8 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     a[65]=a[66]=ACTION_STAND;
     player_device_xy[0][0]=1.f;
     if(!kz_druid_button(id,BUTTON_PRESS,2) || a[65]!=ACTION_JUMP_BEGIN ||
-       kz_tame_float(a+32)<.65f || kz_tame_float(a+24)<.40f)exit(636);
+       kz_tame_float(a+32)<.65f || kz_tame_float(a+24)<.40f ||
+       !(kz_tame_u16(a+60)&CHAR_FALL_ON))exit(636);
     player_device_xy[0][0]=0.f;
     const float none=0.f;
     memcpy(a+24,&none,4);memcpy(a+32,&none,4);

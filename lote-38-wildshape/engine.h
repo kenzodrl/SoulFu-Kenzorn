@@ -16,7 +16,7 @@ static int kz_druid_actor(unsigned i) {
 static void kz_druid_u16put(unsigned char *p,unsigned short v) { memcpy(p,&v,2); }
 static int kz_druid_stable(const unsigned char *c) {
     return c[82] && !kz_tame_u16(c+42) && kz_tame_u16(c+164)>=MAX_CHARACTER &&
-        kz_tame_u16(c+106)>=MAX_CHARACTER && (kz_tame_u16(c+60)&CHAR_ON_GROUND) &&
+        kz_tame_u16(c+106)>=MAX_CHARACTER && (kz_tame_u16(c+60)&(CHAR_ON_GROUND|CHAR_ON_PLATFORM)) &&
         (c[65]==ACTION_STAND || c[65]==ACTION_WALK);
 }
 static void kz_druid_refresh(unsigned id,int function) {
@@ -235,6 +235,10 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
         const float travel=dx*dx+dy*dy>.11f ? ahead : 0.f;
         vx=kz_tame_float(a+120)*travel;vy=kz_tame_float(a+124)*travel;
         a[65]=ACTION_JUMP_BEGIN;a[66]=ACTION_JUMP;
+        // The stock jump sets FALL_ON to request the floor event that exits
+        // the continuous airborne action. Clear platform contact at takeoff.
+        kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_FALL_ON)&~CHAR_ON_PLATFORM);
+        s->attack=0;
         memcpy(a+24,&vx,4);memcpy(a+28,&vy,4);memcpy(a+32,&vz,4);
         return 1;
     }

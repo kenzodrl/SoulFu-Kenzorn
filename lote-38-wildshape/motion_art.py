@@ -51,11 +51,24 @@ for name,out_name in (("WUFFANIM","KZDWOLF"),("TRANCH","KZDSPID")):
     if name=="WUFFANIM":
         crouch=groups[BLOCK_BEGIN][-1]
         stretch=groups[BASH_L][5]
-        bite=groups[BASH_R]
-        # The stock short jaw snap gets a forward weight shift and quick release.
-        basic=[pose(f,stretch,.23 if i in (2,3,4) else .08,BASH_R) for i,f in enumerate(bite)]
-        basic.extend(pose(basic[-1],still,t,BASH_R) for t in (.35,.72,1))
-        frames=[f for f in frames if f[0]!=BASH_R]+basic
+        def forepaw(dx,dy,lift):
+            f=pose(still,still,.0,BASH_R,0)
+            joints,bones=shapes[still[2]]
+            assert (joints,bones)==(30,22)
+            # Right forelimb chain: paw, wrist, elbow, shoulder. No jaw or
+            # head joints move, and the other three feet stay planted.
+            for i,weight in ((2,1.),(4,.76),(6,.46),(8,.16)):
+                off=7+6*bones+i*6
+                x,y,z=unpack_from(">hhh",still,off)
+                pack_into(">hhh",f,off,round(x+weight*dx),round(y+weight*dy),round(z+weight*lift))
+            return f
+        # A brief windup, a clear sweep across the body and a quick recovery.
+        # The apex crosses the muzzle line at the actual damage frame.
+        swipe=[forepaw(*p) for p in [(340,-240,690),(790,-550,1760),
+          (850,440,2390),(-1460,1690,2210),(-2420,1080,1820),(-2060,540,1320),
+          (-1280,200,910),(-560,100,600),(-180,0,220),(0,0,0)]]
+        assert swipe[3][7+6*22+6*2:7+6*22+6*3]!=still[7+6*22+6*2:7+6*22+6*3]
+        frames=[f for f in frames if f[0]!=BASH_R]+swipe
     else:
         crouch=groups[BASH_L][2]
         stretch=groups[BASH_L][10]
@@ -77,7 +90,7 @@ for name,out_name in (("WUFFANIM","KZDWOLF"),("TRANCH","KZDSPID")):
     assert not ({JUMP_UP,JUMP_AIR,JUMP_LAND}&groups.keys())
     frames.extend(pose(crouch,stretch,t,JUMP_UP,.04) for t in (.15,.50,.85))
     frames.append(pose(stretch,stretch,0,JUMP_AIR,.082 if name=="WUFFANIM" else .068))
-    frames.extend(pose(stretch,still,t,JUMP_LAND,.025) for t in (.20,.52,.78,1.))
+    frames.extend(pose(stretch,still,t,JUMP_LAND,0) for t in (.20,.52,.78,1.))
     pack_into(">H",h,6,len(frames))
     (data/(out_name+".DDD")).write_bytes(h+body+b"".join(frames))
     print(f"{out_name}: {len(frames)} frames; separate attack, takeoff, airborne and landing")

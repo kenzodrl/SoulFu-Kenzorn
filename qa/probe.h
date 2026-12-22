@@ -72,6 +72,8 @@ static void qa_key(int scan) {
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
     static int town_return, druid_new, druid_load;
+    static int druid_jump_cycle, druid_airborne;
+    static float druid_jump_floor;
     static unsigned ticks;
     static FILE *trace;
     static float start[2], base_height;
@@ -215,7 +217,7 @@ static void qa_tick(void) {
             qa_image("druid-town.bmp");
             qa_druid_forms(trace,id);
             qa_druid_bear(trace,id);
-            QA_NEXT(12,"ninth class started with STR, HP, low DEX and no mana");
+            QA_NEXT(71,"ninth class started with STR, HP, low DEX and no mana");
             break;
         }
         if (gnome_test && ready && main_game_frame-ticks>65) {
@@ -261,12 +263,37 @@ static void qa_tick(void) {
             QA_NEXT(12,"melee attack action");
         } else if (frames%20==0) key_pressed[attack]=TRUE;
         break;
+    case 71:
+        if(ready && main_game_frame-ticks>30 && kz_druid_stable(actor)){
+            druid_jump_floor=kz_tame_float(actor+8);
+            druid_airborne=0;
+            if(!kz_druid_button(id,BUTTON_PRESS,2) || actor[65]!=ACTION_JUMP_BEGIN||
+               !(kz_tame_u16(actor+60)&CHAR_FALL_ON))exit(659);
+            QA_NEXT(72,"animal jump through the live engine");
+        }
+        break;
+    case 72:
+        if(ready){
+            if(kz_tame_float(actor+8)>druid_jump_floor+.15f)druid_airborne=1;
+            if(druid_airborne && kz_druid_stable(actor)){
+                if(kz_tame_u16(actor+60)&CHAR_FALL_ON)exit(660);
+                const unsigned shape=actor[218];
+                fprintf(trace,"PASS Wildshape live landing form=%u: recovered controls after real air time\n",shape);
+                fflush(trace);
+                const unsigned before=actor[65];
+                if(!kz_druid_button(id,BUTTON_PRESS,1) || actor[65]==before)exit(661);
+                if(++druid_jump_cycle>=3){QA_NEXT(12,"all animal forms land and can attack");break;}
+                qa_druid_select(id,0.f);
+                if(actor[218])exit(662);
+                main_game_frame+=KZ_SHAPE_RECOVER;
+                qa_druid_select(id,druid_jump_cycle==1?-1.f:1.f);
+                if(actor[218]!=(druid_jump_cycle==1?KZ_WOLF:KZ_SPIDER))exit(663);
+                QA_NEXT(71,"next animal form");
+            } else if(main_game_frame-ticks>175)exit(664);
+        }
+        break;
     case 12:
         if (ready && main_game_frame-ticks>45 && (map_room_data[map_current_room][13]&MAP_ROOM_FLAG_TOWN)) {
-            if(druid_new){
-                if(actor[218]!=KZ_BEAR)exit(658);
-                qa_image("druid-bear.bmp"); // capture after the room has rendered the transformed actor
-            }
             qa_key(SDL_SCANCODE_ESCAPE); QA_NEXT(13,"town pause request");
         }
         break;
