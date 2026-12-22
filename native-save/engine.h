@@ -1,7 +1,8 @@
 // Kenzorn adapter for the pinned SoulFu engine. The VM remains single threaded.
 #include "store.h"
 _Static_assert(MAX_LOCAL_PLAYER==4 && MAX_CHARACTER==128 && MAX_PARTICLE==4096 &&
-               PARTICLE_SIZE==88 && CHARACTER_SIZE==616 && sizeof(KzGame)==508008,
+               PARTICLE_SIZE==88 && CHARACTER_SIZE==648 && sizeof(KzGame)==511208 &&
+               KZ_ITEM_FIRST==KZ_BAG && KZ_ITEM_FIRST+KZ_ITEM_SLOTS==KZ_LEGS+1,
                "Review the save format before changing engine limits");
 static int kz_save_result, kz_prepared_slot, kz_last_load;
 static KzGame kz_staged;
@@ -21,8 +22,29 @@ static KzByte *kz_lookup(const KzByte raw[8],int type) {
     return entry ? sdf_index_get_data(entry) : NULL;
 }
 
+// An ID above 255 must be registered by this build. Anything else is a save
+// from another version or damage, and is refused as a whole, never trimmed.
+static int kz_saved_items(const KzGame *g) {
+    for (int i=0;i<128;i++) {
+        const KzActor *a=&g->actor[i];
+        if (!a->active && !a->reserved) continue;
+        for (int n=0;n<KZ_ITEM_SLOTS;n++)
+            if (a->item_high[n] && !kz_item_known(a->data[KZ_ITEM_FIRST+n]|(a->item_high[n]<<8))) return 0;
+    }
+    for (int i=0;i<4096;i++) {
+        const KzParticle *p=&g->particle[i];
+        if (!p->active || !p->data[KZ_SHOT_HIGH]) continue;
+        int slot=!strncmp((const char *)p->script,"PDROP",8) ? KZ_SHOT_ITEM :
+                 !strncmp((const char *)p->script,"PGONNE",8) || !strncmp((const char *)p->script,"PDELAY",8) ? KZ_SHOT_WEAPON :
+                 !strncmp((const char *)p->script,"KZPTHROW",8) ? KZ_SHOT_THROWN : 0;
+        if (!slot || !kz_item_known(p->data[slot]|(p->data[KZ_SHOT_HIGH]<<8))) return 0;
+    }
+    return 1;
+}
+
 // Resolve every active resource before touching the running game.
 static int kz_resources(const KzGame *g) {
+    if (!kz_saved_items(g)) return 0;
     for (int i=0;i<g->count;i++)
         if (!kz_lookup(g->map[i].name,SDF_FILE_IS_SRF)) return 0;
     for (int i=0;i<128;i++) {
@@ -69,6 +91,7 @@ static int kz_save_game(int number) {
         if (!a->active && !a->reserved) continue;
         obj_get_script_name(main_character_script_start[i],a->script);
         memcpy(a->data,main_character_data[i],sizeof a->data);
+        memcpy(a->item_high,main_character_data[i]+KZ_ITEM_HIGH,sizeof a->item_high);
     }
     for (int i=0;i<4096;i++) {
         KzParticle *p=&g->particle[i];
@@ -119,6 +142,7 @@ static int kz_load_game(int number) {
         memset(main_character_data[i],0,CHARACTER_SIZE);
         if (!a->active && !a->reserved) { main_unused_character_count++; continue; }
         memcpy(main_character_data[i],a->data,sizeof a->data);
+        memcpy(main_character_data[i]+KZ_ITEM_HIGH,a->item_high,sizeof a->item_high);
         main_character_script_start[i]=kz_lookup(a->script,SDF_FILE_IS_RUN);
     }
     main_unused_particle_count=0;

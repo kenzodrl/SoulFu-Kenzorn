@@ -22,7 +22,7 @@ assert wuff.index('self.action = ACTION_BLOCK_END')<wuff.index('ButtonPress(')
 assert wuff.count('BUTTON_UNPRESS')==4
 assert 'self.action = ACTION_THRUST_RIGHT' in wuff
 bird=read('CCARRION')
-assert bird.index('i = FileReadByte(self, 242+event)') < bird.index('STANDARD.RestrictedButtonEvent()')
+assert bird.index('i = SystemGet(SYS_ITEMSLOT, self, 242+event)') < bird.index('STANDARD.RestrictedButtonEvent()')
 assert 'if(self.eqspec1 == ITEM_NONE)\n      ButtonPress(BUTTON_PRESS_AND_HOLD, BUTTON_SPECIAL1, 40)' in bird
 assert 'STANDARD.KZJump(40)' in bird
 print('6 Porc target decisions passed. Tranch route, Wuff dismount and Carrion flight guards present.')

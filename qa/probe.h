@@ -69,10 +69,11 @@ static void qa_key(int scan) {
 #include "gallery.h"
 #include "utility.h"
 #include "throwkit.h"
+#include "items.h"
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
-    static int town_return, druid_new, druid_load;
+    static int town_return, druid_new, druid_load, items, unknown;
     static int druid_jump_cycle, druid_airborne;
     static float druid_jump_floor;
     static unsigned ticks;
@@ -104,6 +105,9 @@ static void qa_tick(void) {
         travel = loading && !strcmp(getenv("KZ_RELOAD"),"travel");
         recovering = loading && !strcmp(getenv("KZ_RELOAD"),"recover");
         damaged = loading && !strcmp(getenv("KZ_RELOAD"),"damaged");
+        items = loading && !strncmp(getenv("KZ_RELOAD"),"items",5);
+        // Same save, but a build that does not know its items: must be refused.
+        if(items && !strcmp(getenv("KZ_RELOAD"),"items-unknown")) { items=0; unknown=damaged=1; }
     }
     unsigned char *menu = qa_window("WMAIN"), *fade = qa_window("WFADER");
     unsigned char *save = qa_window("WSAVE"), *loader = qa_window("WLOADER");
@@ -399,6 +403,11 @@ static void qa_tick(void) {
                 QA_NEXT(30,"ninth class survived a save and a clean restart");
                 break;
             }
+            if(items){
+                if(strcmp(getenv("KZ_RELOAD"),"items-load")) qa_items(trace,id); else qa_items_load(trace,id);
+                QA_NEXT(30,"high item session complete");
+                break;
+            }
             qa_map(trace);
             if(loading && !strcmp(getenv("KZ_RELOAD"),"utility")){
                 qa_utility(trace,id);
@@ -690,7 +699,11 @@ static void qa_tick(void) {
         if(actor && qa_gallery(trace,id)) QA_NEXT(30,"gallery attachments");
         break;
     case 30:
-        if (damaged) qa_worlds(trace);
+        if (unknown) {
+            FILE *f=fopen(kz_path(1),"rb");
+            if(!f || fseek(f,0,SEEK_END) || ftell(f)!=sizeof(KzGame) || fclose(f) || kz_version(kz_path(1))!=2)exit(826);
+            fprintf(trace,"PASS save with unregistered items refused by the load menu and left on disk\n");
+        } else if (damaged) qa_worlds(trace);
         fprintf(trace,"COMPLETE\n"); fclose(trace); quitgame=TRUE; break;
     }
 #undef QA_NEXT

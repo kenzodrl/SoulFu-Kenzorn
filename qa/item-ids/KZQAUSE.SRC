@@ -1,0 +1,21 @@
+//-----------------------------------------------------------------------
+// QA ONLY.  One-use item for the diagnostic executable.  See KZQAITM.SRC.
+//-----------------------------------------------------------------------
+int GetName()
+  KZQAITM.GetName()
+
+//-----------------------------------------------------------------------
+int Event()
+  KZQAITM.Report("event ")
+  ButtonHandled()
+
+//-----------------------------------------------------------------------
+int DirectUsage()
+  int self
+  self = FindBinding()
+  if(self)
+    KZQAITM.Report("drank ")
+    RestoreCharacterHits(self, 5, 0)
+    SystemSet(SYS_KEEPITEM, 0, 0, FALSE)
+
+//-----------------------------------------------------------------------

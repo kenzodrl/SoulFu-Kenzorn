@@ -1,0 +1,119 @@
+//-----------------------------------------------------------------------
+// QA ONLY.  Fixture items above ID 255 for the diagnostic executable.
+// qa/probe.sh compiles this into qa-items.sdf.  Never part of the game data
+// or the portable package, and no ID here is reserved for production.
+//-----------------------------------------------------------------------
+int Report(int text)
+  StringClear(String(13))
+  StringAppend(String(13), text, 256)
+  StringAppendNumber(String(13), SystemGet(SYS_ITEMINDEX, 0, 0), 256)
+  LocalMessage("QA ITEM", String(13))
+
+//-----------------------------------------------------------------------
+// Registers through ITEMREG, as a production item would...
+int Setup()
+  int seen
+  ITEMREG.RegisterItem(256, "FILE:KZQAUSE.RUN", "FILE:=IHEAL.RGB", NULL, 20, ITEM_FLAG_ITEM, 0, 0, 0, 0, 0)
+  ITEMREG.RegisterItem(257, "FILE:KZQAITM.RUN", "FILE:=ISWORD.RGB", "FILE:=OMAGIC.RGB", 40, ITEM_FLAG_WEAPON, 0, 0, 0, 0, 7)
+  ITEMREG.RegisterItem(511, "FILE:KZQAITM.RUN", "FILE:=ISPELL.RGB", NULL, 60, ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL, 0, 0, 0, 0, 0)
+  ITEMREG.RegisterItem(4094, "FILE:KZQAITM.RUN", "FILE:=ISPELL.RGB", NULL, 90, ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL, 0, 0, 0, 0, 0)
+  ITEMREG.RegisterItem(ITEM_LAST, "FILE:KZQAITM.RUN", "FILE:=ISPELL.RGB", NULL, 80, ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL, 0, 0, 0, 0, 0)
+
+  // Shipped scripts on new IDs, with their variants and family...
+  ITEMREG.RegisterWeapon(264, "FILE:ISWORD.RUN", "FILE:=ISWORD.RGB", NULL, 200, ITEM_FLAG_WEAPON, 0, 15, 0, 0, 0)
+  SystemSet(SYS_ITEMFAMILY, 264, 8, ITEM_SWORD)
+  ITEMREG.RegisterArmor(512, "FILE:IHELM2.RUN", "FILE:=IHELM2.RGB", NULL, 100, ITEM_FLAG_HELM, 0, 0, 0, 0, 0)
+  SystemSet(SYS_ITEMFAMILY, 512, 4, ITEM_HELM_2)
+  ITEMREG.RegisterArmor(516, "FILE:IBODY2.RUN", "FILE:=IBODY2.RGB", NULL, 100, ITEM_FLAG_BODY, 0, 0, 0, 0, 0)
+  SystemSet(SYS_ITEMFAMILY, 516, 4, ITEM_BODY_2)
+  ITEMREG.RegisterArmor(520, "FILE:ILEGS2.RUN", "FILE:=ILEGS2.RGB", NULL, 100, ITEM_FLAG_LEGS, 0, 0, 0, 0, 0)
+  SystemSet(SYS_ITEMFAMILY, 520, 4, ITEM_LEGS_2)
+  ITEMREG.RegisterArmor(1024, "FILE:ISHIELD.RUN", "FILE:=ISHIELD.RGB", NULL, 50, ITEM_FLAG_LEFT, 0, 0, 0, 0, 0)
+  SystemSet(SYS_ITEMFAMILY, 1024, 4, ITEM_SHIELD)
+
+  // The VM must refuse these.  The probe reads the tally from the price of 511...
+  seen = 0
+  if(SystemSet(SYS_ITEMREGISTRYPRICE, ITEM_LAST+1, 0, 1) == FALSE)
+    seen = seen | 1
+  if(SystemSet(SYS_ITEMREGISTRYPRICE, 0-1, 0, 1) == FALSE)
+    seen = seen | 2
+  if(SystemSet(SYS_ITEMINDEX, 0, 0, 65536) == FALSE)
+    seen = seen | 4
+  if(SystemSet(SYS_ITEMFAMILY, 265, 8, ITEM_SWORD) == FALSE)
+    seen = seen | 8
+  if(SystemSet(SYS_ITEMFAMILY, 4092, 8, ITEM_SWORD) == FALSE)
+    seen = seen | 16
+  if(SystemSet(SYS_ITEMFAMILY, 40, 1, ITEM_SWORD) == FALSE)
+    seen = seen | 32
+  if(SystemGet(SYS_ITEMREGISTRYPRICE, 65536+1, 0) == 0 && SystemGet(SYS_ITEMFAMILY, 257, 0) == ITEM_NONE)
+    seen = seen | 64
+  SystemSet(SYS_ITEMREGISTRYPRICE, 511, 0, seen)
+
+//-----------------------------------------------------------------------
+// Property operators on an item slot, in the actor given by the probe...
+int AIScript()
+  int self
+  float half
+  self = FindSelf()
+  self.item05 = 255
+  self.item05++
+  self.item06 = 257
+  self.item06--
+  self.item07 = 257
+  self.item07 = ITEM_LAST+1
+  self.item08 = 511
+  self.item08 = 300
+  half = 511.0
+  self.item09 = half
+  self.item10 = self.item09
+  self.item11 = 257
+  self.item11 = 0-1
+  self.item12 = ITEM_LAST
+  self.item12++
+
+//-----------------------------------------------------------------------
+// Drops the item in the first bag slot, as a creature would...
+int Unpressed()
+  int self
+  self = FindSelf()
+  PDROP.Effect(self.x, self.y, self.z+2.0, 0.0, 0.0, 0.5, 2.0, "FILE:=DRPQUIV.RGB", self.item00)
+  self.item00 = ITEM_NONE
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("QA ITEM", NULL, 255, 0, 0, 0, 0)
+  StringAppend(NAME_STRING, " #", 256)
+  StringAppendNumber(NAME_STRING, SystemGet(SYS_ITEMINDEX, 0, 0), 256)
+
+//-----------------------------------------------------------------------
+int ModelSetup()
+  int self, grip
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  if(grip == MODEL_LEFT_FILE || grip == MODEL_RIGHT_FILE)
+    self = FindSelf()
+    ModelAssign(self+grip, "FILE:SWORD.RDY")
+    ModelAssign(self+grip+4, "FILE:STEEL.RGB")
+    ModelAssign(self+grip+8, "FILE:=SWORD.RGB")
+    ModelAssign(self+grip+12, "FILE:LITESWIP.RGB")
+    ModelAssign(self+grip+16, "FILE:SHADSWRD.RGB")
+    ModelAssign(self+grip+20, WHITE)
+
+//-----------------------------------------------------------------------
+int Event()
+  int grip
+  Report("event ")
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  if(grip == MODEL_LEFT_FILE || grip == MODEL_RIGHT_FILE)
+    STANDARD.WeaponAttackStart(WEAPON_RELOAD_MEDIUM, WEAPON_ATTACK_SLASH)
+  else
+    ButtonHandled()
+
+//-----------------------------------------------------------------------
+int FrameEvent()
+  Report("frame ")
+
+//-----------------------------------------------------------------------
+int DefenseRating()
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_EDGE, 1)
+
+//-----------------------------------------------------------------------
