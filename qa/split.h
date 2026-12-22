@@ -5,6 +5,7 @@
 //   units:P:0|1 (interface size of the view), turn:P and turn:S (camera angle, S is shared), zoom:P (10ths),
 //   off:P (hundredths between the camera focus and the hero), head:P (degrees between the way walked since
 //   mark and "up" on that hero's own screen),
+//   zof:P (height over the floor, 10ths), rideof:P,
 //   ring:P (state of the hero's wheel), button (left mouse button), aimed:P (character under the hero's ring), window:0|1 (drawable size)
 // Commands: config N VALUE   face P ANGLE (turns one camera)   zoom P VALUE   at P X Y (cursor in the view of P)
 //   twins, same (all views with one camera, then compare the pictures)   differ (the opposite)   kill P   mousedown   mouseup   ride P SCRIPT (a vehicle under hero P)   window W H   fault (the graphics refuse the next layout)
@@ -132,6 +133,7 @@ static int qa_split_term(const char *t, int *value) {
         return 1;
     }
     if(sscanf(t,"slot:%d",&a)==1) { *value=local_player_character[a&3]; return 1; }
+    if(sscanf(t,"zof:%d",&a)==1) { unsigned char *h=kz_split_hero(a&3); float z=0,floor=0; if(h) { memcpy(&z,h+8,4); memcpy(&floor,h+44,4); } *value=(int)((z-floor)*10); return 1; }
     if(sscanf(t,"rideof:%d",&a)==1) { unsigned char *h=kz_split_hero(a&3); unsigned short m=65535; if(h) memcpy(&m,h+164,2); *value=m<MAX_CHARACTER; return 1; }
     return 0;
 }
