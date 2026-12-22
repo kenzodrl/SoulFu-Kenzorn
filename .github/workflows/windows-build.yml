@@ -383,7 +383,7 @@ jobs:
           do usuário. A versão anterior válida fica em .bak. Saves antigos
           SAVE*.DAT são mantidos separados e não são importados.
 
-          Doma do Elfo: a moldura mostra o animal que você está mirando.
+          Doma do Elfo: o contorno amarelo destaca o animal na mira.
           Segure o botão para fixar o alvo. Folhas acompanham o gesto e
           florescem quando a doma funciona. O emblema de folha mostra
           o dono: uma marca por número de jogador.

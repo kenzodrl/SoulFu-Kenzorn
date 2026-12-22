@@ -29,7 +29,23 @@ patch(src/"damage.c", "            // Run the damage event on the target",
       "            if(character_data[82] < start_hits) ++kz_tame_damage_serial[character];\n"
       "            // Run the damage event on the target")
 patch(src/"charact.c", "void character_draw_all(unsigned char after_water, unsigned char draw_only_doors)",
-      "static void kz_tame_draw_ui(void);\nvoid character_draw_all(unsigned char after_water, unsigned char draw_only_doors)")
+      "static void kz_tame_draw_ui(void);\nstatic int kz_tame_outline(unsigned animal);\n"
+      "void character_draw_all(unsigned char after_water, unsigned char draw_only_doors)")
+patch(src/"charact.c", "                        onscreen_joint_character_data = character_data;\n",
+      "                        onscreen_joint_character_data = character_data;\n"
+      "                        const unsigned char saved_line_mode = line_mode;\n"
+      "                        const unsigned char old_r=line_color[0], old_g=line_color[1], old_b=line_color[2];\n"
+      "                        const int tame_line=play_game_active && !pause_active && !draw_only_doors ? kz_tame_outline(i) : 0;\n"
+      "                        if(tame_line){\n"
+      "                            line_mode |= 1;\n"
+      "                            line_color[0]=255; line_color[1]=tame_line==2?231:204; line_color[2]=tame_line==2?75:31;\n"
+      "                        }\n")
+patch(src/"charact.c", "                            line_color[2] = 0;\n                        }\n",
+      "                            line_color[2] = 0;\n                        }\n"
+      "                        if(tame_line){\n"
+      "                            line_mode=saved_line_mode;\n"
+      "                            line_color[0]=old_r; line_color[1]=old_g; line_color[2]=old_b;\n"
+      "                        }\n")
 patch(src/"charact.c", "    // Reset the depth buffer stuff (funky thing for making layer'd textures not blip...)\n    display_depth_scene();",
       "    if(after_water && !draw_only_doors)kz_tame_draw_ui();\n"
       "    // Reset the depth buffer stuff (funky thing for making layer'd textures not blip...)\n    display_depth_scene();")

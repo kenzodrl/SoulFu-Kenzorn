@@ -270,7 +270,22 @@ static int kz_tame_hesitate(unsigned animal) {
     return 0;
 }
 
-/* Aim brackets are independent from the bond badge and its owner pips. */
+/* The native cartoon pass draws only the selected animal's actual outline. */
+static int kz_tame_outline(unsigned animal) {
+    if(animal>=MAX_CHARACTER || !main_character_on[animal] ||
+       main_character_data[animal][78]!=TEAM_MONSTER)return 0;
+    int level=0;
+    for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++){
+        const KzTamePlayer *s=kz_tame_players+p;
+        if(!s->aiming || !kz_tame_alive(s->actor) || local_player_character[p]!=s->actor.slot)continue;
+        const KzTameIdentity id=s->hold.active?s->hold.target:s->preview;
+        if(id.slot!=animal || !kz_tame_alive(id))continue;
+        if(s->hold.active)return 2;
+        level=1;
+    }
+    return level;
+}
+
 static int kz_tame_marker_owner(unsigned animal) {
     for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++)
         if(kz_tame_players[p].companion.slot==animal && kz_tame_owned(kz_tame_players+p))
@@ -279,14 +294,6 @@ static int kz_tame_marker_owner(unsigned animal) {
 }
 static void kz_tame_vertex(float x,float y,float z,float u,float v) {
     glVertex3f(x+camera_side_xyz[0]*u,y+camera_side_xyz[1]*u,z+camera_side_xyz[2]*u+v);
-}
-static void kz_tame_bracket(float x,float y,float z,float r) {
-    for(int ix=-1;ix<=1;ix+=2)for(int iy=-1;iy<=1;iy+=2){
-        kz_tame_vertex(x,y,z,ix*r,iy*(r*.64f-.38f));
-        kz_tame_vertex(x,y,z,ix*r,iy*r*.64f);
-        kz_tame_vertex(x,y,z,ix*r,iy*r*.64f);
-        kz_tame_vertex(x,y,z,ix*(r-.38f),iy*r*.64f);
-    }
 }
 static void kz_tame_leaf(float x,float y,float z,float k,float angle) {
     static const float shape[][2]={{.10f,-.05f},{.78f,.83f},{.10f,.78f},{-.36f,.57f},
@@ -351,17 +358,8 @@ static void kz_tame_draw_ui(void) {
         const KzTamePlayer *s=kz_tame_players+p;
         if(!kz_tame_alive(s->actor) || local_player_character[p]!=s->actor.slot)continue;
         const KzTameIdentity id=s->hold.active?s->hold.target:s->preview;
-        if(s->aiming && kz_tame_alive(id)){
-            const unsigned char *b=main_character_data[id.slot];
-            const float x=kz_tame_float(b),y=kz_tame_float(b+4);
-            const float z=kz_tame_float(b+8)+b[175]*.55f;
-            const float r=fmaxf(.9f,kz_tame_float(b+160)+.32f)+.12f*p;
-            glLineWidth(5.f);glColor3ub(25,18,13);
-            glBegin(GL_LINES);kz_tame_bracket(x,y,z,r);glEnd();
-            glLineWidth(s->hold.active?3.f:2.f);glColor3ubv(palette[p]);
-            glBegin(GL_LINES);kz_tame_bracket(x,y,z,r);glEnd();
-            if(s->hold.active)kz_tame_draw_cast(s,b);
-        }
+        if(s->hold.active && kz_tame_alive(id))
+            kz_tame_draw_cast(s,main_character_data[id.slot]);
         if(kz_tame_marker_owner(s->companion.slot)==(int)p){
             const unsigned char *a=main_character_data[s->companion.slot];
             const float x=kz_tame_float(a),y=kz_tame_float(a+4);

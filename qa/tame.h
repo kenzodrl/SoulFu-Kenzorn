@@ -38,7 +38,7 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     const unsigned wuff=qa_tame_actor("CRAT",x+1.4f,y,z,TEAM_MONSTER);
     const unsigned off_axis=qa_tame_actor("CRAT",x+.60f,y+1.20f,z,TEAM_MONSTER);
     kz_tame_input(0,player);
-    if(!kz_tame_players[0].aiming || kz_tame_players[0].preview.slot!=wuff)exit(621);
+    if(!kz_tame_players[0].aiming || kz_tame_players[0].preview.slot!=wuff || kz_tame_outline(wuff)!=1 || kz_tame_outline(off_axis)!=0)exit(621);
     unsigned char *w=main_character_data[wuff];
     const unsigned char full=w[80];
     if(!full || w[82]!=full || !kz_tame_check(0,kz_tame_id(player),kz_tame_id(wuff),1) ||
@@ -49,7 +49,7 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
        !kz_tame_hesitate(wuff) || kz_tame_hesitate(tougher) || a[65]!=ACTION_MAGIC)exit(605);
     memcpy(a+120,&zero,4);memcpy(a+124,&unity,4);
     kz_tame_input(0,player);
-    if(!kz_tame_players[0].hold.active || kz_tame_players[0].hold.target.slot!=wuff)exit(622);
+    if(!kz_tame_players[0].hold.active || kz_tame_players[0].hold.target.slot!=wuff || kz_tame_outline(wuff)!=2)exit(622);
     memcpy(a+120,&unity,4);memcpy(a+124,&zero,4);
     obj_destroy(main_character_data[off_axis]);
     ++kz_tame_damage_serial[wuff];
@@ -62,7 +62,7 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     kz_tame_input(0,player);
     if(!kz_tame_owned(kz_tame_players) || w[82]!=full ||
        w[78]!=TEAM_GOOD || kz_tame_u16(w+76)!=player)exit(607);
-    if(!kz_tame_has_bloom(kz_tame_players))exit(624);
+    if(!kz_tame_has_bloom(kz_tame_players) || kz_tame_outline(wuff)!=0)exit(624);
     main_game_frame+=KZ_TAME_BLOOM;
     if(kz_tame_has_bloom(kz_tame_players) || kz_tame_marker_owner(wuff)!=0)exit(625);
     fprintf(trace,"PASS Elf Tame bloom starts on success and expires without clearing the owner mark\n");
@@ -121,6 +121,7 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     if(kz_tame_players[1].companion.slot!=partner || kz_tame_players[0].companion.slot!=tougher ||
        kz_tame_u16(main_character_data[partner]+76)!=second)exit(615);
     if(kz_tame_marker_owner(tougher)!=0 || kz_tame_marker_owner(partner)!=1 || kz_tame_marker_owner(wuff)!=-1)exit(623);
+    fprintf(trace,"PASS Elf Tame outline targets only the aimed or locked animal\n");
     fprintf(trace,"PASS Elf Tame UI: center aim, locked target, animated cast, distinct owner marks and released pet cleared\n");
     qa_tame_unpress(1,second);
     const int room=map_current_room;
