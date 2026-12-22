@@ -65,11 +65,11 @@ int Draw(int panel, int actor)
   Sheet("FILE:=IDRUID.RGB",0.0,-1.4,1.6,WHITE)
   locked = (pick == 1 && actor.str < 13) || (pick == 2 && actor.str < 20) || (pick == 3 && actor.str < 25) || (pick == 4 && actor.str < 35) || (pick == 5 && actor.str < 45)
   if(locked)
-    Caption(14408614,0.0,0.65,"Not enough STR")
+    Caption(14408614,0.0,12.0,"Not enough STR")
   else
     if(pick)
-      Caption(WHITE,0.0,0.65,"Release to change")
+      Caption(WHITE,0.0,12.0,"Release to change")
     else
-      Caption(WHITE,0.0,0.65,"Aim to choose")
+      Caption(WHITE,0.0,12.0,"Aim to choose")
   SystemSet(SYS_WINDOWSCALE,0,0,previous)
   return TRUE
