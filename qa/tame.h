@@ -14,8 +14,14 @@ static unsigned qa_tame_actor(const char *script,float x,float y,float z,unsigne
 }
 
 static void qa_tame_press(unsigned p,unsigned actor) {
+    float x=player_device_xy[p][0],y=player_device_xy[p][1];
+    player_device_xy[p][0]=player_device_xy[p][1]=0;
     player_device_button_pressed[p][3]=1;
     kz_tame_input(p,actor);
+    // Hold-to-aim, then release to begin the actual channel.
+    player_device_button_unpressed[p][3]=1;
+    kz_tame_input(p,actor);
+    player_device_xy[p][0]=x;player_device_xy[p][1]=y;
 }
 static void qa_tame_unpress(unsigned p,unsigned actor) {
     player_device_button_unpressed[p][3]=1;
@@ -41,6 +47,22 @@ static void qa_tame_fixture(FILE *trace,unsigned player) {
     if(!full || w[82]!=full || !kz_tame_check(0,kz_tame_id(player),kz_tame_id(wuff),1) ||
        kz_tame_check(0,kz_tame_id(player),kz_tame_id(tougher),1) ||
        kz_tame_check(0,kz_tame_id(player),kz_tame_id(outsider),1))exit(604);
+    const unsigned far_rat=qa_tame_actor("CRAT",x+3.5f,y,z,TEAM_MONSTER);
+    float oldcamera[2]={map_side_xy[0],map_side_xy[1]};
+    float oldaxis[2]={player_device_xy[0][0],player_device_xy[0][1]};
+    map_side_xy[0]=1;map_side_xy[1]=0;
+    player_device_xy[0][0]=1;player_device_xy[0][1]=0;
+    player_device_button_pressed[0][3]=1;kz_tame_input(0,player);
+    if(kz_tame_players[0].hold.active || kz_aims[0].kind!=KZ_AIM_TAME)exit(738);
+    for(int i=0;i<4;i++)kz_tame_input(0,player);
+    player_device_xy[0][0]=0;player_device_button_unpressed[0][3]=1;kz_tame_input(0,player);
+    if(!kz_tame_players[0].hold.active || kz_tame_players[0].hold.target.slot!=far_rat ||
+       !kz_tame_hesitate(far_rat) || kz_tame_hesitate(wuff))exit(738);
+    // Cancel without capturing, restore exact fixture conditions.
+    kz_tame_stop(kz_tame_players);obj_destroy(main_character_data[far_rat]);
+    map_side_xy[0]=oldcamera[0];map_side_xy[1]=oldcamera[1];
+    player_device_xy[0][0]=oldaxis[0];player_device_xy[0][1]=oldaxis[1];
+    fprintf(trace,"PASS Elf cursor: steer past nearer animal; release channels selected animal only\n");fflush(trace);
     qa_tame_press(0,player);
     if(!kz_tame_players[0].hold.active || kz_tame_players[0].hold.target.slot!=wuff ||
        !kz_tame_hesitate(wuff) || kz_tame_hesitate(tougher))exit(605);

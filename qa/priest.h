@@ -46,7 +46,23 @@ static void qa_priest_duo(FILE *trace,int p,int id,int ally,unsigned char *a,uns
     kz_priest_input(p,a);kz_priest_input(q,b);
     if(kz_priest_state[p].selected!=1 || kz_priest_state[q].selected!=1 ||
        a[85]!=mana_a || b[85]!=mana_b)exit(680);
+    // Both players can own a distinct targeting cursor without changing
+    // each other's selected spell, position or mana.
+    float oldcam[2]={map_side_xy[0],map_side_xy[1]};
+    map_side_xy[0]=1;map_side_xy[1]=0;
+    kz_aim_start(p,id,3,3);kz_aim_start(q,ally,0,5);
+    player_device_xy[p][0]=1;player_device_xy[p][1]=0;
+    player_device_xy[q][0]=-1;player_device_xy[q][1]=0;
+    kz_priest_input(p,a);kz_priest_input(q,b);
+    if(kz_aims[p].dx<=0 || kz_aims[q].dx>=0 || a[85]!=mana_a || b[85]!=mana_b)exit(739);
+    // Another gameplay action cancels; no stale input reaches the actor.
+    player_device_button_pressed[p][0]=1;kz_priest_input(p,a);
+    if(kz_aims[p].kind || !kz_aims[q].kind || player_device_button_pressed[p][0])exit(739);
+    kz_aim_clear(q);
+    map_side_xy[0]=oldcam[0];map_side_xy[1]=oldcam[1];
+    player_device_xy[p][0]=player_device_xy[p][1]=0.f;
     fprintf(trace,"PASS Priest simultaneous remapped wheels use independent keyboard and simulated gamepad, neutral release cancels\n");fflush(trace);
+    fprintf(trace,"PASS Priest independent aim cursors and cancellation\n");fflush(trace);
     memcpy(a+242,ea,4);memcpy(b+242,eb,4);
     memcpy(a+164,&am,2);memcpy(b+164,&bm,2);
     a[65]=oa;a[66]=da;b[65]=ob;b[66]=db;b[204]=bc;b[73]=bl;b[88]=bi;
@@ -444,7 +460,16 @@ static void qa_priest_foundation(FILE *trace,int id) {
     kz_priest_state[p].hover=3;
     player_device_button_unpressed[p][2]=1;
     kz_priest_input(p,a);
-    if(kz_priest_state[p].selected!=3 || a[85]!=15 || kz_priest_state[p].phase || a[65]!=ACTION_STAND)exit(655);
+    if(kz_priest_state[p].selected!=3 || a[85]!=17 || kz_priest_state[p].phase || a[65]!=ACTION_STAND ||
+       kz_aims[p].kind!=3)exit(655);
+    // The wheel only selects. Explicit world-cursor confirmation is
+    // required before spending mana; default centre aims at self.
+    player_device_xy[p][0]=player_device_xy[p][1]=0.f;
+    player_device_button_pressed[p][2]=1;kz_priest_input(p,a);
+    if(a[85]!=17 || !kz_aims[p].confirm)exit(655);
+    player_device_button_unpressed[p][2]=1;kz_priest_input(p,a);
+    if(a[85]!=15 || kz_aims[p].kind)exit(655);
+    fprintf(trace,"PASS Priest cursor: wheel selection only; explicit confirm casts selected Rite once\n");fflush(trace);
     fprintf(trace,"PASS Priest wheel uses original Pray pose without prayer effects or delayed casting\n");fflush(trace);
     fprintf(trace,"PRIEST_WARD_GESTURE slot=%d mana=%u charges=%u\n",kz_priest_state[p].selected,a[85],kz_priest_buffs[id].ward_left);fflush(trace);
     if(a[85]!=15 || kz_priest_buffs[id].ward_left!=3)exit(656);
