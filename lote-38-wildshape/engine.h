@@ -158,13 +158,13 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
         memcpy(a+24,&vx,4);memcpy(a+28,&vy,4);memcpy(a+32,&vz,4);
     }
     unsigned best=MAX_CHARACTER;
-    float near=13.f;
+    float nearest_sq=13.f;
     for(unsigned t=0;t<MAX_CHARACTER;t++){
         if(!main_character_on[t])continue;
         const unsigned char *c=main_character_data[t];
         float d;
-        if(c[78]!=TEAM_MONSTER || !c[82] || !kz_druid_can_hit(a,c,&d) || d>=near)continue;
-        near=d;best=t;
+        if(c[78]!=TEAM_MONSTER || !c[82] || !kz_druid_can_hit(a,c,&d) || d>=nearest_sq)continue;
+        nearest_sq=d;best=t;
     }
     if(best<MAX_CHARACTER){
         const int previous=global_attacker;
