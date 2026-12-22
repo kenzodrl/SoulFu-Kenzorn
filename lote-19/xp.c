@@ -21,7 +21,7 @@ static void fast_run_script(unsigned char *script,int which,unsigned char *p) {
 int main(void) {
     unsigned char *p=main_character_data[0];
     int num=0;
-    for(int cls=0;cls<8;cls++) for(int badges=0;badges<32;badges++)
+    for(int cls=0;cls<9;cls++) for(int badges=0;badges<32;badges++)
     for(int iq=0;iq<=50;iq++) for(int level=1;level<10;level++) {
         memset(p,0,256);
         p[106]=255;p[78]=TEAM_GOOD;p[204]=cls;p[73]=level;p[88]=iq;
@@ -40,5 +40,29 @@ int main(void) {
         }
         num++;
     }
-    printf("PASS %d XP combinations with 0-5 honors across 8 classes, 51 INT values and 9 level transitions\n",num);
+    // Druid XP ranges from 74 to 82 per 100 base at starting INT 2..6.
+    // Check both direct and team awards, plus the non-player curve.
+    for (int direct=0; direct<=1; direct++) {
+        for (int iq=2; iq<=6; iq++) {
+            memset(p,0,256);
+            p[106]=255;p[78]=TEAM_GOOD;p[204]=8;p[73]=5;p[88]=iq;
+            experience_function_character(0,EXPERIENCE_GIVE,100,direct);
+            unsigned short earned;memcpy(&earned,p+70,2);
+            assert(earned==2*(35+iq));
+        }
+        memset(p,0,256);
+        p[106]=255;p[78]=TEAM_GOOD;p[204]=9;p[73]=5;p[88]=5;
+        experience_function_character(0,EXPERIENCE_GIVE,100,direct);
+        unsigned short earned;memcpy(&earned,p+70,2);
+        assert(earned==60);
+        memset(p,0,256);
+        p[106]=255;p[78]=TEAM_GOOD;p[204]=8;p[73]=5;p[88]=5;
+        memcpy(main_character_script_name[0],"COMPANIO",8);
+        experience_function_character(0,EXPERIENCE_GIVE,100,direct);
+        memcpy(&earned,p+70,2);
+        assert(earned==60);
+        memcpy(main_character_script_name[0],"CPLAYER",8);
+    }
+    printf("PASS Druid direct/team XP and unchanged non-player curve\n");
+    printf("PASS %d XP combinations with 0-5 honors across 9 classes, 51 INT values and 9 level transitions\n",num);
 }
