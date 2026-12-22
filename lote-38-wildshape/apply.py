@@ -93,9 +93,8 @@ sub(p,"int ButtonEvent()\n  STANDARD.ButtonEvent()",
 # input. Choosing the item in the tools remains possible to move/sell it.
 # New characters carry Talk in their bag. Existing saves migrate in the
 # controller path, including saves with a nonstandard item in that slot.
-sub(data/"CPLAYER.SRC", "    self.item01 = ITEM_HEAL\n    self.item02 = ITEM_FOOD",
-    "    self.eqspec2 = ITEM_NONE\n    self.item00 = ITEM_TALK\n"
-    "    self.item01 = ITEM_HEAL\n    self.item02 = ITEM_FOOD")
+sub(data/"CPLAYER.SRC", "  if(self.class == CLASS_DRUID)\n    self.item00 = ITEM_NONE",
+    "  if(self.class == CLASS_DRUID)\n    self.eqspec2 = ITEM_NONE\n    self.item00 = ITEM_TALK")
 
 p=data/"WSTATUS.SRC"
 anchor="  // Check for transfering unsellable/undroppable items 'tween characters..."
