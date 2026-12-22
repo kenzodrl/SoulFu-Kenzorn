@@ -46,8 +46,38 @@ static void qa_throwkit(FILE *log,int id){
     unsigned short owner=id;memcpy(shot+76,&owner,2);shot[71]=1;shot[79]=255;
     kz_item_set(shot,KZ_SHOT_THROWN,4);
     if(!kz_throw_read(id,9) || !kz_throw_read(id,5) || !kz_throw_spear_live(id,1,4))exit(726);
-    shot[73]=2;shot[67]=EVENT_HIT_FLOOR;
-    fast_run_script(script,FAST_FUNCTION_EVENT,shot);
+    // Exercise the actual native particle movement and script lifecycle.
+    // Record orientation through launch, deceleration, floor contact and
+    // settling; never substitute a synthetic jump from state 2 to 3.
+    float launch[3]={0.30f,0.12f,-0.02f},previous_matrix[12],actual[12];
+    memcpy(shot+24,launch,12);shot[73]=0;
+    kz_throw_pose_tick(shot,4);kz_throw_visual_matrix(shot,4,previous_matrix);
+    shot[67]=EVENT_TIMER;fast_run_script(script,FAST_FUNCTION_EVENT,shot);
+    if(shot[73]!=2)exit(735);
+    kz_throw_visual_matrix(shot,4,actual);
+    for(int d=0;d<9;d++)if(fabsf(actual[d]-previous_matrix[d])>0.0001f)exit(735);
+    int landed=0;
+    for(int frame=0;frame<28;frame++){
+        particle_update_all();main_game_frame++;
+        if(!main_particle_on[slot])exit(736);
+        kz_throw_visual_matrix(shot,4,actual);
+        float dot=0;
+        for(int d=0;d<3;d++)dot+=actual[6+d]*previous_matrix[6+d];
+        if(dot<0.9985f || fabsf(actual[8])>0.47f)exit(736);
+        for(int d=3;d<6;d++)if(fabsf(actual[d]-previous_matrix[d])>0.0001f)exit(736);
+        memcpy(previous_matrix,actual,sizeof actual);
+        if(shot[73]==3){landed=1;break;}
+    }
+    if(!landed)exit(736);
+    for(int frame=0;frame<10;frame++){
+        particle_update_all();main_game_frame++;
+        if(shot[73]!=3 || !main_particle_on[slot])exit(737);
+        kz_throw_visual_matrix(shot,4,actual);
+        float dot=0;for(int d=0;d<3;d++)dot+=actual[6+d]*previous_matrix[6+d];
+        if(dot<0.9985f)exit(737);
+        memcpy(previous_matrix,actual,sizeof actual);
+    }
+    if(fabsf(actual[8])>0.001f)exit(737);
     if(shot[73]!=3 || shot[79]!=255 || !main_particle_on[slot])exit(727);
     shot[67]=EVENT_TIMER;fast_run_script(script,FAST_FUNCTION_EVENT,shot);
     if(shot[73]!=4 || shot[79]!=0 || !main_particle_on[slot])exit(728);
@@ -74,37 +104,38 @@ static void qa_throwkit(FILE *log,int id){
         }
     }
     // Visual axis remains locked across every spin phase and reverse
-    // return velocity, and spear pitch evolves by at most 8 degrees/tick.
+    // return velocity, and the actual broad X/Z blade plane, not local X,
+    // rotates around its thin local Y axis. Spear pitch evolves <=3 deg/tick.
     unsigned char pose[PARTICLE_SIZE]={0};
     float *v=(float*)(pose+24),m[12],axis[3];
     v[0]=1.0f;v[1]=0.5f;v[2]=0.0f;
     kz_throw_pose_tick(pose,30);kz_throw_visual_matrix(pose,30,m);
-    memcpy(axis,m,12);
+    memcpy(axis,m+3,12);
     for(unsigned step=1;step<=16;step++){
         unsigned short phase=step*4096;memcpy(pose+56,&phase,2);
         if(step==8){v[0]=-1.0f;v[1]=-0.5f;}
         kz_throw_pose_tick(pose,30);kz_throw_visual_matrix(pose,30,m);
-        for(int d=0;d<3;d++)if(fabsf(m[d]-axis[d])>0.0001f)exit(732);
+        for(int d=0;d<3;d++)if(fabsf(m[3+d]-axis[d])>0.0001f)exit(732);
     }
     memset(pose,0,sizeof pose);v[0]=1.15f;v[1]=0.4f;
-    kz_throw_pose_tick(pose,32);kz_throw_visual_matrix(pose,32,m);memcpy(axis,m,12);
+    kz_throw_pose_tick(pose,32);kz_throw_visual_matrix(pose,32,m);memcpy(axis,m+3,12);
     pose[73]=2;
     int previous=pose[70];
     for(int step=0;step<20;step++){
         v[2]-=0.05f;kz_throw_pose_tick(pose,32);kz_throw_visual_matrix(pose,32,m);
-        if(abs((int)pose[70]-previous)>8)exit(733);
-        for(int d=0;d<3;d++)if(fabsf(m[d]-axis[d])>0.0001f)exit(733);
+        if(abs((int)pose[70]-previous)>3)exit(733);
+        for(int d=0;d<3;d++)if(fabsf(m[3+d]-axis[d])>0.0001f)exit(733);
         previous=pose[70];
     }
-    if(pose[70]>=120 || fabsf(v[0])>=0.1f)exit(734);
+    if(pose[70]>=120 || pose[70]<100 || fabsf(v[0])>=0.1f)exit(734);
     pose[73]=3;
     for(int step=0;step<12;step++){
         kz_throw_pose_tick(pose,32);
-        if(abs((int)pose[70]-previous)>8)exit(734);
+        if(abs((int)pose[70]-previous)>3)exit(734);
         previous=pose[70];
     }
     if(pose[70]!=128)exit(734);
-    fprintf(log,"PASS throw trajectory: fixed axe spin plane through reversal; spear pitch bounded and settles level, horizontal momentum decays\n");fflush(log);
+    fprintf(log,"PASS throw trajectory: native X/Z axe blade plane spins about fixed local Y; actual spear flight-to-floor pose continuous, pitch <=28 deg, 3 deg/tick and settles level\n");fflush(log);
     fprintf(log,"PASS throw feedback: spear fires at 30 held ticks, release does not repeat, lands, vanishes and recovers; four native RDY and material slots equal equipped models\n");fflush(log);
     // Modern Priest can own the old Kiss position without automatic deletion.
     qa_field_clear();a=qa_field_spawn("CPLAYER",2,TEAM_GOOD,id,xyz);

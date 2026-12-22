@@ -49,7 +49,12 @@ static float kz_throw_angle(const unsigned char *p) {
 static int kz_throw_pitch_target(const unsigned char *p) {
     const float *v=(const float*)(p+24);
     if(p[73]>=3)return 0;
-    return (int)(atan2f(v[2],sqrtf(v[0]*v[0]+v[1]*v[1]))*180.0f/PI);
+    int pitch=(int)(atan2f(v[2],sqrtf(v[0]*v[0]+v[1]*v[1]))*180.0f/PI);
+    // A thrown spear never flips upright when its horizontal velocity
+    // approaches zero. Its shaft stays within a shallow flight plane.
+    if(pitch>28)pitch=28;
+    if(pitch< -28)pitch=-28;
+    return pitch;
 }
 static void kz_throw_pose_tick(unsigned char *p,unsigned item) {
     const int axe=item==30 || item==31;
@@ -63,8 +68,8 @@ static void kz_throw_pose_tick(unsigned char *p,unsigned item) {
     if(!axe) {
         int pitch=(int)p[70]-128, target=kz_throw_pitch_target(p);
         int delta=target-pitch;
-        if(delta>8)delta=8;
-        if(delta< -8)delta=-8;
+        if(delta>3)delta=3;
+        if(delta< -3)delta=-3;
         p[70]=(unsigned char)(128+pitch+delta);
         // Carry some forward momentum after impact, gently slowing as
         // gravity takes over. The fixed yaw avoids the old 90-degree snap.
@@ -87,16 +92,14 @@ static void kz_throw_visual_matrix(const unsigned char *p,unsigned item,float m[
         float pitch=(float)(p[70]?(int)p[70]-128:kz_throw_pitch_target(p))*PI/180.0f;
         horizontal=cosf(pitch);vertical=sinf(pitch);
     }
-    // All three columns are orthonormal. Axe rotation is exclusively
-    // about one fixed transverse axis; spear pitch eases along that plane.
-    m[0]=-fy; m[1]=fx; m[2]=0;
-    m[3]=-vertical*fx; m[4]=-vertical*fy; m[5]=horizontal;
+    // DDD HATCHET/BAXE are broad in LOCAL X/Z and thin in Y. A spin
+    // around local X was edge-on ("sideways"). Keep local Y fixed
+    // transverse; sweep the blade's X/Z plane along the throw direction.
+    // Spears use the same proper-handed basis without the spinning phase.
+    m[0]=-vertical*fx; m[1]=-vertical*fy; m[2]=horizontal;
+    m[3]=fy; m[4]=-fx; m[5]=0;
     m[6]=horizontal*fx; m[7]=horizontal*fy; m[8]=vertical;
     m[9]=pos[0];m[10]=pos[1];m[11]=pos[2];
-    if(!axe && p[73]==3) {
-        const float floor=room_heightmap_height(roombuffer,pos[0],pos[1])+0.22f+fabsf(vertical)*0.8f;
-        if(m[11]<floor)m[11]=floor;
-    }
 }
 // The native hand-bone matrix can have non-unit scale along the grip.
 // Reuse its three column lengths so a projectile has precisely the same
@@ -124,6 +127,18 @@ static void kz_throw_grip_scale(const unsigned char *p,float m[12]) {
     memcpy(script_matrix,saved,sizeof saved);
     memcpy(temp_character_bone_number,bones,sizeof bones);
 }
+// Keep the lowest transformed point of the spear above the terrain
+// throughout flight AND landing, rather than snapping its centre upward
+// when the script changes state. Bounds are conservative native DDD
+// extents after its 4/20000 coordinate scale, before the hand scale.
+static void kz_throw_floor_clearance(unsigned item,float m[12]) {
+    const float half_width=item==4?0.49f:0.238f;
+    const float tip=item==4?3.06f:2.59f;
+    float lowest=(m[8]<0.0f?tip:-1.63f)*m[8] -
+                 fabsf(m[2])*half_width - fabsf(m[5])*0.124f;
+    const float floor=room_heightmap_height(roombuffer,m[9],m[10])+0.06f;
+    if(m[11]+lowest<floor)m[11]=floor-lowest;
+}
 static int kz_throw_draw_3d(unsigned char *p) {
     if(!kz_item_record(p,main_particle_data[0],PARTICLE_SIZE,MAX_PARTICLE))return 0;
     unsigned index=(unsigned)(((uintptr_t)p-(uintptr_t)main_particle_data[0])/PARTICLE_SIZE);
@@ -136,7 +151,8 @@ static int kz_throw_draw_3d(unsigned char *p) {
     float m[12];kz_throw_visual_matrix(p,item,m);kz_throw_grip_scale(p,m);
     // Same native axe asset/material, with a modest 18% reduction in
     // flight only. Spears retain their original held dimensions.
-    if(item==30 || item==31)for(int d=0;d<9;d++)m[d]*=0.82f;
+    if(item==30 || item==31){for(int d=0;d<9;d++)m[d]*=0.82f;}
+    else kz_throw_floor_clearance(item,m);
     unsigned char *old=onscreen_joint_character_data;
     unsigned char old_active=onscreen_joint_active;
     onscreen_joint_character_data=p;

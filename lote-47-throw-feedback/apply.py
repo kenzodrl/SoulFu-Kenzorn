@@ -104,7 +104,7 @@ edit(p,
   self.vy = 0.0
   self.vz = 0.0
   self.timer = 0
-  self.evtimer = 10
+  self.evtimer = 18
   return TRUE
 
 int SpearFall()
@@ -182,4 +182,16 @@ edit(src/"particle.c",
 
             // Spin
 """))
+# Validate the asset plane and bounds on which the renderer relies.
+from struct import unpack_from
+for name in ("HATCHET","BAXE","KZSPEAR","KZLANCE"):
+    raw=(data/(name+".DDD")).read_bytes()
+    n=unpack_from(">H",raw,12)[0]
+    verts=[unpack_from(">hhh",raw,20+9*i) for i in range(n)]
+    extents=[max(axis)-min(axis) for axis in zip(*verts)]
+    assert extents[2]>extents[0]>extents[1], (name,extents)
+    if name in ("KZSPEAR","KZLANCE"):
+        scale=unpack_from(">H",raw,0)[0]/20000.0
+        limit=(0.49 if name=="KZLANCE" else 0.238,0.124,3.06 if name=="KZLANCE" else 2.59)
+        assert all(abs(v[0]*scale)<=limit[0]+1e-5 and abs(v[1]*scale)<=limit[1]+1e-5 and -1.63-1e-5<=v[2]*scale<=limit[2]+1e-5 for v in verts),(name,scale)
 print("Throw feedback: exact 3D assets, automatic half-second spear gesture, extended thrust and fall/recall lifecycle")

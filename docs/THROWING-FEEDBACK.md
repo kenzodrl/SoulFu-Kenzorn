@@ -1,4 +1,4 @@
-# Lote 47 — throwing weapon feedback (v0.36.3)
+# Lote 47 — throwing weapon feedback (v0.36.4)
 
 Branch from the validated v0.36.1 main. No merge until Kenzo approves in-game.
 
@@ -12,3 +12,8 @@ Branch from the validated v0.36.1 main. No merge until Kenzo approves in-game.
 - Axes use a fixed forward spin plane, straight outward flight (0.98 speed, 23 ticks), a slower single-axis spin, and 82% of the equipped mesh scale in flight. Original mesh/materials, damage and cooldown remain.
 - Spear pose uses actual initial heading and angular interpolation, with damped forward motion and gravity after impact. Pitch changes by no more than 8 degrees per tick, including on landing. The recall and hand visibility remain unchanged.
 - Regression verifies constant axis, rotation limits, landing pitch, and actual long-hold moving combat.
+
+## v0.36.4 manual feedback
+- DDD geometry audit confirms HATCHET and BAXE have their broad blades in local X/Z. Rotate this plane end-over-end about fixed local Y (rather than X). Same mesh, size and trajectory as 0.36.3.
+- Spear pitch never exceeds 28 degrees and changes by at most three degrees per game tick; ease the pose through contact with the floor, retain the ground pose for 18 ticks. Conservative mesh bounds keep the tip above terrain consistently through all visible states.
+- Native fixture now advances the real particle physics through fall and landing and compares consecutive matrices.
