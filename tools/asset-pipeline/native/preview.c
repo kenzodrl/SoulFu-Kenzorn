@@ -9,9 +9,12 @@
 //   setup SCRIPT                     run ModelSetup of a script
 //   slot PART DDD TEX TEX TEX TEX COLOUR   fill a model slot by hand, - is none
 //   frames BASE LEFT RIGHT EYES MOUTH      frames to draw
+//   forget                           forget only the camera points
+//   bounds FILE                      write the box around those points
+//   point X Y Z                      add a point for the camera
 //   measure                          pose, and keep the points for the camera
 //   aim YAW PITCH ZOOM               look at the points kept; yaw 0 is the front
-//   shot FILE                        FILE.black.ppm and FILE.white.ppm
+//   shot FILE                        FILE.raw: RGBA at half the drawn size
 //   dump FILE                        slots and posed vertices as text
 static unsigned char sf_object[CHARACTER_SIZE];
 static int sf_frames[5];
@@ -46,6 +49,25 @@ static float *sf_posed(unsigned char *rdy,int frame,int *count) {
     return (float*)(shape+8);
 }
 
+static float *sf_new_points(int count) {
+    if(sf_point_count+count>sf_point_room) {
+        sf_point_room=2*(sf_point_count+count);
+        sf_points=realloc(sf_points,sf_point_room*3*sizeof(float));
+        if(!sf_points) sf_fail("out of memory","");
+    }
+    sf_point_count+=count;
+    return sf_points+3*(sf_point_count-count);
+}
+
+static void sf_box(float *low,float *high) {
+    for(int k=0;k<3;k++) { low[k]=sf_point_count?1e9f:0; high[k]=sf_point_count?-1e9f:0; }
+    for(int i=0;i<sf_point_count;i++) for(int k=0;k<3;k++) {
+        float v=sf_points[3*i+k];
+        if(v<low[k]) low[k]=v;
+        if(v>high[k]) high[k]=v;
+    }
+}
+
 static void sf_draw(FILE *dump,int measure) {
     script_matrix_clear();
     for(int n=0;n<15;n++) {
@@ -73,12 +95,8 @@ static void sf_draw(FILE *dump,int measure) {
         int count;
         float *vertex=sf_posed(rdy,frame,&count);
         if(measure) {
-            if(sf_point_count+count>sf_point_room) {
-                sf_point_room=2*(sf_point_count+count);
-                sf_points=realloc(sf_points,sf_point_room*3*sizeof(float));
-                if(!sf_points) sf_fail("out of memory","");
-            }
-            for(int i=0;i<count;i++) memcpy(sf_points+3*sf_point_count++,(unsigned char*)vertex+64*i,12);
+            float *to=sf_new_points(count);
+            for(int i=0;i<count;i++) memcpy(to+3*i,(unsigned char*)vertex+64*i,12);
         }
         if(dump) {
             char name[16]; unsigned char kind;
@@ -116,30 +134,47 @@ static void sf_scene(float shade) {
     display_look_at(sf_camera,sf_target);
 }
 
-static void sf_picture(const char *stem,const char *kind) {
-    char path[1200];
-    snprintf(path,sizeof path,"%s.%s.ppm",stem,kind);
-    FILE *out=fopen(path,"wb");
-    unsigned char *pixels=malloc(screen_x*3);
-    if(!out || !pixels) sf_fail("cannot write",path);
-    fprintf(out,"P6 %d %d 255\n",(int)screen_x,(int)screen_y);
+static unsigned char *sf_pixels(void) {
+    unsigned char *pixels=malloc((size_t)screen_x*screen_y*3);
+    if(!pixels) sf_fail("out of memory","");
     glPixelStorei(GL_PACK_ALIGNMENT,1);
-    for(int y=screen_y-1;y>=0;y--) {
-        glReadPixels(0,y,screen_x,1,GL_RGB,GL_UNSIGNED_BYTE,pixels);
-        fwrite(pixels,3,screen_x,out);
+    glReadPixels(0,0,screen_x,screen_y,GL_RGB,GL_UNSIGNED_BYTE,pixels);
+    return pixels;
+}
+
+// Drawn over black and over white: the difference is what shows through.
+static void sf_shot(const char *stem) {
+    char path[1200];
+    int w=(int)screen_x,h=(int)screen_y;
+    snprintf(path,sizeof path,"%s.raw",stem);
+    FILE *out=fopen(path,"wb");
+    if(!out) sf_fail("cannot write",path);
+    sf_scene(0); sf_draw(NULL,0);
+    unsigned char *black=sf_pixels();
+    sf_scene(1); sf_draw(NULL,0);
+    unsigned char *white=sf_pixels();
+    fprintf(out,"SFRGBA %d %d\n",w/2,h/2);
+    for(int y=h/2-1;y>=0;y--) for(int x=0;x<w/2;x++) {
+        int sum[4]={0,0,0,0};
+        for(int i=0;i<4;i++) {
+            unsigned char *b=black+3*((2*y+(i>>1))*w+2*x+(i&1)),*c=white+(b-black);
+            int through=0;
+            for(int k=0;k<3;k++) { sum[k]+=b[k]; if(c[k]-b[k]>through) through=c[k]-b[k]; }
+            sum[3]+=255-through;
+        }
+        for(int k=0;k<3;k++) {
+            int v=sum[3]?(sum[k]*255+sum[3]/2)/sum[3]:0;
+            putc(v>255?255:v,out);
+        }
+        putc((sum[3]+2)/4,out);
     }
-    free(pixels);
+    free(black); free(white);
     if(fclose(out)) sf_fail("cannot write",path);
 }
 
 static void sf_aim(float yaw,float pitch,float zoom) {
-    float low[3]={1e9f,1e9f,1e9f},high[3]={-1e9f,-1e9f,-1e9f};
-    if(!sf_point_count) sf_fail("nothing to look at:","aim");
-    for(int i=0;i<sf_point_count;i++) for(int k=0;k<3;k++) {
-        float v=sf_points[3*i+k];
-        if(v<low[k]) low[k]=v;
-        if(v>high[k]) high[k]=v;
-    }
+    float low[3],high[3];
+    sf_box(low,high);
     yaw*=PI/180; pitch*=PI/180;
     float back[3]={sinf(yaw)*cosf(pitch),cosf(yaw)*cosf(pitch),sinf(pitch)};
     float side[3]={back[1],-back[0],0},up[3],length=sqrtf(back[0]*back[0]+back[1]*back[1]);
@@ -201,13 +236,24 @@ static void sf_preview(void) {
             *(unsigned int*)(slot+20)=colour;
         } else if(sscanf(line,"frames %d %d %d %d %d",&a,&b,&c,&d,&e)==5) {
             sf_frames[0]=a; sf_frames[1]=b; sf_frames[2]=c; sf_frames[3]=d; sf_frames[4]=e;
+        } else if(!strncmp(line,"forget",6)) {
+            sf_point_count=0;
+        } else if(sscanf(line,"point %f %f %f",&yaw,&pitch,&zoom)==3) {
+            float *to=sf_new_points(1);
+            to[0]=yaw; to[1]=pitch; to[2]=zoom;
+        } else if(sscanf(line,"bounds %1023s",word[0])==1) {
+            FILE *out=fopen(word[0],"w");
+            float low[3],high[3];
+            if(!out) sf_fail("cannot write",word[0]);
+            sf_box(low,high);
+            fprintf(out,"%.5f %.5f %.5f\n%.5f %.5f %.5f\n",low[0],low[1],low[2],high[0],high[1],high[2]);
+            fclose(out);
         } else if(!strncmp(line,"measure",7)) {
             sf_scene(0); sf_draw(NULL,1);
         } else if(sscanf(line,"aim %f %f %f",&yaw,&pitch,&zoom)==3) {
             sf_aim(yaw,pitch,zoom);
         } else if(sscanf(line,"shot %1023s",word[0])==1) {
-            sf_scene(0); sf_draw(NULL,0); sf_picture(word[0],"black");
-            sf_scene(1); sf_draw(NULL,0); sf_picture(word[0],"white");
+            sf_shot(word[0]);
         } else if(sscanf(line,"dump %1023s",word[0])==1) {
             FILE *out=fopen(word[0],"w");
             if(!out) sf_fail("cannot write",word[0]);

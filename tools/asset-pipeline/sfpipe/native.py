@@ -18,7 +18,7 @@ from .assembly import PARTS
 from .errors import AssetError
 
 ITEM_FIRST, ITEM_HIGH = 224, 616      # see KZ_ITEM_HIGH in the game
-SMOOTH = 2          # pictures are drawn this much larger, then reduced
+SMOOTH = 2          # pictures are drawn twice as large, then reduced
 VIEWS = {'front': (0, 8), 'side': (90, 8), 'back': (180, 8), '3-4': (35, 18)}
 
 
@@ -99,20 +99,16 @@ def run(preview, archive, orders, size=(320, 320), timeout=600):
 
 
 def picture(stem):
-    """Join the shots over black and over white into one with alpha."""
-    black, white = (np.asarray(Image.open(f'{stem}.{k}.ppm'), np.float32)
-                    for k in ('black', 'white'))
-    alpha = np.clip(255 - (white - black).max(2), 0, 255)
-    # Averages must be taken before the division by alpha.
-    h, w = (n // SMOOTH for n in alpha.shape)
-    def small(a):
-        return a.reshape(h, SMOOTH, w, SMOOTH, -1).mean((1, 3))
-    black, alpha = small(black), small(alpha[:, :, None])
-    colour = black * 255 / np.maximum(alpha, 1)
-    out = np.concatenate([np.clip(colour, 0, 255), alpha], 2)
-    for k in ('black', 'white'):
-        os.remove(f'{stem}.{k}.ppm')
-    return Image.fromarray((out + 0.5).astype(np.uint8), 'RGBA')
+    """The shot as an image with alpha; the raw file goes away."""
+    path = Path(f'{stem}.raw')
+    raw = path.read_bytes()
+    head, _, body = raw.partition(b'\n')
+    words = head.split()
+    if len(words) != 3 or words[0] != b'SFRGBA' or \
+            len(body) != int(words[1]) * int(words[2]) * 4:
+        raise AssetError('E_NATIVE', f'{path}: not a complete picture')
+    path.unlink()
+    return Image.frombytes('RGBA', (int(words[1]), int(words[2])), body)
 
 
 def read_dump(path):

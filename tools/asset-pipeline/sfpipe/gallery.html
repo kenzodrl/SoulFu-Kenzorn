@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galeria de assets · SoulFu: Kenzorn</title>
+<style>
+:root{--paper:#20262b;--card:#2b3339;--line:#414c54;--ink:#ece7da;--soft:#a9b3b0;--mark:#e0a63c;--real:#7fb58a;--edit:#d98a6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 16px}
+h1{font:600 20px/1.2 Georgia,serif;margin:0 0 8px}
+h1 small{font:13px "Segoe UI",sans-serif;color:var(--soft);margin-left:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+input[type=search]{flex:1 1 220px;min-width:0}
+:focus-visible{outline:2px solid var(--mark);outline-offset:1px}
+label{color:var(--soft);display:flex;gap:6px;align-items:center}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:16px}
+.card{text-align:left;padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.card:hover{border-color:var(--mark)}
+.pic{display:flex;justify-content:center;align-items:center;height:200px;background:#4a5560}
+.pic img{max-width:100%;max-height:200px}
+.pic .icon{width:72px;height:72px;object-fit:contain;image-rendering:pixelated;margin-left:-24px}
+.pic.tex img{width:128px;height:128px;object-fit:contain;image-rendering:pixelated}
+.name{padding:8px 10px 10px}
+.name b{display:block;overflow-wrap:anywhere}
+.name span{color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+dialog{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;width:min(960px,94vw);max-height:92vh;padding:16px}
+dialog::backdrop{background:#0009}
+dialog h2{font:600 22px/1.2 Georgia,serif;margin:0 40px 4px 0;overflow-wrap:anywhere}
+#close{position:absolute;top:12px;right:12px}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+figure{margin:0;background:#4a5560;border:1px solid var(--line)}
+figure img{display:block;width:200px;height:200px;object-fit:contain}
+.strip figure img{width:120px;height:120px}
+figcaption{background:var(--card);padding:3px 8px;font-size:13px;color:var(--soft)}
+h3{font-size:15px;margin:12px 0 4px;padding-left:8px;border-left:4px solid var(--real)}
+h3.edit{border-color:var(--edit)}
+ul{margin:4px 0;padding-left:20px;overflow-wrap:anywhere}
+#more{display:block;margin:0 auto 24px}
+</style>
+</head>
+<body>
+<header>
+<h1>Galeria de assets <small>{{SOURCE}} · <span id="count"></span></small></h1>
+<div class="bar">
+<input type="search" id="q" placeholder="Nome do jogo ou do arquivo, por exemplo: bow, wuff, KZTANK" aria-label="Buscar">
+<select id="kind" aria-label="Tipo"></select>
+<select id="category" aria-label="Categoria"></select>
+<select id="origin" aria-label="Origem"></select>
+<select id="view" aria-label="Vista"><option value="3-4">Vista 3/4</option><option value="front">Frente</option><option value="side">Lado</option><option value="back">Costas</option></select>
+<label><input type="checkbox" id="moving"> só com animação</label>
+<label><input type="checkbox" id="unused"> só sem uso conhecido</label>
+</div>
+</header>
+<main id="grid"></main>
+<button id="more">Mostrar mais</button>
+<dialog id="box"><button id="close" aria-label="Fechar">Fechar</button><div id="detail"></div></dialog>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id),PAGE=120;
+const VIEW={front:'frente',side:'lado',back:'costas','3-4':'3/4',textura:'textura'};
+const MOVE={idle:'parado',walk:'andando',attack:'atacando',jump:'pulando'};
+const ORIGIN={original:'original',modified:'modificado no Kenzorn',new:'novo no Kenzorn',unknown:'sem comparação'};
+let shown=PAGE,timer=0;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const image=(src,alt)=>{const i=el('img');i.loading='lazy';i.src=src;i.alt=alt;return i};
+function options(id,all,names){
+  const values=[...new Set(CARDS.map(c=>c[id]).filter(Boolean))].sort();
+  $(id).replaceChildren(new Option(all,''),...values.map(v=>new Option(names?.[v]||v.replaceAll('_',' '),v)));
+}
+function draw(){
+  const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const found=CARDS.filter(c=>{
+    const text=(c.id+' '+c.title+' '+c.category).toLowerCase();
+    return words.every(w=>text.includes(w))&&['kind','category','origin'].every(k=>!$(k).value||c[k]===$(k).value)
+      &&(!$('moving').checked||c.motions.length)&&(!$('unused').checked||c.unused);
+  });
+  $('count').textContent=found.length+' de '+CARDS.length;
+  $('grid').replaceChildren(...found.slice(0,shown).map(c=>{
+    const b=el('button','','card'),p=el('div','','pic'+(c.kind==='textura'?' tex':''));
+    const src=c.pictures[$('view').value]||Object.values(c.pictures)[0];
+    if(src)p.append(image(src,c.title));
+    if(c.icon){const i=image(c.icon,'ícone de '+c.title);i.className='icon';p.append(i)}
+    const n=el('div','','name');n.append(el('b',c.title),el('span',c.kind+' · '+c.id));
+    b.append(p,n);b.onclick=()=>open(c);return b;
+  }));
+  $('more').hidden=found.length<=shown;
+}
+function figure(src,text){const f=el('figure');f.append(image(src,text),el('figcaption',text));return f}
+function open(c){
+  clearInterval(timer);
+  const d=$('detail');
+  d.replaceChildren(el('h2',c.title),el('div',c.id+' · '+c.category.replaceAll('_',' ')+(c.origin?' · '+ORIGIN[c.origin]:'')));
+  const real=el('div','','views');
+  for(const k of ['front','side','back','3-4','textura'])if(c.pictures[k])real.append(figure(c.pictures[k],VIEW[k]));
+  if(c.icon)real.append(figure(c.icon,'ícone'));
+  d.append(el('h3',c.kind==='textura'?'Imagem do arquivo':'Captura real do motor do SoulFu'),real);
+  const playing=[];
+  for(const m of c.motions){
+    const strip=el('div','','views strip'),paths=m.frames.map((_,i)=>c.pictures[m.motion+'.'+i]);
+    const live=figure(paths[0],'em movimento');strip.append(live);playing.push([live.firstChild,paths]);
+    m.frames.forEach((f,i)=>strip.append(figure(paths[i],'quadro '+f)));
+    d.append(el('h3',MOVE[m.motion]+' ('+m.action+'), captura do motor'),strip);
+  }
+  if(c.edit_pictures){
+    const e=el('div','','views');
+    for(const k in c.edit_pictures)e.append(figure(c.edit_pictures[k],VIEW[k]||k));
+    d.append(el('h3','Prévia de edição no Blender, não é a aparência no jogo','edit'),e);
+  }
+  const list=el('ul');c.details.forEach(t=>list.append(el('li',t)));d.append(list);
+  let n=0;
+  if(playing.length&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+    timer=setInterval(()=>{n++;playing.forEach(([i,p])=>i.src=p[n%p.length])},160);
+  $('box').showModal();
+}
+$('close').onclick=()=>$('box').close();
+$('box').onclose=()=>clearInterval(timer);
+$('box').onclick=e=>{if(e.target===$('box'))$('box').close()};
+options('kind','Todos os tipos');options('category','Todas as categorias');options('origin','Todas as origens',ORIGIN);
+for(const id of ['q','kind','category','origin','view','moving','unused'])$(id).addEventListener('input',()=>{shown=PAGE;draw()});
+$('more').onclick=()=>{shown+=PAGE;draw()};
+draw();
+</script>
+</body>
+</html>

@@ -50,14 +50,17 @@ def bind_frames(model):
     return out
 
 
-def pose(shape, bind, frame):
-    """Posed vertices in native units: what the engine draws in a frame."""
+def pose(shape, bind, frame, body=None):
+    """Posed vertices in native units: what the engine draws in a frame.
+
+    With `body`, the frame belongs to that shape, whose bones carry this one.
+    """
     if not len(shape.verts):
         return np.zeros((0, 3))
     points = shape.verts.astype(float)
     total = np.zeros_like(points)
     s0, l0, f0 = bone_vectors(shape, bind)
-    s1, l1, f1 = bone_vectors(shape, frame)
+    s1, l1, f1 = bone_vectors(body or shape, frame)
     side0, side1 = normalise(np.cross(f0, l0)), normalise(np.cross(f1, l1))
     square = np.maximum((l0 * l0).sum(axis=1), 1e-12)
     weight = weights_of(shape)

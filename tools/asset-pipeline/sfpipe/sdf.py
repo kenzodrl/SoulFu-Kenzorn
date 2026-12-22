@@ -57,11 +57,15 @@ class Folder:
         self.path = Path(path)
         self.files = {}
         for p in sorted(self.path.iterdir()):
-            if p.is_file() and NAME.fullmatch(p.name.upper()):
-                if p.name.upper() in self.files:
-                    raise AssetError('E_COLLISION', f'{p.name}: two files '
-                                     'differ only by upper and lower case')
-                self.files[p.name.upper()] = p
+            # The packer cuts long names: TITLELOGO.PCX is TITLELOG.PCX.
+            stem, _, kind = p.name.upper().rpartition('.')
+            name = f'{stem[:8]}.{kind}'
+            if p.is_file() and NAME.fullmatch(name):
+                if name in self.files:
+                    raise AssetError('E_COLLISION', f'{p.name}: and '
+                                     f'{self.files[name].name} would both '
+                                     f'become {name}')
+                self.files[name] = p
         if not self.files:
             raise AssetError('E_MISSING', f'{path}: no SoulFu asset here')
 
@@ -133,7 +137,7 @@ def open_source(path):
 
 
 def write_archive(source, path):
-    """Pack every file of a source, like `sdp -p -n` does."""
+    """Pack every file of a source, like `sdp -p -n` but in name order."""
     names = sorted(source.names())
     if len(names) > MAX_FILES:
         raise AssetError('E_LIMIT', f'{len(names)} files, limit {MAX_FILES}')
