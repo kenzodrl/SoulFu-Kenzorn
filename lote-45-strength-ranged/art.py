@@ -1,5 +1,6 @@
 from struct import pack, unpack_from
 from pathlib import Path
+from cartoon_icons import write_cartoon_icons
 
 def model_parts(raw):
     header = bytearray(raw[:12])
@@ -125,3 +126,4 @@ def write_spears(data):
     for i,art in enumerate((axe1,axe2),1):
         (data/("=KZAXE"+str(i)+".PCX")).write_bytes(raster(art,True))
         (data/("=KAFIRE"+str(i)+".PCX")).write_bytes(raster(art,False))
+    write_cartoon_icons(data)

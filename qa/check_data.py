@@ -111,7 +111,7 @@ for name in ("KZSPEAR","KZLANCE"):
     assert (name+".RDY").encode() in (data/"KZTHROW.RUN").read_bytes()
 for name in ("=KZAXE1","=KZAXE2","=KISPEAR","=KILANCE"):
     assert (name+".RGB").encode() in (data/"ITEMREG.RUN").read_bytes()
-    assert (data/(name+".PCX")).read_bytes()[8:12]==bytes((31,0,31,0))
+    assert (data/(name+".PCX")).read_bytes()[8:12]==bytes((63,0,63,0))
 for name in ("=KAFIRE1","=KAFIRE2","=KSFIRE1","=KSFIRE2"):
     assert (name+".RGB").encode() in (data/"KZPTHROW.RUN").read_bytes()
     assert (data/(name+".PCX")).read_bytes()[8:12]==bytes((31,0,31,0))
