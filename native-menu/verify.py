@@ -5,7 +5,7 @@ before,after=map(Path,sys.argv[1:])
 def files(folder):
     return {p.name:p.read_bytes() for p in folder.iterdir()}
 a,b=files(before),files(after)
-assert len(a)==1948 and {'KZPRITES.SRC','KZPBOLT.SRC','KZPSANC.SRC','=IPRITES.PCX','=KPBOLT.PCX','=KPSANC.PCX','=KPSRING.PCX','=KPFRAME.PCX','=KPFOCUS.PCX','=KPWGLO.PCX','=KPBGLO.PCX','KZPGLOW.SRC','KZPGLOW.RUN','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX','KZPRIEST.SRC','KZPRIEST.RUN','KZGEAR.SRC','KZGEAR.RUN','KZSNIPER.DDD','KZBAZOOK.DDD','=KZACID.PCX','=KZREC.PCX','TOWN004.SRF','KZWILDBW.DDD','KZWILD.PCX','=IWILD.PCX','KZTAME.SRC','KZTAME.RUN','=ITAME.PCX','=IDRUID.PCX','=IDBEAR.PCX','=IDHUMAN.PCX','=IDSWIPE.PCX','=IDSLAM.PCX'}<=a.keys() and a.keys()<=b.keys()
+assert len(a)==1950 and {'KZPRITES.SRC','KZPBOLT.SRC','KZPSANC.SRC','=IPRITES.PCX','=KPBOLT.PCX','=KPSANC.PCX','=KPSRING.PCX','=KPFRAME.PCX','=KPFOCUS.PCX','=KPWGLO.PCX','=KPBGLO.PCX','KZPGLOW.SRC','KZPGLOW.RUN','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX','KZPRIEST.SRC','KZPRIEST.RUN','KZGEAR.SRC','KZGEAR.RUN','KZSNIPER.DDD','KZBAZOOK.DDD','=KZACID.PCX','=KZREC.PCX','TOWN004.SRF','KZWILDBW.DDD','KZWILD.PCX','=IWILD.PCX','KZTAME.SRC','KZTAME.RUN','=ITAME.PCX','=IDRUID.PCX','=IDBEAR.PCX','=IDHUMAN.PCX','=IDSWIPE.PCX','=IDSLAM.PCX','KZDRUID.SRC','KZDRUID.RUN'}<=a.keys() and a.keys()<=b.keys()
 assert {n for n in a if a[n]!=b[n]}=={n+'.'+ext for n in ['WMAIN','WSCREEN','WBUBBLE']+submenus for ext in ('SRC','RUN')}
 assert b'FILE:=KZACID.RGB' in b['WSTATUS.RUN']
 tiles={'KZ'+group+str(i)+'.JPG' for group,count in [('A',2),('B',2),('M',8),('D',8)] for i in range(count)}

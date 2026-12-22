@@ -1,0 +1,110 @@
+"""Pilot the stock Wuff and Tranch rigs without replacing the player actor."""
+from pathlib import Path
+from shutil import copyfile
+import sys
+root=Path(sys.argv[1])
+src,data=root/"source",root/"datadir"
+
+def sub(p,old,new):
+    s=p.read_bytes()
+    old,new=old.encode("ascii"),new.encode("ascii")
+    if s.count(old)!=1:
+        raise ValueError(f"{p}: expected one {old!r}, found {s.count(old)}")
+    p.write_bytes(s.replace(old,new))
+
+here=Path(__file__).parent
+for name in ("form","engine"):
+    copyfile(here/(name+".h"),src/("kz_druid_"+name+".h"))
+copyfile(here/"wheel.src",data/"KZDRUID.SRC")
+for p in (src/"runsrc.c",data/"DEFINE.TXT"):
+    assert not any(len(l.split())>2 and l.startswith(b"#define SYS_") and l.split()[2]==b"247" for l in p.read_bytes().splitlines())
+    sub(p,"#define SYS_PRIESTWHEEL","#define SYS_DRUIDFORM              247\n#define SYS_PRIESTWHEEL")
+sub(src/"runsrc.c","                    case SYS_PRIESTWHEEL:",
+    "                    case SYS_DRUIDFORM:\n                        i = kz_druid_read(j,k);\n                        break;\n"
+    "                    case SYS_PRIESTWHEEL:")
+p=src/"charact.c"
+# The input adapter uses helper functions from the existing Tame and Priest wheel.
+sub(p,'#include "kz_priest_native.h"\nvoid character_local_player_control',
+    'void character_local_player_control')
+sub(p,"void character_button_function(unsigned short character, unsigned char code, unsigned char button, unsigned char axis)\n{",
+    '#include "kz_priest_native.h"\n#include "kz_druid_engine.h"\n'
+    "void character_button_function(unsigned short character, unsigned char code, unsigned char button, unsigned char axis)\n{")
+sub(p,"        if((code == BUTTON_PRESS || code == BUTTON_PRESS_AND_HOLD) && kz_tame_hesitate(character)) return;",
+    "        if(kz_druid_button(character,code,button)) return;\n"
+    "        if((code == BUTTON_PRESS || code == BUTTON_PRESS_AND_HOLD) && kz_tame_hesitate(character)) return;")
+sub(p,"                    if(kz_priest_init[i]) on_dial |= kz_priest_input(i,character_data);",
+    "                    if(kz_priest_init[i]) on_dial |= kz_priest_input(i,character_data);\n"
+    "                    on_dial |= kz_druid_input(i,character);")
+# Apply only to on-ground movement, not water/air velocity paths.
+raw=p.read_bytes()
+begin=raw.index(b"// Give character velocity for next time, based on frame")
+anchor=b"                    vely = (vely + (vely*dexterity*0.02f));"
+at=raw.index(anchor,begin)+len(anchor)
+p.write_bytes(raw[:at]+b"\n                    if(character_data[204]==8 && character_data[218]==1 && character_data[65]==ACTION_WALK)"
+    b"\n                    { velx*=1.22f; vely*=1.22f; }"+raw[at:])
+
+p=data/"CPLAYER.SRC"
+sub(p, "  int openfile, offset\n  self = FindSelf()", "  int openfile, offset, form, colors\n  self = FindSelf()")
+sub(p, "  // Animations (bones)", '''  if(self.class == CLASS_DRUID)
+    form = FileReadByte(self, 218)
+    if(form == 1 || form == 2)
+      colors = self.eqcol01
+      self.eqcol01 = 0
+      if(form == 1)
+        CWUFF.ModelSetup()
+      else
+        CTRANCH.ModelSetup()
+      self.eqcol01 = colors
+      return TRUE
+
+  // Animations (bones)''')
+sub(p,"  STANDARD.ItemModelSetup(MODEL_LEFT_FILE)\n  STANDARD.ItemModelSetup(MODEL_RIGHT_FILE)",
+    "  if(self.class != CLASS_DRUID || !KZDRUID.Shield(self.eqleft))\n"
+    "    STANDARD.ItemModelSetup(MODEL_LEFT_FILE)\n  STANDARD.ItemModelSetup(MODEL_RIGHT_FILE)")
+sub(p,"int DefenseRating()\n  int self\n  self = FindSelf()\n  STANDARD.DefenseRating()",
+    '''int DefenseRating()
+  int self, held
+  self = FindSelf()
+  held = self.eqleft
+  if(self.class == CLASS_DRUID && KZDRUID.Shield(held))
+    self.eqleft = ITEM_NONE
+  STANDARD.DefenseRating()
+  self.eqleft = held
+  if(self.class == CLASS_DRUID && FileReadByte(self, 218))
+    self.defedge++
+    self.defbash++''')
+sub(p,"int ButtonEvent()\n  STANDARD.ButtonEvent()",
+    '''int ButtonEvent()
+  int self
+  self = FindSelf()
+  if(self.class == CLASS_DRUID && KZDRUID.Shield(self.eqleft) && ((self.event & 3) == BUTTON_LEFT))
+    ButtonHandled()
+    return TRUE
+  STANDARD.ButtonEvent()''')
+# For stale equipped shields: keep ownership, but ignore stats, visuals and block
+# input. Choosing the item in the tools remains possible to move/sell it.
+p=data/"WSTATUS.SRC"
+anchor="  // Check for transfering unsellable/undroppable items 'tween characters..."
+sub(p,anchor,'''  if(!KZDRUID.EquipOkay(binding, value1, icon2))
+    return FALSE
+  if(!KZDRUID.EquipOkay(from_binding, value2, icon1))
+    return FALSE
+
+'''+anchor)
+sub(p,"      KZPRITES.Draw(self, binding)",
+    "      KZPRITES.Draw(self, binding)\n    if(binding.class == CLASS_DRUID && !gem0 && !gem3)\n      KZDRUID.Draw(self, binding)")
+p=data/"INONE.SRC"
+sub(p,"if(self.str >= min_str && self.dex >= min_dex && self.int >= min_int && self.manamax >= min_mana)",
+      "if(self.str >= min_str && self.dex >= min_dex && self.int >= min_int && self.manamax >= min_mana && KZDRUID.EquipOkay(self, item_type, offset))")
+
+# The save contains the same actor, but never a temporary form or rig frame.
+p=src/"engine.h"
+sub(p,"        memcpy(a->data,main_character_data[i],sizeof a->data);",
+    '''        memcpy(a->data,main_character_data[i],sizeof a->data);
+        if(a->data[204]==8 && !strncmp((const char*)a->script,"CPLAYER",8) && a->data[218]){
+            a->data[218]=0;
+            if(a->data[82])a->data[65]=a->data[66]=ACTION_STAND;
+            memset(a->data+178,0,2);
+            a->data[198]=a->data[199]=0;
+        }''')
+print("WILDSHAPE: native Wuff and Tranch rigs, strength gates and stat damage")

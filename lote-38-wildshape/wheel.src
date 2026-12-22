@@ -1,0 +1,41 @@
+int Shield(int item)
+  item = item & 252
+  return (item == ITEM_SHIELD || item == ITEM_MIRROR_SHIELD)
+
+int EquipOkay(int actor, int item, int slot)
+  if(actor && actor.class == CLASS_DRUID && slot >= 242 && slot <= 248)
+    if(Shield(item))
+      LocalMessage("Druid", "Druids cannot equip shields.")
+      return FALSE
+  return TRUE
+
+int Draw(int panel, int actor)
+  int id, pick, previous, scale, tint
+  float x, y, u
+  id = FindIndex(actor)
+  pick = SystemGet(SYS_DRUIDFORM,id,0)
+  if(pick < 0)
+    return FALSE
+  x = SystemGet(SYS_DRUIDFORM,id,1)*0.001
+  y = SystemGet(SYS_DRUIDFORM,id,2)*0.001
+  scale = SystemGet(SYS_DRUIDFORM,id,3)
+  previous = SystemGet(SYS_WINDOWSCALE,0,0)
+  u = 6.0+(scale/600.0)
+  SystemSet(SYS_WINDOWSCALE,0,0,scale)
+  WindowBorder(FALSE,(x-panel.x)/u-11,(y-panel.y)/u-2.5,22,6,BORDER_FULL)
+  WindowString(WHITE,7.0,0.2,"Wildshape")
+  tint = WHITE
+  if(pick == 1)
+    tint = 16769024
+  WindowString(tint,1.0,2.0,"< Wolf")
+  tint = WHITE
+  if(pick == 2)
+    tint = 16769024
+  if(actor.str < 20)
+    tint = 11184810
+  WindowString(tint,12.0,2.0,"Spider >")
+  if(actor.str < 20)
+    WindowString(11184810,12.0,3.5,"20 STR")
+  WindowString(WHITE,1.0,4.6,"Release to change")
+  SystemSet(SYS_WINDOWSCALE,0,0,previous)
+  return TRUE

@@ -53,6 +53,7 @@ foreach ($phase in $phases) {
 }
 if ($DruidFocusOnly) {
     if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS ninth class started' -Quiet)) { throw 'Missing ninth-class spawn' }
+    if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS Wildshape Wuff and Tranch rigs' -Quiet)) { throw 'Missing Wildshape evidence' }
     if (!(Select-String -Path "$dir/load-druid.log" -Pattern '^PASS ninth class survived' -Quiet)) { throw 'Missing Druid reload' }
     return
 }

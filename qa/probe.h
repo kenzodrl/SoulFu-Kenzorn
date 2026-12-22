@@ -62,6 +62,7 @@ static void qa_key(int scan) {
 #include "wizard_mana.h"
 #include "priest.h"
 #include "tame.h"
+#include "druid.h"
 #include "../lote-26/keyshop.h"
 #include "mixer.h"
 #include "workshop.h"
@@ -212,6 +213,7 @@ static void qa_tick(void) {
                 exit(622);
             if(!kz_lookup((const KzByte*)"=IDRUID",SDF_FILE_IS_RGB))exit(624);
             qa_image("druid-town.bmp");
+            qa_druid_forms(trace,id);
             QA_NEXT(12,"ninth class started with STR, HP, low DEX and no mana");
             break;
         }
@@ -329,7 +331,7 @@ static void qa_tick(void) {
             if (!f || fread(expected,1,sizeof expected,f)!=sizeof expected || fclose(f)) exit(94);
             if (actor[204]!=expected[0] || (!town_return && actor[82]!=expected[1]) || memcmp(actor+144,expected+2,16)) exit(95);
             if(druid_load){
-                if(actor[204]!=8 || actor[83] || actor[84] || actor[85] || actor[243]!=136 ||
+                if(actor[204]!=8 || actor[83] || actor[84] || actor[85] || actor[218] || actor[243]!=136 ||
                    actor[247]!=84)exit(623);
                 QA_NEXT(30,"ninth class survived a save and a clean restart");
                 break;
