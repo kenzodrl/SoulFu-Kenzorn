@@ -1,0 +1,2 @@
+# Movement diagnosis (v0.36.7)
+Native physics and animation, flat traversable town strip, 3 matched seeds at each of DEX10/30. Nine movement configurations (human/Soldier, five ground forms and two winged airborne forms). Time from idle to 3 and 10 units, peak five-frame pace, actual jump/flight rise, traverse distance and landing. No gameplay changes. Fixed STR50 to unlock forms; DEX30 for forms is an isolated controlled comparison, not a legal build claim.
