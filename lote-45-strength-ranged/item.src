@@ -56,8 +56,8 @@ int Event()
       STANDARD.WeaponAttackStart(WEAPON_RELOAD_MEDIUM,WEAPON_ATTACK_THRUST)
 
 int FrameEvent()
-  int self, item, grip, side, mode, child, str, raw, dex
-  float speed, vx, vy, vz
+  int self, item, grip, side, mode, child, str, raw, dex, pen
+  float speed, vx, vy, vz, zstart
   self = FindSelf()
   item = SystemGet(SYS_ITEMINDEX,0,0)
   grip = SystemGet(SYS_WEAPONGRIP,0,0)
@@ -77,20 +77,38 @@ int FrameEvent()
   if(str > 50)
     str = 50
   dex = 24 + str/5
+  zstart = self.z+self.height
   if(IsAxe(item))
     speed = 0.72
     AutoAim(speed,65.0,self.spin,self.team,dex,9500,AUTOAIM_CRUNCH_BALLISTIC)
   else
-    speed = 0.88
-    AutoAim(speed,0.78,self.spin,self.team,dex,9500,AUTOAIM_CRUNCH)
+    // A straight spear throws from shoulder level and follows the native
+    // centre-height aim calculation. Keep accuracy below a DEX50 archer.
+    dex = 30 + str/5
+    speed = 1.15
+    zstart = self.z+(self.height*0.5)
+    AutoAim(speed,1.12,self.spin,self.team,dex,8192,AUTOAIM_CRUNCH)
   vx = AutoAim(0.0,0.0,0,0,0,0,AUTOAIM_X)
   vy = AutoAim(0.0,0.0,0,0,0,0,AUTOAIM_Y)
   vz = AutoAim(0.0,0.0,0,0,0,0,AUTOAIM_Z)
   SetSpawnOwner(FindIndex(self))
   SetSpawnTeam(self.team)
-  child = Spawn(PARTICLE,self.x,self.y,self.z+self.height,"FILE:KZPTHROW.RUN")
+  child = Spawn(PARTICLE,self.x,self.y,zstart,"FILE:KZPTHROW.RUN")
   if(child)
     KZPTHROW.Setup(child,item,str,self.spin)
+    // Armour-piercing bonus applies only to the defence above four.
+    pen = 2
+    if(IsSpear(item))
+      pen = 3
+      child.colsize = 0.48
+      if(Late(item))
+        pen = 5
+    else
+      if(Late(item))
+        pen = 4
+    if(pen > str/10)
+      pen = str/10
+    child.misc7 = pen
     child.vx = vx
     child.vy = vy
     child.vz = vz
