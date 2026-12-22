@@ -157,9 +157,9 @@ for v in verts:
     base.extend(pack(">hhhBBB",*sculpt(*v),*attach(v)))
 for i in range(len(colors)):
     base.extend(pack(">hh",i%4*64+32,i//4*64+32))
-# The layered imported mesh is not a closed hull: inverted-hull ink fills
-# its jaw/shoulder seams. Keep the two-tone skin, but do not backface-expand it.
-for group,flags in ((0,64|16|4),(1,64|16|4)):
+# Ink the body only; the attached eye/muzzle/leaf detail does not need an
+# expanded shell. The atlas is opaque so all brown body swatches remain solid.
+for group,flags in ((0,16|4),(1,64|16|4)):
     layer=[f for f in faces if f[4]==group]
     assert layer and len(layer)<65536
     base.extend(pack(">BBBH",1,flags,255,len(layer)))
@@ -176,5 +176,7 @@ h,_,test,shapes=parts(new)
 assert len(test)==len(frames) and shapes==[(30,22)]
 assert all(any(f[0]==a for f in test) for a in (1,2,10,11,20,21,22))
 (data/"KZDBEAR.DDD").write_bytes(new)
-(data/"=KZBEAR.PCX").write_bytes(atlas())
+# "=" is the native keyed-sprite prefix. It turns the top-left fur color
+# into transparent black, which leaves angular holes across the solid mesh.
+(data/"KZBEAR.PCX").write_bytes(atlas())
 print(f"BEAR: supplied retro mesh, {len(verts)} vertices, {len(faces)} triangles, {len(frames)} native rig frames")

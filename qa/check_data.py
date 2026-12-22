@@ -82,7 +82,14 @@ for model in ("KZDWOLF","KZDSPID","KZDBEAR"):
 
 bear=(data/"KZDBEAR.DDD").read_bytes()
 assert int.from_bytes(bear[12:14],"big")>700
-assert b"=KZBEAR.RGB" in (data/"CPLAYER.RUN").read_bytes()
+# The native renderer treats "=" and "-" textures as color-keyed sprites.
+# Bear fur uses the top-left palette swatch on solid triangles, not as a key.
+bear_script=(data/"CPLAYER.RUN").read_bytes()
+assert b"FILE:KZBEAR.RGB" in bear_script
+assert b"=KZBEAR.RGB" not in bear_script and b"-KZBEAR.RGB" not in bear_script
+bear_atlas=(data/"KZBEAR.PCX").read_bytes()
+assert bear_atlas[8:12]==bytes([63,0,63,0]) and bear_atlas[-769]==12
+assert not (data/"=KZBEAR.PCX").exists()
 
 # Wildshape wheel symbols use the same indexed size, keyed transparency and stock focus/lock system.
 for sym in ("=KDWWOLF","=KDWSPID","=KDWBEAR"):
