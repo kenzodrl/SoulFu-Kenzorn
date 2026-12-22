@@ -96,3 +96,10 @@ for sym in ("=KDWWOLF","=KDWSPID","=KDWBEAR","=KDWBAT","=KDWDRAC"):
     pcx=(data/(sym+".PCX")).read_bytes()
     assert pcx[0]==10 and pcx[8:12]==bytes((31,0,31,0))
     assert (sym+".RGB").encode() in (data/"KZDRUID.RUN").read_bytes()
+
+# Druid frame is a separate native 128px texture; Priest stays six-slot.
+frame=(data/"=KWFRAME.PCX").read_bytes()
+assert frame[8:12]==bytes((127,0,127,0))
+assert b"=KWFRAME.RGB" in (data/"KZDRUID.RUN").read_bytes()
+assert b"=KPFRAME.RGB" in (data/"KZPRITES.RUN").read_bytes()
+assert frame!=(data/"=KPFRAME.PCX").read_bytes()

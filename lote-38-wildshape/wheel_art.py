@@ -122,8 +122,31 @@ def render(shapes):
     assert all(pixels.count(c) > 2 for c in (1,3,4))
     return header + pixels + bytes((12,)) + PALETTE + bytes(768-len(PALETTE))
 
+def five_slot_frame(datadir):
+    # The Priest wheel has six recesses, while Wildshape is a five-form
+    # selector. Preserve the native wood and border palette and fill the
+    # unused bottom recess by sampling the same radius between two sockets.
+    import math
+    raw=(datadir/"=KPFRAME.PCX").read_bytes()
+    assert len(raw)==128+128*128+769 and raw[8:12]==bytes((127,0,127,0))
+    source=raw[128:-769]
+    pix=bytearray(source)
+    for y in range(86,128):
+        for x in range(43,85):
+            if math.hypot(x-63.5,y-107.)>17.8:
+                continue
+            r=math.hypot(x-63.5,y-63.5)
+            angle=math.atan2(x-63.5,y-63.5)*.36
+            sx=round(63.5+r*math.cos(angle))
+            sy=round(63.5+r*math.sin(angle))
+            if 0<=sx<128 and 0<=sy<128:
+                pix[y*128+x]=source[sy*128+sx]
+    assert max(pix)<192
+    (datadir/"=KWFRAME.PCX").write_bytes(raw[:128]+pix+raw[-769:])
+
 def write_icons(datadir):
     datadir = Path(datadir)
+    five_slot_frame(datadir)
     for name, shapes in (("KDWWOLF",WOLF),("KDWSPID",SPIDER),("KDWBEAR",BEAR),
                          ("KDWBAT",BAT),("KDWDRAC",DRACO)):
         output = render(shapes)
