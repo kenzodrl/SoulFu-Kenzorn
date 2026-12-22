@@ -1,6 +1,12 @@
 # SoulFu: Kenzorn — development state
 
-## Current Druid integration — 22 December 2026
+## Current Druid balance — 22 December 2026
+
+Validated portable v0.35.0 is commit d2781ab34867585b79ae1eaeb860a0eb7ab12a36, [Windows run 51039908096](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51039908096). Its read-only audit [run 51043422404](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51043422404) found zero damage to the moving red dragon across all 50 Druid encounters, despite effective solo and group combat. STR50, five forms, two attacks, five seeds, three layouts, 375 ticks each. 
+
+The v0.35.1 candidate adds one point of natural armor penetration per ten STR (cap five, only resistance above four), so ordinary armor/weaknesses are not changed. The web has a slightly wider impact, faster travel and limited altitude aim; Draco's flame reaches higher and wider, with a 40-tick shared attack cooldown. All ten attacks are checked on red-dragon defenses and the same moving fixtures repeat. This is not campaign approval, and remains subject to regression and playtest.
+
+## Historical Druid integration — 22 December 2026
 
 The last verified portable Windows x64 build is **v0.34.7** from [c10c6652](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/c10c6652c8c586a3992a4e9df924c817d9e15e0f), [Windows run 50967432320](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50967432320). All 109 integrated checks passed; live jump/landing and attacks for Wolf, Spider and Bear, save/reload and radial cancellation were verified. The new opaque Bear texture removed the erroneous black patches in the actual game captures.
 

@@ -218,6 +218,7 @@ static void qa_tick(void) {
             qa_druid_forms(trace,id);
             qa_druid_bear(trace,id);
             qa_druid_late_gates(trace,id);
+            qa_druid_armored(trace,id);
             QA_NEXT(71,"ninth class started with STR, HP, low DEX and no mana");
             break;
         }

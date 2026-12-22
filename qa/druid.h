@@ -276,3 +276,53 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
     if(a[218]!=3)exit(674);
     fflush(trace);
 }
+
+static void qa_druid_armored(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    const float zero=0.f,fwd=1.f;
+    const unsigned char hp=a[82];
+    const unsigned expected[5][2]={{4,2},{2,2},{3,3},{1,1},{3,2}};
+    const unsigned contact[5][2]={{5,3},{5,8},{7,13},{4,5},{9,12}};
+    unsigned char *web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
+    if(!web_script)exit(687);
+    a[86]=50;
+    for(unsigned form=1;form<=5;form++){
+        kz_druid_form(id,form);
+        for(unsigned side=0;side<2;side++){
+            main_game_frame+=100;
+            a[65]=a[66]=ACTION_STAND;
+            kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+            memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
+            memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+            const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+            const unsigned foe=qa_tame_actor("CRAT",x+2.4f,y+.3f,z,TEAM_MONSTER);
+            unsigned char *c=main_character_data[foe];
+            memset(c+97,0,7);c[80]=c[82]=99;
+            c[97+DAMAGE_EDGE]=10;c[97+DAMAGE_BASH]=6;c[97+DAMAGE_FIRE]=8;
+            if(!kz_druid_button(id,BUTTON_PRESS,side))exit(688);
+            main_game_frame+=contact[form-1][side];
+            kz_druid_strike(kz_druid_p,id);
+            if(form==2 && side==1){
+                unsigned char *web=NULL;
+                for(unsigned k=0;k<MAX_PARTICLE;k++)
+                    if(main_particle_on[k] && main_particle_script_start[k]==web_script){web=main_particle_data[k];break;}
+                if(!web)exit(689);
+                memcpy(web,c,12);
+                web[67]=EVENT_TIMER;
+                fast_run_script(web_script,FAST_FUNCTION_EVENT,web);
+            }
+            const unsigned damage=99-c[82];
+            fprintf(trace,"TRACE armored natural attack form=%u side=%u damage=%u expected=%u\n",form,side,damage,expected[form-1][side]);fflush(trace);
+            if(damage!=expected[form-1][side])exit(690);
+            kz_druid_strike(kz_druid_p,id);
+            if(99-c[82]!=damage || a[82]!=hp)exit(691);
+            obj_destroy(c);
+        }
+    }
+    main_game_frame+=100;
+    kz_druid_form(id,KZ_BEAR);
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+    fprintf(trace,"PASS Wildshape high armor: all ten natural attacks damage red dragon resistance, with no repeat or self-hit\n");fflush(trace);
+}

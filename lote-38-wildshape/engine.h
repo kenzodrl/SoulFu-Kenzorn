@@ -121,6 +121,7 @@ static int kz_druid_input(unsigned p,unsigned id) {
 static int kz_druid_read(unsigned id,int mode) {
     if(!kz_druid_actor(id))return -1;
     if(mode==4)return !main_character_data[id][KZ_SHAPE_SLOT];
+    if(mode==5)return (int)kz_shape_pierce(main_character_data[id][86],127);
     for(int p=0;p<MAX_LOCAL_PLAYER;p++){
         const KzDruidInput *s=kz_druid_p+p;
         if(local_player_character[p]!=id || !s->active || s->actor!=id ||
@@ -142,13 +143,20 @@ static int kz_druid_can_hit(const unsigned char *a,const unsigned char *b,
     const float front=dx*kz_tame_float(a+120)+dy*kz_tame_float(a+124);
     *d=dx*dx+dy*dy;
     // Clip the actual target collider against the strike's front cone, not just its center.
-    if(*d>reach*reach || fabsf(dz)>(attack==2?2.5f:2.1f) ||
+    const float vertical=(form==KZ_BAT || form==KZ_DRACO)?4.0f:attack==2?2.8f:2.1f;
+    if(*d>reach*reach || fabsf(dz)>vertical ||
        front<-.10f || front+radius<(attack==2?(form==KZ_WOLF?.82f:.65f):.08f)*sqrtf(*d))return 0;
     for(int n=1;n<5;n++){
         const float t=n*.20f;
         if(room_heightmap_height_slow(roombuffer,x+t*dx,y+t*dy)>z+t*dz+.8f)return 0;
     }
     return 1;
+}
+static void kz_druid_damage(unsigned id,unsigned target,unsigned char type,unsigned amount){
+    const unsigned char *a=main_character_data[id], *c=main_character_data[target];
+    const int resistance=(signed char)c[97+type];
+    amount+=kz_shape_pierce(a[86],resistance);
+    damage_character(target,type,amount,0,a[78]);
 }
 static void kz_druid_strike(KzDruidInput *s,unsigned id) {
     if(!s->attack)return;
@@ -167,8 +175,26 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
         if(file){
             const float fx=kz_tame_float(a+120),fy=kz_tame_float(a+124);
             global_spawn_team=a[78];global_spawn_owner=id;
-            obj_spawn(PARTICLE,kz_tame_float(a)+fx*.72f,kz_tame_float(a+4)+fy*.72f,
+            unsigned char *web=obj_spawn(PARTICLE,kz_tame_float(a)+fx*.72f,kz_tame_float(a+4)+fy*.72f,
                       kz_tame_float(a+8)+1.25f,sdf_index_get_data(file),MAX_PARTICLE);
+            // Keep the specified forward shot. Modestly aim its altitude
+            // toward an enemy in the cone, so flying creatures are reachable.
+            if(web){
+                float best=100.f,vz=0.f;
+                const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+                for(unsigned t=0;t<MAX_CHARACTER;t++){
+                    if(!main_character_on[t])continue;
+                    const unsigned char *c=main_character_data[t];
+                    if(c[78]!=TEAM_MONSTER || !c[82])continue;
+                    const float dx=kz_tame_float(c)-x,dy=kz_tame_float(c+4)-y;
+                    const float dist=dx*dx+dy*dy,front=dx*fx+dy*fy;
+                    if(dist<.64f || dist>=best || front<.70f*sqrtf(dist))continue;
+                    best=dist;
+                    const float dz=kz_tame_float(c+8)-z;
+                    vz=dz>1.2f?fminf(.58f,(dz-1.2f)*.62f/sqrtf(dist)):0.f;
+                }
+                memcpy(web+32,&vz,4);
+            }
         }
         return;
     }
@@ -184,11 +210,11 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
             if(c[78]!=TEAM_MONSTER || !c[82])continue;
             const float dx=kz_tame_float(c)-x,dy=kz_tame_float(c+4)-y;
             const float dz=kz_tame_float(c+8)-z;
-            if(fabsf(dz)>1.9f)continue;
+            if(fabsf(dz)>(draco?5.2f:2.8f))continue;
             if(draco){
                 const float fx=kz_tame_float(a+120),fy=kz_tame_float(a+124);
                 const float ex=dx-2.4f*fx,ey=dy-2.4f*fy;
-                if(dx*fx+dy*fy<=0.f || ex*ex+ey*ey>6.25f)continue;
+                if(dx*fx+dy*fy<=0.f || ex*ex+ey*ey>9.61f)continue;
             }else if(dx*dx+dy*dy>12.25f)continue;
             int blocked=0;
             for(int n=1;n<5;n++){
@@ -197,7 +223,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
             }
             if(blocked)continue;
             global_attacker=id;
-            damage_character(t,draco?DAMAGE_FIRE:DAMAGE_BASH,kz_shape_damage(form,a[86])-(draco?2u:1u),0,a[78]);
+            kz_druid_damage(id,t,draco?DAMAGE_FIRE:DAMAGE_BASH,kz_shape_damage(form,a[86])-(draco?2u:1u));
         }
         global_attacker=previous;
         if(draco){
@@ -226,7 +252,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
         const int previous=global_attacker;
         s->attack=0; // Each action lands at most once.
         global_attacker=id;
-        damage_character(best,DAMAGE_EDGE,kz_shape_damage(form,a[86])+(attack==2?(form==KZ_WOLF?2u:1u):0u),0,a[78]);
+        kz_druid_damage(id,best,DAMAGE_EDGE,kz_shape_damage(form,a[86])+(attack==2?(form==KZ_WOLF?2u:1u):0u));
         global_attacker=previous;
     }
 }
@@ -256,7 +282,7 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
         memcpy(a+24,&vx,4);memcpy(a+28,&vy,4);memcpy(a+32,&vz,4);
         return 1;
     }
-    if(b>=2 || (s->hit_cooldown && main_game_frame-s->strike<(form==KZ_DRACO?52u:form==KZ_BEAR?34u:form==KZ_BAT?21u:a[219]?27u:form==KZ_WOLF?14u:25u)))return 1;
+    if(b>=2 || (s->hit_cooldown && main_game_frame-s->strike<(form==KZ_DRACO?40u:form==KZ_BEAR?34u:form==KZ_BAT?21u:a[219]?27u:form==KZ_WOLF?14u:25u)))return 1;
     s->hit_cooldown=1;s->strike=main_game_frame;
     s->attack=form==KZ_BAT?(b==0?6:7):form==KZ_DRACO?(b==0?8:9):form==KZ_BEAR?(b==0?5:4):b==0?2:form==KZ_SPIDER?3:1;
     if(s->attack==2 && form==KZ_WOLF)a[219]=1;

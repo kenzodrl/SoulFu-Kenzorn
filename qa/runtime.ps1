@@ -63,6 +63,7 @@ if ($DruidFocusOnly) {
         if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape late form=$form requires" -Quiet)) { throw "Missing late form gate $form" }
         if (!(Select-String -Path "$dir/new-druid.log" -Pattern "^PASS Wildshape late form=$form attack" -Quiet)) { throw "Missing late form attack $form" }
     }
+    if (!(Select-String -Path "$dir/new-druid.log" -Pattern '^PASS Wildshape high armor:' -Quiet)) { throw 'Missing high armor Druid evidence' }
     if (!(Select-String -Path "$dir/load-druid.log" -Pattern '^PASS ninth class survived' -Quiet)) { throw 'Missing Druid reload' }
     return
 }

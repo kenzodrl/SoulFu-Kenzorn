@@ -14,19 +14,19 @@ int Spawn()
   self.red = 212
   self.green = 239
   self.blue = 255
-  self.width = 0.65
-  self.length = 0.95
-  self.colsize = 0.18
+  self.width = 0.82
+  self.length = 1.08
+  self.colsize = 0.36
   self.trail = 222
-  self.vx = owner.frontx*0.51
-  self.vy = owner.fronty*0.51
+  self.vx = owner.frontx*0.62
+  self.vy = owner.fronty*0.62
   self.vz = 0.0
-  self.evtimer = 16
+  self.evtimer = 12
   self.misc4 = 1+(owner.str/10)
   return TRUE
 
 int Impact()
-  int self, owner, index, victim
+  int self, owner, index, victim, bonus, defense
   float dx, dy, dz
   self = FindSelf()
   owner = FindOwner()
@@ -45,8 +45,19 @@ int Impact()
         dx = victim.x - self.x
         dy = victim.y - self.y
         dz = victim.z - self.z
-        if(dx*dx + dy*dy <= 1.69 && dz < 2.1 && dz > -2.1)
-          SystemSet(SYS_DAMAGECHARACTER, index, (DAMAGE_BASH<<16)|(self.misc4<<8), self.owner)
+        if(dx*dx + dy*dy <= 3.0625 && dz < 3.3 && dz > -3.3)
+          bonus = SystemGet(SYS_DRUIDFORM,FindIndex(owner),5)
+          defense = victim.defbash
+          if(defense > 127)
+            defense = defense - 256
+          defense = defense - 4
+          if(defense < 0)
+            defense = 0
+          if(bonus > defense)
+            bonus = defense
+          if(bonus < 0)
+            bonus = 0
+          SystemSet(SYS_DAMAGECHARACTER, index, (DAMAGE_BASH<<16)|((self.misc4+bonus)<<8), self.owner)
     index++
   PSPARK.Effect(self.x,self.y,self.z,9,2)
   GoPoof(POOF_SELF)

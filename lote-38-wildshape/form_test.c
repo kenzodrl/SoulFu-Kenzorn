@@ -20,5 +20,15 @@ int main(void) {
     assert(kz_shape_damage(KZ_WOLF,255)==7);
     assert(kz_shape_damage(KZ_BAT,255)==6);
     assert(kz_shape_damage(KZ_DRACO,255)==8);
-    puts("PASS Wildshape five form gates, STR scaling and bounded damage");
+    for(unsigned s=0;s<=70;s++)for(int r=-12;r<=20;r++){
+        const unsigned p=kz_shape_pierce(s,r);
+        assert(p<=5 && p<=s/10);
+        if(r<=4)assert(p==0);
+        else assert(p<=(unsigned)(r-4));
+    }
+    assert(kz_shape_pierce(50,10)==5);
+    assert(kz_shape_pierce(50,6)==2);
+    assert(kz_shape_pierce(50,8)==4);
+    assert(kz_shape_pierce(35,10)==3);
+    puts("PASS Wildshape five form gates, STR scaling, bounded damage and armor penetration");
 }

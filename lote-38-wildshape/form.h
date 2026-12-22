@@ -11,4 +11,13 @@ static inline int kz_shape_allowed(int form, unsigned strength) {
 static inline unsigned kz_shape_damage(int form, unsigned strength) {
     return ((form==KZ_BEAR || form==KZ_DRACO)?3u:form==KZ_WOLF?2u:1u)+(strength>50u?50u:strength)/10u;
 }
+// Natural attacks penetrate only the portion of positive armor above four.
+// STR grants one point per ten, capped at five. Weaknesses and ordinary armor
+// retain their native signed behavior.
+static inline unsigned kz_shape_pierce(unsigned strength,int resistance) {
+    if(resistance<=4)return 0;
+    const unsigned budget=(strength>50u?50u:strength)/10u;
+    const unsigned excess=(unsigned)(resistance-4);
+    return budget<excess?budget:excess;
+}
 #endif
