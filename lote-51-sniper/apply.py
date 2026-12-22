@@ -32,10 +32,18 @@ edit("PGONNE.SRC",
 edit("WSTATUS.SRC",
     ('''  if(item == 132)
     return 7''','''  if(item == 132)
-    return 7+KZGEAR.AdvancedTraining(actor,30)'''),
+    lo = FileReadByte(actor,88)
+    if(lo > 50)
+      lo = 50
+    if(lo < 30 || FileReadByte(actor,204) != CLASS_GNOME)
+      lo = 30
+    lo = (lo - 30)/5
+    return 7+lo'''),
     ('''  if(item == 132)
     return 9''','''  if(item == 132)
-    return 9+KZGEAR.AdvancedTraining(actor,30)'''),
+    high = RangedLow(actor,item)
+    high = high+2
+    return high'''),
     ('''    WindowString(YELLOW, 0.65, 5.33, "Armor piercing")''',
      '''    WindowString(YELLOW, 0.65, 5.33, "Bonus vs heavy armor")'''))
 print("Sniper mastery tuning applied; Gonne and Bazooka unchanged")

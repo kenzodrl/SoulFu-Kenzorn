@@ -6,3 +6,5 @@ Base: f73b5656dafbfddc6eb331d128bbe29e9f4c7dce (v0.37.3 validated). Work is isol
 - Increased target acquisition and firing cadence scale with mastery; extra damage against heavy ordinary armor, respecting immunity.
 - Retain all Windows gameplay, high-item IDs, character creation and menus tests. Run 60 additional matched endgame encounters, five seeds per six layouts, both Sniper and Sniper + Guardian. Record HP removed, wins, survival, damage, ammunition and target movement.
 - Manual approval before integration with main. Results pending.
+
+Initial Windows diagnostic ran 60 encounters: Sniper 15/30 wins, 22/30 survival, 71.4% median net twin-dragon HP removed; Guardian 17/30, 24/30 alive, 97.9% median, two wins. Real damage/armor/immune/Bazooka checks passed. Inventory preview failed because displayed 7–9 at INT50; make preview use bounded raw INT/class, using the same mastery arithmetic, while retaining real damage. Following isolated preview correction, skip unrelated dedicated navigation job; final merged candidate will run all suites. 
