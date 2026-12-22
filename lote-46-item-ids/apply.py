@@ -85,10 +85,10 @@ edit(src/"kz_throwkit.h",
 
 vm = src/"runsrc.c"
 number = "#define SYS_THROWKIT               248\n"
-service = "#define SYS_ITEMSLOT               232\n#define SYS_ITEMFAMILY             233\n"
+service = "#define SYS_ITEMSLOT               232\n#define SYS_ITEMFAMILY             233\n#define SYS_ITEMVARIANT            234\n"
 for path in (vm, data/"DEFINE.TXT"):
     used = re.findall(rb"(?m)^#define\s+SYS_\w+\s+(\d+)", path.read_bytes())
-    assert b"232" not in used and b"233" not in used
+    assert not {b"232", b"233", b"234"} & set(used)
     edit(path, (number, service+number))
 edit(src/"dcodesrc.c",
      ("#define VAR_BYTE                  'B'   // For property extensions only\n",
@@ -136,6 +136,11 @@ edit(vm,
       "                    case SYS_ITEMFAMILY:\n"
       "                        // Returns the old item type that j behaves as...  ITEM_NONE for no family...\n"
       "                        i = kz_item_family(j);\n"
+      "                        break;\n"
+      "                    case SYS_ITEMVARIANT:\n"
+      "                        // Returns item type j with the variant bits k (WEAPON_VARIANT_, ARMOR_VARIANT_)...\n"
+      "                        // Returns j itself if there is no such item...\n"
+      "                        i = kz_item_variant(j, k);\n"
       "                        break;\n"
       "                    case SYS_ITEMREGISTRYSCRIPT:\n                        // Returns an item's script...\n"))
 # Registered as a statement on the slot itself: self.eqright, target.item04...
@@ -240,7 +245,7 @@ swap(data/"KZPTHROW.SRC", r"self\.misc4\b", "SystemGet(SYS_ITEMSLOT, self, 72)",
 
 # Families. New IDs answer with the old item they were registered to follow.
 family = "SystemGet(SYS_ITEMFAMILY, {}, 0)"
-masks = {"CAUDIE": 1, "CCARRION": 3, "CCHEST": 1, "CLIZZER": 4, "CPLAYER": 3, "CPORC": 5, "CSKULTON": 5,
+masks = {"CAUDIE": 1, "CCARRION": 3, "CLIZZER": 4, "CPLAYER": 3, "CPORC": 5, "CSKULTON": 5,
          "CSQUIRE": 3, "FUNKY": 1, "IBOW": 3, "ISHIELD": 5, "KZDRUID": 1, "PMEDUSA": 1, "STANDARD": 3, "WSTATUS": 6}
 operand = r"(SystemGet\(SYS_ITEMINDEX, 0, 0\)|(?:self|target)\.eq\w+|\bitem\b)"
 for name, want in masks.items():
@@ -273,4 +278,125 @@ edit(status, ("          low = 1\n          high = 255\n", "          low = 1\n 
 edit(data/"INONE.SRC",
      ("      if(family >= search_low && family <= search_high)\n",
       "      if(search_high == ITEM_LAST)\n        family = item_type\n      if(family >= search_low && family <= search_high)\n"))
+# ------------------------------------------------- loot, rooms and orbs ----
+# Random items. The 192 low bytes stay as they are; 192 high bytes follow.
+table = data/"RANDITEM.DAT"
+low = table.read_bytes()
+assert len(low) == 192, len(low)
+table.write_bytes(low+bytes(192))
+# The script compiler returns only A for "return A | B" without parentheses.
+# Every RollDice call stays in place: same rolls, same odds, same old items.
+edit(data/"RANDOM.SRC",
+     ("// Returns a random spell orb item...",
+      "// Returns one entry of the random item table...  192 low bytes of the item\n"
+      "// types, then their 192 high bytes...\n"
+      "int TableItem(int slot)\n"
+      "  slot = FileReadByte(\"FILE:RANDITEM.DAT\", slot) | (FileReadByte(\"FILE:RANDITEM.DAT\", slot+192)<<8)\n"
+      "  return slot\n\n"
+      "//-----------------------------------------------------------------------\n"
+      "// Returns a random spell orb item..."),
+     ('  return FileReadByte("FILE:RANDITEM.DAT", item)\n', "  return TableItem(item)\n"),
+     ("  int type, enchant, chance\n", "  int type, enchant, chance, family\n"),
+     ('  type = FileReadByte("FILE:RANDITEM.DAT", type)\n  if(type >= ITEM_DAGGER && type <= (ITEM_WAR_HAMMER+7))\n',
+      "  type = TableItem(type)\n  family = SystemGet(SYS_ITEMFAMILY, type, 0)\n  if(family >= ITEM_DAGGER && family <= (ITEM_WAR_HAMMER+7))\n"),
+     ("    if(type >= ITEM_SHIELD && type <= (ITEM_LEGS_5+3))\n", "    if(family >= ITEM_SHIELD && family <= (ITEM_LEGS_5+3))\n"),
+     ("type = type & 248\n", "type = SystemGet(SYS_ITEMVARIANT, type, 0)\n"),
+     ("type = type & 252\n", "type = SystemGet(SYS_ITEMVARIANT, type, 0)\n"),
+     ("type = type | (RollDice(1, 6)+1)\n", "type = SystemGet(SYS_ITEMVARIANT, type, RollDice(1, 6)+1)\n"),
+     ("type = type | (RollDice(1, 2)+1)\n", "type = SystemGet(SYS_ITEMVARIANT, type, RollDice(1, 2)+1)\n"),
+     ("type = type | WEAPON_VARIANT_MAGIC\n", "type = SystemGet(SYS_ITEMVARIANT, type, WEAPON_VARIANT_MAGIC)\n"),
+     ("type = type | ARMOR_VARIANT_MAGIC\n", "type = SystemGet(SYS_ITEMVARIANT, type, ARMOR_VARIANT_MAGIC)\n"))
+# Only the original Long Bow becomes the Wildwood Bow in an Upper metal box.
+# A new bow placed there on purpose must come out as itself.
+edit(data/"CCHEST.SRC",
+     ("(item & 252) == ITEM_LONG_BOW", "item >= ITEM_LONG_BOW && item < (ITEM_LONG_BOW+4)"))
+# Potions and food that joined a family drop from creatures as it does, but
+# keep their own ID. New quivers do not: this line turns them into Quiver 10.
+swap(standard, r"  if\(item_type == (ITEM_(?:MEAT|PORC|FISH|COOKIE|HEAL|MANA|SUPER_HEAL|SUPER_MANA)(?:_ROTTEN)?)\)(\r?\n    if\(do_drop\))",
+     r"  if(SystemGet(SYS_ITEMFAMILY, item_type, 0) == \1)\2", 10)
+
+# Metal box item of a room. Byte 31 is the terminator of the room name, zero
+# in every room and in anything the editor saved, so it can hold the high byte.
+rooms = sorted(data.glob("*.SRF"))
+assert len(rooms) == 146 and not any(p.read_bytes()[31] for p in rooms)
+edit(src/"room.c",
+     ("    room_metal_box_item = srf_file[35];\n", "    room_metal_box_item = srf_file[35] | (srf_file[31]<<8);  // High byte after the name\n"))
+edit(vm,
+     ("                        i = room_metal_box_item;\n",
+      "                        // An item type this build does not know leaves the box random...\n"
+      "                        i = kz_item_known(room_metal_box_item) ? room_metal_box_item : KZ_ITEM_NONE;\n"
+      "                        if(i != room_metal_box_item) kz_item_refuse(\"room box\", room_metal_box_item);\n"))
+
+# The two editors read and write both bytes. The arrows skip unknown new IDs.
+edit(data/"WRAND.SRC",
+     ("RowIcon(float x, float y, int offset, int openfile, int allow_copy, int allow_all)\n  int item, image, overlay, left, right, copy_left, copy_right\n",
+      "// Next registered item type from here on...  The first 256 are never skipped...\n"
+      "int KnownItem(int item, int step)\n"
+      "  if(item < 0)\n"
+      "    item = ITEM_LAST\n"
+      "  while(item > 255 && item <= ITEM_LAST)\n"
+      "    if(SystemGet(SYS_ITEMREGISTRYSCRIPT, item, 0))\n"
+      "      return item\n"
+      "    item = item + step\n"
+      "  if(item > ITEM_LAST)\n"
+      "    item = ITEM_NONE\n"
+      "  return item\n\n"
+      "//-----------------------------------------------------------------------\n"
+      "// Low byte of the item type at offset, high byte at offset+high...\n"
+      "RowIcon(float x, float y, int offset, int high, int openfile, int allow_copy, int allow_all)\n"
+      "  int item, image, overlay, left, right, copy_left, copy_right, family, plain\n"),
+     ("  item = FileReadByte(openfile, offset%192)\n", "  item = FileReadByte(openfile, offset) | (FileReadByte(openfile, offset+high)<<8)\n"),
+     ("    if(!allow_all)\n      if(item == ITEM_NONE)\n        item--\n",
+      "    if(!allow_all)\n      if(item == ITEM_NONE)\n        item--\n    item = KnownItem(item, 0-1)\n    if(!allow_all)\n"),
+     ("    if(!allow_all)\n      if(item == ITEM_NONE)\n        item++\n",
+      "    if(!allow_all)\n      if(item == ITEM_NONE)\n        item++\n    item = KnownItem(item, 1)\n    if(!allow_all)\n"),
+     ("        item = (item & 248)\n", "        item = SystemGet(SYS_ITEMVARIANT, item, 0)\n"),
+     ("        item = (item & 252)\n", "        item = SystemGet(SYS_ITEMVARIANT, item, 0)\n"),
+     ("        item = (item & 248) + 8\n", "        plain = SystemGet(SYS_ITEMVARIANT, item, 0)\n        if(item < 256 || item != plain)\n          item = KnownItem(plain + 8, 1)\n"),
+     ("        item = (item & 252) + 4\n", "        plain = SystemGet(SYS_ITEMVARIANT, item, 0)\n        if(item < 256 || item != plain)\n          item = KnownItem(plain + 4, 1)\n"),
+     ("      if(item >= ITEM_DAGGER && item <= (ITEM_WAR_HAMMER+7))\n", "      family = SystemGet(SYS_ITEMFAMILY, item, 0)\n      if(family >= ITEM_DAGGER && family <= (ITEM_WAR_HAMMER+7))\n", 2),
+     ("      if(item >= ITEM_SHIELD && item <= (ITEM_LEGS_5+3))\n", "      if(family >= ITEM_SHIELD && family <= (ITEM_LEGS_5+3))\n", 2),
+     ("      item = FileReadByte(openfile, ((offset-1)&7) + (offset&248))\n",
+      "      item = ((offset-1)&7) + (offset&248)\n      item = FileReadByte(openfile, item) | (FileReadByte(openfile, item+high)<<8)\n"),
+     ("      item = FileReadByte(openfile, ((offset+1)&7) + (offset&248))\n",
+      "      item = ((offset+1)&7) + (offset&248)\n      item = FileReadByte(openfile, item) | (FileReadByte(openfile, item+high)<<8)\n"),
+     ("    FileWriteByte(openfile, offset%192, item)\n", "    FileWriteByte(openfile, offset, item)\n    FileWriteByte(openfile, offset+high, item>>8)\n"),
+     ('offset, "FILE:RANDITEM.DAT", TRUE, FALSE)', 'offset, 192, "FILE:RANDITEM.DAT", TRUE, FALSE)'))
+edit(data/"WROOMER.SRC",
+     ("WRAND.RowIcon(0.0, 0.0, 35, openfile, FALSE, TRUE)\n    if(FileReadByte(openfile, 35) == ITEM_NONE)\n",
+      "WRAND.RowIcon(0.0, 0.0, 35, 0-4, openfile, FALSE, TRUE)\n    if(FileReadByte(openfile, 35) == ITEM_NONE && FileReadByte(openfile, 31) == 0)\n"),
+     ("WindowInput(5.0, 0.2, 32, openfile, 1)", "WindowInput(5.0, 0.2, 31, openfile, 1)"))
+
+# Enchant, the two brands, Disenchant and Levitate. Costs, class gates and
+# targeting order are untouched. Eligible means: family of weapons, shields,
+# bows or armor, with the resulting variant registered.
+plain = lambda low, high, bits, n: (f"target_item_type >= {low} && target_item_type <= {high} && {bits} == 0", f"Fits(target_item_type, {low}, {high})", n)
+edit(data/"IBRAND.SRC",
+     ("// Called when targeting cursor is finally clicked on a target character or item...\n",
+      "// TRUE for a plain item of the given range of families that exists in the\n"
+      "// variant this orb makes...\n"
+      "int Fits(int item, int low, int high)\n"
+      "  int family, orb\n"
+      "  family = SystemGet(SYS_ITEMFAMILY, item, 0)\n"
+      "  if(family < low || family > high || SystemGet(SYS_ITEMVARIANT, item, 0) != item)\n"
+      "    return FALSE\n"
+      "  orb = SystemGet(SYS_ITEMINDEX, 0, 0)\n"
+      "  return (SystemGet(SYS_ITEMVARIANT, item, orb&3) != item)\n\n"
+      "//-----------------------------------------------------------------------\n"
+      "// Called when targeting cursor is finally clicked on a target character or item...\n"),
+     plain("ITEM_DAGGER", "ITEM_WAR_HAMMER", "(target_item_type & 7)", 3),
+     plain("ITEM_HELM_1", "ITEM_LEGS_5", "(target_item_type & 3)", 2),
+     plain("ITEM_SHIELD", "ITEM_LONG_BOW", "(target_item_type&3)", 1),
+     plain("ITEM_SHIELD", "ITEM_LEGS_5", "(target_item_type & 3)", 1),
+     ("new_item_type = target_item_type | (item_type&3)\n", "new_item_type = SystemGet(SYS_ITEMVARIANT, target_item_type, item_type&3)\n", 2))
+edit(data/"IDCHANT.SRC",
+     ("  int item_type\n  if(target && mana_restore == 0)\n", "  int item_type, family, plain\n  if(target && mana_restore == 0)\n"),
+     ("    if(item_type == ITEM_ONE_UP)\n", "    family = SystemGet(SYS_ITEMFAMILY, item_type, 0)\n    plain = SystemGet(SYS_ITEMVARIANT, item_type, 0)\n    if(item_type == ITEM_ONE_UP)\n"),
+     ("if(item_type > ITEM_DAGGER && item_type < (ITEM_WAR_HAMMER+8) && (item_type&7)!=0)", "if(family > ITEM_DAGGER && family < (ITEM_WAR_HAMMER+8) && plain != item_type)"),
+     ("if(item_type > ITEM_SHIELD && item_type < (ITEM_LEGS_5+4) && (item_type&3)!=0)", "if(family > ITEM_SHIELD && family < (ITEM_LEGS_5+4) && plain != item_type)"),
+     ("      item_type = item_type & (255-7)\n      SystemSet(SYS_ITEMSLOT, target, item_slot, item_type)\n", "      SystemSet(SYS_ITEMSLOT, target, item_slot, plain)\n"),
+     ("      item_type = item_type & (255-3)\n      SystemSet(SYS_ITEMSLOT, target, item_slot, item_type)\n", "      SystemSet(SYS_ITEMSLOT, target, item_slot, plain)\n"))
+edit(data/"ILEVITAT.SRC",
+     ("            if(target_item_type >= ITEM_DAGGER && target_item_type <= (ITEM_WAR_HAMMER+7))\n",
+      "            index = SystemGet(SYS_ITEMFAMILY, target_item_type, 0)\n            if(index >= ITEM_DAGGER && index <= (ITEM_WAR_HAMMER+7))\n"))
 print("Item IDs: 16-bit slots, registry limit 4096, families and versioned saves")

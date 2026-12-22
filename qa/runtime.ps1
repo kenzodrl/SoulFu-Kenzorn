@@ -61,7 +61,7 @@ foreach ($phase in $phases) {
 }
 if ($ItemFocusOnly) {
     $evidence = @{
-        'items' = @('item registry: IDs 0-255 unchanged','item properties: assign','high items equip, swap and return','high armor and shield: comparator','bag full of 256 and 4094','high items run their own use','high items buy and sell','high items drop, wait on the floor','high items survive leaving town','v0\.36\.0 save opens with items 0-255 intact','high items save and load in slot 6')
+        'items' = @('item registry: IDs 0-255 unchanged','item properties: assign','high items equip, swap and return','high armor and shield: comparator','bag full of 256 and 4094','high items run their own use','high items buy and sell','high items drop, wait on the floor','high items survive leaving town','random loot: all 4096 seeds at every level','random loot above 255: families keep the odds','random items above 255 come out of a real chest','orbs on new equipment: Enchant, Flame and Ice Brand','disenchant returns twin mana','orbs on items 0-255 match v0\.36\.0','Levitate flies new family weapons','random item editor steps','room box items: 146 shipped rooms unchanged','v0\.36\.0 save opens with items 0-255 intact','high items save and load in slot 6')
         'items-load' = @('after a restart both heroes keep every high item')
         'items-unknown' = @('save with unregistered items refused')
     }

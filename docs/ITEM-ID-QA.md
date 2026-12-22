@@ -35,12 +35,15 @@ Linux, motor compilado nativamente com o mesmo roteiro `qa/probe.h`.
 | B. Inventário | mãos, dois especiais, armadura, troca alto/alto e alto/antigo, bag cheia, comparador, defesa e modelo iguais aos da família | Passou |
 | C. Uso e efeito | 256 consumido uma vez, 257/511/4095 rodam o próprio script nos quatro botões, golpe de espada em ID novo | Passou |
 | D. Loja e loot | compra e venda nas prateleiras 1 e 5, moedas insuficientes, bag cheia, reposição, drop, coleta, baú | Passou |
+| D2. Drops aleatórios | 4096 sementes em 8 níveis (32768 sorteios) contra a cópia literal do script da v0.36.0: mesmo item e mesmo número de dados. Depois, IDs novos na tabela com as mesmas chances da família, em baú real, bag de Wizard novo e criatura morta | Passou |
+| D3. Itens fixos das salas | 146 salas sem mudança. Baús reais com 45, 266 e 4095, sala aleatória, 511 mantido ao passar por porta e por save, ID desconhecido tratado como aleatório | Passou |
+| D4. Encantamentos | Enchant, Flame Brand, Ice Brand e Disenchant com cliques reais na bag e no corpo, mesmo custo do item antigo equivalente. Todos os itens 0–255 iguais à v0.36.0. 1080 combinações de equipamento na mesma ordem de alvo. Levitate. Priest e Druid continuam sem usar orbes de Wizard | Passou |
+| D5. Editores | setas do editor de drops e da linha do baú da sala, passando por 255/256 e pelos dois extremos | Passou |
 | E. Persistência | slots 1, 6 e 8, novo processo, dois heróis, item no chão, sala, morte e retorno, save v0.36.0, cópia `.v1`, saves danificados e desconhecidos recusados | Passou |
 | F. Regressão | 23 fases padrão, Druid (2), utilitários e movimento, Gnome (4), Priest nível 1 | Passou |
 | G. Integridade | auditoria estática, sem recusa inesperada nos scripts do jogo, itens de QA fora do pacote, ler todos os slots de todos os atores: 17 µs com sanitizers | Passou |
 
-As 23 fases e as extras rodaram com o rótulo provisório `0.36.0-id16`. Depois disso mudaram só o rótulo e a
-captura de duas imagens de QA, e o grupo de IDs altos foi repetido na `0.36.1`. O executável Windows compila
+Tudo foi repetido depois de incluir drops, salas e encantamentos. O executável Windows compila
 sem avisos com MinGW, e a execução no Windows está na tabela acima.
 
 Save real, nos dois sentidos: um arquivo criado pela v0.36.0 abriu na candidata sem ser alterado, e um arquivo
@@ -51,8 +54,12 @@ da candidata foi recusado pela v0.36.0, também sem ser alterado.
 - A fase `abyss` da **v0.36.0 original** parou por limite de quadros do roteiro (código 92) em 2 de 7 execuções
   locais. O roteiro conta 1000 quadros, e a máquina ociosa desenha mais quadros por segundo. A candidata não parou
   em nenhuma das 2 execuções. O limite do roteiro não foi alterado.
+- O compilador de scripts do jogo devolve só `A` em `return A | B` sem parênteses. O teste de drops achou isso na
+  primeira versão da tabela nova, e `audit.py` passou a recusar essa forma nos scripts do lote.
+- Seis mutações plantadas (byte alto ignorado, máscara antiga de volta, `return` sem parênteses, tabela curta) foram
+  todas pegas pelo `audit.py`.
 - O Wine deste ambiente quebra ao iniciar, antes de abrir o jogo. Por isso o Windows foi testado só no Actions.
-- Os itens de teste (256, 257, 264–271, 511–523, 1024–1027, 4094, 4095) existem só em `qa-items.sdf`. Nenhum desses
+- Os itens de teste (256–258, 264–272, 511–523, 1024–1027, 4094, 4095) existem só em `qa-items.sdf`. Nenhum desses
   números está reservado para produção.
 
 ## Comandos

@@ -30,6 +30,12 @@ int Setup()
   SystemSet(SYS_ITEMFAMILY, 520, 4, ITEM_LEGS_2)
   ITEMREG.RegisterArmor(1024, "FILE:ISHIELD.RUN", "FILE:=ISHIELD.RGB", NULL, 50, ITEM_FLAG_LEFT, 0, 0, 0, 0, 0)
   SystemSet(SYS_ITEMFAMILY, 1024, 4, ITEM_SHIELD)
+  // One of a kind: joined the swords, but has no enchanted versions...
+  ITEMREG.RegisterItem(272, "FILE:ISWORD.RUN", "FILE:=ISWORD.RGB", NULL, 300, ITEM_FLAG_WEAPON, 0, 0, 0, 0, 0)
+  SystemSet(SYS_ITEMFAMILY, 272, 1, ITEM_SWORD)
+  // A new potion that creatures may carry and drop...
+  ITEMREG.RegisterItem(258, "FILE:KZQAUSE.RUN", "FILE:=IHEAL.RGB", NULL, 30, ITEM_FLAG_ITEM, 0, 0, 0, 0, 0)
+  SystemSet(SYS_ITEMFAMILY, 258, 1, ITEM_HEAL)
 
   // The VM must refuse these.  The probe reads the tally from the price of 511...
   seen = 0

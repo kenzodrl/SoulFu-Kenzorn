@@ -47,5 +47,24 @@ for p in sorted([*source.glob('*.c'), *source.glob('*.h')]):
     assert 'MAX_ITEM_TYPE)' not in body or '%MAX_ITEM_TYPE' not in body, p.name
     assert not bare.search(body), (p.name, bare.search(body)[0])
     assert 'global_item_index = (unsigned char)' not in body, p.name
+# Loot table and metal boxes: 16-bit IDs within the limit, one reader each.
+table = (data/'RANDITEM.DAT').read_bytes()
+assert len(table) == 384 and all(table[i] | table[i+192] << 8 <= limit-1 for i in range(192)), 'RANDITEM.DAT'
+for p in sorted(data.glob('*.SRF')):
+    room = p.read_bytes()
+    assert room[35] | room[31] << 8 <= limit-1, p.name
+readers = {p.stem for p in data.glob('*.SRC') if 'RANDITEM.DAT' in code(p)}
+assert readers == {'RANDOM', 'WRAND'}, readers
+assert code(data/'RANDOM.SRC').count('RANDITEM.DAT') == 2 and code(source/'room.c').count('srf_file[35] | (srf_file[31]<<8)') == 1
+# No script builds or strips a variant with a byte mask on an ID that may be new.
+for name in ('RANDOM', 'WRAND', 'IBRAND', 'IDCHANT', 'ILEVITAT'):
+    assert not re.search(r'type *& *(?:248|252|\(255)|item *& *(?:248|252)|type *\| *(?:\(|WEAPON|ARMOR)', code(data/f'{name}.SRC')), name
 assert not list(data.glob('KZQA*')), 'QA items in the game data'
+# "return A op B" without parentheses compiles to "return A".
+for name in ('RANDOM', 'WRAND', 'IBRAND', 'IDCHANT', 'ILEVITAT', 'CCHEST', 'GENERIC'):
+    for line in re.findall(r'^\s+return +(.+?)\s*$', code(data/f'{name}.SRC'), re.M):
+        flat = re.sub(r'"[^"]*"', 's', line)
+        while re.search(r'\([^()]*\)', flat):
+            flat = re.sub(r'\([^()]*\)', '', flat)
+        assert not re.search(r'\w\s*[-+*/%|&<>=!]', flat), (name, line)
 print(f'Item audit passed: limit {last}, {len(item)} item properties, {len(props)} of 256 properties, no raw slot access')

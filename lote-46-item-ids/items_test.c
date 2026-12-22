@@ -106,6 +106,23 @@ int main(void) {
     assert(!kz_item_join(4090,8,152) && !kz_item_join(4096,1,1) && !kz_item_join(300,9,1));
     assert(!kz_item_join(300,0,1) && !kz_item_join(300,1,0) && !kz_item_join(296,8,250) && !kz_item_join(-8,8,152));
 
+    // Variants: the first 256 IDs answer as the v0.36.0 masks did, registered or not.
+    item_type_script[153]=NULL;
+    for(int id=0;id<256;id++)for(int bits=0;bits<8;bits++) {
+        const int mask=id>=136 && id<=231?7:id>=48 && id<=123?3:0;
+        assert(kz_item_variant(id,bits)==(mask && bits<=mask?(id&~mask)|bits:id));
+    }
+    // New blocks keep their own high byte. 264 & 248 used to be 8.
+    for(int n=0;n<8;n++)for(int bits=0;bits<8;bits++)assert(kz_item_variant(264+n,bits)==264+bits);
+    for(int n=0;n<4;n++)for(int bits=0;bits<4;bits++)assert(kz_item_variant(512+n,bits)==512+bits);
+    assert(kz_item_variant(512,4)==512 && kz_item_variant(264,-1)==264 && kz_item_variant(264,8)==264);
+    // Without the wanted ID, or with another family there, the item stays itself.
+    item_type_script[266]=NULL;
+    assert(kz_item_variant(264,2)==264 && kz_item_variant(265,2)==265 && kz_item_variant(264,3)==267);
+    assert(kz_item_join(272,1,152) && kz_item_join(280,1,152) && kz_item_join(281,1,161));
+    for(int bits=0;bits<8;bits++)assert(kz_item_variant(272,bits)==272 && kz_item_variant(280,bits)==280 && kz_item_variant(257,bits)==257);
+    assert(kz_item_variant(4095,1)==4095 && kz_item_variant(4096,0)==0 && kz_item_variant(-1,0)==0);
+
     // Cost: a full bag scan of every actor, many times over.
     const clock_t start=clock();
     volatile unsigned sum=0;

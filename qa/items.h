@@ -378,13 +378,21 @@ static void qa_items_v1(FILE *trace,int id) {
     QA_NEED(kz_save_game(8) && kz_version(keep)==1 && kz_load_game(8) && QA_IT(main_character_data[id],224)==QA_FLASK,808);
     fprintf(trace,"PASS v0.36.0 save opens with items 0-255 intact, converts on save and keeps its original bytes as .v1\n");fflush(trace);
 }
+// Maps differ per run and some first rooms lock a shutter behind the hero.
+// Doors have their own tests, so here every door is simply open.
+static int qa_items_walk(FILE *trace,int id,int wanted) {
+    unsigned char *door=kz_lookup((const KzByte*)"CDOOR\0\0",SDF_FILE_IS_RUN);
+    for(int i=0;i<MAX_CHARACTER;i++)
+        if(main_character_on[i] && main_character_script_start[i]==door)main_character_data[i][65]=main_character_data[i][66]=ACTION_KNOCK_OUT;
+    return qa_passage(trace,id,wanted);
+}
 static void qa_items_travel(FILE *trace,int id) {
     unsigned char *a=main_character_data[id];
     qa_items_outfit(a);
-    const int room=qa_passage(trace,id,-1);
+    const int room=qa_items_walk(trace,id,-1);
     a=main_character_data[id];
     QA_NEED(room>0 && qa_items_outfit_ok(a),810);
-    QA_NEED(qa_passage(trace,id,0)==0 && qa_items_outfit_ok(main_character_data[id]),811);
+    QA_NEED(qa_items_walk(trace,id,0)==0 && qa_items_outfit_ok(main_character_data[id]),811);
     // Death and town respawn at level 1, where nothing may be lost.
     a=main_character_data[id];
     unsigned char *s=qa_window("WSTATUS"),*w=kz_lookup((const KzByte*)"WSTATUS",SDF_FILE_IS_RUN);
@@ -409,6 +417,7 @@ static void qa_items_load(FILE *trace,int id) {
     QA_NEED(QA_IT(a,224)==QA_CHARM && qa_items_drop(QA_CHARM)<0,823);
     fprintf(trace,"PASS after a restart both heroes keep every high item and the saved floor drop can be picked up\n");fflush(trace);
 }
+#include "item_paths.h"
 static void qa_items(FILE *trace,int id) {
     qa_items_registry(trace);
     const unsigned refused=kz_item_refusals;
@@ -420,8 +429,12 @@ static void qa_items(FILE *trace,int id) {
     qa_items_use(trace,id);
     qa_items_trade(trace,id);
     qa_items_loot(trace,id);
+    qa_items_random(trace,id);
+    qa_items_orbs(trace,id);
     qa_items_travel(trace,id);
     QA_NEED(kz_item_refusals==clean,825); // Shipped scripts never hit a bad slot or ID.
+    qa_items_editor(trace); // Its window runs ITEMREG.Setup, with the fixture refusals.
+    qa_items_rooms(trace,id);
     qa_items_v1(trace,id);
     qa_items_outfit(main_character_data[id]);
     qa_items_save(trace,id);

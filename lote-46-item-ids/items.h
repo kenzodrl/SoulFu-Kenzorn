@@ -99,14 +99,29 @@ static KzItemId kz_item_family(intptr_t id) {
     if(!kz_item_in_range(id))return KZ_ITEM_NONE;
     return id<KZ_ITEM_LEGACY ? (KzItemId)id : item_type_family[id];
 }
+// Weapon variants use three bits and armor variants two. Other items have none.
+static int kz_item_bits(intptr_t family) {
+    return family>=136 && family<232 ? 7 : family>=48 && family<124 ? 3 : 0;
+}
 static int kz_item_join(intptr_t first,intptr_t count,intptr_t family) {
     if(first<KZ_ITEM_LEGACY || count<1 || count>8 || !kz_item_in_range(first+count-1) ||
        family<1 || family+count>KZ_ITEM_LEGACY)return 0;
-    // Weapon variants use three bits and armor variants two.
-    const int bits=family>=136 && family<232 ? 7 : family>=48 && family<124 ? 3 : 0;
-    if((first^family)&bits)return 0;
+    if((first^family)&kz_item_bits(family))return 0;
     for(int n=0;n<count;n++)item_type_family[first+n]=(KzItemId)(family+n);
     return 1;
+}
+// The same piece of equipment with other variant bits, 0 for the plain one.
+// Loot, brands and disenchant all go through here. The first 256 IDs answer
+// as the old masks did. A new ID answers with itself unless the wanted ID is
+// registered in the same family, so a weapon without variants never changes.
+static KzItemId kz_item_variant(intptr_t id,intptr_t bits) {
+    const KzItemId family=kz_item_family(id);
+    const int mask=kz_item_bits(family);
+    if(!kz_item_in_range(id))return KZ_ITEM_NONE;
+    if(!mask || bits<0 || bits>mask)return (KzItemId)id;
+    const KzItemId want=(KzItemId)((id&~(intptr_t)mask)|bits);
+    if(id>=KZ_ITEM_LEGACY && (!kz_item_known(want) || kz_item_family(want)!=((family&~mask)|bits)))return (KzItemId)id;
+    return want;
 }
 // Legacy network packets have one byte per item. Show nothing rather than
 // the wrong item. The network mode itself is disabled in this build.

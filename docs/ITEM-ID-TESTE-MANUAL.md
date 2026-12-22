@@ -23,7 +23,8 @@ Tempo: cerca de 20 minutos. Não precisa de programação. O jogo deve parecer *
 | 9 | Abra um baú e pegue um item do chão | O item entra na bag uma única vez |
 | 10 | Mude de sala, volte à cidade e salve em outro slot | Nada muda |
 | 11 | Feche o jogo, abra e carregue esse slot | Tudo como no passo 10 |
-| 12 | Se puder, repita 3 e 7 com dois jogadores | Cada um mantém os próprios itens |
+| 12 | Com um Wizard, use Enchant ou Flame Brand em uma arma comum e depois Disenchant | A arma muda, volta ao normal e gasta a mana de sempre |
+| 13 | Se puder, repita 3 e 7 com dois jogadores | Cada um mantém os próprios itens |
 
 ## Se algo der errado
 
