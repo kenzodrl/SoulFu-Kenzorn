@@ -27,11 +27,14 @@ wait 20
 expect focus = $one
 pass one push, one step
 axis 0 1 30000
-wait 90
+until focus != $one
+let two focus
+until focus != $two
+let three focus
+until focus != $three
 axis 0 1 0
 wait 4
 let far focus
-expect $far != $one
 print focus
 wait 20
 expect focus = $far
