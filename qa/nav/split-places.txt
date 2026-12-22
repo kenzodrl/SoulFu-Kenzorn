@@ -1,4 +1,4 @@
-# four players
+# four players, lockstep
 # Four views in rooms with water, with lava and in the Abyss.
 window 1280 720
 config 103 1

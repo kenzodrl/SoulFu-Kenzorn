@@ -7,7 +7,7 @@
 //   mark and "up" on that hero's own screen),
 //   ring:P (state of the hero's wheel), button (left mouse button), aimed:P (character under the hero's ring), window:0|1 (drawable size)
 // Commands: config N VALUE   face P ANGLE (turns one camera)   zoom P VALUE   at P X Y (cursor in the view of P)
-//   twins, same (all views with one camera, then compare the pictures)   kill P   mousedown   mouseup   ride P SCRIPT (a vehicle under hero P)   window W H   fault (the graphics refuse the next layout)
+//   twins, same (all views with one camera, then compare the pictures)   differ (the opposite)   kill P   mousedown   mouseup   ride P SCRIPT (a vehicle under hero P)   window W H   fault (the graphics refuse the next layout)
 //   foe SCRIPT X Y       a monster in the room
 //   trace on|off         one line for each tick in trace.log: state of the game, not of the camera
 //   fullscreen   focus 0|1 (Alt+Tab)
@@ -242,8 +242,9 @@ static int qa_split_command(const char *word, const char *rest) {
         qa_split_twins=1;
         return 1;
     }
-    if(!strcmp(word,"same")) {
-        // Compares the inner part of the views, without divider, cursor and windows.
+    if(!strcmp(word,"same") || !strcmp(word,"differ")) {
+        // Compares the inner part of the views, without divider, cursor and windows. An edge may round to the
+        // next pixel in another place of the window: up to 2 bytes in 1000. "differ" wants 1 byte in 10 or more.
         qa_split_twins=0;
         const KzRect r=kz_split.view[kz_split.order[0]].px;
         const int w=r.w-120, h=r.h/2-60;
@@ -254,11 +255,14 @@ static int qa_split_command(const char *word, const char *rest) {
         for(int n=0;n<kz_split.count;n++) {
             const KzRect v=kz_split.view[kz_split.order[n]].px;
             glReadPixels(v.x+60,screen_y-v.y-60-h,w,h,GL_RGB,GL_UNSIGNED_BYTE,n?two:one);
-            if(n) for(int i=0;i<w*h*3;i++) bad+=abs(one[i]-two[i])>2;
+            int here=0;
+            if(n) for(int i=0;i<w*h*3;i++) here+=abs(one[i]-two[i])>2;
+            if(n) fprintf(qa_nav_log,"view %d: %d different bytes of %d\n",n+1,here,w*h*3);
+            if(n) bad+=word[0]=='s' ? here*500>w*h*3 : here*10<w*h*3;
         }
         free(one); free(two);
-        fprintf(qa_nav_log,"different bytes %d of %d\n",bad,w*h*3*(kz_split.count-1));
-        if(bad) qa_nav_fail("views differ","same");
+        fprintf(qa_nav_log,"window %dx%d, %s\n",screen_x,screen_y,(const char*)glGetString(GL_RENDERER));
+        if(bad) qa_nav_fail("pictures of the views",word);
         return 1;
     }
     if(!strcmp(word,"kill")) {

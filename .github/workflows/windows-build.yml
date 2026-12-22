@@ -761,6 +761,7 @@ jobs:
         shell: pwsh
         run: ./project/qa/navigation.ps1 -Only split-* -Except split-bench*
       - name: Measure frame times, one game at a time
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           ./project/qa/navigation.ps1 -Only split-bench* -Together 1

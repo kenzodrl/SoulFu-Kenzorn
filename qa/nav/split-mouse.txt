@@ -11,7 +11,6 @@ mouse 400 100
 wait 3
 expect mouseview = 1
 pass free mouse, both views
-set item:0+224 300
 set item:0+224 34
 set item:1+224 144
 # the lowest gem of each status window opens the bag, by the mouse only

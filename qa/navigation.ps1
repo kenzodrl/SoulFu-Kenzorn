@@ -51,8 +51,12 @@ function Complete-Script($run) {
     # The high item script asks for ids that the registry must refuse, and the game logs each refusal.
     if (!$why -and $run.Name -notlike '*-ids' -and (Select-String -Path "$($run.Dir)/LOGFILE.TXT" -Pattern 'ERROR' -Quiet)) { $why = 'script error in LOGFILE.TXT' }
     Write-Host "== $($run.Name): $(if ($why) { "FAIL, $why" } else { 'ok' }), peak memory $([int]($run.Peak / 1MB)) MB"
-    $log | Where-Object { $_ -match '^(PASS|FAIL|got)' } | ForEach-Object { Write-Host "   $_" }
-    if ($why) { $script:failures += "$($run.Name): $why" }
+    $log | Where-Object { $_ -match '^(PASS|FAIL|got|view \d|window \d)' } | ForEach-Object { Write-Host "   $_" }
+    if ($why) {
+        $log | Select-Object -Last 15 | ForEach-Object { Write-Host "   | $_" }
+        Select-String -Path "$($run.Dir)/LOGFILE.TXT" -Pattern 'ERROR' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "   | $($_.Line)" }
+        $script:failures += "$($run.Name): $why"
+    }
 }
 function Invoke-Scripts($list) {
     $waiting = [Collections.Queue]::new(@($list))
