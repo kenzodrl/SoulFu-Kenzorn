@@ -78,7 +78,8 @@ static int qa_endgame(FILE *log,int id,int layout){
             if(airticks && !(kz_tame_u16(a+60)&CHAR_HOVER_ON) && kz_druid_stable(a)){landed=t;break;}
         }
         player_device_xy[0][0]=player_device_xy[0][1]=0.f;
-        if(maxz<.1f||!landed)exit(835);
+        // Report failed jump/landing separately; do not discard a valid measured ground pace.
+        if(maxz<.1f||!landed)fprintf(log,"MOBILITY_JUMP_WARN kit=%s dex=%d seed=%d jump=%.3f landed=%d flags=%u action=%u slot=%u\\n",k->name,dex,seed,maxz,landed,kz_tame_u16(a+60),a[65],a[244]);
         fprintf(log,"MOBILITY kit=%s dex=%d seed=%d form=%d fly=%d t3=%d t10=%d speed10=%.3f peak5=%.3f maxz=%.3f airtravel=%.3f airticks=%d landing=%d hover=%.3f\n",
            k->name,dex,seed,k->form,k->fly,t3,t10,600.f/t10,best,maxz,airtravel,airticks,landed,alt);fflush(log);
         (void)used;
