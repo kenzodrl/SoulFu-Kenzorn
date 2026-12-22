@@ -61,10 +61,8 @@ static void qa_druid_motion(FILE *log,int id){
             kz_druid_p[0].actor=id;kz_druid_p[0].room=map_current_room;
             kz_druid_p[0].generation=kz_tame_generation[id];
             if(hero[218]!=form || !model_slot_get_ptr(hero+256) || hero[85])exit(684);
-            if(layout==2 && kz_druid_air_form(form)){
-                player_device_controls_active[0]=1;
-                if(!kz_druid_button(id,BUTTON_PRESS,2) || !kz_druid_in_flight(hero))exit(755);
-            }
+            int flight_started=0;
+            if(layout==2 && kz_druid_air_form(form))player_device_controls_active[0]=1;
             const int hp=hero[82],str=hero[86],dex=hero[87];
             int foe[3],remain[3],faced[3]={0},initial=0;
             float initial_x[3],initial_y[3];
@@ -95,6 +93,12 @@ static void qa_druid_motion(FILE *log,int id){
                 }
                 if(near_id<0)break;
                 unsigned char *q=main_character_data[near_id];
+                // Spawn does not guarantee ground contact before the first native movement tick.
+                // Take off only once the actor is actually ready, as a live player would.
+                if(layout==2 && kz_druid_air_form(form) && !flight_started && kz_druid_stable(hero)){
+                    kz_druid_button(id,BUTTON_PRESS,2);
+                    flight_started=kz_druid_in_flight(hero);
+                }
                 // Supply a movement goal, never a new position. The engine
                 // handles speed, facing, knockback, stun, reach and recovery.
                 float reach=form==2 && side==1?5.5f:kz_druid_air_form(form) && side==1?9.f:2.5f;
@@ -153,6 +157,7 @@ static void qa_druid_motion(FILE *log,int id){
                 if(!now){dead=1;break;}
                 if(kills==count)break;
             }
+            if(layout==2 && kz_druid_air_form(form) && steps>30 && !flight_started)exit(755);
             if(foe_dist>.25f)moved++;
             if(hero_dist>.25f)walked++;
             if(received)retaliated++;
