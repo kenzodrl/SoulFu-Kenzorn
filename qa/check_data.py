@@ -6,20 +6,20 @@ data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
 src = {p.stem for p in data.glob('*.SRC')}
 run = {p.stem for p in data.glob('*.RUN') if p.stat().st_size}
-assert src == run and len(run) == 270, (len(src), len(run), src ^ run)
+assert src == run and len(run) == 272, (len(src), len(run), src ^ run)
 assert {'KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB','KZDFIRE'} <= run
 assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX','=KPFRAME.PCX','=KPFOCUS.PCX','=KPWGLO.PCX','=KPBGLO.PCX'} <= {p.name for p in data.glob('*.PCX')}
 assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
-assert len(list(data.glob('*.DDD'))) == 281
+assert len(list(data.glob('*.DDD'))) == 283
 assert len(list(data.glob('KZ*.JPG'))) == 20
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 270 script pairs, 20 menu tiles, 146 rooms, 281 models')
+print(f'Kenzorn {version}: 272 script pairs, 20 menu tiles, 146 rooms, 283 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -103,3 +103,18 @@ assert frame[8:12]==bytes((127,0,127,0))
 assert b"=KWFRAME.RGB" in (data/"KZDRUID.RUN").read_bytes()
 assert b"=KPFRAME.RGB" in (data/"KZPRITES.RUN").read_bytes()
 assert frame!=(data/"=KPFRAME.PCX").read_bytes()
+
+for name in ("KZTHROW","KZPTHROW"):
+    assert name in src and name in run
+for name in ("KZSPEAR","KZLANCE"):
+    assert (data/(name+".DDD")).is_file() and (data/(name+".PCX")).is_file()
+    assert (name+".RDY").encode() in (data/"KZTHROW.RUN").read_bytes()
+for name in ("=KZAXE1","=KZAXE2","=KISPEAR","=KILANCE"):
+    assert (name+".RGB").encode() in (data/"ITEMREG.RUN").read_bytes()
+    assert (data/(name+".PCX")).read_bytes()[8:12]==bytes((31,0,31,0))
+for name in ("=KAFIRE1","=KAFIRE2","=KSFIRE1","=KSFIRE2"):
+    assert (name+".RGB").encode() in (data/"KZPTHROW.RUN").read_bytes()
+    assert (data/(name+".PCX")).read_bytes()[8:12]==bytes((31,0,31,0))
+loot=(data/"RANDITEM.DAT").read_bytes()
+for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
+    assert all(x in loot[(tier-1)*32:tier*32-4] for x in items)

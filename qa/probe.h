@@ -68,6 +68,7 @@ static void qa_key(int scan) {
 #include "workshop.h"
 #include "gallery.h"
 #include "utility.h"
+#include "throwkit.h"
 
 static void qa_tick(void) {
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
@@ -401,6 +402,7 @@ static void qa_tick(void) {
             qa_map(trace);
             if(loading && !strcmp(getenv("KZ_RELOAD"),"utility")){
                 qa_utility(trace,id);
+                qa_throwkit(trace,id);
                 QA_NEXT(30,"workshop utility session complete");
                 break;
             }
@@ -440,6 +442,7 @@ static void qa_tick(void) {
             }
             if(loading && !strcmp(getenv("KZ_RELOAD"),"motion")){
                 qa_motion(trace,id);
+                qa_throw_motion(trace,id);
                 QA_NEXT(30,"moving encounter session complete");
                 break;
             }

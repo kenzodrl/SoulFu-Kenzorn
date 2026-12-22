@@ -121,6 +121,8 @@ if ($MotionOnly) {
     foreach ($layout in 'solo','group','dragon') {
         if (@($rows | Where-Object { $_.Line -match "^MOTION layout=$layout " }).Count -ne 65) { throw "Bad $layout sample" }
     }
+    if (!(Select-String -Path "$dir/utility.log" -Pattern '^PASS STR weapons:' -Quiet)) { throw "Missing STR gesture evidence" }
+    if (!(Select-String -Path "$dir/motion.log" -Pattern '^PASS 40 live strength ranged trials' -Quiet)) { throw "Missing STR live combat evidence" }
     if ((Get-Item "$dir/motion-err.log").Length) { throw "Motion wrote to stderr" }
     Write-Host "PASS movement, company and retaliation"
     return
