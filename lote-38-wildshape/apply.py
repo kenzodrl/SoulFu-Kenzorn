@@ -49,6 +49,12 @@ sub(src/"damage.c","            resistance = (signed char) character_data[97+DAM
     "               character_data[204]==8 && character_data[218]==1 && character_data[219])++damage_amount;\n"
     "            resistance = (signed char) character_data[97+DAMAGE_WOUND];")
 
+# Use the native cartoon outline on the Bear only; no change to Lobo/Aranha or globally.
+sub(src/"render.c","        cartoon_line_size = (distance_to_camera+60.0f)*CHAR_LINE_SIZE;",
+    "        cartoon_line_size = (distance_to_camera+60.0f)*CHAR_LINE_SIZE;\n"
+    "        if(onscreen_joint_character_data[204]==8 && onscreen_joint_character_data[218]==3)\n"
+    "            cartoon_line_size *= 1.65f;")
+
 p=data/"CPLAYER.SRC"
 sub(p, "  int openfile, offset\n  self = FindSelf()", "  int openfile, offset, form, colors\n  self = FindSelf()")
 sub(p, "  // Animations (bones)", '''  if(self.class == CLASS_DRUID)
@@ -63,10 +69,10 @@ sub(p, "  // Animations (bones)", '''  if(self.class == CLASS_DRUID)
         if(form == 3)
           CWUFF.ModelSetup()
           ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDBEAR.RDY")
-          ModelAssign(self+MODEL_CHEST_FILE, "FILE:KZDBODY.RDY")
-          ModelAssign(self+MODEL_HEAD_FILE, "FILE:KZDNOSE.RDY")
-          ModelAssign(self+MODEL_CHEST_TEX0, "FILE:KZDBRWN.RGB")
-          ModelAssign(self+MODEL_CHEST_TEX1, "FILE:KZDFUR.RGB")
+          ModelAssign(self+MODEL_CHEST_FILE, NULL)
+          ModelAssign(self+MODEL_HEAD_FILE, NULL)
+          ModelAssign(self+MODEL_BASE_TEX0, "FILE:=KZBEAR.RGB")
+          ModelAssign(self+MODEL_BASE_TEX1, "FILE:=KZBEAR.RGB")
         else
           CTRANCH.ModelSetup()
           ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDSPID.RDY")

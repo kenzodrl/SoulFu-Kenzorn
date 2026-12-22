@@ -265,6 +265,7 @@ static void qa_tick(void) {
         break;
     case 71:
         if(ready && main_game_frame-ticks>30 && kz_druid_stable(actor)){
+            if(druid_jump_cycle==0 && actor[218]==KZ_BEAR)qa_image("druid-bear-retro.bmp");
             druid_jump_floor=kz_tame_float(actor+8);
             druid_airborne=0;
             if(!kz_druid_button(id,BUTTON_PRESS,2) || actor[65]!=ACTION_JUMP_BEGIN||
