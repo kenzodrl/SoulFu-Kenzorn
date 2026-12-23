@@ -17,7 +17,8 @@ def one(s,a,b):
 def native(s):
     s=one(s,'#define MAX_EXPERIENCE_TYPE  8','#define MAX_EXPERIENCE_TYPE  9')
     s=one(s,'#define EXPERIENCE_VIRTUE_COURAGE      6','#define EXPERIENCE_VIRTUE_COURAGE      6\n#define EXPERIENCE_GET_LEVEL_BASE      7\n#define EXPERIENCE_RESET_PROGRESS      8')
-    return one(s,'            character_data = main_character_data[character];','''            character_data = main_character_data[character];
+    return one(s,'            // Check some stuff...\n            character_data = main_character_data[character];','''            // Check some stuff...
+            character_data = main_character_data[character];
             // XP is cumulative in SoulFu. Reset to the threshold of the
             // level already earned, not numeric zero except at level 1.
             // Handle this before mount/rider routing: exactly this hero.
