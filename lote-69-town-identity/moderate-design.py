@@ -2569,11 +2569,11 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
    v=p1-p0;L=np.linalg.norm(v);u=v/L;n=np.array([-u[1],u[0]])*1.12
    for k in range(5):
     t0=k/5;t1=(k+1)/5;za=10.2+4.1*math.sin(math.pi*t0);zb=10.2+4.1*math.sin(math.pi*t1)
-    P=p0+v*t0;Q=p0+v*t1
+    p_start=p0+v*t0;p_end=p0+v*t1
     for sg in (-1,1):
-     pp=[(*(P+n*sg),za),(*(Q+n*sg),zb),(*(Q+n*sg),16.2),(*(P+n*sg),16.2)]
+     pp=[(*(p_start+n*sg),za),(*(p_end+n*sg),zb),(*(p_end+n*sg),16.2),(*(p_start+n*sg),16.2)]
      b.quad(25,*pp)
-    b.quad(25,(*(P-n),za),(*(Q-n),zb),(*(Q+n),zb),(*(P+n),za))
+    b.quad(25,(*(p_start-n),za),(*(p_end-n),zb),(*(p_end+n),zb),(*(p_start+n),za))
    # upper red flags evoke the original arena's martial character.
    if j%3==0:
     b.beam(p0,p1,2.8,22.8,24.4,25,25)
