@@ -1083,7 +1083,11 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     boxloc(X-.79,U-.74,X+.79,U+.74,.32,1.10,11,11)
     boxloc(X-.72,U-.67,X+.72,U+.67,6.96,7.55,11,11)
     timberbox(X-.34,U-.34,X+.34,U+.34,7.53,h-.52)
-  boxloc(ax0-.22,ay0-.22,ax1+.22,ay1+.22,stonez-.20,stonez+.16,11,11)
+  # A stone stringcourse follows the four exterior walls. A solid slab
+  # across the entire building would put the native single-height map at
+  # z=7.56, lifting display characters out of the ground-floor windows.
+  for a,c,U,V in [(ax0-.22,ax1+.22,ay0-.22,ay0+.22),(ax0-.22,ax1+.22,ay1-.22,ay1+.22),(ax0-.22,ax0+.22,ay0+.22,ay1-.22),(ax1-.22,ax1+.22,ay0+.22,ay1-.22)]:
+   boxloc(a,U,c,V,stonez-.20,stonez+.16,11,11)
   for sg in (-1,1):
    L=ax0+.42;R=ax1-.42;mid=(L+R)/2
    for z in (stonez+.24,h-.76):fb(L,z,R,z,sg,.68)
