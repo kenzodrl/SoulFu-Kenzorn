@@ -13,6 +13,7 @@ for p in sorted((root/'art').iterdir()):
     e={'before':sha(old) if old is not None else None,'after':sha(new)}
     if old is None:e.update(mode='new',zlib=enc(new))
     elif len(old)==len(new):e.update(mode='xor',zlib=enc(bytes(x^y for x,y in zip(old,new))))
+    elif p.suffix=='.PCX':e.update(mode='replace',zlib=enc(new),reverse_zlib=enc(old))
     else:
         i,j=pref(old),pref(new);assert len(old)-i==len(new)-j
         e.update(mode='splice-xor',prefix_before_size=i,prefix_after_size=j,prefix_before=enc(old[:i]),prefix_after=enc(new[:j]),zlib=enc(bytes(x^y for x,y in zip(old[i:],new[j:]))))

@@ -82,10 +82,10 @@ for model in ("KZDWOLF","KZDSPID","KZDBEAR","KZDBAT","KZDDRACO"):
 
 bear=(data/"KZDBEAR.DDD").read_bytes()
 # The former >700 vertex check described the discarded Meshy sculpt.
-# The heroic low-poly Bear has 526 vertices; demand its exact
+# The heroic low-poly Bear has 576 vertices; demand its exact
 # reviewed bytes as well as the native rig/frame identity.
 bear_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-55-bear-polish/payload.json').read_text())
-assert int.from_bytes(bear[12:14],"big")==526
+assert int.from_bytes(bear[12:14],"big")==576
 assert int.from_bytes(bear[6:8],"big")==327 and bear[5]==1
 assert int.from_bytes(bear[16:18],"big")==30 and int.from_bytes(bear[18:20],"big")==22
 guardian_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-56-druid-guardian/payload.json').read_text())

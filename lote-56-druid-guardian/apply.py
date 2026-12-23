@@ -15,7 +15,7 @@ def apply(tree, reverse=False):
         expected=before if not reverse else entry['after']
         if expected is None: assert not p.exists(), f"{name}: already in base"
         else: assert p.is_file() and sha(p.read_bytes())==expected, f"{name}: expected exact source asset"
-        raw=zlib.decompress(base64.b64decode(entry['zlib']))
+        raw=zlib.decompress(base64.b64decode(entry['reverse_zlib'] if reverse and entry['mode']=='replace' else entry['zlib']))
         if entry['mode']=='xor':
             prev=p.read_bytes(); assert len(prev)==len(raw)
             raw=bytes(x^y for x,y in zip(prev,raw))
