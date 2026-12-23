@@ -1,0 +1,109 @@
+name: Studio audit of experimental town
+on:
+  push:
+    branches: [validation/studio-city-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  town-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 4d4a9598b92064b16861d4e9f6bf56a990532b6b
+          path: npc-tool
+      - uses: actions/checkout@v4
+        with:
+          ref: d2841d8c28b49f05cc3427fc58222b282bc5efc3
+          path: studio-tool
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare validated native game tools
+        working-directory: npc-tool/tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy==1.15.3'
+      - name: Build real game with town-only gate visual and private shop driver
+        run: |
+          python lote-69-town-identity/qa_shop.py npc-tool/tools/asset-pipeline/native/npc_play.h
+          cp npc-tool/tools/asset-pipeline/native/{build.py,preview.c,npc_play.h} tools/asset-pipeline/native/
+          python tools/asset-pipeline/native/build.py ../town-refine-build
+      - name: Apply map-tool revision and check exact objects, roads and collision
+        run: |
+          set -e -o pipefail
+          mkdir -p town-refine-results
+          CLI=npc-tool/tools/asset-pipeline/sfassets.py
+          base=../town-refine-build/source-tree/datafile.sdf
+          cat lote-69-town-identity/patch.b64.* | base64 -d | gzip -dc > town-refine-results/refine.patch.json
+          python "$CLI" patch check town-refine-results/refine.patch.json "$base" > town-refine-results/check.json
+          python "$CLI" stage new ../town-refine-stage "$base"
+          python "$CLI" patch apply town-refine-results/refine.patch.json ../town-refine-stage --allow collision
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/build_mannequins.py ../town-refine-stage ../town-refine-build/source-tree/ssc/ssc
+          python "$CLI" stage package ../town-refine-stage
+          python "$CLI" patch check town-refine-results/refine.patch.json ../town-refine-stage/datafile.sdf --reverse > town-refine-results/reverse.json
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify.py "$base" ../town-refine-stage/datafile.sdf | tee town-refine-results/geometry.log
+      - name: Generate moderate roof geometry with welded wall joins
+        run: |
+          set -e -o pipefail
+          CLI=npc-tool/tools/asset-pipeline/sfassets.py
+          base=../town-refine-build/source-tree/datafile.sdf
+          prior=../town-refine-stage/datafile.sdf
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/moderate-design.py "$prior"
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/smith_textures.py lote-69-town-identity/smith-textures "$prior"
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/moderate-patch.py "$base" "$prior" lote-69-town-identity/town-new.SRF town-refine-results
+          python "$CLI" stage new ../town-refine-moderate "$prior"
+          python "$CLI" patch apply town-refine-results/moderate.patch.json ../town-refine-moderate --allow collision --allow objects
+          python "$CLI" stage package ../town-refine-moderate
+          python "$CLI" patch check town-refine-results/final-town.patch.json ../town-refine-moderate/datafile.sdf --reverse > town-refine-results/final-reverse.json
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify.py "$base" ../town-refine-moderate/datafile.sdf --smith-stock | tee town-refine-results/geometry.log
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify_doors.py ../town-refine-moderate/datafile.sdf | tee town-refine-results/doors.log
+      - name: Inspect experimental city with pinned Studio material and light tools
+        run: |
+          set -e -o pipefail
+          mkdir -p studio-audit
+          STUDIO="$PWD/studio-tool/tools/asset-pipeline/studio.py"
+          base="$(realpath ../town-refine-build/source-tree/datafile.sdf)"
+          after="$(realpath ../town-refine-moderate/datafile.sdf)"
+          sha256sum "$base" "$after" > studio-audit/source-before.sha256
+          git -C studio-tool rev-parse HEAD > studio-audit/STUDIO-COMMIT.txt
+          git rev-parse HEAD > studio-audit/AUDIT-COMMIT.txt
+          python "$STUDIO" material uses KZSMWOOD.JPG KZSMROOF.JPG KZSMBASE.JPG LITEKZGL.JPG --source "$after" > studio-audit/material-users.json
+          python "$STUDIO" light explain "$after" TOWN000 > studio-audit/light.json
+          python "$STUDIO" budget "$after" TOWN000 KZSMWOOD.JPG LITEKZGL.JPG --before "$base" > studio-audit/budget.json
+          python "$STUDIO" budget "$base" TOWN000 > studio-audit/base-budget.json
+          python "$STUDIO" sky export --source "$after" --out studio-audit/sky > studio-audit/sky-export.json
+          python "$STUDIO" sky check studio-audit/sky/sky.json --source "$after" > studio-audit/sky-check.json
+          sha256sum -c studio-audit/source-before.sha256
+      - name: Build Studio native preview executable independently
+        working-directory: studio-tool/tools/asset-pipeline
+        run: |
+          python native/build.py "$GITHUB_WORKSPACE/../studio-audit-build"
+      - name: Compare native render cost and preview revised material in a copy
+        run: |
+          set -e -o pipefail
+          STUDIO="$PWD/studio-tool/tools/asset-pipeline/studio.py"
+          export SFPIPE_PREVIEW="$(realpath ../studio-audit-build/source-tree/sfpreview)"
+          base="$(realpath ../town-refine-build/source-tree/datafile.sdf)"
+          after="$(realpath ../town-refine-moderate/datafile.sdf)"
+          python "$STUDIO" budget "$after" --before "$base" --bench TOWN000 --out studio-audit/bench > studio-audit/bench.json
+          python "$STUDIO" material preview "$PWD/studio-tool/tools/asset-pipeline/examples/materials/stone.json" --source "$after" --room TOWN000 --slot 10 --out studio-audit/stone-preview --size 720 > studio-audit/material-preview.json
+          python - <<'PY'
+          import json
+          r=json.load(open('studio-audit/material-preview.json'))
+          assert r['in_room']['plays_the_same'] is True,r
+          print('PASS material preview preserves collision, doors, objects and routes')
+          PY
+          sha256sum -c studio-audit/source-before.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-city-audit
+          path: |
+            studio-audit
+            town-refine-results/geometry.log
+            town-refine-results/doors.log
+          retention-days: 30
