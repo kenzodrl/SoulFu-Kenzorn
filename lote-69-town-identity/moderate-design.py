@@ -223,8 +223,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Corner posts, eaves and horizontal sill band; not flat painted lines.
   for xx in (ux0,ux1):
    for yy in (uy0,uy1):
-    boxloc(xx-.37,yy-.37,xx+.37,yy+.37,lower-.35,upper+.12,3,3)
-  boxloc(ux0-.28,uy0-.25,ux1+.28,uy1+.25,upper-.48,upper+.08,3,3)
+    boxloc(xx-.29,yy-.29,xx+.29,yy+.29,lower-.35,upper-.40,3,3)
+  boxloc(ux0+.03,uy0+.03,ux1-.03,uy1-.03,upper-.82,upper-.35,3,3)
   # A beam is one solid piece of timber, with grain following its long axis.
   # Its dark border underlaps slightly; ends finish at real structural joints.
   def beamplane(P,Q,coord,sg,width=.65):
@@ -252,7 +252,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Both walls use the same sparse timber grammar: a continuous sill,
   # eave beam, corner and centre posts, and one long brace in each outer bay.
   def framework(draw,lo,hi,midpoint,windowcenters,side,sill=9.0,lintel=12.63):
-   low=lower+.42;high=upper-.40
+   low=lower+.42;high=upper-.78
    L=lo+.42;R=hi-.42
    edges=[windowcenters[0]-1.90,windowcenters[0]+1.90,windowcenters[1]-1.90,windowcenters[1]+1.90]
    for X in [L,midpoint,R]:draw(X,low,X,high,side,.78)
@@ -278,7 +278,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Continuous structural posts and diagonal braces join actual horizontal
   # sill/eave beams; preserve the front/rear and roof dormer windows.
   for side in (-1,1):
-   L=uy0+.42;R=uy1-.42;M=(L+R)/2;low=lower+.42;high=upper-.40
+   L=uy0+.42;R=uy1-.42;M=(L+R)/2;low=lower+.42;high=upper-.78
    for P0 in (L,M,R):sidebrace(P0,low,P0,high,side,.77)
    sidebrace(L,low,R,low,side,.82);sidebrace(L,high,R,high,side,.82)
    sidebrace(L,low,M,high,side,.62);sidebrace(M,high,R,low,side,.62)
@@ -342,7 +342,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    # The fascia already follows the roof; no redundant sloping sticks or
    # timber overlapping the slate. All braces terminate at actual window sill.
    winz=upper+H*.45;winH=1.86;winR=1.02
-   gablebeam(ux0+.36,upper+.16,ux1-.36,upper+.16,.63)
+   gablebeam(ux0+.91,upper+.01,ux1-.91,upper+.01,.55)
    gablebeam(cx,upper+.16,cx,winz-.57,.61)
    # The upper post joins the inside of the ridge, and the diagonal timbers
    # run directly to the window sill corners, behind its projecting frame.
@@ -759,6 +759,12 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   for j in range(1,len(q)-1):
    pp=[(p[0],p[1]-.5,p[2]) for p in (q[0],q[j],q[j+1])]
    b.tri(9,[t(*p) for p in pp],[door_uv]*3);b.tri(9,[t(*p) for p in pp[::-1]],[door_uv]*3)
+  # Solid collision cap behind the arched entrance. The floor grid must
+  # explicitly block walk-through at the new facade's real coordinates.
+  sq=[(doorL-.15,ay1-.70),(doorR+.15,ay1-.70),(doorR+.15,ay1-.07),(doorL-.15,ay1-.07)]
+  for j in range(4):
+   p=sq[j];r=sq[(j+1)%4];painted(9,[(*p,step),(*r,step),(*r,6.68),(*p,6.68)],[door_uv]*4)
+  painted(9,[(*p,6.68) for p in sq],[door_uv]*4)
   plaster([(doorL,ay1,6.65),(doorR,ay1,6.65),(doorR,ay1,wallz),(doorL,ay1,wallz)])
   # Close shoulders physically behind a solid black arched entry.
   for u,v,z0,z1 in [(doorL,doorR,5.28,6.69)]:
@@ -853,23 +859,39 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     mid=(a+c)/2;y=Y0+1.94
     art([(a,y,Z-.30),(mid,y,Z-.30),(mid,y,Z-.83),(a,y,Z-.56)],mat)
     art([(mid,y,Z-.30),(c,y,Z-.30),(c,y,Z-.56),(mid,y,Z-.83)],mat)
-  # Native-style decorative wares: faceted potion bottles, grain sacks
-  # and red apples, visibly sold on an actual counter, no new gameplay.
+  # Display the actual six catalog items from original PSHOP: Healing
+  # and Mana potions (red/blue), fish, tripe, gold bar and gold 1-Up cup.
+  # Real low-poly geometry uses colors sampled from the original inventory icons.
   def solid_ring(cx,cy,levels,material,n=8):
-   start=len(b.t[30]);rings=[[(cx+r*math.cos(k*math.tau/n),cy+r*math.sin(k*math.tau/n),z) for k in range(n)] for z,r in levels]
+   rings=[[(cx+r*math.cos(k*math.tau/n),cy+r*math.sin(k*math.tau/n),z) for k in range(n)] for z,r in levels]
    for rr,qq in zip(rings,rings[1:]):
     for k in range(n):art([rr[k],rr[(k+1)%n],qq[(k+1)%n],qq[k]],material)
    for k in range(1,n-1):
-    p=[rings[-1][0],rings[-1][k],rings[-1][k+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3)
-    mats[30,len(b.t[30])-1]=material
-  for i,(cx,cy) in enumerate([(-12.15,10.92),(-10.96,10.95),(-9.82,10.92)]):
-   col='bottle' if i!=1 else 'apple'
-   solid_ring(cx,cy,[(2.86,.32),(3.12,.46),(3.58,.43),(3.84,.20),(4.11,.20)],col)
-   solid_ring(cx,cy,[(4.09,.22),(4.27,.23)],'sack',6)
-  for cx,cy in [(7.3,9.75),(9.0,9.75),(10.7,9.75)]:
-   solid_ring(cx,cy,[(2.86,.51),(3.16,.69),(3.70,.64),(4.0,.33),(4.16,.28)],'sack')
-  for cx,cy in [(-7.75,10.98),(-7.04,10.97),(-6.35,10.98)]:
-   solid_ring(cx,cy,[(2.86,.29),(3.05,.41),(3.30,.37),(3.48,.13)],'apple',7)
+    p=[rings[-1][0],rings[-1][k],rings[-1][k+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3);mats[30,len(b.t[30])-1]=material
+  for i,(cx,cy) in enumerate([(-12.25,10.92),(-10.85,10.92),(-9.40,10.92)]):
+   col='heal' if i!=1 else 'mana'
+   solid_ring(cx,cy,[(2.86,.29),(3.00,.47),(3.39,.48),(3.68,.31),(3.94,.16),(4.2,.16)],col)
+   solid_ring(cx,cy,[(4.15,.18),(4.29,.19)],'silver',6)
+  # Fish fillets shaped like the native pink fish icon, clear tails and ridges.
+  def lowfish(cx,cy,z):
+   pts=[(cx-.78,cy,z+.12),(cx-.35,cy-.26,z+.12),(cx+.34,cy-.20,z+.12),(cx+.61,cy,z+.12),(cx+.34,cy+.20,z+.12),(cx-.35,cy+.26,z+.12)]
+   top=[(cx+(p[0]-cx)*.73,cy+(p[1]-cy)*.70,z+.43) for p in pts]
+   for j in range(6):art([pts[j],pts[(j+1)%6],top[(j+1)%6],top[j]],'fish')
+   for j in range(1,5):
+    p=[top[0],top[j],top[j+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3);mats[30,len(b.t[30])-1]='fish'
+   art([(cx-.50,cy,z+.20),(cx-.99,cy-.32,z+.13),(cx-.99,cy+.32,z+.13),(cx-.50,cy,z+.20)],'fish')
+  lowfish(-7.45,11.00,2.86);lowfish(-7.31,11.00,3.19)
+  # Golden bar and 1-Up goblet on right-hand secure counter; tan tripe
+  # echoes the original bone-shaped icon (two rounded ends + thick centre).
+  for X in (7.4,8.35):
+   solid_ring(X,9.75,[(2.86,.35),(3.10,.35)],'tripe',7)
+   solid_ring(X+.32,9.75,[(2.86,.29),(3.08,.29)],'tripe',7)
+  for X in (9.6,10.52):
+   p=[(X-.47,9.44,2.87),(X+.47,9.44,2.87),(X+.47,10.05,2.87),(X-.47,10.05,2.87)]
+   q=[(X-.35,9.52,3.22),(X+.35,9.52,3.22),(X+.35,9.97,3.22),(X-.35,9.97,3.22)]
+   for i in range(4):art([p[i],p[(i+1)%4],q[(i+1)%4],q[i]],'gold')
+   art(q,'gold')
+  solid_ring(12.15,9.75,[(2.86,.45),(2.99,.42),(3.15,.15),(3.44,.15),(3.62,.33),(4.09,.46),(4.16,.48)],'gold')
   # Hanging hand-painted sign: supply bag and apple; leave the doorway clear.
   X=-.1;Y=ay1+.64;z0=7.47;z1=9.12
   boxwood(X-2.72,Y-.16,X+2.72,Y+.05,z0,z1)
@@ -878,13 +900,13 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Map only our new triangles into both exclusive atlases. Smith already
   # remapped its own geometry; never remap any previous triangles.
   M3={'wood':((0.,0.),(.5,.5)),'bench':((0.,.5),(.5,.5)),'glass':((.75,.875),(.25,.125))}
-  M30={'sign':((0.,0.),(.5,.5)),'canvasGreen':((.5,0.),(.25,.25)),'canvasCream':((.75,0.),(.25,.25)),'bottle':((.5,.25),(.25,.25)),
-       'apple':((.75,.25),(.25,.25)),'sack':((0.,.5),(.5,.5))}
+  M30={'sign':((0.,0.),(.5,.5)),'canvasGreen':((.5,0.),(.25,.25)),'canvasCream':((.75,0.),(.25,.25)),'heal':((.5,.25),(.25,.25)), 'mana':((.75,.25),(.25,.25)),
+       'fish':((0.,.5),(.25,.25)),'tripe':((.25,.5),(.25,.25)), 'gold':((.5,.5),(.25,.25)), 'silver':((.75,.5),(.25,.25))}
   for slot,table in [(3,M3),(30,M30)]:
    for idx in range(starts[slot],len(b.t[slot])):
     tri=b.t[slot][idx]
     if slot==3 and all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
-    mat=mats.get((slot,idx),'wood' if slot==3 else 'sack');off,sz=table[mat]
+    mat=mats.get((slot,idx),'wood' if slot==3 else 'tripe');off,sz=table[mat]
     uv=[np.array(b.uv[u],float)/256 for v,u in tri];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];scale=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
     b.t[slot][idx]=[(v,b.ui(tuple(off[j]+.006+(sz[j]-.012)*(q[j]-mn[j])/scale[j] for j in (0,1)))) for (v,old),q in zip(tri,uv)]
   # Bold native ink contours on structural and merchandise crease edges.

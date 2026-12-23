@@ -129,18 +129,13 @@ def general():
  d.rounded_rectangle((8,8,247,95),radius=8,fill=(150,99,49),outline=(228,182,101),width=3)
  for y in (30,57,83):
   d.line([(10,y),(66,y+2),(138,y-1),(220,y+2),(246,y)],fill=(115,72,34),width=3)
- # Large cartoon leather satchel, exaggerated strap, thick ink and bevel.
- bag=[(57,27),(83,17),(131,17),(150,28),(158,77),(145,91),(63,91),(51,80)]
- d.polygon(bag,fill=(39,26,18));d.polygon([(62,32),(84,24),(130,24),(145,33),(151,76),(141,85),(67,85),(58,77)],fill=(190,133,68))
- d.polygon([(61,34),(84,24),(130,24),(145,34),(138,54),(74,55)],fill=(224,173,91),outline=(78,48,23),width=4)
- d.rounded_rectangle((96,49,113,70),radius=3,fill=(231,194,101),outline=(46,33,20),width=4)
- d.arc((83,2,129,36),180,360,fill=(37,23,14),width=8);d.arc((89,7,123,32),180,360,fill=(192,137,76),width=4)
- # An apple and bottle from general supplies, unmistakable even at distance.
- d.ellipse((164,44,202,86),fill=(36,22,16));d.ellipse((169,47,197,82),fill=(186,55,33))
- d.ellipse((174,50,183,61),fill=(247,120,70));d.line((181,49,185,37),fill=(47,30,14),width=5);d.ellipse((184,36,199,44),fill=(90,148,49),outline=(42,64,19),width=2)
- q=[(215,29),(231,29),(231,42),(241,53),(242,77),(233,85),(214,85),(206,77),(206,54),(215,42)]
- d.polygon(q,fill=(27,27,19));d.polygon([(219,33),(227,33),(227,44),(236,56),(237,76),(231,81),(216,81),(211,76),(211,55),(219,44)],fill=(73,163,128))
- d.line((215,58,216,73),fill=(198,231,162),width=3);d.rectangle((215,25,231,32),fill=(215,163,88),outline=(39,29,18),width=2)
+ # Directly reuse the true SoulFu icon art from the actual item registry.
+ # The magenta transparency of each PCX is removed; no icon file is edited.
+ for i,name in enumerate(('=IHEAL.PCX','=IMANA.PCX','=IFISH.PCX')):
+  pic=Image.fromarray(textures.decode(source.read(name),name).rgb).convert('RGB').crop((2,2,62,62)).resize((68,68),Image.Resampling.NEAREST)
+  import numpy as np
+  rgb=np.asarray(pic);mask=Image.fromarray(np.uint8(~((rgb[:,:,0]>200)&(rgb[:,:,1]<70)&(rgb[:,:,2]>180)))*255)
+  sign.paste(pic,(19+i*76,18),mask)
  im.paste(sign.resize((128,128),Image.Resampling.LANCZOS),(0,0))
  def fabric(c):
   tex=Image.new('RGB',(64,64));dr=ImageDraw.Draw(tex)
@@ -150,11 +145,9 @@ def general():
   dr.line((2,2,61,2),fill=color(c,22),width=2);dr.line((1,61,61,61),fill=color(c,-30),width=3)
   return tex
  im.paste(fabric((64,112,72)),(128,0));im.paste(fabric((219,201,141)),(192,0))
- im.paste(fabric((45,138,106)),(128,64));im.paste(fabric((185,56,35)),(192,64))
- sac=Image.new('RGB',(128,128),(174,143,92));dr=ImageDraw.Draw(sac)
- for j in range(0,128,11):
-  dr.line([(j,0),(j+2,42),(j-1,86),(j+1,127)],fill=(151,116,71),width=2)
- for j in range(4,128,14):dr.line((0,j,127,j),fill=(190,160,107),width=1)
- dr.line((0,12,127,12),fill=(88,57,33),width=3);dr.line((0,15,127,15),fill=(218,189,129),width=2)
- im.paste(sac,(0,128));im.save(P/'KZGENART.JPG',quality=97,subsampling=0)
+ # Item hues from the six verified original PCX inventory images.
+ im.paste(fabric((196,39,40)),(128,64));im.paste(fabric((42,129,206)),(192,64))
+ im.paste(fabric((222,109,125)),(0,128));im.paste(fabric((208,171,112)),(64,128))
+ im.paste(fabric((231,177,38)),(128,128));im.paste(fabric((203,207,208)),(192,128))
+ im.save(P/'KZGENART.JPG',quality=97,subsampling=0)
 general()
