@@ -17,7 +17,7 @@ def check_stock(old,new,allow):
   if allow:
    expected=[('CNKMANL.RUN',0xf8,0,0,32.2,-40.82,1.2),('CNKMANC.RUN',0xf8,0,0,43.8,-40.82,1.2),
      ('KZINTABL.DDD',0x44,0x44,128,3.5,57.20,.94),('KZINTABL.DDD',0x44,0x44,128,-17.5,57.20,.94),
-     ('PSHOP.RUN',0xfe,2,128,-2.4,43.0,.94),('PSHOP.RUN',0xff,2,128,-11.6,43.0,9.24)]
+     ('PSHOP.RUN',0xfe,2,128,5.1,43.0,.94),('PSHOP.RUN',0xff,2,128,-19.1,43.0,9.24)]
    for obj,(n,detail,team,facing,X,Y,Z) in zip(additions,expected):
     assert obj.name==n and obj.detail==detail and obj.team==team and obj.facing==facing and tuple(obj.place)==(round(X*256),round(Y*256),round(Z*256)),(obj.name,obj.place)
   for t,u in zip(gg,hh):
@@ -59,7 +59,7 @@ clear=distance_transform_edt(walk)/4
 cc,num=label(walk&(clear>=1.5));l=cc[416,472];assert l
 yy,xx=np.indices(grid.shape)
 if '--smith-stock' in sys.argv:
- for X,Y in [(-7,42.35),(-2.4,43.0),(-11.6,43.0),(-21.0,56.5),(7.0,56.5)]:
+ for X,Y in [(-7,42.35),(5.1,43.0),(-19.1,43.0),(-21.0,56.5),(7.0,56.5)]:
   row,col=round(Y*4)+512,round(X*4)+512
   h=float(grid[row,col])/409.6
   assert .80<=h<=1.10,(X,Y,h)

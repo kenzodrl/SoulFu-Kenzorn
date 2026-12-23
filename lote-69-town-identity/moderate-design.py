@@ -1791,7 +1791,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     # Slim solid wooden sign, a single central support and true painted
     # approved art. No black glyphs cut through a plaster billboard.
     Y=14.10 if inn_variant=='B' else back+.90
-    X=math.copysign(6.30,X)
+    X=math.copysign(12.10,X)
     post(X,Y-.22,deck,deck+3.75,.25)
     woodbox(X-2.35,Y-.22,X+2.35,Y+.10,deck+1.75,deck+4.05)
     pts=[(X+2.31,Y+.135,deck+1.79),(X-2.31,Y+.135,deck+1.79),
@@ -2699,7 +2699,7 @@ for group in room.groups:
   group.append(srf.Thing(b'KZINTABL.DDD'.ljust(13,b'\0'),0x44,0x44,128,(round(X*256),round(57.20*256),round(.94*256))))
  # Recruitment marker is ground-level, original item/menu proximity route.
  # Native pet shop uses its standard elevated collision trigger.
- for typ,X,Z in [(14,-2.4,.94),(15,-11.6,9.24)]:
+ for typ,X,Z in [(14,5.1,.94),(15,-19.1,9.24)]:
   group.append(srf.Thing(b'PSHOP.RUN'.ljust(13,b'\0'),0xf0|typ,2,128,(round(X*256),round(43.0*256),round(Z*256))))
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.

@@ -28,9 +28,9 @@ s=s.replace(a,'''    if(!strcmp(word,"innhelper")) {
         float c=0.f, sn=0.f;
         for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i] && main_particle_script_start[i]==run && main_particle_data[i][75]==14) {
             float m[3];memcpy(m,main_particle_data[i],12);
-            const float len=2.4f*2.4f+43.f*43.f;
-            c=(-2.4f*m[0]+43.f*m[1])/len;
-            sn=(-2.4f*m[1]-43.f*m[0])/len;
+            const float len=5.1f*5.1f+43.f*43.f;
+            c=(5.1f*m[0]+43.f*m[1])/len;
+            sn=(5.1f*m[1]-43.f*m[0])/len;
         }
         if(fabsf(c*c+sn*sn-1.f)>.02f) qa_nav_fail("cannot orient inn from real marker",rest);
         float at[3]={-7.f*c-37.2f*sn,-7.f*sn+37.2f*c,0.f};
@@ -47,8 +47,8 @@ s=s.replace(a,'''    if(!strcmp(word,"innhelper")) {
         unsigned char *run=entry?sdf_index_get_data(entry):NULL;
         float c=0.f,sn=0.f;
         for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i] && main_particle_script_start[i]==run && main_particle_data[i][75]==14) {
-            float m[3];memcpy(m,main_particle_data[i],12);const float len=2.4f*2.4f+43.f*43.f;
-            c=(-2.4f*m[0]+43.f*m[1])/len;sn=(-2.4f*m[1]-43.f*m[0])/len;
+            float m[3];memcpy(m,main_particle_data[i],12);const float len=5.1f*5.1f+43.f*43.f;
+            c=(5.1f*m[0]+43.f*m[1])/len;sn=(5.1f*m[1]-43.f*m[0])/len;
         }
         float lx=c*at[0]+sn*at[1],ly=-sn*at[0]+c*at[1];
         fprintf(qa_nav_log,"INN WALK world %.2f %.2f %.2f local %.2f %.2f\\n",at[0],at[1],at[2],lx,ly);
