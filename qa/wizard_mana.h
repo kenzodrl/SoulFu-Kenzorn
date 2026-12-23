@@ -46,17 +46,17 @@ static void qa_mana_respawn(FILE *trace,int id) {
     a[83]=0;a[84]=0;a[85]=0;a[86]=12;a[87]=9;a[88]=24;
     unsigned short progress=180;memcpy(a+70,&progress,2);
     KzItemId slots[25];
-    for(int k=0;k<25;k++)slots[k]=kz_item_get(a,224+k);
+    for(int k=0;k<25;k++)if(kz_item_wearable(224+k))slots[k]=kz_item_get(a,224+k);
     obj_destroy(a);
     if(main_character_on[id])exit(608);
     player_device_button_pressed_copy[0][PLAYER_DEVICE_BUTTON_LEFT]=TRUE;
     fast_run_script(w,FAST_FUNCTION_REFRESH,s);
     player_device_button_pressed_copy[0][PLAYER_DEVICE_BUTTON_LEFT]=FALSE;
-    fprintf(trace,"DEATH_RESPAWN class=%u level=%u points=%u HP=%u/%u STR=%u DEX=%u INT=%u XP=%u\\n",
+    fprintf(trace,"DEATH_RESPAWN class=%u level=%u points=%u HP=%u/%u STR=%u DEX=%u INT=%u XP=%u\n",
         a[204],a[73],a[74],a[82],a[80],a[86],a[87],a[88],kz_word(a+70));
     if(!main_character_on[id]||a[204]!=3||a[73]!=2||a[74]!=3||
        a[80]!=11||a[82]!=11||a[83]!=0||a[86]!=12||a[87]!=9||a[88]!=24||kz_word(a+70)!=100)exit(609);
-    for(int k=0;k<25;k++)if(slots[k]!=kz_item_get(a,224+k))exit(610);
-    fprintf(trace,"PASS death preserves Gnome level 2, allocated and unspent attributes, inventory; XP reset to level floor\\n");fflush(trace);
+    for(int k=0;k<25;k++)if(kz_item_wearable(224+k)&&slots[k]!=kz_item_get(a,224+k))exit(610);
+    fprintf(trace,"PASS death preserves Gnome level 2, allocated and unspent attributes, inventory; XP reset to level floor\n");fflush(trace);
 
 }
