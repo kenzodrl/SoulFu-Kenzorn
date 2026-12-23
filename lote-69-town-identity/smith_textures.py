@@ -44,17 +44,19 @@ def roof():
    d.line([(x+6,y+20),(x+31,y+20)],fill=color(c,5),width=1)
  grain(im,3,351);im.save(P/'KZSMROOF.JPG',quality=96,subsampling=0)
 def timber():
- rng=random.Random(473);im=Image.new('RGB',(N,N),(76,57,42));d=ImageDraw.Draw(im)
- for x in range(0,N,32):
-  c=color((88,66,48),rng.randint(-14,12));d.rectangle((x+1,0,x+30,255),fill=c)
-  d.line([(x+2,0),(x+2,255)],fill=color(c,22),width=2);d.line([(x+30,0),(x+30,255)],fill=color(c,-30),width=2)
-  for k in range(4):
-   off=rng.randint(5,23);d.line([(x+off+int(1.9*math.sin(y*.05+k)),y) for y in range(0,N,3)],fill=color(c,rng.randint(-14,14)),width=1)
-  if x%64==0:
-   yy=rng.randint(30,220)
-   for r in (4,7):d.ellipse((x+16-r//2,yy-r,x+16+r//2,yy+r),outline=color(c,-14),width=1)
- grain(im,3,474)
- ImageDraw.Draw(im).rectangle((0,0,8,8),fill=(7,9,9)) # exact dark ink texel exclusive to smith outlines
+ # One continuous oak beam texture, not a collection of small planks.
+ rng=random.Random(473);im=Image.new('RGB',(N,N),(79,58,43));d=ImageDraw.Draw(im)
+ for x in range(N):
+  c=color((80,59,43),int(6*math.sin(x*.042)+3*math.sin(x*.15)))
+  d.line([(x,0),(x,255)],fill=c)
+ for k in range(30):
+  x=rng.randint(3,253);phase=rng.random()*6.28
+  c=color((80,59,43),rng.randint(-13,12));w=1 if k%4 else 2
+  d.line([(x+int(2.2*math.sin(y*.022+phase)+1.2*math.sin(y*.05+phase)),y) for y in range(0,N,3)],fill=c,width=w)
+ # One subtle knot and its broad longitudinal grain, no plank joints.
+ for r in (5,9,12):
+  d.ellipse((176-r//2,128-r,176+r//2,128+r),outline=(66,47,35),width=1)
+ grain(im,2,474);ImageDraw.Draw(im).rectangle((0,0,8,8),fill=(7,9,9))
  im.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)
 masonry('KZSMBASE',(105,109,100),201)
 masonry('KZSMFORG',(91,75,64),218,True)

@@ -140,6 +140,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
  # masonry-and-timber house on the left, covered working forge to the right.
  # This is deliberately a one-building art pass, all other houses unchanged.
  if shop==1:
+  smith_start=[len(g) for g in b.t]
   # Material IDs exclusive to this building: never overwrite a source texture.
   tex(11,'KZSMBASE',0);tex(24,'KZSMFORG',0)
   tex(23,'KZSMROOF',F['NOHEIGHT']);tex(3,'KZSMWOOD',F['NOHEIGHT']|F['NOLINE'])
@@ -190,51 +191,70 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for yy in (uy0,uy1):
     boxloc(xx-.37,yy-.37,xx+.37,yy+.37,lower-.35,upper+.12,3,3)
   boxloc(ux0-.28,uy0-.25,ux1+.28,uy1+.25,upper-.48,upper+.08,3,3)
+  # A beam is one solid piece of timber, with grain following its long axis.
+  # Its dark border underlaps slightly; ends finish at real structural joints.
+  def beamplane(P,Q,coord,sg,width=.65):
+   a,z=P;c,hz=Q;dx=c-a;dz=hz-z;L=math.hypot(dx,dz)
+   if L<.2:return
+   nx=-dz/L*width/2;nz=dx/L*width/2
+   def strip(m,depth):
+    a0,z0=a+nx*m,z+nz*m;c0,h0=c+nx*m,hz+nz*m
+    a1,z1=a-nx*m,z-nz*m;c1,h1=c-nx*m,hz-nz*m
+    return [coord(a0,z0,depth),coord(c0,h0,depth),coord(c1,h1,depth),coord(a1,z1,depth)]
+   black=strip(1.30,0);inkface(black);inkface(black[::-1])
+   q=strip(1.,.11*sg)
+   uv=[(.26,.05),(.26,.94),(.73,.94),(.73,.05)]
+   b.quad(3,*[t(*p) for p in q],uv);b.quad(3,*[t(*p) for p in q[::-1]],uv[::-1])
+   # Return the solid sides into the black outline without floating ribbons.
+   for k in (0,2):
+    nxt=(k+1)%4
+    quad(3,q[k],q[nxt],black[nxt],black[k]);quad(3,black[k],black[nxt],q[nxt],q[k])
   def facebrace(a,z,c,hz,side=1,width=.64):
-   # The black stroke follows the timber geometry itself, with narrow dark
-   # edges behind an actual textured timber strip.
-   yy=uy1+.33 if side==1 else uy0-.33
-   dx=c-a;dz=hz-z;L=math.hypot(dx,dz)
-   def strip(W,Y):
-    nx=-dz/L*W/2;nz=dx/L*W/2
-    return [(a+nx,Y,z+nz),(c+nx,Y,hz+nz),(c-nx,Y,hz-nz),(a-nx,Y,z-nz)]
-   dark=strip(width+.30,yy)
-   inkface(dark);inkface(dark[::-1])
-   q=strip(width,yy+.035*side);quad(3,*q);quad(3,*q[::-1])
-  # Continuous architectural frame. Every diagonal meets a post or band.
+   yy=uy1+.17 if side==1 else uy0-.17
+   beamplane((a,z),(c,hz),lambda u,v,depth:(u,yy+depth,v),side,width)
+  def sidebrace(a,z,c,hz,side=1,width=.64):
+   xx=ux1+.17 if side==1 else ux0-.17
+   beamplane((a,z),(c,hz),lambda u,v,depth:(xx+depth,u,v),side,width)
+  # Both walls use the same sparse timber grammar: a continuous sill,
+  # eave beam, corner and centre posts, and one long brace in each outer bay.
+  def framework(draw,lo,hi,midpoint,windowcenters,side):
+   low=lower+.42;high=upper-.40;sill=9.0;lintel=12.63
+   L=lo+.42;R=hi-.42
+   edges=[windowcenters[0]-1.90,windowcenters[0]+1.90,windowcenters[1]-1.90,windowcenters[1]+1.90]
+   for X in [L,midpoint,R]:draw(X,low,X,high,side,.78)
+   draw(L,low,R,low,side,.83);draw(L,high,R,high,side,.83)
+   for X in edges:draw(X,low,X,high,side,.58)
+   # Two braces, each sharing the real bottom corner and the top jamb.
+   draw(L,low,edges[0],high,side,.69)
+   draw(edges[3],high,R,low,side,.69)
+   for wx in windowcenters:
+    # Each window sits between continuous studs and is actually framed.
+    draw(wx-1.90,sill,wx+1.90,sill,side,.48)
+    draw(wx-1.90,lintel,wx+1.90,lintel,side,.48)
+    draw(wx,sill,wx,lintel,side,.21)
+    draw(wx-1.90,(sill+lintel)/2,wx+1.90,(sill+lintel)/2,side,.21)
   for side in (-1,1):
-   Y=uy1+.18 if side==1 else uy0-.18
+   Y=uy1+.10 if side==1 else uy0-.10
    windows=(mid-4.15,mid+3.6)
-   jambs=[windows[0]-1.95,windows[0]+1.95,windows[1]-1.95,windows[1]+1.95]
-   zlo=lower+.32;zhi=upper-.16;zm=(zlo+zhi)*.5
-   # Full-height continuous posts, connecting the top eaves to the jettied sill.
-   for xj in [ux0+.36,*jambs,mid,ux1-.36]:
-    facebrace(xj,zlo,xj,zhi,side,.60 if xj in jambs else .86)
-   facebrace(ux0+.15,zlo,ux1-.15,zlo,side,.81)
-   facebrace(ux0+.15,zhi,ux1-.15,zhi,side,.81)
-   # Diagonals occupy their own plaster bays and join the real timber nodes.
-   facebrace(ux0+.36,zlo,jambs[0],zhi,side,.72)
-   facebrace(jambs[3],zhi,ux1-.36,zlo,side,.72)
-   facebrace(jambs[1],zlo,mid,zm,side,.71)
-   facebrace(mid,zm,jambs[2],zhi,side,.71)
-   facebrace(jambs[1],zhi,mid,zm,side,.71)
-   facebrace(mid,zm,jambs[2],zlo,side,.71)
    for wx in windows:
-    q=[(wx-1.5,Y,9.2),(wx+1.5,Y,9.2),(wx+1.37,Y,12.45),(wx-1.42,Y,12.6)]
-    if side>0:q.reverse()
+    q=[(wx-1.68,Y,9.05),(wx+1.68,Y,9.05),(wx+1.68,Y,12.60),(wx-1.68,Y,12.60)]
     quad(17,*q);quad(17,*q[::-1])
-    for xx in (wx-1.66,wx,wx+1.66):facebrace(xx,9.05,xx,12.68,side,.24)
-    for z in (9,10.8,12.62):facebrace(wx-1.72,z,wx+1.72,z,side,.24)
-  # Sectioned, continuous diagonal ties below projecting upper floor.
-  for xx in (ux0+.78,ux1-.78):
-   xj=xx+(1.1 if xx<mid else -1.1)
-   facebrace(xj,lower-2.0,xx,lower+.25,1,.82)
-  # Side windows and cross braces make lateral viewpoints equally authored.
-  for xx in (ux0-.18,ux1+.18):
-   for yy in (-5.7,4.7):
-    quad(17,(xx,yy-1.55,9.2),(xx,yy+1.55,9.2),(xx,yy+1.45,12.1),(xx,yy-1.45,12.1))
-    quad(17,(xx,yy+1.55,9.2),(xx,yy-1.55,9.2),(xx,yy-1.45,12.1),(xx,yy+1.45,12.1))
-    for yv in (yy-1.72,yy,yy+1.72):boxloc(xx-.12,yv-.14,xx+.12,yv+.14,9.03,12.3,3,3)
+   framework(facebrace,ux0,ux1,mid,windows,side)
+  # Full, specifically framed side elevations as well, no blank plaster side.
+  for side in (-1,1):
+   xx=ux1+.10 if side==1 else ux0-.10
+   windows=(-5.7,4.7)
+   for wy in windows:
+    q=[(xx,wy-1.68,9.05),(xx,wy+1.68,9.05),(xx,wy+1.68,12.60),(xx,wy-1.68,12.60)]
+    quad(17,*q);quad(17,*q[::-1])
+   framework(sidebrace,uy0,uy1,(uy0+uy1)/2,windows,side)
+  # Jettied upper floor rests on real projecting curved knee brackets.
+  # The bottom ends are embedded in the stone wall, not hanging in front of it.
+  for xx in (dx0+.75,dx1-.75):
+   a=(xx,dy1-.06,lower-2.3);bb=(xx,uy1+.02,lower+.10)
+   off=.27
+   q=[(a[0]-off,a[1],a[2]),(bb[0]-off,bb[1],bb[2]),(bb[0]+off,bb[1],bb[2]),(a[0]+off,a[1],a[2])]
+   quad(3,*q);quad(3,*q[::-1])
   # Real curved roof tiles, with gable and roof sharing exact wall-top vertices.
   # The large red clay roof is slightly off-centre, not an exaggerated crooked roof.
   A=(ux1-ux0)/2;C=(ux1+ux0)/2;H=9.0
@@ -282,8 +302,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     gablebeam(p[0],p[2]-.31,q[0],q[2]-.31,.58)
    gablebeam(ux0,upper+.16,ux1,upper+.16,.64)
    gablebeam(cx,upper+.17,cx,upper+H-.55,.76)
-   gablebeam(ux0+1.18,upper+.28,cx,upper+H*.49,.58)
-   gablebeam(ux1-1.18,upper+.28,cx,upper+H*.49,.58)
+   gablebeam(ux0+1.15,upper+.16,cx,upper+H*.49,.62)
+   gablebeam(ux1-1.15,upper+.16,cx,upper+H*.49,.62)
    winz=upper+H*.46;winH=1.95;winR=0.78
    points=[(cx-winR,gy+sign*.09,winz-.35),(cx+winR,gy+sign*.09,winz-.35),(cx+winR,gy+sign*.09,winz+winH*.45),(cx,gy+sign*.09,winz+winH),(cx-winR,gy+sign*.09,winz+winH*.45)]
    for j in range(1,len(points)-1):
@@ -375,6 +395,43 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   boxloc(wx0+2.1,Y-.16,wx0+6.2,Y+.16,6.7,8.3,3,3)
   sign=[(wx0+2.55,Y+.2,7.9),(wx0+5.8,Y+.2,7.9),(wx0+5.25,Y+.2,7.4),(wx0+4.75,Y+.2,7.4),(wx0+4.55,Y+.2,7.15),(wx0+3.1,Y+.2,7.15),(wx0+3.25,Y+.2,7.45)]
   for j in range(1,len(sign)-1):poly(5,[sign[0],sign[j+1],sign[j]])
+  # SoulFu-style ink around the three-dimensional structure, on ALL sides.
+  # Derive the actual outer/crease edges, never the internal triangulation.
+  # Duplicated front/back faces are collapsed by face identity; ink rays
+  # are exclusive non-colliding geometry, no edits to original shared assets.
+  from collections import defaultdict
+  edge_faces=defaultdict(list);seen=set()
+  for slot in (3,5,6,11,17,18,21,22,23,24):
+   for tri in b.t[slot][smith_start[slot]:]:
+    ids=tuple(int(v) for v,u in tri);face=tuple(sorted(ids))
+    if face in seen:continue
+    seen.add(face)
+    if slot==3 and all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
+    p=np.array([b.v[n] for n in ids],float)/256
+    nor=np.cross(p[1]-p[0],p[2]-p[0]);ln=np.linalg.norm(nor)
+    if ln<1e-6:continue
+    nor/=ln
+    for i in range(3):
+     key=tuple(sorted((ids[i],ids[(i+1)%3])))
+     edge_faces[key].append((slot,nor))
+  edges=[]
+  for (ia,ib),fs in edge_faces.items():
+   aa=np.array(b.v[ia],float)/256;cc=np.array(b.v[ib],float)/256
+   L=np.linalg.norm(cc-aa)
+   if L<1.02 or max(aa[2],cc[2])<.78:continue
+   if len(fs)>1 and all(abs(float(np.dot(fs[0][1],f[1])))>.86 for f in fs[1:]):continue
+   edges.append((L,ia,ib))
+  # Long silhouette and architectural crease strokes first, bounded geometry cost.
+  for L,ia,ib in sorted(edges,reverse=True)[:360]:
+   aa=np.array(b.v[ia],float)/256;cc=np.array(b.v[ib],float)/256
+   axis=(cc-aa)/L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.85 else np.array([1.,0.,0.])
+   U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U)
+   rad=.112 if L>4 else .085
+   q=[U*rad,V*rad,-U*rad,-V*rad]
+   for k in range(4):
+    j=(k+1)%4
+    b.quad(3,tuple(aa+q[k]),tuple(cc+q[k]),tuple(cc+q[j]),tuple(aa+q[j]),[ink]*4)
+  print('Smith native inked crease edges',min(360,len(edges)))
   # Main home base and exact external shop point remain in same site positions.
   shop_centers[1]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
