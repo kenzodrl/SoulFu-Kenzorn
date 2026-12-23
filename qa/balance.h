@@ -15,7 +15,7 @@ static void qa_progression(FILE *trace, unsigned char *p, const char *name) {
     fprintf(trace,"HIT %s actual=%d expected=%d\n",name,loss,expected);fflush(trace);
     if(loss!=expected || !p[82]) exit(226);
     for(int level=1;level<10;level++) {
-        if(experience_function_character(id,EXPERIENCE_GET_NEEDED,1,TRUE)!=level_experience_needed[level]) exit(227);
+        if(experience_function_character(id,EXPERIENCE_GET_NEEDED,1,TRUE)!=kz_experience_goal(level,1)) exit(227);
         for(int k=89;k<94;k++) if(p[k]==255) exit(331);
         if(level==5){
             int start=kz_word(p+70);

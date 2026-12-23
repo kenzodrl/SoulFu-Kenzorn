@@ -18,6 +18,7 @@ static void fast_run_script(unsigned char *script,int which,unsigned char *p) {
     events++;
 }
 #include "experi.c"
+static unsigned short kz_word_for_test(const unsigned char *d){unsigned short v;memcpy(&v,d,2);return v;}
 int main(void) {
     unsigned char *p=main_character_data[0];
     int num=0;
@@ -27,7 +28,7 @@ int main(void) {
         p[106]=255;p[78]=TEAM_GOOD;p[204]=cls;p[73]=level;p[88]=iq;
         for(int i=0;i<5;i++) p[89+i]=(badges&(1<<i))?255:0;
         events=0;
-        assert(experience_function_character(0,EXPERIENCE_GET_NEEDED,1,1)==level_experience_needed[level]);
+        assert(experience_function_character(0,EXPERIENCE_GET_NEEDED,1,1)==kz_experience_goal(level,1));
         experience_function_character(0,EXPERIENCE_GIVE,50,1);
         unsigned short xp;memcpy(&xp,p+70,2);
         assert(xp==35+iq && !events);
@@ -63,6 +64,35 @@ int main(void) {
         assert(earned==60);
         memcpy(main_character_script_name[0],"CPLAYER",8);
     }
+    // Exact user-facing requirements for every transition and nine classes.
+    const unsigned short need[9]={110,165,495,920,1150,1725,1955,2300,2645};
+    unsigned short accumulated=0;
+    for(int l=1;l<10;l++) {
+        assert(kz_experience_goal(l,1)-level_experience_needed[l-1]==need[l-1]);
+        assert(kz_experience_goal(l,0)==level_experience_needed[l]);
+        for(int c=0;c<9;c++){
+            memset(p,0,256);p[106]=255;p[78]=TEAM_GOOD;p[204]=c;p[73]=l;p[88]=15;
+            // A save made under the previous version retains this exact progress.
+            unsigned short xp=level_experience_needed[l-1]+17;
+            memcpy(p+70,&xp,2);
+            assert(experience_function_character(0,EXPERIENCE_GET_NEEDED,1,1)-level_experience_needed[l-1]==need[l-1]);
+            assert(kz_word_for_test(p+70)==xp);
+            // Old threshold is not enough any more, after one more earned XP.
+            xp=level_experience_needed[l]-1;memcpy(p+70,&xp,2);events=0;
+            experience_function_character(0,EXPERIENCE_GIVE,1,1);
+            assert(p[73]==l && events==0);
+            // The exact new threshold levels once and preserves five points.
+            xp=kz_experience_goal(l,1)-1;memcpy(p+70,&xp,2);
+            assert(experience_function_character(0,EXPERIENCE_GET_SCORE_XP,0,0)==accumulated+need[l-1]-1);
+            experience_function_character(0,EXPERIENCE_GIVE,1,1);
+            assert(p[73]==l+1 && p[74]==5 && events==1);
+            assert(kz_word_for_test(p+70)==level_experience_needed[l]);
+            assert(experience_function_character(0,EXPERIENCE_GET_SCORE_XP,0,0)==accumulated+need[l-1]);
+        }
+        accumulated+=need[l-1];
+    }
+    assert(accumulated==11465);
+    printf("PASS XP goal, exact level-up boundary and monotonic scores for all nine classes\\n");
     printf("PASS Druid direct/team XP and unchanged non-player curve\n");
     printf("PASS %d XP combinations with 0-5 honors across 9 classes, 51 INT values and 9 level transitions\n",num);
 }
