@@ -101,16 +101,16 @@ door_uv=((xx+.5)/native_house.shape[1],(yy+.5)/native_house.shape[0])
 print('Original dark door texel',xx,yy,float(shade[yy,xx]),door_uv)
 tex(9,'MPHSMD00',F['NOLINE']|F['NOSHADOW'])
 tex(14,'LAWN',F['NOHEIGHT']|F['NOLINE']|F['SMOOTH']|F['FLOORTEX']|F['NOSHADOW'])
-tex(15,'KZTREE',F['NOHEIGHT']|F['NOLINE']);tex(16,'MPBR05A',0)
+tex(15,'KZTREE2',F['NOHEIGHT']);tex(16,'MPBR05A',0)
 tex(17,'KZWINDOW',F['NOHEIGHT']|F['NOLINE']);tex(18,'KZPLAST',0)
 tex(19,'KZROOF1',F['NOHEIGHT']);tex(20,'KZROOF2',F['NOHEIGHT'])
-tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(22,'KZBANNER',F['NOHEIGHT']|F['NOLINE']);tex(28,'KZLEAF',F['NOHEIGHT']|F['NOLINE']);tex(23,'MPFL09A',F['NOSHADOW'])
+tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(22,'KZBANNER',F['NOHEIGHT']|F['NOLINE']);tex(28,'KZLEAF2',F['NOHEIGHT']);tex(23,'MPFL09A',F['NOSHADOW'])
 tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL03A',F['NOHEIGHT']|F['NOSHADOW'])
-tex(26,'MPBR05A',F['FLOORTEX']|F['NOLINE']);tex(27,'KZPLAZA0',F['FLOORTEX']|F['NOLINE']);tex(29,'KZTRUNK',F['NOHEIGHT']|F['NOLINE'])
+tex(26,'MPBR05A',F['FLOORTEX']|F['NOLINE']);tex(27,'KZPLAZA0',F['FLOORTEX']|F['NOLINE']);tex(29,'KZBARK2',F['NOHEIGHT'])
 # Site plan: polygon, streets and a sculpted lake in the north-west.
 plaza=np.array([0.,0.]);lake=np.array([-48.,66.]);lr=np.array([17.,16.6])
 # Rounded natural pond, gently asymmetric shoreline, clear of inn and wall.
-def shore(a):return 1+.11*math.sin(3*a+.5)+.055*math.cos(2*a-.4)
+def shore(a):return (1+.11*math.sin(3*a+.5)+.055*math.cos(2*a-.4))*(1-.22*max(0.,math.cos(a-2.39))**4)
 def lake_radius(p):
  q=(np.asarray(p)-lake)/lr;a=math.atan2(q[1],q[0]);return np.linalg.norm(q)/shore(a)
 def lake_xy(r,a):return lake+lr*r*shore(a)*np.array([math.cos(a),math.sin(a)])
@@ -2522,7 +2522,14 @@ for i,high,r in [(3,21,4.3),(7,22,5.1)]:
  for z0,z1,yy0,yy1 in [(1.62,1.68,0,5),(1.68,2.35,5,10),(2.35,2.35,10,24),(2.35,2.35,24,37)]:
   q=[local(-5.8,yy0,z0),local(5.8,yy0,z0),local(5.8,yy1,z1),local(-5.8,yy1,z1)]
   if area([r[:2] for r in q])<0:q.reverse()
-  b.quad(13,*q,[(r[0]/10,r[1]/10) for r in q])
+  b.quad(13,*q,[(float((np.array(r[:2])-centre)@outward)/12,float((np.array(r[:2])-centre)@t)/12) for r in q])
+ # Extend the same oriented paving from the existing inner road over the gate threshold.
+ for ya,yb in [(-10,-7),(-7,-4),(-4,-1),(-1,0)]:
+  pts=[]
+  for X,Y in [(-5.,ya),(5.,ya),(5.,yb),(-5.,yb)]:
+   px,py,_=local(X,Y,0);pts.append((px,py,zground(px,py)+.09))
+  if area([r[:2] for r in pts])<0:pts.reverse()
+  b.quad(13,*pts,[(float((np.array(r[:2])-centre)@outward)/12,float((np.array(r[:2])-centre)@t)/12) for r in pts])
  if i==7:
   # Stone bridge frame follows the road all the way to the castle door.
   for sg in (-1,1):
@@ -2595,19 +2602,44 @@ for i,high,r in [(3,21,4.3),(7,22,5.1)]:
   for X in (-8.7,8.7):
    b.quad(22,local(X-1.7,-depth-.62,7.0),local(X+1.7,-depth-.62,7.0),local(X+1.7,-depth-.62,15.0),local(X-1.7,-depth-.62,15.0))
 # Trees on the lawn/exterior, with trunks, layered foliage and variable sizes.
+# Stylized native geometry: twisted tapered trunks with bark ink and
+# asymmetrical layered crowns, not primitives repeated at every site.
+def stylized_trunk(x,y,z,S,lean):
+ rings=[]
+ for H,R,shift in ((0,.77,0),(2.9,.55,.55),(6.2,.35,1.)):
+  ring=[]
+  for k in range(6):
+   a=k*math.tau/6;rr=R*(1+.10*math.sin(k*2.1+x*.13))
+   ring.append((x+S*(lean*shift+rr*math.cos(a)),y+S*(.24*shift+rr*math.sin(a)),z+H*S))
+  rings.append(ring)
+ for j in range(2):
+  for k in range(6):
+   q=[rings[j][k],rings[j][(k+1)%6],rings[j+1][(k+1)%6],rings[j+1][k]]
+   b.quad(29,*q,[(k/6,j/2),((k+1)/6,j/2),((k+1)/6,(j+1)/2),(k/6,(j+1)/2)])
+def crown(x,y,z,R,H,seed,slot,lean):
+ # A scalloped lower lip and angular, leaning upper ring. Eight vertices
+ # per ring keep all vegetation inexpensive in the original engine.
+ n=8;low=[];up=[]
+ for k in range(n):
+  a=k*math.tau/n;f=1+.18*math.sin(k*2.4+seed)+.09*math.cos(k*1.7+seed)
+  low.append((x+R*f*math.cos(a),y+R*f*math.sin(a),z+H*.12*math.sin(k*2.1+seed)))
+  up.append((x+lean+R*.57*f*math.cos(a+.17),y+R*.57*f*math.sin(a+.17),z+H*.55+.13*H*math.sin(k+seed)))
+ top=(x+lean*1.5,y+R*.13,z+H)
+ for k in range(n):
+  nxt=(k+1)%n
+  b.quad(slot,low[k],low[nxt],up[nxt],up[k],[(k/n,1),(nxt/n if nxt else 1.,1),(nxt/n if nxt else 1.,.44),(k/n,.44)])
+  b.tri(slot,[up[k],up[nxt],top],[(k/n,.44),(nxt/n if nxt else 1.,.44),((k+.5)/n,.04)])
+  b.tri(slot,[low[nxt],low[k],(x,y,z-.28)],[(1.,.98),(0.,.98),(.5,.7)])
 def tree(x,y,scale=1):
- z=zground(x,y);b.cyl(x,y,.55*scale,z,z+5*scale,29,29,6)
- b.cone(x,y,3.2*scale,z+2.5*scale,z+9.5*scale,15)
- b.cone(x,y,2.7*scale,z+5*scale,z+12.5*scale,15)
- b.cone(x,y,1.8*scale,z+8*scale,z+14*scale,15)
+ z=zground(x,y);seed=x*.41+y*.19;lean=.70*math.sin(seed)
+ stylized_trunk(x,y,z,scale,lean)
+ crown(x+lean*.6*scale,y,z+3.5*scale,3.45*scale,5.4*scale,seed,15,lean*.85*scale)
+ crown(x+lean*scale,y+.25*scale,z+7.2*scale,2.55*scale,6.1*scale,seed+1.4,15,lean*.76*scale)
 def broadleaf(x,y,scale):
- z=zground(x,y);b.cyl(x,y,.7*scale,z,z+6.5*scale,29,29,7)
- for ox,oy,h,r in [(-1.8,0,6.7,3.6),(1.6,1.2,7.2,3.6),(0,-1.5,7.5,3.9),(0,0,9.3,4.4)]:
-  xx=x+ox*scale;yy=y+oy*scale;zc=z+h*scale;rs=r*scale
-  for k in range(10):
-   a=k*2*math.pi/10;c=(k+1)*2*math.pi/10
-   p=(xx+rs*math.cos(a),yy+rs*math.sin(a),zc);q=(xx+rs*math.cos(c),yy+rs*math.sin(c),zc)
-   b.tri(28,[p,q,(xx,yy,zc+rs*.72)]);b.tri(28,[q,p,(xx,yy,zc-rs*.55)])
+ z=zground(x,y);seed=x*.31+y*.29;lean=.95*math.sin(seed)
+ stylized_trunk(x,y,z,scale,lean)
+ for ox,oy,h,r,hh in [(-1.7,.3,5.5,3.15,3.4),(1.6,.8,6.3,3.25,3.7),(lean,-.8,8.0,3.7,4.1)]:
+  crown(x+ox*scale,y+oy*scale,z+h*scale,r*scale,hh*scale,seed+ox,28,lean*.4*scale)
 for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(78,22,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-30,40,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
 # Productive garden in the empty eastern quadrant between the two gates.
 # Three aligned raised beds, a perimeter path and short timber fence.
@@ -2632,6 +2664,12 @@ for j in range(12):
 for X in (-51,-45):
  for Y in (48,53,58):
   b.cyl(X,Y,.41,-4,.92,16,16,6)
+# Sparse rock groupings and shrubs frame the far bank, not the dock or inn.
+for k in (9,13,18,23,27):
+ a=k*math.tau/40;X,Y=lake_xy(1.25,a);Z=zground(X,Y)
+ b.cyl(X,Y,1.25,Z-.12,Z+.75,7,7,7)
+ b.cyl(X+.9,Y+.5,.75,Z-.08,Z+.54,7,7,6)
+ if k in (9,18,27):crown(X-1.3,Y+.5,Z+.20,1.35,1.65,a,28,.1)
 # Reed clusters and low rounded stones at the water's edge, no collision.
 for k in (2,5,8,12,15,18,22,26,30,34,38):
  a=k*2*math.pi/40;x,y=lake_xy(1.04,a)
@@ -2665,6 +2703,7 @@ def groundslot(p):
  # Main streets and the narrow footpath use the same hand-painted setts.
  # The lake path is intentionally half the width of major streets.
  if any(distseg(p,a,c)<pathwidth(k) for k,(a,c) in enumerate(paths)):return 10
+ if any(distseg(p,a,c)<pathwidth(k)+.70 for k,(a,c) in enumerate(paths)):return 7
  if lake_radius(p)<1.23:return 12
  return 8
 points=[]
@@ -2684,7 +2723,7 @@ for k,(a,c) in enumerate(paths):
  v=c-a;L=np.linalg.norm(v);n=np.array([-v[1],v[0]])/L
  for i in range(max(1,int(L/3))+1):
   for side in (-1,1):
-   for width in (pathwidth(k),pathwidth(k)+.55):
+   for width in (pathwidth(k),pathwidth(k)+.70):
     q=a+v*i/max(1,int(L/3))+n*width*side
     if inside(q,boundary) and lake_radius(q)>=1.23:points.append(tuple(q))
 points=np.unique(np.round(points,4),axis=0)
@@ -2700,9 +2739,13 @@ for ids in tri.simplices:
  slot=groundslot(mid)
  pts=[(float(x),float(y),zground(x,y)) for x,y in p]
  if slot==27:b.tri(slot,pts,[((x+28)/56,(y+28)/56) for x,y,z in pts])
+ elif slot==10:
+  k=min(range(len(paths)),key=lambda i:distseg(mid,*paths[i]));A,C=paths[k];v=C-A;v=v/np.linalg.norm(v);n=np.array([-v[1],v[0]])
+  b.tri(slot,pts,[(float((np.array([x,y])-A)@v)/12,float((np.array([x,y])-A)@n)/12) for x,y,z in pts])
  else:b.tri(slot,pts)
 # Lake bowl is built from concentric matching shore profiles, rather
 # than irregular ground triangulation cutting across the waterline.
+print('Lake beach wall centreline clearance',min(distseg(lake_xy(1.23,k*math.tau/80),boundary[i-1],p) for i,p in enumerate(boundary) for k in range(80)))
 def lakept(r,k):
  A=k*math.tau/40;X,Y=lake_xy(r,A)
  return (X,Y,zground(X,Y))

@@ -329,8 +329,17 @@ for k in range(900):
 grain(im,3,110)
 # First half of atlas is dry sand. Second is a dithered organic transition
 # to the original LAWN texture, sampled only by the explicit shoreline ring.
-native_name="LAWN.JPG" if "LAWN.JPG" in source else "LAWN.PCX"
-lawn=Image.fromarray(textures.decode(source.read(native_name),native_name).rgb).resize((256,256),Image.Resampling.BILINEAR).convert("RGB")
+native_name=next((n for n in ("LAWN.JPG","LAWN.PCX") if n in source),None)
+if native_name:
+ lawn=Image.fromarray(textures.decode(source.read(native_name),native_name).rgb).resize((256,256),Image.Resampling.BILINEAR).convert("RGB")
+else:
+ # LAWN is a built-in generated engine material; match its green palette
+ # with irregular inked blades in the exclusive shoreline transition.
+ lawn=Image.new("RGB",(256,256),(128,166,61));d=ImageDraw.Draw(lawn)
+ for k in range(740):
+  X=rng.randrange(256);Y=rng.randrange(256);c=color((116,151,52),rng.randint(-8,20))
+  d.line([(X-2,Y-2),(X,Y+2),(X+2,Y-3)],fill=c,width=1)
+
 out=Image.new("RGB",(256,256));out.paste(im.resize((256,128)),(0,0))
 for y in range(128):
  for x in range(256):
@@ -338,3 +347,30 @@ for y in range(128):
   sand=im.getpixel((x,y));grass=lawn.getpixel((x,y))
   out.putpixel((x,128+y),tuple(round(a*(1-mix)+b*mix) for a,b in zip(sand,grass)))
 out.save(P/"KZSAND00.JPG",quality=96,subsampling=0)
+
+# Cartoony wooded surfaces, unique to new city trees and shrubs.
+# Strong dark ink, warm highlights and different conifer/deciduous detail.
+def foliage_texture(name,base,seed,needle):
+ rng=random.Random(seed);im=Image.new("RGB",(256,256),color(base,-20));d=ImageDraw.Draw(im)
+ for j in range(-1,8):
+  for i in range(-1,8):
+   x=i*40+(20 if j%2 else 0);y=j*37
+   c=color(base,rng.randint(-15,22));w=rng.randint(15,20)
+   if needle:
+    pts=[(x-w,y+7),(x-11,y-8),(x,y-17),(x+11,y-9),(x+w,y+7),(x+7,y+5),(x,y+14),(x-7,y+5)]
+   else:
+    pts=[(x-w,y),(x-10,y-13),(x+2,y-17),(x+14,y-11),(x+w,y+1),(x+12,y+11),(x,y+15),(x-12,y+9)]
+   d.polygon(pts,fill=c,outline=color(base,-55),width=2)
+   d.line(pts[:3],fill=color(c,27),width=2)
+   d.line([(x-6,y+1),(x,y-6),(x+6,y+1)],fill=color(c,10),width=1)
+ grain(im,2,seed+1);im.save(P/(name+".JPG"),quality=97,subsampling=0)
+foliage_texture("KZTREE2",(70,110,53),830,True)
+foliage_texture("KZLEAF2",(99,142,60),831,False)
+im=Image.new("RGB",(256,256),(114,78,44));d=ImageDraw.Draw(im);rng=random.Random(401)
+for x in range(-12,270,19):
+ pts=[(x+int(4*math.sin(y*.035+x*.1)),y) for y in range(0,257,8)]
+ d.line(pts,fill=(53,38,27),width=4);d.line([(a+5,b) for a,b in pts],fill=(161,119,71),width=3)
+for x,y in ((57,114),(148,45),(209,188)):
+ d.ellipse((x-7,y-12,x+7,y+12),fill=(77,51,32),outline=(41,28,22),width=2)
+ d.arc((x-4,y-7,x+4,y+7),0,290,fill=(159,113,62),width=2)
+grain(im,3,402);im.save(P/"KZBARK2.JPG",quality=96,subsampling=0)
