@@ -152,10 +152,51 @@ def general():
  im.save(P/'KZGENART.JPG',quality=97,subsampling=0)
 general()
 
-# Use the proven normal opaque room texture, not the engine-reserved slot 30.
-# Keep the entire smith image and its UVs proportionally unchanged; general
-# art is an independent right half. Native decoder accepts 512px textures.
-left=Image.open(P/'KZSMWOOD.JPG').convert('RGB').resize((256,512),Image.Resampling.NEAREST)
-right=Image.open(P/'KZGENART.JPG').convert('RGB').resize((256,512),Image.Resampling.NEAREST)
-both=Image.new('RGB',(512,512));both.paste(left,(0,0));both.paste(right,(256,0))
+# Third merchant's independent hand-painted art: burgundy roof tiles,
+# brown leather grain, steel mail, blue cloth, gold trim and exact native helm icons.
+def armour():
+ im=Image.new('RGB',(256,256),(28,22,23))
+ roof=Image.new('RGB',(128,128),(46,24,30));d=ImageDraw.Draw(roof);rng=random.Random(840)
+ for j in range(-1,5):
+  y=j*32
+  for i in range(-1,5):
+   x=i*32+(16 if j%2 else 0);c=color((121,43,54),rng.randint(-14,12))
+   poly=[(x+1,y+1),(x+31,y+1),(x+30,y+25),(x+26,y+31),(x+6,y+31),(x+2,y+26)]
+   d.polygon(poly,fill=c);d.line([(x+2,y+3),(x+29,y+3)],fill=color(c,27),width=2)
+   d.line(poly[2:]+[poly[0]],fill=(48,21,27),width=3)
+ im.paste(roof,(0,0))
+ def tile(c):
+  p=Image.new('RGB',(64,64));g=ImageDraw.Draw(p)
+  for y in range(64):
+   v=int(16*math.sin(y/63*math.pi)-9*y/63);g.line((0,y,63,y),fill=color(c,v))
+  return p
+ leather=tile((126,79,40));d=ImageDraw.Draw(leather)
+ for x in (9,31,52):
+  d.line([(x,1),(x+2,23),(x-1,39),(x+1,63)],fill=(76,46,26),width=2)
+  for y in range(7,60,10):d.line((x+2,y,x+5,y+3),fill=(180,131,73),width=1)
+ im.paste(leather,(128,0));im.paste(tile((181,130,77)),(192,0))
+ chain=Image.new('RGB',(64,64),(56,67,72));d=ImageDraw.Draw(chain)
+ for j in range(8):
+  for i in range(-1,9):
+   x=i*8+(4 if j%2 else 0);y=j*8
+   d.ellipse((x,y,x+9,y+7),outline=(28,34,39),width=2)
+   d.arc((x+1,y+1,x+8,y+6),185,350,fill=(171,183,187),width=2)
+ im.paste(chain,(128,64));im.paste(tile((185,195,198)),(192,64))
+ sign=Image.new('RGB',(256,128),(102,64,37));d=ImageDraw.Draw(sign)
+ d.rounded_rectangle((3,3,252,124),radius=14,fill=(75,45,26),outline=(26,18,13),width=7)
+ d.rounded_rectangle((10,10,245,117),radius=9,fill=(141,94,49),outline=(219,171,90),width=3)
+ import numpy as np
+ for i,name in enumerate(('=IHELM1.PCX','=IHELM2.PCX')):
+  p=Image.fromarray(textures.decode(source.read(name),name).rgb).convert('RGB').crop((2,2,62,62)).resize((95,95),Image.Resampling.NEAREST)
+  rgb=np.asarray(p);mask=Image.fromarray(np.uint8(~((rgb[:,:,0]>200)&(rgb[:,:,1]<70)&(rgb[:,:,2]>180)))*255)
+  sign.paste(p,(24+i*112,16),mask)
+ im.paste(sign.resize((128,128),Image.Resampling.LANCZOS),(0,128))
+ blue=tile((39,112,153));d=ImageDraw.Draw(blue);d.line((3,0,3,63),fill=(22,58,84),width=3);d.line((61,0,61,63),fill=(104,182,196),width=2)
+ im.paste(blue,(128,128));im.paste(tile((221,171,44)),(192,128));im.paste(Image.new('RGB',(64,64),(9,12,14)),(128,192))
+ im.save(P/'KZARMART.JPG',quality=97,subsampling=0)
+armour()
+# Three independent quadrants of an opaque room-exclusive 512x512 atlas.
+# Native textures untouched; each former merchant image retains every texel.
+left=Image.open(P/'KZSMWOOD.JPG').convert('RGB');right=Image.open(P/'KZGENART.JPG').convert('RGB');arm=Image.open(P/'KZARMART.JPG').convert('RGB')
+both=Image.new('RGB',(512,512));both.paste(left,(0,0));both.paste(right,(256,0));both.paste(arm,(0,256))
 both.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)

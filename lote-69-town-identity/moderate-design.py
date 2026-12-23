@@ -992,6 +992,251 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   print('General store bold crease strokes',min(650,len(edges)))
   shop_centers[0]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
+ # THIRD authored residence: armourer. A compact, sturdy stone guildhouse
+ # with a transverse burgundy roof, deep framed display niches and two
+ # complete sets of the six actual PSHOP armour items, not a second forge.
+ if shop==2:
+  # Slot zero is an in-memory staging slot only, merged into the proven
+  # room-exclusive art atlas before export. Never reassign native slot zero.
+  from collections import defaultdict
+  assert len(b.t[0])==0
+  start3=len(b.t[3]);start0=len(b.t[0]);mt={}
+  ax0,ax1=-12.3,7.7;ay0,ay1=-7.9,11.5;h=12.8;stonez=7.4;step=.32
+  ink=(3.5/256,3.5/256)
+  def paint(slot,pts,uv):
+   b.quad(slot,*[t(*p) for p in pts],uv);b.quad(slot,*[t(*p) for p in pts[::-1]],uv[::-1])
+  def material(pts,name,uv=None):
+   n=len(b.t[0])
+   if uv is None:uv=[(.04,.96),(.96,.96),(.96,.04),(.04,.04)]
+   paint(0,pts,uv)
+   for j in range(n,len(b.t[0])):mt[j]=name
+  def triangle(pts,name,uv=None):
+   if uv is None:uv=[(.05,.85),(.95,.85),(.50,.05)]
+   n=len(b.t[0]);b.tri(0,[t(*p) for p in pts],uv);b.tri(0,[t(*p) for p in pts[::-1]],uv[::-1])
+   for j in range(n,len(b.t[0])):mt[j]=name
+  def wood(pts):
+   paint(3,pts,[(.04,.05),(.04,.95),(.95,.95),(.95,.05)])
+  def timberbox(x0,y0,x1,y1,z0,z1):boxloc(x0,y0,x1,y1,z0,z1,3,3)
+  def dark(pts):paint(3,pts,[ink]*4)
+  def plaster(pts):paint(9,pts,[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
+  def inkline(P,Q,r=.095):
+   p=np.array(t(*P),float);q=np.array(t(*Q),float);axis=q-p;L=np.linalg.norm(axis)
+   if L<.025:return
+   axis/=L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.88 else np.array([1.,0.,0.])
+   U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U);ring=[U*r,V*r,-U*r,-V*r]
+   for j in range(4):
+    k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
+  def contour(pts,r=.095,closed=False):
+   for p,q in zip(pts,pts[1:]+(pts[:1] if closed else [])):inkline(p,q,r)
+  def beam(P,Q,coord,sg,width=.52):
+   a,z=P;c,k=Q;dx=c-a;dz=k-z;L=math.hypot(dx,dz)
+   if L<.2:return
+   nx=-dz/L*width/2;nz=dx/L*width/2
+   def strip(mult,depth):return [coord(a+nx*mult,z+nz*mult,depth),coord(c+nx*mult,k+nz*mult,depth),coord(c-nx*mult,k-nz*mult,depth),coord(a-nx*mult,z-nz*mult,depth)]
+   q=strip(1.30,0);dark(q);wood(strip(1.,sg*.13))
+  def fb(a,z,c,k,sg=1,width=.58):
+   Y=ay1+.15 if sg==1 else ay0-.15;beam((a,z),(c,k),lambda x,z,d:(x,Y+d,z),sg,width)
+  def sb(a,z,c,k,sg=1,width=.58):
+   X=ax1+.15 if sg==1 else ax0-.15;beam((a,z),(c,k),lambda y,z,d:(X+d,y,z),sg,width)
+  # Paved approach remains linked to original merchant marker. Keep every
+  # existing container/merchant and door index exact.
+  boxloc(ax0-.65,ay0-.80,ax1+.75,ay1+.60,0,.30,11,7)
+  paving=[(ax0-.45,ay1+.56),(ax1+.62,ay1+.56),(ax1+.29,18.4),(3.6,19.2),(-4.9,19.2),(ax0-.12,17.5)]
+  b.prism([t(*p,0)[:2] for p in paving],0,.24,11,7)
+  dl=-2.55;dr=2.55;Zspring=5.5;Ztop=7.05;Y=ay1
+  # Heavy stone lower volume with closed side/back walls, and genuine black
+  # arched entrance (not traversable; same external shop mechanic).
+  for a,c in [((ax0,ay0),(ax1,ay0)),((ax0,ay1),(ax0,ay0)),((ax1,ay0),(ax1,ay1)),((ax1,ay1),(dr,ay1)),((dl,ay1),(ax0,ay1))]:
+   quad(11,(*a,step),(*c,step),(*c,stonez),(*a,stonez))
+   plaster([(*a,stonez),(*c,stonez),(*c,h),(*a,h)])
+  backing=[(dl-.16,Y-.78),(dr+.16,Y-.78),(dr+.16,Y-.06),(dl-.16,Y-.06)]
+  for j in range(4):
+   p=backing[j];q=backing[(j+1)%4];paint(9,[(*p,step),(*q,step),(*q,Ztop),(*p,Ztop)],[door_uv]*4)
+  paint(9,[(*p,Ztop) for p in backing],[door_uv]*4)
+  archpts=[(2.55*math.cos(k*math.pi/12),Y, Zspring+1.55*math.sin(k*math.pi/12)) for k in range(13)]
+  for p,q in zip(archpts,archpts[1:]):
+   quad(11,p,q,(q[0],Y,stonez),(p[0],Y,stonez))
+  plaster([(dl,Y,stonez),(dr,Y,stonez),(dr,Y,h),(dl,Y,h)])
+  for X in (dl-.38,dr+.38):boxloc(X-.32,Y-.11,X+.32,Y+.56,step,Zspring,11,11)
+  for k in range(11):
+   a=k*math.pi/11;c=(k+1)*math.pi/11;r0=2.55;r1=3.28
+   p=[(r0*math.cos(a),Y+.18,Zspring+1.55*math.sin(a)),(r0*math.cos(c),Y+.18,Zspring+1.55*math.sin(c)),(r1*math.cos(c),Y+.24,Zspring+2.20*math.sin(c)),(r1*math.cos(a),Y+.24,Zspring+2.20*math.sin(a))]
+   quad(11,*p)
+   inkline(p[0],p[3],.064)
+  # Stone corner buttresses, wider bases and stepped caps, make a sturdy
+  # armorer guild silhouette. The wood sits back under the roof.
+  for X in (ax0+.05,ax1-.05):
+   for U in (ay0+.08,ay1-.08):
+    boxloc(X-.66,U-.61,X+.66,U+.61,.32,7.28,11,11)
+    boxloc(X-.79,U-.74,X+.79,U+.74,.32,1.10,11,11)
+    boxloc(X-.72,U-.67,X+.72,U+.67,6.96,7.55,11,11)
+    timberbox(X-.34,U-.34,X+.34,U+.34,7.53,h-.52)
+  boxloc(ax0-.22,ay0-.22,ax1+.22,ay1+.22,stonez-.20,stonez+.16,11,11)
+  for sg in (-1,1):
+   L=ax0+.42;R=ax1-.42;mid=(L+R)/2
+   for z in (stonez+.24,h-.76):fb(L,z,R,z,sg,.68)
+   for X in (L,mid,R):fb(X,stonez+.24,X,h-.76,sg,.67)
+   for X,V in ((L,mid),(R,mid)):fb(X,stonez+.24,V,h-.76,sg,.56)
+  for sg in (-1,1):
+   L=ay0+.42;R=ay1-.42;M=(L+R)/2
+   for z in (stonez+.24,h-.76):sb(L,z,R,z,sg,.68)
+   for U in (L,M,R):sb(U,stonez+.24,U,h-.76,sg,.65)
+   sb(L,stonez+.24,M,h-.76,sg,.54);sb(R,stonez+.24,M,h-.76,sg,.54)
+  # Window on each upper facade behind thick timber, in native blue glass.
+  for sg in (-1,1):
+   U=ay1+.42 if sg==1 else ay0-.42
+   for cx in (-7.4,4.6):
+    lo=8.15;hi=11.4;r=1.47
+    dark([(cx-r-.12,U,lo-.12),(cx+r+.12,U,lo-.12),(cx+r+.12,U,hi+.12),(cx-r-.12,U,hi+.12)])
+    wood([(cx-r,U+sg*.035,lo),(cx+r,U+sg*.035,lo),(cx+r,U+sg*.035,hi),(cx-r,U+sg*.035,hi)])
+    material([(cx-r+.23,U+sg*.075,lo+.23),(cx+r-.23,U+sg*.075,lo+.23),(cx+r-.23,U+sg*.075,hi-.23),(cx-r+.23,U+sg*.075,hi-.23)],'blue')
+    inkline((cx,U+sg*.09,lo+.12),(cx,U+sg*.09,hi-.12),.105);inkline((cx-r+.11,U+sg*.09,(lo+hi)/2),(cx+r-.11,U+sg*.09,(lo+hi)/2),.100)
+  # Burgundy transverse roof, across the front rather than gable-to-street.
+  # Continuous welded curved cross-section, clear under-eaves and solid ends.
+  ys=[ay0-.92,ay0,ay0+2.6,ay0+6.3,1.55,6.7,ay1,ay1+.90]
+  zs=[h-.42,h,h+1.35,h+4.10,h+7.1,h+3.50,h,h-.40]
+  xs=[ax0-.87,ax0,ax0+4.5,ax0+9.4,ax0+14.1,ax1,ax1+.89]
+  def rp(x,i):
+   f=(x-(ax0+ax1)/2)/((ax1-ax0)/2)
+   return (x,ys[i],zs[i]+.38*f*f*max(0,1-abs(ys[i]-1.55)/9.8))
+  for u,v in zip(xs,xs[1:]):
+   for k in range(len(ys)-1):
+    pts=[rp(u,k),rp(v,k),rp(v,k+1),rp(u,k+1)]
+    material(pts,'roof',[(.02,.02),(.98,.02),(.98,.98),(.02,.98)])
+    if u<ax0 or v>ax1 or k in (0,len(ys)-2):wood([(x,y,z-.12) for x,y,z in pts])
+  for sg in (-1,1):
+   X=ax1 if sg==1 else ax0;E=X+sg*.87
+   for k in range(1,len(ys)-2):
+    p=rp(X,k);q=rp(X,k+1);plaster([(X,p[1],h),(X,q[1],h),q,p])
+   for k in range(len(ys)-1):
+    p=rp(E,k);q=rp(E,k+1);wood([p,q,(q[0],q[1],q[2]-.31),(p[0],p[1],p[2]-.31)])
+    inkline(p,q,.105)
+   M=1.55;sb(M,h-.72,M,h+6.82,sg,.63);sb(ay0+1.2,h-.72,M,h+3.2,sg,.58);sb(ay1-1.2,h-.72,M,h+3.2,sg,.58)
+  for k in (0,len(ys)-1):
+   for u,v in zip(xs,xs[1:]):
+    p=rp(u,k);q=rp(v,k);wood([p,q,(q[0],q[1],q[2]-.32),(p[0],p[1],p[2]-.32)]);inkline(p,q,.11)
+  # Two physically projecting display alcoves, walls are dark behind the
+  # complete armor stands. Stone plinth and stout timber-framed alcove.
+  def niche(cx,Y0,half):
+   # Display is on the street side of wall; no fake enterable opening.
+   dark([(cx-half,Y0+.08,1.02),(cx+half,Y0+.08,1.02),(cx+half,Y0+.08,6.87),(cx-half,Y0+.08,6.87)])
+   boxloc(cx-half-.18,Y0-.09,cx+half+.18,Y0+2.10,.30,.86,11,11)
+   for X in (cx-half,cx+half):
+    timberbox(X-.23,Y0-.08,X+.23,Y0+.39,.88,6.98)
+   timberbox(cx-half-.20,Y0-.12,cx+half+.20,Y0+.54,6.7,7.08)
+   inkline((cx-half,Y0+.13,1.0),(cx-half,Y0+.13,6.93),.12)
+   inkline((cx+half,Y0+.13,1.0),(cx+half,Y0+.13,6.93),.12)
+  # Use broad left and compact right bays, enough room for plated armor silhouettes.
+  niche(-7.65,ay1,2.75);niche(4.95,ay1,2.28)
+  def body(cx,cy,levels,mat,n=8,aspect=.60):
+   rings=[[(cx+rx*math.cos(k*math.tau/n),cy+rx*aspect*math.sin(k*math.tau/n),z) for k in range(n)] for z,rx in levels]
+   for aa,bb in zip(rings,rings[1:]):
+    for j in range(n):
+     k=(j+1)%n;material([aa[j],aa[k],bb[k],bb[j]],mat)
+   for j in range(1,n-1):triangle([rings[-1][0],rings[-1][j],rings[-1][j+1]],mat)
+   return rings
+  def ringink(r,radius=.078):contour(r,radius,True)
+  # Both sets are real 3D decorative display mannequins, based on the
+  # original leather hood/cuirass/pants and chain helm/shirt/lowers icons.
+  def mannequin(cx,cy,chain):
+   mat='chain' if chain else 'leather';accent='blue' if chain else 'leatherLight'
+   timberbox(cx-.72,cy-.43,cx+.72,cy+.43,.88,1.15)
+   # Two separate leg pieces with boots/hem, broad stylized proportions.
+   for X in (cx-.42,cx+.42):
+    leg=body(X,cy,[(1.15,.37),(1.46,.39),(2.18,.39),(2.84,.45)],mat,8,.8)
+    ringink(leg[0]);ringink(leg[-1]);contour([leg[j][2] for j in range(len(leg))],.061)
+    if chain:
+     facing=[(X-.28,cy+.34,1.44),(X+.27,cy+.34,1.44),(X+.32,cy+.40,2.72),(X-.32,cy+.40,2.72)]
+     material(facing,'blue');contour(facing,.075,True)
+    else:inkline((X-.06,cy+.34,1.53),(X-.06,cy+.36,2.62),.066)
+   # shaped cuirass/shirt, waist narrower, broad shoulders.
+   torso=body(cx,cy,[(2.6,.77),(2.95,.77),(3.12,.75),(4.1,1.10),(4.38,1.03),(4.48,.52)],mat,10,.56)
+   for T in (torso[0],torso[2],torso[4],torso[-1]):ringink(T,.091)
+   for k in (0,5):contour([rr[k] for rr in torso],.075)
+   # Short shoulder sleeves, thicker outline and actual trim colors.
+   for sg in (-1,1):
+    X=cx+sg*1.10; sleeve=body(X,cy,[(3.53,.36),(3.80,.43),(4.19,.42)],mat,8,.80)
+    ringink(sleeve[0]);ringink(sleeve[-1])
+   # The front iconic straps/collar visible on each set.
+   U=cy+.635
+   if chain:
+    q=[(cx-.67,U,4.17),(cx+.67,U,4.17),(cx+.42,U,3.58),(cx-.42,U,3.58)]
+    material(q,'blue');contour(q,.080,True)
+    q=[(cx-.77,U-.12,2.95),(cx+.77,U-.12,2.95),(cx+.72,U-.12,3.11),(cx-.72,U-.12,3.11)]
+    material(q,'gold');contour(q,.063,True)
+   else:
+    for sg in (-1,1):
+     q=[(cx+sg*.68,U,4.14),(cx+sg*.45,U,4.22),(cx+sg*.14,U,3.16),(cx+sg*.34,U,3.10)]
+     material(q,'leatherLight');contour(q,.070,True)
+    q=[(cx-.75,U-.05,2.97),(cx+.75,U-.05,2.97),(cx+.74,U-.05,3.17),(cx-.74,U-.05,3.17)]
+    material(q,'leatherLight');contour(q,.075,True)
+   # Head/hood model; deliberately large readable profile, empty dark face.
+   hm=body(cx,cy,[(4.49,.70),(4.73,.77),(5.44,.72),(5.81,.55),(5.99,.25),(6.02,.08)],'steel' if chain else 'leather',10,.80)
+   for r in (hm[0],hm[1],hm[3]):ringink(r,.085)
+   faceY=cy+.64
+   face=[(cx-.48,faceY,4.86),(cx+.48,faceY,4.86),(cx+.47,faceY,5.38),(cx,faceY,5.58),(cx-.47,faceY,5.38)]
+   for j in range(1,len(face)-1):triangle([face[0],face[j],face[j+1]],'dark')
+   contour(face,.10,True)
+   if chain:
+    # Gold brim and a short silver neck guard, blue lining matches actual icon.
+    band=[(cx-.58,faceY+.02,5.39),(cx+.58,faceY+.02,5.39),(cx+.58,faceY+.02,5.53),(cx-.58,faceY+.02,5.53)]
+    material(band,'gold');contour(band,.057,True)
+    q=[(cx-.56,faceY-.04,4.60),(cx+.56,faceY-.04,4.60),(cx+.60,faceY-.04,4.82),(cx-.60,faceY-.04,4.82)]
+    material(q,'chain');contour(q,.070,True)
+   else:
+    # Hood opening rim and leather nose-shaped cap, no human face.
+    contour([(cx-.52,faceY,4.78),(cx-.56,faceY,5.40),(cx,faceY,5.68),(cx+.56,faceY,5.40),(cx+.52,faceY,4.78)],.105)
+  mannequin(-7.65,ay1+1.13,False);mannequin(4.95,ay1+1.13,True)
+  # Display sign: the two original helm icons on a large recognizable oak
+  # plaque, mounted just over the sole entrance, no shield merchandise.
+  sc=0.;Y=ay1+.62;z0=8.40;z1=11.10
+  timberbox(sc-2.65,Y-.18,sc+2.65,Y+.03,z0,z1)
+  material([(sc-2.53,Y+.08,z0+.08),(sc+2.53,Y+.08,z0+.08),(sc+2.53,Y+.08,z1-.08),(sc-2.53,Y+.08,z1-.08)],'sign')
+  contour([(sc-2.63,Y+.035,z0),(sc+2.63,Y+.035,z0),(sc+2.63,Y+.035,z1),(sc-2.63,Y+.035,z1)],.13,True)
+  for X in (-1.75,1.75):inkline((X,ay1+.16,z1+.62),(X,Y,z1),.085)
+  # Remap the new wood triangles into the same original smith wood tile,
+  # and new shop artwork into a third quadrant. Explicit ink texel is kept.
+  for i in range(start3,len(b.t[3])):
+   tri=b.t[3][i]
+   if all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
+   uv=[np.array(b.uv[u],float)/256 for v,u in tri];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];scales=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
+   b.t[3][i]=[(v,b.ui(tuple(.008+.482*(q[j]-mn[j])/scales[j] for j in (0,1)))) for (v,old),q in zip(tri,uv)]
+  tiles={'roof':((0.,0.),(.5,.5)),'leather':((.5,0.),(.25,.25)),'leatherLight':((.75,0.),(.25,.25)),
+         'chain':((.5,.25),(.25,.25)),'steel':((.75,.25),(.25,.25)),'sign':((0.,.5),(.5,.5)),
+         'blue':((.5,.5),(.25,.25)),'gold':((.75,.5),(.25,.25)),'dark':((.5,.75),(.25,.25))}
+  for i in range(start0,len(b.t[0])):
+   tri=b.t[0][i];off,sz=tiles[mt[i]]
+   uv=[np.array(b.uv[u],float)/256 for v,u in tri];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];scale=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
+   b.t[0][i]=[(v,b.ui(tuple(off[j]+.007+(sz[j]-.014)*(q[j]-mn[j])/scale[j] for j in (0,1)))) for (v,old),q in zip(tri,uv)]
+  # Native black outline on actual long structural creases and plinths.
+  edges=defaultdict(list);seen=set()
+  for slot in (0,3,11):
+   begin=start0 if slot==0 else start3 if slot==3 else 0
+   for tri in b.t[slot][begin:]:
+    ids=tuple(int(v) for v,u in tri);key=tuple(sorted(ids))
+    if key in seen:continue
+    seen.add(key)
+    if slot==3 and all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
+    pp=np.array([b.v[v] for v in ids],float)/256
+    if slot==11 and not all(x-14<=p[0]<=x+10 and y-10<=p[1]<=y+20 for p in pp):continue
+    n=np.cross(pp[1]-pp[0],pp[2]-pp[0]);L=np.linalg.norm(n)
+    if L<1e-6:continue
+    n/=L
+    for j in range(3):edges[tuple(sorted((ids[j],ids[(j+1)%3])))].append(n)
+  strokes=[]
+  for (a,c),ns in edges.items():
+   p=np.array(b.v[a],float)/256;q=np.array(b.v[c],float)/256;L=np.linalg.norm(q-p)
+   if L<1.25 or max(p[2],q[2])<.6:continue
+   if len(ns)>1 and all(abs(np.dot(ns[0],n))>.84 for n in ns[1:]):continue
+   strokes.append((L,a,c))
+  for L,a,c in sorted(strokes,reverse=True)[:160]:
+   p=np.array(b.v[a],float)/256;q=np.array(b.v[c],float)/256;axis=(q-p)/L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.85 else np.array([1.,0.,0.]);U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U);r=.112;ring=[U*r,V*r,-U*r,-V*r]
+   for j in range(4):
+    k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
+  assert (x,y)==(38,-51) and all(23<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
+  print('Armour guild native outlines',min(len(strokes),160))
+  shop_centers[2]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
+  return
  # paved entrance forecourt set at grade (floor texture), decorative step
  boxloc(-w/2-3,-d/2-2,w/2+3,d/2+8,0,.32,4,7)
  # rear, sides and front walls; stone base dado + timber/plaster top.
@@ -1469,11 +1714,11 @@ assert moved==set(stock),moved
 # The smith and general shop each keep their own 256x256 art, now side
 # by side on a 512x512 room-exclusive atlas. No existing game texture is
 # replaced. Use the already validated visible opaque slot 3 for both.
-def atlas_half(tri,half):
- return [(v,b.ui((half*.5+b.uv[u][0]/512,b.uv[u][1]/256))) for v,u in tri]
-assert len(b.t[30])>100
-b.t[3]=[atlas_half(tri,0) for tri in b.t[3]]+[atlas_half(tri,1) for tri in b.t[30]]
-b.t[30]=[]
+def atlas_quadrant(tri,col,row):
+ return [(v,b.ui((col*.5+b.uv[u][0]/512,row*.5+b.uv[u][1]/512))) for v,u in tri]
+assert len(b.t[30])>100 and len(b.t[0])>100
+b.t[3]=[atlas_quadrant(tri,0,0) for tri in b.t[3]]+[atlas_quadrant(tri,1,0) for tri in b.t[30]]+[atlas_quadrant(tri,0,1) for tri in b.t[0]]
+b.t[30]=[];b.t[0]=[]
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.
 # New links avoid lake and buildings; door 03/07 still at same offsets.
