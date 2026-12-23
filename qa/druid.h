@@ -215,35 +215,48 @@ static void qa_druid_bear(FILE *trace,unsigned id){
     const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
     const unsigned targets[]={qa_tame_actor("CRAT",x+1.55f,y+.70f,z,TEAM_MONSTER),
         qa_tame_actor("CRAT",x+1.52f,y-1.70f,z,TEAM_EVIL),
-        qa_tame_actor("CRAT",x+4.80f,y+0.f,z,TEAM_MONSTER)};
-    for(unsigned j=0;j<3;j++){
+        qa_tame_actor("CRAT",x+5.45f,y+0.f,z,TEAM_MONSTER),
+        qa_tame_actor("CRAT",x+.60f,y+5.05f,z,TEAM_EVIL),
+        qa_tame_actor("CRAT",x-2.0f,y+0.f,z,TEAM_MONSTER),
+        qa_tame_actor("CRAT",x+2.0f,y-.2f,z,TEAM_NEUTRAL)};
+    for(unsigned j=0;j<6;j++){
         unsigned char *enemy=main_character_data[targets[j]];
         memset(enemy+97,0,7);enemy[80]=99;enemy[82]=99;
     }
-    main_game_frame+=40;
+    main_game_frame+=100;
     a[65]=a[66]=ACTION_STAND;
     kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
     if(!kz_druid_button(id,BUTTON_PRESS,1) || a[65]!=ACTION_BASH_RIGHT)exit(656);
-    main_game_frame+=13;
+    // The slow wind-up cannot deal damage before the actual landing.
+    main_game_frame+=KZ_BEAR_SLAM_CONTACT-1;
+    kz_druid_strike(kz_druid_p,id);
+    if(main_character_data[targets[0]][82]!=99 || main_character_data[targets[1]][82]!=99)exit(657);
+    main_game_frame++;
     kz_druid_strike(kz_druid_p,id);
     kz_druid_strike(kz_druid_p,id);
     if(main_character_data[targets[0]][82]!=94 || main_character_data[targets[1]][82]!=94 ||
-       main_character_data[targets[2]][82]!=99)exit(657);
-    // Heavier swipe commits later than the wolf. No premature impact.
-    main_game_frame+=40;a[65]=a[66]=ACTION_STAND;
+       main_character_data[targets[2]][82]!=99 || main_character_data[targets[3]][82]!=99 ||
+       main_character_data[targets[4]][82]!=94 || main_character_data[targets[5]][82]!=99)exit(657);
+    // Switching hands cannot skip the heavy recovery after a slam.
+    main_game_frame+=KZ_BEAR_SLAM_COOLDOWN-KZ_BEAR_SLAM_CONTACT-1;
+    a[65]=a[66]=ACTION_STAND;
+    if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_STAND)exit(657);
+    main_game_frame++;
     const float fwd=1.f,zero=0.f;
     memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
-    main_character_data[targets[0]][82]=99;
+    for(unsigned j=0;j<6;j++)main_character_data[targets[j]][82]=99;
     if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(656);
-    main_game_frame+=7;kz_druid_strike(kz_druid_p,id);
+    main_game_frame+=KZ_BEAR_SWIPE_CONTACT-1;kz_druid_strike(kz_druid_p,id);
     if(main_character_data[targets[0]][82]!=99)exit(657);
-    main_game_frame+=7;kz_druid_strike(kz_druid_p,id);
-    if(main_character_data[targets[0]][82]>=99)exit(657);
-    const unsigned swipe_hp=main_character_data[targets[0]][82];
+    main_game_frame++;kz_druid_strike(kz_druid_p,id);
+    // Left attack covers two sides and farther forward, but cannot strike
+    // behind the hero or damage a neutral actor.
+    for(unsigned j=0;j<4;j++)if(main_character_data[targets[j]][82]!=92)exit(657);
+    if(main_character_data[targets[4]][82]!=99 || main_character_data[targets[5]][82]!=99)exit(657);
     kz_druid_strike(kz_druid_p,id);
-    if(main_character_data[targets[0]][82]!=swipe_hp)exit(657);
-    for(unsigned j=0;j<3;j++)obj_destroy(main_character_data[targets[j]]);
-    fprintf(trace,"PASS Wildshape Bear: 25 STR, no heal, tougher hide, ground slam once in a small area\n");
+    for(unsigned j=0;j<4;j++)if(main_character_data[targets[j]][82]!=92)exit(657);
+    for(unsigned j=0;j<6;j++)obj_destroy(main_character_data[targets[j]]);
+    fprintf(trace,"PASS Wildshape Bear: 25 STR, no heal, tougher hide, timed ground slam and wider forward swipe once per target\n");
     fflush(trace);
 }
 
@@ -396,8 +409,8 @@ static void qa_druid_armored(FILE *trace,unsigned id){
     unsigned char *a=main_character_data[id];
     const float zero=0.f,fwd=1.f;
     const unsigned char hp=a[82];
-    const unsigned expected[5][2]={{4,2},{2,2},{4,4},{3,3},{5,4}};
-    const unsigned contact[5][2]={{5,6},{5,8},{14,13},{4,5},{13,6}};
+    const unsigned expected[5][2]={{4,2},{2,2},{5,4},{3,3},{5,4}};
+    const unsigned contact[5][2]={{5,6},{5,8},{KZ_BEAR_SWIPE_CONTACT,KZ_BEAR_SLAM_CONTACT},{4,5},{13,6}};
     unsigned char *web_script=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
     if(!web_script)exit(687);
     a[86]=50;

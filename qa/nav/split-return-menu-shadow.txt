@@ -1,10 +1,10 @@
 # Real rendered Wildshape bodies and dedicated ornament exclusion.
-window 1280 720
+window 960 540
 wait 12
 expect druid-shadow-assets = 1
 set hero:0+204 8
 set hero:0+86 50
-spot 0 0 0
+spot 0 14 3
 wait 8
 set shadowform:0 1
 wait 15
@@ -22,10 +22,22 @@ set shadowform:0 4
 wait 15
 expect hero:0+218 = 4
 shot druid-shadow-form4
+set shadowfly:0 1
+wait 25
+expect shadow-flight:0 = 1
+shot druid-shadow-bat-flight
+set shadowfly:0 0
+wait 60
 set shadowform:0 5
 wait 15
 expect hero:0+218 = 5
 shot druid-shadow-form5
+set shadowfly:0 1
+wait 25
+expect shadow-flight:0 = 1
+shot druid-shadow-draco-flight
+set shadowfly:0 0
+wait 60
 set shadowform:0 0
 wait 10
 expect hero:0+218 = 0

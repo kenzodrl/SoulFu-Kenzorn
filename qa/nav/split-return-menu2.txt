@@ -30,7 +30,7 @@ expect menu-centered = 1
 expect config:103 = 1
 pass full viewport, full centre and saved Split preference after exit
 # Change size again; menu stays centered and input works.
-window 1280 720
+window 960 540
 wait 12
 expect whole-viewport = 1
 expect menu-centered = 1

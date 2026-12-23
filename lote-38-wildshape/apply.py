@@ -207,6 +207,7 @@ runpy.run_path(str(here.parent/"lote-55-bear-polish"/"apply.py"))["apply"](data)
 runpy.run_path(str(here/"flight_art.py"))["write_forms"](data,bear["motion"]["model_parts"])
 runpy.run_path(str(here/"wheel_art.py"))["write_icons"](data)
 runpy.run_path(str(here.parent/"lote-56-druid-guardian"/"apply.py"))["apply"](data)
+runpy.run_path(str(here.parent/"lote-65-bear-strike"/"apply.py"))["apply"](data)
 print("WILDSHAPE: native Wuff and Tranch rigs, strength gates and stat damage")
 
 

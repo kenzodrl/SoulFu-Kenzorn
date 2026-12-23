@@ -88,6 +88,7 @@ static int qa_nav_term(const char *t) {
     if(!strcmp(t,"room")) return map_current_room;
     if(!strcmp(t,"wide")) return (int)virtual_x;
     if(!strcmp(t,"druid-shadow-assets")) return qa_druid_shadow_assets();
+    if(sscanf(t,"shadow-flight:%d",&a)==1) { unsigned char *h=qa_nav_hero(a); return h && kz_druid_in_flight(h); }
     if(!strcmp(t,"menu-centered")) {
         unsigned char *w=qa_nav_window("WMAIN",0);
         float xy[2]; if(!w) return 0; memcpy(xy,w,sizeof xy);
@@ -310,7 +311,13 @@ static void qa_nav(void) {
         }
         if(!strcmp(word,"set")) {
             char name[24]; int p;
-            if(sscanf(a,"shadowform:%d",&p)==1 && qa_nav_hero(p)) {
+            if(sscanf(a,"shadowfly:%d",&p)==1 && qa_nav_hero(p)) {
+                unsigned id=local_player_character[p&3];
+                unsigned char* h=qa_nav_hero(p);
+                if(!!kz_druid_in_flight(h)!=!!qa_nav_term(b))
+                    if(!kz_druid_button(id,BUTTON_PRESS,2)) qa_nav_fail("flight toggle",line);
+            }
+            else if(sscanf(a,"shadowform:%d",&p)==1 && qa_nav_hero(p)) {
                 unsigned id=local_player_character[p&3];
                 unsigned char* h=qa_nav_hero(p);
                 h[204]=8; h[86]=50;

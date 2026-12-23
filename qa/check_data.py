@@ -86,12 +86,14 @@ bear=(data/"KZDBEAR.DDD").read_bytes()
 # reviewed bytes as well as the native rig/frame identity.
 bear_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-55-bear-polish/payload.json').read_text())
 assert int.from_bytes(bear[12:14],"big")==576
-assert int.from_bytes(bear[6:8],"big")==327 and bear[5]==1
+assert int.from_bytes(bear[6:8],"big")==342 and bear[5]==1
 assert int.from_bytes(bear[16:18],"big")==30 and int.from_bytes(bear[18:20],"big")==22
 guardian_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-56-druid-guardian/payload.json').read_text())
-assert hashlib.sha256(bear).hexdigest()==guardian_payload['KZDBEAR.DDD']['after']
+strike_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-65-bear-strike/payload.json').read_text())
+assert strike_payload['before']==guardian_payload['KZDBEAR.DDD']['after']
+assert hashlib.sha256(bear).hexdigest()==strike_payload['after']
 for asset,meta in guardian_payload.items():
-    assert hashlib.sha256((data/asset).read_bytes()).hexdigest()==meta['after'],asset
+    assert hashlib.sha256((data/asset).read_bytes()).hexdigest()==(strike_payload['after'] if asset=='KZDBEAR.DDD' else meta['after']),asset
     token=asset[:-3]+('RDY' if asset.endswith('.DDD') else 'RGB')
     assert token.encode() in (data/'CPLAYER.RUN').read_bytes(),asset
 # The native renderer treats "=" and "-" textures as color-keyed sprites.
