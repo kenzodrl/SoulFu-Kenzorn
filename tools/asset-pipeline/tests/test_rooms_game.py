@@ -148,6 +148,42 @@ class RealRooms(unittest.TestCase):
         self.assertEqual(raw, self.pilot()[1])
         self.assertEqual(report['difference']['gameplay'], {})
 
+    @unittest.skipUnless(HAS_BLENDER, 'Blender is not installed')
+    def test_usual_work_in_blender(self):
+        """A new object with a modifier and a new material, and a copy of a
+        marker, the way a person makes them."""
+        path = self.exported()
+        blend, back = self.dir / 'TOWN000.blend', self.dir / 'back.glb'
+        (self.dir / 'work.py').write_text('''
+import bpy
+bpy.ops.mesh.primitive_cube_add(size=4, location=(-60, -20, 6))
+cube = bpy.context.object
+cube.data.materials.append(bpy.data.materials.new('MPWL03A'))
+cube.modifiers.new('Row', 'ARRAY').count = 5
+old = next(o for o in bpy.data.objects if o.name.startswith('obj0.12'))
+new = old.copy()
+old.users_collection[0].objects.link(new)
+new.location.x += 4
+''')
+        blender.bridge('open', path, blend)
+        blender.bridge('run', blend, self.dir / 'work.py')
+        blender.bridge('save', blend, back)
+        work = back, path.parent, 'TOWN000'
+        with self.assertRaises(sdf.AssetError) as caught:
+            room_import.import_glb(*work, source=self.source)
+        self.assertEqual(caught.exception.code, 'E_GAMEPLAY')
+        _, raw, report, native_raw = room_import.import_glb(
+            *work, allow=['objects'], source=self.source)
+        self.assertEqual(list(report['difference']['gameplay']), ['objects'])
+        room, old = srf.decode(raw), srf.decode(native_raw)
+        slot = next(s for s in range(32) if len(room.tris[s])
+                    and not len(old.tris[s]))
+        self.assertEqual((room.role(slot), len(room.tris[slot])),
+                         ('decor', 60))
+        self.assertEqual(room.groups[0][:32], old.groups[0])
+        self.assertEqual(room.groups[0][32].place[0],
+                         old.groups[0][12].place[0] + 1024)
+
     @unittest.skipUnless(PREVIEW, 'SFPIPE_PREVIEW is not set')
     def test_pilot(self):
         name, raw, report, original = self.pilot()
