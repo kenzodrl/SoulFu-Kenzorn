@@ -155,7 +155,17 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # A distinct approach, workshop deck, foundation skirt and side stock pad.
   # Existing true terrain remains beneath every decorative platform.
   boxloc(-15.8,-11.85,3.2,11.95,0,.32,11,7)
-  boxloc(3.2,-10.9,15.35,10.75,0,.32,11,26)
+  # Solid walkable plane under exclusive dark original-oak planks. No
+  # bright gold floor, and individual long boards align with the workshop.
+  boxloc(3.2,-10.9,15.35,10.75,0,.32,11,7)
+  for j in range(11):
+   xa=3.22+j*1.10;xb=min(xa+1.065,15.33)
+   pts=[(xa,-10.88,.337),(xb,-10.88,.337),(xb,10.73,.337),(xa,10.73,.337)]
+   b.quad(3,*[t(*pt) for pt in pts],[(.15,.025),(.85,.025),(.85,.975),(.15,.975)])
+  # Landing extends from the covered workshop to the stone pedestrian path.
+  land=[(5.5,10.65),(12.25,10.65),(12.8,12.8),(11.9,14.6),(6.05,14.55),(5.2,12.75)]
+  b.prism([t(*q,0)[:2] for q in land],0,.32,11,7)
+
   boxloc(15.7,-12.0,19.2,7.5,0,.32,11,7)
   # Uneven edged entrance paving, aligned with door and actual exterior counter.
   path=[(-10.15,11.65),(-2.5,11.65),(-1.55,14.35),(3.6,14.8),(10.8,14.25),(13.2,17.2),(11.75,19.25),(3.0,19.25),(-3.65,17.7),(-9.85,15.9)]
@@ -184,7 +194,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    b.tri(9,[t(*pt) for pt in pts],[door_uv]*3)
   # Continuous black backing behind the shaped arch covers every side gap,
   # including the upper corners. The old unenterable door cannot show sky/grass.
-  backx0=door0-.12;backx1=door1+.12;backy0=dy1-.92;backy1=dy1-.67
+  backx0=dx0+.12;backx1=dx1-.12;backy0=dy1-1.72;backy1=dy1-1.55
   sq=[(backx0,backy0),(backx1,backy0),(backx1,backy1),(backx0,backy1)]
   for j in range(4):
    p=sq[j];q=sq[(j+1)%4];b.quad(9,t(*p,zbase),t(*q,zbase),t(*q,lower),t(*p,lower),[door_uv]*4)
