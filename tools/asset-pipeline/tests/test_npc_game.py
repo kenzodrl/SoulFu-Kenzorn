@@ -483,9 +483,10 @@ expect npcw:CNKNIGHT+76 = 65535
 expect helpers:0 = 0
 let xp hero:0+70
 shot sides
-wait 400
-expect npc:CNKNIGHT+82 < 200
-expect npc:CNBANDIT+82 < 200
+# the dice decide when the first hit lands
+wait 300
+until npc:CNKNIGHT+82 < 200
+until npc:CNBANDIT+82 < 200
 expect helpers:0 = 0
 shot fight
 hurt CNPRIZE 0
