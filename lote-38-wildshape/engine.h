@@ -232,13 +232,13 @@ static int kz_druid_can_hit(const unsigned char *a,const unsigned char *b,
     const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
     const float dx=kz_tame_float(b)-x,dy=kz_tame_float(b+4)-y,dz=kz_tame_float(b+8)-z;
     const float radius=fminf(1.35f,fmaxf(.30f,kz_tame_float(b+160)));
-    const float reach=(form==KZ_BAT?3.6f:form==KZ_DRACO?4.6f:form==KZ_BEAR?4.6f:form==KZ_WOLF?(attack==2?4.8f:4.3f):4.4f)+radius;
+    const float reach=(form==KZ_BAT?3.6f:form==KZ_DRACO?4.6f:form==KZ_BEAR?(attack==5?5.6f:4.6f):form==KZ_WOLF?(attack==2?4.8f:4.3f):4.4f)+radius;
     const float front=dx*kz_tame_float(a+120)+dy*kz_tame_float(a+124);
     *d=dx*dx+dy*dy;
     // Clip the actual target collider against the strike's front cone, not just its center.
     const float vertical=kz_druid_air_form(form)?(kz_druid_in_flight(a)?5.2f:4.5f)+fminf(1.7f,b[175]*.25f):form==KZ_WOLF || form==KZ_SPIDER?3.8f:3.0f;
     if(*d>reach*reach || fabsf(dz)>vertical ||
-       front<-.10f || front+radius<(attack==2?(form==KZ_WOLF?.82f:.65f):.08f)*sqrtf(*d))return 0;
+       front<(form==KZ_BEAR && attack==5?-.35f*radius:-.10f) || front+radius<(attack==2?(form==KZ_WOLF?.82f:.65f):.08f)*sqrtf(*d))return 0;
     for(int n=1;n<5;n++){
         const float t=n*.20f;
         if(room_heightmap_height_slow(roombuffer,x+t*dx,y+t*dy)>z+t*dz+.8f)return 0;
@@ -265,7 +265,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
     if(!form || !a[82] || kz_tame_u16(a+42) || (a[65]!=expected && !airborne_pounce)){
         s->attack=0;return;
     }
-    const unsigned contact=attack==6?4u:attack==7?5u:attack==8?13u:attack==9?6u:attack==4?13u:attack==5?14u:attack==2?5u:attack==3?8u:6u;
+    const unsigned contact=attack==6?4u:attack==7?5u:attack==8?13u:attack==9?6u:attack==4?KZ_BEAR_SLAM_CONTACT:attack==5?KZ_BEAR_SWIPE_CONTACT:attack==2?5u:attack==3?8u:6u;
     if(age<contact)return;
     if(attack==3){
         s->attack=0;
@@ -347,7 +347,7 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
             }
             if(blocked)continue;
             global_attacker=id;
-            kz_druid_damage(id,t,swipe?DAMAGE_EDGE:DAMAGE_BASH,kz_shape_damage(form,a[86])+(swipe?1u:0u));
+            kz_druid_damage(id,t,swipe?DAMAGE_EDGE:DAMAGE_BASH,kz_shape_damage(form,a[86])+(swipe?KZ_BEAR_SWIPE_BONUS:0u));
         }
         global_attacker=previous;
         // An impact effect at the contact frame, with no damage script of its own.
@@ -420,8 +420,8 @@ static int kz_druid_button(unsigned id,int code,unsigned b) {
         memcpy(a+24,&vx,4);memcpy(a+28,&vy,4);memcpy(a+32,&vz,4);
         return 1;
     }
-    if(b>=2 || (s->hit_cooldown && main_game_frame-s->strike<(form==KZ_DRACO?40u:form==KZ_BEAR?34u:form==KZ_BAT?21u:a[219]?27u:form==KZ_WOLF?19u:25u)))return 1;
-    s->hit_cooldown=1;s->strike=main_game_frame;
+    if(b>=2 || (s->hit_cooldown && main_game_frame-s->strike<(form==KZ_DRACO?40u:form==KZ_BEAR?s->hit_cooldown:form==KZ_BAT?21u:a[219]?27u:form==KZ_WOLF?19u:25u)))return 1;
+    s->hit_cooldown=(unsigned char)(form==KZ_BEAR?(b==0?KZ_BEAR_SWIPE_COOLDOWN:KZ_BEAR_SLAM_COOLDOWN):1u);s->strike=main_game_frame;
     s->attack=form==KZ_BAT?(b==0?6:7):form==KZ_DRACO?(b==0?8:9):form==KZ_BEAR?(b==0?5:4):b==0?2:form==KZ_SPIDER?3:1;
     if(s->attack==2 && form==KZ_WOLF)a[219]=1;
     a[65]=(s->attack==2 || s->attack==5 || s->attack==6 || s->attack==8)?ACTION_BASH_LEFT:ACTION_BASH_RIGHT;
