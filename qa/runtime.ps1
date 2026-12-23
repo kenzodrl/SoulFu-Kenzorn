@@ -42,7 +42,9 @@ foreach ($phase in $phases) {
     if ($phase -eq 'items-unknown') { Copy-Item "$dir/shipped.sdf" "$dir/datafile.sdf" -Force }
     $p = Start-Process -FilePath "$dir/probe.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/$phase-out.log" -RedirectStandardError "$dir/$phase-err.log"
     try {
-        if (!$p.WaitForExit($(if ($EndgameOnly) {240000} else {150000}))) { throw "$phase timeout" }
+        # The item stress phase now loads the full city repeatedly, in addition
+        # to all 4096-seed and enchantment loops. Keep assertions identical.
+        if (!$p.WaitForExit($(if ($ItemFocusOnly -and $phase -eq 'items') {360000} elseif ($EndgameOnly) {240000} else {150000}))) { throw "$phase timeout" }
         if ($p.ExitCode -ne 0) { throw "$phase failed with exit code $($p.ExitCode)" }
         if ((Get-Content "$dir/probe.log" -Tail 1) -ne 'COMPLETE') { throw "$phase incomplete" }
     } catch {
