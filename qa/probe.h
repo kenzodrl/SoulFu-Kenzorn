@@ -72,6 +72,7 @@ static void qa_key(int scan) {
 #include "endgame.h"
 #include "items.h"
 #include "nav.h"
+#include "highscore.h"
 
 static void qa_tick(void) {
     if(getenv("KZ_NAV_SCRIPT")) { qa_nav(); return; }
@@ -246,6 +247,7 @@ static void qa_tick(void) {
         if (ready && main_game_frame-ticks>65 && actor[204]==0) {
             memcpy(start,actor,sizeof start);
             qa_map(trace);
+            if(!getenv("KZ_RELOAD"))qa_highscore(trace,id);
             qa_image("town.bmp");
             QA_NEXT(9,"living soldier and HUD");
         }

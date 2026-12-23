@@ -41,6 +41,7 @@ on:
       - lote-48-menu-inventory-navigation
       - integration/v0.37.1
       - lote-51-sniper-tuning
+      - lote-59-highscore-bounds
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -239,6 +240,7 @@ jobs:
           python3 lote-49-targeting/apply.py source-tree
           python3 lote-51-sniper/apply.py source-tree
           python3 lote-48-menu-navigation/apply.py source-tree
+          python3 lote-59-highscore-bounds/apply.py source-tree
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-48-menu-navigation/nav_test.c -lm -o "$RUNNER_TEMP/menu-nav"
           "$RUNNER_TEMP/menu-nav"
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-46-item-ids/items_test.c -o "$RUNNER_TEMP/item-ids"
@@ -655,11 +657,11 @@ jobs:
             endgame/VERSION
           if-no-files-found: warn
       - name: Verify items above ID 255 through inventory, shop, loot and saves
-        if: ${{ github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning') }}
+        if: ${{ github.ref_name == 'main' || github.ref_name == 'lote-59-highscore-bounds' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -ItemFocusOnly
       - name: Retain high item evidence
-        if: ${{ always() && (github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
+        if: ${{ always() && (github.ref_name == 'main' || github.ref_name == 'lote-59-highscore-bounds' || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
         uses: actions/upload-artifact@v4
         with:
           name: item-ids
@@ -669,7 +671,7 @@ jobs:
             item-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Verify ninth class creation and reload
-        if: ${{ (github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
+        if: ${{ (github.ref_name == 'main' || github.ref_name == 'lote-59-highscore-bounds' || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -DruidFocusOnly
       - name: Run integrated gameplay, saves, camera, text and mixer checks
@@ -694,7 +696,7 @@ jobs:
   windows-navigation:
     name: Drive menus and inventory without a mouse
     needs: windows-portable
-    if: ${{ github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    if: ${{ github.ref_name == 'main' || github.ref_name == 'lote-59-highscore-bounds' || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
