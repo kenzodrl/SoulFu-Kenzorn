@@ -1315,8 +1315,10 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # outside. Arch voussoirs and solid black interior, not a floating decal.
   spring=5.5;top=7.9
   arc=[(D*math.cos(k*math.pi/14),Y1,spring+2.4*math.sin(k*math.pi/14)) for k in range(15)]
+  def overdoor(pts):
+   paint(9,pts,[(.113+.274*((a+D)/(2*D)),.98-.276*((z-spring)/(H-spring))) for a,u,z in pts])
   for a,c in zip(arc,arc[1:]):
-   plaster([a,c,(c[0],Y1,H),(a[0],Y1,H)])
+   overdoor([a,c,(c[0],Y1,H),(a[0],Y1,H)])
   # Physically closed native black doorway; collision and visual backing
   # agree at the original front-door coordinate. The top is solid.
   plug=[(-D-.04,Y1-.84),(D+.04,Y1-.84),(D+.04,Y1-.06),(-D-.04,Y1-.06)]
@@ -1337,18 +1339,24 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   for sg in (-1,1):
    U=Y1+.13 if sg>0 else Y0-.13;coord=lambda a,z,d:(a,U+sg*d,z)
    for A in (X0+.3,-3.4,3.4,X1-.3):beam((A,3.45),(A,H-.3),coord,.58)
-   for z in (3.45,H-.35):beam((X0+.3,z),(X1-.3,z),coord,.62)
+   beam((X0+.3,H-.35),(X1-.3,H-.35),coord,.62)
+   beam((X0+.3,3.45),(-D-.40,3.45),coord,.62)
+   beam((D+.40,3.45),(X1-.3,3.45),coord,.62)
   for sg in (-1,1):
    X=X1 if sg>0 else X0;coord=lambda a,z,d:(X+sg*(.13+d),a,z)
    for U in (Y0+.3,Y1-.3):beam((U,3.45),(U,H-.35),coord,.58)
    for z in (3.45,H-.35):beam((Y0+.3,z),(Y1-.3,z),coord,.60)
    for U in (-2.2,3.3):beam((U,3.45),(U,H-.35),coord,.48)
+   # Diagonal bracing within the two solid side bays, tied to the posts.
+   beam((Y0+.3,3.45),(-2.2,H-.35),coord,.50)
+   beam((3.3,H-.35),(Y1-.3,3.45),coord,.50)
   def framed_window(A,U,Z0,Z1,W,sg=1):
    # arched stained glass with thick cartoon black mullions.
    rad=W;sp=Z1-rad
    pts=[(A-W,U,Z0),(A+W,U,Z0),(A+W,U,sp)]+[(A+rad*math.cos(k*math.pi/10),U,sp+rad*math.sin(k*math.pi/10)) for k in range(1,11)]
    center=(A,U,(Z0+sp)/2)
-   for a,c in zip(pts,pts[1:]+pts[:1]):tri([center,a,c],'glass')
+   def winuv(p):return (.04+.92*(p[0]-A+W)/(2*W),.96-.92*(p[2]-Z0)/(Z1-Z0))
+   for a,c in zip(pts,pts[1:]+pts[:1]):tri([center,a,c],'glass',[winuv(center),winuv(a),winuv(c)])
    contour(pts,.19);line((A,U+.04*sg,Z0),(A,U+.04*sg,Z1),.11)
    line((A-W,U+.04*sg,(Z0+sp)/2),(A+W,U+.04*sg,(Z0+sp)/2),.10)
   framed_window(-5.15,Y1+.29,4.15,10.6,1.16)
@@ -1405,11 +1413,20 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # local tangent and radial normal. They are not painted on the roof.
   for k in range(n):
    a=(k+1)*math.tau/n;N0=np.array([math.cos(a),math.sin(a)]);V0=np.array([-N0[1],N0[0]])
-   mid=np.asarray([cx,cy])+N0*(5.43*math.cos(math.pi/8)+.19)
-   def tw(q,z,depth=0):p=mid+V0*q+N0*depth;return (p[0],p[1],z)
-   P=[tw(-.9,18.05),tw(.9,18.05),tw(.9,20.25),tw(.61,20.97),tw(0,21.34),tw(-.61,20.97),tw(-.9,20.25)]
-   for a0,c in zip(P,P[1:]+P[:1]):tri([tw(0,19.7,.02),a0,c],'glass')
-   contour(P,.135);line(tw(0,18.05,.055),tw(0,21.25,.055),.09)
+   def tw(v,z,depth=0):
+    R=6.0+(5.5-6.0)*(z-6.1)/(17.3-6.1) if z<=17.3 else 5.5+(5.25-5.5)*(z-17.3)/(22.8-17.3)
+    mid=np.array([cx,cy])+N0*(R*math.cos(math.pi/8)+.08)
+    p=mid+V0*v+N0*depth;return (p[0],p[1],z)
+   def towerwin(z0,z1,W):
+    shape=[(-W,z0),(W,z0),(W,z1-W),(W*.70,z1-W*.30),(0,z1),(-W*.70,z1-W*.30),(-W,z1-W)]
+    center=(0,(z0+z1)/2);P=[tw(a,z) for a,z in shape]
+    def uv(q):return (.04+.92*(q[0]+W)/(2*W),.96-.92*(q[1]-z0)/(z1-z0))
+    for k0 in range(len(shape)):
+     k1=(k0+1)%len(shape);tri([tw(*center,.018),P[k0],P[k1]],'glass',[uv(center),uv(shape[k0]),uv(shape[k1])])
+    contour(P,.145);line(tw(0,z0,.06),tw(0,z1-.10,.06),.09)
+   towerwin(18.05,21.34,.90)
+   # Lower tier has arched lancets on the exposed around-tower facets.
+   if k in (2,3,4,5,6):towerwin(10.4,14.55,1.18)
   rings=[ring(6.22,22.65),ring(5.84,23.55),ring(4.81,26.2,.10,.04),ring(3.45,29.85,.34,.10),ring(1.75,33.0,.72,.16),ring(.61,35.3,1.08,.25),ring(.045,36.35,1.5,.30)]
   for j in range(len(rings)-1):
    for k in range(n):
