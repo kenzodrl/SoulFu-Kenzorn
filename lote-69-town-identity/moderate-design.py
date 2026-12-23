@@ -1217,10 +1217,10 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     a=math.tau*j/10;c=math.tau*(j+1)/10
     def p(y,v,r=R):return (X+r*math.cos(v),y,H+r*math.sin(v))
     material([p(U,a),p(U,c),p(V,c),p(V,a)],'leather' if k==0 else 'leatherLight')
-    for y in (U,V):
-     triangle([(X,y,H),p(y,a),p(y,c)],'leatherLight');inkline(p(y,a),p(y,c),.05)
-    for y in (U+(V-U)*.30,U+(V-U)*.70):
-     dark([p(y-.075,a,R+.025),p(y-.075,c,R+.025),p(y+.075,c,R+.025),p(y+.075,a,R+.025)])
+    for roll_y in (U,V):
+     triangle([(X,roll_y,H),p(roll_y,a),p(roll_y,c)],'leatherLight');inkline(p(roll_y,a),p(roll_y,c),.05)
+    for roll_y in (U+(V-U)*.30,U+(V-U)*.70):
+     dark([p(roll_y-.075,a,R+.025),p(roll_y-.075,c,R+.025),p(roll_y+.075,c,R+.025),p(roll_y+.075,a,R+.025)])
   # A leather drying rack near the shop wall, behind the crate. The
   # irregular flared silhouettes make the trade recognizable at game scale.
   ry=1.55;X0=-12.86;X1=-9.51
