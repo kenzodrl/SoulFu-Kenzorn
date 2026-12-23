@@ -348,9 +348,12 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    winz=upper+H*.45;winH=1.86;winR=1.02
    gablebeam(ux0+.36,upper+.16,ux1-.36,upper+.16,.63)
    gablebeam(cx,upper+.16,cx,winz-.57,.61)
-   gablebeam(cx,winz+winH+.12,cx,upper+H-.78,.61)
-   gablebeam(ux0+1.15,upper+.16,cx-winR-.15,winz-.48,.59)
-   gablebeam(ux1-1.15,upper+.16,cx+winR+.15,winz-.48,.59)
+   # The upper post joins the inside of the ridge, and the diagonal timbers
+   # run directly to the window sill corners, behind its projecting frame.
+   peak=roofpt(xx.index(cx),uy1 if sign==1 else uy0)[2]
+   gablebeam(cx,winz+winH-.10,cx,peak-.12,.61)
+   gablebeam(ux0+1.15,upper+.16,cx-winR+.02,winz-.38,.59)
+   gablebeam(ux1-1.15,upper+.16,cx+winR-.02,winz-.38,.59)
    def gablewindow(r,base,top,depth):
     Y=gy+sign*depth
     return [(cx-r,Y,base),(cx+r,Y,base),(cx+r,Y,top-.78),
