@@ -14,6 +14,15 @@ m=ddd.decode(src.read_bytes(),src.name)
 old=ddd.decode(src.read_bytes(),src.name)
 s=m.shapes[0]
 u=m.unit
+# Rear leg roots follow the pelvis, not the forward waist. Translate the
+# two upper hip joints in the torso's animated local frame, retaining
+# knees, hocks and paw contacts and all event/clip timing.
+for frame in m.frames:
+    v=frame.joints.astype(float)
+    forward=v[22]-v[21]; forward/=max(np.linalg.norm(forward),1e-9)
+    up=v[1]-v[0];up-=forward*np.dot(up,forward);up/=max(np.linalg.norm(up),1e-9)
+    delta=(-.67*forward+.48*up)/u
+    frame.joints[[14,15]]=np.rint(v[[14,15]]+delta).astype(np.int16)
 j=m.frames[0].joints.astype(float)*u
 verts=[]; binds=[];weights=[];layers=[[],[]]
 def vertex(p,b):
@@ -110,7 +119,7 @@ for leg,(a,b,c,d,upper,mid,low) in enumerate(chains):
         ((paw[0]+sign*.10*front,paw[1]+.15,.29),.76 if front else .59,.75 if front else .57),
         ((wrist[0]-sign*.10*front,wrist[1],max(.38,wrist[2])),.60 if front else .48,.59 if front else .48),
         ((elbow[0]+sign*.26*front,elbow[1]-.08*front,elbow[2]),.77 if front else .55,.69 if front else .54),
-        ((shoulder[0]+sign*.13*front,shoulder[1],shoulder[2]+.23),.84 if front else .65,.76 if front else .61)]
+        ((shoulder[0]+sign*.13*front,shoulder[1],shoulder[2]+.23),.84 if front else .76,.76 if front else .78)]
     def leg_col(i,k,n):
         if i==0:return 2
         return 3 if i==1 else (0 if k in (0,1,6,7) else 1 if k in (2,3) else 3)
