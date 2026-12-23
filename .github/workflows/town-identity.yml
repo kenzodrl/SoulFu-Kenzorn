@@ -48,6 +48,7 @@ jobs:
           base=../town-refine-build/source-tree/datafile.sdf
           prior=../town-refine-stage/datafile.sdf
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/moderate-design.py "$prior"
+          python lote-69-town-identity/smith_textures.py lote-69-town-identity/smith-textures
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/moderate-patch.py "$base" "$prior" lote-69-town-identity/town-new.SRF town-refine-results
           python "$CLI" stage new ../town-refine-moderate "$prior"
           python "$CLI" patch apply town-refine-results/moderate.patch.json ../town-refine-moderate --allow collision

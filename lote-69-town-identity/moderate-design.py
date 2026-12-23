@@ -140,9 +140,15 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
  # masonry-and-timber house on the left, covered working forge to the right.
  # This is deliberately a one-building art pass, all other houses unchanged.
  if shop==1:
-  tex(11,'MPWL05A',0) # original darker SoulFu stone palette for smith only
+  # Material IDs exclusive to this building: never overwrite a source texture.
+  tex(11,'KZSMBASE',0);tex(24,'KZSMFORG',0)
+  tex(23,'KZSMROOF',F['NOHEIGHT']);tex(3,'KZSMWOOD',F['NOHEIGHT']|F['NOLINE'])
+  assert len(before.tris[3])==len(before.tris[23])==len(before.tris[24])==0
+  basepieces,missing=roomworld.assemble(source,before,'TOWN000.SRF');assert not missing
+  assert not any(slot in (3,23,24) and len(tri) for piece in basepieces for slot,tri in piece.tris),"reserved smith texture slot used by a placed/native wall model"
+
   dx0,dx1=-14.45,2.35;dy0,dy1=-10.65,10.85
-  mid=(dx0+dx1)/2;zbase=.32;lower=7.0;upper=14.0
+  mid=(dx0+dx1)/2;zbase=.32;lower=7.0;upper=14.6
   # Existing patio retained exactly, preventing changes to shop approach.
   boxloc(-w/2-3,-d/2-2,w/2+3,d/2+8,0,.32,4,7)
   # Stone foundation lower storey, open toward a deliberately black sealed door.
@@ -171,21 +177,21 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   arch(mid,dy1+.12,2.55,4.45,.68)
   quad(11,(door1,dy1,6.78),(door0,dy1,6.78),(door0,dy1,lower),(door1,dy1,lower))
   # Slightly jettied plaster second storey, framed with strong three-dimensional oak beams.
-  ux0,ux1=dx0-.85,dx1+.85;uy0,uy1=dy0-.65,dy1+.65
-  boxloc(ux0,uy0,ux1,uy1,lower-.46,lower+.33,29,29)
+  ux0,ux1=dx0-1.14,dx1+.75;uy0,uy1=dy0-.65,dy1+.78
+  boxloc(ux0,uy0,ux1,uy1,lower-.46,lower+.33,3,3)
   for a,c in [((ux0,uy0),(ux1,uy0)),((ux0,uy1),(ux0,uy0)),((ux1,uy0),(ux1,uy1)),((ux1,uy1),(ux0,uy1))]:
    quad(18,(*a,lower+.33),(*c,lower+.33),(*c,upper),(*a,upper))
   # Corner posts, eaves and horizontal sill band; not flat painted lines.
   for xx in (ux0,ux1):
    for yy in (uy0,uy1):
-    boxloc(xx-.37,yy-.37,xx+.37,yy+.37,lower-.35,upper+.12,29,29)
-  boxloc(ux0-.28,uy0-.25,ux1+.28,uy1+.25,upper-.48,upper+.08,29,29)
+    boxloc(xx-.37,yy-.37,xx+.37,yy+.37,lower-.35,upper+.12,3,3)
+  boxloc(ux0-.28,uy0-.25,ux1+.28,uy1+.25,upper-.48,upper+.08,3,3)
   def facebrace(a,z,c,hz,side=1,width=.66):
    yy=uy1+.27 if side==1 else uy0-.27
    dx=c-a;dz=hz-z;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
    q=[(a+nx,yy,z+nz),(c+nx,yy,hz+nz),(c-nx,yy,hz-nz),(a-nx,yy,z-nz)]
    if side<0:q.reverse()
-   quad(29,*q); quad(29,*q[::-1])
+   quad(3,*q); quad(3,*q[::-1])
   # Asymmetric wood window heads and crossed façade bracing under the eaves.
   for side in (-1,1):
    Y=uy1+.18 if side==1 else uy0-.18
@@ -194,68 +200,99 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     if side>0:q.reverse()
     quad(17,*q);quad(17,*q[::-1])
     for xx in (wx-1.66,wx,wx+1.66):
-     boxloc(xx-.16,Y-.14,xx+.16,Y+.15,9.05,12.68,29,29)
+     boxloc(xx-.16,Y-.14,xx+.16,Y+.15,9.05,12.68,3,3)
     for z in (9,10.8,12.62):
-     boxloc(wx-1.84,Y-.15,wx+1.84,Y+.18,z,z+.22,29,29)
-   facebrace(ux0+.45,lower+.35,mid-1.0,upper-.45,side,.78)
-   facebrace(mid+.85,lower+.35,ux1-.45,upper-.45,side,.78)
+     boxloc(wx-1.84,Y-.15,wx+1.84,Y+.18,z,z+.22,3,3)
+   facebrace(ux0+.45,lower+.60,ux0+2.1,8.95,side,.78)
+   facebrace(ux0+2.1,12.8,ux0+.50,upper-.30,side,.78)
+   facebrace(ux1-.45,lower+.60,ux1-2.1,8.95,side,.78)
+   facebrace(ux1-2.1,12.8,ux1-.45,upper-.30,side,.78)
+   facebrace(mid-1.2,lower+.60,mid+.25,9.05,side,.64)
+   facebrace(mid+.25,12.65,mid+1.7,upper-.30,side,.64)
    facebrace(mid,lower+.25,mid+.18,upper-.2,side,.76)
   # Side windows and cross braces make lateral viewpoints equally authored.
   for xx in (ux0-.18,ux1+.18):
    for yy in (-5.7,4.7):
     quad(17,(xx,yy-1.55,9.2),(xx,yy+1.55,9.2),(xx,yy+1.45,12.1),(xx,yy-1.45,12.1))
     quad(17,(xx,yy+1.55,9.2),(xx,yy-1.55,9.2),(xx,yy-1.45,12.1),(xx,yy+1.45,12.1))
-    for yv in (yy-1.72,yy,yy+1.72):boxloc(xx-.12,yv-.14,xx+.12,yv+.14,9.03,12.3,29,29)
+    for yv in (yy-1.72,yy,yy+1.72):boxloc(xx-.12,yv-.14,xx+.12,yv+.14,9.03,12.3,3,3)
   # Real curved roof tiles, with gable and roof sharing exact wall-top vertices.
   # The large red clay roof is slightly off-centre, not an exaggerated crooked roof.
-  A=(ux1-ux0)/2;C=(ux1+ux0)/2;H=7.2
-  xx=[ux0-.95,ux0,ux0+A*.34,C+.23,ux1-A*.37,ux1,ux1+.95]
-  zz=[upper-.36,upper,upper+H*.35,upper+H,upper+H*.43,upper,upper-.36]
-  def roofpt(i,y):return (xx[i],y,zz[i]+.23*((y-(uy0+uy1)/2)/((uy1-uy0)/2))**2*(1-abs((xx[i]-C)/A)) if ux0<xx[i]<ux1 else zz[i])
+  A=(ux1-ux0)/2;C=(ux1+ux0)/2;H=9.0
+  xx=[ux0-1.15,ux0,ux0+A*.27,ux0+A*.60,C+.38,ux1-A*.59,ux1-A*.27,ux1,ux1+1.10]
+  zz=[upper-.42,upper,upper+H*.17,upper+H*.48,upper+H,upper+H*.55,upper+H*.19,upper,upper-.40]
+  def roofpt(i,y):
+   end=(y-(uy0+uy1)/2)/((uy1-uy0)/2)
+   weight=max(0,1-abs((xx[i]-C)/A))
+   return (xx[i]+.24*end*weight,y,zz[i]+(.57*end*end+.17*end)*weight)
   ys=[uy0-.88,uy0,0,uy1,uy1+.88]
   for i in range(len(xx)-1):
    for y0,y1r in zip(ys,ys[1:]):
     q=[roofpt(i,y0),roofpt(i+1,y0),roofpt(i+1,y1r),roofpt(i,y1r)]
-    uv=[(i*.09,(y0-uy0)/30),((i+1)*.09,(y0-uy0)/30),((i+1)*.09,(y1r-uy0)/30),(i*.09,(y1r-uy0)/30)]
-    b.quad(19,*[t(*pt) for pt in q],uv)
+    uv=[((xx[i]-ux0)/8,(y0-uy0)/10),((xx[i+1]-ux0)/8,(y0-uy0)/10),((xx[i+1]-ux0)/8,(y1r-uy0)/10),((xx[i]-ux0)/8,(y1r-uy0)/10)]
+    b.quad(23,*[t(*pt) for pt in q],uv)
     if abs(y0-uy0)<.01 or abs(y1r-uy1)<.01 or i in (0,len(xx)-2):
-     q=[(u,v,z-.10) for u,v,z in q];quad(29,*q[::-1])
+     q=[(u,v,z-.10) for u,v,z in q];quad(3,*q[::-1])
   # Gables: exact shared vertices at the wall-plane, and oak fascia.
   for yv,Y in [(uy0,uy0-.88),(uy1,uy1+.88)]:
    for i in range(1,len(xx)-2):
     a=roofpt(i,yv);c=roofpt(i+1,yv)
     q=[(a[0],yv,upper),(c[0],yv,upper),c,a]
     if yv==uy1:q.reverse()
-    quad(21,*q)
+    quad(3,*q)
    for i in range(len(xx)-1):
     a,c=roofpt(i,Y),roofpt(i+1,Y);q=[a,c,(c[0],c[1],c[2]-.42),(a[0],a[1],a[2]-.42)]
-    quad(29,*q);quad(29,*q[::-1])
+    quad(3,*q);quad(3,*q[::-1])
   # True ridge cap and individual clay corner tiles silhouette, restrained irregularity.
   for j in range(11):
    Y=uy0-.70+j*(uy1-uy0+1.4)/11;Y1=Y+(uy1-uy0+1.4)/11-.04
    for sig in (-1,1):
-    quad(19,(C+.23,Y,upper+H+.34),(C+.23+sig*.68,Y,upper+H-.04),(C+.23+sig*.68,Y1,upper+H-.04),(C+.23,Y1,upper+H+.34))
+    quad(23,(C+.38,Y,upper+H+.34),(C+.38+sig*.68,Y,upper+H-.04),(C+.23+sig*.68,Y1,upper+H-.04),(C+.38,Y1,upper+H+.34))
+  # A visible small gabled dormer breaks the long planar roof, linked into
+  # the right slope with enclosed cheeks and a steep slate roof.
+  ddx0=C+2.3;ddx1=C+5.9;ddy0=2.0;ddy1=6.7;dh0=upper+H*.38;dh1=upper+H*.69
+  cy=(ddy0+ddy1)/2;px=ddx1;zz0=dh0+0.25
+  quad(3,(px,ddy0,zz0),(px,ddy1,zz0),(px,ddy1,dh1),(px,ddy0,dh1))
+  quad(3,(ddx0,ddy0,dh1),(px,ddy0,dh1),(px,ddy0,zz0),(ddx0,ddy0,dh0+2.0))
+  quad(3,(px,ddy1,dh1),(ddx0,ddy1,dh1),(ddx0,ddy1,dh0+2.0),(px,ddy1,zz0))
+  poly(3,[(px,ddy0,dh1),(px,ddy1,dh1),(px,cy,dh1+2.5)])
+  quad(17,(px+.05,cy-1.00,zz0+.25),(px+.05,cy+1.00,zz0+.25),(px+.05,cy+.95,dh1-.35),(px+.05,cy-.95,dh1-.35))
+  for Y in (cy-1.12,cy,cy+1.12):boxloc(px-.06,Y-.12,px+.17,Y+.12,zz0+.12,dh1-.16,3,3)
+  for Y0,Y1,Z0,Z1 in [(ddy0-.45,cy,dh1-.18,dh1+2.5),(cy,ddy1+.45,dh1+2.5,dh1-.18)]:
+   quad(23,(ddx0-.45,Y0,Z0),(px+.44,Y0,Z0),(px+.44,Y1,Z1),(ddx0-.45,Y1,Z1))
   # Exterior smithing wing under a LOWER attached canopy. Visible forge,
   # timber posts, work table, anvil, sword rack and black coal aperture.
   wx0=ux1-.35;wx1=14.4;wy0=-9.8;wy1=9.5;eave=8.8;ridge=11.7
   # Low rear stone wall under the canopy; front and right remain open.
   boxloc(wx0,wy0,wx1,wy0+.80,.32,7.7,11,11)
   for xx in (wx0+.32,wx1-.32):
-   for yy in (wy0+.35,wy1-.35):boxloc(xx-.36,yy-.36,xx+.36,yy+.36,.32,eave,29,29)
-  boxloc(wx0-.28,wy1-.33,wx1+.28,wy1+.33,eave-.38,eave+.15,29,29)
-  boxloc(wx0-.28,wy0-.33,wx1+.28,wy0+.33,eave-.38,eave+.15,29,29)
+   for yy in (wy0+.35,wy1-.35):boxloc(xx-.36,yy-.36,xx+.36,yy+.36,.32,eave,3,3)
+  boxloc(wx0-.28,wy1-.33,wx1+.28,wy1+.33,eave-.38,eave+.15,3,3)
+  boxloc(wx0-.28,wy0-.33,wx1+.28,wy0+.33,eave-.38,eave+.15,3,3)
   # Canopy ridge runs parallel to front; close roof shell, place visible fascia.
-  for Ya,Yb,Za,Zb in [(wy0-.95,(wy0+wy1)/2,eave-.33,ridge),((wy0+wy1)/2,wy1+.95,ridge,eave-.33)]:
-   pts=[(wx0-.18,Ya,Za),(wx1+.85,Ya,Za),(wx1+.85,Yb,Zb),(wx0-.18,Yb,Zb)]
-   quad(19,*pts);quad(29,*[(u,v,z-.13) for u,v,z in pts[::-1]])
+  canopyY=[wy0-1.1,wy0+1.8,(wy0+wy1)/2,wy1-2,wy1+1.05]
+  canopyZ=[eave-.44,eave+.28,ridge,eave+.50,eave-.38]
+  for Ya,Yb,Za,Zb in zip(canopyY,canopyY[1:],canopyZ,canopyZ[1:]):
+   for xa,xb in [(wx0-.18,(wx0+wx1)/2),((wx0+wx1)/2,wx1+.85)]:
+    def bow(x):return .38*((x-(wx0+wx1)/2)/((wx1-wx0)/2))**2
+    pts=[(xa,Ya,Za+bow(xa)),(xb,Ya,Za+bow(xb)),(xb,Yb,Zb+bow(xb)),(xa,Yb,Zb+bow(xa))]
+    b.quad(23,*[t(*p) for p in pts],[(xa/8,Ya/9),(xb/8,Ya/9),(xb/8,Yb/9),(xa/8,Yb/9)])
+    quad(3,*[(u,v,z-.13) for u,v,z in pts[::-1]])
+  # Bent oak knee braces supporting the porch; curved profile rather than pure rectangles.
+  for xx,sg in ((wx0+.32,1),(wx1-.32,-1)):
+   path=[(xx,eave-3.0),(xx+sg*.55,eave-1.55),(xx+sg*1.6,eave-.55),(xx+sg*2.5,eave-.3)]
+   for (u,z),(v,k) in zip(path,path[1:]):
+    quad(3,(u,wy1-.40,z),(v,wy1-.40,k),(v,wy1-.40,k-.44),(u,wy1-.40,z-.44))
+    quad(3,(v,wy1-.12,k),(u,wy1-.12,z),(u,wy1-.12,z-.44),(v,wy1-.12,k-.44))
+
   # Stone forge with chimney, a black arched fire opening and simple ember mesh.
   fx=9.9;fy=-4.7
   rings=[(0,0,.32,3.35),(0,0,4.7,3.35),(0,0,7.7,2.75),(-.30,.10,10.7,1.95),(-.48,.25,15.6,1.72),(-.52,.25,16.0,2.2),(-.52,.25,16.65,2.2)]
   def ch(r,i):
    dx,dy,z,R=r;ox,oy=[(-1,-1),(1,-1),(1,1),(-1,1)][i];return (fx+dx+R*ox,fy+dy+R*oy,z)
   for a,c in zip(rings,rings[1:]):
-   for i in range(4):quad(11,ch(a,i),ch(a,(i+1)%4),ch(c,(i+1)%4),ch(c,i))
-  quad(11,*[ch(rings[-1],i) for i in range(4)])
+   for i in range(4):quad(24,ch(a,i),ch(a,(i+1)%4),ch(c,(i+1)%4),ch(c,i))
+  quad(24,*[ch(rings[-1],i) for i in range(4)])
   Ffront=fy+3.41;z=1.05
   fire=[(fx-1.85,Ffront,z),(fx+1.85,Ffront,z),(fx+1.85,Ffront,3.25),(fx+1.1,Ffront,4.15),(fx,Ffront,4.55),(fx-1.1,Ffront,4.15),(fx-1.85,Ffront,3.25)]
   for k in range(1,len(fire)-1):b.tri(9,[t(*fire[0]),t(*fire[k+1]),t(*fire[k])],[door_uv]*3)
@@ -267,19 +304,19 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Benches and anvil, scaled to the small native characters. Stay within workshop,
   # do not overlap external crates or the merchant's actual interaction marker.
   bx=11.4;by=5.0
-  boxloc(bx-2.2,by-1.0,bx+2.2,by+1.0,.32,1.7,29,29)
+  boxloc(bx-2.2,by-1.0,bx+2.2,by+1.0,.32,1.7,3,3)
   boxloc(bx-1.4,by-.65,bx+1.4,by+.65,1.7,2.65,6,5)
   b.tri(6,[t(bx+1.4,by-.65,2.35),t(bx+2.4,by,2.65),t(bx+1.4,by+.65,2.35)])
-  boxloc(wx0+.4,wy1-2.6,wx0+3.5,wy1-1.2,.32,2.1,29,29)
+  boxloc(wx0+.4,wy1-2.6,wx0+3.5,wy1-1.2,.32,2.1,3,3)
   # Wall-mounted weapon rack: wooden rail, three broad decorative steel blades.
   for j in range(3):
    xx=wx0+1.2+j*.95;Y=wy0+.95
    quad(5,(xx-.24,Y,3.5),(xx+.24,Y,3.5),(xx+.22,Y,6.1),(xx-.16,Y,6.1))
    poly(5,[(xx-.16,Y,6.1),(xx+.22,Y,6.1),(xx+.05,Y,6.65)])
-   boxloc(xx-.42,Y-.12,xx+.42,Y+.12,3.15,3.45,29,29)
+   boxloc(xx-.42,Y-.12,xx+.42,Y+.12,3.15,3.45,3,3)
   # Exterior sign hung on front beam: a simple anvil-shaped heraldic symbol.
   Y=wy1+.53
-  boxloc(wx0+2.1,Y-.16,wx0+6.2,Y+.16,6.7,8.3,29,29)
+  boxloc(wx0+2.1,Y-.16,wx0+6.2,Y+.16,6.7,8.3,3,3)
   sign=[(wx0+2.55,Y+.2,7.9),(wx0+5.8,Y+.2,7.9),(wx0+5.25,Y+.2,7.4),(wx0+4.75,Y+.2,7.4),(wx0+4.55,Y+.2,7.15),(wx0+3.1,Y+.2,7.15),(wx0+3.25,Y+.2,7.45)]
   for j in range(1,len(sign)-1):poly(5,[sign[0],sign[j+1],sign[j]])
   # Main home base and exact external shop point remain in same site positions.
