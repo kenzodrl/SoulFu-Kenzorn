@@ -105,7 +105,7 @@ Em vez de `draw`: `"panorama": "arquivo.png"` (duas vezes mais largo que alto) o
 | `SKYBOX12` | +y | `SKYBOX15` | cima |
 | `SKYBOX13` | +x | `SKYBOX16` | baixo |
 
-- As 12 arestas são comparadas ponto a ponto depois da perda de cor do PCX. Média acima de 10 ou ponto acima de 60 é recusado.
+- As 12 arestas são comparadas ponto a ponto depois da perda de cor do PCX. Média acima de 10 ou ponto acima de 60 é recusado, a não ser que o céu atual já seja assim nessa aresta: o do jogo tem quatro. Quem exporta e devolve sem editar recebe os mesmos bytes.
 - Há **um céu só** no jogo, e só aparece em salas marcadas como externas. Hoje é só `TOWN000`.
 - A caixa fica parada no mundo, com 400 × 400 × 200 pés. Com a câmera a 24 pés do chão, o horizonte aparece uns 7 graus mais baixo que no panorama. A sala é girada pela campanha (225 graus na cidade); `sky preview` diz onde cada coisa aparece.
 - Linha fina nas quinas: o motor mistura a borda da textura com preto (`GL_CLAMP`). Não é emenda errada. O lote 66 já corrige isso no motor.

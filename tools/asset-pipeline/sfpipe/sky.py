@@ -391,6 +391,11 @@ def natives(faces, source):
     out = {}
     for stem, rgb in faces.items():
         name = f'{stem}.JPG' if f'{stem}.JPG' in source else f'{stem}.PCX'
+        # A face that nobody touched keeps the bytes of the game.
+        if name in source and np.array_equal(
+                textures.decode(source.read(name), name).rgb, rgb):
+            out[name] = source.read(name)
+            continue
         out[name], _ = textures.import_rgba(np.dstack([rgb, np.full(
             rgb.shape[:2], 255, np.uint8)]), name)
     return out
@@ -404,6 +409,14 @@ def check(d, source):
     old = seams(current(source)) if all(
         any(f'{s}.{k}' in source for k in ('PCX', 'JPG')) for s in FILES
     ) else []
+    # The sky of the game has an edge that would be refused. Who starts from
+    # it may leave that as it is, not make it worse.
+    before = {e['between']: e for e in old}
+    for e in found:
+        was = before.get(e['between'])
+        if not e['fits'] and was and e['mean'] <= was['mean'] and (
+                e['largest'] <= was['largest']):
+            e.update(fits=True, as_in_the_game=True)
     return raws, faces, {
         'id': d['id'], 'name': d['name'], 'size': d['size'],
         'fits': all(e['fits'] for e in found), 'edges': found,
@@ -438,9 +451,11 @@ def build(d, stage):
     source = stage.source()
     raws, _, report = check(d, source)
     if not report['fits']:
-        worst = report['edges'][0]
+        worst = next(e for e in report['edges'] if not e['fits'])
         raise AssetError('E_SKY', f'{d["id"]}: {worst["between"]} differ by '
-                         f'{worst["mean"]} on average; see "sky check"')
+                         f'{worst["mean"]} on average and {worst["largest"]} '
+                         f'at most, of 255 (allowed: {MEAN:g} and '
+                         f'{LARGEST:g}); see "sky check"')
     raws = {n: r for n, r in raws.items()
             if n not in source or source.read(n) != r}
     if raws:

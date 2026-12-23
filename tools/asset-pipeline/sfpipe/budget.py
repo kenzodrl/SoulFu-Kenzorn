@@ -4,7 +4,6 @@ No promise about frames per second: that needs the computer of a player.
 A warning means "more than 99 of 100 like it in the game", a refusal comes
 from the limits of the engine that the other checks know.
 """
-import re
 import statistics
 from pathlib import Path
 

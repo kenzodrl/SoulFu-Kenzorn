@@ -88,6 +88,19 @@ class RealAssets(unittest.TestCase):
         self.assertEqual(raws, sky.check(d, self.source)[0])
         self.assertEqual(sky.rooms(self.source), ['TOWN000.SRF'])
 
+    def test_the_sky_of_the_game_comes_back(self):
+        with tempfile.TemporaryDirectory() as temp:
+            stage = staging.new(Path(temp) / 'stage', self.source)
+            out = sky.export(self.source, Path(temp) / 'sky')
+            d = sky.load(out['definition'])
+            self.assertEqual(sky.build(d, stage)['written'], [])
+            # Its own bad edge may stay, a worse one may not.
+            path = Path(temp) / 'sky/SKYBOX13.png'
+            image = Image.open(path).convert('RGB')
+            Image.eval(image, lambda v: 255 - v).save(path)
+            with self.assertRaisesRegex(sdf.AssetError, 'E_SKY'):
+                sky.build(d, stage)
+
     def test_the_audit_reads_every_particle_script(self):
         found = effect_game.audit(self.source)
         self.assertGreater(len(found), 80)

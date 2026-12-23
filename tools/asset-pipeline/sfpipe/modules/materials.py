@@ -1,6 +1,5 @@
 """Materials, light, sky and scenery (Lote 62)."""
 import tempfile
-from pathlib import Path
 
 from .. import backdrop, budget, flow, light, materials, sky, staging
 from ..cli import allowed, archive_of, preview_program, show, source_of

@@ -238,11 +238,14 @@ def view(d, source, program, folder, floors=('grass', 'stone', 'dark',
 def _gif(pictures, path, step):
     small = [p.resize((p.width * 3 // 4, p.height * 3 // 4),
                       Image.Resampling.LANCZOS) for p in pictures]
-    # One set of colours for all, so that the floor does not flicker.
-    mix = Image.new('RGB', (small[0].width * 4, small[0].height))
-    for i in range(4):
-        mix.paste(small[i * (len(small) - 1) // 3], (i * small[0].width, 0))
-    colours = mix.quantize(255, dither=Image.Dither.NONE)
+    # One set of colours for all, so that the floor does not flicker. Every
+    # colour counts once: by area, the floor would take them all.
+    some = small[::max(1, len(small) // 16)]
+    seen = np.unique(np.concatenate(
+        [np.asarray(p.convert('RGB')).reshape(-1, 3) & 0xFC for p in some]),
+        axis=0)
+    colours = Image.fromarray(seen[None].astype(np.uint8)).quantize(
+        255, dither=Image.Dither.NONE)
     frames = [p.quantize(palette=colours, dither=Image.Dither.NONE)
               for p in small]
     frames[0].save(path, save_all=True, append_images=frames[1:], loop=0,

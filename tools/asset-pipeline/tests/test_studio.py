@@ -6,6 +6,7 @@ import io
 import json
 import math
 import unittest
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -16,7 +17,7 @@ from .test_files import Case
 from sfpipe import (backdrop, budget, effect_game, effect_script, effects,
                     light, made, materials, modules, npc_script, paint, patch,
                     sdf, sky, srf, staging, textures)
-from sfpipe.errors import CODES
+from sfpipe.errors import CODES, AssetError
 
 EXAMPLES = HERE.parent / 'examples'
 STONE = {'schema': 'sfpipe-material', 'version': 1, 'id': 'KXSTONE.PCX',
@@ -541,3 +542,21 @@ class Bench(Case):
     def test_the_game_does_not_carry_the_bench(self):
         status, out, _ = self.studio('doctor')
         self.assertTrue(json.loads(out)['apart_from_the_game']['ok'], status)
+
+    def test_a_bench_that_travels_is_noticed(self):
+        class Game:
+            def __init__(self, *names):
+                self.names = lambda: names
+        studio.apart(Game('TOWN000.SRF', 'PRACE.RUN'))
+        for name in ('KXWARD.RUN', '=KXCROS.PCX', 'MPKXSTON.PCX', 'A.PY'):
+            with self.assertRaisesRegex(AssetError, 'E_PERMIT'):
+                studio.apart(Game('TOWN000.SRF', name))
+        build = self.dir / 'build.yml'
+        for text, code in (('run: python3 tools/asset-pipeline/x.py',
+                            'E_PERMIT'), (None, 'E_MISSING')):
+            build.unlink(missing_ok=True)
+            if text:
+                build.write_text(text)
+            with mock.patch.object(studio, 'BUILD', str(build)):
+                with self.assertRaisesRegex(AssetError, code):
+                    studio.apart()

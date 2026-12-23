@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from . import (assembly, flow, inventory, paint, patch, room_import, srf,
-               staging, textures)
+               textures)
 from .effect_game import textures_memory
 from .errors import AssetError
 from .npc import Checker, read

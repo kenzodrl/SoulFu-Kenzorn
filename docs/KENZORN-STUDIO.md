@@ -142,14 +142,45 @@ Uma interface gráfica futura deve chamar estes comandos, como faz a página `np
 
 ## Validação
 
-@@VALIDATION@@
+Sobre a base `ef0b4a1`. São 195 testes: 146 dos Lotes 52, 58 e 61, sem mudança neles, e 49 novos.
+
+| O que foi conferido | Como | Resultado |
+| --- | --- | --- |
+| Pipelines anteriores (modelos, salas, NPCs) | os 146 testes de antes | passaram |
+| Ida e volta sem editar | patches desfeitos; céu exportado e devolvido | arquivos byte a byte iguais aos originais |
+| Variação de paleta | todas as texturas indexadas do jogo (mais de 150) | mesmos pixels e mesma transparência |
+| Entradas erradas e arquivos ausentes | testes com fichas, nomes, texturas e salas inválidas | recusa com código, nada gravado |
+| Exemplos compilados | `ssc` do jogo, nos 8 efeitos | todos compilam |
+| Efeitos só mostram | mesma cena com e sem efeito, no motor | personagens, sorte e outras partículas iguais; sobram 0 |
+| A prova pega erro | script alterado para tirar vida ou rolar dado | acusado |
+| Sala editada | colisão, portas, caminhos e objetos comparados | iguais |
+| Tela dividida | 2, 3 e 4 jogadores | veja abaixo |
+| Mesmo resultado sempre | os três patches refeitos do zero | iguais aos de `examples/studio-patches/`; o CI repete |
+| Fora do jogo | `studio.py doctor` lê o build do Windows e o arquivo do jogo | nada da ferramenta |
 
 ### Desempenho
 
 - Prévia e testes usam desenho por software. **Nenhum número daqui é FPS de um computador real.**
 - Cada efeito declara partículas ao mesmo tempo, quantas nascem, quando acaba e memória de textura. A contagem é conferida no motor.
 
-@@BENCH@@
+| Efeito | Partículas ao mesmo tempo | Memória de textura |
+| --- | --- | --- |
+| Projétil (`KXCOMET`) | 32 | 25 KB |
+| Brilho na arma (`KXEDGE`) | 6 | 5 KB |
+| Folhas e poeira (`KXLEAVE`) | 23 | 8 KB |
+| Cura (`KXMEND`) | 14 | 9 KB |
+| Transformação (`KXMORPH`) | 29 | 20 KB |
+| Aura de proteção (`KXWARD`) | 8 | 21 KB |
+| Aura, variante dourada (`KXWARDG`) | 8 | 21 KB |
+| Impacto (`KXWHAM`) | 13 | 24 KB |
+
+| Cidade de teste | Tempo de desenho / original, em duas medições |
+| --- | --- |
+| piso novo | 0,94 e 1,00 |
+| céu e mata | 1,00 e 1,01 |
+| folhas | 0,98 e 1,05 |
+
+A variação entre medições é de uns 6%: não há diferença que se consiga medir aqui. Meça com a máquina parada; com outros programas rodando, a razão variou de 0,90 a 1,16. `TOWN000` já passava, no original, de 99 em cada 100 salas em triângulos, cantos e materiais.
 
 ### Não validado
 
@@ -157,28 +188,31 @@ Uma interface gráfica futura deve chamar estes comandos, como faz a página `np
 - Volume e gosto dos sons: sem áudio neste ambiente.
 - O pacote Windows **com** estes exemplos: eles não vão para o jogo. O CI do Windows confere o jogo sem eles e os testes da ferramenta que só usam Python.
 - Efeitos ligados a magias de verdade: seria mudança de jogo.
-- Tela dividida no CI: esta base (v0.38) não tem o recurso. O teste foi feito à parte, na v0.39.1 (abaixo).
+- Uso no Windows por WSL, para fotos e filmes.
 - Leitura artística: a ferramenta mede contraste e tamanho, não diz se ficou bonito.
 
 ### Tela dividida
 
-`native/split_proof.py` joga a mesma luta, com os mesmos botões e a mesma sorte, com 2, 3 e 4 jogadores, na v0.39.1 (`e0c2608`), em um checkout separado que não foi publicado nem alterado.
+`native/split_proof.py` joga a mesma luta, com os mesmos botões e a mesma sorte, com 2, 3 e 4 jogadores, em tela única e dividida, com e sem os efeitos. Roda também no CI.
 
-@@SPLIT@@
+| Jogadores | Passos | Tela única = dividida | Personagens iguais aos sem efeitos | Sorte igual | Partículas (com / sem efeitos) | Sobraram |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 1.060 | sim | sim | sim | 110 / 43 | 0 |
+| 3 | 1.060 | sim | sim | sim | 167 / 96 | 0 |
+| 4 | 1.060 | sim | sim | sim | 164 / 85 | 0 |
+
+"Igual" compara, a cada passo, todos os bytes dos personagens, a sorte e, entre tela única e dividida, também partículas e sons.
 
 ![Quatro jogadores, tela única e dividida, com os mesmos efeitos](studio/tela-dividida.jpg)
 
-Para repetir, com uma cópia da v0.39 e este `tools/asset-pipeline` dentro dela:
-
 ```bash
-python3 native/build.py /tmp/jogo39
-python3 native/split_proof.py /tmp/jogo39/source-tree ../../qa/nav /tmp/divisao
+python3 native/split_proof.py /tmp/jogo/source-tree ../../qa/nav /tmp/divisao
 ```
 
 ## Integração
 
-- Base: `lote-61-npc-authoring-pipeline` em `29410df`, que traz os Lotes 52, 58 e 61. Integre antes os PRs 16 e 17.
+- Base: `main` em `ef0b4a1` (v0.38.1), que já traz os Lotes 52, 58 e 61 (PRs 16 e 17) e a tela dividida, com os testes verdes.
 - Mudou só `tools/asset-pipeline/`, `docs/` e `asset-pipeline.yml`. Motor, scripts, salas e o build do Windows são os mesmos.
 - `studio.py doctor` confere que nenhum arquivo de build do jogo cita a ferramenta.
-- Os patches de exemplo valem para `TOWN000` desta base. Para a cidade do Lote 66, refaça a partir das fichas: `build`, `apply` ou `place`, `patch make`.
+- Os patches de exemplo valem para `TOWN000` desta base. Para a cidade nova (v0.39), refaça a partir das fichas: `build`, `apply` ou `place`, `patch make`.
 - `native/preview.c` ganhou ordens (efeitos, projéteis, vistas extras, protótipo de luz). Entra só na cópia privada de teste.
