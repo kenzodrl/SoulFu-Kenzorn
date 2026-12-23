@@ -1,0 +1,100 @@
+{
+  "schema": "sfpipe-npc",
+  "version": 1,
+  "id": "CNKMARK",
+  "name": "Market Worker",
+  "type": "merchant",
+  "look": {
+    "class": "soldier",
+    "face": 0,
+    "parts": {
+      "legs": {
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "SHADLEG0.JPG"
+        ],
+        "colour": "#b54846"
+      },
+      "chest": {
+        "model": "KZMARKT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "NRED.JPG",
+          "FLESH.PCX",
+          "SHADTUN2.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "arms": {
+        "model": "PLRARMS0.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "DORANGE.PCX",
+          "DBLACK.JPG",
+          "=ARMOR.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "pads": null,
+      "feet": null,
+      "head": {
+        "model": "KZV2FACE.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR2.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": "#774e0f"
+      },
+      "hair": {
+        "model": "KZMARKHD.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "HAIR2.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "eyes": {
+        "model": "KZV2EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "mouth": {
+        "model": "KZV2EAR.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "rider": null,
+      "left": null,
+      "right": null,
+      "left2": null,
+      "right2": null
+    }
+  },
+  "routine": "stand",
+  "talk": "Supplies for the road are just behind me.",
+  "place": {
+    "room": "TOWN000",
+    "at": [
+      -17,
+      -38
+    ],
+    "facing": "north"
+  }
+}

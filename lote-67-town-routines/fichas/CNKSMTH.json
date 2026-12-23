@@ -1,0 +1,120 @@
+{
+  "schema": "sfpipe-npc",
+  "version": 1,
+  "id": "CNKSMTH",
+  "name": "Blacksmith",
+  "type": "worker",
+  "look": {
+    "class": "dwarf",
+    "face": 0,
+    "parts": {
+      "legs": {
+        "model": "PLRPANT0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "BLACK.PCX",
+          "SHADPNT0.JPG",
+          "BUCKLE.PCX"
+        ],
+        "colour": "#ffff00"
+      },
+      "chest": {
+        "model": "KZSMITHT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "BLACK.PCX",
+          "FLESH.PCX",
+          "SHADTUN0.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "arms": {
+        "model": "PLRARMS5.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "DBLACK.JPG",
+          "BLACK.PCX",
+          "=ARMOR.PCX"
+        ],
+        "colour": "#084d7c"
+      },
+      "pads": {
+        "model": "KZAPRON.DDD",
+        "textures": [
+          "KZAPRON.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "feet": {
+        "model": "PLRSHOE0.DDD",
+        "textures": [
+          "BLACK.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=ARMOR.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "head": {
+        "model": "KZV1FACE.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": "#805a1f"
+      },
+      "hair": null,
+      "eyes": {
+        "model": "KZV1EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "mouth": {
+        "model": "KZV1EAR.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "WHITE.PCX"
+        ],
+        "colour": "#805a1f"
+      },
+      "rider": null,
+      "left": null,
+      "right": {
+        "model": "HAMMER.DDD",
+        "textures": [
+          "STEEL.JPG",
+          "=HAMMER.PCX",
+          "LITESWIP.JPG",
+          "SHADSWRD.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "left2": null,
+      "right2": null
+    },
+    "right": "HAMMER"
+  },
+  "routine": {
+    "work": "hammer",
+    "times": 4,
+    "pause": 3
+  },
+  "talk": "Mind the sparks! The forge is open.",
+  "place": {
+    "room": "TOWN000",
+    "at": [
+      -47.5,
+      -18.5
+    ],
+    "facing": "north"
+  }
+}

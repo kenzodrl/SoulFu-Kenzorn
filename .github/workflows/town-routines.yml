@@ -1,0 +1,92 @@
+name: Author and validate real town NPC routines
+on:
+  push:
+    branches: [lote-67-town-routines]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  npc-town:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 4d4a9598b92064b16861d4e9f6bf56a990532b6b
+          path: npc-tool
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare validated Claude NPC pipeline
+        working-directory: npc-tool/tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build exact Kenzorn base with native preview and play driver
+        run: |
+          cp npc-tool/tools/asset-pipeline/native/{build.py,preview.c,npc_play.h} tools/asset-pipeline/native/
+          python tools/asset-pipeline/native/build.py ../town-npc-build
+      - name: Apply architectural map patch and author all eight NPCs with the tool
+        run: |
+          mkdir -p npc-town-results/payload
+          export SFPIPE_PREVIEW="$(realpath ../town-npc-build/source-tree/sfpreview)"
+          export SFPIPE_SSC="$(realpath ../town-npc-build/source-tree/ssc/ssc)"
+          CLI=npc-tool/tools/asset-pipeline/sfassets.py
+          base=../town-npc-build/source-tree/datafile.sdf
+          cat lote-66-town-rebuild/patch.b64.* | base64 -d | gzip -dc > npc-town-results/town.patch.json
+          python "$CLI" stage new ../town-npc-stage "$base"
+          python "$CLI" patch apply npc-town-results/town.patch.json ../town-npc-stage --allow collision,objects,walls,waypoints
+          python "$CLI" stage package ../town-npc-stage
+          cp ../town-npc-stage/datafile.sdf ../town-before-npcs.sdf
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-67-town-routines/remove_provisional.py ../town-npc-stage
+          python "$CLI" npc check lote-67-town-routines/fichas/*.json --stage ../town-npc-stage > npc-town-results/payload/check.json
+          python "$CLI" npc build lote-67-town-routines/fichas/*.json --stage ../town-npc-stage --out npc-town-results/payload/scripts > npc-town-results/payload/build.json
+          python "$CLI" npc place lote-67-town-routines/fichas/*.json --stage ../town-npc-stage > npc-town-results/payload/place.json
+          python "$CLI" stage package ../town-npc-stage
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-67-town-routines/verify_routines.py ../town-before-npcs.sdf ../town-npc-stage/datafile.sdf | tee npc-town-results/payload/verify.log
+          python "$CLI" patch make npc-town-results/payload/npcs.patch.json ../town-before-npcs.sdf ../town-npc-stage/datafile.sdf --title "Town: eight individually authored routines and dialogues"
+          python "$CLI" patch check npc-town-results/payload/npcs.patch.json ../town-before-npcs.sdf > npc-town-results/payload/patch-check.json
+          python "$CLI" stage new ../town-npc-replay ../town-before-npcs.sdf
+          python "$CLI" patch apply npc-town-results/payload/npcs.patch.json ../town-npc-replay --allow objects
+          python "$CLI" npc compile --stage ../town-npc-replay
+          python "$CLI" stage package ../town-npc-replay
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-67-town-routines/verify_routines.py ../town-before-npcs.sdf ../town-npc-replay/datafile.sdf
+          python "$CLI" patch revert npc-town-results/payload/npcs.patch.json ../town-npc-replay
+          python "$CLI" stage package ../town-npc-replay
+          PYTHONPATH=npc-tool/tools/asset-pipeline python - <<'PY'
+          from sfpipe import sdf
+          a=sdf.open_source('../town-before-npcs.sdf');b=sdf.open_source('../town-npc-replay/datafile.sdf')
+          assert a.names()==b.names()
+          assert all(a.read(n)==b.read(n) for n in a.names())
+          print("PASS exact reversible NPC patch")
+          PY
+      - name: Preview and play all eight authored NPCs in the actual town
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../town-npc-build/source-tree/sfpreview)"
+          CLI=npc-tool/tools/asset-pipeline/sfassets.py
+          mkdir -p npc-town-results/pictures
+          for f in lote-67-town-routines/fichas/*.json; do
+            id=$(basename "$f" .json)
+            python "$CLI" npc preview "$f" --stage ../town-npc-stage --out "npc-town-results/pictures/$id" > "npc-town-results/pictures/preview-$id.json"
+            python "$CLI" npc play "$f" --stage ../town-npc-stage --out "npc-town-results/pictures/play-$id" > "npc-town-results/pictures/play-$id.json"
+          done
+      - name: Retain exact source outputs and validation evidence
+        if: always()
+        run: |
+          mkdir -p npc-town-results/payload
+          git rev-parse HEAD > npc-town-results/payload/COMMIT.txt
+          git -C npc-tool rev-parse HEAD > npc-town-results/payload/TOOL-COMMIT.txt
+          cp ../town-npc-build/build.log npc-town-results/payload/build.log || true
+          if test -f ../town-npc-stage/tree/TOWN000.SRF; then cp ../town-npc-stage/tree/TOWN000.SRF npc-town-results/payload/; fi
+          if test -f ../town-npc-stage/tree/KZNPC.SRC; then cp ../town-npc-stage/tree/KZ{NPC,TALK,FLAG}.SRC npc-town-results/payload/scripts/; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: town-routines-payload
+          path: npc-town-results/payload
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: town-routines-views
+          path: npc-town-results/pictures
+          retention-days: 30

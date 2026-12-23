@@ -1,0 +1,849 @@
+{
+  "0": {
+    "script": "CVILLAGE",
+    "values": {
+      "eqcol01": 0,
+      "team": 0
+    },
+    "name": "Town Guard",
+    "pieces": [
+      {
+        "part": "base",
+        "model": "PLAYER.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "legs",
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DRED.PCX",
+          "DBLACK.JPG",
+          "SHADLEG0.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "chest",
+        "model": "KZGUARDT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "STEEL.JPG",
+          "=ARMOR.PCX",
+          "SHADBOD1.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "arms",
+        "model": "PLRARMS1.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "STEEL.JPG",
+          "BLACK.PCX",
+          "=ARMOR.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "head",
+        "model": "PLRHEAD1.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 14503502
+      },
+      {
+        "part": "hair",
+        "model": "KZGUARDH.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          null,
+          null,
+          null
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "eyes",
+        "model": "PLREYES0.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "mouth",
+        "model": "PLREARS0.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "left",
+        "model": "SHIELD.DDD",
+        "textures": [
+          "STEEL.JPG",
+          "RED.PCX",
+          "DSTEEL.JPG",
+          "=SHIELD1.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "right",
+        "model": "SSWORD.DDD",
+        "textures": [
+          "STEEL.JPG",
+          "=SWORD.PCX",
+          "LITESWIP.JPG",
+          "SHADSWRD.JPG"
+        ],
+        "colour": 16777215
+      }
+    ],
+    "not_interpreted": {}
+  },
+  "1": {
+    "script": "CVILLAGE",
+    "values": {
+      "eqcol01": 32,
+      "team": 0
+    },
+    "name": "Blacksmith",
+    "pieces": [
+      {
+        "part": "base",
+        "model": "PLAYERSM.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "legs",
+        "model": "PLRPANT0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "BLACK.PCX",
+          "SHADPNT0.JPG",
+          "BUCKLE.PCX"
+        ],
+        "colour": 16776960
+      },
+      {
+        "part": "chest",
+        "model": "KZSMITHT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "BLACK.PCX",
+          "FLESH.PCX",
+          "SHADTUN0.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "arms",
+        "model": "PLRARMS5.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "DBLACK.JPG",
+          "BLACK.PCX",
+          "=ARMOR.PCX"
+        ],
+        "colour": 544124
+      },
+      {
+        "part": "pads",
+        "model": "KZAPRON.DDD",
+        "textures": [
+          "KZAPRON.PCX",
+          null,
+          null,
+          null
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "feet",
+        "model": "PLRSHOE0.DDD",
+        "textures": [
+          "BLACK.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=ARMOR.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "head",
+        "model": "KZV1FACE.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 8411679
+      },
+      {
+        "part": "eyes",
+        "model": "KZV1EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "mouth",
+        "model": "KZV1EAR.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "WHITE.PCX"
+        ],
+        "colour": 8411679
+      },
+      {
+        "part": "right",
+        "model": "HAMMER.DDD",
+        "textures": [
+          "STEEL.JPG",
+          "=HAMMER.PCX",
+          "LITESWIP.JPG",
+          "SHADSWRD.JPG"
+        ],
+        "colour": 16777215
+      }
+    ],
+    "not_interpreted": {}
+  },
+  "2": {
+    "script": "CVILLAGE",
+    "values": {
+      "eqcol01": 64,
+      "team": 0
+    },
+    "name": "Market Worker",
+    "pieces": [
+      {
+        "part": "base",
+        "model": "PLAYER.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "legs",
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "SHADLEG0.JPG"
+        ],
+        "colour": 11880518
+      },
+      {
+        "part": "chest",
+        "model": "KZMARKT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "NRED.JPG",
+          "FLESH.PCX",
+          "SHADTUN2.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "arms",
+        "model": "PLRARMS0.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "DORANGE.PCX",
+          "DBLACK.JPG",
+          "=ARMOR.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "head",
+        "model": "KZV2FACE.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR2.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 7818767
+      },
+      {
+        "part": "hair",
+        "model": "KZMARKHD.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "HAIR2.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "eyes",
+        "model": "KZV2EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "mouth",
+        "model": "KZV2EAR.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      }
+    ],
+    "not_interpreted": {}
+  },
+  "3": {
+    "script": "CVILLAGE",
+    "values": {
+      "eqcol01": 96,
+      "team": 0
+    },
+    "name": "Villager",
+    "pieces": [
+      {
+        "part": "base",
+        "model": "PLAYER.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "legs",
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "DGREEN.PCX",
+          "SHADLEG0.JPG"
+        ],
+        "colour": 16776960
+      },
+      {
+        "part": "chest",
+        "model": "KZELFT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "BLACK.PCX",
+          "FLESH.PCX",
+          "SHADTUN0.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "arms",
+        "model": "PLRARMS0.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "DORANGE.PCX",
+          "DBLACK.JPG",
+          "=ARMOR.PCX"
+        ],
+        "colour": 544124
+      },
+      {
+        "part": "head",
+        "model": "KZV3FACE.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 7818767
+      },
+      {
+        "part": "eyes",
+        "model": "KZV3EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "mouth",
+        "model": "KZV3EAR.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      }
+    ],
+    "not_interpreted": {}
+  },
+  "4": {
+    "script": "CVILLAGE",
+    "values": {
+      "eqcol01": 128,
+      "team": 0
+    },
+    "name": "Town Elder",
+    "pieces": [
+      {
+        "part": "base",
+        "model": "PLAYER.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "legs",
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "DSTEEL.JPG",
+          "SHADLEG0.JPG"
+        ],
+        "colour": 544124
+      },
+      {
+        "part": "chest",
+        "model": "KZELDERT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "DFLESH.PCX",
+          "=ARMOR.PCX",
+          "SHADTUN2.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "arms",
+        "model": "PLRARMS6.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "=ARMOR.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "head",
+        "model": "KZV4FACE.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR0.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "hair",
+        "model": "KZELDHD.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "GBLACK.JPG",
+          "SHADMUMM.JPG",
+          "=GEM.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "eyes",
+        "model": "KZV4EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "mouth",
+        "model": "KZV4EAR.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR0.JPG",
+          "DBLACK.JPG",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      }
+    ],
+    "not_interpreted": {}
+  },
+  "5": {
+    "script": "CVILLAGE",
+    "values": {
+      "eqcol01": 160,
+      "team": 0
+    },
+    "name": "Farmer",
+    "pieces": [
+      {
+        "part": "base",
+        "model": "PLAYER.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "legs",
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DORANGE.PCX",
+          "DBLACK.JPG",
+          "SHADLEG0.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "chest",
+        "model": "KZFARMT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "DFLESH.PCX",
+          "SHADTUN1.JPG",
+          "=ARMOR.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "arms",
+        "model": "PLRARMS0.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "DGREEN.PCX",
+          "BLACK.PCX",
+          "=ARMOR.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "head",
+        "model": "KZV5FACE.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR0.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 7818767
+      },
+      {
+        "part": "hair",
+        "model": "KZV5HAT.DDD",
+        "textures": [
+          "KZSTRAW.PCX",
+          "DORANGE.PCX",
+          "=ARMOR.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 10764614
+      },
+      {
+        "part": "eyes",
+        "model": "KZV5EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "mouth",
+        "model": "KZV5EAR.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      }
+    ],
+    "not_interpreted": {}
+  },
+  "6": {
+    "script": "CVILLAGE",
+    "values": {
+      "eqcol01": 192,
+      "team": 0
+    },
+    "name": "Traveler",
+    "pieces": [
+      {
+        "part": "base",
+        "model": "PLAYER.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "legs",
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "DBLUE.PCX",
+          "SHADLEG0.JPG"
+        ],
+        "colour": 544124
+      },
+      {
+        "part": "chest",
+        "model": "KZWANDT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "DFLESH.PCX",
+          "=ARMOR.PCX",
+          "SHADTUN2.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "arms",
+        "model": "PLRARMS6.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "=ARMOR.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "head",
+        "model": "KZV6FACE.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR0.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 7818767
+      },
+      {
+        "part": "hair",
+        "model": "KZWANDHD.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "GBLACK.JPG",
+          "SHADMUMM.JPG",
+          "=FEATHER.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "eyes",
+        "model": "KZV6EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "mouth",
+        "model": "KZV6EAR.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      }
+    ],
+    "not_interpreted": {}
+  },
+  "7": {
+    "script": "CVILLAGE",
+    "values": {
+      "eqcol01": 224,
+      "team": 0
+    },
+    "name": "Town Guard",
+    "pieces": [
+      {
+        "part": "base",
+        "model": "PLAYER.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "legs",
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DRED.PCX",
+          "DBLACK.JPG",
+          "SHADLEG0.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "chest",
+        "model": "KZGUARDT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "STEEL.JPG",
+          "=ARMOR.PCX",
+          "SHADBOD1.JPG"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "arms",
+        "model": "PLRARMS1.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "STEEL.JPG",
+          "BLACK.PCX",
+          "=ARMOR.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "head",
+        "model": "PLRHEAD1.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": 14503502
+      },
+      {
+        "part": "hair",
+        "model": "KZGUARDH.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          null,
+          null,
+          null
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "eyes",
+        "model": "PLREYES0.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "mouth",
+        "model": "PLREARS5.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=FACE0.PCX"
+        ],
+        "colour": 7818767
+      },
+      {
+        "part": "left",
+        "model": "SHIELD.DDD",
+        "textures": [
+          "STEEL.JPG",
+          "RED.PCX",
+          "DSTEEL.JPG",
+          "=SHIELD1.PCX"
+        ],
+        "colour": 16777215
+      },
+      {
+        "part": "right",
+        "model": "SSWORD.DDD",
+        "textures": [
+          "STEEL.JPG",
+          "=SWORD.PCX",
+          "LITESWIP.JPG",
+          "SHADSWRD.JPG"
+        ],
+        "colour": 16777215
+      }
+    ],
+    "not_interpreted": {}
+  }
+}

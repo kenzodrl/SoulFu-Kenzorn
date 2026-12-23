@@ -1,0 +1,138 @@
+{
+  "schema": "sfpipe-npc",
+  "version": 1,
+  "id": "CNKGRDS",
+  "name": "Town Guard",
+  "type": "guard",
+  "look": {
+    "class": "soldier",
+    "face": 0,
+    "parts": {
+      "legs": {
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DRED.PCX",
+          "DBLACK.JPG",
+          "SHADLEG0.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "chest": {
+        "model": "KZGUARDT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "STEEL.JPG",
+          "=ARMOR.PCX",
+          "SHADBOD1.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "arms": {
+        "model": "PLRARMS1.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "STEEL.JPG",
+          "BLACK.PCX",
+          "=ARMOR.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "pads": null,
+      "feet": null,
+      "head": {
+        "model": "PLRHEAD1.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": "#dd4e4e"
+      },
+      "hair": {
+        "model": "KZGUARDH.DDD",
+        "textures": [
+          "KZTOWN.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "eyes": {
+        "model": "PLREYES0.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "mouth": {
+        "model": "PLREARS5.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=FACE0.PCX"
+        ],
+        "colour": "#774e0f"
+      },
+      "rider": null,
+      "left": {
+        "model": "SHIELD.DDD",
+        "textures": [
+          "STEEL.JPG",
+          "RED.PCX",
+          "DSTEEL.JPG",
+          "=SHIELD1.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "right": {
+        "model": "SSWORD.DDD",
+        "textures": [
+          "STEEL.JPG",
+          "=SWORD.PCX",
+          "LITESWIP.JPG",
+          "SHADSWRD.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "left2": null,
+      "right2": null
+    }
+  },
+  "routine": [
+    {
+      "walk": {
+        "room": [
+          46,
+          -24
+        ]
+      }
+    },
+    {
+      "wait": 3
+    },
+    {
+      "walk": {
+        "room": [
+          49,
+          -26
+        ]
+      }
+    },
+    {
+      "wait": 3
+    }
+  ],
+  "talk": "Keep your weapons ready beyond these walls.",
+  "place": {
+    "room": "TOWN000",
+    "at": [
+      49,
+      -26
+    ],
+    "facing": "west"
+  }
+}

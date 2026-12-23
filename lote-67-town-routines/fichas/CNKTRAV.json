@@ -1,0 +1,123 @@
+{
+  "schema": "sfpipe-npc",
+  "version": 1,
+  "id": "CNKTRAV",
+  "name": "Traveler",
+  "type": "resident",
+  "look": {
+    "class": "soldier",
+    "face": 0,
+    "parts": {
+      "legs": {
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "DBLUE.PCX",
+          "SHADLEG0.JPG"
+        ],
+        "colour": "#084d7c"
+      },
+      "chest": {
+        "model": "KZWANDT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "DFLESH.PCX",
+          "=ARMOR.PCX",
+          "SHADTUN2.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "arms": {
+        "model": "PLRARMS6.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "=ARMOR.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "pads": null,
+      "feet": null,
+      "head": {
+        "model": "KZV6FACE.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR0.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": "#774e0f"
+      },
+      "hair": {
+        "model": "KZWANDHD.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "GBLACK.JPG",
+          "SHADMUMM.JPG",
+          "=FEATHER.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "eyes": {
+        "model": "KZV6EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "mouth": {
+        "model": "KZV6EAR.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "rider": null,
+      "left": null,
+      "right": null,
+      "left2": null,
+      "right2": null
+    }
+  },
+  "routine": [
+    {
+      "walk": {
+        "room": [
+          38,
+          5
+        ]
+      }
+    },
+    {
+      "wait": 8
+    },
+    {
+      "walk": {
+        "room": [
+          38,
+          12
+        ]
+      }
+    },
+    {
+      "wait": 6
+    }
+  ],
+  "talk": "A warm bed and a quiet road. That is all I need.",
+  "place": {
+    "room": "TOWN000",
+    "at": [
+      38,
+      12
+    ],
+    "facing": "south"
+  }
+}
