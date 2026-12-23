@@ -1,0 +1,61 @@
+// Diagnostic-only helpers: inspect the actual WAUTOMAP window and move the
+// SDL mouse to the original WMESSAGE map toggle or inside the rendered map.
+// The game still handles the normal mouse click; no test forcibly spawns it.
+static unsigned char *qa_minimap_find(const char *name,int *count) {
+    const unsigned char *script=kz_split_script(name);
+    unsigned char *found=NULL; *count=0;
+    for(int i=0;i<main_used_window_count;i++) {
+        const int id=main_window_order[i];
+        if(main_window_script_start[id]==script) {
+            found=main_window_data[id]; (*count)++;
+        }
+    }
+    return found;
+}
+static int qa_minimap_term(const char *t,int *value) {
+    if(strncmp(t,"map:",4)) return 0;
+    int count=0;
+    unsigned char *win=qa_minimap_find("WAUTOMAP",&count);
+    if(!strcmp(t,"map:count")) { *value=count; return 1; }
+    if(!win) { *value=-1; return 1; }
+    float at[2]; memcpy(at,win,sizeof at);
+    if(!strcmp(t,"map:x")) { *value=(int)(at[0]*100); return 1; }
+    if(!strcmp(t,"map:y")) { *value=(int)(at[1]*100); return 1; }
+    if(!strcmp(t,"map:camx")||!strcmp(t,"map:camy")) {
+        unsigned short p; memcpy(&p,win+(!strcmp(t,"map:camx")?14:16),2);
+        *value=p; return 1;
+    }
+    if(!strcmp(t,"map:centered")) {
+        const KzMiniMapLayout r=kz_split_map_layout();
+        *value=kz_split.active && count==1 &&
+            fabsf(at[0]-r.x)<.1f && fabsf(at[1]-r.y)<.1f &&
+            16.5f*r.scale<=virtual_y*.22f+.01f &&
+            15.f*r.scale<=virtual_x*.24f+.01f && r.scale<=script_window_scale;
+        return 1;
+    }
+    return 0;
+}
+static int qa_minimap_command(const char *word,const char *rest) {
+    int count=0;
+    float at[2];
+    if(!strcmp(word,"mapbutton")) {
+        unsigned char *win=qa_minimap_find("WMESSAGE",&count);
+        if(!win || count!=1) return 0;
+        memcpy(at,win,sizeof at);
+        const int sizex=(int)(virtual_x/script_window_scale)-1;
+        mouse_x=at[0]+(sizex-.5f)*script_window_scale;
+        mouse_y=at[1]+7.25f*script_window_scale;
+        return 1;
+    }
+    if(!strcmp(word,"mapinside")) {
+        unsigned char *win=qa_minimap_find("WAUTOMAP",&count);
+        float x,y;
+        if(!win || count!=1 || sscanf(rest,"%f %f",&x,&y)!=2) return 0;
+        memcpy(at,win,sizeof at);
+        const float s=kz_split.active?kz_split_map_layout().scale:script_window_scale;
+        mouse_x=at[0]+(x*15.f-7.5f)*s;
+        mouse_y=at[1]+(1.5f+y*15.f)*s;
+        return 1;
+    }
+    return 0;
+}

@@ -10,11 +10,11 @@ def screens(data, edit):
               ("UI_MODAL", 1), ("UI_HOLD", 2), ("UI_SKIP", 3), ("UI_PREFER", 4), ("UI_MEMORY", 5),
               ("UI_LISTEN", 6), ("UI_CONFIG", 7), ("UI_WAITPAD", 8), ("UI_MANUAL", 9), ("UI_PROMPT", 10),
               ("UI_RESET", 11), ("UI_DEFAULTS", 12), ("UI_NOTE", 13), ("UI_MARK", 14), ("UI_HELP", 15), ("UI_POPUP", 16),
-              ("UI_UNCAST", 17), ("UI_NAMING", 18),
+              ("UI_UNCAST", 17), ("UI_NAMING", 18), ("UI_EQUIP_LABEL", 21),
               # SystemGet(SYS_UINAV, command, key)
               ("UI_TAKE", 1), ("UI_PLAYER", 2), ("UI_DEVICE", 3), ("UI_NAME", 4), ("UI_REMEMBER", 5),
               ("UI_ANYKEY", 6), ("UI_PADNAME", 7), ("UI_OWNER", 8), ("UI_MENUKEY", 9), ("UI_UNUSEDPAD", 10),
-              ("UI_CANCEL", 11), ("UI_AXIS", 12), ("UI_USABLE", 14), ("UI_CASTER", 15), ("UI_ONLINE", 16), ("UI_HELD", 17), ("UI_ARRIVED", 18),
+              ("UI_CANCEL", 11), ("UI_AXIS", 12), ("UI_USABLE", 14), ("UI_CASTER", 15), ("UI_ONLINE", 16), ("UI_HELD", 17), ("UI_ARRIVED", 18), ("UI_BINDING_NAME", 21),
               # Actions
               ("ACT_UP", 0), ("ACT_DOWN", 1), ("ACT_LEFT", 2), ("ACT_RIGHT", 3), ("ACT_CONFIRM", 4),
               ("ACT_BACK", 5), ("ACT_MENU", 6), ("ACT_PREV", 7), ("ACT_NEXT", 8), ("ACT_DEL", 9), ("ACT_ALT", 10)))),

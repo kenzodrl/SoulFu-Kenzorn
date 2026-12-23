@@ -84,7 +84,10 @@ static void qa_split_tick(void) {
     }
 }
 
+#include "minimap.h"
+
 static int qa_split_term(const char *t, int *value) {
+    if(qa_minimap_term(t,value)) return 1;
     int a=0,b=0;
     if(!strcmp(t,"bench")) { *value=qa_bench.left; return 1; }
     if(!strcmp(t,"tick")) { *value=main_game_frame; return 1; }
@@ -138,6 +141,7 @@ static int qa_split_term(const char *t, int *value) {
     return 0;
 }
 static int qa_split_command(const char *word, const char *rest) {
+    if(qa_minimap_command(word,rest)) return 1;
     int p=0; float a=0,b=0;
     int w=0, h=0;
     if(!strcmp(word,"window") && sscanf(rest,"%d %d",&w,&h)==2) {

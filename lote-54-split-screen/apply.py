@@ -212,3 +212,89 @@ edit(data/"WFADER.SRC",
      ("button_two, 0.0, 8.2, 16.0, 1.9, StringLanguage(241)", "button_two, 0.0, 8.2+row, 16.0, 1.9, StringLanguage(241)"),
      ("button_one, 0.0, 10.1, 16.0, 1.9, StringLanguage(19)", "button_one, 0.0, 10.1+row, 16.0, 1.9, StringLanguage(19)"))
 print("Split Screen: engine and scripts patched")
+
+# Mixed input and mouse item transfer (split only). These commands are deliberately
+# outside the existing UI query range and do not change the classic Shared camera.
+edit(data/"DEFINE.TXT",
+     ("#define UI_HEIGHT                  20\n",
+      "#define UI_HEIGHT                  20\n"
+      "#define UI_SPLIT_ACTIVE            22\n#define UI_SPLIT_DRAGGING          23\n"
+      "#define UI_SPLIT_QUEUE             24\n#define UI_SPLIT_DROP_SLOT         25\n"
+      "#define UI_SPLIT_NOTE_DRAG         19\n#define UI_SPLIT_HOVER             20\n"))
+edit(src/"kz_nav.h",
+     ("static int kz_nav_cursor(void) { return !kz_nav_shown() && !kz_nav.quiet; }",
+      "static int kz_nav_cursor(void) {\n"
+      "    if(kz_split.active && !kz_nav.modal && kz_split.ui>=0) return kz_split.ui==kz_split.mouse;\n"
+      "    return !kz_nav_shown() && !kz_nav.quiet;\n"
+      "}"),
+     ("        if(!pads) kz_nav.quiet=0;\n",
+      "        if(!pads || kz_split_mouse_engaged()) {\n"
+      "            kz_nav.quiet=0;\n"
+      "            if(kz_split_mouse_engaged()) kz_nav.driver=KZ_NAV_MOUSE;\n"
+      "        }\n"),
+     ("        case KZ_SET_NAMING: kz_nav.naming=1+(value&3); break;\n",
+      "        case KZ_SET_NAMING: kz_nav.naming=1+(value&3); break;\n"
+      "        case 19: kz_split_note_drag(value); break;\n"
+      "        case 20: kz_split_note_hover(kz_nav.running,key,value); break;\n"),
+     ("        case KZ_GET_HEIGHT: return kz_split_height(key&(MAX_LOCAL_PLAYER-1));\n",
+      "        case KZ_GET_HEIGHT: return kz_split_height(key&(MAX_LOCAL_PLAYER-1));\n"
+      "        case 22: return kz_split.active;\n"
+      "        case 23: return kz_split.active && kz_split.drag_item>0 && mouse_down[0];\n"
+      "        case 24: return kz_split_queue_drop();\n"
+      "        case 25: return kz_split_drop_slot(kz_nav.running,key);\n"))
+edit(src/"soulfu.c",
+     ("    kz_nav_end();\n",
+      "    kz_nav_end();\n"
+      "    kz_split_finish_drag();\n"
+      "    if(kz_split.drag_item>0 && kz_split.drag_item<MAX_ITEM_TYPE)\n"
+      "        kz_split_draw_item_icon(item_type_icon[kz_split.drag_item],item_type_overlay[kz_split.drag_item]);\n"))
+edit(data/"WSTATUS.SRC",
+     ("""  // Swap items...
+  if(icon_drop)
+    if(mouseover)
+""", """  // Capture the actual slot under the mouse. This does not change the
+  // inventory until IconSwap validates the transaction.
+  if(mouseover && SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))
+    i = x*100
+    worked = y*100
+    SystemSet(SYS_UINAV, UI_SPLIT_HOVER, icon_index, (i&65535) | ((worked&65535)<<16))
+    if(SystemGet(SYS_UINAV, UI_SPLIT_DRAGGING, 0))
+      DrawHighlight(x-0.5, y-0.5, timer, 0x80DFFF)
+
+  // Swap items...
+  if(icon_drop)
+    i = SystemGet(SYS_UINAV, UI_SPLIT_DROP_SLOT, icon_index)
+    if((i && i == icon_index) || (!SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0) && mouseover))
+"""),
+     ("""      if(c)
+        if(RowIcon(icon_drag, x-1.0, y-1.0) == ITEM_NONE)
+          icon_drag = 0
+          icon_drop = FALSE
+""", """      if(c)
+        if(SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))
+          if(icon_drag < 224)
+            item_type = SystemGet(SYS_ITEMSLOT, self, icon_drag)
+          else
+            item_type = SystemGet(SYS_ITEMSLOT, binding, icon_drag)
+          if(item_type == ITEM_NONE)
+            icon_drag = 0
+            icon_drop = FALSE
+          else
+            // Draw once, above all viewports, after the window pass.
+            SystemSet(SYS_UINAV, UI_SPLIT_NOTE_DRAG, 0, item_type)
+        else
+          if(RowIcon(icon_drag, x-1.0, y-1.0) == ITEM_NONE)
+            icon_drag = 0
+            icon_drop = FALSE
+"""),
+     ("""        last_object = SystemGet(SYS_MOUSELASTOBJECT, 0, 0)
+        if(last_object != self)
+""", """        last_object = SystemGet(SYS_MOUSELASTOBJECT, 0, 0)
+        if(last_object && SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))
+          if(!SystemGet(SYS_UINAV, UI_SPLIT_QUEUE, 0))
+            // No highlighted inventory slot at release. Keep the item.
+            icon_drop = FALSE
+            BuzzerSound()
+            return FALSE
+        if(last_object != self)
+"""))

@@ -102,6 +102,9 @@ static int qa_nav_term(const char *t) {
                fabsf(virtual_x-screen_x*300.f/screen_y)<.01f;
     }
     if(!strcmp(t,"aim")) return enchant_cursor_active;
+    if(!strcmp(t,"dragicon")) return kz_split.drag_item;
+    if(!strcmp(t,"dragdrawn")) return kz_split.drag_drawn;
+    if(!strcmp(t,"mousequiet")) return kz_nav.quiet;
     if(sscanf(t,"note:%d:%d",&a,&b)==2) return kz_nav.note[a&3][b&15];
     if(sscanf(t,"config:%d",&a)==1) {
         unsigned char *e=sdf_find_filetype("CONFIG",SDF_FILE_IS_DAT);
@@ -109,6 +112,8 @@ static int qa_nav_term(const char *t) {
     }
     if(sscanf(t,"focuswin:%23s",name)==1) return kz_nav.has_focus && !strcmp(qa_nav_script_name(kz_nav.focus.win),name);
     if(sscanf(t,"down:%d:%d",&a,&b)==2) return player_device_button_pressed_copy[a][b];
+    if(sscanf(t,"equip-label:%d:%d",&a,&b)==2 && a>=0 && a<MAX_LOCAL_PLAYER && b>=0 && b<4) return kz_nav_equip_drawn[a][b];
+    if(sscanf(t,"equip-key:%d:%d",&a,&b)==2 && a>=0 && a<MAX_LOCAL_PLAYER && b>=0 && b<4) return kz_nav_equip_hash(kz_nav_binding_name(a,b));
     if(sscanf(t,"bind:%d:%d",&a,&b)==2) return player_device_button[a][b];
     if(sscanf(t,"type:%d",&a)==1) return player_device_type[a];
     if(sscanf(t,"menu:%d",&a)==1) return kz_nav_menu_key(a);
@@ -327,6 +332,7 @@ static void qa_nav(void) {
             else if(sscanf(a,"hero:%d+%d",&p,&y)==2 && qa_nav_hero(p)) qa_nav_hero(p)[y]=qa_nav_term(b);
             else if(sscanf(a,"herow:%d+%d",&p,&y)==2 && qa_nav_hero(p)) { unsigned short v=qa_nav_term(b); memcpy(qa_nav_hero(p)+y,&v,2); }
             else if(sscanf(a,"item:%d+%d",&p,&y)==2 && qa_nav_hero(p)) kz_item_set(qa_nav_hero(p),y,qa_nav_term(b));
+            else if(sscanf(a,"bind:%d:%d",&p,&y)==2 && p>=0 && p<MAX_LOCAL_PLAYER && y>=0 && y<4) player_device_button[p][y]=(unsigned short)qa_nav_term(b);
             else if(sscanf(a,"bag:%d",&p)==1 && qa_nav_hero(p)) for(int i=224;i<240;i++) kz_item_set(qa_nav_hero(p),i,qa_nav_term(b));
             else if(sscanf(a,"win:%23[^+]+%d",name,&y)==2 && qa_nav_window(name,0)) qa_nav_window(name,0)[y]=qa_nav_term(b);
             else qa_nav_fail("cannot set",a);

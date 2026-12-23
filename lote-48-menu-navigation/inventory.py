@@ -184,6 +184,14 @@ def inventory(data, edit):
     edit(data/"WSTATUS.SRC",
          ("                start_spawn = FALSE\n", "                start_spawn = FALSE\n                JustifyVertical(self, TRUE)\n"))
 
+    # Bindings above each of the four equipment slots, even for mouse
+    # players and empty slots. The renderer fits the actual configured key.
+    edit(data/"WSTATUS.SRC",
+         ('      CenterString(WHITE, 3.5, 0.0, StringLanguage(199))\n',
+          '      SystemSet(SYS_UINAV, UI_EQUIP_LABEL, player, 0)\n'),
+         ('      CenterString(WHITE, 3.5, 4.0, StringLanguage(200))\n',
+          '      SystemSet(SYS_UINAV, UI_EQUIP_LABEL, player, 1)\n'))
+
     # Long names stay inside the screen.
     edit(data/"WSTATUS.SRC", ("        MockText(x+1.5, y+4.0, NAME_STRING)\n", "        KZBAG.NameTag(self, x+1.5, y+4.0, NAME_STRING)\n"))
 

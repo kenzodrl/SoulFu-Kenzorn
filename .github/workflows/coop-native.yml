@@ -1,0 +1,57 @@
+name: Native integrated co-op regression
+on:
+  push:
+    branches: [integration/v0.38.3-coop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  minimap-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native game build
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build the actual patched source and test driver
+        run: python tools/asset-pipeline/native/build.py ../minimap-build
+      - name: Play native 2, 3 and 4 player scenarios
+        run: |
+          set -e
+          mkdir -p minimap-proof/scripts
+          for pair in 2:two 3:three 4:four; do
+            n=${pair%:*}
+            word=${pair#*:}
+            cat qa/nav/_$word.txt qa/nav/split-minimap$n.txt > minimap-proof/scripts/$n.txt
+            python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$n minimap-proof/scripts/$n.txt
+          done
+          for script in split-mixed split-equip-hints; do
+            python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$script qa/nav/$script.txt
+          done
+      - name: Retain actual PNGs and diagnostic logs
+        if: always()
+        run: |
+          mkdir -p minimap-evidence
+          git rev-parse HEAD > minimap-evidence/COMMIT.txt
+          cp ../minimap-build/build.log minimap-evidence/build.log || true
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          out=Path("minimap-evidence")
+          for n in (2,3,4,'split-mixed','split-equip-hints'):
+            root=Path("minimap-proof")/str(n)/"new"
+            for p in root.glob("*.bmp"):
+              Image.open(p).convert("RGB").save(out/f"{n}-{p.stem}.png")
+            for p in root.glob("*.log"):
+              (out/f"{n}-{p.name}").write_bytes(p.read_bytes())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-coop-evidence
+          path: minimap-evidence
+          retention-days: 30
