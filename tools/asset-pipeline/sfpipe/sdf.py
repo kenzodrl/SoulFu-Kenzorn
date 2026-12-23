@@ -5,6 +5,7 @@ The layout follows sdp/main.c and source/datafile.c: a 64 byte header, one
 a fixed number added to its bytes.
 """
 import hashlib
+import os
 import re
 from pathlib import Path
 
@@ -157,5 +158,8 @@ def write_archive(source, path):
         offset += len(raw)
     count = f'{len(names)} files'.encode().ljust(16, b' ')
     head = RULE + b'SOULFU DATA FILE' + count + RULE
-    Path(path).write_bytes(head + _shift_index(b''.join(index), 1) + RULE
-                           + b''.join(data))
+    # Whole or not at all, also when two commands pack the same tree.
+    part = Path(f'{path}.{os.getpid()}.part')
+    part.write_bytes(head + _shift_index(b''.join(index), 1) + RULE
+                     + b''.join(data))
+    os.replace(part, path)

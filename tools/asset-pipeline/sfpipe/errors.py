@@ -53,6 +53,11 @@ CODES = {
     'E_NATIVE': 'the game itself refused the asset in the native preview',
     'E_GAMEPLAY': 'a room edit changes collision, objects, walls, waypoints or '
     'the header, and that was not allowed',
+    'E_NPC': 'a field of the definition of a resident or object is wrong',
+    'E_PERMIT': 'the definition changes how the game plays, and that was not '
+    'allowed',
+    'E_SCRIPT': 'a script did not compile, or does not come from this tool',
+    'E_PLACE': 'nobody can stand or walk there, or it would block the way',
     'E_PATCH': 'the patch file is damaged or was made for another version',
     'E_MANIFEST': 'the staging manifest is not valid or was changed by hand',
 }

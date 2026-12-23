@@ -4,7 +4,8 @@
 SOURCE is a datafile.sdf or a datadir folder and is never written. Results are
 JSON on the standard output. Exit code: 0 done, 1 a check found a problem,
 2 refused, with "[E_CODE] reason" on the error output. See
-docs/ASSET-PIPELINE.md, and docs/MAP-PIPELINE.md for rooms.
+docs/ASSET-PIPELINE.md, docs/MAP-PIPELINE.md for rooms, and docs/NPC-PIPELINE.md
+for residents, conversations and objects.
 """
 import argparse
 import atexit
@@ -15,7 +16,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from sfpipe import (errors, flow, inventory, patch, room_import, sdf, srf,
+from sfpipe import (errors, flow, inventory, npc, patch, room_import, sdf, srf,
                     staging)
 from sfpipe.errors import AssetError
 from sfpipe.glb_import import Options
@@ -208,6 +209,15 @@ def do_stage(args):
                 room_import.guard(srf.decode(there.read(name), name),
                                   srf.decode(raw, name), allowed(args), there,
                                   name)
+            if name.endswith('.SRC'):
+                staging.check_asset(name, raw, there.read(name)
+                                    if name in there else None, there)
+                missing = set(staging.permissions(name, raw)) - \
+                    set(allowed(args))
+                if missing:
+                    raise AssetError('E_PERMIT', f'{name}: ' + ', '.join(
+                        f'--allow {w} (it {npc.ALLOW[w]})'
+                        for w in sorted(missing)))
             done.append(stage.apply(name, raw, 'apply'))
         show({'applied': done})
     elif args.action == 'status':
@@ -256,12 +266,108 @@ def do_patch(args):
         show({**patch.in_place(data, target, back, allowed(args)),
               'written_to': str(target)})
     elif (target / 'manifest.json').is_file():
-        show({**patch.to_stage(data, staging.Stage(target), back,
-                               allowed(args)), 'test_tree': str(target)})
+        stage = staging.Stage(target)
+        report = patch.to_stage(data, stage, back, allowed(args))
+        if any(f['name'].endswith('.SRC') for f in data['files']) and \
+                not back:
+            report['next'] = f'sfassets.py npc compile --stage {target}'
+        show({**report, 'test_tree': str(target)})
     else:
         raise AssetError('E_PROTECTED', f'{target}: is not a test tree; make '
                          'one with "stage new", or say --in-place to write '
                          'into this datadir')
+
+
+def do_npc(args):
+    from sfpipe import npc_game, npc_view
+    action, words = args.action, args.words
+    if action == 'types':
+        show({'types': npc.TYPES, 'allow': npc.ALLOW,
+              'classes': npc.CLASSES, 'colours': npc.COLOURS,
+              'hair': npc.HAIR, 'do': npc.ACTS, 'pose': npc.POSES,
+              'mark': npc.MARKS, 'conditions': list(npc.CONDITIONS)})
+        return 0
+    if action == 'new':
+        if len(words) != 2:
+            raise AssetError('E_UNSUPPORTED', 'npc new TYPE FILE.json')
+        show({'definition': npc.start(*words), 'next': 'change it, then '
+              '"npc check"'})
+        return 0
+    stage = staging.Stage(args.stage) if args.stage else None
+    if stage is None and not args.source:
+        raise AssetError('E_UNSUPPORTED', f'npc {action}: give --stage with '
+                         'a test tree (or --source for "check" and "faces")')
+    source = stage.source() if stage else source_of(args.source)
+    if stage is None and action not in ('check', 'faces'):
+        raise AssetError('E_UNSUPPORTED', f'npc {action}: needs --stage, the '
+                         'game itself is never changed')
+    if action == 'compile':
+        show({'compiled': npc_game.compile_stage(stage, args.compiler)})
+        return 0
+    if action == 'faces':
+        archive = archive_of(args.stage or args.source)
+        show({'pictures': [npc_view.looks(
+            source, archive, preview_program(args), args.out or '.', w)
+            for w in words or npc.CLASSES]})
+        return 0
+    if action == 'edit':
+        from sfpipe import npc_page
+        folder = Path(words[0] if words else '.')
+        npc_page.serve(folder, stage, args)
+        return 0
+    if not words:
+        raise AssetError('E_UNSUPPORTED', f'npc {action}: name the '
+                         'definitions (.json)')
+    game, found = npc.Game(source), []
+    for path in words:
+        found.append(npc.load(path, game, allowed(args)))
+    npc.together(found)
+    if action == 'check':
+        from sfpipe import npc_script
+        report = []
+        for d in found:
+            npc_game.taken(source, d['id'])
+            made = {'id': d['id'], 'needs': d['needs'],
+                    'script_bytes': len(npc_script.write(d))}
+            report.append(made)
+        show({'checked': report, 'problems': []})
+    elif action == 'build':
+        report = npc_game.build(found, stage, args.compiler, args.replace)
+        if args.out:
+            folder = flow.out_folder(args.out)
+            for m in report:
+                there = stage.source().read(m['script']['name'])
+                (folder / m['script']['name']).write_bytes(there)
+                flow.write_json(folder / f'{m["id"]}.npc.json', m)
+        show({'built': report})
+    elif action == 'place':
+        rooms = [r.upper().removesuffix('.SRF') + '.SRF' for r in args.room]
+        show({'placed': {d['id']: npc_game.place(d, stage, rooms or None)
+                         for d in found}})
+    elif action == 'preview':
+        folder, report = flow.out_folder(args.out or 'npc-preview'), {}
+        archive = archive_of(args.stage)
+        for d in found:
+            if f'{d["id"]}.RUN' not in source:
+                raise AssetError('E_MISSING', f'{d["id"]}: build it first')
+            place = folder / d['id']
+            report[d['id']] = npc_view.alone(
+                d, archive, preview_program(args), place, args.size,
+                args.blender)
+            for p in d['place'][:1]:
+                there = srf.decode(source.read(p['room']), p['room'])
+                if any(t.name == f'{d["id"]}.RUN' for g in there.groups
+                       for t in g):
+                    report[d['id']]['in_room'] = npc_view.film(
+                        d, p, archive, preview_program(args), place)
+        show(report)
+    else:
+        program = args.program or os.environ.get('SFPIPE_PLAY') or \
+            Path(preview_program(args)).with_name('sfplay')
+        show({d['id']: npc_view.trial(
+            d, stage, program, flow.out_folder(args.out or 'npc-play')
+            / d['id'], args.players, args.script, args.at) for d in found})
+    return 0
 
 
 def do_preview(args):
@@ -435,7 +541,8 @@ def arguments():
     p.add_argument('words', nargs='*')
     p.add_argument('--allow', action='append', default=[], metavar='WHAT',
                    help='for rooms: accept a change of '
-                   + ', '.join(room_import.ALLOW))
+                   + ', '.join(room_import.ALLOW) + '; for scripts: '
+                   + ', '.join(npc.ALLOW))
     p = add('patch', do_patch, 'One file with an edit: make, show, check, '
             'apply, revert')
     p.add_argument('action', choices=('make', 'show', 'check', 'apply',
@@ -449,7 +556,38 @@ def arguments():
                    'plain datadir instead of a test tree')
     p.add_argument('--allow', action='append', default=[], metavar='WHAT',
                    help='for rooms: accept a change of '
-                   + ', '.join(room_import.ALLOW))
+                   + ', '.join(room_import.ALLOW) + '; for scripts: '
+                   + ', '.join(npc.ALLOW))
+    p = add('npc', do_npc, 'Residents, conversations and objects: new, types, '
+            'faces, check, build, place, preview, play, compile, edit')
+    p.add_argument('action', choices=('new', 'types', 'faces', 'check',
+                                      'build', 'place', 'preview', 'play',
+                                      'compile', 'edit'))
+    p.add_argument('words', nargs='*', help='definitions (.json); new: TYPE '
+                   'FILE; faces: classes; edit: a folder')
+    p.add_argument('--stage', help='test tree to read and write')
+    p.add_argument('--source', help='the game, only to check')
+    p.add_argument('--out', help='folder for scripts, manifests or pictures')
+    p.add_argument('--allow', action='append', default=[], metavar='WHAT',
+                   help='accept that it changes the game: '
+                   + ', '.join(npc.ALLOW))
+    p.add_argument('--replace', action='store_true', help='build: put a new '
+                   'version over the one in the test tree')
+    p.add_argument('--room', action='append', default=[], help='place: only '
+                   'in this room')
+    p.add_argument('--compiler', help='ssc of a build of the game')
+    p.add_argument('--program', help='sfpreview; for play: sfplay')
+    p.add_argument('--size', type=int, default=256)
+    p.add_argument('--blender', action='store_true', help='preview: also the '
+                   'edit file and its pictures')
+    p.add_argument('--players', type=int, default=1, choices=(1, 2))
+    p.add_argument('--script', help='play: another list of steps, see '
+                   'native/npc_play.h')
+    p.add_argument('--at', type=lambda t: [float(x) for x in t.split(',')],
+                   help='play: X,Y in the first town for a resident of '
+                   'another room')
+    p.add_argument('--port', type=int, default=8061, help='edit: port of the '
+                   'page, only for this computer')
     p = add('preview', do_preview, 'Pictures from the game, or from a .blend')
     p.add_argument('target', help='model, character script or .blend file')
     p.add_argument('out')

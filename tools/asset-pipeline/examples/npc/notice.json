@@ -1,0 +1,23 @@
+{
+ "schema": "sfpipe-npc",
+ "version": 1,
+ "id": "CNNOTICE",
+ "name": "Letter box",
+ "type": "object",
+ "note": "A thing to use, with the box of the cave town.",
+ "look": {"model": "MAILBX00", "textures": ["MAILBOX"]},
+ "talk": {
+  "range": 4,
+  "pages": {
+   "read": {
+    "text": "Lost: one wuff pup, brown ears.",
+    "choices": [
+     {"text": "How does this work?", "go": "help"},
+     {"text": "Leave it alone"}
+    ]
+   },
+   "help": {"text": "Anyone may pin a note here. The guard reads them every evening."}
+  }
+ },
+ "place": {"room": "TOWN000", "at": [14, -12], "facing": "south"}
+}

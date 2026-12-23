@@ -4,7 +4,8 @@ A patch keeps, for every asset, the hash before and after and only the bytes
 that differ, old and new. So it fits exactly one version of a file, gives
 exactly one result, and works backwards without a backup. The same edit makes
 the same patch, byte by byte: there is no date and no path in it. Needs
-neither Blender nor the GLB.
+neither Blender nor the GLB. Scripts travel as SRC: the RUN is made again
+from it by "npc compile" or by the build of the game.
 """
 import base64
 import binascii
@@ -18,7 +19,8 @@ from .sdf import sha256
 
 SCHEMA, VERSION = 'sfpipe-patch', 1
 JOIN = 12               # shorter equal runs are kept inside one edit
-ORDER = {'PCX': 0, 'JPG': 0, 'DDD': 1, 'SRF': 2}    # rooms name the others
+# Every file comes after the ones that it names.
+ORDER = {'PCX': 0, 'JPG': 0, 'DDD': 1, 'SRC': 2, 'SRF': 3}
 
 
 class Overlay:
@@ -99,11 +101,14 @@ def make(before, after, names=(), title=''):
         n for n in sorted(set(before.names()) | set(after.names()))
         if n not in before or n not in after
         or before.read(n) != after.read(n)]
+    names = [n for n in names if not n.endswith('.RUN')
+             or n[:-4] + '.SRC' not in names]
     files = []
     for name in sorted(names, key=lambda n: (ORDER.get(n[-3:], 9), n)):
         if name.rsplit('.', 1)[-1] not in ORDER:
             raise AssetError('E_UNSUPPORTED', f'{name}: a patch holds rooms, '
-                             'models and textures; name the assets to take')
+                             'models, textures and scripts of "npc"; name '
+                             'the assets to take')
         old = before.read(name) if name in before else None
         if name not in after:
             raise AssetError('E_UNSUPPORTED', f'{name}: a patch does not '
@@ -124,13 +129,16 @@ def make(before, after, names=(), title=''):
             effect = room_import.model_effect(before, after, name)
             if effect:
                 entry['rooms'] = effect
+        if name.endswith('.SRC'):
+            entry['allowed'] = staging.permissions(name, new)
         files.append(entry)
     if not files:
         raise AssetError('E_PATCH', 'the two sources are the same')
     data = {'schema': SCHEMA, 'version': VERSION, 'title': title,
             'needs': sorted({k for f in files for k in f.get(
                 'room', {}).get('gameplay', {})} | {
-                    'collision' for f in files if 'rooms' in f}),
+                    'collision' for f in files if 'rooms' in f} | {
+                        w for f in files for w in f.get('allowed', ())}),
             'files': files}
     return {**data, 'sha256': _digest(data)}
 
@@ -240,6 +248,11 @@ def results(data, source, back=False):
         if raw is not None:
             staging.check_asset(name, raw, source.read(name)
                                 if name in source else None, after)
+            # The header of a script tells what it may do, not the patch.
+            if name.endswith('.SRC') and not back and not set(
+                    staging.permissions(name, raw)) <= set(data['needs']):
+                raise AssetError('E_PATCH', f'{name}: may do more than the '
+                                 'patch says')
     return out
 
 
@@ -249,7 +262,7 @@ def check(data, source, back=False, allow=None):
     if allow is not None and not back:
         missing = sorted(set(data['needs']) - set(allow))
         if missing:
-            raise AssetError('E_GAMEPLAY', 'the patch changes how a room '
+            raise AssetError('E_GAMEPLAY', 'the patch changes how the game '
                              'plays: ' + ', '.join(missing) + '; allow it '
                              'with ' + ' '.join(f'--allow {m}'
                                                 for m in missing))
@@ -272,10 +285,12 @@ def to_stage(data, stage, back=False, allow=()):
                 raise AssetError('E_PATCH', f'{f["name"]}: the last change in '
                                  'this test tree is another one')
         for f in reversed(data['files']):
+            run = f['name'][:-4] + '.RUN'
+            if f['name'].endswith('.SRC') and run in last:
+                stage.undo(last[run])
             stage.undo(last[f['name']])
         return report
-    for name, raw in out.items():
-        stage.apply(name, raw, f'patch {data["title"]}'.strip())
+    stage.apply_all(out, f'patch {data["title"]}'.strip())
     return report
 
 

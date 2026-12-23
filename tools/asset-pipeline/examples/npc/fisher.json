@@ -1,0 +1,43 @@
+{
+ "schema": "sfpipe-npc",
+ "version": 1,
+ "id": "CNFISHER",
+ "name": "Hungry Wilbur",
+ "type": "quest",
+ "note": "A test quest: asks for a fish, remembers it, and pays once. Needs --allow items.",
+ "look": {
+  "class": "mystic",
+  "face": 4,
+  "hair": "white",
+  "body_colour": "teal",
+  "limb_colour": "sand"
+ },
+ "flags": {"accepted": 0, "delivered": 1},
+ "routine": "stand",
+ "talk": {
+  "start": [
+   {"if": {"flag": "delivered"}, "go": "thanks"},
+   {"if": {"flag": "accepted"}, "go": "waiting"},
+   {"go": "ask"}
+  ],
+  "pages": {
+   "ask": {
+    "text": "My pole broke and I am starving. Would you bring me a fish? The water behind the first gate is full of them.",
+    "choices": [
+     {"text": "I will", "set": "accepted", "go": "waiting"},
+     {"text": "Not now"}
+    ]
+   },
+   "waiting": {
+    "text": "Did you find a fish for me?",
+    "choices": [
+     {"text": "Here it is", "if": {"has": "FISH"}, "take": "FISH", "set": "delivered", "give": "HEAL", "go": "thanks"},
+     {"text": "Still looking"},
+     {"text": "I give up", "clear": "accepted"}
+    ]
+   },
+   "thanks": {"text": "Best fish I ever ate. That potion was all I had, so be careful out there!"}
+  }
+ },
+ "place": {"room": "TOWN000", "at": [-3, -20], "facing": "north"}
+}

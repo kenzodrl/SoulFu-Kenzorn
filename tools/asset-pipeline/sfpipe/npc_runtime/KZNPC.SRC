@@ -1,0 +1,417 @@
+// Shared parts of the residents and objects made by "sfassets.py npc".
+// Nothing here gives experience, items or money, and nothing joins a player.
+//
+// Private bytes of the character: 218-219 and 220-221 are the post in the
+// world, 222 is its direction, 223 the look variant.
+// aistate is the step of the routine, aimode is 1 once the post is known,
+// charge counts the ticks or the repeats of the step.
+
+//-----------------------------------------------------------------------
+// The first lines of every Spawn().  height and boxsize come after it...
+int Setup(int self)
+  FileWriteByte(self, 223, self.eqcol01>>5)
+  self.team = TEAM_NEUTRAL
+  self.flags = CHAR_GRAVITY_ON | CHAR_NO_COLLISION | CHAR_NO_BACKSTAB
+  self.sflags = SCRIPT_NO_KNOCK_OUT | SCRIPT_NO_PETRIFY | SCRIPT_NO_POISON
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.vflags = VIRTUE_FLAG_NO_DROWN
+  self.level = 1
+  self.hitsmax = 255
+  self.hits = 255
+  self.hitstap = 0
+  self.str = 1
+  self.dex = 4
+  self.int = 1
+  self.manamax = 0
+  self.mana = 0
+  self.expgive = 0
+  self.money = 0
+  self.keys = 0
+  self.owner = 65535
+  self.target = 65535
+  self.vspin = 768
+  self.aitimer = 1
+  self.timer = 1
+  self.aimode = 0
+  self.aistate = 0
+  self.charge = 0
+  self.gotox = self.x
+  self.gotoy = self.y
+  return TRUE
+
+// Every tick of a resident that nobody can hurt...
+int Keep(int self)
+  self.intimer = 1000
+  self.hits = self.hitsmax
+  self.hitstap = 0
+  self.expgive = 0
+  self.bflags = 0
+  self.eaction = 1
+  return TRUE
+
+// Damage only undoes itself...
+int Shrug(int self)
+  self.hits = self.hitsmax
+  self.hitstap = 0
+  self.intimer = 1000
+  self.dmtimer = 0
+  if(self.daction == ACTION_KNOCK_OUT || self.daction == ACTION_STUN)
+    self.daction = ACTION_STAND
+  return TRUE
+
+//-----------------------------------------------------------------------
+// Rooms are turned before they are used, so the post is only known in the
+// first tick of the AI and not in Spawn()...
+int Home(int self)
+  int n
+  if(self.aimode)
+    return TRUE
+  n = (self.x*128.0)+32768.0
+  FileWriteByte(self, 218, n>>8)
+  FileWriteByte(self, 219, n&255)
+  n = (self.y*128.0)+32768.0
+  FileWriteByte(self, 220, n>>8)
+  FileWriteByte(self, 221, n&255)
+  n = self.spin
+  FileWriteByte(self, 222, ((n+128)>>8)&255)
+  self.aimode = 1
+  return TRUE
+
+float HomeX(int self)
+  int n
+  n = (FileReadByte(self, 218)<<8)|FileReadByte(self, 219)
+  return ((n-32768)*0.0078125)
+
+float HomeY(int self)
+  int n
+  n = (FileReadByte(self, 220)<<8)|FileReadByte(self, 221)
+  return ((n-32768)*0.0078125)
+
+//-----------------------------------------------------------------------
+int Next(int self, int step)
+  self.aistate = step
+  self.charge = 0
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.aitimer = 1
+  return TRUE
+
+// Walk to a place, in feet in front of the post and to its right.  Gives up
+// after some ticks, so nobody pushes against a wall forever...
+int Walk(int self, float front, float right, int ticks, int step)
+  float angle, c, s, tx, ty, dx, dy, dist, h
+  angle = FileReadByte(self, 222)*1.40625
+  s = sin(angle)
+  c = sin(angle+90.0)
+  tx = HomeX(self) + (c*front) + (s*right)
+  ty = HomeY(self) + (s*front) - (c*right)
+  dx = tx-self.x
+  dy = ty-self.y
+  dist = dx*dx + dy*dy
+  self.charge = self.charge+1
+  if(dist < 0.6 || self.charge > ticks)
+    Next(self, step)
+    return TRUE
+  // Look one step ahead: no pits, ledges, water or lava...
+  dist = sqrt(dist)
+  h = RoomHeightXY(self.x+(dx/dist*1.5), self.y+(dy/dist*1.5))
+  if(h > self.floorz+1.6 || h < self.floorz-1.6)
+    Next(self, step)
+    return TRUE
+  self.daction = ACTION_STAND
+  self.gotox = tx
+  self.gotoy = ty
+  self.aitimer = 8
+  return TRUE
+
+// Turn on the spot.  0 is the direction of the post, 64 is a quarter left.
+// TRUE when it is done...
+int Turn(int self, int turn, int step)
+  int n
+  n = ((FileReadByte(self, 222)+turn)<<8)-self.spin
+  n = n&65535
+  self.gotox = self.x
+  self.gotoy = self.y
+  if(n < 900 || n > 64636)
+    self.spin = self.spin+n
+    Next(self, step)
+    return TRUE
+  if(n < 32768)
+    self.spin = self.spin+768
+  else
+    self.spin = self.spin-768
+  self.aitimer = 1
+  return FALSE
+
+// Nothing to do: be at the post, and look its way...
+int Stand(int self)
+  float dx, dy
+  dx = self.x-HomeX(self)
+  dy = self.y-HomeY(self)
+  if((dx*dx) + (dy*dy) > 1.0)
+    return Walk(self, 0.0, 0.0, 400, 0)
+  if(Turn(self, 0, 0))
+    self.aitimer = 20
+  return TRUE
+
+int Wait(int self, int ticks, int step)
+  Next(self, step)
+  self.aitimer = ticks
+  return TRUE
+
+// An animation, some times.  It is only shown: no weapon and no spell...
+int Act(int self, int action, int ticks, int times, int step)
+  self.gotox = self.x
+  self.gotoy = self.y
+  if(self.charge >= times)
+    Next(self, step)
+    return TRUE
+  self.charge = self.charge+1
+  if(self.action == ACTION_STAND || self.action == ACTION_WALK)
+    self.action = action
+    self.daction = ACTION_STAND
+  self.aitimer = ticks
+  return TRUE
+
+// Hold a pose, such as sitting...
+int Pose(int self, int action, int ticks, int step)
+  self.gotox = self.x
+  self.gotoy = self.y
+  if(self.charge)
+    self.action = ACTION_STAND
+    self.daction = ACTION_STAND
+    Next(self, step)
+    return TRUE
+  self.charge = 1
+  self.action = action
+  self.daction = action
+  self.aitimer = ticks
+  return TRUE
+
+int Emote(int self, int image, int step)
+  int child
+  child = PEXCLAIM.Effect(self.x, self.y, self.z-0.5+(self.height), 2.0, FALSE)
+  if(child)
+    child.image = image
+  Next(self, step)
+  return TRUE
+
+//-----------------------------------------------------------------------
+// One window per player, bound to that player's character.  It keeps the
+// page and the choice, so players never share a conversation...
+// open: 0 asks first, 1 starts when a player comes near.
+int Watch(int self, int open, int range)
+  int i, index, hero, panel, child
+  float dx, dy, dz
+  i = 0
+  while(i < 4)
+    index = SystemGet(SYS_LOCALPLAYER, i, 0)
+    hero = FindByIndex(index)
+    if(hero)
+      if(hero.hits > 0)
+        dx = hero.x-self.x
+        dy = hero.y-self.y
+        dz = hero.z-self.z
+        if((dx*dx + dy*dy) < (range*range*0.25) && dz > -3.0 && dz < 3.0)
+          child = FindWindow(index, "FILE:KZTALK.RUN")
+          if(child)
+            // Between two residents, the nearer one is the one to talk to...
+            if(KZTALK.Yields(child, hero, self))
+              KZTALK.Start(child, self, i, index, open, range)
+          else
+            panel = FindWindow(index, "FILE:WSTATUS.RUN")
+            if(panel)
+              if(!FileReadByte(panel, 43) && !FileReadByte(panel, 23))
+                child = Spawn(WINDOW, panel.x, 260.0, 0.0, "FILE:KZTALK.RUN")
+                if(child)
+                  KZTALK.Start(child, self, i, index, open, range)
+    i++
+  return TRUE
+
+// The window calls this while it talks: stop, and look at the first listener...
+int Listen(int self, int hero)
+  float dx, dy, side
+  if(self.aitimer == 0)
+    return FALSE
+  if(self.aitimer < 20)
+    self.aitimer = 20
+  self.gotox = self.x
+  self.gotoy = self.y
+  if(!FindByIndex(self.target))
+    self.target = FindIndex(hero)
+  if(self.target != FindIndex(hero))
+    return FALSE
+  if(self.vspin == 0 || self.action != ACTION_STAND)
+    return FALSE
+  dx = hero.x-self.x
+  dy = hero.y-self.y
+  side = (self.frontx*dy) - (self.fronty*dx)
+  if((self.frontx*dx) + (self.fronty*dy) < 0.0)
+    if(side < 0.0)
+      self.spin = self.spin-768
+    else
+      self.spin = self.spin+768
+  else
+    if(side > 0.3)
+      self.spin = self.spin+384
+    if(side < -0.3)
+      self.spin = self.spin-384
+  return TRUE
+
+//-----------------------------------------------------------------------
+// States of a quest.  Every state has a hidden KZFLAG in the room.  A state
+// that is on is stored as "defeated" in the map, the native memory of rooms.
+int FindFlag(int number)
+  int i, flag
+  i = 0
+  while(i < MAX_CHARACTER)
+    flag = FindByIndex(i)
+    if(flag)
+      if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:KZFLAG.RUN")
+        if((flag.eqcol01>>5) == number)
+          return flag
+    i++
+  return NULL
+
+// A state without its KZFLAG counts as on, so a damaged room never pays twice...
+int IsOn(int number)
+  int flag
+  flag = FindFlag(number)
+  if(flag)
+    return (flag.aistate)
+  return TRUE
+
+int TurnOn(int number)
+  int flag
+  flag = FindFlag(number)
+  if(flag)
+    if(flag.aistate == 0)
+      flag.aistate = 1
+      FileWriteByte(flag, 218, FileReadByte(flag, 249))
+      SystemSet(SYS_MAPOBJECTDEFEATED, 0, 0, FindIndex(flag))
+      return TRUE
+  return FALSE
+
+int TurnOff(int number)
+  int flag
+  flag = FindFlag(number)
+  if(flag)
+    if(flag.aistate)
+      flag.aistate = 0
+      FileWriteByte(flag, 249, FileReadByte(flag, 218))
+      return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
+// Only the bag counts.  Worn equipment is never taken...
+int Held(int hero, int item)
+  int slot, n
+  slot = 224
+  n = 0
+  while(slot < 240)
+    if(SystemGet(SYS_ITEMSLOT, hero, slot) == item)
+      n++
+    slot++
+  return n
+
+int Take(int hero, int item, int count)
+  int slot
+  if(Held(hero, item) < count)
+    return FALSE
+  slot = 224
+  while(slot < 240 && count > 0)
+    if(SystemGet(SYS_ITEMSLOT, hero, slot) == item)
+      SystemSet(SYS_ITEMSLOT, hero, slot, ITEM_NONE)
+      count--
+    slot++
+  return TRUE
+
+int Free(int hero)
+  return Held(hero, ITEM_NONE)
+
+int Show(int hero, int item)
+  PITEM.Effect(hero, item, hero.x, hero.y, hero.z+2.5)
+  PlayMegaSound("FILE:COLLECT.RAW", 256, 255, 128, NULL)
+  return TRUE
+
+// Into the first free place of the bag.  The caller asked Free() before...
+int Give(int hero, int item, int count)
+  int slot
+  slot = 224
+  while(slot < 240 && count > 0)
+    if(SystemGet(SYS_ITEMSLOT, hero, slot) == ITEM_NONE)
+      SystemSet(SYS_ITEMSLOT, hero, slot, item)
+      count--
+    slot++
+  Show(hero, item)
+  return TRUE
+
+//-----------------------------------------------------------------------
+// What a page shows, see KZTALK for the fields of the window...
+int Page(int panel, int name)
+  panel.stat03l = 0
+  panel.stat04h = 0
+  panel.stat06l = 255
+  panel.stat07h = FALSE
+  StringClear(String(0))
+  StringAppend(String(0), name, 64)
+  return TRUE
+
+int Say(int panel, int words)
+  int line
+  line = String(1+panel.stat03l)
+  StringClear(line)
+  StringAppend(line, words, 64)
+  panel.stat03l = panel.stat03l+1
+  return TRUE
+
+int Choice(int panel, int words, int number)
+  int line
+  line = String(6+panel.stat04h)
+  StringClear(line)
+  StringAppend(line, words, 64)
+  if(panel.stat04h == 0)
+    panel.stat07l = number
+  if(panel.stat04h == 1)
+    panel.stat08h = number
+  if(panel.stat04h == 2)
+    panel.stat08l = number
+  if(panel.stat04h == 3)
+    panel.stat09h = number
+  panel.stat04h = panel.stat04h+1
+  return TRUE
+
+//-----------------------------------------------------------------------
+// Walk behind the nearest player.  There is no owner: it never counts as a
+// companion, takes no orders, fights nobody and stays in its room...
+int Follow(int self)
+  int i, hero, best
+  float dx, dy, dist, near, h
+  best = NULL
+  near = 400.0
+  i = 0
+  while(i < 4)
+    hero = FindByIndex(SystemGet(SYS_LOCALPLAYER, i, 0))
+    if(hero)
+      dx = hero.x-self.x
+      dy = hero.y-self.y
+      dist = dx*dx + dy*dy
+      if(hero.hits > 0 && dist < near)
+        near = dist
+        best = hero
+    i++
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.aitimer = 8
+  if(best == NULL || near < 12.0)
+    return FALSE
+  near = sqrt(near)
+  dx = (best.x-self.x)/near
+  dy = (best.y-self.y)/near
+  h = RoomHeightXY(self.x+(dx*1.5), self.y+(dy*1.5))
+  if(h > self.floorz+1.6 || h < self.floorz-1.6)
+    return FALSE
+  self.daction = ACTION_STAND
+  self.gotox = best.x
+  self.gotoy = best.y
+  return TRUE

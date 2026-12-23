@@ -349,7 +349,7 @@ def verify_source(source, names=()):
     """Decode and check every model and texture of a source."""
     bad, count = {}, 0
     for name in [full_name(source, n) for n in names] or source.names():
-        if name.rsplit('.', 1)[1] not in staging.EDITABLE:
+        if name.rsplit('.', 1)[1] not in staging.CHECKED:
             continue
         count += 1
         try:
@@ -364,7 +364,7 @@ def verify_source(source, names=()):
 def verify_round_trip(source, names=(), jobs=1):
     """Export and import without an edit; nothing may change."""
     names = [full_name(source, n) for n in names] or sorted(
-        n for n in source.names() if n.rsplit('.', 1)[1] in staging.EDITABLE)
+        n for n in source.names() if n.rsplit('.', 1)[1] in staging.CHECKED)
     if jobs > 1 and len(names) > 50:
         with ProcessPoolExecutor(jobs) as pool:
             parts = list(pool.map(_share, [(source.path, names[i::jobs])

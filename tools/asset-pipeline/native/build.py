@@ -90,8 +90,38 @@ def add_preview(tree, log):
        tree, log)
 
 
+def more_words():
+    """qa/nav.h with the words of npc_play.h, for the private copy only."""
+    source = (REPO / 'qa/nav.h').read_text()
+    for old, new in (
+            ('static int qa_nav_term(const char *t) {\n',
+             'static int sf_npc_term(const char *t, int *out);\n'
+             'static int sf_npc_word(const char *word, const char *rest);\n'
+             'static void sf_npc_watch(void);\n'
+             'static int qa_nav_term(const char *t) {\n'),
+            ('    qa_nav_fail("unknown term",t);\n',
+             '    if(sf_npc_term(t,&a)) return a;\n'
+             '    qa_nav_fail("unknown term",t);\n'),
+            ('    if(wait>0) { wait--; return; }\n',
+             '    sf_npc_watch();\n    if(wait>0) { wait--; return; }\n'),
+            ('        if(!strcmp(word,"mark")) {\n',
+             '        if(!strcmp(word,"mark")) {\n'
+             '            memset(sf_npc_far,0,sizeof sf_npc_far);\n'),
+            ('        qa_nav_fail("unknown command",line);\n',
+             '        if(sf_npc_word(word,rest)) continue;\n'
+             '        qa_nav_fail("unknown command",line);\n')):
+        if source.count(old) != 1:
+            sys.exit(f'qa/nav.h changed: {old.strip()!r} not found once')
+        source = source.replace(old, new)
+    source = source.replace('static int qa_nav_line,', 'static float '
+                            'sf_npc_far[MAX_CHARACTER];\n'
+                            'static int qa_nav_line,', 1)
+    return source + '\n' + (HERE / 'npc_play.h').read_text()
+
+
 def add_play(tree, log):
     """sfplay: the game driven by a text script, made like qa/probe.sh."""
+    (tree.parent / 'qa/nav.h').write_text(more_words())
     script = (tree.parent / 'qa/probe.sh').read_text()
     a, b = script.find('python3 - <<'), script.find('make -f ')
     if not 0 < a < b:

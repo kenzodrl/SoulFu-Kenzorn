@@ -1,0 +1,29 @@
+{
+ "schema": "sfpipe-npc",
+ "version": 1,
+ "id": "CNGUARD",
+ "name": "Town Guard",
+ "type": "guard",
+ "note": "Walks between two points. Nobody can recruit, hurt or push him.",
+ "look": {
+  "class": "soldier",
+  "face": 0,
+  "hair": "brown",
+  "body_colour": "blue",
+  "limb_colour": "sand",
+  "helmet": "HELM_1",
+  "armour": "BODY_2",
+  "left": "SHIELD",
+  "right": "SPEAR"
+ },
+ "routine": [
+  {"walk": [0, 7]},
+  {"turn": 0},
+  {"wait": 3},
+  {"walk": [0, 0]},
+  {"turn": 0},
+  {"wait": 3}
+ ],
+ "talk": "Keep your weapon low inside the walls, traveler.",
+ "place": {"room": "TOWN000", "at": [10, 14], "facing": "south"}
+}

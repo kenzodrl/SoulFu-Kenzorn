@@ -1,0 +1,18 @@
+{
+ "schema": "sfpipe-npc",
+ "version": 1,
+ "id": "CNSMITH",
+ "name": "Blacksmith",
+ "type": "worker",
+ "note": "Stays at his post. The hammer is only to see.",
+ "look": {
+  "class": "dwarf",
+  "face": 3,
+  "hair": "red",
+  "body_colour": "brick",
+  "limb_colour": "sand",
+  "right": "HAMMER"
+ },
+ "routine": {"work": "hammer", "times": 4, "pause": 3},
+ "place": {"room": "TOWN000", "at": [-14, 14], "facing": "south"}
+}

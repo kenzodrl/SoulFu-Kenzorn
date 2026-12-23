@@ -4,6 +4,9 @@
     STAGE/tree/             a full copy of the source, the only place written
     STAGE/backup/           the file that each change replaced
 
+Scripts come only from "sfassets.py npc". Their compiled RUN files are made by
+the compiler of the game and never applied by hand.
+
 The original datadir or archive is only read. Nothing here knows about saves.
 """
 import json
@@ -17,7 +20,9 @@ from .errors import AssetError
 from .sdf import sha256
 
 SCHEMA, VERSION = 'sfpipe-stage', 1
-EDITABLE = ('DDD', 'PCX', 'JPG', 'SRF')
+EDITABLE = ('DDD', 'PCX', 'JPG', 'SRF', 'SRC')
+CHECKED = EDITABLE[:-1]     # what "roundtrip" can write again
+COMPILED = 'compiled from '
 HASH = re.compile('[0-9a-f]{64}')
 
 
@@ -88,6 +93,10 @@ class Stage:
                     before.setdefault(change['name'], kept.read_bytes())
         source = self.source()
         for name, digest in expected.items():
+            if name.endswith('.RUN') and name in source and \
+                    not self.built(name[:-4] + '.SRC'):
+                out.append(f'{name}: is not made from the script that is '
+                           'there now; run "npc compile"')
             there = name in source
             if not there or sha256(source.read(name)) != digest:
                 out.append(f'{name}: was changed outside this tool')
@@ -108,13 +117,31 @@ class Stage:
                 out.append(f'{name}: was changed outside this tool')
         return out
 
+    def built(self, script):
+        """Was the RUN made from the X.SRC that is in the tree now?"""
+        source, run = self.source(), script[:-4] + '.RUN'
+        last = [c for c in self.changes if c['name'] == run]
+        return bool(last) and run in source and script in source and \
+            last[-1]['note'] == COMPILED + sha256(source.read(script))
+
     # ---- writing
+    def apply_built(self, name, raw):
+        """The RUN that the compiler made from the X.SRC in the tree."""
+        script = name[:-4] + '.SRC'
+        source = self.source()
+        if not name.endswith('.RUN') or script not in source:
+            raise AssetError('E_SCRIPT', f'{name}: has no script')
+        check_asset(script, source.read(script), None, source)
+        return self._put(name, raw, COMPILED + sha256(source.read(script)),
+                         None if name not in source else source.read(name))
+
     def apply(self, name, raw, note='', replace=None):
         """Put a native file into the tree. Returns the manifest entry."""
         sdf.check_name(name)
         if name.rsplit('.', 1)[1] not in EDITABLE:
             raise AssetError('E_UNSUPPORTED', f'{name}: only models, '
-                             'textures and rooms can be applied')
+                             'textures, rooms, and scripts of "npc" can be '
+                             'applied')
         source = self.source()
         new = name not in source
         check_asset(name, raw, None if new else source.read(name), source)
@@ -123,7 +150,10 @@ class Stage:
             raise AssetError('E_MISSING', f'{name}: nothing to replace')
         if replace is False and not new:
             raise AssetError('E_COLLISION', f'{name}: exists already')
-        old = None if new else source.read(name)
+        return self._put(name, raw, note, None if new else source.read(name))
+
+    def _put(self, name, raw, note, old):
+        new = old is None
         number = max([c['number'] for c in self.changes], default=0) + 1
         change = {'number': number, 'name': name,
                   'before': None if new else sha256(old),
@@ -136,9 +166,27 @@ class Stage:
         self._save()
         return change
 
+    def apply_all(self, files, note=''):
+        """Files that name each other: all are checked before one is put."""
+        from .patch import Overlay
+        source = self.source()
+        after = Overlay(source, files)
+        for name, raw in files.items():
+            sdf.check_name(name)
+            if name.rsplit('.', 1)[1] not in EDITABLE:
+                raise AssetError('E_UNSUPPORTED', f'{name}: cannot be applied')
+            check_asset(name, raw, source.read(name) if name in source
+                        else None, after)
+            check_twins(source, name)
+        return [self._put(name, raw, note, source.read(name)
+                          if name in source else None)
+                for name, raw in files.items()]
+
     def revert(self, name=None):
         """Undo the changes of one asset, or all. Returns the names."""
-        todo = [c for c in self.changes if name in (None, c['name'])]
+        names = {name, name[:-4] + '.RUN'} if name and \
+            name.endswith('.SRC') else {name}
+        todo = [c for c in self.changes if name is None or c['name'] in names]
         if name is not None and not todo:
             raise AssetError('E_MISSING', f'{name}: no change to undo')
         done = []
@@ -243,6 +291,19 @@ def check_asset(name, raw, known=None, source=None):
         if source is not None:
             room_import.check_references(source, room, name, old)
             roomworld.check_loaded(source, room, name, old)
+    elif kind == 'SRC':
+        from . import npc, npc_game, npc_script
+        if known and name[:-4] not in npc.RUNTIME and \
+                npc_script.header(known) is None:
+            raise AssetError('E_COLLISION', f'{name}: is a script of the game '
+                             'and stays as it is; choose another id')
+        npc_game.check_script(name, raw, source)
+
+
+def permissions(name, raw):
+    """What a script made by "npc" was allowed to do."""
+    from . import npc_script
+    return sorted(npc_script.check(name, raw)['allowed'])
 
 
 def check_twins(source, name):

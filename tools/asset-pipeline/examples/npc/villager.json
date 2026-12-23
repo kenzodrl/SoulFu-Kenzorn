@@ -1,0 +1,43 @@
+{
+ "schema": "sfpipe-npc",
+ "version": 1,
+ "id": "CNVILLAG",
+ "name": "Marian",
+ "type": "resident",
+ "note": "Greets whoever comes near, without a button. Two looks: the second one is a man with another name.",
+ "look": {
+  "class": "elf",
+  "face": 1,
+  "hair": "blond",
+  "body_colour": "green",
+  "limb_colour": "cream"
+ },
+ "looks": [
+  {"class": "mystic", "face": 2, "hair": "grey", "body_colour": "purple", "name": "Old Tobin"}
+ ],
+ "routine": [
+  {"walk": [4, 0]},
+  {"wait": 4},
+  {"do": "pray"},
+  {"walk": [0, 0]},
+  {"pose": "sit", "seconds": 10}
+ ],
+ "talk": {
+  "open": "near",
+  "range": 5,
+  "pages": {
+   "hello": {
+    "text": "Good day, traveler! Is this your first visit?",
+    "choices": [
+     {"text": "Where can I buy things?", "go": "shops"},
+     {"text": "Good day!"}
+    ]
+   },
+   "shops": {"text": "Every open door around the well is a shop. Walk up to the counter and look at what they have."}
+  }
+ },
+ "place": [
+  {"room": "TOWN000", "at": [-10, -14], "facing": "north"},
+  {"room": "TOWN000", "at": [18, 2], "facing": "west", "look": 1}
+ ]
+}

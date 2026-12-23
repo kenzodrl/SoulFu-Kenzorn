@@ -1,0 +1,60 @@
+// A hidden state of a quest, see KZNPC.FindFlag().  It is a character because the
+// map remembers which characters of a room are gone.  Nobody can touch it.
+int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE, "FILE:PLAYER.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR, WHITE)
+  return TRUE
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.team = TEAM_NEUTRAL
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB
+  self.sflags = SCRIPT_NO_KNOCK_OUT | SCRIPT_NO_PETRIFY | SCRIPT_NO_POISON
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.vflags = VIRTUE_FLAG_NO_DROWN
+  self.mflags = MORE_FLAG_NOSHADOW
+  self.alpha = 0
+  self.boxsize = 0.1
+  self.height = 1
+  self.hitsmax = 255
+  self.hits = 255
+  self.vspin = 0
+  self.owner = 65535
+  self.target = 65535
+  self.intimer = 1000
+  self.aitimer = 0
+  self.aistate = 0
+  self.timer = 1
+  ModelSetup()
+  return TRUE
+
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 60
+  self.alpha = 0
+  self.intimer = 1000
+  self.hits = 255
+  return TRUE
+
+int Event()
+  int self
+  self = FindSelf()
+  self.hits = 255
+  self.intimer = 1000
+  return TRUE
+
+int ButtonEvent()
+  ButtonHandled()
+  return TRUE
+
+int GetName()
+  StringClear(NAME_STRING)
+  return TRUE
