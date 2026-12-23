@@ -83,6 +83,17 @@ room.flags[1]|=F['NODRAW'];room.flags[2]|=F['NODRAW']
 tex(4,'MPWL03A',0);tex(5,'MPWL03A',0);tex(6,'MPWL03A',0)
 tex(7,'MPFL07A',F['FLOORTEX']|F['NOLINE']);tex(8,'LAWN',F['FLOORTEX']|F['NOLINE']|F['SMOOTH'])
 tex(10,'CAVE',F['FLOORTEX']|F['NOLINE']);tex(12,'CAVE',F['FLOORTEX']|F['NOLINE'])
+# The original house texture contains the classic black doorway. Sample its
+# darkest continuous patch, and use a solid shallow doorway plug.
+from scipy.ndimage import uniform_filter
+native_house=textures.decode(source.read('MPHSMD00.JPG'),'MPHSMD00.JPG').rgb
+shade=uniform_filter(native_house.max(axis=2).astype(float),size=5)
+shade[:3,:]=255;shade[-3:,:]=255;shade[:,:3]=255;shade[:,-3:]=255
+yy,xx=np.unravel_index(np.argmin(shade),shade.shape)
+assert shade[yy,xx]<40,shade[yy,xx]
+door_uv=((xx+.5)/native_house.shape[1],(yy+.5)/native_house.shape[0])
+print('Original dark door texel',xx,yy,float(shade[yy,xx]),door_uv)
+tex(9,'MPHSMD00',F['NOLINE']|F['NOSHADOW'])
 tex(14,'LAWN',F['NOHEIGHT']|F['NOLINE']|F['SMOOTH']|F['FLOORTEX']|F['NOSHADOW'])
 tex(15,'KZTREE',F['NOHEIGHT']|F['NOLINE']);tex(16,'MPBR05A',0)
 tex(17,'KZWINDOW',F['NOHEIGHT']|F['NOLINE']);tex(18,'KZPLAST',0)
@@ -133,6 +144,15 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   quad(4,(*a,.32),(*c,.32),(*c,3.6),(*a,3.6))
   quad(18,(*a,3.6),(*c,3.6),(*c,h),(*a,h))
  quad(21,(3.8,y1,8.6),(-3.8,y1,8.6),(-3.8,y1,h),(3.8,y1,h))
+ # Classic black, non-traversable doorway, inset behind frame.
+ # Full-depth collision cap closes the former open gap. Shop point remains outside.
+ d0=y1-.84;d1=y1-.06;z0=.32;z1=8.65
+ sq=[(-3.82,d0),(3.82,d0),(3.82,d1),(-3.82,d1)]
+ for n in range(4):
+  a=sq[n];c=sq[(n+1)%4]
+  b.quad(9,t(*a,z0),t(*c,z0),t(*c,z1),t(*a,z1),[door_uv]*4)
+ b.quad(9,*[t(*a,z1) for a in sq],[door_uv]*4)
+
  for xx in (-4.05,4.05):boxloc(xx-.35,y1-.1,xx+.35,y1+.25,.32,9.1,16,16)
  boxloc(-4.4,y1-.1,4.4,y1+.25,8.65,9.25,29,29)
  # timber beam projections and cross braces, two front windows, solid sill.

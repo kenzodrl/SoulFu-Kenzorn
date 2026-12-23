@@ -54,6 +54,7 @@ jobs:
           python "$CLI" stage package ../town-refine-moderate
           python "$CLI" patch check town-refine-results/final-town.patch.json ../town-refine-moderate/datafile.sdf --reverse > town-refine-results/final-reverse.json
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify.py "$base" ../town-refine-moderate/datafile.sdf | tee town-refine-results/geometry.log
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify_doors.py ../town-refine-moderate/datafile.sdf | tee town-refine-results/doors.log
       - name: Native architectural renders and 32 campaign comparisons
         run: |
           export SFPIPE_PREVIEW="$(realpath ../town-refine-build/source-tree/sfpreview)"
@@ -87,7 +88,7 @@ jobs:
         run: |
           mkdir -p town-whimsy-views
           cp town-refine-results/COMMIT.txt town-whimsy-views
-          cp town-refine-results/{details.json,geometry.log,final-town.patch.json} town-whimsy-views || true
+          cp town-refine-results/{details.json,geometry.log,doors.log,final-town.patch.json} town-whimsy-views || true
           cp town-refine-results/details/TOWN000-game-*.png town-whimsy-views || true
           for i in 0 1 2 3; do
             f=$(find town-refine-results/shop-$i -name 'play.log' -o -name '*.log' | head -1)
