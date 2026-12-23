@@ -120,19 +120,11 @@ def within(old,new):
     global block
     assert block.count(old)==1,(old,block.count(old))
     block=block.replace(old,new)
-within("    display_texture_off();\n", """    // Compact map palette: distinct current room and explored routes.
-    // The classic automap and its colors remain unchanged outside Split Screen.
-    static unsigned char compact_gold[4]={255,235,144,255};
-    static unsigned char compact_blue[4]={143,191,220,255};
-    static unsigned char compact_link[4]={185,216,229,255};
+within("    display_texture_off();\n", """    // Retain the classic SoulFu map palette in both camera modes.
     const int compact=kz_split.active && play_game_active && !pause_active;
-    const float icon_size=compact ? 47.f : 50.f;
+    const float icon_size=50.f;
     display_texture_off();
 """)
-within("display_color(med_yellow);","display_color(compact ? compact_gold : med_yellow);")
-within("display_color(dark_yellow);","display_color(compact ? compact_link : dark_yellow);")
-within("room_a_srf_file, yellow, room_a_rotation, ROOM_MODE_MINIMAP","room_a_srf_file, compact ? compact_gold : yellow, room_a_rotation, ROOM_MODE_MINIMAP")
-within("room_a_srf_file, dark_yellow, room_a_rotation, ROOM_MODE_MINIMAP","room_a_srf_file, compact ? compact_blue : dark_yellow, room_a_rotation, ROOM_MODE_MINIMAP")
 within("side_xy[X] = -map_side_xy[Y]*50.0f;","side_xy[X] = -map_side_xy[Y]*icon_size;")
 within("side_xy[Y] = map_side_xy[X]*50.0f;","side_xy[Y] = map_side_xy[X]*icon_size;")
 p.write_bytes((text[:start]+block+text[end:]).replace("\n","\r\n").encode("latin-1") if crlf else (text[:start]+block+text[end:]).encode("latin-1"))
@@ -163,11 +155,12 @@ edit(data/"WAUTOMAP.SRC",
 """),
     ("  Window3DEnd()\n", """  Window3DEnd()
   if(compact)
-    SystemSet(SYS_UINAV, UI_MAP_DIRECTIONS, 0, 0)
     return 0
 """))
-edit(data/"DEFINE.TXT",
-    ("#define UI_MAP_COMPACT             35\n","#define UI_MAP_COMPACT             35\n#define UI_MAP_DIRECTIONS          26\n"))
+# Bias only the drawn camera, not the room selection / stored map center.
+edit(data/"WAUTOMAP.SRC",
+    ("  // Draw the map\n  Window3DStart(0.0, 0.0, 15, 15, FALSE)",
+     "  // Draw the map\n  if(compact)\n    cy = cy - 88.0\n  Window3DStart(0.0, 0.0, 15, 15, FALSE)"))
 # Toggle from Game Menu (the configured Select/Menu key), then resume.
 edit(data/"WFADER.SRC",
     ("""        map = FindWindow(65535, "FILE:WAUTOMAP.RUN")
@@ -214,49 +207,6 @@ part=part.replace(anchor,'''                if(!k && kz_split.active && kz_split
 '''+anchor)
 p.write_text(s[:a]+part+s[z:],encoding="latin1")
 
-# Independent camera headings as small arrows labelled by player number.
-# Position them just outside the floating map, with no backgrounds/panels.
-edit(src/"kz_nav.h",
-    ("static void kz_nav_set(int command, int key, int value) {",
-     """static unsigned short kz_minimap_direction[MAX_LOCAL_PLAYER];
-static int kz_minimap_direction_count;
-static void kz_nav_map_directions(void) {
-    if(!kz_split.active || !play_game_active) return;
-    const KzMiniMapLayout r=kz_split_map_layout();
-    const float u=r.scale;
-    const unsigned colors[4]={0xffdf66,0x77d9ff,0x98f7a0,0xffa5e2};
-    kz_minimap_direction_count=0;
-    for(int n=0;n<kz_split.count;n++) {
-        const int p=kz_split.order[n];
-        const unsigned short turn=kz_split.view[p].rotation[X];
-        kz_minimap_direction[p]=turn;
-        kz_minimap_direction_count++;
-        float dx,dy; kz_minimap_forward(turn,&dx,&dy);
-        const float cx=r.x+(n&1 ? 9.0f : -9.0f)*u;
-        const float cy=r.y+(n<2 ? 3.7f : 10.9f)*u;
-        const float sx=-dy, sy=dx;
-        for(int outline=1;outline>=0;outline--) {
-            const float L=(outline?1.65f:1.26f)*u,W=(outline?.95f:.65f)*u;
-            const unsigned rgb=outline?0x181119:colors[p];
-            unsigned char c[4]={(unsigned char)(rgb>>16),(unsigned char)(rgb>>8),(unsigned char)rgb,255};
-            display_texture_off();display_color_alpha(c);display_start_fan();
-                display_vertex_xy(cx+dx*L,cy+dy*L);
-                display_vertex_xy(cx-dx*.75f*L+sx*W,cy-dy*.75f*L+sy*W);
-                display_vertex_xy(cx-dx*.32f*L,cy-dy*.32f*L);
-                display_vertex_xy(cx-dx*.75f*L-sx*W,cy-dy*.75f*L-sy*W);
-            display_end();display_texture_on();
-        }
-        char name[5];snprintf(name,sizeof name,"P%d",p+1);
-        const float tx=cx-.90f*u, ty=cy+1.75f*u, size=.95f*u;
-        kz_nav_print(name,tx+.25f,ty+.35f,size,0x180c0d);
-        kz_nav_print(name,tx,ty,size,colors[p]);
-    }
-    kz_nav_print("N",r.x-.43f*u+.25f,r.y+.35f,u*.85f,0x1b1018);
-    kz_nav_print("N",r.x-.43f*u,r.y,u*.85f,0xfff6cf);
-}
-static void kz_nav_set(int command, int key, int value) {"""),
-    ("    switch(command) {\n        case KZ_SET_EQUIP_LABEL:",
-     "    switch(command) {\n        case 26: kz_nav_map_directions(); break;\n        case KZ_SET_EQUIP_LABEL:"))
 # Outlined rooms and unambiguous markers placed at the current room's actual
 # exit-wall centers (not estimated directions). The map itself stays north-up.
 p=src/"map.c";s=p.read_text("latin1");a=s.index("void map_automap_draw()");z=s.index("//-----------------------------------------------------------------------------------------------",a);block=s[a:z]
@@ -270,11 +220,13 @@ block=block.replace("    // Current room is drawn as bright yellow...", """     
             room_draw_srf(room_a_xyz[X],room_a_xyz[Y]+fat,0.0f,room_a_srf_file,ink,room_a_rotation,ROOM_MODE_MINIMAP);
         }
         // Current room is drawn as bright yellow...""")
-block=block.replace("0.15f * (((float) sqrt", "(compact ? 0.095f : 0.15f) * (((float) sqrt")
+block=block.replace("0.15f * (((float) sqrt", "(compact ? 0.12f : 0.15f) * (((float) sqrt")
+block=block.replace("        if(map_room_data[room_a][13] & (MAP_ROOM_FLAG_DUAL_LEVEL | MAP_ROOM_FLAG_TOWN | MAP_ROOM_FLAG_BOSS | MAP_ROOM_FLAG_VIRTUE))", "        if((!compact || room_a!=map_current_room) && (map_room_data[room_a][13] & (MAP_ROOM_FLAG_DUAL_LEVEL | MAP_ROOM_FLAG_TOWN | MAP_ROOM_FLAG_BOSS | MAP_ROOM_FLAG_VIRTUE)))")
 block=block.replace("-map_side_xy[Y]*icon_size","-(compact ? 0.f : map_side_xy[Y])*icon_size").replace("map_side_xy[X]*icon_size","(compact ? -1.f : map_side_xy[X])*icon_size")
 anchor="    display_zbuffer_on();"
 assert block.count(anchor)==1
 block=block.replace(anchor,'''    kz_minimap_door_count=0;
+    kz_minimap_direction_count=0;
     if(compact && map_current_room<num_map_room) {
         room_a=map_current_room;
         room_a_srf_file=model_slot_get_ptr(map_room_data[room_a]);
@@ -290,18 +242,53 @@ block=block.replace(anchor,'''    kz_minimap_door_count=0;
                                       room_a_door_xyz,room_a_xyz,0.f)) continue;
             kz_minimap_door_count++;
             const float x=room_a_door_xyz[X],y=room_a_door_xyz[Y];
-            static unsigned char ink[4]={16,13,21,255}, exit_color[4]={255,250,217,255};
+            static unsigned char ink[4]={16,13,21,255};
             for(int outline=1;outline>=0;outline--) {
-                const float r=outline?13.f:8.f;
-                display_color(outline?ink:exit_color);
+                const float r=outline?9.f:5.f;
+                display_color(outline?ink:med_yellow);
                 display_start_fan();
                     display_vertex_xy(x,y+r);display_vertex_xy(x+r,y);
                     display_vertex_xy(x,y-r);display_vertex_xy(x-r,y);
                 display_end();
             }
         }
+        // Real marker origin: room-local hero coordinates already include the
+        // rotation used by room_uncompress; offset only by this map room's
+        // exact global origin. Arrows face each player's camera-forward vector.
+        static unsigned char colors[4][4]={
+            {255,80,73,255},{94,209,255,255},{94,239,117,255},{246,104,236,255}};
+        static unsigned char border[4]={15,12,18,255};
+        for(int n=0;n<kz_split.count;n++) {
+            const int p=kz_split.order[n];
+            const unsigned short id=local_player_character[p];
+            if(id>=MAX_CHARACTER || !main_character_on[id]) continue;
+            float xy[2];memcpy(xy,main_character_data[id],sizeof xy);
+            if(!isfinite(xy[0]) || !isfinite(xy[1])) continue;
+            const float x=room_a_xyz[X]+xy[0], y=room_a_xyz[Y]+xy[1];
+            const unsigned short turn=kz_split.view[p].rotation[X];
+            kz_minimap_direction[p]=turn;
+            kz_minimap_marker_xy[p][0]=x;kz_minimap_marker_xy[p][1]=y;
+            kz_minimap_direction_count++;
+            float dx,dy;
+            kz_minimap_forward(turn,&dx,&dy);
+            dy=-dy; // screen Y to the north-up map world Y
+            const float sx=-dy,sy=dx;
+            // The base of the small arrow is exactly the actor position.
+            // The outlined tip shows the heading even over classic yellow.
+            for(int outline=1;outline>=0;outline--) {
+                const float L=outline?15.f:11.5f,W=outline?7.f:4.8f;
+                const float B=outline?4.f:2.3f;
+                display_color(outline?border:colors[p]);
+                display_start_fan();
+                    display_vertex_xy(x+dx*L,y+dy*L);
+                    display_vertex_xy(x-dx*B+sx*W,y-dy*B+sy*W);
+                    display_vertex_xy(x+dx*1.0f,y+dy*1.0f);
+                    display_vertex_xy(x-dx*B-sx*W,y-dy*B-sy*W);
+                display_end();
+            }
+        }
         display_texture_on();
     }
     display_zbuffer_on();''')
-p.write_text(s[:a]+"static int kz_minimap_door_count;\n"+block+s[z:],encoding="latin1")
-print("Split map: top HUD, persistent pause-menu toggle, actual exit markers and independent camera headings")
+p.write_text(s[:a]+"static int kz_minimap_door_count;\nstatic unsigned short kz_minimap_direction[MAX_LOCAL_PLAYER];\nstatic int kz_minimap_direction_count;\nstatic float kz_minimap_marker_xy[MAX_LOCAL_PLAYER][2];\n"+block+s[z:],encoding="latin1")
+print("Split map: classic colors, higher HUD, exact hero-position arrows and persistent menu toggle")

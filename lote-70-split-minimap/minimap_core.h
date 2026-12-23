@@ -11,7 +11,7 @@ static KzMiniMapLayout kz_minimap_layout(int drawable_w,int drawable_h,float ful
     const float narrow=full_x*.24f/23.f;
     if(narrow<scale) scale=narrow;
     if(wanted<scale) scale=wanted;
-    KzMiniMapLayout r={(drawable_w/2)*full_x/drawable_w,full_y*.015f,scale};
+    KzMiniMapLayout r={(drawable_w/2)*full_x/drawable_w,0.f,scale};
     return r;
 }
 // Native view rotation is camera BEHIND the player. With north up, forward

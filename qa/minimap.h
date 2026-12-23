@@ -22,6 +22,15 @@ static int qa_minimap_term(const char *t,int *value) {
     if(!strcmp(t,"map:dirs")) { *value=kz_minimap_direction_count;return 1; }
     if(!strcmp(t,"map:doors")) { *value=kz_minimap_door_count;return 1; }
     int p;
+    if(sscanf(t,"map:position:%d",&p)==1 && p>=0 && p<MAX_LOCAL_PLAYER) {
+        unsigned short id=local_player_character[p];
+        if(id>=MAX_CHARACTER || !main_character_on[id]) { *value=0;return 1; }
+        float xy[2];memcpy(xy,main_character_data[id],sizeof xy);
+        const float bx=(kz_word(map_room_data[map_current_room]+4)-32768.f)*10.f;
+        const float by=(kz_word(map_room_data[map_current_room]+6)-32768.f)*10.f;
+        *value=fabsf(kz_minimap_marker_xy[p][0]-bx-xy[0])<1.f && fabsf(kz_minimap_marker_xy[p][1]-by-xy[1])<1.f;
+        return 1;
+    }
     if(sscanf(t,"map:dir:%d",&p)==1 && p>=0 && p<MAX_LOCAL_PLAYER) { *value=kz_minimap_direction[p];return 1; }
     if(!strcmp(t,"map:x")) { *value=(int)(at[0]*100); return 1; }
     if(!strcmp(t,"map:y")) { *value=(int)(at[1]*100); return 1; }

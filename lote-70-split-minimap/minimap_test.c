@@ -11,7 +11,7 @@ int main(void) {
             const KzMiniMapLayout r=kz_minimap_layout(w,h,vx,vy,wanted);
             CHECK(r.scale>0 && r.scale<=wanted);
             CHECK(fabsf(r.x*w/vx-(w/2))<.01f);
-            CHECK(fabsf(r.y-vy*.015f)<.01f);
+            CHECK(fabsf(r.y)<.01f);
             CHECK(23.f*r.scale<=vx*.24f+.001f);
             CHECK(15.f*r.scale<=vy*.24f+.001f);
             CHECK(r.x-7.5f*r.scale>=0 && r.x+7.5f*r.scale<=vx);

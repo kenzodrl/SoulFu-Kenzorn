@@ -23,14 +23,20 @@ expect map:count = 1
 face 0 0
 face 1 16384
 face 2 32768
+spot 0 -14 -6
+spot 1 14 -6
+spot 2 6 14
 wait 12
 expect map:dirs = 3
 expect map:doors > 0
 expect map:dir:0 = 0
 expect map:dir:1 = 16384
 expect map:dir:2 = 32768
+expect map:position:0 = 1
+expect map:position:1 = 1
+expect map:position:2 = 1
 shot minimap3-split
-pass real exit markers and independent camera headings
+pass real exit markers, exact hero positions and independent camera headings
 let camx map:camx
 let camy map:camy
 mouse 35 100
