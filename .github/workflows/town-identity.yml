@@ -69,7 +69,7 @@ jobs:
           assert p['plays_the_same'] is False and p['collision_cells_changed'] > 0
           assert all(p['campaigns'][k].startswith('PASS 32 generated maps') for k in ('before','after'))
           PY
-          python "$CLI" preview TOWN000 town-refine-results/details --source "$after" --size 1280 --camera overview_ne=150,140,180,2,4,1 --camera overview_sw=-145,-135,165,-5,4,3 --camera interior_s=0,-94,75,-8,14,6 --camera interior_w=-97,35,75,10,-12,6 --camera interior_e=100,35,72,-12,2,7 > town-refine-results/details.json
+          python "$CLI" preview TOWN000 town-refine-results/details --source "$after" --size 1280 --camera overviewne=150,140,180,2,4,1 --camera overviewsw=-145,-135,165,-5,4,3 --camera interiors=0,-94,75,-8,14,6 --camera interiorw=-97,35,75,10,-12,6 --camera interiore=100,35,72,-12,2,7 > town-refine-results/details.json
       - name: Open and purchase at each existing map shop
         run: |
           python lote-69-town-identity/make_shop_tests.py npc-tool/tools/asset-pipeline/native/play.txt town-refine-results/scripts
