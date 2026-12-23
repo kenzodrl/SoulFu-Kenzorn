@@ -1,0 +1,60 @@
+{
+  "schema": "sfpipe-npc",
+  "version": 1,
+  "type": "resident",
+  "routine": "stand",
+  "body": {
+    "team": "neutral",
+    "blocks": false,
+    "takes_damage": false,
+    "fights": false,
+    "follows": false
+  },
+  "id": "CNKMANL",
+  "name": "Leather display",
+  "look": {
+    "class": "soldier",
+    "face": 0,
+    "hair": "black",
+    "body_colour": "sand",
+    "limb_colour": "sand",
+    "helmet": "HELM_1",
+    "armour": "BODY_1",
+    "legs": "LEGS_1",
+    "parts": {
+      "head": {
+        "model": "PLRHELM0",
+        "textures": [
+          "DBLACK",
+          "DYELLOW",
+          "DBLACK",
+          "=ARMOR"
+        ],
+        "colour": "#FFFFFF"
+      },
+      "arms": {
+        "model": "PLRARMS0",
+        "textures": [
+          "DBLACK",
+          "DYELLOW",
+          "DBLACK",
+          "=ARMOR"
+        ],
+        "colour": "#FFFFFF"
+      },
+      "legs": {
+        "model": "PLRLEGS0",
+        "textures": [
+          "DBLACK",
+          "DYELLOW",
+          "DBLACK",
+          "SHADLEG0"
+        ],
+        "colour": "#FFFFFF"
+      },
+      "hair": null,
+      "eyes": null,
+      "mouth": null
+    }
+  }
+}

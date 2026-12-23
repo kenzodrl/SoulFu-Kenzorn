@@ -1,0 +1,60 @@
+{
+  "schema": "sfpipe-npc",
+  "version": 1,
+  "type": "resident",
+  "routine": "stand",
+  "body": {
+    "team": "neutral",
+    "blocks": false,
+    "takes_damage": false,
+    "fights": false,
+    "follows": false
+  },
+  "id": "CNKMANC",
+  "name": "Chain display",
+  "look": {
+    "class": "soldier",
+    "face": 0,
+    "hair": "black",
+    "body_colour": "blue",
+    "limb_colour": "navy",
+    "helmet": "HELM_2",
+    "armour": "BODY_2",
+    "legs": "LEGS_2",
+    "parts": {
+      "head": {
+        "model": "PLRHELM1",
+        "textures": [
+          "DBLACK",
+          "STEEL",
+          "DBLACK",
+          "=ARMOR"
+        ],
+        "colour": "#FFFFFF"
+      },
+      "arms": {
+        "model": "PLRARMS1",
+        "textures": [
+          "DBLACK",
+          "STEEL",
+          "DBLUE",
+          "=ARMOR"
+        ],
+        "colour": "#FFFFFF"
+      },
+      "feet": {
+        "model": "PLRFEET0",
+        "textures": [
+          "=ARMOR",
+          "WHITE",
+          "DBLACK",
+          "WHITE"
+        ],
+        "colour": "#FFFFFF"
+      },
+      "hair": null,
+      "eyes": null,
+      "mouth": null
+    }
+  }
+}

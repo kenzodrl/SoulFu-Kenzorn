@@ -38,6 +38,7 @@ jobs:
           python "$CLI" patch check town-refine-results/refine.patch.json "$base" > town-refine-results/check.json
           python "$CLI" stage new ../town-refine-stage "$base"
           python "$CLI" patch apply town-refine-results/refine.patch.json ../town-refine-stage --allow collision
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/build_mannequins.py ../town-refine-stage ../town-refine-build/source-tree/ssc/ssc
           python "$CLI" stage package ../town-refine-stage
           python "$CLI" patch check town-refine-results/refine.patch.json ../town-refine-stage/datafile.sdf --reverse > town-refine-results/reverse.json
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify.py "$base" ../town-refine-stage/datafile.sdf | tee town-refine-results/geometry.log

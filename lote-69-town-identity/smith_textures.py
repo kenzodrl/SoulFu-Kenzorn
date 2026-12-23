@@ -195,3 +195,12 @@ armour()
 left=Image.open(P/'KZSMWOOD.JPG').convert('RGB');right=Image.open(P/'KZGENART.JPG').convert('RGB');arm=Image.open(P/'KZARMART.JPG').convert('RGB')
 both=Image.new('RGB',(512,512));both.paste(left,(0,0));both.paste(right,(256,0));both.paste(arm,(0,256))
 both.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)
+
+# Native light texture: the engine converts brightness to alpha, and
+# normalizes RGB. Cool blue glass, pale highlights deliberately subtle.
+glass=Image.new('RGB',(64,64),(17,40,61));d=ImageDraw.Draw(glass)
+for y in range(64):
+ f=1-y/63;d.line((0,y,63,y),fill=(int(12+7*f),int(34+10*f),int(52+16*f)))
+d.polygon([(5,7),(9,7),(27,26),(23,26)],fill=(30,64,85))
+d.polygon([(7,14),(10,14),(19,24),(16,24)],fill=(34,68,92))
+glass.save(P/'LITEKZGL.JPG',quality=98,subsampling=0)

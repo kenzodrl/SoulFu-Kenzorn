@@ -7,12 +7,17 @@ from sfpipe import sdf,srf,roomworld
 before,after=map(sdf.open_source,sys.argv[1:3]);name='TOWN000.SRF'
 b,a=(srf.decode(x.read(name),name) for x in (before,after))
 stock={(-61*256,-20*256):(-40.5,-46),(-53*256,-20*256):(-40.5,-41.5),(-45*256,-20*256):(-40.5,-37),(-43*256,-20*256):(-40.5,-32.5),
-       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(23.7,-44.1),(11228,-10098):(44.8,-30.5)}
+       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(26.8,-44.1),(11228,-10098):(44.8,-30.5)}
 def check_stock(old,new,allow):
  assert len(old.groups)==len(new.groups)
  found=set()
  for gg,hh in zip(old.groups,new.groups):
-  assert len(gg)==len(hh)
+  additions=hh[len(gg):]
+  assert len(hh)==len(gg)+(2 if allow else 0)
+  if allow:
+   expected=[('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]
+   for obj,(n,X) in zip(additions,expected):
+    assert obj.name==n and obj.detail==0xF8 and obj.team==0 and obj.facing==64 and tuple(obj.place)==(round(X*256),round(-40.34*256),round(1.2*256)),(obj.name,obj.place)
   for t,u in zip(gg,hh):
    k=tuple(t.place[:2])
    if allow and k in stock and t.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN','PFLUFF.RUN'):
@@ -30,7 +35,16 @@ assert [(tuple(a.verts[v]),f) for v,f in a.walls]==[(tuple(b.verts[v]),f) for v,
 assert a.head==b.head
 counts=Counter(t.name for g in a.groups for t in g)
 assert counts['PSHOP.RUN']==4 and counts['CCRATE.RUN']==6 and counts['CBARREL.RUN']==4 and counts['CCHEST.RUN']==1
-assert sum(n for k,n in counts.items() if k.startswith('CNK'))==8
+assert sum(n for k,n in counts.items() if k.startswith('CNK') and k not in ('CNKMANL.RUN','CNKMANC.RUN'))==8
+if '--smith-stock' in sys.argv:
+ assert counts['CNKMANL.RUN']==counts['CNKMANC.RUN']==1
+ from sfpipe import assembly
+ w=assembly.open_world(after)
+ for n,expected in [('CNKMANL',('PLRHELM0.DDD','PLRBODY0.DDD','PLRLEGS0.DDD')),('CNKMANC',('PLRHELM1.DDD','PLRBODY1.DDD','PLRLEGS1.DDD'))]:
+  assert n+'.RUN' in after and n+'.SRC' in after
+  pieces=assembly.character(w,n,byte_223=0)['pieces'];models={p['model'] for p in pieces};assert set(expected)<=models,(n,models)
+  by={p['part']:p for p in pieces};assert by['head']['textures'][0].startswith('DBLACK') and by['arms']['textures'][0].startswith('DBLACK')
+  print('PASS mannequin native CPLAYER equipped models and black exposed skin',n,expected)
 pieces,missing=roomworld.assemble(after,a,name);assert not missing
 grid=roomworld.heightmap(a,pieces)
 walk=(grid!=32767)&(grid>=-410)&(grid<=820)
@@ -38,7 +52,7 @@ clear=distance_transform_edt(walk)/4
 cc,num=label(walk&(clear>=1.5));l=cc[416,472];assert l
 yy,xx=np.indices(grid.shape)
 for t in a.groups[0]:
- if t.name in ['PSHOP.RUN','CBARREL.RUN','CCRATE.RUN','CCHEST.RUN'] or t.name.startswith('CNK'):
+ if t.name in ['PSHOP.RUN','CBARREL.RUN','CCRATE.RUN','CCHEST.RUN'] or (t.name.startswith('CNK') and t.name not in ('CNKMANL.RUN','CNKMANC.RUN')):
   x,y,z=np.array(t.place)/256
   radius=5 if t.name=='PSHOP.RUN' else 2
   near=((xx-(x*4+512))**2+(yy-(y*4+512))**2)<(radius*4)**2

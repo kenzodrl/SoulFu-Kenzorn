@@ -5,12 +5,17 @@ base,prior,new,out=sys.argv[1:]
 a=sdf.open_source(base);b=sdf.open_source(prior);name='TOWN000.SRF';raw=Path(new).read_bytes()
 old=srf.decode(b.read(name),name);cur=srf.decode(raw,name)
 stock={(-61*256,-20*256):(-40.5,-46),(-53*256,-20*256):(-40.5,-41.5),(-45*256,-20*256):(-40.5,-37),(-43*256,-20*256):(-40.5,-32.5),
-       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(23.7,-44.1),(11228,-10098):(44.8,-30.5)}
+       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(26.8,-44.1),(11228,-10098):(44.8,-30.5)}
 def check_stock(old,new,allow):
  assert len(old.groups)==len(new.groups)
  found=set()
  for gg,hh in zip(old.groups,new.groups):
-  assert len(gg)==len(hh)
+  additions=hh[len(gg):]
+  assert len(hh)==len(gg)+(2 if allow else 0)
+  if allow:
+   expected=[('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]
+   for obj,(n,X) in zip(additions,expected):
+    assert obj.name==n and obj.detail==0xF8 and obj.team==0 and obj.facing==64 and tuple(obj.place)==(round(X*256),round(-40.34*256),round(1.2*256)),(obj.name,obj.place)
   for t,u in zip(gg,hh):
    k=tuple(t.place[:2])
    if allow and k in stock and t.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN','PFLUFF.RUN'):
@@ -27,13 +32,13 @@ check_stock(old,cur,True)
 assert [(tuple(old.verts[v]),f) for v,f in old.walls]==[(tuple(cur.verts[v]),f) for v,f in cur.walls]
 assert old.head==cur.head
 from sfpipe import textures
-assets={n+'.JPG':(Path(new).parent/'smith-textures'/(n+'.JPG')).read_bytes() for n in ('KZSMBASE','KZSMFORG','KZSMROOF','KZSMWOOD')}
+assets={n+'.JPG':(Path(new).parent/'smith-textures'/(n+'.JPG')).read_bytes() for n in ('KZSMBASE','KZSMFORG','KZSMROOF','KZSMWOOD','LITEKZGL')}
 for n,v in assets.items():
  assert n not in a and n not in b
  textures.decode(v,n)
 ov=patch.Overlay(b,{name:raw,**assets})
 p=patch.make(b,ov,[name,*assets],'Gentle unified roofs with exact wall-top welds');patch.check(p,b,allow=p['needs']);patch.check(p,ov,True)
 Path(out,'moderate.patch.json').write_text(patch.to_text(p))
-allp=patch.make(a,ov,[name,'KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG',*assets],'Town: coherent fantasy roofs, original texture palette');assert allp['needs']==['collision','objects'];patch.check(allp,a,allow=allp['needs']);patch.check(allp,ov,True)
+allp=patch.make(a,ov,[name,'KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG',*assets,'CNKMANL.SRC','CNKMANC.SRC'],'Town: coherent fantasy roofs, original texture palette');assert allp['needs']==['collision','objects'];patch.check(allp,a,allow=allp['needs']);patch.check(allp,ov,True)
 Path(out,'final-town.patch.json').write_text(patch.to_text(allp))
 print('PASS final combined',allp['sha256'],hashlib.sha256(raw).hexdigest())

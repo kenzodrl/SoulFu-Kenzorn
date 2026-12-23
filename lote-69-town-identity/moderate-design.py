@@ -65,6 +65,7 @@ class B:
    a=i*2*math.pi/n;b=(i+1)*2*math.pi/n
    self.tri(s,[(x+r*math.cos(a),y+r*math.sin(a),z0),(x+r*math.cos(b),y+r*math.sin(b),z0),(x,y,z1)],[(0,0),(1,0),(.5,1)])
 b=B()
+glass_faces=[]
 # Room wall vertices kept distinct and registered first. The door positions
 # use exact original integer coordinates and wall IDs.
 wallids=[b.vi((x,y,1.59375)) for x,y in boundary]
@@ -1001,7 +1002,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   from collections import defaultdict
   assert len(b.t[0])==0
   start3=len(b.t[3]);start0=len(b.t[0]);mt={}
-  ax0,ax1=-12.3,7.7;ay0,ay1=-7.9,11.5;h=12.8;stonez=7.4;step=.32
+  ax0,ax1=-8.8,8.8;ay0,ay1=-7.9,11.5;h=12.8;stonez=7.4;step=.32
   ink=(3.5/256,3.5/256)
   def paint(slot,pts,uv):
    b.quad(slot,*[t(*p) for p in pts],uv);b.quad(slot,*[t(*p) for p in pts[::-1]],uv[::-1])
@@ -1041,7 +1042,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Paved approach remains linked to original merchant marker. Keep every
   # existing container/merchant and door index exact.
   boxloc(ax0-.65,ay0-.80,ax1+.75,ay1+.60,0,.30,11,7)
-  boxloc(-16.25,3.0,-12.92,10.25,0,.28,11,7)
+  boxloc(-13.30,3.0,-9.10,10.25,0,.28,11,7)
   paving=[(ax0-.45,ay1+.56),(ax1+.62,ay1+.56),(ax1+.29,18.4),(3.6,19.2),(-4.9,19.2),(ax0-.12,17.5)]
   b.prism([t(*p,0)[:2] for p in paving],0,.24,11,7)
   dl=-2.55;dr=2.55;Zspring=5.5;Ztop=7.05;Y=ay1
@@ -1052,8 +1053,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    plaster([(*a,stonez),(*c,stonez),(*c,h),(*a,h)])
   # Actual glazed display alcoves are openings cut into the lower wall.
   # Keep only piers and lintel/sill where there is a vitrined display.
-  windows=[(-7.65,2.67),(5.36,1.72)]
-  for l,r in [(ax0,-10.32),(-4.98,dl),(dr,3.64),(7.08,ax1)]:
+  windows=[(-5.8,1.9),(5.8,1.9)]
+  for l,r in [(ax0,-7.7),(-3.9,dl),(dr,3.9),(7.7,ax1)]:
    pts=[(l,Y,step),(r,Y,step),(r,Y,stonez),(l,Y,stonez)];quad(11,*pts);quad(11,*pts[::-1])
   for cx,half in windows:
    L=cx-half;R=cx+half
@@ -1086,8 +1087,11 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   for sg in (-1,1):
    L=ax0+.42;R=ax1-.42;mid=(L+R)/2
    for z in (stonez+.24,h-.76):fb(L,z,R,z,sg,.68)
-   for X in (L,mid,R):fb(X,stonez+.24,X,h-.76,sg,.67)
-   for X,V in ((L,mid),(R,mid)):fb(X,stonez+.24,V,h-.76,sg,.56)
+   # Vertical window jambs and the center timber carry the load. Braces
+   # occupy only the solid central plaster panels, never cross a pane.
+   for X in (L,-7.45,-4.15,0,4.15,7.45,R):fb(X,stonez+.24,X,h-.76,sg,.52)
+   fb(-4.15,stonez+.24,0,h-.76,sg,.58)
+   fb(4.15,stonez+.24,0,h-.76,sg,.58)
   for sg in (-1,1):
    L=ay0+.42;R=ay1-.42;M=(L+R)/2
    for z in (stonez+.24,h-.76):sb(L,z,R,z,sg,.68)
@@ -1096,7 +1100,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Window on each upper facade behind thick timber, in native blue glass.
   for sg in (-1,1):
    U=ay1+.42 if sg==1 else ay0-.42
-   for cx in (-7.4,4.6):
+   for cx in (-5.8,5.8):
     lo=8.15;hi=11.4;r=1.47
     dark([(cx-r-.12,U,lo-.12),(cx+r+.12,U,lo-.12),(cx+r+.12,U,hi+.12),(cx-r-.12,U,hi+.12)])
     wood([(cx-r,U+sg*.035,lo),(cx+r,U+sg*.035,lo),(cx+r,U+sg*.035,hi),(cx-r,U+sg*.035,hi)])
@@ -1106,7 +1110,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Continuous welded curved cross-section, clear under-eaves and solid ends.
   ys=[ay0-.92,ay0,ay0+2.6,ay0+6.3,1.55,6.7,ay1,ay1+.90]
   zs=[h-.42,h,h+1.35,h+4.10,h+7.1,h+3.50,h,h-.40]
-  xs=[ax0-.87,ax0,ax0+4.5,ax0+9.4,ax0+14.1,ax1,ax1+.89]
+  xs=[ax0-.87,ax0,ax0/2,0,ax1/2,ax1,ax1+.87]
   def rp(x,i):
    f=(x-(ax0+ax1)/2)/((ax1-ax0)/2)
    return (x,ys[i],zs[i]+.38*f*f*max(0,1-abs(ys[i]-1.55)/9.8))
@@ -1126,9 +1130,9 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   for k in (0,len(ys)-1):
    for u,v in zip(xs,xs[1:]):
     p=rp(u,k);q=rp(v,k);wood([p,q,(q[0],q[1],q[2]-.32),(p[0],p[1],p[2]-.32)]);inkline(p,q,.11)
-  # Real recessed display windows: pale plaster back, wooden floor,
-  # stone jambs, broad window frame and reflective glass edge strokes.
-  # The merchandise is mounted INSIDE the building's external facade.
+  # Symmetric recessed display windows with actual blue translucent panes.
+  # The model is a native non-interacting character in the window itself:
+  # CNKMANL/CNKMANC run CPLAYER.ModelSetup with genuine equipped items.
   for cx,half in windows:
    L=cx-half;R=cx+half;Y0=ay1;back=Y0-3.55;z0=.98;z1=6.65
    plaster([(L,back,z0),(R,back,z0),(R,back,z1),(L,back,z1)])
@@ -1137,74 +1141,17 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     timberbox(X-.14,Y0-.13,X+.14,Y0+.21,z0,z1)
    timberbox(L-.14,back,R+.14,Y0+.31,.64,z0)
    timberbox(L-.14,Y0-.15,R+.14,Y0+.29,z1-.12,z1+.14)
-   # A narrow inset display shelf provides a believable warm neutral stage.
-   timberbox(cx-.86,back+.47,cx+.86,Y0-.60,z0,z0+.22)
-   # Invisible solid window plane uses an existing hidden collision slot;
-   # a transparent impression is formed by restrained pale reflection marks.
+   # Equal plinth dimensions, true physical platform inside each display.
+   timberbox(cx-.88,back+.47,cx+.88,Y0-.35,z0,z0+.22)
    boxloc(L+.02,Y0-.055,R-.02,Y0+.015,z0,z1,1,1)
-   contour([(L,Y0+.23,z0),(R,Y0+.23,z0),(R,Y0+.23,z1),(L,Y0+.23,z1)],.095,True)
-   # Slim light-blue diagonal glints are confined to upper outside corners,
-   # rather than painting a flat tint over the original armour assets.
-   material([(L+.19,Y0+.24,z1-.39),(L+.40,Y0+.24,z1-.39),(L+1.00,Y0+.24,z1-1.49),(L+.81,Y0+.24,z1-1.49)],'glassGlint')
-   material([(R-.55,Y0+.24,z0+.18),(R-.36,Y0+.24,z0+.18),(R-.18,Y0+.24,z0+.52),(R-.18,Y0+.24,z0+.88)],'glassGlint')
-  # REAL native equipment: CPLAYER.ModelSetup assigns item families 1 and
-  # 2 to model suffixes 0 and 1, respectively. Pose the original DDD meshes
-  # in the game's original PLAYER stand skeleton; no redesigned mannequin.
-  from sfpipe import ddd,rig
-  base=ddd.decode(source.read('PLAYER.DDD'),'PLAYER.DDD')
-  stand=next(f for f in base.frames if f.action==1)
-  bodyshape=base.shapes[stand.base]
-  # Each model's mapped materials follow CPLAYER.SRC's exact layer
-  # assignments; exposed flesh is intentionally omitted on a shop stand.
-  # Actual native environment textures are copied into the private atlas.
-  sets=[
-   (windows[0][0],[
-    ('PLRHELM0', [None,'leather','dark',None]),
-    ('PLRBODY0', [None,'leatherLight','leather',None]),
-    ('PLRLEGS0', ['dark','leather','leatherLight',None]),
-    ('PLRARMS0', [None,'leather','leatherLight',None])]),
-   (windows[1][0],[
-    ('PLRHELM1',[None,'steel','dark',None]),
-    ('PLRBODY1',['blue','steel','chainOverlay',None]),
-    ('PLRLEGS1',['chainOverlay','steel','blue',None]),
-    ('PLRARMS1',[None,'steel','blue',None]),
-    ('PLRFEET0',['chainOverlay','steel','dark',None])])]
-  for cx,models in sets:
-   cy=ay1-.84;zbase=1.12;factor=.96
-   # A simple rear support joins the separate genuine wearable mesh pieces.
-   timberbox(cx-.12,cy-.42,cx+.12,cy-.20,zbase,zbase+3.15)
-   for name,materials in models:
-    model=ddd.decode(source.read(name+'.DDD'),name)
-    bind=model.frames[0];shape=model.shapes[bind.base]
-    assert len(shape.verts) and model.unit==base.unit
-    p=rig.pose(shape,bind,stand,bodyshape)*base.unit*factor
-    p[:,0]+=cx;p[:,1]+=cy;p[:,2]+=zbase
-    edges=defaultdict(list)
-    for li,(layer,mat) in enumerate(zip(shape.layers,materials)):
-     if mat is None or not layer.mode or not len(layer.tris):continue
-     for tri in layer.tris:
-      ids=[int(i) for i in tri[:,0]];pp=[tuple(p[k]) for k in ids]
-      normal=np.cross(p[ids[1]]-p[ids[0]],p[ids[2]]-p[ids[0]])
-      length=np.linalg.norm(normal)
-      if length<1e-7:continue
-      normal/=length
-      if layer.flags&ddd.ENVIRO:
-       u=.50+.36*normal[0];v=.50-.36*normal[2]
-       # Static env sample of native texture in the familiar standing pose.
-       uv=[(u,v)]*3
-      else:uv=[tuple(shape.uvs[int(i)]/256) for i in tri[:,1]]
-      triangle(pp,mat,uv)
-      # Preserve silhouettes and physical creases, avoiding every internal
-      # triangles' edge; user requested bold, classic black game lines.
-      for j in range(3):
-       k=(j+1)%3;edges[tuple(sorted((ids[j],ids[k])))].append(normal)
-    for (u,v),ns in edges.items():
-     P=tuple(p[u]);Q=tuple(p[v]);L=np.linalg.norm(p[u]-p[v])
-     if L<.16:continue
-     if len(ns)>1 and all(abs(np.dot(ns[0],n))>.81 for n in ns[1:]):continue
-     inkline(P,Q,.048 if L<.6 else .064)
-    print('Armour display native exact mesh',name,'vertices',len(p),'layer triangles',sum(len(l.tris) for l,m in zip(shape.layers,materials) if m))
-  # No printed icon plaque on entrance: the actual objects identify shop.
+   contour([(L,Y0+.23,z0),(R,Y0+.23,z0),(R,Y0+.23,z1),(L,Y0+.23,z1)],.112,True)
+   # A transparent native LITE texture; all pixels have 15-30 percent opacity,
+   # tinted sky blue. Draw both faces but keep the collision cap invisible.
+   glass_faces.append([t(L+.08,Y0+.24,z0+.14),t(R-.08,Y0+.24,z0+.14),t(R-.08,Y0+.24,z1-.14),t(L+.08,Y0+.24,z1-.14)])
+   material([(L+.19,Y0+.26,z1-.39),(L+.40,Y0+.26,z1-.39),(L+.86,Y0+.26,z1-1.20),(L+.67,Y0+.26,z1-1.20)],'glassGlint')
+   material([(R-.55,Y0+.26,z0+.18),(R-.36,Y0+.26,z0+.18),(R-.18,Y0+.26,z0+.52),(R-.18,Y0+.26,z0+.88)],'glassGlint')
+  # No icon plaque. Native display characters are appended later, after
+  # every original room object, leaving all published IDs unchanged.
   # Remap the new wood triangles into the same original smith wood tile,
   # and new shop artwork into a third quadrant. Explicit ink texel is kept.
   for i in range(start3,len(b.t[3])):
@@ -1245,7 +1192,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    p=np.array(b.v[a],float)/256;q=np.array(b.v[c],float)/256;axis=(q-p)/L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.85 else np.array([1.,0.,0.]);U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U);r=.112;ring=[U*r,V*r,-U*r,-V*r]
    for j in range(4):
     k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
-  assert (x,y)==(38,-51) and all(21.5<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
+  assert (x,y)==(38,-51) and all(24.5<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
   print('Armour guild native outlines',min(len(strokes),160))
   shop_centers[2]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
@@ -1709,7 +1656,7 @@ finalsrc=source
 finalroom=srf.decode(finalsrc.read('TOWN000.SRF'),'TOWN000.SRF')
 room.groups=[list(g) for g in finalroom.groups]
 stock={( -61*256,-20*256):(-40.5,-46),( -53*256,-20*256):(-40.5,-41.5),( -45*256,-20*256):(-40.5,-37),( -43*256,-20*256):(-40.5,-32.5),
-       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(23.7,-44.1),(11228,-10098):(44.8,-30.5)}
+       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(26.8,-44.1),(11228,-10098):(44.8,-30.5)}
 moved=set()
 for idx,obj in enumerate(room.groups[0]):
  key=tuple(obj.place[:2])
@@ -1731,6 +1678,26 @@ def atlas_quadrant(tri,col,row):
 assert len(b.t[30])>100 and len(b.t[0])>100
 b.t[3]=[atlas_quadrant(tri,0,0) for tri in b.t[3]]+[atlas_quadrant(tri,1,0) for tri in b.t[30]]+[atlas_quadrant(tri,0,1) for tri in b.t[0]]
 b.t[30]=[];b.t[0]=[]
+# Glass gets its own ordinary room material, never changes any existing
+# texture slot used by a wall/placed model/generated geometry.
+native_pieces,missing=roomworld.assemble(source,before,'TOWN000.SRF');assert not missing
+native_slots={slot for piece in native_pieces for slot,tris in piece.tris if len(tris)}
+free=[slot for slot in range(30) if not b.t[slot] and slot not in native_slots]
+assert free,(native_slots,[i for i in range(30) if b.t[i]])
+glass_slot=free[0]
+tex(glass_slot,'LITEKZGL',F['ALPHATRANS']|F['NOHEIGHT']|F['NOLINE']|F['NOSHADOW'])
+assert len(glass_faces)==2
+for face in glass_faces:
+ uv=[(.02,.98),(.98,.98),(.98,.02),(.02,.02)]
+ b.quad(glass_slot,*face,uv);b.quad(glass_slot,*face[::-1],uv[::-1])
+print('Native translucent glass slot',glass_slot)
+# Add two pure display characters at the end, stable existing indices.
+# Explicit raised shelf at 1.20 feet and same orientation, not NPC routes.
+for group in room.groups:
+ for n,X in [('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]:
+  assert n in source and n[:-4]+'.SRC' in source
+  assert not any(obj.name==n for obj in group)
+  group.append(srf.Thing(n.encode().ljust(13,b'\0'),0xF8,0,64,(round(X*256),round(-40.34*256),round(1.2*256))))
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.
 # New links avoid lake and buildings; door 03/07 still at same offsets.
