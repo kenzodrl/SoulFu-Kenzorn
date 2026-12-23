@@ -25,7 +25,8 @@ vertices=[(-.19,.30,2.66),(.19,.30,2.66),(.30,.305,2.25),(-.30,.305,2.25),
 # Define front towards +Y. Double-sided to prevent backface loss during inspection.
 tris=[(0,3,1,0),(1,3,2,0),(3,7,2,2),(2,7,6,2),(7,4,6,1),(6,4,5,1),(8,11,9,2),(9,11,10,2)]
 t=np.array([[(a,c),(b,c),(d,c)] for a,b,d,c in tris],np.uint16)
-s.verts=np.rint(np.array(vertices)/m.unit).astype(np.int16);s.binds=np.zeros((len(vertices),2),np.uint8);s.weights=np.full(len(vertices),127,np.uint8)
+points=np.array(vertices);points[:,1]+=.12;points[[4,5],2]-=.18
+s.verts=np.rint(points/m.unit).astype(np.int16);s.binds=np.zeros((len(vertices),2),np.uint8);s.weights=np.full(len(vertices),127,np.uint8)
 s.uvs=np.array([(42,128),(128,128),(212,128)],np.int16);s.layers=[ddd.Layer(1,52,255,t),ddd.Layer(),ddd.Layer(),ddd.Layer()]
 ddd.check(m,'KZAPRON.DDD');(out/'KZAPRON.DDD').write_bytes(ddd.encode(m))
 pal=np.zeros((256,3),np.uint8);pal[:3]=[(116,78,43),(145,100,52),(194,144,77)]

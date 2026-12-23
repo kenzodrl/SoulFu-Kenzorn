@@ -1,7 +1,7 @@
 name: Town residents native preview
 on:
   push:
-    branches: ['lote-60-town-npcs']
+    branches: ['lote-60-town-npcs','lote-30-fast-town-npcs-rev2']
     paths: ['lote-60-town-npcs/**','qa/**','.github/workflows/town-npcs-preview.yml']
   workflow_dispatch:
 permissions:

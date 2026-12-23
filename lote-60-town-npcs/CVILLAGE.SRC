@@ -14,28 +14,28 @@ int ModelSetup()
   if(role == 0 || role == 7)
     self.class = CLASS_SOLDIER
     self.eqcol01 = (role<<5) | 5
-    self.eqcol23 = 132
+    self.eqcol23 = 129
     self.eqhelm = ITEM_HELM_1
     self.eqbody = ITEM_BODY_2
     self.eqleft = ITEM_SHIELD
     self.eqright = ITEM_SHORT_SWORD
   if(role == 1)
     self.class = CLASS_DWARF
-    self.eqcol01 = (role<<5) | 8
-    self.eqcol23 = 65
+    self.eqcol01 = (role<<5) | 4
+    self.eqcol23 = 17
     self.eqright = ITEM_HAMMER
   if(role == 2)
     self.class = CLASS_HEALER
     self.eqcol01 = (role<<5) | 3
-    self.eqcol23 = 185
+    self.eqcol23 = 225
   if(role == 3)
     self.class = CLASS_ELF
-    self.eqcol01 = (role<<5) | 10
-    self.eqcol23 = 213
+    self.eqcol01 = (role<<5) | 3
+    self.eqcol23 = 209
   if(role == 4)
     self.class = CLASS_MYSTIC
     self.eqcol01 = (role<<5) | 15
-    self.eqcol23 = 69
+    self.eqcol23 = 209
   if(role == 5)
     self.class = CLASS_SOLDIER
     self.eqcol01 = (role<<5) | 7
@@ -45,7 +45,16 @@ int ModelSetup()
     self.eqcol01 = (role<<5) | 6
     self.eqcol23 = 193
   CPLAYER.ModelSetup()
+  if(role == 0 || role == 7)
+    ModelAssign(self+MODEL_LEGS_TEX1, "FILE:DRED.RGB")
+    ModelAssign(self+MODEL_LEGS_TEX2, "FILE:DBLACK.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX0, "FILE:DRED.RGB")
+  if(role == 2)
+    ModelAssign(self+MODEL_PADS_FILE, NULL)
+  if(role == 5)
+    ModelAssign(self+MODEL_LEGS_TEX2, "FILE:DORANGE.RGB")
   if(role == 1)
+    ModelAssign(self+MODEL_CHEST_TEX0, "FILE:DORANGE.RGB")
     ModelAssign(self+MODEL_PADS_FILE, "FILE:KZAPRON.RDY")
     ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZAPRON.RGB")
     ModelAssign(self+MODEL_PADS_COLOR, WHITE)
