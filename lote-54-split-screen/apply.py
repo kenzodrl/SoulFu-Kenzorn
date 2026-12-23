@@ -245,7 +245,7 @@ edit(src/"kz_nav.h",
 edit(src/"soulfu.c",
      ("    kz_nav_end();\n",
       "    kz_nav_end();\n"
-      "    kz_split_finish_drag();\n"
+      "    kz_split_finish_drag(kz_item_get);\n"
       "    if(kz_split.drag_item>0 && kz_split.drag_item<MAX_ITEM_TYPE)\n"
       "        kz_split_draw_item_icon(item_type_icon[kz_split.drag_item],item_type_overlay[kz_split.drag_item]);\n"))
 edit(data/"WSTATUS.SRC",

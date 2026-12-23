@@ -677,7 +677,7 @@ static int kz_split_drop_slot(const unsigned char *win, int slot) {
     kz_split.drop.win=NULL; kz_split.drop_used=1;
     return slot;
 }
-static void kz_split_finish_drag(void) {
+static void kz_split_finish_drag(unsigned short (*read_item)(const unsigned char *,intptr_t)) {
     // Source-window state remains authoritative even across the divider.
     if(kz_split.active && mouse_down[0] && !kz_split.drag_reported) {
         for(int n=0;n<main_used_window_count;n++) {
@@ -689,8 +689,8 @@ static void kz_split_finish_drag(void) {
             unsigned char *actor=kz_split_hero(p);
             if(!actor) continue;
             int item=0;
-            if(kz_item_wearable(slot)) item=kz_item_get(actor,slot);
-            else if(slot>=KZ_SHOP && slot<KZ_SHOP_END) item=kz_item_get(win,slot);
+            if((slot>=224 && slot<240) || (slot>=242 && slot<=248)) item=read_item(actor,slot);
+            else if(slot>=140 && slot<146) item=read_item(win,slot);
             const KzView *v=kz_split_view(p);
             if(item<=0 || !v) continue;
             kz_split.drag_item=item;
