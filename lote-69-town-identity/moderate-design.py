@@ -843,6 +843,18 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   lowroof=[(sx0-.08,sy0-.75,10.5),(sx1+.94,sy0-.75,sz-.34),(sx1+.94,sy1+.75,sz-.34),(sx0-.08,sy1+.75,10.5)]
   b.quad(19,*[t(*p) for p in lowroof],[(p[0]/6,p[1]/9) for p in lowroof]);wood([(u,v,z-.11) for u,v,z in lowroof])
   for a,c in zip(lowroof,lowroof[1:]+lowroof[:1]):wood([a,c,(c[0],c[1],c[2]-.30),(a[0],a[1],a[2]-.30)])
+  # SoulFu-style bold ink strokes, real 3D volumes so the lines survive
+  # perspective/lighting and cannot disappear when the camera rotates.
+  def inkstroke(P,Q,r=.065):
+   p=np.array(t(*P),float);q=np.array(t(*Q),float);axis=q-p;L=np.linalg.norm(axis)
+   if L<.015:return
+   axis/=L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.88 else np.array([1.,0.,0.])
+   U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U)
+   ring=[U*r,V*r,-U*r,-V*r]
+   for k in range(4):
+    j=(k+1)%4;b.quad(3,tuple(p+ring[k]),tuple(q+ring[k]),tuple(q+ring[j]),tuple(p+ring[j]),[ink]*4)
+  def inkpath(pts,r=.065,closed=False):
+   for p,q in zip(pts,pts[1:]+(pts[:1] if closed else [])):inkstroke(p,q,r)
   # Market windows/counter open to the street (never a walk-in store).
   # Two cloth awnings, each a striped sagging tent of solid geometry.
   for x0,x1,Y0,Z in [(-13.1,-5.2,ay1,7.0),(6.15,13.55,sy1,6.2)]:
@@ -854,6 +866,12 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    boxwood(x0+.23,Y0+.12,x1-.23,Y0+1.25,.36,2.54,'bench')
    boxwood(x0+.08,Y0+.04,x1-.08,Y0+1.34,2.54,2.86,'bench')
    boxwood(x0+.35,Y0+.095,x1-.35,Y0+.29,4.03,4.24,'bench')
+   # Draw the plank boundaries and rim on the front of the merchant counter.
+   CY=Y0+1.27
+   inkpath([(x0+.23,CY,.38),(x1-.23,CY,.38),(x1-.23,CY,2.54),(x0+.23,CY,2.54)],.105,True)
+   for xf in np.linspace(x0+.28,x1-.28,5)[1:-1]:
+    inkstroke((xf,CY,.46),(xf,CY,2.48),.058)
+   inkstroke((x0+.1,Y0+1.35,2.62),(x1-.1,Y0+1.35,2.62),.085)
    # Shallow striped curved cloth, a short tasseled scalloped edge.
    xvals=np.linspace(x0-.36,x1+.36,9)
    for k,(a,c) in enumerate(zip(xvals,xvals[1:])):
@@ -863,6 +881,13 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     mid=(a+c)/2;valance_y=Y0+1.94
     art([(a,valance_y,Z-.30),(mid,valance_y,Z-.30),(mid,valance_y,Z-.83),(a,valance_y,Z-.56)],mat)
     art([(mid,valance_y,Z-.30),(c,valance_y,Z-.30),(c,valance_y,Z-.56),(mid,valance_y,Z-.83)],mat)
+    # Black sewing lines at joins, and a chunky continuous hem around cloth.
+    inkpath([(a,Y0-.03,Z+.60),(a,Y0+.62,Z+.38),(a,Y0+1.29,Z+.01),(a,valance_y,Z-.28)],.073 if k in (0,7) else .046)
+    inkstroke((a,valance_y,Z-.28),(a,valance_y,Z-.56),.053)
+    inkpath([(a,valance_y,Z-.56),(mid,valance_y,Z-.83),(c,valance_y,Z-.56)],.084)
+   Xend=xvals[-1]
+   inkpath([(Xend,Y0-.03,Z+.60),(Xend,Y0+.62,Z+.38),(Xend,Y0+1.29,Z+.01),(Xend,Y0+1.94,Z-.28),(Xend,Y0+1.94,Z-.56)],.082)
+   inkstroke((xvals[0],Y0+1.94,Z-.27),(Xend,Y0+1.94,Z-.27),.079)
   # Display the actual six catalog items from original PSHOP: Healing
   # and Mana potions (red/blue), fish, tripe, gold bar and gold 1-Up cup.
   # Real low-poly geometry uses colors sampled from the original inventory icons.
@@ -872,6 +897,19 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     for k in range(n):art([rr[k],rr[(k+1)%n],qq[(k+1)%n],qq[k]],material)
    for k in range(1,n-1):
     p=[rings[-1][0],rings[-1][k],rings[-1][k+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3);mats[30,len(b.t[30])-1]=material
+   # Each item has characteristic silhouettes and selected bold contour bands.
+   # No triangular face diagonals are outlined.
+   if material in ('heal','mana'):
+    for j in (0,2,4,5):inkpath(rings[j],.054,True)
+    for k in (0,n//2):inkpath([rr[k] for rr in rings],.054)
+   elif material=='silver':
+    inkpath(rings[-1],.050,True)
+   elif material=='gold':
+    for j in (0,2,4,len(rings)-1):inkpath(rings[j],.055,True)
+    for k in (0,n//2):inkpath([rr[k] for rr in rings],.055)
+   elif material=='tripe':
+    inkpath(rings[-1],.052,True);inkpath(rings[0],.042,True)
+    for k in (0,n//2):inkstroke(rings[0][k],rings[-1][k],.048)
   for i,(cx,cy) in enumerate([(-12.25,10.92),(-10.85,10.92),(-9.40,10.92)]):
    col='heal' if i!=1 else 'mana'
    solid_ring(cx,cy,[(2.86,.29),(3.00,.47),(3.39,.48),(3.68,.31),(3.94,.16),(4.2,.16)],col)
@@ -884,6 +922,9 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for j in range(1,5):
     p=[top[0],top[j],top[j+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3);mats[30,len(b.t[30])-1]='fish'
    art([(cx-.50,cy,z+.20),(cx-.99,cy-.32,z+.13),(cx-.99,cy+.32,z+.13),(cx-.50,cy,z+.20)],'fish')
+   inkpath(top,.061,True)
+   inkpath([(cx-.50,cy,z+.20),(cx-.99,cy-.32,z+.13),(cx-.99,cy+.32,z+.13),(cx-.50,cy,z+.20)],.052)
+   inkstroke((cx+.22,cy-.11,z+.45),(cx+.29,cy+.10,z+.45),.043)
   lowfish(-7.45,11.00,2.86);lowfish(-7.31,11.00,3.19)
   # Golden bar and 1-Up goblet on right-hand secure counter; tan tripe
   # echoes the original bone-shaped icon (two rounded ends + thick centre).
@@ -895,6 +936,10 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    q=[(X-.35,9.52,3.22),(X+.35,9.52,3.22),(X+.35,9.97,3.22),(X-.35,9.97,3.22)]
    for i in range(4):art([p[i],p[(i+1)%4],q[(i+1)%4],q[i]],'gold')
    art(q,'gold')
+   inkpath(p,.048,True);inkpath(q,.060,True)
+   for j in range(4):inkstroke(p[j],q[j],.052)
+   # Stamped ingot mark with a single thick line, not text at this scale.
+   inkstroke((X-.15,9.74,3.225),(X+.15,9.74,3.225),.038)
   solid_ring(12.15,9.75,[(2.86,.45),(2.99,.42),(3.15,.15),(3.44,.15),(3.62,.33),(4.09,.46),(4.16,.48)],'gold')
   # Hanging hand-painted sign: supply bag and apple; leave the doorway clear.
   X=-.1;Y=ay1+.64;z0=7.47;z1=9.12
