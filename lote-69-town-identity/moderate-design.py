@@ -2528,8 +2528,8 @@ for i,high,r in [(3,21,4.3),(7,22,5.1)]:
    x0=4.8*math.cos(A);x1=4.8*math.cos(C)
    z0=8.5+4.2*math.sin(A);z1=8.5+4.2*math.sin(C)
    pts=[local(x0,23.55,1.2),local(x1,23.55,1.2),local(x1,23.55,z1),local(x0,23.55,z0)]
-    b.quad(9,*pts,[door_uv]*4);b.quad(9,*pts[::-1],[door_uv]*4)
-    mass(x0-.35,23.4,x0+.35,24.1,z0,z0+.75,25)
+   b.quad(9,*pts,[door_uv]*4);b.quad(9,*pts[::-1],[door_uv]*4)
+   mass(x0-.35,23.4,x0+.35,24.1,z0,z0+.75,25)
   # Deep lancet windows over the solid castle walls.
   for X in (-11,-5,5,11):
    for H in (15.5,24.):
