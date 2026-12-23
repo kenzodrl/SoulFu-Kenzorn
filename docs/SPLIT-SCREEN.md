@@ -3,8 +3,13 @@
 - Base: `main` c05989d8bd3a284b192184df48c4489584d420d4 (v0.37.6 com o Lote 52)
 - Branch: `lote-54-optional-split-screen`
 - Pull request: [15](https://github.com/kenzodrl/SoulFu-Kenzorn/pull/15), rascunho
-- Versão: continua `0.37.6`. O candidato se identifica pelo SHA em `BUILD-COMMIT.txt`
-- **Situação: execução final do Windows em andamento.** Este documento será atualizado com o resultado
+- Código testado: `27765781058af639ea254bdbae02e5767055e62c`. Os commits depois dele mudam só estes documentos
+- Execução do Windows: [51207649747](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51207649747), aprovada nos quatro jobs
+- ZIP: [SoulFu-Kenzorn-v0.37.6-Windows-x64-PORTABLE](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51207649747/artifacts/17609334316). Exige login no GitHub e expira em
+  22/01/2027. SHA-256 do artefato: `51d453b741525b030e624218fe3ada5ba1edcc6763f97542fac48360a3737cdc`
+- `BUILD-COMMIT.txt` do ZIP: `d79d920176ead51c7569f06063a73ce7ab76a9bc`. É a junção de teste que o GitHub faz do código
+  testado com a `main`. Como a branch já contém a `main` inteira, o conteúdo é igual ao do código testado
+- Versão: continua `0.37.6`, e o ZIP tem o mesmo nome da versão normal. O `BUILD-COMMIT.txt` é o que identifica o candidato
 
 **Os testes usam controles virtuais do SDL. Nenhum controle físico e nenhuma placa de vídeo real foram testados.**
 O [teste manual](SPLIT-SCREEN-TESTE-MANUAL.md) continua obrigatório para aprovar o lote.
@@ -91,26 +96,33 @@ Todos usam o motor real, com perfil temporário, quatro controles virtuais, tecl
 | Teste | O que prova | Resultado no Windows |
 |---|---|---|
 | `split_test.c` | divisões de 1 a 4 em 8 tamanhos, sem buraco nem sobreposição, valor inválido vira Shared, uma câmera só não passa | ok |
-| `split-camera` | quatro ângulos, girar uma câmera não mexe nas outras nem na do grupo, cada um anda pela própria tela | aguardando a execução final |
-| `split-layout` | três vistas, tamanho ímpar, 16:10, morte, controle perdido, janela pequena e placa que recusa | aguardando a execução final |
-| `split-pixels` | quatro câmeras iguais dão a mesma imagem. Controle negativo: câmeras diferentes não passam | aguardando a execução final |
-| `split-same2`, `3` e `4` | a mesma luta em Shared e em Split, tick a tick. Controle negativo: um sorteio a mais é detectado | aguardando a execução final |
-| `split-wheels`, `split-aim` | rodas de Gnome, Priest e Druid abertas juntas. Alvo do Elf e do Priest pela câmera do dono | aguardando a execução final |
-| `split-forms` | Druida transforma e anda. Controle 4 sai com o inventário aberto e volta para o mesmo herói | aguardando a execução final |
-| `split-magic` | Draco e Bat voam pela própria câmera. P4 escolhe uma espada, encanta e cancela pelo controle | aguardando a execução final |
-| `split-mouse`, `split-mixed` | o mouse vale só na vista do dono, arrastar item, teclas de câmera | aguardando a execução final |
-| `split-windows`, `split-bag-ids` | livro, companheiro, loja, compra, teclado na tela, itens 256, 257, 511 e 4095 | aguardando a execução final |
-| `split-room`, `split-reload` | kart, troca de sala, uma morte, morte de todos, cidade, salvar e carregar os quatro | aguardando a execução final |
-| `split-places` | esgoto com água, sala com lava e Abyss com quatro câmeras | aguardando a execução final |
-| `split-settings`, `split-saved`, `split-pause` | Cancel não grava, Save grava, a opção continua depois de reiniciar, troca durante a partida | aguardando a execução final |
-| `split-screen` | tela cheia e volta, aviso de foco perdido com roda e inventário abertos | aguardando a execução final |
-| `split-show2`, `3` e `4` | capturas em 1280 × 720 e 1920 × 1080 | aguardando a execução final |
-| 29 testes de menu anteriores | regressão do Lote 48 com 1 a 4 jogadores em Shared | ok em 832ba59 |
-| Pacote, classes, Priest, Elf, Druid, Gnome, itens, saves, mapa, câmera e som | regressão integrada | ok em 832ba59 |
+| `split-camera` | quatro ângulos, girar uma câmera não mexe nas outras nem na do grupo, cada um anda pela própria tela | ok |
+| `split-layout` | três vistas, tamanho ímpar, 16:10, morte, controle perdido, janela pequena e placa que recusa | ok |
+| `split-pixels` | quatro câmeras iguais dão a mesma imagem. Controle negativo: câmeras diferentes não passam | ok |
+| `split-same2`, `3` e `4` | a mesma luta em Shared e em Split, tick a tick. Controle negativo: um sorteio a mais é detectado | ok |
+| `split-wheels`, `split-aim` | rodas de Gnome, Priest e Druid abertas juntas. Alvo do Elf e do Priest pela câmera do dono | ok |
+| `split-forms` | Druida transforma e anda. Controle 4 sai com o inventário aberto e volta para o mesmo herói | ok |
+| `split-magic` | Draco e Bat voam pela própria câmera. P4 escolhe uma espada, encanta e cancela pelo controle | ok |
+| `split-mouse`, `split-mixed` | o mouse vale só na vista do dono, arrastar item, teclas de câmera | ok |
+| `split-windows`, `split-bag-ids` | livro, companheiro, loja, compra, teclado na tela, itens 256, 257, 511 e 4095 | ok |
+| `split-room`, `split-reload` | kart, troca de sala, uma morte, morte de todos, cidade, salvar e carregar os quatro | ok |
+| `split-places` | esgoto com água, sala com lava e Abyss com quatro câmeras | ok |
+| `split-settings`, `split-saved`, `split-pause` | Cancel não grava, Save grava, a opção continua depois de reiniciar, troca durante a partida | ok |
+| `split-screen` | tela cheia e volta, aviso de foco perdido com roda e inventário abertos | ok |
+| `split-show2`, `3` e `4` | capturas em 1280 × 720 e 1920 × 1080 | ok |
+| 29 testes de menu anteriores | regressão do Lote 48 com 1 a 4 jogadores em Shared | ok |
+| Pacote, classes, Priest, Elf, Druid, Gnome, itens, saves, mapa, câmera e som | regressão integrada | ok |
 
-Execução [51198531341](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51198531341), código 832ba59: montagem,
-regressão integrada e testes de menu anteriores aprovados. No Split Screen, `split-mouse` e `split-pixels` falharam; o
-primeiro era erro do roteiro, e o segundo passou a usar uma janela menor. A execução seguinte ainda não terminou.
+Tudo acima é da execução [51207649747](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51207649747). O envio do ZIP e a soma SHA-256 foram confirmados pelo GitHub, e o próprio CI
+abriu o pacote e conferiu os arquivos. O ZIP **não** foi baixado nem aberto fora do CI.
+
+As primeiras execuções falharam só no programa de testes: um nome de variável que o Windows reserva, uma linha errada em
+`split-mouse`, uma janela maior que a tela da máquina em `split-pixels` (passou depois que diminuí a janela) e uma classe
+sorteada em `split-magic` (Priest e Druid não usam orbes de Wizard, também em Shared). Nenhuma condição foi retirada. `split-pixels`
+passou a aceitar até 2 bytes em mil, por arredondamento de borda, e ganhou o controle negativo. No Windows a diferença foi zero.
+
+O detector de erros de memória (ASan e UBSan, em Linux) rodou oito dos testes acima e não apontou nada no código novo.
+Ele aponta erros antigos do motor, que já existiam.
 
 ### Uma simulação só
 
@@ -127,8 +139,17 @@ itens, posição, tempos), de todas as partículas, do gerador de sorteios e de 
 
 ### Desempenho
 
-Medido em Linux, processador Xeon de 2,3 GHz com 4 núcleos, desenho por software (llvmpipe), 1280 × 720, mesma sala.
-Tempo por quadro em milissegundos.
+**Windows**, máquina do GitHub, desenho por software (GDI Generic), 1280 × 720. Tempo por quadro em milissegundos:
+
+| Heróis | Shared, mediana / p95 | Split, mediana / p95 | FPS em Shared / Split | Ticks por segundo em Shared / Split |
+|---|---|---|---|---|
+| 2 | 41,9 / 42,4 | 39,1 / 39,6 | 24 / 25 | 62,5 / 62,5 |
+| 3 | 43,4 / 44,0 | 53,7 / 54,3 | 23 / 19 | 62,5 / 62,5 |
+| 4 | 43,7 / 44,3 | 66,4 / 67,1 | 23 / 15 | 63,3 / 60,2 |
+
+Memória no pico: cerca de 271 MB em Shared e em Split.
+
+**Linux**, processador Xeon de 2,3 GHz com 4 núcleos, desenho por software (llvmpipe), 1280 × 720:
 
 | Heróis | Shared, mediana / p95 | Split, mediana / p95 | FPS em Shared / Split | Ticks por segundo |
 |---|---|---|---|---|
@@ -136,7 +157,7 @@ Tempo por quadro em milissegundos.
 | 3 | 11,6 / 13,7 | 18,5 / 20,9 | 87 / 54 | 62,2 a 62,5 |
 | 4 | 13,9 / 15,6 | 24,2 / 27,5 | 72 / 41 | 62,4 a 62,6 |
 
-Média de duas amostras de 240 quadros por modo. A velocidade da partida é a mesma em todos os casos.
+Média de duas amostras de 240 quadros por modo.
 
 **Shared deste lote contra a v0.37.6**, com os dois jogos lado a lado em núcleos separados, 12 amostras de 600 quadros cada:
 
@@ -144,6 +165,10 @@ Média de duas amostras de 240 quadros por modo. A velocidade da partida é a me
 |---|---|---|---|
 | 2 | 9,60 ms | 9,71 ms | +1,1% |
 | 4 | 12,50 ms | 12,54 ms | +0,3% |
+
+O custo do Split Screen é desenhar a sala mais vezes. O motor original recupera no máximo 4 ticks por quadro, em qualquer
+modo. Por isso, abaixo de cerca de 15,6 FPS a partida fica mais lenta. Aconteceu no CI com 4 vistas, entre 14 e 15 FPS:
+56,7 a 60,2 ticks por segundo em vez de 62,5. Acima disso a velocidade não muda.
 
 Não há promessa de FPS para um computador real. Os dois ambientes desenham pelo processador, sem placa de vídeo.
 

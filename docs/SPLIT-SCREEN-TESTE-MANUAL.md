@@ -6,10 +6,10 @@ Os testes automáticos usaram controles virtuais. **Este teste é o primeiro com
 ## Antes de começar (3 minutos)
 
 1. Copie a pasta `.soulfu` para um lugar seguro. Ela fica em `C:\Users\SEU NOME\.soulfu` e guarda seus saves.
-2. Baixe o [ZIP de teste](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51202460018/artifacts/17608796644)
+2. Baixe o [ZIP de teste](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51207649747/artifacts/17609334316)
    (precisa estar logado no GitHub) e extraia em uma **pasta nova**, por exemplo `SoulFu-Lote54`. O arquivo tem o mesmo
    nome da versão 0.37.6 normal, então não misture as duas.
-3. Abra `BUILD-COMMIT.txt`. Ele deve começar com `f0d2c20`. Se for outro, você está com o jogo errado.
+3. Abra `BUILD-COMMIT.txt`. Ele deve começar com `d79d920`. Se for outro, você está com o jogo errado.
 4. Ligue os controles antes de abrir o jogo e abra `soulfu.exe`.
 5. Em **Controls**, escolha o controle de cada jogador.
 
