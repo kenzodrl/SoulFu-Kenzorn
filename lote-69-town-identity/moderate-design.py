@@ -237,7 +237,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     return [coord(a0,z0,depth),coord(c0,h0,depth),coord(c1,h1,depth),coord(a1,z1,depth)]
    black=strip(1.30,0);inkface(black);inkface(black[::-1])
    q=strip(1.,.11*sg)
-   uv=[(.26,.05),(.26,.94),(.73,.94),(.73,.05)]
+   uv=[(.05,.05),(.05,.95),(.95,.95),(.95,.05)]
    b.quad(3,*[t(*p) for p in q],uv);b.quad(3,*[t(*p) for p in q[::-1]],uv[::-1])
    # Return the solid sides into the black outline without floating ribbons.
    for k in (0,2):
@@ -340,20 +340,38 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    def gablebeam(x0,z0,x1,z1,wd=.54):
     dx=x1-x0;dz=z1-z0;le=math.hypot(dx,dz);nx=-dz/le*wd/2;nz=dx/le*wd/2
     def polyq(scale,Y):return [(x0+nx*scale,Y,z0+nz*scale),(x1+nx*scale,Y,z1+nz*scale),(x1-nx*scale,Y,z1-nz*scale),(x0-nx*scale,Y,z0-nz*scale)]
-    q=polyq(1.48,gy);inkface(q);inkface(q[::-1]);q=polyq(1.,gy+sign*.035);quad(3,*q);quad(3,*q[::-1])
-   for i in range(1,len(xx)-2):
-    p,q=roofpt(i,uy1 if sign==1 else uy0),roofpt(i+1,uy1 if sign==1 else uy0)
-    gablebeam(p[0],p[2]-.31,q[0],q[2]-.31,.58)
-   gablebeam(ux0,upper+.16,ux1,upper+.16,.64)
-   gablebeam(cx,upper+.17,cx,upper+H-.55,.76)
-   gablebeam(ux0+1.15,upper+.16,cx,upper+H*.49,.62)
-   gablebeam(ux1-1.15,upper+.16,cx,upper+H*.49,.62)
-   winz=upper+H*.46;winH=1.95;winR=0.78
-   points=[(cx-winR,gy+sign*.09,winz-.35),(cx+winR,gy+sign*.09,winz-.35),(cx+winR,gy+sign*.09,winz+winH*.45),(cx,gy+sign*.09,winz+winH),(cx-winR,gy+sign*.09,winz+winH*.45)]
-   for j in range(1,len(points)-1):
-    b.tri(3,[t(*points[0]),t(*points[j]),t(*points[j+1])],[ink]*3)
-    b.tri(3,[t(*points[0]),t(*points[j+1]),t(*points[j])],[ink]*3)
-   for P0,P1 in zip(points,points[1:]+points[:1]):gablebeam(P0[0],P0[2],P1[0],P1[2],.23)
+    q=polyq(1.25,gy);inkface(q);inkface(q[::-1]);q=polyq(1.,gy+sign*.035)
+    uv=[(.05,.05),(.05,.95),(.95,.95),(.95,.05)]
+    b.quad(3,*[t(*p) for p in q],uv);b.quad(3,*[t(*p) for p in q[::-1]],uv[::-1])
+   # The fascia already follows the roof; no redundant sloping sticks or
+   # timber overlapping the slate. All braces terminate at actual window sill.
+   winz=upper+H*.45;winH=1.86;winR=1.02
+   gablebeam(ux0+.36,upper+.16,ux1-.36,upper+.16,.63)
+   gablebeam(cx,upper+.16,cx,winz-.57,.61)
+   gablebeam(cx,winz+winH+.12,cx,upper+H-.78,.61)
+   gablebeam(ux0+1.15,upper+.16,cx-winR-.15,winz-.48,.59)
+   gablebeam(ux1-1.15,upper+.16,cx+winR+.15,winz-.48,.59)
+   def gablewindow(r,base,top,depth):
+    Y=gy+sign*depth
+    return [(cx-r,Y,base),(cx+r,Y,base),(cx+r,Y,top-.78),
+            (cx+r*.72,Y,top-.26),(cx,Y,top),(cx-r*.72,Y,top-.26),(cx-r,Y,top-.78)]
+   def gablefill(pts,mat):
+    start=len(b.t[3])
+    for j in range(1,len(pts)-1):
+     p=[pts[k] for k in (0,j,j+1)]
+     uv=[((x-(cx-winR))/(2*winR),(z-(winz-.35))/(winH+.35)) for x,y,z in p]
+     b.tri(3,[t(*q) for q in p],uv);b.tri(3,[t(*q) for q in p[::-1]],uv[::-1])
+    for idx in range(start,len(b.t[3])):atlas_tags[idx]=mat
+   outer=gablewindow(winR+.12,winz-.43,winz+winH+.08,.045)
+   for j in range(1,len(outer)-1):
+    p=[t(*outer[k]) for k in (0,j,j+1)];b.tri(3,p,[ink]*3);b.tri(3,p[::-1],[ink]*3)
+   gablefill(gablewindow(winR-.15,winz-.19,winz+winH-.15,.16),'glass')
+   points=gablewindow(winR,winz-.35,winz+winH,.12)
+   gy+=sign*.19
+   for P0,P1 in zip(points,points[1:]+points[:1]):
+    gablebeam(P0[0],P0[2],P1[0],P1[2],.26)
+   gablebeam(cx,winz-.28,cx,winz+winH-.19,.16)
+   gablebeam(cx-winR+.08,winz+.67,cx+winR-.08,winz+.67,.15)
   # Entrance intentionally has no secondary projecting canopy.
   # Rebuilt miniature dormer: a proper small half-timbered gabled
   # roof, solid plaster cheeks, roof-aligned base and a hand-framed window.
@@ -442,7 +460,12 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     else:b.tri(slot,pp,[uv]*3);b.tri(slot,pp[::-1],[uv]*3)
   outer=arched(px+.07,R+.16,wz0-.15,wz1+.14);fill(outer,3,ink)
   frame=arched(px+.105,R,wz0,wz1);fill(frame,3)
-  glass=arched(px+.144,R-.27,wz0+.24,wz1-.25);fill(glass,17)
+  glass=arched(px+.144,R-.27,wz0+.24,wz1-.25)
+  for j in range(1,len(glass)-1):
+   p=[glass[k] for k in (0,j,j+1)]
+   uv=[((y-cy+R)/(2*R),(wz1-z)/(wz1-wz0)) for x,y,z in p]
+   start=len(b.t[3]);b.tri(3,[t(*q) for q in p],uv);b.tri(3,[t(*q) for q in p[::-1]],uv[::-1])
+   for idx in range(start,len(b.t[3])):atlas_tags[idx]='glass'
   trim3((px+.18,cy,wz0+.19),(px+.18,cy,wz1-.21),.15)
   trim3((px+.18,cy-R+.25,wz0+.99),(px+.18,cy+R-.25,wz0+.99),.15)
   boxloc(px-.12,cy-R-.22,px+.24,cy+R+.22,wz0-.18,wz0+.03,3,3)
@@ -471,22 +494,59 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     quad(3,(u,wy1-.40,z),(v,wy1-.40,k),(v,wy1-.40,k-.44),(u,wy1-.40,z-.44))
     quad(3,(v,wy1-.12,k),(u,wy1-.12,z),(u,wy1-.12,z-.44),(v,wy1-.12,k-.44))
 
-  # Stone forge with chimney, a black arched fire opening and simple ember mesh.
+  # Stone forge, with a real vaulted chamber (open front, recessed jambs,
+  # stone hearth, back wall, charcoal bed and original SoulFu flame artwork).
   fx=9.9;fy=-4.7
   rings=[(0,0,.32,3.35),(0,0,4.7,3.35),(0,0,7.7,2.75),(-.30,.10,10.7,1.95),(-.48,.25,15.6,1.72),(-.52,.25,16.0,2.2),(-.52,.25,16.65,2.2)]
   def ch(r,i):
    dx,dy,z,R=r;ox,oy=[(-1,-1),(1,-1),(1,1),(-1,1)][i];return (fx+dx+R*ox,fy+dy+R*oy,z)
-  for a,c in zip(rings,rings[1:]):
-   for i in range(4):quad(24,ch(a,i),ch(a,(i+1)%4),ch(c,(i+1)%4),ch(c,i))
+  for ri,(a,c) in enumerate(zip(rings,rings[1:])):
+   for i in range(4):
+    if ri==0 and i==2:continue
+    quad(24,ch(a,i),ch(a,(i+1)%4),ch(c,(i+1)%4),ch(c,i))
   quad(24,*[ch(rings[-1],i) for i in range(4)])
-  Ffront=fy+3.41;z=1.05
-  fire=[(fx-1.85,Ffront,z),(fx+1.85,Ffront,z),(fx+1.85,Ffront,3.25),(fx+1.1,Ffront,4.15),(fx,Ffront,4.55),(fx-1.1,Ffront,4.15),(fx-1.85,Ffront,3.25)]
-  for k in range(1,len(fire)-1):b.tri(9,[t(*fire[0]),t(*fire[k+1]),t(*fire[k])],[door_uv]*3)
-  arch(fx,Ffront+.07,1.85,2.9,.43)
-  for j in range(3):
-   u=fx-1.0+j
-   pts=[(u-.48,Ffront+.09,z+.05),(u+.48,Ffront+.09,z+.05),(u+.06,Ffront+.09,z+1.5+.45*(j%2))]
-   poly(22,pts[::-1]);poly(22,pts)
+  Ffront=fy+3.35;back=Ffront-2.85;bottom=.86;spring=2.85;R=2.05;rise=1.46
+  def stone(pts):
+   quad(24,*pts);quad(24,*pts[::-1])
+  def painted(pts,mat,uv=None):
+   start=len(b.t[3])
+   if uv is None:uv=[(.02,.02),(.98,.02),(.98,.98),(.02,.98)]
+   b.quad(3,*[t(*p) for p in pts],uv);b.quad(3,*[t(*p) for p in pts[::-1]],uv[::-1])
+   for k in range(start,len(b.t[3])):atlas_tags[k]=mat
+  # Front wall is physically tessellated around the opening, not a black
+  # decal. Lower sill, broad left/right piers, segmented arched lintel.
+  for x0,x1,z0,z1 in [(fx-3.35,fx+3.35,.32,bottom),(fx-3.35,fx-R,bottom,4.7),(fx+R,fx+3.35,bottom,4.7)]:
+   stone([(x0,Ffront,z0),(x1,Ffront,z0),(x1,Ffront,z1),(x0,Ffront,z1)])
+  crown=[(fx+R*math.cos(k*math.pi/12),spring+rise*math.sin(k*math.pi/12)) for k in range(13)]
+  for (u,z),(v,w) in zip(crown,crown[1:]):
+   stone([(u,Ffront,z),(v,Ffront,w),(v,Ffront,4.7),(u,Ffront,4.7)])
+   # Visible curved masonry vault runs the full depth into the dark interior.
+   painted([(u,Ffront,z),(v,Ffront,w),(v,back,w),(u,back,z)],'charcoal')
+   # Thick arch voussoirs added outside opening without occluding it.
+   ang=math.atan2((z-spring)/rise,(u-fx)/R);ang2=math.atan2((w-spring)/rise,(v-fx)/R)
+   p=(fx+(R+.39)*math.cos(ang),Ffront+.14,spring+(rise+.39)*math.sin(ang))
+   q=(fx+(R+.39)*math.cos(ang2),Ffront+.14,spring+(rise+.39)*math.sin(ang2))
+   stone([(u,Ffront+.14,z),(v,Ffront+.14,w),q,p])
+  for X in (fx-R,fx+R):
+   painted([(X,Ffront,bottom),(X,back,bottom),(X,back,spring),(X,Ffront,spring)],'charcoal')
+  painted([(fx-R,back,bottom),(fx+R,back,bottom),(fx+R,Ffront,bottom),(fx-R,Ffront,bottom)],'coals')
+  wall=[(fx-R,back,bottom),(fx+R,back,bottom),(fx+R,back,spring)]+[(u,back,z) for u,z in crown[1:]]
+  for k in range(1,len(wall)-1):
+   pts=[t(*wall[j]) for j in (0,k,k+1)];b.tri(9,pts,[door_uv]*3);b.tri(9,pts[::-1],[door_uv]*3)
+  # Shaped coals in the hearth, each a dark faceted solid with a warm top.
+  for k,(ox,oy,rr,h) in enumerate([(-1.24,-.44,.48,.30),(-.55,-.51,.43,.40),(.23,-.43,.51,.32),(1.16,-.49,.43,.36),(-.82,-1.24,.52,.39),(.14,-1.22,.55,.43),(.95,-1.28,.45,.37)]):
+   cx=fx+ox;cy=Ffront+oy;ring=[(cx+rr*math.cos(j*math.pi/3),cy+rr*.73*math.sin(j*math.pi/3),bottom+.05) for j in range(6)]
+   top=[(cx+(p[0]-cx)*.67,cy+(p[1]-cy)*.67,bottom+h) for p in ring]
+   for j in range(6):
+    n=(j+1)%6;painted([ring[j],ring[n],top[n],top[j]],'charcoal')
+   for j in range(1,5):
+    start=len(b.t[3]);poly(3,[top[0],top[j],top[j+1]])
+    for idx in range(start,len(b.t[3])):atlas_tags[idx]='coals'
+  # Actual native FIRE2 sprite painted on two angled surfaces inside the
+  # chamber (black background stays in the recessed dark vault).
+  for cx,cy,sx,sy,h in [(fx-.49,Ffront-.84,1.04,.25,2.10),(fx+.57,Ffront-1.31,.99,-.38,2.35),(fx+.05,Ffront-1.72,.36,.97,2.48)]:
+   z0=bottom+.20;z1=z0+h
+   painted([(cx-sx,cy-sy,z0),(cx+sx,cy+sy,z0),(cx+sx,cy+sy,z1),(cx-sx,cy-sy,z1)],'fire',[(.02,.98),(.98,.98),(.98,.02),(.02,.02)])
   # Native-style props in the smith's working bay (NOT interactive or destructible).
   # Furniture uses a muted crop of original MPTABLE0, anvil uses a painted
   # steel tile derived from original STEEL. No original file is altered.
@@ -531,46 +591,22 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    quad(5,(xx-.24,Y,3.5),(xx+.24,Y,3.5),(xx+.22,Y,6.1),(xx-.16,Y,6.1))
    poly(5,[(xx-.16,Y,6.1),(xx+.22,Y,6.1),(xx+.05,Y,6.65)])
    boxloc(xx-.42,Y-.12,xx+.42,Y+.12,3.15,3.45,3,3)
-  # Readable exterior insignia: a dedicated anvil and hammer on black-edged
-  # oak signboard. Suspended beneath the entrance beam, away from roof tiles.
-  sc=wx0+3.65;Y=wy1+.98;zlo=5.0;zhi=7.55
-  # Dark backing and wooden board, with clipped medieval corners.
-  board=[(sc-2.58,Y,zlo+.27),(sc-2.22,Y,zlo),(sc+2.22,Y,zlo),(sc+2.58,Y,zlo+.27),(sc+2.58,Y,zhi-.27),(sc+2.22,Y,zhi),(sc-2.22,Y,zhi),(sc-2.58,Y,zhi-.27)]
-  def flat_sign(shape,slot,uv=None):
-   for k in range(1,len(shape)-1):
-    p=[t(*shape[x]) for x in (0,k,k+1)]
-    if uv is None:b.tri(slot,p);b.tri(slot,p[::-1])
-    else:b.tri(slot,p,[uv]*3);b.tri(slot,p[::-1],[uv]*3)
-  flat_sign(board,3,ink)
-  face=[(sc+(x-sc)*.91,y+.045,(zlo+zhi)/2+(z-(zlo+zhi)/2)*.89) for x,y,z in board]
-  flat_sign(face,3)
-  # Two rigid dark iron hangers actually attach to the front timber.
-  for X in (sc-1.62,sc+1.62):
-   q=[(X-.07,wy1+.17,eave-.80),(X+.07,wy1+.17,eave-.80),(X+.07,Y,zhi),(X-.07,Y,zhi)]
-   inkface(q);inkface(q[::-1])
-  # Exterior icon: bright steel relief, wide anvil top + horn and narrow stem.
-  # Contrasting silhouette, sized for normal gameplay camera.
-  iy=Y+.10
-  outline=[(-1.84,.90),(.88,.90),(1.48,1.03),(1.77,.73),(.88,.52),(.35,.37),(.30,-.22),(.87,-.36),(.87,-.53),(-1.20,-.53),(-1.20,-.36),(-.67,-.22),(-.62,.38),(-1.43,.47)]
-  zc=zlo+.85
-  black=[(sc+x*1.09,iy,zc+z*1.09) for x,z in outline];flat_sign(black,3,ink)
+  # Cartoon sign artwork painted onto a real hanging oak plaque.
+  # Separate hand-painted icon, unlike the previous dark extruded silhouette.
+  sc=wx0+3.75;Y=wy1+.98;zlo=4.78;zhi=7.63
+  board=[(sc-2.84,Y,zlo+.30),(sc-2.48,Y,zlo),(sc+2.48,Y,zlo),(sc+2.84,Y,zlo+.30),(sc+2.84,Y,zhi-.30),(sc+2.48,Y,zhi),(sc-2.48,Y,zhi),(sc-2.84,Y,zhi-.30)]
+  for k in range(1,len(board)-1):
+   p=[t(*board[j]) for j in (0,k,k+1)];b.tri(3,p,[ink]*3);b.tri(3,p[::-1],[ink]*3)
+  face=[(sc+(x-sc)*.95,y+.055,(zlo+zhi)/2+(z-(zlo+zhi)/2)*.93) for x,y,z in board]
   start=len(b.t[3])
-  shiny=[(sc+x,iy+.038,zc+z) for x,z in outline]
-  # Fan is safe for this mildly concave profile when centered in body:
-  # use separate convex parts for horn/head, waist and base.
-  for pp in [
-    [(-1.82,.86),(.86,.86),(1.48,1.00),(1.73,.74),(.88,.50),(-1.43,.50)],
-    [(-.62,.51),(.35,.51),(.30,-.22),(-.67,-.22)],
-    [(-1.18,-.33),(.85,-.33),(.85,-.52),(-1.18,-.52)] ]:
-   p=[(sc+x,iy+.04,zc+z) for x,z in pp];flat_sign(p,3)
-  tag(start,'metal')
-  # Compact hammer silhouette above face, angled handle and broad head.
-  zH=zlo+2.18
-  hd=[(-.90,.03),(-.25,.40),(.24,.11),(-.37,-.23)]
-  hp=[(sc+x,iy+.03,zH+z) for x,z in hd];flat_sign(hp,3,ink)
-  start=len(b.t[3]);flat_sign([(sc+x*.78,iy+.07,zH+z*.78) for x,z in hd],3);tag(start,'metal')
-  beam=[(sc-.11,iy+.02,zH-.34),(sc+.05,iy+.02,zH-.45),(sc+.66,iy+.02,zH+.22),(sc+.50,iy+.02,zH+.35)]
-  flat_sign(beam,3,ink)
+  for k in range(1,len(face)-1):
+   p=[face[j] for j in (0,k,k+1)]
+   uv=[((x-sc+2.84)/5.68,(zhi-z)/(zhi-zlo)) for x,y,z in p]
+   b.tri(3,[t(*q) for q in p],uv);b.tri(3,[t(*q) for q in p[::-1]],uv[::-1])
+  tag(start,'sign')
+  for X in (sc-1.77,sc+1.77):
+   q=[(X-.095,wy1+.17,eave-.80),(X+.095,wy1+.17,eave-.80),(X+.095,Y,zhi),(X-.095,Y,zhi)]
+   inkface(q);inkface(q[::-1])
   # Smith-only material atlas: timber upper-left, castle floor upper-right,
   # native furniture lower-left, steel lower-right. All shared source assets
   # remain byte-identical. Ink coordinates stay in the reserved black texel.
@@ -578,11 +614,14 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    tri=b.t[3][idx]
    if all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
    mat=atlas_tags.get(idx,'wood')
-   off={'wood':(0.,0.),'floor':(.5,0.),'bench':(0.,.5),'metal':(.5,.5)}[mat]
+   off,sz={'wood':((0.,0.),(.5,.5)),'floor':((.5,0.),(.5,.5)),'bench':((0.,.5),(.5,.5)),
+           'metal':((.5,.5),(.25,.25)),'sign':((.75,.5),(.25,.25)),
+           'fire':((.5,.75),(.25,.25)),'coals':((.75,.75),(.125,.125)),
+           'charcoal':((.875,.75),(.125,.125)),'glass':((.75,.875),(.25,.125))}[mat]
    uv=[np.array(b.uv[u],float)/256 for v,u in tri]
    umin=min(0.,min(v[0] for v in uv));vmin=min(0.,min(v[1] for v in uv))
    us=max(1.,max(v[0] for v in uv)-umin);vs=max(1.,max(v[1] for v in uv)-vmin)
-   b.t[3][idx]=[(v,b.ui((off[0]+.018+.464*(u[0]-umin)/us,off[1]+.018+.464*(u[1]-vmin)/vs))) for (v,old),u in zip(tri,uv)]
+   b.t[3][idx]=[(v,b.ui((off[0]+.006+(sz[0]-.012)*(u[0]-umin)/us,off[1]+.006+(sz[1]-.012)*(u[1]-vmin)/vs))) for (v,old),u in zip(tri,uv)]
   # SoulFu-style ink around the three-dimensional structure, on ALL sides.
   # Derive the actual outer/crease edges, never the internal triangulation.
   # Duplicated front/back faces are collapsed by face identity; ink rays

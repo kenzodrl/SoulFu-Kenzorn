@@ -49,16 +49,23 @@ def timber():
  # Smith-exclusive 2x2 material atlas; directly reuse native source paint,
  # then add deliberately hand-drawn tonal accents. No original texture edits.
  import numpy as np
- orig=Image.fromarray(textures.decode(source.read('MPHSMD00.JPG'),'MPHSMD00.JPG').rgb)
- wood=orig.crop((76,46,91,138)).resize((128,128),Image.Resampling.BICUBIC)
- arr=np.array(wood,float);l=arr.mean(axis=2,keepdims=True);arr=np.uint8(np.clip((arr*.91+l*.09)*1.03,0,255));wood=Image.fromarray(arr)
+ # Use SoulFu's actual painted timber plank instead of a stretched crop
+ # across dark plaster. Darker than interactive crates, but warm and drawn.
+ orig=Image.fromarray(textures.decode(source.read('MPBR05A.JPG'),'MPBR05A.JPG').rgb)
+ wood=orig.crop((4,0,26,16)).rotate(90,expand=True).resize((128,128),Image.Resampling.BICUBIC)
+ arr=np.array(wood,float);l=arr.mean(axis=2,keepdims=True)
+ arr=np.uint8(np.clip((arr*.66+l*.34)*.78+8,0,255));wood=Image.fromarray(arr)
  d=ImageDraw.Draw(wood)
- for k,x in enumerate((17,32,49,73,97,111)):
-  pts=[(x+int(2.8*math.sin(y*.034+k*.9)+1.2*math.sin(y*.10+k)),y) for y in range(5,125,2)]
-  d.line(pts,fill=(73,46,27),width=1 if k%3 else 2)
- for y in (13,113):
-  d.ellipse((7,y-2,13,y+4),fill=(76,48,31),outline=(55,35,24),width=1)
-  d.ellipse((8,y-1,10,y+1),fill=(155,118,74))
+ # Strong hand-painted grain lines, curved knots, bright rounded edge.
+ for k,x in enumerate((14,27,41,59,79,97,111)):
+  pts=[(x+int(4.0*math.sin(y*.045+k*.9)+1.5*math.sin(y*.09+k)),y) for y in range(3,126,2)]
+  d.line(pts,fill=(80,53,31),width=2)
+  if k%2==0:d.line([(u+2,v) for u,v in pts],fill=(157,119,74),width=1)
+ for x,y in [(35,32),(86,88)]:
+  d.ellipse((x-5,y-11,x+5,y+11),outline=(79,51,31),width=2)
+  d.ellipse((x-2,y-5,x+2,y+5),fill=(92,61,39))
+ d.line((5,1,5,126),fill=(182,145,91),width=3)
+ d.line((124,1,124,126),fill=(56,37,24),width=4)
  # Exact original wooden floor visible in TOWNST0 castle stair hall (MPFL05A).
  floor=Image.fromarray(textures.decode(source.read('MPFL05A.JPG'),'MPFL05A.JPG').rgb).resize((128,128),Image.Resampling.LANCZOS)
  # Original furniture wood from MPTABLE0, cropped to the painted boards;
@@ -73,7 +80,40 @@ def timber():
  for y in range(128):
   g=round(gray*.80+23*math.sin(math.pi*y/128));md.line((0,y,127,y),fill=(clamp(g-4),clamp(g),clamp(g+6)))
  for x in range(8,120,20):md.line((x,5,x+10,121),fill=(clamp(gray+3),clamp(gray+7),clamp(gray+12)),width=1)
- im=Image.new('RGB',(N,N));im.paste(wood,(0,0));im.paste(floor,(128,0));im.paste(tab,(0,128));im.paste(metal,(128,128))
+ # Hand-painted sign: oversized light steel icon, hammer and two rivets.
+ # Draw at 4x then resample into a dedicated atlas cell, not geometry.
+ si=Image.new('RGB',(256,128),(102,65,37));d=ImageDraw.Draw(si)
+ d.rounded_rectangle((2,2,253,125),radius=14,fill=(55,33,22),outline=(28,19,15),width=7)
+ d.rounded_rectangle((10,10,245,117),radius=10,fill=(159,105,52),outline=(231,180,91),width=4)
+ for y in (32,63,94):
+  d.line([(13,y),(63,y+2),(121,y-1),(181,y+2),(241,y)],fill=(119,71,36),width=3)
+ # bold, slightly irregular, unmistakable horn and pedestal.
+ anvil=[(35,57),(139,57),(152,51),(211,47),(224,53),(204,65),(156,76),(149,85),(151,98),(171,100),(175,111),(82,111),(86,100),(104,97),(105,84),(96,76),(57,72),(34,67)]
+ d.polygon(anvil,fill=(36,27,23));inner=[(39,61),(139,61),(153,55),(213,51),(216,54),(202,62),(154,72),(145,82),(147,101),(169,104),(170,107),(88,107),(91,104),(108,100),(110,82),(99,72),(58,68),(39,65)]
+ d.polygon(inner,fill=(177,188,186));d.polygon([(40,60),(145,60),(163,55),(213,51),(202,59),(154,70),(59,68)],fill=(239,239,217))
+ d.polygon([(110,82),(145,82),(147,101),(169,104),(170,107),(88,107),(91,104),(108,100)],fill=(101,119,125))
+ # forged hammer: diagonal wood handle and heavy light head, in ink.
+ d.line([(125,53),(166,15)],fill=(36,23,17),width=13);d.line([(125,53),(166,15)],fill=(228,158,72),width=7)
+ hp=[(137,15),(150,4),(182,28),(169,41),(158,37),(140,22)]
+ d.polygon(hp,fill=(32,26,23));d.polygon([(143,15),(150,9),(176,28),(168,35),(160,32)],fill=(216,225,219))
+ d.line([(145,15),(150,11),(173,28)],fill=(255,244,212),width=3)
+ for x in (21,235):
+  d.ellipse((x-5,54,x+5,64),fill=(51,32,20),outline=(242,184,91),width=2)
+ # Native FIRE2 and FIRE1 genuinely reused; coal bed has hot crevices.
+ fire=Image.fromarray(textures.decode(source.read('FIRE2.JPG'),'FIRE2.JPG').rgb).resize((64,64),Image.Resampling.BICUBIC)
+ hot=Image.fromarray(textures.decode(source.read('FIRE1.JPG'),'FIRE1.JPG').rgb).resize((32,32),Image.Resampling.LANCZOS)
+ coal=Image.new('RGB',(32,32),(47,30,24));cd=ImageDraw.Draw(coal)
+ for points in [[(0,11),(11,0),(19,2),(22,9),(14,16),(4,16)],[(19,17),(27,11),(32,16),(31,29),(25,32),(14,26)],[(0,21),(7,19),(12,24),(8,32),(0,31)]]:
+  cd.polygon(points,fill=(67,47,39),outline=(24,17,15))
+ cd.line([(2,17),(14,17),(18,9),(25,9),(30,4)],fill=(117,53,27),width=2)
+ # Two light blue stained panes with contrasting pale reflected light.
+ glass=Image.new('RGB',(64,32),(75,139,161));gd=ImageDraw.Draw(glass)
+ for y in range(32):
+  f=y/31;gd.line((0,y,63,y),fill=(int(127-52*f),int(193-54*f),int(207-46*f)))
+ gd.polygon([(4,2),(16,2),(4,18)],fill=(192,226,222))
+ gd.polygon([(25,2),(29,2),(5,29),(1,29)],fill=(160,204,209))
+ im=Image.new('RGB',(N,N));im.paste(wood,(0,0));im.paste(floor,(128,0));im.paste(tab,(0,128));im.paste(metal.resize((64,64),Image.Resampling.LANCZOS),(128,128))
+ im.paste(si.resize((64,64),Image.Resampling.LANCZOS),(192,128));im.paste(fire,(128,192));im.paste(hot,(192,192));im.paste(coal,(224,192));im.paste(glass,(192,224))
  ImageDraw.Draw(im).rectangle((0,0,8,8),fill=(7,9,9))
  im.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)
 masonry('KZSMBASE',(105,109,100),201)
