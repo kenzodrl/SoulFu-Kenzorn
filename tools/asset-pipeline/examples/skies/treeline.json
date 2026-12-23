@@ -1,0 +1,7 @@
+{
+ "schema": "sfpipe-backdrop", "version": 1,
+ "id": "treeline", "name": "A wood around the town",
+ "note": "Pilot. Behind the palisade, nobody gets there; 48 triangles.",
+ "room": "TOWN000", "radius": 104, "foot": -6, "height": 38, "cards": 24, "repeat": 4,
+ "texture": {"id": "=MPKXWOD.PCX", "draw": {"draw": "trees", "size": 64, "colour": "#4a8038", "light": "#93bf58", "line": "#1f3d18", "seed": 7}}
+}

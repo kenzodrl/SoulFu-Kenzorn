@@ -1,0 +1,20 @@
+{
+ "schema": "sfpipe-effect", "version": 1,
+ "id": "KXWHAM", "name": "Wham, a cartoon hit",
+ "note": "Experimental design. Everything is over in 0.8 seconds, so that a fight stays readable.",
+ "anchor": "place", "seconds": 0.8,
+ "textures": {
+  "=KXBANG.PCX": {"draw": "burst", "size": 64, "colour": "#ffb020", "light": "#fffbe0", "line": "#7a2a08"},
+  "=KXPUFF.PCX": {"draw": "puff", "size": 32, "colour": "#e8e0d0", "light": "#ffffff", "line": "#6a6258", "seed": 3},
+  "=KXSTAR.PCX": {"draw": "star", "size": 32, "colour": "#ffd21f", "light": "#fff8c0", "line": "#8a5200"}
+ },
+ "sounds": [{"file": "-LUMP01", "volume": 150}],
+ "layers": [
+  {"name": "bang", "images": "=KXBANG", "seconds": 0.28, "size": [[0, 1.2], [0.3, 4.4], [0.7, 3.8], [1, 0]], "angle": "random"},
+  {"name": "stars", "count": 6, "images": "=KXSTAR", "seconds": 0.75, "size": [[0, 0.5], [0.2, 1.1], [0.8, 0.9], [1, 0]],
+   "spin": 420, "angle": "random", "from": {"spread": "ring", "radius": 0.5}, "move": {"out": 9, "up": 9, "vary": 0.35, "gravity": 30}},
+  {"name": "dust", "count": 5, "images": "=KXPUFF", "seconds": 0.7, "at": 0.05, "size": [[0, 0.5], [0.4, 1.7], [1, 1.9]],
+   "alpha": [[0, 230], [0.5, 180], [1, 0]], "angle": "random", "spin": 60,
+   "from": {"spread": "ring", "radius": 0.8, "angle": 36}, "move": {"out": 7, "up": 1, "vary": 0.3, "drag": 0.97}}
+ ]
+}

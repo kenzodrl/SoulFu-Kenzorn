@@ -4,58 +4,21 @@
 SOURCE is a datafile.sdf or a datadir folder and is never written. Results are
 JSON on the standard output. Exit code: 0 done, 1 a check found a problem,
 2 refused, with "[E_CODE] reason" on the error output. See
-docs/ASSET-PIPELINE.md, docs/MAP-PIPELINE.md for rooms, and docs/NPC-PIPELINE.md
-for residents, conversations and objects.
+docs/ASSET-PIPELINE.md, docs/MAP-PIPELINE.md for rooms, docs/NPC-PIPELINE.md
+for residents, conversations and objects, docs/MATERIALS-PIPELINE.md and
+docs/EFFECTS-PIPELINE.md. studio.py is the same with an overview.
 """
 import argparse
-import atexit
-import json
 import os
-import shutil
 import sys
-import tempfile
 from pathlib import Path
 
-from sfpipe import (errors, flow, inventory, npc, patch, room_import, sdf, srf,
-                    staging)
+from sfpipe import (errors, flow, inventory, modules, npc, patch, room_import,
+                    sdf, srf, staging)
+from sfpipe.cli import (allowed, archive_of, preview_program, run, show,
+                        source_of)
 from sfpipe.errors import AssetError
 from sfpipe.glb_import import Options
-
-
-def show(report):
-    print(json.dumps(report, indent=1, ensure_ascii=False, default=str))
-
-
-def source_of(path):
-    """A source, also when the path is a test tree."""
-    path = Path(path)
-    if (path / 'manifest.json').is_file():
-        return staging.Stage(path).source()
-    return sdf.open_source(path)
-
-
-def preview_program(args):
-    found = args.program or os.environ.get('SFPIPE_PREVIEW')
-    if not found:
-        raise AssetError('E_TOOL', 'give --program with the sfpreview made by '
-                         'native/build.py, or set SFPIPE_PREVIEW')
-    return found
-
-
-def archive_of(path):
-    """The archive to draw. A test tree is packed into itself first, and a
-    folder into a temporary file."""
-    if (Path(path) / 'manifest.json').is_file():
-        return sdf.open_source(staging.Stage(path).package())
-    source = sdf.open_source(path)
-    if source.kind == 'archive':
-        return source
-    # Not TemporaryDirectory: a forked worker would drop it, and so delete it.
-    temp = tempfile.mkdtemp(prefix='sfpipe-')
-    atexit.register(shutil.rmtree, temp, True)
-    target = Path(temp) / 'datafile.sdf'
-    sdf.write_archive(source, target)
-    return sdf.open_source(target)
 
 
 def do_inventory(args):
@@ -92,10 +55,6 @@ def do_export(args):
 def do_character(args):
     show(flow.character(source_of(args.source), args.out, args.script,
                         args.values, args.name))
-
-
-def allowed(args):
-    return [w for text in args.allow for w in text.split(',') if w]
 
 
 def do_import(args):
@@ -623,19 +582,13 @@ def arguments():
                                                    - 1))
     p.add_argument('--program', help='sfpreview')
     p = add('codes', lambda args: show(errors.CODES), 'List the error codes')
+    for module in modules.load().values():
+        getattr(module, 'register', lambda add: None)(add)
     return top
 
 
 def main(words=None):
-    args = arguments().parse_args(words)
-    try:
-        return args.action_of(args) or 0
-    except AssetError as e:
-        print(e, file=sys.stderr)
-        return 2
-    except OSError as e:
-        print(f'[E_FILE] {e}', file=sys.stderr)
-        return 2
+    return run(arguments(), words)
 
 
 if __name__ == '__main__':

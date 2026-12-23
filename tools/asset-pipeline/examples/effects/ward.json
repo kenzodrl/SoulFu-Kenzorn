@@ -1,0 +1,27 @@
+{
+ "schema": "sfpipe-effect", "version": 1,
+ "id": "KXWARD", "name": "Ward, an aura of protection",
+ "note": "Experimental design. Four shields circle around the body; the ring on the ground tells who is protected, also when the body is hidden by others.",
+ "anchor": "character", "seconds": 6, "again": "restart",
+ "textures": {
+  "LITEKXWR.PCX": {"draw": "rune", "size": 64, "colour": "#6fc8ff", "light": "#ffffff", "thick": 0.12},
+  "=KXSHLD.PCX": {"draw": "shard", "size": 32, "colour": "#4aa8f0", "light": "#d8f4ff", "line": "#123a6b"}
+ },
+ "sounds": [{"file": "-GLOCKA", "volume": 120}],
+ "layers": [
+  {"name": "ground ring", "on": "start", "images": "LITEKXWR", "look": "flat", "glow": true, "seconds": 6,
+   "size": [[0, 0.5], [0.05, 4.4], [0.95, 4.0], [1, 5.5]], "alpha": [[0, 0], [0.05, 220], [0.5, 150], [0.95, 220], [1, 0]],
+   "spin": 45, "from": {"offset": [0, 0, 0.15]}, "move": {"with": "anchor"}},
+  {"name": "shields", "on": "start", "count": 4, "images": "=KXSHLD", "seconds": 6,
+   "size": [[0, 0.1], [0.05, 1.9], [0.95, 1.9], [1, 0.1]], "aspect": 0.75,
+   "from": {"spread": "ring", "radius": 2.1, "height": 0.5},
+   "move": {"with": "orbit", "turn": 120, "reach": [[0, 0.3], [0.06, 1], [0.95, 1], [1, 1.6]]}},
+  {"name": "glints", "on": "active", "at": 0.3, "every": 0.5, "until": 5.6, "images": "=STAR", "colour": "#bfeaff",
+   "glow": true, "seconds": 0.7, "size": [[0, 0.2], [0.3, 0.8], [1, 0]], "alpha": [[0, 255], [1, 60]], "angle": "random",
+   "from": {"spread": "random", "radius": [1.2, 1.9], "height": [0.1, 0.8]}, "move": {"with": "anchor", "up": 1.5}}
+ ],
+ "variants": {
+  "KXWARDG": {"name": "Ward, golden", "recolour": {"#bfeaff": "#fff0a0"},
+   "layers": {"ground ring": {"colour": "#ffd060"}, "shields": {"colour": "#ffd070"}}}
+ }
+}

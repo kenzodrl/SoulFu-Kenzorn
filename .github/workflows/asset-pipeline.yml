@@ -4,7 +4,7 @@ name: Asset pipeline
 
 on:
   push:
-    branches: ['lote-52-**', 'lote-58-**', 'lote-61-**', 'integration/v0.38.1-stable', 'main']
+    branches: ['lote-52-**', 'lote-58-**', 'lote-61-**', 'lote-62-**', 'integration/v0.38.1-stable', 'main']
     paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml', '.github/workflows/windows-build.yml']
   pull_request:
     paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
@@ -45,7 +45,7 @@ jobs:
   real-assets:
     name: Real assets, Blender and the engine
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: tools/asset-pipeline
@@ -81,6 +81,18 @@ jobs:
         run: |
           bash examples/npc_demo.sh ../../../game "$RESULTS/npc"
           cmp "$RESULTS/npc/npcs.patch.json" examples/npc/patch/npcs.patch.json
+      - name: Materials, sky, light and effects, from file to game and back
+        run: |
+          bash examples/studio_demo.sh ../../../game "$RESULTS/studio"
+          for one in materials sky effects; do
+            cmp "$RESULTS/studio/$one.patch.json" \
+              "examples/studio-patches/$one.patch.json"
+          done
+      - name: Effects with two, three and four players, shared and split
+        run: |
+          python native/split_proof.py ../../../game/source-tree \
+            ../../qa/nav "$RESULTS/split"
+          rm -r "$RESULTS"/split/[234]-*/
       - name: Inventory and gallery
         run: |
           python sfassets.py inventory "$SFPIPE_GAME" "$RESULTS/inventory" \
@@ -96,6 +108,8 @@ jobs:
           rm -rf "$RESULTS"/demo/stage/{tree,datafile.sdf}
           rm -rf "$RESULTS"/room/{stage,other}/{tree,datafile.sdf}
           rm -rf "$RESULTS"/npc/{stage,other}/{tree,datafile.sdf}
+          rm -rf "$RESULTS"/studio/{town,outside,magic,other}/{tree,datafile.sdf}
+          rm -rf "$RESULTS"/studio/{effects,sky-of-the-game}
           mv "$RESULTS" "$GITHUB_WORKSPACE/results"
       - uses: actions/upload-artifact@v4
         if: always()

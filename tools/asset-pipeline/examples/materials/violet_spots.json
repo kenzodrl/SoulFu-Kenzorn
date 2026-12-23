@@ -1,0 +1,7 @@
+{
+ "schema": "sfpipe-material", "version": 1,
+ "id": "=KXMUSHI.PCX", "name": "Mushroom with violet spots",
+ "note": "Another palette for one character. Only a look: no script uses it yet.",
+ "from": "=MUSHI.PCX",
+ "change": {"hue": 250, "saturation": 1.05}
+}

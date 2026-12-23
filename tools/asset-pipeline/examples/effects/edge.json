@@ -1,0 +1,12 @@
+{
+ "schema": "sfpipe-effect", "version": 1,
+ "id": "KXEDGE", "name": "Edge, a sheen on the weapon",
+ "note": "Experimental design. Shows how a layer sits on a weapon; the numbers of along are sixteenths of the length of the bone, from the hand to the tip.",
+ "anchor": "character", "seconds": 3, "fit_body": false,
+ "textures": {"LITEKXGL.PCX": {"draw": "glow", "size": 32, "colour": "#ffffff"}},
+ "preview": {"class": 8},
+ "layers": [
+  {"name": "sheen", "on": "active", "every": 0.4, "images": "LITEKXGL", "look": "line", "glow": true, "colour": "#70c8ff", "seconds": 0.8, "size": [[0, 0.3], [0.5, 1.7], [1, 0.3]], "alpha": [[0, 0], [0.5, 230], [1, 0]], "move": {"with": "bone", "bone": "right_weapon", "along": [0.2, 2.6]}},
+  {"name": "motes", "on": "active", "every": 0.25, "images": "=STAR", "glow": true, "colour": "#d0f0ff", "seconds": 0.6, "size": [[0, 1], [1, 0]], "from": {"spread": "random", "radius": [0.8, 1.6], "height": [0.2, 0.5]}, "move": {"with": "anchor", "up": 1}}
+ ]
+}

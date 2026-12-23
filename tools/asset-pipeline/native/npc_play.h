@@ -9,6 +9,8 @@
 //   talk P 1 | 0                   hero P starts or ends the Talk action
 //   bind P N KEY                   key N of player P, as a scan code
 //   enter P ROOM                   hero P goes through the door to a map room
+//   effect SCRIPT FUNCTION P       calls a function (in capitals) of an effect with hero P,
+//                                  or AT and IMPACT with the place of hero P
 // Terms:
 //   npcs:SCRIPT                how many are alive
 //   npc:SCRIPT[:n]+OFF         byte          npcw:...  word
@@ -20,6 +22,7 @@
 //   chars                      characters in the room
 //   helpers:P                  characters owned by hero P
 //   drops                      item particles in the room (PDROP)
+//   parts:SCRIPT               particles of a script
 
 static unsigned char *sf_npc_find(const char *text) {
     char name[16]; int n=0, i=0;
@@ -102,8 +105,10 @@ static int sf_npc_term(const char *t, int *out) {
         }
         return 1;
     }
-    if(!strcmp(t,"drops")) {
-        unsigned char *run=sdf_find_filetype("PDROP",SDF_FILE_IS_RUN);
+    if(!strcmp(t,"drops") || !strncmp(t,"parts:",6)) {
+        char script[16];
+        snprintf(script,sizeof script,"%s",t[0]=='d' ? "PDROP" : t+6);
+        unsigned char *run=sdf_find_filetype(script,SDF_FILE_IS_RUN);
         *out=0;
         if(run) run=sdf_index_get_data(run);
         for(int i=0;i<MAX_PARTICLE;i++) *out+=main_particle_on[i] && run && main_particle_script_start[i]==run;
@@ -150,6 +155,20 @@ static int sf_npc_word(const char *word, const char *rest) {
     if(!strcmp(word,"enter")) {
         if(sscanf(rest,"%d %23s",&p,x)!=2 || !qa_nav_hero(p)) qa_nav_fail("bad enter",rest);
         qa_passage(qa_nav_log,local_player_character[p&3],qa_nav_term(x));
+        return 1;
+    }
+    if(!strcmp(word,"effect")) {
+        if(sscanf(rest,"%15s %23s %d",name,x,&p)!=3) qa_nav_fail("bad effect",rest);
+        unsigned char *run=sdf_find_filetype(name,SDF_FILE_IS_RUN), *h=qa_nav_hero(p);
+        if(!run || !h) qa_nav_fail("no such effect or hero",rest);
+        run=sdf_index_get_data(run);
+        const int entry=src_find_function_entry(run,x);
+        if(!entry) qa_nav_fail("no such function",rest);
+        float at[3]; memcpy(at,h,sizeof at);
+        intptr_t who=(intptr_t)h;
+        const int spot=!strcmp(x,"AT") || !strcmp(x,"IMPACT");
+        current_object_data=h;
+        run_script(run+sdf_read_unsigned_short(run+entry),run,!spot,&who,spot ? 3 : 0,at);
         return 1;
     }
     if(!strcmp(word,"talk")) {

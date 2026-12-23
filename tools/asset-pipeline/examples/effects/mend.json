@@ -1,0 +1,21 @@
+{
+ "schema": "sfpipe-effect", "version": 1,
+ "id": "KXMEND", "name": "Mend, a slow healing",
+ "note": "Experimental design. Big crosses with a dark line stay readable from 35 feet and on grass. It only shows healing, it does not heal.",
+ "anchor": "character", "seconds": 4,
+ "textures": {
+  "=KXCROS.PCX": {"draw": "cross", "size": 32, "colour": "#3fd46a", "light": "#eaffd8", "line": "#0c4a26", "thick": 0.12},
+  "LITEKXGL.PCX": {"draw": "glow", "size": 32, "colour": "#ffffff"}
+ },
+ "layers": [
+  {"name": "crosses", "on": "active", "every": 0.2, "until": 3.8, "images": "=KXCROS", "seconds": 1.1,
+   "size": [[0, 0.2], [0.15, 1.15], [0.75, 0.95], [1, 0]], "alpha": [[0, 255], [0.7, 255], [1, 90]],
+   "from": {"spread": "random", "radius": [0.9, 1.9], "height": [0.05, 0.45]},
+   "move": {"with": "anchor", "up": 3.2, "vary": 0.3}},
+  {"name": "warm ground", "on": "start", "images": "LITEKXGL", "look": "flat", "glow": true, "colour": "#58e07a", "seconds": 4.4,
+   "size": [[0, 1], [0.1, 6], [0.9, 6], [1, 3]], "alpha": [[0, 0], [0.1, 170], [0.9, 150], [1, 0]],
+   "from": {"offset": [0, 0, 0.12]}, "move": {"with": "anchor"}},
+  {"name": "last sparkle", "on": "end", "count": 6, "images": "=STAR", "glow": true, "colour": "#d8ffc0", "seconds": 0.5,
+   "size": [[0, 0.9], [1, 0]], "from": {"spread": "ring", "radius": 0.8, "height": 0.6}, "move": {"with": "anchor", "out": 4, "up": 2, "drag": 0.8}}
+ ]
+}
