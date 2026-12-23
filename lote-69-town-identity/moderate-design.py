@@ -2511,10 +2511,21 @@ for i,high,r in [(3,21,4.3),(7,22,5.1)]:
  b.beam(a,c,2*depth+.7,high-2.2,high-1.45,25,25)
  for u in np.linspace(-L/2,L/2,6):
   b.beam(local(u-1,-depth,0)[:2],local(u+1,-depth,0)[:2],1.4,high-1.45,high+1.1,25,25)
- # Connect exterior road visually beyond the former bridge; no new walkable area beyond walls.
+ # A continuous causeway visible through the genuine doorway. Orient its
+ # top upward regardless of gate's reversed local frame, and raise the
+ # exterior deck above the decorative terrain ring, never altering exits.
  tex(13,'CAVE',F['NOHEIGHT']|F['NOLINE']|F['FLOORTEX']|F['NOSHADOW'])
- for z0,z1,yy0,yy1 in [(1.60,1.60,0,6),(1.60,1.40,6,15),(1.40,1.34,15,25),(1.34,1.20,25,37)]:
-  b.quad(13,local(-5.8,yy0,z0),local(5.8,yy0,z0),local(5.8,yy1,z1),local(-5.8,yy1,z1))
+ for z0,z1,yy0,yy1 in [(1.62,1.68,0,5),(1.68,2.35,5,10),(2.35,2.35,10,24),(2.35,2.35,24,37)]:
+  q=[local(-5.8,yy0,z0),local(5.8,yy0,z0),local(5.8,yy1,z1),local(-5.8,yy1,z1)]
+  if area([r[:2] for r in q])<0:q.reverse()
+  b.quad(13,*q,[(r[0]/10,r[1]/10) for r in q])
+ if i==7:
+  # Stone bridge frame follows the road all the way to the castle door.
+  for sg in (-1,1):
+   a0=local(sg*5.7,6,0)[:2];a1=local(sg*5.7,23.8,0)[:2]
+   b.beam(a0,a1,.75,.25,3.2,25,25)
+   b.beam(a0,a1,1.05,3.2,3.5,25,25)
+  b.prism([local(-5.8,5,0)[:2],local(5.8,5,0)[:2],local(5.8,23.8,0)[:2],local(-5.8,23.8,0)[:2]],-.5,1.4,25,25)
  # Portal silhouettes behind the actual linked gate, built with closed
  # geometry and NOHEIGHT so the original map exits remain authoritative.
  def mass(x0,y0,x1,y1,z0,z1,slot=25):
@@ -2598,7 +2609,9 @@ for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-
 # Three aligned raised beds, a perimeter path and short timber fence.
 for k in range(3):
  x=48+k*4.6
- b.box(x,-3,x+3.7,9,0,.38,16,5)
+ b.box(x,-3,x+3.7,9,0,.38,16,10)
+ for X in (x+.13,x+3.57):b.box(X-.16,-3,X+.16,9,.38,.60,16,16)
+ for Y in (-2.86,8.86):b.box(x,Y-.15,x+3.7,Y+.15,.38,.60,16,16)
  for yy in (0.,3.5,7.):
   b.cone(x+1.8,yy,.95,.38,2.0,15,6)
 # Native castle plank artwork, individual irregular boards and dark seams.
@@ -2654,7 +2667,7 @@ for i,a in enumerate(boundary):
 for x in range(-95,101,6):
  for y in range(-88,107,6):
   if inside((x,y),boundary) and lake_radius((x,y))>=1.12:points.append((x,y))
-for r in (1.12,1.25):
+for r in (1.12,1.22,1.30):
  for k in range(40):
   a=k*2*math.pi/40;points.append(tuple(lake_xy(r,a)))
 for k in range(56):
