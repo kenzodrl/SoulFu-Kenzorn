@@ -1301,19 +1301,28 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    def panel(m,d):return [coord(a+nx*m,z+nz*m,d),coord(c+nx*m,k+nz*m,d),coord(c-nx*m,k-nz*m,d),coord(a-nx*m,z-nz*m,d)]
    dark(panel(1.30,0));wood(panel(1.,.10))
   def plaster(pts):mat(pts,'whitePlaster')
-  X0,X1=-7.0,12.1;Y0,Y1=-8.7,12.5;Z=.32;H=12.6;D=2.85
+  X0,X1=-10.4,10.4;Y0,Y1=-8.7,12.5;Z=.32;H=12.6;D=2.85
   # Separate threshold stone paving and side stock pads. Keep the
   # original shop marker, centered entrance, and all interactive records.
   boxloc(X0-.5,Y0-.55,X1+.5,Y1+.35,0,Z,11,7)
-  b.prism([t(*p,0)[:2] for p in [(X0-.6,Y1+.31),(X1+.5,Y1+.31),(X1+.9,19.4),(-8.2,19.4)]],0,.23,11,7)
+  b.prism([t(*p,0)[:2] for p in [(X0-.6,Y1+.31),(X1+.5,Y1+.31),(X1+.9,19.4),(X0-.9,19.4)]],0,.23,11,7)
   boxloc(-18.7,3.2,-12.5,9.5,0,.28,11,7) # original magic merchant stock
   # Main walls, native plaster and charcoal stone plinth. Tower overlaps
   # the closed rear part only, never the doorway or the display.
   for a,c in [((X0,Y0),(X1,Y0)),((X1,Y0),(X1,Y1)),((X0,Y1),(X0,Y0)),((X0,Y1),(-D,Y1)),((D,Y1),(X1,Y1))]:
-   quad(11,(*a,Z),(*c,Z),(*c,3.4),(*a,3.4));plaster([(*a,3.4),(*c,3.4),(*c,H),(*a,H)])
+   # Both faces of the stone base are drawn: the former front-facing
+   # winding hid the entire lower facade under the windows.
+   P=[(*a,Z),(*c,Z),(*c,3.4),(*a,3.4)];quad(11,*P);quad(11,*P[::-1]);plaster([(*a,3.4),(*c,3.4),(*c,H),(*a,H)])
   # A clear original-style, non-enterable arch; the shop is activated
   # outside. Arch voussoirs and solid black interior, not a floating decal.
-  spring=5.5;top=7.9
+  # Four shallow ascending stone steps and a landing, centered on the
+  # real black non-enterable shop portal. External trigger stays at grade.
+  Zd=1.78
+  for U,V,hstep in [(17.0,18.0,.48),(16.0,17.0,.80),(15.0,16.0,1.12),(14.0,15.0,1.45),(12.44,14.0,Zd)]:
+   boxloc(-3.80,U,3.80,V,.23,hstep,11,7)
+   line((-3.80,V,hstep),(3.80,V,hstep),.085)
+   for X in (-3.80,3.80):line((X,U,hstep),(X,V,hstep),.084)
+  spring=6.15;top=8.55
   arc=[(D*math.cos(k*math.pi/14),Y1,spring+2.4*math.sin(k*math.pi/14)) for k in range(15)]
   def overdoor(pts):
    mat(pts,'whitePlaster',[(.04+.92*((a+D)/(2*D)),.96-.92*((z-spring)/(H-spring))) for a,u,z in pts])
@@ -1323,17 +1332,17 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # agree at the original front-door coordinate. The top is solid.
   plug=[(-D-.04,Y1-.84),(D+.04,Y1-.84),(D+.04,Y1-.06),(-D-.04,Y1-.06)]
   for k in range(4):
-   a,c=plug[k],plug[(k+1)%4];paint(9,[(*a,Z),(*c,Z),(*c,spring),(*a,spring)],[door_uv]*4)
+   a,c=plug[k],plug[(k+1)%4];paint(9,[(*a,Zd),(*c,Zd),(*c,spring),(*a,spring)],[door_uv]*4)
   paint(9,[(*a,spring) for a in plug],[door_uv]*4)
   # Upper arched black aperture stays inside the visible stone rim.
 
   for a,c in zip(arc,arc[1:]):tri([(0,Y1-.14,spring),(a[0],Y1-.14,a[2]),(c[0],Y1-.14,c[2])],'dark')
-  for X in (-D-.27,D+.27):boxloc(X-.32,Y1-.03,X+.32,Y1+.42,Z,spring,11,11)
+  for X in (-D-.27,D+.27):boxloc(X-.32,Y1-.03,X+.32,Y1+.42,Zd,spring,11,11)
   for k in range(14):
    a=k*math.pi/14;c=(k+1)*math.pi/14
    ring=[(D*math.cos(a),Y1+.24,spring+2.4*math.sin(a)),(D*math.cos(c),Y1+.24,spring+2.4*math.sin(c)),((D+.74)*math.cos(c),Y1+.24,spring+3.2*math.sin(c)),((D+.74)*math.cos(a),Y1+.24,spring+3.2*math.sin(a))]
    quad(11,*ring);line(ring[0],ring[3],.06)
-  contour([(-D,Y1+.15,Z),(D,Y1+.15,Z),(D,Y1+.15,spring)]+[(a,Y1+.15,z) for a,u,z in arc[1:]],.095)
+  contour([(-D,Y1+.15,Zd),(D,Y1+.15,Zd),(D,Y1+.15,spring)]+[(a,Y1+.15,z) for a,u,z in arc[1:]],.095)
   # Logical structural posts and beams; leave the tall display windows
   # wholly within a framed bay. Native painted wood, no disconnected sticks.
   for sg in (-1,1):
@@ -1359,14 +1368,13 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for a,c in zip(pts,pts[1:]+pts[:1]):tri([center,a,c],'glass',[winuv(center),winuv(a),winuv(c)])
    contour(pts,.19);line((A,U+.04*sg,Z0),(A,U+.04*sg,Z1),.11)
    line((A-W,U+.04*sg,(Z0+sp)/2),(A+W,U+.04*sg,(Z0+sp)/2),.10)
-  framed_window(-5.15,Y1+.29,4.15,10.6,1.16)
-  framed_window(7.68,Y1+.29,4.05,10.80,2.64)
+  for A in (-6.75,6.75):framed_window(A,Y1+.29,4.15,10.65,2.16)
   # Broad curved gable roof with a slightly skewed crown and native-scale
   # violet slate tiles. End-wall joins are welded, fascia follows edges.
-  xs=[X0-.86,X0,-4.0,-.75,2.95,6.0,9.6,X1,X1+.86]
-  zs=[H-.35,H,H+1.45,H+3.65,H+5.7,H+3.4,H+1.14,H,H-.35]
+  xs=[X0-.86,X0,-7.0,-3.20,0.,3.20,7.0,X1,X1+.86]
+  zs=[H-.35,H,H+1.45,H+3.65,H+5.7,H+3.65,H+1.45,H,H-.35]
   ys=[Y0-.85,Y0,-4.3,1.2,6.7,Y1,Y1+.85]
-  def rp(k,U):return (xs[k]+.20*(1-abs(k-4)/4)*(U/11),U,zs[k]+.31*(U/11)**2*(1-abs(k-4)/4))
+  def rp(k,U):return (xs[k],U,zs[k]+.31*(U/11)**2*(1-abs(k-4)/4))
   for U,V in zip(ys,ys[1:]):
    for k in range(len(xs)-1):
     pts=[rp(k,U),rp(k+1,U),rp(k+1,V),rp(k,V)]
@@ -1383,7 +1391,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Oversized sculpted arcane orb on the main roof, like a merchant's
   # physical landmark rather than an icon pasted to the wall. A pedestal
   # follows the slope of the roof and the gold cradle supports its weight.
-  ox,oy,oz=3.0,8.45,21.88;OR=2.45;Norb=16
+  ox,oy,oz=0.0,8.45,21.88;OR=2.45;Norb=16
   def pedestal(R,z):
    return [(ox+R*math.cos(k*math.tau/Norb),oy+R*math.sin(k*math.tau/Norb),z) for k in range(Norb)]
   foot=pedestal(1.54,17.4)
@@ -1433,7 +1441,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     mat(P,'gold');line(P[0],P[3],.085);line(P[1],P[2],.085)
   # Moon medallion on the front gable: faceted metal disk, curved crescent
   # and star cut in 3D. No pasted inventory icon or unreadable text label.
-  U=Y1+.23;A=2.8;B=15.15;R=1.40
+  U=Y1+.23;A=0.;B=15.15;R=1.40
   pts=[(A+R*math.cos(k*math.tau/16),U,B+R*math.sin(k*math.tau/16)) for k in range(16)]
   for a,c in zip(pts,pts[1:]+pts[:1]):tri([(A,U,B),a,c],'dark')
   contour(pts,.12)
@@ -1501,27 +1509,36 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   board(4.65,12.85,10.76,16.25,2.60,3.0)
   board(4.87,13.12,10.55,15.98,2.31,2.63)
   boxloc(4.82,13.12,10.61,15.97,Z,3.0,1,1)
-  # Dyed violet cloth on top of the merchant bench. A continuous gold
-  # pattern wraps the real modeled drape; thick ink marks its silhouette
-  # and folds, and the wooden legs and apron are still readable.
+  # Organic drape: a continuous 3D fabric ring extends to a few inches
+  # above the paving. All four corners are welded, and irregular folds
+  # create a soft wavy hem rather than four rigid square panels.
   L,R=4.57,10.84;F0,F1=12.78,16.32;T=3.025
   mat([(L,F0,T),(R,F0,T),(R,F1,T),(L,F1,T)],'cloth')
-  contour([(L,F0,T),(R,F0,T),(R,F1,T),(L,F1,T)],.075)
-  for sg in (-1,1):
-   U=F1 if sg>0 else F0
-   Xs=np.linspace(L,R,9)
-   U0=[U+sg*(.07+.11*(k%2)) for k in range(9)]
-   zz=[2.24+.11*(k%2) for k in range(9)]
-   for k in range(8):
-    a=(Xs[k],U,T);b0=(Xs[k+1],U,T);c=(Xs[k+1],U0[k+1],zz[k+1]);d0=(Xs[k],U0[k],zz[k])
-    mat([a,b0,c,d0],'cloth',[(k/8,.05),((k+1)/8,.05),((k+1)/8,.95),(k/8,.95)])
-    line(d0,c,.085)
-    if k in (0,2,4,6,7):line(a,d0,.052)
-  for sg in (-1,1):
-   X=R if sg>0 else L
-   P=[(X,F0,T),(X,F1,T),(X+sg*.045,F1,2.34),(X+sg*.045,F0,2.34)]
-   mat(P,'cloth');contour(P,.067)
-
+  path=[];sizes=[12,6,12,6]
+  corners=[(L,F0),(R,F0),(R,F1),(L,F1)]
+  for side,N in enumerate(sizes):
+   X,U=corners[side];V,W=corners[(side+1)%4]
+   for k in range(N):
+    p=k/N;path.append((X+(V-X)*p,U+(W-U)*p,side,k,N))
+  rings=[[],[],[]]
+  for k,(X,U,side,j,N) in enumerate(path):
+   nx=(-1 if abs(X-L)<.001 else (1 if abs(X-R)<.001 else 0))
+   ny=(-1 if abs(U-F0)<.001 else (1 if abs(U-F1)<.001 else 0))
+   norm=math.hypot(nx,ny);nx/=norm;ny/=norm
+   fold=.5+.5*math.sin(k*1.87+.38)
+   sway=math.sin(k*1.37+.65)
+   rings[0].append((X,U,T))
+   rings[1].append((X+nx*(.06+.16*fold),U+ny*(.06+.16*fold),1.70+.09*sway))
+   rings[2].append((X+nx*(.09+.22*fold),U+ny*(.09+.22*fold),.58+.18*fold+.055*sway))
+  for k,info in enumerate(path):
+   l=(k+1)%len(path);side,j,N=info[2:]
+   for row in (0,1):
+    a0,b0=rings[row][k],rings[row][l];c0,d0=rings[row+1][l],rings[row+1][k]
+    uv=[(j/N,.04+row*.46),((j+1)/N,.04+row*.46),((j+1)/N,.50+row*.46),(j/N,.50+row*.46)]
+    mat([a0,b0,c0,d0],'cloth',uv)
+    if row==1:line(d0,c0,.075)
+    if j%4==1:line(a0,d0,.050)
+  contour(rings[0],.072)
   for k in range(3):
    A=5.06+k*.11;U=13.45+k*.07;z=3.0+k*.25
    # Real lit page blocks and differently colored book covers, visible
