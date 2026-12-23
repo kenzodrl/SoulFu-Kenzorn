@@ -1,0 +1,31 @@
+name: Extract verified native city views
+on:
+  push:
+    branches: [validation/town-identity-views]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pictures:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: kenzodrl/SoulFu-Kenzorn
+          run-id: 51308398856
+          name: town-refine-native-evidence
+          path: proof
+      - name: Extract exact rendered evidence
+        run: |
+          test "$(cat proof/COMMIT.txt)" = 2e404ef8ede79ec4e30d6d3ee9a022aa0018ab03
+          mkdir -p views
+          cp proof/COMMIT.txt proof/geometry.log proof/details.json views/
+          find proof/details -maxdepth 1 -name 'TOWN000-game-*.png' -exec cp {} views/ \;
+          for i in 0 1 2 3; do cp "proof/shop-$i/new/probe.log" "views/shop-$i.log"; done
+          ls -lh views
+      - uses: actions/upload-artifact@v4
+        with:
+          name: town-identity-views
+          path: views
+          retention-days: 30
