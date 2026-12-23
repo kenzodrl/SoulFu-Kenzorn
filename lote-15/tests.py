@@ -43,10 +43,20 @@ rule=compile(test[3:-1].replace('||','or'),'sale ceiling','eval')
 for wallet in range(cap+1):
     for delta in [-500,-100,-5,-1,0,1,5,100,500]:
         assert eval(rule,dict(binding=Obj(money=wallet),amount_owed=delta,MAX_MONEY=cap))==(not 0<=wallet-delta<=cap)
-# Legacy least-value discard was solely a fallback inside LoseLevels.
-# New death policy intentionally removes that routine and never discards
-# inventory to compensate for lost levels. Keep all unrelated pet/wallet
-# tests above; actual native XP and respawn are independently exercised.
-assert 'LoseLevels(' not in s
-assert 'if(binding.hits == 0)\n                ExperienceFunction(self.binding, EXPERIENCE_RESET_PROGRESS, 0, FALSE)' in s
-print('40 pet purchase cases, 9009 wallet boundaries and XP-only death policy passed')
+# This test runs both before and after the appended death patch. Check
+# exactly the behavior belonging to the current stage in the build.
+if 'LoseLevels(' in s:
+    body=s.split('              if(price < best_price && price > 0)')[1].split('              j++')[0]
+    assert body.strip().split()==['best_slot','=','j','best_price','=','price']
+    for k in range(16):
+        bag=[99]*16
+        bag[k]=1
+        ctx=dict(best_price=65535,best_slot=255)
+        for j,price in enumerate(bag):
+            ctx.update(j=j,price=price)
+            if 0<price<ctx['best_price']: exec('\n'.join(x.strip() for x in body.splitlines()),ctx)
+        assert ctx['best_slot']==k
+    print('40 pet purchase cases, 9009 wallet boundaries and 16 full inventory positions passed')
+else:
+    assert 'if(binding.hits == 0)\n                ExperienceFunction(self.binding, EXPERIENCE_RESET_PROGRESS, 0, FALSE)' in s
+    print('40 pet purchase cases, 9009 wallet boundaries and XP-only death policy passed')
