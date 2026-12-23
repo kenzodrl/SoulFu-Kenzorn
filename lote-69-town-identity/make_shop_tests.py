@@ -61,3 +61,22 @@ innwalkcheck
 shot inn-walk
 quit
 """)
+
+# Start on the genuine respawn plaza and verify a real boat plus normal
+# directional movement from a dry shoreline into engine-native water.
+(out/"town-public-space.txt").write_text(start+"""townrespawn
+wait 40
+lakeboat
+set hero:0+87 20
+lakeapproach
+wait 8
+mark
+axis 0 1 -28000
+wait 55
+axis 0 1 0
+wait 5
+expect moved:0 > 200
+lakeswimcheck
+shot native-lake
+quit
+""")

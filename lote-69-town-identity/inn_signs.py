@@ -88,7 +88,26 @@ def design(kind):
  high.save(out/('Plaquinha-'+('Recrutamento' if kind=='recruit' else 'Pets')+'.png'))
  texture=Image.new('RGB',(W,H),(70,43,25));sm=im.resize((W,H),Image.Resampling.LANCZOS);texture.paste(sm,(0,0),sm);texture.save(out/('KZRECRUT.JPG' if kind=='recruit' else 'KZPETSGN.JPG'),quality=97,subsampling=0)
 for kind in ('recruit','pets'):design(kind)
-atlas=Image.new('RGB',(256,256))
+atlas=Image.new('RGB',(512,256),(74,41,25))
 for i,name in enumerate(('KZRECRUT.JPG','KZPETSGN.JPG')):
  atlas.paste(Image.open(out/name).convert('RGB'),(0,i*128))
+# Separate arena plaque: warm red field, chunky cream/gold hand-lettered
+# readable name, dark outline and crossed sword emblem.
+p=Image.new('RGB',(256,128),(60,27,25));d=ImageDraw.Draw(p)
+d.rounded_rectangle((1,1,254,126),radius=12,fill=(41,24,23),outline=(20,14,12),width=6)
+d.rounded_rectangle((8,8,247,119),radius=10,fill=(124,45,43),outline=(218,157,65),width=4)
+for X in (24,232):
+ for a,b in [((X-11,85),(X+12,49)),((X+11,85),(X-12,49))]:
+  d.line([a,b],fill=(26,21,25),width=10);d.line([a,b],fill=(224,220,183),width=5)
+  d.line([(a[0]-4,a[1]-2),(a[0]+4,a[1]+2)],fill=(215,154,61),width=4)
+glyphs={'A':['01110','11011','11011','11111','11011','11011','11011'],'R':['11110','11011','11011','11110','11100','11010','11011'],'E':['11111','11000','11000','11110','11000','11000','11111'],'N':['11001','11101','11101','11011','11011','11011','11001']}
+for i,ch in enumerate('ARENA'):
+ x=57+i*29;y=43
+ for j,row in enumerate(glyphs[ch]):
+  for k,c in enumerate(row):
+   if c=='1':d.rectangle((x+k*5-1,y+j*6-1,x+k*5+5,y+j*6+6),fill=(32,20,17))
+ for j,row in enumerate(glyphs[ch]):
+  for k,c in enumerate(row):
+   if c=='1':d.rectangle((x+k*5,y+j*6,x+k*5+4,y+j*6+5),fill=(246,222,159))
+atlas.paste(p,(256,0))
 atlas.save(out/'KZINNSGN.JPG',quality=97,subsampling=0)

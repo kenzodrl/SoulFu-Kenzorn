@@ -69,6 +69,7 @@ class B:
 b=B()
 glass_faces=[]
 inn_sign_faces=[]
+arena_sign_faces=[]
 magic_tris=[]
 # Room wall vertices kept distinct and registered first. The door positions
 # use exact original integer coordinates and wall IDs.
@@ -107,7 +108,7 @@ tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(22,'KZBANNER',F['NOHEIGHT']|F['N
 tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL03A',F['NOHEIGHT']|F['NOSHADOW'])
 tex(26,'MPBR05A',F['FLOORTEX']|F['NOLINE']);tex(27,'KZPOND',F['NOHEIGHT']|F['NOLINE']);tex(29,'KZTRUNK',F['NOHEIGHT']|F['NOLINE'])
 # Site plan: polygon, streets and a sculpted lake in the north-west.
-plaza=np.array([-10.,3.]);lake=np.array([-40.,66.]);lr=np.array([22.,15.])
+plaza=np.array([0.,0.]);fountain=np.array([-14.,9.]);lake=np.array([-42.,67.]);lr=np.array([22.,17.])
 houses=[
  # x,y, width, depth, wall height, ridge height, orientation, alternate roof, shop type
  (-58,-37,29,22,10.5,5.8,0,True,1), # Smith, faces north
@@ -115,17 +116,31 @@ houses=[
  ( 38,-51,27,23,16,5.5,0,False,2), # Armour
  (-63,15,27,25,12,6,90,True,3), # Magic, faces east
  (-7,59,25,20,17,8,180,True,None), # Lodge
- (58,9,23,19,12,7,-90,False,None), # Guest house
+ # Former placeholder cottage omitted: keep east civic approach for gates.
 ]
 # A house has a real door and front patio, no solid roof hovering over entry.
 shop_centers={};fronts=[]
 def zground(x,y):
- t=np.linalg.norm((np.array([x,y])-lake)/lr)
- if t<.72:return -4.5
- if t<1.20:return -4.5+(t-.72)/.48*4.5
- # Ramp into the existing gate elevations.
- gate=min(np.linalg.norm(np.array([x,y])-np.mean(np.array(boundary)[i-1:i+1],0)) for i in (3,7))
- return 1.59375*max(0.,1.-gate/15.) 
+ p=np.array([x,y],float)
+ r=np.linalg.norm((p-lake)/lr)
+ # Native water basin: gentle shoreline into deep swimming bowl.
+ if r<=.62:return -6.25
+ if r<1.12:return -6.25*(1-(r-.62)/.50)
+ z=max(-.62,min(1.75,.92*math.sin((x+13)*.041)*math.cos((y+7)*.049)+.66*math.sin((y-9)*.062)*math.cos(x*.039)+.38))
+ flat=min(1.,max(0.,(np.linalg.norm(p-plaza)-28.)/10.))
+ # Keep the five approved houses and merchant aprons level; modest hills
+ # appear between buildings and near the perimeter, not under their walls.
+ for cx,cy,rx,ry in [(-58,-37,24,24),(-8,-61,23,25),(38,-51,21,23),(-63,15,24,22),(-7,59,20,25)]:
+  v=max(abs(x-cx)/rx,abs(y-cy)/ry)
+  flat=min(flat,max(0.,min(1.,(v-1.)/.35)))
+ for px,py in [(59,40),(-50,-20),(-8,-41),(-45,15),(-24,20),(-35,-32),(38,12),(49,-26)]:
+  flat=min(flat,max(0.,min(1.,(math.hypot(x-px,y-py)-3.)/5.)))
+ z*=flat
+ for i in (3,7):
+  mid=np.mean(np.array(boundary)[i-1:i+1],0)
+  g=max(0.,1.-np.linalg.norm(p-mid)/16.)
+  z=z*(1-g)+1.59375*g
+ return z
 def orient(x,y,ang):
  a=math.radians(ang);return (x*math.cos(a)+y*math.sin(a),-x*math.sin(a)+y*math.cos(a))
 def house(x,y,w,d,h,rise,ang,alternate,shop):
@@ -2422,37 +2437,38 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   q=t(0,y1+6.6,8.65);shop_centers[shop]=q
  f=t(0,y1+10,0);fronts.append(np.array(f[:2]))
 for h in houses:house(*h)
-# Large plaza ring with stepped fountain and pedestal, seating at four edges.
-b.cyl(*plaza,8,0,.62,4,5,n=12);b.cyl(*plaza,6.9,.62,1.55,4,5,n=12)
-# water surface visual disc and centerpiece. Water is not a path/walkable platform.
-b.cyl(*plaza,5.7,1.55,1.72,27,27,n=16)
-b.cyl(*plaza,2.0,1.72,2.25,4,5,n=10);b.cyl(*plaza,1.15,2.25,5.35,4,5,n=10)
-b.cyl(*plaza,2.95,5.15,5.55,4,5,n=12);b.cyl(*plaza,2.5,5.55,5.63,27,27,n=12)
-b.cyl(*plaza,.7,5.6,7.2,5,5,n=8);b.cyl(*plaza,.95,7.1,7.45,27,27,n=8)
+# Central plaza on actual respawn (0,0): off-axis fountain, open medallion
+# and clear radial circulation for all four heroes.
+b.cyl(*fountain,6.7,0,.55,4,5,n=14);b.cyl(*fountain,5.9,.55,1.43,4,5,n=14)
+b.cyl(*fountain,4.85,1.43,1.59,27,27,n=16)
+b.cyl(*fountain,1.72,1.59,2.10,4,5,n=10);b.cyl(*fountain,.95,2.10,4.65,4,5,n=10)
+b.cyl(*fountain,2.45,4.48,4.90,4,5,n=12);b.cyl(*fountain,2.08,4.90,4.98,27,27,n=12)
+b.cyl(*fountain,.63,4.95,6.1,5,5,n=8);b.cyl(*fountain,.78,6.05,6.32,27,27,n=8)
 for k in range(4):
- a=k*math.pi/2;v=np.array([math.cos(a),math.sin(a)]);n=np.array([-v[1],v[0]])*.15
- for j in range(7):
-  t0=j/7;t1=(j+1)/7;p0=plaza+v*(.85+4.3*t0);p1=plaza+v*(.85+4.3*t1)
-  z0=7.3+2.0*math.sin(math.pi*t0)-5.5*t0;z1=7.3+2.0*math.sin(math.pi*t1)-5.5*t1
+ a=k*math.pi/2;v=np.array([math.cos(a),math.sin(a)]);n=np.array([-v[1],v[0]])*.13
+ for j in range(5):
+  t0=j/5;t1=(j+1)/5;p0=fountain+v*(.73+3.8*t0);p1=fountain+v*(.73+3.8*t1)
+  z0=6.22+1.5*math.sin(math.pi*t0)-4.65*t0;z1=6.22+1.5*math.sin(math.pi*t1)-4.65*t1
   b.quad(27,(*(p0-n),z0),(*(p1-n),z1),(*(p1+n),z1),(*(p0+n),z0))
-# stone-paved ring with a patterned compass motif, purely decorative (no step).
-for k in range(8):
- a=k*math.pi/4;v=np.array([math.cos(a),math.sin(a)]);n=np.array([-v[1],v[0]])
- b.tri(27,[(*(plaza+v*8.6+n*1.6),.035),(*(plaza+v*11.2),.035),(*(plaza+v*8.6-n*1.6),.035)])
-
-for xx,yy,orient0 in [(-28,3,0),(8,3,0),(-10,-16,1),(-10,22,1)]:
- if orient0:
+for k in range(16):
+ a=math.tau*k/16;c=math.tau*(k+1)/16
+ v=np.array([math.cos(a),math.sin(a)]);w=np.array([math.cos(c),math.sin(c)])
+ b.quad(25,(*(plaza+v*6.8),.035),(*(plaza+v*7.45),.035),(*(plaza+w*7.45),.035),(*(plaza+w*6.8),.035))
+ if k%2==0:
+  n=np.array([-v[1],v[0]])
+  b.tri(25,[(*(plaza+v*1.25+n*.55),.035),(*(plaza+v*5.7),.035),(*(plaza+v*1.25-n*.55),.035)])
+b.cyl(0,0,1.38,.005,.043,25,25,n=12)
+for xx,yy,axis in [(-20,-13,0),(-20,19,0),(19,-23,1),(15,21,1)]:
+ if axis:
   for dx in (-2.25,2.25):b.box(xx+dx-.35,yy-.55,xx+dx+.35,yy+.55,.1,.9,4,5)
   b.box(xx-3,yy-.9,xx+3,yy+.9,.85,1.3,16,16);b.box(xx-3,yy+.62,xx+3,yy+.9,1.3,2.65,29,29)
  else:
   for dy in (-2.25,2.25):b.box(xx-.55,yy+dy-.35,xx+.55,yy+dy+.35,.1,.9,4,5)
   b.box(xx-.9,yy-3,xx+.9,yy+3,.85,1.3,16,16);b.box(xx+.62,yy-3,xx+.9,yy+3,1.3,2.65,29,29)
-# Rounded planters with small raised shrubs, framing open paths and fountain.
-for xx,yy in [(-27,-12),(7,-12),(-27,18),(7,18)]:
- b.cyl(xx,yy,2.6,0,.7,4,5,8)
- b.cyl(xx,yy,2.15,.7,.85,29,29,8)
- for qx,qy in [(-.7,0),(.7,0),(0,.75)]:
-  b.cone(xx+qx,yy+qy,.85,.85,2.7,15,6)
+for xx,yy in [(-27,-11),(-25,23),(18,22),(24,-20)]:
+ b.cyl(xx,yy,2.15,0,.60,4,5,8)
+ b.cyl(xx,yy,1.72,.60,.73,29,29,8)
+ for qx,qy in [(-.6,0),(.6,0),(0,.62)]:b.cone(xx+qx,yy+qy,.69,.73,2.27,15,6)
 # Stone perimeter depth plus parapet and regular merlons; no billboard fences.
 def battlement(a,c,h,width):
  a=np.array(a,float);c=np.array(c,float);t=c-a;L=np.linalg.norm(t);t=t/L
@@ -2504,6 +2520,49 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
  tex(13,'CAVE',F['NOHEIGHT']|F['NOLINE']|F['FLOORTEX']|F['NOSHADOW'])
  for z0,z1,yy0,yy1 in [(1.60,1.60,0,6),(1.60,.40,6,15),(.40,-.1,15,28)]:
   b.quad(13,local(-5.8,yy0,z0),local(5.8,yy0,z0),local(5.8,yy1,z1),local(-5.8,yy1,z1))
+ # Portal silhouettes behind the actual linked gate, built with closed
+ # geometry and NOHEIGHT so the original map exits remain authoritative.
+ def mass(x0,y0,x1,y1,z0,z1,slot=25):
+  b.prism([local(x0,y0,0)[:2],local(x1,y0,0)[:2],local(x1,y1,0)[:2],local(x0,y1,0)[:2]],z0,z1,slot,slot)
+ def vtower(X,Y,r,h):
+  xx,yy,_=local(X,Y,0);b.cyl(xx,yy,r,0,h,25,25,12)
+  b.cyl(xx,yy,r+.40,h-.60,h+.20,25,25,12)
+  b.cone(xx,yy,r+.66,h+.20,h+8.6,19,12)
+ if i==7:
+  # Castle behind the gate: central keep, wings, tall roofed turrets,
+  # battlements and dark openings. Entire building is real 3D architecture.
+  mass(-16,20,16,36,0,31)
+  mass(-10,27,10,42,0,42)
+  mass(-10,19.6,10,21,28,32)
+  for X in (-16.,16.):vtower(X,29,5.7,38)
+  for X in (-7.4,7.4):vtower(X,38,4.6,44)
+  for X in np.linspace(-13,13,6):mass(X-1.15,19.8,X+1.15,23,31,34)
+  # Gate face has a grounded black arched opening, not a floating image.
+  for A,C in zip(np.linspace(0,math.pi,11),np.linspace(0,math.pi,11)[1:]):
+   x0=4.8*math.cos(A);x1=4.8*math.cos(C)
+   z0=8.5+4.2*math.sin(A);z1=8.5+4.2*math.sin(C)
+   b.quad(9,local(x0,19.55,1.2),local(x1,19.55,1.2),local(x1,19.55,z1),local(x0,19.55,z0),[door_uv]*4)
+  # Real flags visible above gatehouse and keep.
+  for X in (-8,8):
+   mass(X-.20,21,X+.20,21.4,33,42)
+   b.quad(22,local(X,20.8,40),local(X+4,20.8,39),local(X+4,20.8,35),local(X,20.8,36))
+ else:
+  # Arena portal: stone stadium behind it, open arcade silhouette and
+  # a readable front-facing emblem above the original real entry.
+  A=16.5;B0=13.8;cy=24
+  ring=[(A*math.cos(k*math.tau/12),cy+B0*math.sin(k*math.tau/12)) for k in range(12)]
+  for j,(x0,y0) in enumerate(ring):
+   x1,y1=ring[(j+1)%len(ring)]
+   p0=local(x0,y0,0)[:2];p1=local(x1,y1,0)[:2]
+   b.beam(p0,p1,2.3,16,23,25,25)
+   b.cyl(*p0,1.9,0,18,25,25,7)
+   # upper red flags evoke the original arena's martial character.
+   if j%3==0:
+    b.beam(p0,p1,2.8,22.8,24.4,25,25)
+  arena_sign_faces.append([local(-5.1,-depth-.34,15.35),local(5.1,-depth-.34,15.35),
+                           local(5.1,-depth-.34,19.15),local(-5.1,-depth-.34,19.15)])
+  # Gold/stone sign surround rendered as an attached actual panel.
+  mass(-5.45,-depth-.53,5.45,-depth-.12,15.0,19.48,25)
 # Trees on the lawn/exterior, with trunks, layered foliage and variable sizes.
 def tree(x,y,scale=1):
  z=zground(x,y);b.cyl(x,y,.55*scale,z,z+5*scale,29,29,6)
@@ -2525,9 +2584,9 @@ for k in range(3):
  b.box(x,-28,x+3.7,-20,0,.65,16,5)
  for yy in (-26.3,-23.0):b.cone(x+1.8,yy,.95,.65,2.3,15,6)
 # pier is a real flat platform at shoreline, separate from future function
-b.box(-42,50,-38,62,-.8,.35,16,26)
-for x in (-42,-38):
- for y in (51,59):b.cyl(x,y,.35,-2,.4,16,16,6)
+b.box(-44,48,-40,61,-1.5,.35,16,26)
+for x in (-44,-40):
+ for y in (50,58):b.cyl(x,y,.35,-4,.4,16,16,6)
 # Reed clusters and low rounded stones at the water's edge, no collision.
 for k in (2,5,8,12,15,18,22,26,30,34,38):
  a=k*2*math.pi/40;x,y=lake+lr*1.04*np.array([math.cos(a),math.sin(a)])
@@ -2544,15 +2603,22 @@ def inside(pt,poly):
  return flag
 def distseg(p,a,c):
  a=np.asarray(a);c=np.asarray(c);v=c-a;t=np.clip(np.dot(p-a,v)/np.dot(v,v),0,1);return np.linalg.norm(p-(a+t*v))
-paths=[(plaza,np.asarray(f)) for f in fronts]
+paths=[]
+for k,f in enumerate(fronts):
+ f=np.asarray(f)
+ if k==3: # western route curves around fountain instead of cutting through
+  paths.extend([(plaza,np.array([-17.,-3.])),(np.array([-17.,-3.]),np.array([-34.,8.])),(np.array([-34.,8.]),f)])
+ else:paths.append((plaza,f))
 for i in (3,7):
  a,c=np.array(boundary[i-1]),np.array(boundary[i]);t=(c-a)/np.linalg.norm(c-a);normal=np.array([t[1],-t[0]])
  mid=(a+c)/2;approach=mid-normal*14
  paths.extend([(plaza,approach),(approach,mid)])
-paths.append((plaza,np.array([-40,47.])))
+paths.extend([(plaza,np.array([-27,30.])),(np.array([-27,30.]),np.array([-42,48.]))])
 def groundslot(p):
- if np.linalg.norm(p-plaza)<27:return 7
- if any(distseg(p,a,c)<5.5 for a,c in paths):return 10
+ if np.linalg.norm(p-plaza)<28:return 7
+ d=min(distseg(p,a,c) for a,c in paths)
+ if d<5.0:return 10
+ if d<6.7:return 7
  if .95<np.linalg.norm((p-lake)/lr)<1.22:return 7
  return 8
 points=[]
@@ -2560,20 +2626,21 @@ points=[]
 for i,a in enumerate(boundary):
  c=np.array(boundary[(i+1)%len(boundary)]);a=np.array(a)
  for j in range(max(1,int(np.linalg.norm(c-a)/5))):points.append(tuple(a+(c-a)*j/max(1,int(np.linalg.norm(c-a)/5))))
-for x in range(-95,101,4):
- for y in range(-88,107,4):
+for x in range(-95,101,6):
+ for y in range(-88,107,6):
   if inside((x,y),boundary):points.append((x,y))
-for r in (.7,.92,1.18):
+for r in (.62,.90,1.04,1.12,1.25):
  for k in range(28):
   a=k*2*math.pi/28;points.append(tuple(lake+lr*r*np.array([math.cos(a),math.sin(a)])))
 for k in range(56):
- a=k*2*math.pi/56;points.append(tuple(plaza+27*np.array([math.cos(a),math.sin(a)])))
+ a=k*2*math.pi/56;points.append(tuple(plaza+28*np.array([math.cos(a),math.sin(a)])))
 for a,c in paths:
  v=c-a;L=np.linalg.norm(v);n=np.array([-v[1],v[0]])/L
  for i in range(max(1,int(L/3))+1):
   for side in (-1,1):
-   q=a+v*i/max(1,int(L/3))+n*5.5*side
-   if inside(q,boundary):points.append(tuple(q))
+   for width in (5.0,6.7):
+    q=a+v*i/max(1,int(L/3))+n*width*side
+    if inside(q,boundary):points.append(tuple(q))
 points=np.unique(np.round(points,4),axis=0)
 tri=Delaunay(points)
 def permitted(p):
@@ -2585,7 +2652,7 @@ for ids in tri.simplices:
  if area(p)<0:p=p[::-1]
  b.tri(groundslot(mid),[(float(x),float(y),zground(x,y)) for x,y in p])
 # Lake water native plane. Actual bowl geometry below the playable shoreline.
-wp=[tuple(lake+lr*.91*np.array([math.cos(i*2*math.pi/40),math.sin(i*2*math.pi/40)])) for i in range(40)]
+wp=[tuple(lake+lr*1.04*np.array([math.cos(i*2*math.pi/40),math.sin(i*2*math.pi/40)])) for i in range(40)]
 for i,(x,y) in enumerate(wp):
  x1,y1=wp[(i+1)%len(wp)]
  b.tri(31,[(lake[0],lake[1],-.98),(x,y,-.98),(x1,y1,-.98)])
@@ -2674,14 +2741,17 @@ for face in glass_faces:
  b.quad(glass_slot,*face,uv);b.quad(glass_slot,*face[::-1],uv[::-1])
 print('Native translucent glass slot',glass_slot)
 # Dedicated room-only approved two-sign texture; no stock texture overwritten.
-assert len(inn_sign_faces)==2
+assert len(inn_sign_faces)==2 and len(arena_sign_faces)==1
 sign_slot=next(i for i in range(32) if i not in native_slots and i not in (20,glass_slot) and not b.t[i])
 tex(sign_slot,'KZINNSGN',F['NOHEIGHT']|F['NOLINE']|F['NOSHADOW'])
 for index,face in inn_sign_faces:
  lo=index*.5+.006;hi=(index+1)*.5-.006
- uv=[(.994,hi),(.006,hi),(.006,lo),(.994,lo)]
+ uv=[(.497,hi),(.003,hi),(.003,lo),(.497,lo)]
  b.quad(sign_slot,*face,uv);b.quad(sign_slot,*face[::-1],uv[::-1])
-print('Native standalone inn signs',sign_slot)
+for face in arena_sign_faces:
+ uv=[(.503,.495),(.997,.495),(.997,.006),(.503,.006)]
+ b.quad(sign_slot,*face,uv);b.quad(sign_slot,*face[::-1],uv[::-1])
+print('Native standalone inn/arena signs',sign_slot)
 # Add two pure display characters at the end, stable existing indices.
 # Explicit raised shelf at 1.20 feet and same orientation, not NPC routes.
 for group in room.groups:
@@ -2697,6 +2767,8 @@ assert table.kind=='model'
 for group in room.groups:
  for X in (3.5,-17.5):
   group.append(srf.Thing(b'KZINTABL.DDD'.ljust(13,b'\0'),0x44,0x44,128,(round(X*256),round(57.20*256),round(.94*256))))
+ # Original real mount actor, at a native-water spawn near the pier.
+ group.append(srf.Thing(b'CROWBOAT.RUN'.ljust(13,b'\0'),0xf0,2,0,(round(-42*256),round(63.0*256),round(-.98*256))))
  # Recruitment marker is ground-level, original item/menu proximity route.
  # Native pet shop uses its standard elevated collision trigger.
  for typ,X,Z in [(14,5.1,.94),(15,-19.1,9.24)]:

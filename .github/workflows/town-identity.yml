@@ -1,7 +1,7 @@
 name: Sculpted town architecture and real shop validation
 on:
   push:
-    branches: [lote-69-inn-comparison]
+    branches: [lote-74-town-masterplan]
   workflow_dispatch:
 permissions:
   contents: read
@@ -77,7 +77,7 @@ jobs:
           assert p['plays_the_same'] is False and p['collision_cells_changed'] > 0
           assert all(p['campaigns'][k].startswith('PASS 32 generated maps') for k in ('before','after'))
           PY
-          python "$CLI" preview TOWN000 town-refine-results/details --source "$after" --size 960 --camera plaza=-10,-28,35,-10,3,3 --camera castle=43,20,35,61,57,12 --camera overview=0,-180,185,0,5,0 --camera general=-8,-14,29,-8,-61,10 --camera general3q=18,-21,28,-8,-61,10 --camera generalwest=-32,-25,26,-8,-61,10 --camera generalwares=-8,-27,12,-8,-50,5.5 --camera smith=-31,3,26,-58,-37,10 --camera smithfront=-58,7,22,-58,-37,10 --camera smithside=-25,-3,22,-58,-37,10 --camera smithback=-58,-72,27,-58,-37,10 --camera smithwest=-88,-19,27,-58,-37,10 --camera smithrear3q=-81,-65,31,-58,-37,10 --camera armour=36,-5,28,38,-51,10 --camera armourwest=10,-16,27,38,-51,10 --camera armourwares=36,-19,12,38,-39,4.5 --camera magic=-14,3,37,-63,15,20 --camera magicfront=-9,15,33,-63,15,16 --camera magic3q=-23,46,35,-63,15,17 --camera magicwares=-31,15,13,-50,13,6 --camera inn=-7,3,31,-7,59,15 --camera inn3q=30,19,35,-7,59,15 --camera innclose=-7,28,12,-7,46,4.5 --camera innrear=-32,99,35,-7,59,15 --camera cottage=7,4,26,58,9,12 > town-refine-results/details.json
+          python "$CLI" preview TOWN000 town-refine-results/details --source "$after" --size 960 --camera plaza=3,-35,38,0,0,2 --camera castle=25,16,46,82,78,25 --camera arena=18,-9,39,74,-46,18 --camera lake=-13,34,32,-42,67,1 --camera overview=0,-180,185,0,5,0 --camera general=-8,-14,29,-8,-61,10 --camera general3q=18,-21,28,-8,-61,10 --camera generalwest=-32,-25,26,-8,-61,10 --camera generalwares=-8,-27,12,-8,-50,5.5 --camera smith=-31,3,26,-58,-37,10 --camera smithfront=-58,7,22,-58,-37,10 --camera smithside=-25,-3,22,-58,-37,10 --camera smithback=-58,-72,27,-58,-37,10 --camera smithwest=-88,-19,27,-58,-37,10 --camera smithrear3q=-81,-65,31,-58,-37,10 --camera armour=36,-5,28,38,-51,10 --camera armourwest=10,-16,27,38,-51,10 --camera armourwares=36,-19,12,38,-39,4.5 --camera magic=-14,3,37,-63,15,20 --camera magicfront=-9,15,33,-63,15,16 --camera magic3q=-23,46,35,-63,15,17 --camera magicwares=-31,15,13,-50,13,6 --camera inn=-7,3,31,-7,59,15 --camera inn3q=30,19,35,-7,59,15 --camera innclose=-7,28,12,-7,46,4.5 --camera innrear=-32,99,35,-7,59,15 --camera east=0,8,50,50,2,8 > town-refine-results/details.json
           cat town-refine-results/details/TOWN000-game.state | grep -E 'character CNKMAN|character CNK' || true
           test "$(grep -c '^character CNKMAN' town-refine-results/details/TOWN000-game.state)" = 2
       - name: Open and purchase at each existing map shop
@@ -86,7 +86,7 @@ jobs:
           for i in 0 1 2 3; do
             python npc-tool/tools/asset-pipeline/native/play.py ../town-refine-build/source-tree/sfplay ../town-refine-moderate/datafile.sdf "town-refine-results/shop-$i" "town-refine-results/scripts/shop-$i.txt"
           done
-          for script in inn-14-0 inn-14-1 inn-15-0 inn-15-1 inn-walk; do
+          for script in inn-14-0 inn-14-1 inn-15-0 inn-15-1 inn-walk town-public-space; do
             python npc-tool/tools/asset-pipeline/native/play.py ../town-refine-build/source-tree/sfplay ../town-refine-moderate/datafile.sdf "town-refine-results/$script" "town-refine-results/scripts/$script.txt"
           done
       - name: Retain native proof
@@ -108,7 +108,7 @@ jobs:
             f=$(find town-refine-results/shop-$i -name 'play.log' -o -name '*.log' | head -1)
             if [ -n "$f" ]; then cp "$f" town-whimsy-views/shop-$i.log; fi
           done
-          for script in inn-14-0 inn-14-1 inn-15-0 inn-15-1 inn-walk; do
+          for script in inn-14-0 inn-14-1 inn-15-0 inn-15-1 inn-walk town-public-space; do
             f=$(find town-refine-results/"$script" -name 'probe.log' | head -1)
             if [ -n "$f" ]; then cp "$f" town-whimsy-views/"$script".log; fi
           done

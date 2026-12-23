@@ -13,10 +13,11 @@ def check_stock(old,new,allow):
  found=set()
  for gg,hh in zip(old.groups,new.groups):
   additions=hh[len(gg):]
-  assert len(hh)==len(gg)+(6 if allow else 0)
+  assert len(hh)==len(gg)+(7 if allow else 0)
   if allow:
    expected=[('CNKMANL.RUN',0xf8,0,0,32.2,-40.82,1.2),('CNKMANC.RUN',0xf8,0,0,43.8,-40.82,1.2),
      ('KZINTABL.DDD',0x44,0x44,128,3.5,57.20,.94),('KZINTABL.DDD',0x44,0x44,128,-17.5,57.20,.94),
+     ('CROWBOAT.RUN',0xf0,2,0,-42.,63.,-.98),
      ('PSHOP.RUN',0xfe,2,128,5.1,43.0,.94),('PSHOP.RUN',0xff,2,128,-19.1,43.0,9.24)]
    for obj,(n,detail,team,facing,X,Y,Z) in zip(additions,expected):
     assert obj.name==n and obj.detail==detail and obj.team==team and obj.facing==facing and tuple(obj.place)==(round(X*256),round(Y*256),round(Z*256)),(obj.name,obj.place)
@@ -39,7 +40,7 @@ counts=Counter(t.name for g in a.groups for t in g)
 assert counts['PSHOP.RUN']==(6 if '--smith-stock' in sys.argv else 4) and counts['CCRATE.RUN']==6 and counts['CBARREL.RUN']==4 and counts['CCHEST.RUN']==1
 assert sum(n for k,n in counts.items() if k.startswith('CNK') and k not in ('CNKMANL.RUN','CNKMANC.RUN'))==8
 if '--smith-stock' in sys.argv:
- assert counts['CNKMANL.RUN']==counts['CNKMANC.RUN']==1 and counts['KZINTABL.DDD']==2
+ assert counts['CNKMANL.RUN']==counts['CNKMANC.RUN']==1 and counts['KZINTABL.DDD']==2 and counts['CROWBOAT.RUN']==1
  from sfpipe import assembly
  w=assembly.open_world(after)
  for n,expected in [('CNKMANL',('PLRHELM0.DDD','PLRBODY0.DDD','PLRLEGS0.DDD')),('CNKMANC',('PLRHELM1.DDD','PLRBODY1.DDD','PLRLEGS1.DDD'))]:
@@ -59,6 +60,12 @@ clear=distance_transform_edt(walk)/4
 cc,num=label(walk&(clear>=1.5));l=cc[416,472];assert l
 yy,xx=np.indices(grid.shape)
 if '--smith-stock' in sys.argv:
+ assert a.water['type']==0 and abs(a.water['level']+.980392)<.01
+ assert float(grid[round(67*4)+512,round(-42*4)+512])/409.6<-5.8
+ assert cc[512,512]==l and clear[512,512]>5.0,(cc[512,512],l,clear[512,512])
+ # Actual respawn pad must stay clear for all players and remain dry.
+ assert abs(float(grid[512,512])/409.6)<.15
+ print('PASS unobstructed real respawn plaza, native lake water and basin depth')
  for X,Y in [(-7,42.35),(5.1,43.0),(-19.1,43.0),(-21.0,56.5),(7.0,56.5)]:
   row,col=round(Y*4)+512,round(X*4)+512
   h=float(grid[row,col])/409.6
@@ -82,7 +89,7 @@ for t in a.groups[0]:
   assert n>=50,(t.name,t.place,n)
   print('PASS reachable original',t.name,t.detail&15,n)
 # Both main arteries: the old guest house no longer cuts through the castle axis.
-p0=np.array([-10.,3.])
+p0=np.array([0.,0.])
 for i in (3,7):
  gate=(a.verts[a.walls[i-1][0],:2].astype(float)+a.verts[a.walls[i][0],:2].astype(float))/512
  v=gate-p0;L=np.linalg.norm(v);v/=L
