@@ -2639,7 +2639,7 @@ def groundslot(p):
  d=min(distseg(p,a,c) for a,c in paths)
  if d<5.0:return 10
  if d<6.7:return 7
- if .95<np.linalg.norm((p-lake)/lr)<1.22:return 7
+ if np.linalg.norm((p-lake)/lr)<1.22:return 7
  return 8
 points=[]
 # boundary subdivided (with exact gate points), triangulation grid and lake rings
@@ -2648,8 +2648,8 @@ for i,a in enumerate(boundary):
  for j in range(max(1,int(np.linalg.norm(c-a)/5))):points.append(tuple(a+(c-a)*j/max(1,int(np.linalg.norm(c-a)/5))))
 for x in range(-95,101,6):
  for y in range(-88,107,6):
-  if inside((x,y),boundary):points.append((x,y))
-for r in (.62,.90,1.04,1.12,1.25):
+  if inside((x,y),boundary) and np.linalg.norm((np.array([x,y])-lake)/lr)>=1.12:points.append((x,y))
+for r in (1.12,1.25):
  for k in range(40):
   a=k*2*math.pi/40;points.append(tuple(lake+lr*r*np.array([math.cos(a),math.sin(a)])))
 for k in range(56):
@@ -2660,7 +2660,7 @@ for a,c in paths:
   for side in (-1,1):
    for width in (5.0,6.7):
     q=a+v*i/max(1,int(L/3))+n*width*side
-    if inside(q,boundary):points.append(tuple(q))
+    if inside(q,boundary) and np.linalg.norm((q-lake)/lr)>=1.12:points.append(tuple(q))
 points=np.unique(np.round(points,4),axis=0)
 tri=Delaunay(points)
 def permitted(p):
@@ -2669,8 +2669,19 @@ def permitted(p):
 for ids in tri.simplices:
  p=points[ids];mid=p.mean(0)
  if not permitted(mid) or not all(permitted((p[i]+p[(i+1)%3])/2) for i in range(3)):continue
+ if np.linalg.norm((mid-lake)/lr)<1.12:continue
  if area(p)<0:p=p[::-1]
  b.tri(groundslot(mid),[(float(x),float(y),zground(x,y)) for x,y in p])
+# Lake bowl is built from concentric matching shore profiles, rather
+# than irregular ground triangulation cutting across the waterline.
+def lakept(r,k):
+ A=k*math.tau/40;X,Y=lake+lr*r*np.array([math.cos(A),math.sin(A)])
+ return (X,Y,zground(X,Y))
+for k in range(40):
+ b.tri(7,[(lake[0],lake[1],-6.25),lakept(.62,k),lakept(.62,k+1)])
+ for a,c in ((.62,.90),(.90,1.04),(1.04,1.12)):
+  q=[lakept(a,k),lakept(c,k),lakept(c,k+1),lakept(a,k+1)]
+  b.quad(7,*q)
 # Lake water native plane. Actual bowl geometry below the playable shoreline.
 wp=[tuple(lake+lr*1.04*np.array([math.cos(i*2*math.pi/40),math.sin(i*2*math.pi/40)])) for i in range(40)]
 for i,(x,y) in enumerate(wp):
