@@ -154,7 +154,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   H=height if height is not None else rise*1.62+3.2
   # Unequal slopes and curled ends, old SoulFu tile silhouette, not flat slabs.
   us=[-1,-.78,-.45,-.12,.20,.58,.84,1]
-  zs=[-.9,1.7,H*.58,H,H*.67,H*.25,.8,-.65]
+  zs=[-.2,.2,H*.37,H,H*.72,H*.24,.1,.7]
   def q(i,j,wall=False,drop=0):
    u=us[i];v=j
    U=u*A*(1+.045*v);V=v*L
@@ -162,14 +162,17 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    z=base+zs[i]+(1.75*v*v-.6*v)*(1-abs(u)*.6)-drop
    U+=lean*(1-abs(u))*(1.4*v+.5)
    V+=.55*u*(1-v*v)
-   if wall:V=v*(L-2.0)
+   if wall:
+    V=v*(L-2.3)
+    # Gable wall against actual footprint (no unsupported overhangs)
+    U=u*(A-2.5)+lean*(1-abs(u))*(1.4*v+.5)
    x,y=(V,U) if along_x else (U,V)
    return (x+offset[0],y+offset[1],z)
   vs=[-1,-.5,0,.5,1]
   for j0,j1 in zip(vs,vs[1:]):
    for i in range(len(us)-1):
     pts=[q(i,j0),q(i+1,j0),q(i+1,j1),q(i,j1)]
-    uv=[((us[i]+1)*A/8,(j0+1)*L/8),((us[i+1]+1)*A/8,(j0+1)*L/8),((us[i+1]+1)*A/8,(j1+1)*L/8),((us[i]+1)*A/8,(j1+1)*L/8)]
+    uv=[((us[i]+1)*A/14,(j0+1)*L/14),((us[i+1]+1)*A/14,(j0+1)*L/14),((us[i+1]+1)*A/14,(j1+1)*L/14),((us[i]+1)*A/14,(j1+1)*L/14)]
     if along_x:pts.reverse();uv.reverse()
     b.quad(slot,*[t(*pt) for pt in pts],uv)
   if gables:
@@ -177,15 +180,42 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for j in (-1,1):
     for i in range(len(us)-1):
      a=q(i,j,True);c=q(i+1,j,True)
-     if a[2]<base:a=(*a[:2],base)
-     if c[2]<base:c=(*c[:2],base)
-     pts=[(*a[:2],base),(*c[:2],base),c,a]
+     if a[2]<h:a=(*a[:2],h)
+     if c[2]<h:c=(*c[:2],h)
+     pts=[(*a[:2],h),(*c[:2],h),c,a]
      if (j>0)!=along_x:pts.reverse()
      quad(21,*pts)
      a=q(i,j);c=q(i+1,j)
      pts=[a,c,(*c[:2],c[2]-.72),(*a[:2],a[2]-.72)]
      if (j<0)!=along_x:pts.reverse()
      quad(29,*pts)
+   # Upper facade: tapered decorative timber lattice, chunky arched stained window.
+   # Vertices follow this same gable so no floating or buried bars.
+   def front_point(X,Z,side=1,depth=.52):
+    return ((side*(L-2.3+depth), X, Z) if along_x else (X,side*(L-2.3+depth),Z))
+   def face_poly(slot,pts,side=1,depth=.52):
+    vv=[front_point(X,Z,side,depth) for X,Z in pts]
+    # local normal points outward, including longitudinal gables.
+    winding=area(pts)
+    if (winding>0)==(side>0 if not along_x else side<0):vv.reverse()
+    for k in range(1,len(vv)-1):poly(slot,[vv[0],vv[k],vv[k+1]])
+   def brace(x0,z0,x1,z1,wid=.65,side=1,depth=.76):
+    dx=x1-x0;dz=z1-z0;D=math.hypot(dx,dz);nx=-dz/D*wid/2;nz=dx/D*wid/2
+    face_poly(29,[(x0+nx,z0+nz),(x1+nx,z1+nz),(x1-nx,z1-nz),(x0-nx,z0-nz) ],side,depth)
+   for side in (-1,1):
+    center=-.08*A+lean*(1.4*side+.5)
+    basez=base+1.0;zc=base+H*.48
+    # Slanting ridge vertical timber and half-timber triangles.
+    brace(-A*.66,h+.2,center-2.0,zc,.74,side)
+    brace(A*.61,h+.2,center+1.9,zc,.74,side)
+    brace(-A*.69,h+.35,A*.63,h+.35,.76,side)
+    brace(center-.3,zc+2.3,center+.6,base+H*.8,.83,side)
+    R=min(2.45,A*.24,H*.24);rz=max(1.4,R*1.12)
+    outline=[(center+R*math.cos(k*math.tau/12),zc+rz*math.sin(k*math.tau/12)) for k in range(12)]
+    face_poly(29,outline,side,.82)
+    face_poly(17,[(center+(X-center)*.79,zc+(Z-zc)*.79) for X,Z in outline],side,.89)
+    brace(center-.17,zc-rz*.72,center+.17,zc+rz*.72,.32,side,.96)
+    brace(center-R*.71,zc,center+R*.71,zc+.15,.32,side,.96)
    for i in (0,len(us)-1):
     for j0,j1 in zip(vs,vs[1:]):
      a=q(i,j0);c=q(i,j1);pts=[a,c,(*c[:2],c[2]-.65),(*a[:2],a[2]-.65)]
@@ -236,14 +266,6 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
  def trim(a,z0,c,z1,width=.55):
   dx=c-a;dz=z1-z0;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
   quad(29,(c+nx,y1+.43,z1+nz),(a+nx,y1+.43,z0+nz),(a-nx,y1+.43,z0-nz),(c-nx,y1+.43,z1-nz))
- if shop in (0,None):
-  # Timber detail climbs to the peak, a deliberately lopsided decorative brace.
-  peak=rise*1.65+3
-  trim(-w*.27,h+.3,-w*.13,h+peak*.42,.72)
-  trim(-w*.13,h+peak*.42,-w*.06,h+peak*.67,.72)
-  trim(-w*.06,h+peak*.67,.02*w,h+peak*.84,.72)
-  trim(w*.28,h+.35,w*.18,h+peak*.27,.65)
-  trim(w*.18,h+peak*.27,.02*w,h+peak*.84,.65)
  for wx in (-w*.32,w*.32):
   for side in (-1,1):
    xx=wx+side*3.25
@@ -272,8 +294,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   boxloc(1.02,y1+.87,1.58,y1+1.2,12.15,12.95,22,22)
  elif shop==1:
   # Weaponsmith: massive forge chimney, anvil and a crossed-swords relief.
-  cx=-w/2+4;cy=-d/2+4
-  rings=[(0,0,.32,3),(0,0,10,3),(-.6,.25,17,2.7),(-1.7,.8,23,2.35),(-2.1,1.2,24,3.2),(-2.3,1.3,25,3.2)]
+  cx=-w/2+4;cy=d/2-5.5
+  rings=[(0,0,.32,3),(0,0,10,3),(-.6,.25,17,2.7),(-1.7,.8,26,2.35),(-2.1,1.2,27,3.2),(-2.3,1.3,28,3.2)]
   def ch(r,i):
    dx,dy,z,R=r;ox,oy=[(-1,-1),(1,-1),(1,1),(-1,1)][i];return (cx+dx+R*ox,cy+dy+R*oy,z)
   for a,c in zip(rings,rings[1:]):
@@ -311,7 +333,11 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    boxloc(xx-.16,y1+3.12,xx+.16,y1+3.45,h-4.4,h-1.8,29,29)
   boxloc(-w/2-.6,y1+3.05,w/2+.6,y1+3.5,h-1.85,h-1.4,29,29)
   for xx in (-w*.26,w*.26):
-   quad(17,(xx+2.2,y1+.38,h-4),(xx-2.2,y1+.38,h-4),(xx-2.2,y1+.38,h-.9),(xx+2.2,y1+.38,h-.9))
+   quad(17,(xx+2.2,y1+.8,h-4),(xx-2.2,y1+.8,h-4),(xx-1.9,y1+.8,h-.9),(xx+2.0,y1+.8,h-.9))
+   boxloc(xx-2.5,y1+.38,xx+2.5,y1+.78,h-4.33,h-3.95,29,29)
+   boxloc(xx-2.35,y1+.38,xx-2.05,y1+.85,h-4.25,h-.65,29,29)
+   boxloc(xx+2.05,y1+.38,xx+2.35,y1+.85,h-4.25,h-.65,29,29)
+   boxloc(xx-.16,y1+.65,xx+.16,y1+.94,h-4.05,h-.65,29,29)
   signboard(0,h-7.4)
   boxloc(-1.6,y1+.9,1.6,y1+1.2,h-9,h-6.1,26,26)
  else:
