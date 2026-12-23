@@ -1,7 +1,7 @@
-name: Sculpted town architecture and real shop validation
+name: General town reference screenshots
 on:
   push:
-    branches: [lote-69-town-identity]
+    branches: [validation/town-reference-camera]
   workflow_dispatch:
 permissions:
   contents: read
@@ -69,7 +69,7 @@ jobs:
           assert p['plays_the_same'] is False and p['collision_cells_changed'] > 0
           assert all(p['campaigns'][k].startswith('PASS 32 generated maps') for k in ('before','after'))
           PY
-          python "$CLI" preview TOWN000 town-refine-results/details --source "$after" --size 960 --camera plaza=-10,-28,35,-10,3,3 --camera castle=43,20,35,61,57,12 --camera overview=0,-180,185,0,5,0 --camera general=-8,-8,30,-8,-61,14 --camera smith=-24,7,27,-58,-37,12 --camera armour=52,1,30,38,-51,15 --camera magic=-14,3,37,-63,15,20 --camera inn=-12,9,29,-7,59,16 --camera cottage=7,4,26,58,9,12 > town-refine-results/details.json
+          python "$CLI" preview TOWN000 town-refine-results/details --source "$after" --size 1280 --camera overview_ne=150,140,180,2,4,1 --camera overview_sw=-145,-135,165,-5,4,3 --camera interior_s=0,-94,75,-8,14,6 --camera interior_w=-97,35,75,10,-12,6 --camera interior_e=100,35,72,-12,2,7 > town-refine-results/details.json
       - name: Open and purchase at each existing map shop
         run: |
           python lote-69-town-identity/make_shop_tests.py npc-tool/tools/asset-pipeline/native/play.txt town-refine-results/scripts
