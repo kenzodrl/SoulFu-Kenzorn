@@ -4,7 +4,7 @@ P=Path(__file__).parent;sys.path.insert(0,str(P.parent/'town-pilot/pipeline'))
 from sfpipe import sdf,srf,roomworld,patch
 s=sdf.open_source(P.parent/'npc-lote60/smoke/datafile.sdf')
 old=s.read('TOWN000.SRF');new=(P/'town-new.SRF').read_bytes()
-b=srf.decode(old,'TOWN000.SRF');a=srf.decode(new,'TOWN000.SRF');files={f.name:f.read_bytes() for f in (P/'compiled').glob('*.JPG')};files['TOWN000.SRF']=new
+b=srf.decode(old,'TOWN000.SRF');a=srf.decode(new,'TOWN000.SRF');files={f.name:f.read_bytes() for f in list((P/'compiled').glob('*.JPG'))+list((P/'compiled').glob('SKYBOX*.PCX'))};files['TOWN000.SRF']=new
 overlay=patch.Overlay(s,files)
 assert srf.encode(a)==new
 roomworld.check_loaded(overlay,a,'TOWN000.SRF',b)

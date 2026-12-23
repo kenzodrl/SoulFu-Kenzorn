@@ -16,7 +16,8 @@ def apply(root,reverse=False):
     root=Path(root);data=root/'datadir' if (root/'datadir').is_dir() else root
     p=load();out={}
     for f in p['files']:
-        name=f['name'];assert re.fullmatch(r'[A-Z0-9]{1,8}\.(JPG|SRF)',name)
+        name=f['name'];assert not name.endswith('.PCX') or re.fullmatch(r'SKYBOX1[1-6]\\.PCX',name)
+        assert re.fullmatch(r'[A-Z0-9]{1,8}\.(JPG|PCX|SRF)',name)
         path=data/name;raw=path.read_bytes() if path.exists() else None
         start,end=(f['after'],f['before']) if reverse else (f['before'],f['after'])
         assert facts(raw)==start,(name,facts(raw),start)

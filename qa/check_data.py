@@ -152,7 +152,7 @@ import base64,gzip
 patchdir=Path(__file__).resolve().parent.parent/'lote-66-town-rebuild'
 city=json.loads(gzip.decompress(base64.b64decode(''.join(p.read_text() for p in sorted(patchdir.glob('patch.b64.*'))),validate=True)))
 assert city['sha256']==hashlib.sha256(json.dumps({k:v for k,v in city.items() if k!='sha256'},sort_keys=True).encode()).hexdigest()
-assert len(city['files'])==12 and set(city['needs'])=={'collision','objects','walls','waypoints'}
+assert len(city['files'])==18 and set(city['needs'])=={'collision','objects','walls','waypoints'}
 assert [f['before']['sha256'] for f in city['files'] if f['name']=='TOWN000.SRF']==[pop['after']]
 for f in city['files']:
     raw=(data/f['name']).read_bytes()
