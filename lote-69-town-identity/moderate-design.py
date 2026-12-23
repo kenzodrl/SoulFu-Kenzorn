@@ -554,6 +554,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Furniture uses a muted crop of original MPTABLE0, anvil uses a painted
   # steel tile derived from original STEEL. No original file is altered.
   bx=11.4;by=5.0
+  props_start=len(b.t[3])
   def tag(start,mat):
    for idx in range(start,len(b.t[3])):atlas_tags[idx]=mat
   def bench(x0,y0,x1,y1,z=2.3):
@@ -588,6 +589,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for j in range(4):quad(3,aa[j],aa[(j+1)%4],bb[(j+1)%4],bb[j])
   boxloc(bx-2.05,by-.67,bx-1.30,by+.67,3.02,3.62,3,3)
   tag(start,'metal')
+  props_end=len(b.t[3])
   # Wall-mounted weapon rack: wooden rail, three broad decorative steel blades.
   for j in range(3):
    xx=wx0+1.2+j*.95;Y=wy0+.95
@@ -661,7 +663,32 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for k in range(4):
     j=(k+1)%4
     b.quad(3,tuple(aa+q[k]),tuple(cc+q[k]),tuple(cc+q[j]),tuple(aa+q[j]),[ink]*4)
-  print('Smith native inked crease edges',min(360,len(edges)))
+  # Dedicated bold prop outlines, independent of the architecture's long-edge
+  # budget. Real crease/silhouette edges only, not triangulation seams.
+  pf=defaultdict(list)
+  for tri in b.t[3][props_start:props_end]:
+   ids=tuple(int(v) for v,u in tri)
+   p=np.array([b.v[n] for n in ids],float)/256
+   n=np.cross(p[1]-p[0],p[2]-p[0]);L=np.linalg.norm(n)
+   if L<1e-7:continue
+   n/=L
+   for j in range(3):pf[tuple(sorted((ids[j],ids[(j+1)%3])))].append(n)
+  prop_count=0
+  for (ia,ib),fs in pf.items():
+   aa=np.array(b.v[ia],float)/256;cc=np.array(b.v[ib],float)/256
+   L=np.linalg.norm(cc-aa)
+   if L<.30 or max(aa[2],cc[2])<.55:continue
+   if len(fs)>1 and all(abs(float(np.dot(fs[0],p)))>.86 for p in fs[1:]):continue
+   axis=(cc-aa)/L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.85 else np.array([1.,0.,0.])
+   U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U)
+   rad=.105 if L<.9 else .125
+   ring=[U*rad,V*rad,-U*rad,-V*rad]
+   for k in range(4):
+    j=(k+1)%4
+    b.quad(3,tuple(aa+ring[k]),tuple(cc+ring[k]),tuple(cc+ring[j]),tuple(aa+ring[j]),[ink]*4)
+   prop_count+=1
+  print('Smith native inked crease edges',min(360,len(edges)),'bold furniture and anvil strokes',prop_count)
+  assert prop_count>=30
   # Main home base and exact external shop point remain in same site positions.
   shop_centers[1]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
