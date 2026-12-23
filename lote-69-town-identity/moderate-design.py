@@ -739,6 +739,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Ground stone step and clearly connected frontage; existing objects
   # remain at their prior exterior positions, not buried inside new counters.
   boxloc(-15.0,-11.0,15.0,11.15,0,step,11,7)
+  # Dedicated paved stock strip beside the storage wing, not in front of either counter.
+  boxloc(15.05,-10.25,18.98,10.15,0,.28,11,7)
   fore=[(-14.7,10.8),(14.6,10.8),(14.1,17.4),(5.8,18.6),(-5.3,18.6),(-13.4,17.2)]
   b.prism([t(*p,0)[:2] for p in fore],0,.24,11,7)
   # Main shop volume: warm stone base, cream native plaster above, real
@@ -1449,15 +1451,16 @@ for i,thing in enumerate(before.groups[0]):
 finalsrc=source
 finalroom=srf.decode(finalsrc.read('TOWN000.SRF'),'TOWN000.SRF')
 room.groups=[list(g) for g in finalroom.groups]
-stock={( -61*256,-20*256):(-40.5,-46),( -53*256,-20*256):(-40.5,-41.5),( -45*256,-20*256):(-40.5,-37),( -43*256,-20*256):(-40.5,-32.5)}
+stock={( -61*256,-20*256):(-40.5,-46),( -53*256,-20*256):(-40.5,-41.5),( -45*256,-20*256):(-40.5,-37),( -43*256,-20*256):(-40.5,-32.5),
+       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5)}
 moved=set()
 for idx,obj in enumerate(room.groups[0]):
  key=tuple(obj.place[:2])
  if key in stock:
-  assert obj.name in ('CCRATE.RUN','CBARREL.RUN')
+  assert obj.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN')
   u,v=stock[key];newplace=(round(u*256),round(v*256),obj.place[2])
   room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,newplace)
-  moved.add(key);print('Relocated smith stock',obj.name,key,newplace)
+  moved.add(key);print('Relocated merchant stock',obj.name,key,newplace)
 assert moved==set(stock),moved
 
 # Preserve all existing interactive objects; guest house relocation does not move merchants.
