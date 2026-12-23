@@ -87,6 +87,18 @@ static int qa_nav_term(const char *t) {
     if(!strcmp(t,"pick")) return kz_nav.list_pick;
     if(!strcmp(t,"room")) return map_current_room;
     if(!strcmp(t,"wide")) return (int)virtual_x;
+    if(!strcmp(t,"menu-centered")) {
+        unsigned char *w=qa_nav_window("WMAIN",0);
+        float xy[2]; if(!w) return 0; memcpy(xy,w,sizeof xy);
+        return fabsf(xy[0]*2.0f-virtual_x)<1.f && fabsf(xy[1]*2.0f-virtual_y)<1.f;
+    }
+    if(!strcmp(t,"whole-viewport")) {
+        GLint v[4]; glGetIntegerv(GL_VIEWPORT,v);
+        return v[0]==0 && v[1]==0 && v[2]==screen_x && v[3]==screen_y &&
+               !glIsEnabled(GL_SCISSOR_TEST) &&
+               fabsf(virtual_y-300.f)<.01f &&
+               fabsf(virtual_x-screen_x*300.f/screen_y)<.01f;
+    }
     if(!strcmp(t,"aim")) return enchant_cursor_active;
     if(sscanf(t,"note:%d:%d",&a,&b)==2) return kz_nav.note[a&3][b&15];
     if(sscanf(t,"config:%d",&a)==1) {

@@ -207,7 +207,12 @@ static void kz_split_begin_frame(void) {
     }
     if(kz_split.failed) views=1;
     if(views<2) {
-        if(kz_split.active) { kz_split.active=0; kz_split.stamp++; kz_split.count=0; memset(kz_split.view,0,sizeof kz_split.view); }
+        if(kz_split.active) {
+            kz_split.active=0; kz_split.stamp++; kz_split.count=0; memset(kz_split.view,0,sizeof kz_split.view);
+            // Leaving the game must restore the real window, not the last viewport.
+            glDisable(GL_SCISSOR_TEST);
+            display_handle_resize(screen_x,screen_y);
+        }
         kz_split.wide=screen_x; kz_split.high=screen_y; kz_split.roster=0;
         kz_split.mouse=kz_split.drag=-1;
         return;
@@ -543,6 +548,27 @@ static void kz_split_windows_begin(void) {
 }
 static void kz_split_window_in(int id) {
     kz_split.running=id;
+    // Refresh scripts can destroy a WSTATUS and spawn WMAIN in its slot during
+    // the same frame, after windows_begin scanned the table. Never restore
+    // coordinates (or the owner) saved for a different script.
+    if(kz_split.window[id].script!=main_window_script_start[id]) {
+        memset(kz_split.window+id,0,sizeof *kz_split.window);
+        kz_split.window[id].script=main_window_script_start[id];
+        kz_split.window[id].owner=-1;
+    }
+    if(!play_game_active && main_window_script_start[id]==kz_split_script("WMAIN")) {
+        // The full menu may appear before begin_frame runs again. Explicitly
+        // restore the canonical full-screen UI and its centre; this also
+        // handles a resize in the menu. Never change the saved camera choice.
+        kz_split_ui_out();
+        glDisable(GL_SCISSOR_TEST);
+        display_handle_resize(screen_x,screen_y);
+        const float centre[2]={virtual_x*.5f,virtual_y*.5f};
+        memcpy(main_window_data[id],centre,sizeof centre);
+        kz_split.window[id].inside=0;
+        kz_split.window[id].placed=1;
+        return;
+    }
     if(!kz_split.active && !kz_split.window[id].inside) { kz_split.window[id].placed=1; return; }
     float at[2];
     unsigned char *win=main_window_data[id];

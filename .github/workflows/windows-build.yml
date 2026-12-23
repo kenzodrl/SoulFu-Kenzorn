@@ -487,10 +487,10 @@ jobs:
           retention-days: 30
 
       - name: Build isolated regression executable from same sources
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         run: bash qa/probe.sh
       - uses: actions/upload-artifact@v4
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
+        if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         with:
           name: regression-tools
           path: |
@@ -748,7 +748,7 @@ jobs:
   windows-split-screen:
     name: Split Screen for two, three and four players
     needs: windows-portable
-    if: ${{ github.ref_name == 'main' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'lote-60-town-npcs') || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || github.ref_name == 'main' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'lote-60-town-npcs') || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -771,9 +771,14 @@ jobs:
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run the Split Screen scripts and compare the simulations
         shell: pwsh
-        run: ./project/qa/navigation.ps1 -Only split-* -Except split-bench*
+        run: |
+          if ($env:GITHUB_REF_NAME -like 'lote-30-fast-split-menu-*') {
+            ./project/qa/navigation.ps1 -Only split-return-menu*
+          } else {
+            ./project/qa/navigation.ps1 -Only split-* -Except split-bench*
+          }
       - name: Measure frame times, one game at a time
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !startsWith(github.ref_name, 'lote-30-fast-split-menu-') }}
         shell: pwsh
         run: |
           ./project/qa/navigation.ps1 -Only split-bench* -Together 1
