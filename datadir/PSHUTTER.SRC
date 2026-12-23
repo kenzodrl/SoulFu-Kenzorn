@@ -1,0 +1,98 @@
+//-----------------------------------------------------------------------
+// This particle is used in Boss rooms and others to open all the Shutter
+// Doors once the room has been cleared of monsters...
+//
+// If misc7 is set (to any value), the particle opens all shutter doors
+// right away - then waits for a PTRAP to be triggered (or poof'd) - then
+// shut & wait for clear & open...
+//-----------------------------------------------------------------------
+#define SHUTTER_MODE_NORMAL  0
+#define SHUTTER_MODE_PTRAP   1
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, target, target_script, found
+
+  self = FindSelf()
+  self.timer = 60
+  if(self.misc5 < 10)
+    self.misc5++
+  if(self.misc7 == SHUTTER_MODE_NORMAL)
+    // Normal operation...  Open all gates if room
+    // has been cleared of monsters...
+    i = 0
+    while(i < MAX_CHARACTER)
+      target = FindByIndex(i)
+      if(target)
+        if(target.hits > 0 && (target.team == TEAM_MONSTER || target.team == TEAM_EVIL))
+          // Don't count mimics...
+          if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) != "FILE:CCHEST.RUN")
+            // Don't count non-collision characters (zombis in ground)
+            if(!(target.flags & CHAR_NO_COLLISION))
+              // We found an enemy...
+              return 0
+      i++
+
+
+    // Look for PTRAP too...
+    i = 0
+    while(i < MAX_PARTICLE)
+      target = FindParticle(i)
+      if(target)
+        target_script = SystemGet(SYS_PARTICLESCRIPTFILE, 0, i)
+        if(target_script == "FILE:PTRAP.RUN" && target.team != TEAM_GOOD)
+          // We found a trap particle...
+          if(target.misc7 != 1 && target.misc7 != 2 && target.misc7 != 6)
+            // And it isn't one of the persistant types...
+            return 0
+      i++
+
+
+    // No enemies were found...  Open all the shutter doors...
+    CBUTTON.UnlockAllGates(FALSE)
+  else
+    // Look for PTRAP...
+    self.timer = 30
+    found = FALSE
+    i = 0
+    while(i < MAX_PARTICLE)
+      target = FindParticle(i)
+      if(target)
+        target_script = SystemGet(SYS_PARTICLESCRIPTFILE, 0, i)
+        if(target_script == "FILE:PTRAP.RUN" && target.team != TEAM_GOOD)
+          // We found a trap particle...
+          if(target.misc5 == FALSE)
+            // Trap hasn't been trigger'd yet, either...
+            if(target.misc7 != 1 && target.misc7 != 2 && target.misc7 != 6)
+              // This trap isn't a persistant one...
+              found = TRUE
+              i = MAX_PARTICLE
+      i++
+    if(found)
+      // We're waiting for our PTRAP to get trigger'd...
+      CBUTTON.UnlockAllGates(TRUE)
+    else
+      // Our PTRAP has been triggered...
+      if(self.misc5 < 2)
+        // Early call...  No PTrap???
+        CBUTTON.UnlockAllGates(TRUE)
+        self.misc7 = SHUTTER_MODE_NORMAL
+        self.timer = 1
+      else
+        CBUTTON.LockAllGates(FALSE)
+        self.misc7 = SHUTTER_MODE_NORMAL
+        self.timer = 1
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 2
+  self.image = NULL
+  self.length = 1.0
+  self.width = 1.0
+  self.flags = PART_SPIN_ON
+  self.misc5 = 0  // Call number
+
+//-----------------------------------------------------------------------
+

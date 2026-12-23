@@ -1,0 +1,171 @@
+#define HOLY_COLOR   16760960
+#define SMOKE_COLOR  8404992
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("PRAY", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+int SpecialEffect(int self)
+  // Sparklies for prayers...
+  if(self)
+    PCOLLECT.Effect(self.x, self.y, self.z, 0.2, 1.0*self.boxsize, 20, 255)
+    PCOLLECT.Effect(self.x, self.y, self.z, 0.2, 2.0*self.boxsize, 20, 192)
+    PCOLLECT.Effect(self.x, self.y, self.z, 0.2, 3.0*self.boxsize, 20, 128)
+    PFLASH.Effect(self, "FILE:=MPDUST.RGB", HOLY_COLOR, TRUE, 0.9)
+    PFLASH.Effect(self, "FILE:=MPDUST.RGB", SMOKE_COLOR, FALSE, 1.0)
+    PlaySound("FILE:-BELL1.RAW", 384, 64)
+
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  int effect_ready, i, count, target, old_vflags, target_subtype, target_script
+  int found, type
+  float x, y, distance
+
+  if(self)
+    if(self.action == ACTION_WALK || self.action == ACTION_STAND)
+      ButtonHandled()
+      if(self.class == CLASS_NONE)
+        // No pray animation for monsters...
+        BuzzerSound()
+      else
+        // Do the action...
+        self.action = ACTION_SPECIAL_1
+        self.daction = ACTION_STAND
+        PlaySound("FILE:-PRAY.RAW", 384, 255)
+
+
+
+        // Do prayer effects if able...
+        effect_ready = TRUE
+        if((self.class == CLASS_MYSTIC) && effect_ready)
+          // Character is able to turn undead...  Doesn't get used up like others
+          // Only use if there are undead within 20 feet of us
+          i = 0
+          while(i < MAX_CHARACTER)
+            target = FindByIndex(i)
+            if(target)
+              if(target.defwoun > 0 && target.team != TEAM_GOOD)
+                effect_ready = FALSE  // Don't allow any other effect until all undead are defeated...
+                if(target.daction != ACTION_SPECIAL_0 && target.hits > 0)
+                  x = target.x - self.x
+                  y = target.y - self.y
+                  distance = x*x + y*y
+                  if(distance < 400.0)
+                    PTURN.Effect(FindIndex(self), self.x, self.y, self.z)
+                    SpecialEffect(self)
+                    i = MAX_CHARACTER
+            i++
+
+
+
+        if((self.vflags & VIRTUE_FLAG_HITS) && effect_ready)
+          // Character has a prayer-heal left to use...
+          // Only use if low on hits...
+          if(self.hits <= (self.hitsmax>>1))
+            // Use the prayer effect and take it away...
+            if(self.pstimer > 30)
+              self.pstimer = 30
+            self.hits = self.hitsmax
+            self.hitstap = 0
+            self.vflags = self.vflags & (255-VIRTUE_FLAG_HITS)
+            SpecialEffect(self)
+            effect_ready = FALSE
+
+
+        // Check for virtue badge earning...  Also restocks
+        // prayer-heal whammy every time a badge is earned...
+        if(effect_ready)
+          // Look to see if we're standing in the flamie thing...
+          found = FALSE
+          i = 0
+          while(i < MAX_PARTICLE)
+            target = FindParticle(i)
+            if(target)
+              target_script = SystemGet(SYS_PARTICLESCRIPTFILE, 0, i)
+              if(target_script == "FILE:PVIRTUE.RUN")
+                // We found a particle...  But is it close enough?
+                x = target.x - self.x
+                y = target.y - self.y
+                distance = x*x + y*y
+                if(distance < 25.0)
+                  i = MAX_PARTICLE
+                  found = TRUE
+                  type = target.misc7
+            i++
+
+
+          if(found)
+            old_vflags = self.vflags
+            if(effect_ready && self.vircomp==100) // && type==0)
+              self.vircomp = 255
+              self.vflags = self.vflags | VIRTUE_FLAG_HITS
+              SpecialEffect(self)
+              effect_ready = FALSE
+            if(effect_ready && self.virdill==100) // && type==1)
+              self.virdill = 255
+              self.vflags = self.vflags | VIRTUE_FLAG_HITS
+              SpecialEffect(self)
+              effect_ready = FALSE
+            if(effect_ready && self.vircour==100) // && type==2)
+              self.vircour = 255
+              self.vflags = self.vflags | VIRTUE_FLAG_HITS
+              SpecialEffect(self)
+              effect_ready = FALSE
+            if(effect_ready && self.virhono==100) // && type==3)
+              self.virhono = 255
+              self.vflags = self.vflags | VIRTUE_FLAG_HITS
+              SpecialEffect(self)
+              effect_ready = FALSE
+            if(effect_ready && self.virfait==100) // && type==4)
+              self.virfait = 255
+              self.vflags = self.vflags | VIRTUE_FLAG_HITS
+              SpecialEffect(self)
+              effect_ready = FALSE
+            if(!effect_ready)
+              // Don't waste our heal effect when earning a badge...
+              if(old_vflags & VIRTUE_FLAG_HITS)
+                if(self.pstimer > 30)
+                  self.pstimer = 30
+                self.hits = self.hitsmax
+                self.hitstap = 0
+
+
+//
+// Ripped this out when I changed compassion around
+//
+//        // Randomly open locked doors if we pray enough...
+//        // Also opens one-way shutter type doors...
+//        if(effect_ready)
+//          if(RollDice(1, 7) == 1)
+//            target = FindByIndex(AcquireTarget(ACQUIRE_SEE_BEHIND | ACQUIRE_SEE_NEUTRAL | ACQUIRE_SEE_INVISIBLE | ACQUIRE_IGNORE_COLLISION, "FILE:CDOOR.RUN", 20.0))
+//            if(target)
+//              target_subtype = target.eqcol01>>6
+//              if(target_subtype != 0)
+//                if(target.action != ACTION_KNOCK_OUT && target.action != ACTION_KNOCK_OUT_BEGIN)
+//                  CDOOR.UnlockEffect(target, self, FALSE)
+//                  SpecialEffect(self)
+//                  SpecialEffect(target)
+//                  effect_ready = FALSE
+
+
+
+
+        // Earn a little bit of faith...
+        ExperienceFunction(FindIndex(self), EXPERIENCE_VIRTUE_FAITH, 1, FALSE)
+        if(self.food < 3600 && self.food > 0)
+          // Praying when starving makes us gain faith faster...
+          ExperienceFunction(FindIndex(self), EXPERIENCE_VIRTUE_FAITH, 4, FALSE)
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self
+
+  self = FindSelf()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,63 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float size, int color)
+  int child
+
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.red = (color>>16)&255
+    child.green = (color>>8)&255
+    child.blue = color&255
+    child.image = "FILE:=WHITE.RGB"
+    child.flags = PART_SPIN_ON
+    child.width = size
+    child.length = size
+    child.spin = 0
+    child.vspin = 2048
+    child.alpha = 255
+    child.timer = 2
+    child.evtimer = 2
+    child.misc6 = child.green
+    child.misc7 = child.blue
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, stuckto, temp
+
+  // Change color with damage...
+  self = FindSelf()
+  stuckto = FindByIndex(self.stuckto)
+  if(stuckto)
+    if(stuckto.dmtimer > 0)
+      if(stuckto.dmtimer > 16)
+        self.green = 0
+        self.blue = 0
+      else
+        temp = 16 - stuckto.dmtimer
+        self.green = self.misc6 * temp >> 4
+        self.blue = self.misc7 * temp >> 4
+      self.evtimer = 1
+    else
+      self.green = self.misc6
+      self.blue = self.misc7
+      self.evtimer = 2
+  else
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, child
+  float angle, offx, offy
+  self = FindSelf()
+  self.timer = 3
+
+
+  // Smoke particles that fall from mouth while button is held...
+  angle = ((RollDice(1, 256) * 360) >> 8)
+  offx = sin(angle)
+  offy = sin(90.0+angle)
+  PSMOKE.Effect(self.x+offx*0.25, self.y+offy*0.25, self.z, offx*0.025, offy*0.025, 0.05, self.length+0.25, 0.98, TRUE, (self.red<<16) | (self.green<<8) | (self.blue), 192, 30)
+
+//-----------------------------------------------------------------------
+

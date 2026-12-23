@@ -1,0 +1,63 @@
+int IsPriest(int actor)
+  if(actor)
+    if(actor.class == CLASS_HEALER)
+      return CharacterScriptFile(FindIndex(actor)) == "FILE:CPLAYER.RUN"
+  return FALSE
+
+int FindRiteSlot(int actor, int item)
+  int i
+  i = 242
+  while(i < 246)
+    if(SystemGet(SYS_ITEMSLOT, actor, i) == item)
+      return i
+    i++
+  i = 224
+  while(i < 240)
+    if(SystemGet(SYS_ITEMSLOT, actor, i) == item)
+      return i
+    i++
+  return 0
+
+int MigrateRites(int actor)
+  int kiss, rite
+  if(!IsPriest(actor))
+    return FALSE
+  kiss = FindRiteSlot(actor,ITEM_KISS)
+  if(!kiss)
+    return FALSE
+  rite = FindRiteSlot(actor,ITEM_PRIEST_RITES)
+  if(!rite)
+    rite = kiss
+    SystemSet(SYS_ITEMSLOT, actor, rite,ITEM_PRIEST_RITES)
+  else
+    SystemSet(SYS_ITEMSLOT, actor, kiss,ITEM_NONE)
+  if(rite >= 224 && rite < 240 && actor.eqspec2 == ITEM_TALK)
+    SystemSet(SYS_ITEMSLOT, actor, rite,ITEM_TALK)
+    actor.eqspec2 = ITEM_PRIEST_RITES
+  return TRUE
+
+int LegacyOrb(int item)
+  if(item < ITEM_SPELL_MISSILE)
+    return FALSE
+  if(item > ITEM_SPELL_ICE_BRAND)
+    return FALSE
+  return TRUE
+
+int BlockLegacyOrb(int actor, int item)
+  if(!LegacyOrb(item))
+    return FALSE
+  if(NoWizardOrbsDruid(actor))
+    LocalMessage("Druid", "Druids do not use spell orbs.")
+    BuzzerSound()
+    return TRUE
+  if(!IsPriest(actor))
+    return FALSE
+  LocalMessage("Priest", "Use Priest spells instead of spell orbs.")
+  BuzzerSound()
+  return TRUE
+
+int NoWizardOrbsDruid(int actor)
+  if(actor)
+    if(actor.class == CLASS_DRUID)
+      return CharacterScriptFile(FindIndex(actor)) == "FILE:CPLAYER.RUN"
+  return FALSE

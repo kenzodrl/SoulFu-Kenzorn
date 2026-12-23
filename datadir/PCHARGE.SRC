@@ -1,0 +1,73 @@
+//-----------------------------------------------------------------------
+int BallEffect(float x, float y, float z, int charge, int image)
+  int child
+  float charge_scale
+
+
+  // Big charge ball...
+  charge_scale = charge * 0.012
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.flags = PART_LIGHT_ON | PART_SPIN_ON
+    child.image = image
+    child.length = charge_scale*0.75
+    child.width = child.length
+    child.vspin = (RollDice(1, 200)-100)*8
+    child.spin = RollDice(1, 256)<<8
+    child.alpha = charge
+    child.timer = 1
+    if(child > FindSelf())
+      child.timer++
+  return child
+
+//-----------------------------------------------------------------------
+int BallAlphaEffect(float x, float y, float z, float size, int image, int alpha)
+  int child
+
+  // Big charge ball...
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.flags = PART_LIGHT_ON | PART_SPIN_ON
+    child.image = image
+    child.length = size
+    child.width = size
+    child.vspin = (RollDice(1, 200)-100)*8
+    child.spin = RollDice(1, 256)<<8
+    child.alpha = alpha
+    child.timer = 1
+    if(child > FindSelf())
+      child.timer++
+  return child
+
+//-----------------------------------------------------------------------
+int SpikeEffect(float x, float y, float z, int charge, int image)
+  int child
+  float offx, offy, offz, angle, charge_scale
+
+
+  // Spikes from big charge ball...
+  charge_scale = charge * 0.010
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    offx = sin(angle)*charge_scale
+    offy = sin(90.0+angle)*charge_scale
+    offz = ((RollDice(1, 200)-100)*charge_scale*0.007)
+    child.lastx = x+offx
+    child.lasty = y+offy
+    child.lastz = z+offz
+    child.trail = 210
+    child.flags = PART_LIGHT_ON
+    child.image = image
+    child.length = 1.00
+    child.width = 0.25
+    child.alpha = 255
+    child.timer = 5
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+

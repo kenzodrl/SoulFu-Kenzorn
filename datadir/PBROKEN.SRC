@@ -1,0 +1,73 @@
+// Broken arrow particle...
+#define hit_count self.misc7
+//-----------------------------------------------------------------------
+int Effect(int arrow_type, float x, float y, float z)
+  int child
+
+  // Front of arrow
+  child = Spawn(PARTICLE, x, y, z+0.5, 0)
+  if(child)
+    child.image = "FILE:=ARROWA.RGB"
+
+  // Back of arrow
+  child = Spawn(PARTICLE, x, y, z+0.5, 0)
+  if(child)
+    child.image = "FILE:=ARROWB.RGB"
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha - 1
+  if(self.alpha < 15)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  STANDARD.PartWaterEvent(0.5)
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR)
+    self.x = self.lastx
+    self.y = self.lasty
+    if(self.vspin < 32768)
+      self.vspin = -(self.vspin)
+    else
+      self.vspin = (65536-self.vspin)
+    self.vz = self.vz * -0.5
+    if(self.event == EVENT_HIT_WALL)
+      self.vx = self.vx * -0.5
+      self.vy = self.vy * -0.5
+    else
+      self.z = self.lastz
+      self.vx = self.vx * 0.5
+      self.vy = self.vy * 0.5
+      hit_count++
+      if(hit_count > 4)
+        self.vx = 0
+        self.vy = 0
+        self.vz = 0
+        self.flags = PART_SPIN_ON
+        self.vspin = 0
+    return TRUE
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.length = 1.25
+  self.width = 0.75
+  self.flags = PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_GRAVITY_ON
+  self.alpha = 255
+  self.spin = RollDice(1, 256) << 8
+  self.vspin = (RollDice(1, 100) - 50) << 6
+  self.vx = (RollDice(1, 100) * 0.004) - 0.20
+  self.vy = (RollDice(1, 100) * 0.004) - 0.20
+  self.vz = 0.25
+  self.timer = 1
+  hit_count = 0
+  self.colsize = 0.5
+
+//-----------------------------------------------------------------------
+

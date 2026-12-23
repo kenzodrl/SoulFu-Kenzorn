@@ -1,0 +1,70 @@
+// Zombi head particle...
+#define hit_count self.misc7
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, int image)
+  int child
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.image = image
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha - 3
+  if(self.alpha < 15)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_HIT_WATER)
+    STANDARD.PartWaterEvent(1.0)
+    if(self.timer > 30)
+      self.timer = 30
+  if((self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR) && self.timer > 1)
+    self.x = self.lastx
+    self.y = self.lasty
+    self.z = self.lastz
+    if(self.vspin < 32768)
+      self.vspin = -(self.vspin)
+    else
+      self.vspin = (65536-self.vspin)
+    self.vz = self.vz * -0.5
+    if(self.event == EVENT_HIT_WALL)
+      self.vx = self.vx * -0.5
+      self.vy = self.vy * -0.5
+    else
+      self.vx = self.vx * 0.75
+      self.vy = self.vy * 0.75
+      hit_count++
+      if(hit_count > 2)
+        PDUST.Effect(10)
+        PSPARK.Effect(self.x, self.y, self.z, 10, 4)
+        GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.length = 2.8
+  self.width = 2.8
+  self.flags = PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_GRAVITY_ON
+  self.alpha = 255
+  self.spin = RollDice(1, 256) << 8
+  if(RollDice(1, 100) > 50)
+    self.vspin = 1000
+  else
+    self.vspin = -1000
+  self.vx = (RollDice(1, 100) * 0.001) - 0.05
+  self.vy = (RollDice(1, 100) * 0.001) - 0.05
+  self.vz = 0.60
+  self.timer = 300
+  hit_count = 0
+  self.colsize = 1.4
+
+//-----------------------------------------------------------------------
+

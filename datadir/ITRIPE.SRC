@@ -1,0 +1,65 @@
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("TRIPE\8 BRAND PET SNACK", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self, grip, child
+  float vx, vy, vz
+
+
+  self = FindSelf()
+  if(self.vflags & VIRTUE_FLAG_EATS_TRIPE)
+    ButtonHandled()
+    if(STANDARD.ItemReload(self))
+      if(self.hits < self.hitsmax)
+        ExperienceFunction(self.owner, EXPERIENCE_VIRTUE_COMPASSION, 5, FALSE)
+      PFLASH.Effect(self, "FILE:SPARK4.RGB", GREY, TRUE, 0.75)
+      RestoreCharacterHits(self, 10, 5)
+      grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+      STANDARD.AutoReload(self, grip)
+  else
+    if(self.action == ACTION_WALK || self.action == ACTION_STAND || self.action == ACTION_JUMP || self.action == ACTION_DOUBLE)
+      ButtonHandled()
+      if(STANDARD.ItemReload(self))
+        self.action = ACTION_SPECIAL_2
+        self.daction = ACTION_STAND
+        if(self.flags & CHAR_ON_GROUND)
+          self.vx = self.frontx*0.05
+          self.vy = self.fronty*0.05
+          self.vz = 0.3
+        SetSpawnOwner(FindIndex(self))
+        SetSpawnTeam(self.team)
+
+        AutoAim(0.8, 60.0, self.spin, TEAM_NEUTRAL, self.dex, 8192, AUTOAIM_CRUNCH_BALLISTIC)
+        vx = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_X)
+        vy = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Y)
+        vz = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Z)
+
+        child = PDROP.Effect(self.x, self.y, self.z+(self.height*0.7), vx, vy, vz, 1.6, "FILE:=DRPTRIP.RGB", ITEM_TRIPE)
+        if(child)
+          child.flags = child.flags | PART_CHAR_COLLISION_ON
+          child.colsize = child.colsize*0.5
+        grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+        STANDARD.AutoReload(self, grip)
+
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage()
+  int self
+
+  self = FindBinding()
+  if(self)
+    if(self.vflags & VIRTUE_FLAG_EATS_TRIPE)
+      if(self.hits < self.hitsmax)
+        ExperienceFunction(self.owner, EXPERIENCE_VIRTUE_COMPASSION, 5, FALSE)
+      PFLASH.Effect(self, "FILE:SPARK4.RGB", GREY, TRUE, 0.75)
+      RestoreCharacterHits(self, 10, 5)
+      SystemSet(SYS_KEEPITEM, 0, 0, FALSE)
+      return FALSE
+  SystemSet(SYS_FASTFUNCTIONFOUND, 0, 0, FALSE)
+
+//-----------------------------------------------------------------------
+

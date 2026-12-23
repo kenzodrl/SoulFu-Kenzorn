@@ -1,0 +1,21 @@
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, target
+  self = FindSelf()
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(target)
+      if(target.team == self.team)
+        target.intimer = 20000
+    i++
+  self.timer = 100
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+

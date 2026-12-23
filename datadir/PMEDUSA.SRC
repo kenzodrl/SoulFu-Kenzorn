@@ -1,0 +1,81 @@
+//-----------------------------------------------------------------------
+int Effect(float vx, float vy, float vz, float zadd, int owner_index, int target_index)
+  int child, owner
+
+  child = NULL
+  owner = FindByIndex(owner_index)
+  if(owner)
+    child = Spawn(PARTICLE, owner.x, owner.y, owner.z+zadd, 0)
+    if(child)
+      child.owner = owner_index
+      child.spin = target_index  // Use spin just to be tricky...
+      child.team = owner.team
+      child.vx = vx
+      child.vy = vy
+      child.vz = vz
+      child.flags = PART_SPIN_ON | PART_FAST_ON | PART_WALL_COLLISION_ON | PART_CHAR_COLLISION_ON | PART_IGNORE_INTIMER
+      child.image = NULL
+      child.length = 0.25
+      child.width = 0.25
+      child.colsize = 0.0
+      child.alpha = 0
+      child.evtimer = 102
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, target, child, color
+  self = FindSelf()
+
+
+  if(self.event == EVENT_DEFLECTED)
+    self.event = EVENT_HIT_CHARACTER
+    target = FindTarget()
+    if(target)
+      if((SystemGet(SYS_ITEMFAMILY, target.eqleft, 0) & 252) == ITEM_MIRROR_SHIELD && target.action >= ACTION_BLOCK_BEGIN && target.action <= ACTION_BLOCK_END)
+        // Glare was reflected by a mirror shield...
+        target = FindOwner()
+        if(target.combo < 4)
+          // We're just warning 'em about petrification danger...
+          color = target.combo<<5
+          color = (color<<16) | (color<<8) | color
+          PFLASH.Effect(target, "FILE:LITESPRK.RGB", color, TRUE, 1.0)
+          target.combo++
+        else
+          STANDARD.PetrifyCharacter(self.owner, self.target, 600)
+          target.combo = 0
+        GoPoof(POOF_SELF)
+  if(self.event == EVENT_TIMER || self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WATER)
+    GoPoof(POOF_SELF)
+  if(self.event == EVENT_HIT_CHARACTER || self.event == EVENT_BLOCKED)
+    target = FindTarget()
+    if(target)
+      if(target.rider == self.owner)
+        // Don't collide ray with Medusa's own mount...
+        return 0
+      else
+        if(target.rider == self.spin)
+          // If we hit the designated target's mount, assume we got the target...
+          self.target = self.spin
+          target = FindTarget()
+          if(!target)
+            return 0
+        if(self.target == self.spin)
+          if(target.intimer == 0)
+            if(target.combo < 4)
+              // We're just warning 'em about petrification danger...
+              color = target.combo<<5
+              color = (color<<16) | (color<<8) | color
+              PFLASH.Effect(target, "FILE:LITESPRK.RGB", color, TRUE, 1.0)
+              target.combo++
+            else
+              STANDARD.PetrifyCharacter(self.target, self.owner, 600)
+              target.combo = 0
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,27 @@
+#define MANA_COST 2
+#define MANA_TAP  0
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "ICE BALL", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  if((KZPRIEST.IsPriest(self) || KZPRIEST.NoWizardOrbsDruid(self)))
+    return FALSE
+  STANDARD.SpellEffect(self, MANA_COST, MANA_TAP)
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self
+
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  self = FindSelf()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+

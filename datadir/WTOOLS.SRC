@@ -1,0 +1,105 @@
+#define button_one    self.stat00l
+#define button_two    self.stat00h
+#define button_three  self.stat01l
+#define button_four   self.stat01h
+#define button_five   self.stat02l
+#define button_six    self.stat02h
+#define button_seven  self.stat03l
+#define button_eight  self.stat03h
+#define button_nine   self.stat04l
+#define button_ten    self.stat04h
+#define button_eleven self.stat05l
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  button_one = 0
+  button_two = 0
+  button_three = 0
+  button_four = 0
+  button_five = 0
+  button_six = 0
+  button_seven = 0
+  button_eight = 0
+  button_nine = 0
+  button_ten = 0
+  button_eleven = 0
+
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    i, self, subwin
+
+
+  // Allow us to save data in the window's properties...
+  self = FindSelf()
+
+
+  // Force large scaling...
+  SystemSet(SYS_WINDOWSCALE, 0, 0, 2<<10)
+
+
+  // Button actions
+  if(button_one == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WTRACKER.RUN")
+  if(button_two == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WRAND.RUN")
+  if(button_three == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WRANDMON.RUN")
+  if(button_four == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WEMACS.RUN")
+  if(button_five == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WMANAGER.RUN")
+  if(button_six == 250)
+    ButtonSound()
+    subwin = Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WMODELER.RUN")
+    if(subwin)
+      StringClear(subwin.string0)
+      StringAppend(subwin.string0, "FILE:MODSCRAP.DAT", 16)
+  if(button_seven == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WSPLASH.RUN")
+  if(button_eight == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WNETSTAT.RUN")
+  if(button_nine == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WKANJI.RUN")
+  if(button_ten == 250)
+    ButtonSound()
+    Spawn(WINDOW, self.x, self.y-5.0, 1.0, "FILE:WROOMER.RUN")
+  if(button_eleven == 250)
+    ButtonSound()
+    GoPoof(POOF_ALL_OTHER_WINDOWS)
+    Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WMAIN.RUN")
+    SystemSet(SYS_WINDOWSCALE, 0, 0, ((FileReadByte("FILE:CONFIG.DAT", 64)<<8)&768)<<2)
+    GoPoof(POOF_SELF)
+
+
+  // Title bar (can't drag)
+  TitleBar(FALSE, 0.0, -11.00, "Tools")
+
+  // Main window
+  WindowBorder(FALSE, -11.0, -11.0, 22, 22, BORDER_FULL)
+
+
+  // Button images
+  button_one    = ButtonImage(button_one, 0.0, 0.0, 22.0, 2.0, "Music Tool")
+  button_two    = ButtonImage(button_two, 0.0, 2.0, 22.0, 2.0, "Random Item Tool")
+  button_three  = ButtonImage(button_three, 0.0, 4.0, 22.0, 2.0, "Random Monster Tool")
+  button_four   = ButtonImage(button_four, 0.0, 6.0, 22.0, 2.0, "Text Edit")
+  button_five   = ButtonImage(button_five, 0.0, 8.0, 22.0, 2.0, "File Util")
+  button_six    = ButtonImage(button_six, 0.0, 10.0, 22.0, 2.0, "Modeler")
+  button_seven  = ButtonImage(button_seven, 0.0, 12.0, 22.0, 2.0, "Splash")
+  button_eight  = ButtonImage(button_eight, 0.0, 14.0, 22.0, 2.0, "Net Stat")
+  button_nine   = ButtonImage(button_nine, 0.0, 16.0, 22.0, 2.0, "Kanji Tool")
+  button_ten    = ButtonImage(button_ten, 0.0, 18.0, 22.0, 2.0, "Room Edit")
+  button_eleven = ButtonImage(button_eleven, 0.0, 20.0, 22.0, 2.0, "Return")
+
+//-----------------------------------------------------------------------

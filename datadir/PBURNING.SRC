@@ -1,0 +1,113 @@
+#define SMOKE_COLOR (128)
+
+//-----------------------------------------------------------------------
+int Effect(int target, int count, int owner_index)
+  int child, i, target_index, owner
+
+  owner = FindByIndex(owner_index)
+  if(target && owner)
+    if(target.deffire == 0 || target.deffire > 128)
+      if(!(target.flags & CHAR_NO_STUCK_PARTS))
+        target_index = FindIndex(target)
+        i = 0
+        while(i < count)
+          child = Spawn(PARTICLE, target.x, target.y, target.z, 0)
+          if(child)
+            child.target = target_index
+            child.owner = owner_index
+            child.team = owner.team
+            child.length = 1.5
+            child.width = 1.5
+            child.image = "FILE:FIRE1.RGB"
+            child.flags = PART_SPIN_ON | PART_LIGHT_ON
+            child.spin = RollDice(1, 255)<<8
+            child.vspin = 2000
+            if(RollDice(1, 100) < 50)
+              child.vspin = -2000
+            child.alpha = 255
+            child.evtimer = 1
+            child.timer = 1
+            child.misc6 = FALSE
+            if(i == 0)
+              child.misc6 = TRUE
+            child.misc7 = 140+RollDice(1, 40)
+            child.number = child.misc7-3
+          i++
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, target
+  float angle, scale
+
+  // Stuff to make it attach to the burning character...
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    target = FindTarget()
+    if(target)
+      angle = RollDice(1, 100) * 3.6
+      scale = RollDice(2, 50) * 0.01 * target.boxsize
+      self.x = target.x + sin(angle)*scale
+      self.y = target.y + sin(angle+90.0)*scale
+      self.z = target.z + (RollDice(1, 100)*0.01*target.height)
+      AttachToTarget(255)
+      self.alpha = 220 + RollDice(1, 35)
+    else
+      // Target not found...
+      GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, child, target, owner, old_honor
+  float angle, scale, offx, offy
+  self = FindSelf()
+
+
+  // Flame risers
+  angle = ((RollDice(1, 256) * 360) >> 8)
+  scale = 0.20
+  offx = sin(angle)*scale
+  offy = sin(90.0+angle)*scale
+  child = PSMOKE.Effect(self.x+offx, self.y+offy, self.z, offx*0.1, offy*0.1, 0.12, self.length, 0.94, TRUE, WHITE, self.alpha, 25)
+  if(child)
+    child.vspin = -self.vspin
+    child.image = self.image
+    child.flags = child.flags | PART_LIGHT_ON
+    child.spin = RollDice(1, 255)<<8
+
+
+  // Smoke risers
+  child = PSMOKE.Effect(self.x+offx, self.y+offy, self.z, offx*0.1, offy*0.1, 0.15, self.length+0.3, 0.97, TRUE, smoke_color, self.alpha, 30)
+  if(child)
+    child.spin = RollDice(1, 255)<<8
+
+
+  // Check for character in water...
+  if(self.misc7 < self.number)
+    target = FindTarget()
+    if(target)
+      if((target.flags & CHAR_IN_WATER) && RoomWaterType() == WATER_TYPE_WATER)
+        self.misc7 = 1
+      else
+        // Damage the target and make 'em flash...
+        if(self.misc6 && self.team != target.team)
+          if((self.misc7 % 11) == 0 && target.team != TEAM_NEUTRAL)
+            target.dmtimer = 30
+          if(self.misc7 == 1)
+            // Make sure honor doesn't get decreased...
+            owner = FindByIndex(self.owner)
+            if(owner)
+              old_honor = owner.virhono
+            DamageTarget(DAMAGE_FIRE, 1, 0)
+            if(owner)
+              owner.virhono = old_honor
+  
+
+
+  // Timer stuff
+  self.misc7--
+  if(self.misc7 == 0)
+    GoPoof(POOF_SELF)
+  self.timer = 4
+
+//-----------------------------------------------------------------------
+

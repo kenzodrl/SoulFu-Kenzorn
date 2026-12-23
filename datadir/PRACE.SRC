@@ -1,0 +1,37 @@
+#define ZOOM_LEVEL 75
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, player, mount, found, target, zoom, subtype
+  self = FindSelf()
+
+
+  found = FALSE
+  player = 0
+  while(player < 4)
+    target = FindByIndex(SystemGet(SYS_LOCALPLAYER, player, 0))
+    if(target)
+      mount = FindByIndex(target.mount)
+      if(mount)
+        if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, target.mount) == "FILE:CKART.RUN")
+          subtype = mount.eqcol01>>7
+          if(subtype == 0)
+            found = TRUE
+    player++
+
+
+  if(found)
+    zoom = SystemGet(SYS_CAMERAZOOM, 0, 0)
+    if(zoom < ZOOM_LEVEL)
+      SystemSet(SYS_CAMERAZOOM, 0, 0, ZOOM_LEVEL)
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 1
+
+
+//-----------------------------------------------------------------------
+

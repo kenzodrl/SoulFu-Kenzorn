@@ -1,0 +1,151 @@
+#define MANA_COST 6
+#define MANA_TAP  4
+#define targetx   self.lastway
+#define targety   self.nextway
+
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "PORTAL", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// Script to do the portal...  Returns TRUE if it worked...
+int MakePortalXY(int self, float x, float y, int cost_mana)
+  int min_int, item_type, index, worked, child
+  int script, subtype, seed
+  float z, dx, dy, distance
+
+
+  if(cost_mana && (KZPRIEST.IsPriest(self) || KZPRIEST.NoWizardOrbsDruid(self)))
+    return FALSE
+  item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+  min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+  worked = TRUE
+  dx = x - self.x
+  dy = y - self.y
+  distance = dx*dx + dy*dy
+  if(distance < 16.0)
+    // Don't allow teleport within 4 feet of old position...
+    worked = FALSE
+  else
+    if(cost_mana)
+      worked = FALSE
+      if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, MANA_COST) && ChildCount(self) < MaxHelpers(self, 2))
+        self.mana = self.mana-MANA_COST
+        self.manatap = self.manatap+MANA_TAP
+        worked = TRUE
+  if(worked)
+    if(self.action != ACTION_RIDE && cost_mana)
+      self.action = ACTION_MAGIC
+      self.daction = ACTION_STAND
+
+
+    // Figger out the monster type to spawn...
+    seed = CRANDOM.GetSeed((self.int-30)*4 + RollDice(1, 100))
+    script = CRANDOM.GetScript(seed, AREA_SUMMON)
+    subtype = CRANDOM.GetSubtype(seed, AREA_SUMMON)
+
+
+    // Spawn the monster...
+    z = AreaHeightXY(x, y, self.boxsize)
+    SetSpawnTeam(self.team)
+    SetSpawnSubtype(subtype)
+    SetSpawnOwner(FindIndex(self))
+    if(FindByIndex(self.owner))
+      SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_OWNER, self.owner)
+    child = Spawn(CHARACTER, x, y, z, script)
+    if(child)
+      child.spin = self.spin
+      child.flatten = 60
+      child.aitimer = 1
+      child.level = 1
+      child.eflags = child.eflags | ENCHANT_FLAG_SUMMON_2
+      if(child.team == TEAM_GOOD)
+        child.eqleft = ITEM_NONE
+        child.eqright = ITEM_NONE
+        if(child.eqspec1 != ITEM_JUMP)
+          child.eqspec1 = ITEM_NONE
+        child.eqspec2 = ITEM_NONE
+        child.item00 = ITEM_NONE
+        child.item01 = ITEM_NONE
+        child.item02 = ITEM_NONE
+        child.item03 = ITEM_NONE
+        child.item04 = ITEM_NONE
+        child.item05 = ITEM_NONE
+        child.manatap = child.manamax
+        child.mana = 0
+        index = FindIndex(child)
+        SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+        SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+      if(z >= 20.0)
+        FixCharacterLocation(child)
+        x = child.x
+        y = child.y
+        z = child.z
+      SetupTargetMatrix(child)
+
+
+
+
+
+    // Do the casting sparklies...
+    index = FindIndex(self)
+    PFLASH.Effect(self, "FILE:SPARK3.RGB", WHITE, TRUE, 1.5)
+    PSPARK.Effect(x, y, z, 30, 3)
+
+
+    PPORTAL.Effect(x, y, z+0.1, self.spin, 0)
+    PPORTAL.Effect(x, y, z+0.1, self.spin, 1)
+    child = PSMOKE.Effect(x, y, z+0.5, 0.0, 0.0, 0.0, 11.0, 0.0, FALSE, WHITE, 255, 130)
+    if(child)
+      child.image = "FILE:SHADPORT.RGB"
+      child.vspin = 0
+      child.spin = self.spin
+      child.flags = PART_FLAT_ON | PART_SPIN_ON
+      
+
+
+    return TRUE
+  else
+    if(IndexIsLocalPlayer(FindIndex(self)))
+      BuzzerSound()
+    return FALSE
+
+
+//-----------------------------------------------------------------------
+// Called when used with a normal button press...
+int Event()
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  ENCHANT.EventTargetXY(MANA_COST, "FILE:SPARK11.RGB", 10.0, 0.5)
+
+//-----------------------------------------------------------------------
+// Called when joystick button is released...
+int Unpressed()
+  int self
+  float x, y
+
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return FALSE
+  self = FindSelf()
+  DebugMessage("Portal unpressed")
+  if(ENCHANT.ActionOkay(self) && ((self.oflags & OTHER_FLAG_ENCHANT_CENTER) || self.aitimer > 0))
+    DebugMessage("Portal okay")
+    if(self.aitimer > 0)
+      DebugMessage("Portal AI handler")
+      // AI Characters plop a portal at their goto location...
+      x = self.gotox
+      y = self.gotoy
+      MakePortalXY(self, x, y, TRUE)
+    else
+      // Players teleport to their chosen destination...
+      x = self.x + (targetx-128)*0.2
+      y = self.y + (targety-128)*0.2
+      // Make sure action hasn't been cancel'd (clumsy way of doin' it...)
+      if(self.target == MAX_CHARACTER)
+        MakePortalXY(self, x, y, TRUE)
+  self.oflags = self.oflags & (255 - OTHER_FLAG_ENCHANT_CENTER)
+
+//-----------------------------------------------------------------------
+

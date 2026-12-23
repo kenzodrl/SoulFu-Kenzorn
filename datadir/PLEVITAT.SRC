@@ -1,0 +1,78 @@
+//-----------------------------------------------------------------------
+int Effect(int owner)
+  int owner_index, child
+
+  if(owner)
+    owner_index = FindIndex(owner)
+    child = Spawn(PARTICLE, owner.x, owner.y, owner.z, 0)
+    if(child)
+      child.flags = PART_SPIN_ON | PART_FLAT_ON | PART_LIGHT_ON
+      child.image = "FILE:SPARK4.RGB"
+      child.alpha = 0
+      child.length = 0.0
+      child.width = child.length
+      child.vspin = 600
+      child.owner = owner_index
+      child.misc6 = FALSE
+      child.misc7 = 0
+      child.timer = 1
+    child = Spawn(PARTICLE, owner.x, owner.y, owner.z, 0)
+    if(child)
+      child.flags = PART_SPIN_ON | PART_FLAT_ON | PART_LIGHT_ON
+      child.image = "FILE:SPARK4.RGB"
+      child.alpha = 0
+      child.length = 0.0
+      child.width = child.length
+      child.vspin = -600
+      child.owner = owner_index
+      child.misc6 = TRUE
+      child.misc7 = 0
+      child.timer = 1
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, owner, child
+  float angle, x, y
+
+
+  self = FindSelf()
+  owner = FindOwner()
+  if(owner)
+    if(owner.flags & CHAR_HOVER_ON)
+      self.length = self.length*0.95 + ((owner.boxsize+2.0)*0.05)
+      self.width = self.length
+      self.x = owner.x
+      self.y = owner.y
+      self.z = owner.z+0.05
+      self.timer = 1
+      if(self.misc7 < 50)
+        self.misc7++
+
+
+      if(self.misc7 > 25)
+        // Spawn effect particles...
+        angle = RollDice(1, 256) * 1.4
+        x = sin(angle)*(owner.boxsize+2.0)
+        y = sin(angle+90.0)*(owner.boxsize+2.0)
+        if(self.misc6)
+          child = PSMOKE.Effect(self.x, self.y, self.z, x*0.025, y*0.025, 0.05, 1.0, 0.97, TRUE, WHITE, (self.misc7-25)<<3, 60)
+          if(child)
+            // One main particle spits out sparklies, other doesn't do anything...
+            child.image = "FILE:SPARK4.RGB"
+            child.flags = PART_SPIN_ON | PART_LIGHT_ON
+        self.alpha = (self.misc7-25)<<3
+      else
+        self.alpha = 0
+    else
+      if(self.misc6)
+        PCOLLECT.Effect(self.x, self.y, self.z, 0.025, self.length*0.25, 20, self.alpha)
+      GoPoof(POOF_SELF)
+  else
+    if(self.misc6)
+      PCOLLECT.Effect(self.x, self.y, self.z, 0.025, self.length*0.25, 20, self.alpha)
+    GoPoof(POOF_SELF)
+
+
+//-----------------------------------------------------------------------
+

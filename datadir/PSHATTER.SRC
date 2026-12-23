@@ -1,0 +1,92 @@
+// Shatter effect for Deflect spell...
+#define hit_count   self.misc7
+
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float size, int count)
+  int child, i
+  float vx, vy, vz, angle
+
+  size = size*0.5
+  i = 0
+  while(i < count)
+    angle = RollDice(1, 100)*3.6
+    vx = sin(angle)
+    vy = sin(angle+90.0)
+    angle = RollDice(1, 100)*3.6
+    vx = sin(angle)*vx
+    vy = sin(angle)*vy
+    vz = sin(angle+90.0)
+
+
+    child = Spawn(PARTICLE, x+(vx*size), y+(vy*size), z+(vz*size), 0)
+    if(child)
+      child.image = "FILE:SPHEREBK.RGB"
+      child.flags = PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_GRAVITY_ON | PART_LIGHT_ON
+      child.vx = vx*0.15
+      child.vy = vy*0.15
+      child.vz = vz*0.15 + 0.20
+      child.length = size*0.75
+      child.width = child.length
+      child.colsize = 0.25 * size
+      child.spin = RollDice(1, 256) << 8
+      if(RollDice(1, 100) > 50)
+        child.vspin = 2000
+      else
+        child.vspin = -2000
+      child.misc7 = 0
+      child.timer = 1
+      child.alpha = 160+RollDice(1, 40)
+    i++
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+  // Fade away...
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha-3
+  self.length = self.length*0.97
+  self.width = self.length
+  if(self.alpha < 15)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, target
+
+
+  self = FindSelf()
+  if(self.event == EVENT_HIT_WATER)
+    STANDARD.PartWaterEvent(self.length)
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR)
+    self.x = self.lastx
+    self.y = self.lasty
+    if(self.spin < 32768)
+      self.vspin = self.spin
+      self.spin = self.spin*0.75
+      self.vspin = (self.spin - self.vspin)*0.125
+    else
+      self.vspin = self.spin
+      self.spin = self.spin*0.75 + 65536*0.25
+      self.vspin = (self.spin - self.vspin)*0.125
+    if(self.event == EVENT_HIT_WALL)
+      self.vx = self.vx * -0.75
+      self.vy = self.vy * -0.75
+    else
+      self.z = self.lastz
+      self.vx = self.vx * 0.75
+      self.vy = self.vy * 0.75
+      if(self.vz < 0.0)
+        self.vz = self.vz * -0.5
+      hit_count++
+      if(hit_count > 4)
+        self.vx = 0
+        self.vy = 0
+        self.vz = 0
+        self.flags = PART_SPIN_ON | PART_LIGHT_ON
+        self.vspin = 0
+        self.spin = 0
+
+//-----------------------------------------------------------------------
+

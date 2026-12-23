@@ -1,0 +1,252 @@
+#define eqrand      self.stat00l
+
+//-----------------------------------------------------------------------
+Spawn()
+  int    self, i, target, type, child
+  self = FindSelf()
+  self.team = TEAM_MONSTER
+  eqrand = 255
+
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    self
+  int    child
+  int    target
+  int    new_team
+  int    i
+  float  spawnx, spawny, spawnz
+
+
+  // Allow us to save data in the window's properties...
+  self = FindSelf()
+
+
+
+  // Title bar
+  TitleBar(TRUE, 0.0, -12.0, "Monster Spawner")
+
+
+  // Lower window
+  WindowBorder(FALSE, -15.0, 12.7, 30, 2, BORDER_LOW_TITLE)
+  new_team = self.team
+  if(self.team == TEAM_MONSTER)
+    if(ButtonImage(0, 0.0, 0.0, 10.0, 2.0, "Now Mons") == 255)
+      new_team = TEAM_GOOD
+  if(self.team == TEAM_GOOD)
+    if(ButtonImage(0, 0.0, 0.0, 10.0, 2.0, "Now Good") == 255)
+      new_team = TEAM_EVIL
+  if(self.team == TEAM_EVIL)
+    if(ButtonImage(0, 0.0, 0.0, 10.0, 2.0, "Now Evil") == 255)
+      new_team = TEAM_MONSTER
+  if(new_team != self.team)
+    self.team = new_team
+    ButtonSound()
+
+
+
+
+  if(eqrand == 255)
+    if(ButtonImage(0,10.0, 0.0, 10.0, 2.0, "Now Rand") == 255)
+      eqrand = 0
+      ButtonSound()
+  else
+    if(eqrand == 3)
+      if(ButtonImage(0,10.0, 0.0, 10.0, 2.0, "Now 12-15") == 255)
+        eqrand = 255
+        ButtonSound()
+    if(eqrand == 2)
+      if(ButtonImage(0,10.0, 0.0, 10.0, 2.0, "Now 8-15") == 255)
+        eqrand = 3
+        ButtonSound()
+    if(eqrand == 1)
+      if(ButtonImage(0,10.0, 0.0, 10.0, 2.0, "Now 4-15") == 255)
+        eqrand = 2
+        ButtonSound()
+    if(eqrand == 0)
+      if(ButtonImage(0,10.0, 0.0, 10.0, 2.0, "Now 0-15") == 255)
+        eqrand = 1
+        ButtonSound()
+  if(ButtonImage(0, 20.0, 0.0, 10.0, 2.0, "GoPoof") == 255)
+    ButtonSound()
+    GoPoof(POOF_SELF)
+
+
+
+
+  // Main window
+  WindowBorder(FALSE, -16.0, -12.0, 32, 24, BORDER_FULL)
+
+
+  // Set the team & subtype for any spawn'd monster...
+  SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_TEAM, self.team)
+  if(eqrand == 255)
+    SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_SUBTYPE, RollDice(1, 256))
+  else
+    SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_SUBTYPE, 15 | (eqrand << 6))
+
+
+
+
+  // Test spawning buttons...
+  spawnx = 0.0
+  spawny = 0.0
+  spawnz = 0.0
+  i = 0
+  while(i < 4)
+    self.binding = SystemGet(SYS_LOCALPLAYER, i, 0)
+    target = FindBinding()
+    if(target)
+      spawnx = target.x
+      spawny = target.y
+      i = 4
+    i++
+  child = NULL
+
+
+
+  if(ButtonImage(0, 0.0, 0.0, 8.0, 2.0, "Kitten") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CKITTEN.RUN")
+  if(ButtonImage(0, 8.0, 0.0, 8.0, 2.0, "Porc") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CPORC.RUN")
+  if(ButtonImage(0,16.0, 0.0, 8.0, 2.0, "Carrion") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CCARRION.RUN")
+  if(ButtonImage(0,24.0, 0.0, 8.0, 2.0, "Lumpkin") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CLUMPKIN.RUN")
+
+
+
+  if(ButtonImage(0, 0.0, 2.0, 8.0, 2.0, "Tanke") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CTANKE.RUN")
+  if(ButtonImage(0, 8.0, 2.0, 8.0, 2.0, "Tranch") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CTRANCH.RUN")
+  if(ButtonImage(0,16.0, 2.0, 8.0, 2.0, "Whelp") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CWHELP.RUN")
+  if(ButtonImage(0,24.0, 2.0, 8.0, 2.0, "Dragon") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CDRAGON.RUN")
+
+
+
+  if(ButtonImage(0, 0.0, 4.0, 8.0, 2.0, "Gremf") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CGREMF.RUN")
+  if(ButtonImage(0, 8.0, 4.0, 8.0, 2.0, "Mushi") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CMUSHI.RUN")
+  if(ButtonImage(0,16.0, 4.0, 8.0, 2.0, "Watcher") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CWATCHER.RUN")
+  if(ButtonImage(0,24.0, 4.0, 8.0, 2.0, "Warlock") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CWARLOCK.RUN")
+
+
+
+  if(ButtonImage(0, 0.0, 6.0, 8.0, 2.0, "Lurker") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CLURKER.RUN")
+  if(ButtonImage(0, 8.0, 6.0, 8.0, 2.0, "Bat") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CBAT.RUN")
+  if(ButtonImage(0,16.0, 6.0, 8.0, 2.0, "Slime") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CSLIME.RUN")
+  if(ButtonImage(0,24.0, 6.0, 8.0, 2.0, "Rat") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CRAT.RUN")
+
+
+  if(ButtonImage(0, 0.0, 8.0, 8.0, 2.0, "GrubBug") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CGRUBBUG.RUN")
+  if(ButtonImage(0, 8.0, 8.0, 8.0, 2.0, "GrubMum") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CGRUBMUM.RUN")
+  if(ButtonImage(0,16.0, 8.0, 8.0, 2.0, "Roachie") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CROACHIE.RUN")
+  if(ButtonImage(0,24.0, 8.0, 8.0, 2.0, "Wuff") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CWUFF.RUN")
+
+
+
+  if(ButtonImage(0, 0.0,10.0, 8.0, 2.0, "Coins") == 255)
+    PCOIN.Effect(19, spawnx, spawny, spawnz)
+  if(ButtonImage(0, 8.0,10.0, 8.0, 2.0, "Wraithe") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CWRAITHE.RUN")
+  if(ButtonImage(0,16.0,10.0, 8.0, 2.0, "Zombi") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CZOMBI.RUN")
+  if(ButtonImage(0,24.0,10.0, 8.0, 2.0, "Ogre") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:COGRE.RUN")
+ 
+ 
+
+
+  if(ButtonImage(0, 0.0,12.0, 8.0, 2.0, "Keys") == 255)
+    PKEY.Effect(5, spawnx, spawny, spawnz)
+  if(ButtonImage(0, 8.0,12.0, 8.0, 2.0, "Button") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CBUTTON.RUN")
+  if(ButtonImage(0,16.0,12.0, 8.0, 2.0, "Door") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CDOOR.RUN")
+  if(ButtonImage(0,24.0,12.0, 8.0, 2.0, "RowBoat") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CROWBOAT.RUN")
+
+
+
+  if(ButtonImage(0, 0.0,14.0, 8.0, 2.0, "Barrel") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CBARREL.RUN")
+  if(ButtonImage(0, 8.0,14.0, 8.0, 2.0, "Crate") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CCRATE.RUN")
+  if(ButtonImage(0,16.0,14.0, 8.0, 2.0, "Chest") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CCHEST.RUN")
+  if(ButtonImage(0,24.0,14.0, 8.0, 2.0, "Statue") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CSTATUE.RUN")
+
+
+
+
+  if(ButtonImage(0, 0.0,16.0, 8.0, 2.0, "Medusa") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CMEDUSA.RUN")
+  if(ButtonImage(0, 8.0,16.0, 8.0, 2.0, "EyeBat") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CEYEBAT.RUN")
+  if(ButtonImage(0,16.0,16.0, 8.0, 2.0, "Kart") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CKART.RUN")
+  if(ButtonImage(0,24.0,16.0, 8.0, 2.0, "Copter") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CCOPTER.RUN")
+
+
+  if(ButtonImage(0, 0.0,18.0, 8.0, 2.0, "Potion") == 255)
+    PDROP.Effect(spawnx, spawny, spawnz+4.0, 0.0, 0.0, 0.5,1.75, "FILE:=DRPHEAL.RGB", ITEM_HEAL)
+  if(ButtonImage(0, 8.0,18.0, 8.0, 2.0, "Heart") == 255)
+    PHEART.Effect(RED_HEART, spawnx, spawny, spawnz+4.0, 0.0, 0.0, 0.0)
+  if(ButtonImage(0,16.0,18.0, 8.0, 2.0, "FlyWep") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CFLYWEP.RUN")
+  if(ButtonImage(0,24.0,18.0, 8.0, 2.0, "Golem") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CGOLEM.RUN")
+
+
+  if(ButtonImage(0, 0.0,20.0, 8.0, 2.0, "Wisp") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CWISP.RUN")
+  if(ButtonImage(0, 8.0,20.0, 8.0, 2.0, "VinMage") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CVINMAGE.RUN")
+  if(ButtonImage(0,16.0,20.0, 8.0, 2.0, "Skulton") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CSKULTON.RUN")
+  if(ButtonImage(0,24.0,20.0, 8.0, 2.0, "Squire") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CSQUIRE.RUN")
+
+
+  if(ButtonImage(0, 0.0,22.0, 8.0, 2.0, "Tree") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CTREE.RUN")
+  if(ButtonImage(0, 8.0,22.0, 8.0, 2.0, "Snake") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CSNAKE.RUN")
+  if(ButtonImage(0,16.0,22.0, 8.0, 2.0, "Lizzer") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CLIZZER.RUN")
+  if(ButtonImage(0,24.0,22.0, 8.0, 2.0, "Random") == 255)
+    child = Spawn(CHARACTER, spawnx, spawny, spawnz, "FILE:CRANDOM.RUN")
+
+
+
+
+
+  if(child)
+    ButtonSound()
+    child.aitimer = 4*60
+    if(target)
+      target.nctimer = 60
+      child.spin = target.spin
+      if(target.team == child.team)
+        child.owner = FindIndex(target)
+        child.level = 1
+    SystemSet(SYS_CHARFASTFUNCTION, FindIndex(child), 0, FAST_FUNCTION_MODELSETUP)
+
+
+//-----------------------------------------------------------------------

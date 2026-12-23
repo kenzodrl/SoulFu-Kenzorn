@@ -1,0 +1,51 @@
+//-----------------------------------------------------------------------
+int Event()
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, owner
+  self = FindSelf()
+  owner = FindOwner()
+  if(owner)
+    self.trail = self.trail - 1
+    self.x = owner.x
+    self.y = owner.y
+    self.z = owner.z+self.colsize
+    self.alpha = self.alpha - 3
+    self.timer = 1
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.flags = 0
+  self.image = "FILE:LITESWIP.RGB"
+  self.alpha = 255
+  self.evtimer = 35
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Effect(int color, int width, int length, int trail, float zadd)
+  int self, index, child
+
+
+  self = FindSelf()  // The owner of the particle...
+  index = FindIndex(self)
+  SetSpawnTarget(index)
+  SetSpawnOwner(index)
+  SetSpawnTeam(self.team)
+  child = Spawn(PARTICLE, self.x, self.y, self.z+zadd, 0)
+  if(child)
+    child.red   = (color>>16)&255
+    child.green = (color>>8)&255
+    child.blue  = (color)&255
+    child.width = width
+    child.length= length
+    child.trail = trail
+    child.colsize = zadd
+  return child
+
+//-----------------------------------------------------------------------
+

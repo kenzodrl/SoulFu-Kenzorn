@@ -1,0 +1,39 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float vx, float vy, float vz, float size, int alpha, int alpha_minus, int image)
+  int child
+
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.vx = vx
+    child.vy = vy
+    child.vz = vz
+    child.flags = PART_SPIN_ON | PART_LIGHT_ON
+    child.image = image
+    child.length = size
+    child.width = size
+    child.spin = RollDice(1, 256)<<8
+    child.vspin = (RollDice(1, 200)-100)*2
+    child.alpha = alpha
+    child.misc5 = alpha_minus
+    child.timer = 1
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+
+  self = FindSelf()
+  if(self.alpha <= self.misc5)
+    GoPoof(POOF_SELF)
+  self.alpha = self.alpha - self.misc5
+  self.width = self.width * 0.98
+  self.length = self.width
+  self.vx = self.vx * 0.95
+  self.vy = self.vy * 0.95
+  self.vz = self.vz * 0.95
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+

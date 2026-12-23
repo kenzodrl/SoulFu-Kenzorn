@@ -1,0 +1,61 @@
+//-----------------------------------------------------------------------
+int Effect(int target, int image, int color, int light, float scale)
+  int child
+  if(target)
+    if(light)
+      light = PART_LIGHT_ON
+    child = PSMOKE.Effect(target.x, target.y, target.z+(target.height*0.5), 0.0, 0.0, 0.0, (target.boxsize+target.height+2.0)*scale, 0.985, TRUE, color, 255, 25)
+    if(child)
+      child.image = image
+      child.vspin = 400
+      child.flags = child.flags | light
+    child = PSMOKE.Effect(target.x, target.y, target.z+(target.height*0.5), 0.0, 0.0, 0.0, (target.boxsize+target.height+2.0)*scale, 0.975, TRUE, color, 255, 25)
+    if(child)
+      child.image = image
+      child.vspin = -400
+      child.flags = child.flags | light
+
+//-----------------------------------------------------------------------
+int BlossomEffect(float x, float y, float z, float spread, int image, int count)
+  int i, child
+  float vx, vy, vz, speed, angle
+  i = 0
+  while(i < count)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    vx = sin(angle)
+    vy = sin(90.0+angle)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    speed = (0.2 + (RollDice(1, 100) * 0.001)) * spread
+    vz = sin(angle) * speed
+    vx = vx*vz
+    vy = vy*vz
+    vz = sin(90.0+angle) * speed
+    child = PEMBER.Effect(x+(vx*5.0), y+(vy*5.0), z+(vz*5.0), vx, vy, vz, 1.0, 255, 5+RollDice(1, 5), image)
+    if(child)
+      child.flags = PART_LIGHT_ON
+      child.trail = 240 + RollDice(1, 10)
+    i++
+
+//-----------------------------------------------------------------------
+int FocusEffect(float x, float y, float z, float spread, int image, int count)
+  int i, child
+  float vx, vy, vz, speed, angle
+  i = 0
+  while(i < count)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    vx = sin(angle)
+    vy = sin(90.0+angle)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    speed = (0.2 + (RollDice(1, 100) * 0.001)) * spread
+    vz = sin(angle) * speed
+    vx = vx*vz
+    vy = vy*vz
+    vz = sin(90.0+angle) * speed
+    child = PEMBER.Effect(x+(vx*10.0), y+(vy*10.0), z+(vz*10.0), -vx, -vy, -vz, 1.0, 255, 5+RollDice(1, 5), image)
+    if(child)
+      child.flags = PART_LIGHT_ON
+      child.trail = 240 + RollDice(1, 10)
+    i++
+
+//-----------------------------------------------------------------------
+

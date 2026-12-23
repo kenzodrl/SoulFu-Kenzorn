@@ -1,0 +1,85 @@
+#define SPEED_START 0.005
+#define hit_count self.misc7
+
+//-----------------------------------------------------------------------
+int Effect(int amount, float x, float y, float z)
+  int i, child, amount
+  float scale, angle
+
+
+  z = z + 1.0
+  i = 0
+  while(i < amount)
+    child = Spawn(PARTICLE, x, y, z, "FILE:PKEY.RUN")
+    if(child)
+      if(amount > 1)
+        angle = RollDice(1, 100) * 3.60
+        scale = (RollDice(1, 10)+5)*SPEED_START
+        child.vx = scale*sin(angle)
+        child.vy = scale*sin(90.0+angle)
+    i++
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha - 3
+  if(self.alpha < 15)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, target
+
+
+  self = FindSelf()
+  if(self.event == EVENT_HIT_CHARACTER || self.event == EVENT_DEFLECTED)
+    target = STANDARD.ParticleGrabTarget()
+    if(target)
+      if(target.keys < MAX_KEYS)
+        target.keys++
+        PlaySound("FILE:COLLECT.RAW", 256, 128)
+        PCOLLECT.Effect(self.x, self.y, self.z, 0.1, 0.5, 5, 255)
+        GoPoof(POOF_SELF)
+      else
+        target.keys = MAX_KEYS
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR)
+    self.x = self.lastx
+    self.y = self.lasty
+    if(self.event == EVENT_HIT_WALL)
+      self.z = self.lastz
+      self.vx = self.vx * -0.75
+      self.vy = self.vy * -0.75
+    else
+      self.z = self.lastz
+      self.vx = self.vx * 0.75
+      self.vy = self.vy * 0.75
+      if(self.vz < 0.0)
+        self.vz = self.vz * -0.5
+      hit_count++
+      if(hit_count > 4)
+        self.vx = 0
+        self.vy = 0
+        self.vz = 0
+        self.flags = PART_SPIN_ON | PART_CHAR_COLLISION_ON | PART_SLOW_ON
+        self.vspin = 0
+        if(self.timer == 0)
+          self.timer = 2000
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.vz = 0.6
+  self.image = "FILE:=KEY0.RGB"
+  self.length = 1.00
+  self.width = 1.00
+  self.colsize = 0.80
+  self.flags = PART_GRAVITY_ON | PART_SPIN_ON | PART_WALL_COLLISION_ON
+  self.alpha = 254
+  hit_count = 0
+
+//-----------------------------------------------------------------------
+

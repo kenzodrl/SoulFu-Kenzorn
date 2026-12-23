@@ -1,0 +1,46 @@
+#define ZOOM_LEVEL 50
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, target, found
+  self = FindSelf()
+
+
+  found = FALSE
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(target)
+      if(target.team == self.team)
+        i = MAX_CHARACTER
+        found = TRUE
+    i++
+
+
+
+  if(self.misc6 == 2)
+    // Playing boss, look for no enemies to play victory
+    if(!found)
+      PlayMusic("FILE:VICTORY.MUS", FileReadByte("FILE:VICTORY.MUS", 26), MUSIC_PLAY)
+      self.misc6++
+  if(self.misc6 == 1)
+    // Playing spooky, look for enemies to play boss
+    if(found)
+      PlayMusic("FILE:BOSS.MUS", FileReadByte("FILE:BOSS.MUS", 26), MUSIC_PLAY)
+      self.misc6++
+  if(self.misc6 == 0)
+    // Start playing spooky music
+    PlayMusic("FILE:SPOOKY.MUS", FileReadByte("FILE:SPOOKY.MUS", 26), MUSIC_PLAY)
+    self.misc6++
+  self.timer = 10
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.target = MAX_CHARACTER
+  self.misc6 = 0
+
+//-----------------------------------------------------------------------
+

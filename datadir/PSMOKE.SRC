@@ -1,0 +1,59 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float vx, float vy, float vz, float size, float size_modifier, int size_multiply_mode, int color, int alpha, int time)
+  int child
+
+
+  // Smoke particles...
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.vx = vx
+    child.vy = vy
+    child.vz = vz
+    child.flags = PART_SPIN_ON
+    child.image = "FILE:=MPDUST.RGB"
+    child.red = color>>16
+    child.green = color>>8
+    child.blue = color
+    child.length = size
+    child.width = size
+    child.vspin = (RollDice(1, 200)-100)<<2
+    child.spin = RollDice(1, 256)<<8
+    child.alpha = alpha
+    child.misc7 = alpha
+    child.misc6 = time&255
+    child.misc5 = time>>8
+    if(time < 1)
+      time = 1
+    child.misc4 = size_multiply_mode
+    child.evtimer = time
+    child.timer = 1
+    child.colsize = size_modifier  // Not really collision size...
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, total_time, time_left
+
+  self = FindSelf()
+  total_time = (self.misc5<<8) + self.misc6
+  time_left = self.evtimer
+  self.alpha = (self.misc7*time_left)/total_time
+  if(self.misc4)
+    // Size multiply mode...
+    self.width = self.width * self.colsize
+  else
+    // Size addition mode...
+    self.width = self.width + self.colsize
+  self.length = self.width
+  self.vx = self.vx * 0.95
+  self.vy = self.vy * 0.95
+  self.vz = self.vz * 0.95
+  self.timer = 1
+
+
+//-----------------------------------------------------------------------
+

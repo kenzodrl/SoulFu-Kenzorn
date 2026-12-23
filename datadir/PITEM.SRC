@@ -1,0 +1,91 @@
+//-----------------------------------------------------------------------
+int Effect(int target, int item, float x, float y, float z)
+  int child, overlay, flags
+  int min_str, min_dex, min_int, min_mana, can_use
+
+
+
+  can_use = FALSE
+  flags = SystemGet(SYS_ITEMREGISTRYFLAGS,item, 0)
+  if(target)
+    can_use = TRUE
+    min_str = SystemGet(SYS_ITEMREGISTRYSTR, item, 0)
+    min_dex = SystemGet(SYS_ITEMREGISTRYDEX, item, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, item, 0)
+    min_mana = SystemGet(SYS_ITEMREGISTRYMANA, item, 0)
+    if(flags & ITEM_FLAG_HELM)
+      if(!(target.sflags & SCRIPT_ALLOW_HELM))
+        can_use = FALSE
+    if(flags & ITEM_FLAG_BODY)
+      if(!(target.sflags & SCRIPT_ALLOW_BODY))
+        can_use = FALSE
+    if(flags & ITEM_FLAG_LEGS)
+      if(!(target.sflags & SCRIPT_ALLOW_LEGS))
+        can_use = FALSE
+    if(target.str < min_str || target.dex < min_dex || target.int < min_int || target.manamax < min_mana)
+      can_use = FALSE
+    if(!KZGEAR.Allow(target, item))
+      can_use = FALSE
+  overlay = SystemGet(SYS_ITEMREGISTRYOVERLAY,item, 0)
+  if(overlay)
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      child.image = overlay
+      child.flags = child.flags | PART_LIGHT_ON
+      child.misc6 = 7
+      if(!can_use)
+        child.red = 255
+        child.green = 128
+        child.blue = 128
+
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.image = SystemGet(SYS_ITEMREGISTRYICON, item, 0)
+    if(!can_use)
+      child.green = 0
+      child.blue = 0
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+  self = FindSelf()
+  if(self.misc7 < 24)
+    self.alpha = (self.alpha+10)
+    self.length = self.length+(self.misc6*0.01)
+    self.width = self.length
+    self.misc7++
+  else
+    if(self.misc6 == 7)
+      // Overlays change size constantly...
+      self.length = (sin(self.misc7<<3)*0.400) + 1.60
+      self.width = self.length
+      self.misc7++
+
+ 
+
+    self.alpha--
+    self.alpha--
+    self.vz = self.vz*0.99
+    if(self.alpha < 5)
+      GoPoof(POOF_SELF)
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.vz = 0.025
+  self.image = "FILE:=INONE.RGB"
+  self.length = 0.1
+  self.width = 0.1
+  self.flags = PART_SPIN_ON
+  self.alpha = 0
+  self.timer = 1
+  self.misc6 = 15 // Size adder
+  self.misc7 = 0 // Fade in counter
+
+//-----------------------------------------------------------------------
+

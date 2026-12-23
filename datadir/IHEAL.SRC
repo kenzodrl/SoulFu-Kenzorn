@@ -1,0 +1,54 @@
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("HEALING POTION", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  int old_defedge
+  if(self)
+    PlaySound("FILE:-POTION.RAW", 256, 128)
+    PPOTION.Effect(self.x, self.y, self.z, self.height*0.05, self.boxsize, 20, WHITE, "FILE:SPARK4.RGB", 10)
+    PFLASH.Effect(self, "FILE:SPARK4.RGB", GREY, TRUE, 0.75)
+    if(self.action == ACTION_STAND || self.action == ACTION_WALK)
+      self.action = ACTION_SPECIAL_2
+    if(self.defwoun > 0)
+      // An undead monster is drinking a healing potion...
+      old_defedge = self.defedge
+      self.defedge = 0
+      SystemSet(SYS_DAMAGECHARACTER, FindIndex(self), (DAMAGE_EDGE<<16) | (((self.hitsmax+1)>>1)<<8) | 0, FindIndex(self))
+      self.defedge = old_defedge
+    else
+      if(!(self.oflags & OTHER_FLAG_NO_HEARTS))
+        if(self.hits < (self.hitsmax-self.hitstap))
+          ExperienceFunction(self.owner, EXPERIENCE_VIRTUE_COMPASSION, 5, FALSE)
+        RestoreCharacterHits(self, (self.hitsmax+1)>>1, 0)
+        if(self.pstimer > 30)
+          self.pstimer = 30
+        ExperienceFunction(FindIndex(self), EXPERIENCE_VIRTUE_COURAGE, -20, FALSE)
+
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self, grip
+
+  self = FindSelf()
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  STANDARD.AutoReload(self, grip)
+  Effect(self)
+  ButtonHandled()
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage()
+  int self
+
+  self = FindBinding()
+  if(self)
+    Effect(self)
+    SystemSet(SYS_KEEPITEM, 0, 0, FALSE)
+
+
+//-----------------------------------------------------------------------
+

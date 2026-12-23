@@ -1,0 +1,386 @@
+// Standard trap particle...  10 foot radius...  Is barely
+// visible if there is a Hubbin playing on the local machine.
+// Misc7 determines trap type...
+//   0 is Spawn Trap
+//   1 is Arrow Trap
+//   2 is Flame Trap
+//   3 is Morph Trap
+//   4 is Statue Trap (Spawn trap that breaks all statues in room)
+//   5 is Barrel Trap (Spawn trap that breaks all barrels in room)
+//   6 is Gronnade Trap
+//   7 is Spawn-Portal Trap (Spawn trap that gives a portal effect)
+//   8 is Spawn Countdown Trap (Spawn trap that triggers after 10 seconds)
+// Bit flag 8 is used for Cinematic Trap (for later...  type remains same)
+// Spawn Trap works by poofing all AI characters in the room
+// whose team matches that of the particle.  It reserves
+// these characters with a reserve number of 255.  When the
+// trap is trigger'd, all of these characters are respawned.
+#define SPAWN_TRAP     0
+#define ARROW_TRAP     1
+#define FLAME_TRAP     2
+#define MORPH_TRAP     3
+#define STATUE_TRAP    4
+#define BARREL_TRAP    5
+#define GRONNADE_TRAP  6
+#define PORTAL_TRAP    7
+#define COUNTDOWN_TRAP 8
+
+#define COUNTDOWN_SECONDS 5
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// If you add any trap types, check PSHUTTER...
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+
+
+  if(self.event == EVENT_TIMER)
+    if(!self.misc5 && !self.misc4 && (SystemGet(SYS_MAINGAMEFRAME, 0, 0)%24) == 0)
+      KZGEAR.Trap(self)
+    if(self.misc5 == FALSE && LocalPlayerIsClass(CLASS_HUBBIN))
+      // Trap has not yet been triggered and there is a
+      // Hubbin in the local party...  Make barely visible...
+      if(self.alpha < 50)
+        self.alpha++
+    else
+      // Trap is not visible...
+      if(self.alpha > 0)
+        self.alpha--
+    self.evtimer = 1
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, j, target, child, found, type, subtype
+  int other, map_object, portal
+  float x, y, z, vx, vy, vz, distance, angle
+
+  self = FindSelf()
+  if(self.misc4 == TRUE)
+    GoPoof(POOF_SELF)
+  if(self.misc6 == FALSE)
+    // Trap is not yet set...
+    // Do all initial spawn stuff...
+    found = TRUE
+    if(self.misc7 == SPAWN_TRAP || self.misc7 == PORTAL_TRAP || self.misc7 == COUNTDOWN_TRAP)
+      found = FALSE
+      i = 0
+      while(i < MAX_CHARACTER)
+        target = FindByIndex(i)
+        if(target)
+          // NOTE:  To spawn a mounted monster, the rider
+          //        must have a lower object number (in
+          //        the room editor) than the mount
+          if(target.team == self.team && (target.aitimer > 0 || target.rider < MAX_CHARACTER))
+            if(!IndexIsLocalPlayer(i) && !IndexIsLocalPlayer(target.owner))
+              // Minigonne shouldn't ever be part of a spawn trap (could get ripped off kart...)
+              if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) != "FILE:CMINIGON.RUN")
+                SystemSet(SYS_RESERVECHARACTER, 255, 0, i)
+                self.target = i
+                GoPoof(POOF_TARGET)
+                found = TRUE
+        i++
+    if(self.misc7 == MORPH_TRAP)
+      // Look for our control character...
+      found = FALSE
+      i = 0
+      while(i < MAX_CHARACTER)
+        target = FindByIndex(i)
+        if(target)
+          if(target.team == self.team && target.aitimer > 0)
+            self.image2 = SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i)
+            self.dtype = target.eqcol01
+            SystemSet(SYS_RESERVECHARACTER, 255, 0, i)
+            self.target = i
+            GoPoof(POOF_TARGET)
+            found = TRUE
+        i++
+    if(self.misc7 == STATUE_TRAP)
+      found = FALSE
+      i = 0
+      while(i < MAX_CHARACTER)
+        target = FindByIndex(i)
+        if(target)
+          if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CSTATUE.RUN")
+            found = TRUE
+            i = MAX_CHARACTER
+        i++
+    if(self.misc7 == BARREL_TRAP)
+      found = FALSE
+      i = 0
+      while(i < MAX_CHARACTER)
+        target = FindByIndex(i)
+        if(target)
+          if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CBARREL.RUN")
+            target.eqcol01 = 0
+            found = TRUE
+        i++
+    if(found == FALSE)
+      // Statue/Spawn trap has no characters to act on...
+      // May happen if trap was sprung on a previous visit
+      // to the current room...
+      GoPoof(POOF_SELF)
+    self.misc6 = TRUE
+    self.timer = 60
+  else
+    // Trap is set...
+    if(self.misc5 == FALSE)
+      // Trap has not yet been trigger'd...
+      // Check for trap triggers...
+      if(self.misc7 == COUNTDOWN_TRAP)
+        self.misc5 = TRUE
+        self.timer = 60*COUNTDOWN_SECONDS
+        return 0
+      i = 0
+      while(i < MAX_CHARACTER)
+        target = FindByIndex(i)
+        if(target)
+          found = (target.team != self.team && target.team != TEAM_NEUTRAL)
+          if(self.misc7 == SPAWN_TRAP || self.misc7 == STATUE_TRAP || self.misc7 == BARREL_TRAP || self.misc7 == PORTAL_TRAP)
+            found = (target.team == TEAM_GOOD)
+            if(target.team == TEAM_NEUTRAL)
+              // Check for open chests...
+              if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CCHEST.RUN")
+                if(target.daction == ACTION_DOUBLE)
+                  found = TRUE
+          if(found)
+            x = self.x - target.x
+            y = self.y - target.y
+            distance = x*x + y*y
+            if(distance < 100.0)
+              // Within a 10 foot radius...
+              // Spawn the Trap! particle
+              PlaySound("FILE:-STRING1.RAW", 256, 64)
+              PBACKSTB.Effect("FILE:=TRAP.RGB", DAMAGE_EDGE, target.x, target.y, target.z+target.height)
+              self.misc5 = TRUE
+              self.target = i
+              i = MAX_CHARACTER
+              self.number = 0  // Reset arrow/flame counter...
+        i++
+      self.timer = 30
+    if(self.misc5 == TRUE)
+      // Trap has been trigger'd...
+      self.timer = 15
+      if(self.misc7 == SPAWN_TRAP || self.misc7 == PORTAL_TRAP || self.misc7 == COUNTDOWN_TRAP)
+        found = FALSE
+        j = 0
+        while(j < MAX_CHARACTER)
+          if(SystemGet(SYS_RESERVECHARACTER, j, 0) == 255)
+            SystemSet(SYS_RESPAWNCHARACTER, 0, 0, j)
+            child = FindByIndex(j)
+            if(child)
+              SystemSet(SYS_RESERVECHARACTER, FALSE, 0, j)
+              if(!found && SystemGet(SYS_MAPROOM, MAPGEN.GetCurrentRoom(), MAP_ROOM_SRF) == "FILE:BOSS000.SRF")
+                PlayMusic("FILE:BOSS.MUS", FileReadByte("FILE:BOSS.MUS", 26), MUSIC_PLAY)
+              if(self.team == TEAM_EVIL)
+                child.team = TEAM_MONSTER
+              found = TRUE
+              if(child.alpha == 255)
+                PINVIS.FadeInEffect(child)
+              if(child.z < RoomWaterLevel())
+                if(child.flags & CHAR_HOVER_ON)
+                  child.hoverz = RoomWaterLevel()+5.0
+                child.z = RoomWaterLevel()
+                PSPLASH.Effect(child.x, child.y, child.boxsize)
+                child.vz = 0.70
+                child.vx = child.frontx*0.2
+                child.vy = child.fronty*0.2
+                child.target = self.target
+                child.gotox = child.x + child.frontx*10.0
+                child.gotoy = child.y + child.fronty*10.0
+                child.aitimer = 40
+              if(self.misc7 == PORTAL_TRAP)
+                child.flatten = 60
+                PPORTAL.Effect(child.x, child.y, child.z+0.1, self.spin, 0)
+                PPORTAL.Effect(child.x, child.y, child.z+0.1, self.spin, 1)
+                portal = PSMOKE.Effect(child.x, child.y, child.z+0.5, 0.0, 0.0, 0.0, 11.0, 0.0, FALSE, WHITE, 255, 130)
+                if(portal)
+                  portal.image = "FILE:SHADPORT.RGB"
+                  portal.vspin = 0
+                  portal.spin = self.spin
+                  portal.flags = PART_FLAT_ON | PART_SPIN_ON
+                SetupTargetMatrix(child)
+              if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, j) == "FILE:CZOMBI.RUN")
+                if(child.daction == ACTION_SPECIAL_0)
+                  child.action = ACTION_SPECIAL_1
+                  child.daction = ACTION_STAND
+                  child.alpha = 255
+                  child.flags = child.flags & (65535-CHAR_NO_COLLISION)
+                  PlaySound("FILE:-STATU03.RAW", 256, 64)
+                  CSTATUE.RubbleEffect(child.x, child.y, child.z, child.boxsize+1.0, 2, FALSE)
+              if(child.mount >= MAX_CHARACTER && child.rider >= MAX_CHARACTER)
+                j = MAX_CHARACTER
+              else
+                StringClear(DEBUG_STRING)
+                StringAppend(DEBUG_STRING, "MOUNT SPAWN", 256)
+          j++
+        if(found == FALSE)
+          self.misc4 = TRUE
+          self.timer = 50
+      if(self.misc7 == ARROW_TRAP || self.misc7 == FLAME_TRAP || self.misc7 == GRONNADE_TRAP)
+        angle = ((RollDice(1, 256) * 360) >> 8)
+        vx = sin(angle)*0.5
+        vy = sin(90.0+angle)*0.5
+        vz = -0.25
+        distance = RollDice(1, 30)
+        if(self.misc7 == GRONNADE_TRAP)
+          distance = distance * 2.0
+        x = self.x - vx*distance
+        y = self.y - vy*distance
+        z = self.z + 16.0
+        self.timer = 7
+        if(RoomHeightXY(x, y) < z)
+          if(self.misc7 == ARROW_TRAP)
+            PARROW.FullEffect(0, x, y, z, vx, vy, vz, self.team, MAX_CHARACTER)
+          else
+            if(self.misc7 == FLAME_TRAP)
+              PARROW.FullEffect(WEAPON_VARIANT_FIRE, x, y, z, vx, vy, vz, self.team, MAX_CHARACTER)
+            else
+              child = PGRON.Effect(x, y, z, 0.0, 0.0, 0.0)
+              if(child)
+                child.owner = MAX_CHARACTER
+                child.team = self.team
+              self.number = self.number + 2
+              self.timer = 20
+          self.number++
+          if(self.number >= 10)
+            self.misc5 = FALSE
+            self.timer = 120
+      if(self.misc7 == MORPH_TRAP)
+        if(target)
+          // Morph whoever tripped the trap...
+          IMORPH.MorphTarget(target, self.image2, self.dtype)
+
+
+          // Poof the control character...
+          j = 0
+          while(j < MAX_CHARACTER)
+            if(SystemGet(SYS_RESERVECHARACTER, j, 0) == 255)
+              SystemSet(SYS_RESPAWNCHARACTER, 0, 0, j)
+              child = FindByIndex(j)
+              if(child)
+                SystemSet(SYS_RESERVECHARACTER, FALSE, 0, j)
+                self.target = j
+                GoPoof(POOF_TARGET)
+            j++
+        self.misc4 = TRUE
+        self.timer = 50
+      if(self.misc7 == STATUE_TRAP)
+        // Search for any nearby statues to pop...
+        found = FALSE
+        i = 0
+        while(i < MAX_CHARACTER)
+          target = FindByIndex(i)
+          if(target)
+            if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CSTATUE.RUN")
+              map_object = FileReadByte(target, 249)
+              type = target.eqcol01 >> 5
+              child = NULL
+              SetSpawnOwner(MAX_CHARACTER)
+              SetSpawnTeam(self.team)
+              subtype = 0
+              if(RollDice(1, 8) < MAPGEN.GetCurrentLevel())
+                subtype = subtype + 64
+              if(RollDice(1, 8) < MAPGEN.GetCurrentLevel())
+                subtype = subtype + 64
+              SetSpawnSubtype(subtype)
+              if(type == 0)
+                // Rat...
+                child = Spawn(CHARACTER, target.x, target.y, target.z, "FILE:CRAT.RUN")
+              if(type == 1)
+                // Porc...
+                child = Spawn(CHARACTER, target.x, target.y, target.z, "FILE:CPORC.RUN")
+              if(type == 2)
+                // Wuff/Gremf...
+                child = Spawn(CHARACTER, target.x, target.y, target.z, "FILE:CWUFF.RUN")
+                if(child)
+                  child.spin = target.spin
+                  child.aitimer = 1
+                SetSpawnOwner(MAX_CHARACTER)
+                SetSpawnTeam(self.team)
+                SetSpawnSubtype(0)
+                other = Spawn(CHARACTER, target.x, target.y, target.z+3.0, "FILE:CGREMF.RUN")
+                if(other)
+                  other.spin = target.spin
+                  other.aitimer = 1
+              if(type == 3)
+                // Carrion...
+                child = Spawn(CHARACTER, target.x, target.y, target.z, "FILE:CCARRION.RUN")
+              if(type == 4)
+                // GrubMum...
+                child = Spawn(CHARACTER, target.x, target.y, target.z, "FILE:CGRUBMUM.RUN")
+              if(type == 5)
+                // Zombi...
+                child = Spawn(CHARACTER, target.x, target.y, target.z, "FILE:CZOMBI.RUN")
+                if(child)
+                  child.action = ACTION_STAND
+                  child.daction = ACTION_STAND
+                  child.flags = child.flags & (65535-CHAR_NO_COLLISION)
+                  child.alpha = 255
+              if(type == 7)
+                // Lumpkin...
+                child = Spawn(CHARACTER, target.x, target.y, target.z, "FILE:CLUMPKIN.RUN")
+              if(child)
+                child.spin = target.spin
+                child.aitimer = 1
+                FileWriteByte(child, 249, map_object)
+              self.target = i
+              DamageTarget(DAMAGE_EDGE, 20, 0)
+              i = MAX_CHARACTER
+              found = TRUE
+          i++
+        if(found == FALSE)
+          self.misc4 = TRUE
+          self.timer = 50
+      if(self.misc7 == BARREL_TRAP)
+        // Search for any nearby barrels to pop...
+        found = FALSE
+        i = 0
+        while(i < MAX_CHARACTER)
+          target = FindByIndex(i)
+          if(target)
+            if(target.hits > 5 && SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CBARREL.RUN")
+              SetSpawnOwner(MAX_CHARACTER)
+              SetSpawnTeam(self.team)
+              SetSpawnSubtype(64)
+              child = Spawn(CHARACTER, target.x, target.y, target.z, "FILE:CZOMBI.RUN")
+              if(child)
+                child.spin = target.spin
+                child.aitimer = 1
+                child.action = ACTION_ATTACK_FAIL
+              self.target = i
+              DamageTarget(DAMAGE_EDGE, 20, 0)
+              i = MAX_CHARACTER
+              found = TRUE
+          i++
+        if(found == FALSE)
+          self.misc4 = TRUE
+          self.timer = 50
+
+
+
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.misc4 = FALSE // Poof on next refresh
+  self.misc5 = FALSE // Trigger'd
+  self.misc6 = FALSE // Trap Set
+  self.flags = PART_SPIN_ON | PART_FLAT_ON
+  self.image = "FILE:=RED.RGB"
+  self.alpha = 0
+  self.z = RoomHeightXY(self.x, self.y)+0.25
+  self.length = 20.0
+  self.width = 20.0
+  self.timer = 1
+  self.evtimer = 1
+
+//-----------------------------------------------------------------------
+

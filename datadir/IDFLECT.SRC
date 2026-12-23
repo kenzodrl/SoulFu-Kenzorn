@@ -1,0 +1,76 @@
+#define MANA_COST 4
+#define MANA_TAP  2
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "DEFLECT", 255, 0, 0, 0, 0)
+
+
+//-----------------------------------------------------------------------
+// Called when targeting cursor is finally clicked on a target character or item...
+// Returns FALSE if cursor should stay in targeting mode (temporarily unable to cast)...
+// Returns TRUE if cursor should revert to normal mode (spell cast properly or big trouble)...
+int EnchantUsage()
+  int self, min_int, item_type, index, worked
+  int target, target_item, child
+
+
+
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return TRUE
+  self = FindSelf()
+  if(ENCHANT.ActionOkay(self))
+    item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+    worked = FALSE
+    if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, MANA_COST))
+      target = FindByIndex(SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET))
+      target_item = SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET_ITEM)
+      if(target && target_item == 0)
+        if(!(target.eflags & ENCHANT_FLAG_DEFLECT))
+          target.eflags = target.eflags | ENCHANT_FLAG_DEFLECT
+          if(PDFLECT.Effect(target, TRUE))
+            worked = TRUE
+    if(worked)
+      self.mana = self.mana-MANA_COST
+      self.manatap = self.manatap+MANA_TAP
+      if(self.action != ACTION_RIDE)
+        self.action = ACTION_MAGIC
+        self.daction = ACTION_STAND
+
+
+      // Do the casting sparklies...
+      index = FindIndex(self)
+      SetSpawnOwner(index)
+      SetSpawnTeam(self.team)
+      PDELAY.Effect(item_type, self.x, self.y, self.z+self.height)
+    else
+      if(IndexIsLocalPlayer(FindIndex(self)))
+        BuzzerSound()
+    return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
+// Called when used with a normal button press...
+int Event()
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  ENCHANT.Event(MANA_COST, "FILE:LITESPRK.RGB", "FILE:SPHERE.RGB", 5.0, 0.5)
+
+//-----------------------------------------------------------------------
+// Called when joystick button is released...
+int Unpressed()
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return FALSE
+  ENCHANT.Unpressed(MANA_COST)
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage()
+  if(KZPRIEST.BlockLegacyOrb(FindBinding(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    return TRUE
+  ENCHANT.DirectUsage(MANA_COST)
+
+//-----------------------------------------------------------------------
+

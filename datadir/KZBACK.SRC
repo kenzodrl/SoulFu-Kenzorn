@@ -1,0 +1,35 @@
+Spawn()
+  int self
+  self = FindSelf()
+  self.x = SystemGet(SYS_SCREENPARAMS, 0, 2) / 2
+  self.y = 150.0
+
+Refresh()
+  int scaling
+  float u, span, l, r, t, b, a, d
+  if(FindWindow(65535, "FILE:WMAIN.RUN"))
+    GoPoof(POOF_SELF)
+    return 0
+  scaling = SystemGet(SYS_WINDOWSCALE, 0, 0)
+  SystemSet(SYS_WINDOWSCALE, 0, 0, 0)
+  WindowBorder(FALSE, 0.0, 0.0, -3, -3, BORDER_NONE)
+  WindowMegaImage(-160.0,-30.0,160.0,-30.0,160.0,30.0,-160.0,30.0,0.0,0.0,1.0,1.0,BLACK,ALPHA_NONE,NULL)
+  u = 50.0 / 492.0
+  span = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  if(span < (u * 4920.0))
+    u = span / 4920.0
+  r = u * 410.0
+  b = u * 246.0
+  l = 0.0 - r
+  t = 0.0 - b
+  a = l * 0.5
+  d = r * 0.5
+  WindowMegaImage(l,t,a,t,a,0.0,l,0.0,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZD0.RGB")
+  WindowMegaImage(a,t,0.0,t,0.0,0.0,a,0.0,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZD1.RGB")
+  WindowMegaImage(0.0,t,d,t,d,0.0,0.0,0.0,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZD2.RGB")
+  WindowMegaImage(d,t,r,t,r,0.0,d,0.0,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZD3.RGB")
+  WindowMegaImage(l,0.0,a,0.0,a,b,l,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZD4.RGB")
+  WindowMegaImage(a,0.0,0.0,0.0,0.0,b,a,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZD5.RGB")
+  WindowMegaImage(0.0,0.0,d,0.0,d,b,0.0,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZD6.RGB")
+  WindowMegaImage(d,0.0,r,0.0,r,b,d,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZD7.RGB")
+  SystemSet(SYS_WINDOWSCALE, 0, 0, scaling)

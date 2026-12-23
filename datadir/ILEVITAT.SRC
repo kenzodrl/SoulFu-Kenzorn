@@ -1,0 +1,108 @@
+#define MANA_COST 6
+#define MANA_TAP  4
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "LEVITATE", 255, 0, 0, 0, 0)
+
+
+//-----------------------------------------------------------------------
+// Called when targeting cursor is finally clicked on a target character or item...
+// Returns FALSE if cursor should stay in targeting mode (temporarily unable to cast)...
+// Returns TRUE if cursor should revert to normal mode (spell cast properly or big trouble)...
+int EnchantUsage()
+  int self, min_int, item_type, index, worked
+  int target, target_item, target_item_type, child
+  float z
+
+
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return TRUE
+  self = FindSelf()
+  if(ENCHANT.ActionOkay(self))
+    item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+    worked = FALSE
+    target_item = SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET_ITEM)
+    if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, MANA_COST) && (ChildCount(self) < MaxHelpers(self, 2) || target_item == 0))
+      target = FindByIndex(SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET))
+      if(target)
+        if(target_item == 0)
+          if(!(target.eflags & ENCHANT_FLAG_LEVITATE))
+            if(!(target.flags & CHAR_HOVER_ON))
+              target.eflags = target.eflags | ENCHANT_FLAG_LEVITATE
+              worked = TRUE
+        else
+          // Spawn a flying weapon...
+          if(EnchantItemCheck(target, target_item))
+            target_item_type = SystemGet(SYS_ITEMSLOT, target, target_item)
+            index = SystemGet(SYS_ITEMFAMILY, target_item_type, 0)
+            if(index >= ITEM_DAGGER && index <= (ITEM_WAR_HAMMER+7))
+              SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_TEAM, self.team)
+              SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_SUBTYPE, 0)
+              SetSpawnOwner(FindIndex(self))
+              if(FindByIndex(self.owner))
+                SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_OWNER, self.owner)
+              z = target.z + (target.height*0.5)
+              child = Spawn(CHARACTER, target.x, target.y, z, "FILE:CFLYWEP.RUN")
+              if(child)
+                child.eqright = target_item_type
+                child.aitimer = 60
+                child.nctimer = 60
+                child.spin = self.spin
+                child.vx = self.frontx*0.5
+                child.vy = self.fronty*0.5
+                SystemSet(SYS_ITEMSLOT, target, target_item, ITEM_NONE)
+                index = FindIndex(self)
+                SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+                SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+                index = FindIndex(child)
+                SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+                SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+                FixCharacterLocation(child)
+                worked = TRUE
+    if(worked)
+      self.mana = self.mana-MANA_COST
+      self.manatap = self.manatap+MANA_TAP
+      if(self.action != ACTION_RIDE)
+        self.action = ACTION_MAGIC
+        self.daction = ACTION_STAND
+
+
+      // Do the casting sparklies...
+      index = FindIndex(self)
+      SetSpawnOwner(index)
+      SetSpawnTeam(self.team)
+      PDELAY.Effect(item_type, self.x, self.y, self.z+self.height)
+      PFLASH.Effect(target, "FILE:SPARK4.RGB", WHITE, TRUE, 1.5)
+      PFLASH.BlossomEffect(target.x, target.y, (target.z+target.height*0.5), target.boxsize, "FILE:SPARK4.RGB", 50)
+    else
+      if(IndexIsLocalPlayer(FindIndex(self)))
+        BuzzerSound()
+    return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
+// Called when used with a normal button press...
+int Event()
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  ENCHANT.Event(MANA_COST, "FILE:SPARK4.RGB", "FILE:SPARK4.RGB", 10.0, 0.5)
+
+//-----------------------------------------------------------------------
+// Called when joystick button is released...
+int Unpressed()
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return FALSE
+  ENCHANT.Unpressed(MANA_COST)
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage()
+  if(KZPRIEST.BlockLegacyOrb(FindBinding(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    return TRUE
+  ENCHANT.DirectUsage(MANA_COST)
+
+//-----------------------------------------------------------------------
+

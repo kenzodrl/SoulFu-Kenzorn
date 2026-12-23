@@ -1,0 +1,140 @@
+#define SMOKE_COLOR (128)
+
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float refz, float reftol, int spin, int spin_change, int owner_index, int charge, int subspawn, int spawn_both_ways)
+  int child, owner, temp
+  float z, size, offz
+
+
+  // Make sure owner is valid
+  owner = FindByIndex(owner_index)
+  if(owner)
+    size = (charge*0.005) + 1.0
+    z = RoomHeightXY(x, y)
+    offz = refz-z
+    if(offz < reftol && offz > -reftol)
+      child = Spawn(PARTICLE, x, y, z + (size*0.5), 0)
+      if(child)
+        child.length = size
+        child.width = size
+        child.colsize = size*0.5
+        child.owner = owner_index
+        child.team = owner.team
+        child.misc2 = spin_change
+        child.misc3 = spawn_both_ways
+        child.misc4 = subspawn
+        child.misc5 = charge
+        child.misc7 = spin>>8
+        if(z <= RoomWaterLevel())
+          // Poof quick in water...
+          child.misc6 = 48
+        else
+          // Do another fire effect...
+          temp = child.vspin
+          child = PSIMPLE.Effect(x, y, z + (size*0.5), size, "FILE:FIRE1.RGB", 280)
+          if(child)
+            child.vspin = -temp
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.image = "FILE:FIRE0.RGB"
+  self.spin = RollDice(1, 255)<<8
+  self.vspin = 1500
+  if(RollDice(1, 100) < 50)
+    self.vspin = -1500
+  self.flags = PART_SPIN_ON | PART_LIGHT_ON | PART_CHAR_COLLISION_ON | PART_HIT_OWNER_ON
+  self.length = 1.5
+  self.width = 1.5
+  self.colsize = 0.75
+  self.alpha = 255
+  self.timer = 1
+  self.misc3 = FALSE  // Sub spawn in both directions...
+  self.misc4 = 0      // Child spawn count
+  self.misc5 = 0      // Flame size
+  self.misc6 = 0      // Poof timer
+  self.misc7 = 0      // Flame facing
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, target
+
+  // Flame update
+  self = FindSelf()
+  if(self.event == EVENT_HIT_CHARACTER || self.event == EVENT_BLOCKED || self.event == EVENT_DEFLECTED)
+    // Collision effect...
+    target = FindTarget()
+    if(target)
+      if(target.combo < 2 && self.event != EVENT_BLOCKED)
+        // Don't want too many burny particles...
+        PBURNING.Effect(target, 4, self.owner)
+      target.combo = 4
+      DamageTarget(DAMAGE_FIRE, 1, 1)
+      target.combo = 4
+    if(self.event != EVENT_BLOCKED)
+      PSPARK.Effect(self.x, self.y, self.z, 10, 0)
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, charge, child
+  float angle, offx, offy, scale, vz
+  self = FindSelf()
+
+
+  // Smoke particles...
+  charge = self.misc5
+  vz = 0.05 + (charge*0.0005)
+  angle = ((RollDice(1, 256) * 360) >> 8)
+  scale = 0.20
+  offx = sin(angle)*scale
+  offy = sin(90.0+angle)*scale
+  PSMOKE.Effect(self.x+offx, self.y+offy, self.z+(self.length*0.125), offx*0.05, offy*0.05, vz, self.length+0.8, 0.95, TRUE, SMOKE_COLOR, 255, (charge+20)/5)
+
+
+  // Sneaky flame particles...
+  child = PSMOKE.Effect(self.x+offx, self.y+offy, self.z+(self.length*0.125), offx*0.05, offy*0.05, vz, self.length+0.3, 0.93, TRUE, WHITE, 255, (charge+20)/6)
+  if(child)
+    child.image = "FILE:FIRE1.RGB"
+    child.flags = child.flags | PART_LIGHT_ON
+
+
+  // Occasional ember particles
+  if((RollDice(1, 256) & 7) == 0)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    scale = 0.5
+    offx = sin(angle)*scale
+    offy = sin(90.0+angle)*scale
+    PEMBER.Effect(self.x, self.y, self.z+vz, offx*0.1, offy*0.1, vz, 0.75, 255, 16, "FILE:FIRE2.RGB")
+
+
+  // Base smoke...
+  if((self.misc6 & 7) == 0 && self.misc6 < 45)
+    PSMOKE.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, self.length+0.8, 1.0, TRUE, SMOKE_COLOR, 255, 80)
+
+
+  // Do subspawns...
+  if((self.misc6 & 15) == 0 && self.misc4 > 0)
+    angle = (-self.misc7) * 1.40625
+    scale = self.colsize
+    offx = sin(angle)*scale
+    offy = sin(90.0+angle)*scale
+    if(self.misc3)
+      // Spawn in other direction too...
+      Effect(self.x-offx, self.y-offy, self.z-(self.length*0.5), 0.5, (self.misc7+128-self.misc2)<<8, -self.misc2, self.owner, charge*0.90, self.misc4-1, FALSE)
+    Effect(self.x+offx, self.y+offy, self.z-(self.length*0.5), 0.5, (self.misc7+self.misc2)<<8, self.misc2, self.owner, charge*0.90, self.misc4-1, FALSE)
+    self.misc4 = 0
+
+
+  // Timer stuff
+  self.misc6++
+  self.timer = 6
+  if(self.misc6 > 50)
+    GoPoof(POOF_SELF)  
+
+
+
+//-----------------------------------------------------------------------
+

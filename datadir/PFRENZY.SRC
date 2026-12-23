@@ -1,0 +1,55 @@
+#define MAX_DIS 10.0
+#define MAX_DIS_SQUARED 100.0
+#define OUT_DIS_SQUARED 169.0
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, target, friend
+  float x, y, dis
+  self = FindSelf()
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(target)
+      if(target.team == self.team && target.z > self.z)
+        if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CSQUIRE.RUN")
+          if(target.aistate == 5)  // STANDARD_AI_STATE_RALLY
+            if(RollDice(1, 100) > 99)
+              target.aistate = 0
+          else
+            x = target.x - self.x
+            y = target.y - self.y
+            dis = x*x + y*y
+            if(dis < OUT_DIS_SQUARED)
+              if(dis > MAX_DIS_SQUARED)
+                dis = sqrt(dis)+0.1
+                x = x/dis
+                y = y/dis
+                x = x*MAX_DIS
+                y = y*MAX_DIS
+                target.x = self.x + x
+                target.y = self.y + y
+              friend = FindByIndex(target.target)
+              if(friend == NULL)
+                // Find a new friend to chase...
+                target.target = AcquireTarget(ACQUIRE_SEE_FRIENDLY | ACQUIRE_SEE_BEHIND, NULL, 30.0)
+                target.aistate = 0
+                friend = FindByIndex(target.target)
+              if(friend)
+                // Check distance to friend - and whack 'em...
+                x = friend.x - target.x
+                y = friend.y - target.y
+                dis = x*x + y*y
+                if(dis < 10.0 && target.action == ACTION_WALK && target.rrtimer == 0)
+                  target.action = ACTION_BASH_RIGHT + ((RollDice(1, 3)-1)<<1)
+                  target.rrtimer = 30+RollDice(1, 10)
+    i++
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+

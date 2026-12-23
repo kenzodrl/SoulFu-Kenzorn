@@ -1,0 +1,125 @@
+#define CHEAT FALSE //SystemGet(SYS_KEYDOWN, 6, 0)
+#define button_one    self.stat02h
+#define button_two    self.stat03l
+#define slot          self.stat00w
+#define feedback self.stat15l
+#define pending_slot self.stat13l
+#define save_timer self.stat14w
+#define slot_save     self.stat12l
+  
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  button_one = 0
+  button_two = 0
+  slot = 0
+  slot_save = 0
+  feedback = 0
+  pending_slot = 0
+  save_timer = 0
+  
+  
+//-----------------------------------------------------------------------
+Refresh()
+  int self, curroom, srf_file, twset, target, i, fader
+  
+  self = FindSelf()
+  if(slot_save != (slot>>8))
+    button_one = 0
+    feedback = 0
+  slot_save = slot>>8
+  if(save_timer > SystemGet(SYS_MAINFRAMESKIP,0,0))
+    save_timer = save_timer - SystemGet(SYS_MAINFRAMESKIP,0,0)
+  else
+    save_timer = 0
+  if(save_timer == 0 || pending_slot != (slot_save+1))
+    pending_slot = 0
+ 
+  SystemSet(SYS_UINAV, UI_MODAL, 0, 0)
+  if(SystemGet(SYS_UINAV, UI_TAKE, ACT_BACK) || SystemGet(SYS_UINAV, UI_TAKE, ACT_MENU))
+    ButtonSound()
+    fader = FindWindow(65535,"FILE:WFADER.RUN")
+    if(fader)
+      fader.stat02l = TRUE
+    else
+      SystemSet(SYS_PAUSE, 0, 0, FALSE)
+    GoPoof(POOF_SELF)
+  
+  //Save Characters Button
+  curroom = MAPGEN.GetCurrentRoom()
+  i = MAPGEN.GetNumberOfRooms()
+  if(i < 1 || i > 255 || curroom < 0 || curroom >= i)
+    i = 1
+    pending_slot = 0
+    save_timer = 0
+  else
+    i = 0
+    if((MAPGEN.GetRoomFlags(curroom) & MAP_ROOM_FLAG_TOWN) || CHEAT)
+      if(button_one == 250)
+        if(SystemGet(SYS_LOAD,slot_save+1,1) && pending_slot != (slot_save+1))
+          feedback = 0
+          pending_slot = slot_save+1
+          save_timer = 300
+          ButtonSound()
+        else
+          pending_slot = 0
+          save_timer = 0
+          SystemSet(SYS_SAVE,slot_save+1,0,0)
+          if(SystemGet(SYS_SAVE,slot_save+1,0))
+            feedback = 1
+            ButtonSound()
+          else
+            feedback = 2
+            BuzzerSound()
+    else
+      SystemSet(SYS_PAUSE, 0, 0, FALSE)
+      GoPoof(POOF_SELF)
+  
+  
+  //Continue Button
+  if(button_two == 250)
+    ButtonSound()
+    if(CHEAT)
+      //Load Game
+      if(SystemGet(SYS_LOAD, slot_save+1, 0))
+        SystemSet(SYS_LOAD,slot_save+1,0,0)
+        curroom = MAPGEN.GetCurrentRoom()
+        MAPGEN.SetCurrentRoom(curroom)
+        SystemSet(SYS_LOAD,slot_save+1,0,0)
+        SystemSet(SYS_PAUSE, 0, 0, FALSE)
+        GoPoof(POOF_SELF)
+      else
+        BuzzerSound()
+    else
+      SystemSet(SYS_PAUSE, 0, 0, FALSE)
+      GoPoof(POOF_SELF)
+  
+  //Window Setup
+  TitleBar(TRUE, 1.0, -8.0, StringLanguage(218))        
+  WindowBorder(FALSE, -5.0, -8.0, 12, 19, BORDER_FULL)
+  if(i)
+    button_one = 0
+    WindowString(WHITE,0.0,15.0,"Invalid map")
+    WindowString(WHITE,0.0,16.0,"Save blocked")
+  else
+    if(pending_slot)
+      WindowString(YELLOW,0.0,12.0,"Slot in use")
+      button_one = ButtonImage(button_one,1.0,15.0,10.0,2.0,"Overwrite?")
+    else
+      button_one = ButtonImage(button_one,1.0,15.0,10.0,2.0,StringLanguage(218))
+  if(CHEAT)
+    button_two = ButtonImage(button_two,1.0, 17.0, 10.0, 2.0, StringLanguage(180))
+  else
+    button_two = ButtonImage(button_two,1.0, 17.0, 10.0, 2.0, StringLanguage(21))
+  
+  if(feedback == 1)
+    WindowString(WHITE,1.0,12.0,"Saved")
+  if(feedback == 2)
+    WindowString(WHITE,1.0,12.0,"Save failed")
+  //Setup Slot
+  slot = WindowMiniList(2.0, 0.5, 8, 12, slot, StringLanguage(219))
+
+
+//-----------------------------------------------------------------------

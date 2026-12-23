@@ -1,0 +1,22 @@
+//-----------------------------------------------------------------------
+// <ZZ> This file contains some of the less-well-thought-out stuff...
+//-----------------------------------------------------------------------
+
+
+//-----------------------------------------------------------------------
+// <ZZ> This function is used to stop characters from getting
+//      locked into a block action if they throw out their shield
+//      while blocking...  It should be called from any shield
+//      using character's ModelSetup() function...
+int ShieldUnpress()
+  int self, temp
+  self = FindSelf()
+  if(self.daction == ACTION_BLOCK)
+    if((SystemGet(SYS_ITEMFAMILY, self.eqleft, 0) & 248) != ITEM_SHIELD)
+      temp = self.eqleft
+      self.eqleft = ITEM_MIRROR_SHIELD
+      SystemSet(SYS_WEAPONGRIP, 0, 0, MODEL_LEFT_FILE)
+      SystemSet(SYS_WEAPONUNPRESSED, 0, 0, 0)
+      self.eqleft = temp
+
+//-----------------------------------------------------------------------

@@ -1,0 +1,337 @@
+#define MANA_COST 0
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "DISENCHANT", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+int DisenchantItem(int target, int item_slot, int mana_restore)
+  int item_type, family, plain
+  if(target && mana_restore == 0)
+    item_type = SystemGet(SYS_ITEMSLOT, target, item_slot)
+    family = SystemGet(SYS_ITEMFAMILY, item_type, 0)
+    plain = SystemGet(SYS_ITEMVARIANT, item_type, 0)
+    if(item_type == ITEM_ONE_UP)
+      // Burn up a Wunnup's Cup...
+      mana_restore = 4
+      SystemSet(SYS_ITEMSLOT, target, item_slot, ITEM_NONE)
+    if(item_type == ITEM_RING)
+      // Burn up a Magic Ring...
+      mana_restore = 2
+      SystemSet(SYS_ITEMSLOT, target, item_slot, ITEM_NONE)
+    if(item_type == ITEM_SUPER_HEAL)
+      // Burn up a Super Healing Potion...
+      mana_restore = 1
+      SystemSet(SYS_ITEMSLOT, target, item_slot, ITEM_HEAL)
+    if(item_type == ITEM_SUPER_MANA)
+      // Burn up a Super MANA Potion...
+      mana_restore = 1
+      SystemSet(SYS_ITEMSLOT, target, item_slot, ITEM_MANA)
+    if(family > ITEM_DAGGER && family < (ITEM_WAR_HAMMER+8) && plain != item_type)
+      // Disenchant weapon...
+      mana_restore = 4
+      if((item_type & 7) == WEAPON_VARIANT_MAGIC)
+        mana_restore = 2
+      SystemSet(SYS_ITEMSLOT, target, item_slot, plain)
+    if(family > ITEM_SHIELD && family < (ITEM_LEGS_5+4) && plain != item_type)
+      // Disenchant armor...
+      mana_restore = 4
+      if((item_type & 3) == ARMOR_VARIANT_MAGIC)
+        mana_restore = 2
+      SystemSet(SYS_ITEMSLOT, target, item_slot, plain)
+  return mana_restore
+
+
+//-----------------------------------------------------------------------
+// Called when targeting cursor is finally clicked on a target character or item...
+// Returns FALSE if cursor should stay in targeting mode (temporarily unable to cast)...
+// Returns TRUE if cursor should revert to normal mode (spell cast properly or big trouble)...
+int EnchantUsage()
+  int self, min_int, item_type, index, player
+  int target, target_item, mana_restore, do_effect
+  int i, child, destroy_target, unmorph_target, rider
+  int killer_amount, team_amount
+
+
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return TRUE
+  target = NULL
+  self = FindSelf()
+  if(ENCHANT.ActionOkay(self))
+    item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+    do_effect = TRUE
+    destroy_target = FALSE
+    unmorph_target = FALSE
+    mana_restore = 0 // Used to tell if it worked or not...
+    if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, MANA_COST))
+      target = FindByIndex(SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET))
+      target_item = SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET_ITEM)
+      if(target)
+        if(target_item)
+          // Trying to disenchant a specific item...
+          if(EnchantItemCheck(target, target_item))
+            mana_restore = DisenchantItem(target, target_item, mana_restore)
+        else
+          // Trying to remove enchantments from a character...
+          // Go one by one in order of priority...
+          if(mana_restore == 0 && (target.eflags & ENCHANT_FLAG_DEFLECT))
+            PDFLECT.Effect(target, FALSE)
+            target.eflags = target.eflags & (255-ENCHANT_FLAG_DEFLECT)
+            do_effect = FALSE
+            mana_restore = 2
+          if(mana_restore == 0 && (target.eflags & ENCHANT_FLAG_SUMMON_3) && target.team != self.team)
+            mana_restore = (target.eflags & ENCHANT_FLAG_SUMMON_3) << 1
+            target.eflags = target.eflags & (255-ENCHANT_FLAG_SUMMON_3)
+            destroy_target = TRUE
+          if(mana_restore == 0 && (target.eflags & ENCHANT_FLAG_MORPH))
+            target.eflags = target.eflags & (255-ENCHANT_FLAG_MORPH)
+            mana_restore = 4
+            destroy_target = TRUE
+            unmorph_target = TRUE
+          if(mana_restore == 0 && (target.eflags & ENCHANT_FLAG_INVISIBLE))
+            target.eflags = target.eflags & (255-ENCHANT_FLAG_INVISIBLE)
+            target.alpha = 255
+            target.vflags = target.vflags & (65535 - VIRTUE_FLAG_AFTER_WATER)
+            mana_restore = 4
+          if(mana_restore == 0 && (target.eflags & ENCHANT_FLAG_HASTE))
+            target.eflags = target.eflags & (255-ENCHANT_FLAG_HASTE)
+            mana_restore = 4
+          if(mana_restore == 0 && (target.eflags & ENCHANT_FLAG_LEVITATE))
+            target.flags = (target.flags & (65535-CHAR_HOVER_ON)) | CHAR_GRAVITY_ON
+            target.eflags = target.eflags & (255-ENCHANT_FLAG_LEVITATE)
+            mana_restore = 4
+          // Now try removing enchantments from equipment...
+          mana_restore = DisenchantItem(target, 243, mana_restore)
+          mana_restore = DisenchantItem(target, 242, mana_restore)
+          mana_restore = DisenchantItem(target, 247, mana_restore)
+          mana_restore = DisenchantItem(target, 248, mana_restore)
+          mana_restore = DisenchantItem(target, 246, mana_restore)
+          if(mana_restore == 0 && (target.eflags & ENCHANT_FLAG_SUMMON_3) && target.team == self.team)
+            // Disenchant summon'd helper last...  After all enchants have been removed...
+            mana_restore = (target.eflags & ENCHANT_FLAG_SUMMON_3) << 1
+            target.eflags = target.eflags & (255-ENCHANT_FLAG_SUMMON_3)
+            destroy_target = TRUE
+
+
+
+
+
+    // Did it work?
+    if(mana_restore > 0)
+      // Burning up enemies for mana doesn't work as well...
+      if(target && !unmorph_target)
+        if(target.team != self.team && target.team != TEAM_NEUTRAL)
+          mana_restore = (mana_restore >> 1)
+          if(mana_restore == 0)
+            mana_restore++
+
+
+      // Restore mana from cancelling enchantment...
+      RestoreCharacterMana(self, mana_restore, mana_restore)
+
+
+      // Do the casting sparklies...
+      index = FindIndex(self)
+      SetSpawnOwner(index)
+      SetSpawnTeam(self.team)
+      PDELAY.Effect(item_type, self.x, self.y, self.z+self.height)
+      if(target && do_effect)
+        PFLASH.Effect(target, "FILE:LITESPRK.RGB", WHITE, TRUE, 1.5)
+        PFLASH.BlossomEffect(target.x, target.y, (target.z+target.height*0.5), target.boxsize, "FILE:SPARK2.RGB", 50)
+      if(self.action != ACTION_RIDE)
+        self.action = ACTION_MAGIC
+        self.daction = ACTION_STAND
+
+
+      // Only allow monsters to cast disenchant once...
+//      if(self.team != TEAM_GOOD)
+//        if(self.eqleft == ITEM_SPELL_DISENCHANT)
+//          self.eqleft = ITEM_SPELL_MISSILE
+//        if(self.eqright == ITEM_SPELL_DISENCHANT)
+//          self.eqright = ITEM_SPELL_MISSILE
+//        if(self.eqspec1 == ITEM_SPELL_DISENCHANT)
+//          self.eqspec1 = ITEM_SPELL_MISSILE
+//        if(self.eqspec2 == ITEM_SPELL_DISENCHANT)
+//          self.eqspec2 = ITEM_SPELL_MISSILE
+
+
+      // Respawn the pre-morph character if we undid a morph...
+      if(unmorph_target)
+        SystemSet(SYS_RESPAWNCHARACTER, 0, 0, target.morphoc)
+        child = FindByIndex(target.morphoc)
+        if(child)
+          SystemSet(SYS_RESERVECHARACTER, FALSE, 0, FindIndex(child))
+          SystemSet(SYS_RESERVECHARACTER, FALSE, 0, FindIndex(target))
+          child.eflags = (target.eflags & (255 - ENCHANT_FLAG_MORPH - ENCHANT_FLAG_LEVITATE)) | (child.eflags & ENCHANT_FLAG_LEVITATE)
+          child.x = target.x
+          child.y = target.y
+          child.z = target.z
+          StringClear(child.name)
+          StringAppend(child.name, target.name, 16)
+          child.hitsmax = target.hitsmax
+          child.hitstap = target.hitstap
+          child.hits = target.hits
+          child.manamax = target.manamax
+          child.manatap = target.manatap
+          child.mana = target.mana
+          child.manacst = target.manacst
+          child.str = target.str
+          child.dex = target.dex
+          child.int = target.int
+          child.statpts = target.statpts
+          child.aitimer = target.aitimer
+          child.keys = target.keys
+          child.money = target.money
+          child.vircomp = target.vircomp
+          child.virdill = target.virdill
+          child.virhono = target.virhono
+          child.virfait = target.virfait
+          child.vircour = target.vircour
+          FileWriteByte(child, 94, FileReadByte(target, 94))
+          FileWriteByte(child, 95, FileReadByte(target, 95))
+          child.pstimer = target.pstimer
+          child.pttimer = target.pttimer
+          child.class = target.class
+          child.food = target.food
+          child.level = target.level
+          child.exp = target.exp
+          child.spin = target.spin
+          child.alpha = target.alpha
+          child.nctimer = 15
+          child.flatten = 60
+          child.b0timer = 0
+          child.b1timer = 0
+          child.b2timer = 0
+          child.b3timer = 0
+          child.bflags = 0
+          FixCharacterLocation(child)
+          child.z = target.z
+          SetupTargetMatrix(child)
+
+
+
+          // Copy items & stuff...
+          i = 224
+          while(i < 250)
+            if(i != 240 && i != 241)
+              item_type = SystemGet(SYS_ITEMSLOT, target, i)
+              SystemSet(SYS_ITEMSLOT, child, i, item_type)
+            i++
+
+
+          // If our target had a rider, knock 'em off...
+          rider = FindByIndex(target.rider)
+          if(rider)
+            if(rider.mount == FindIndex(target))
+              rider.mount = 65535
+              rider.action = ACTION_STAND
+              rider.daction = ACTION_STAND
+              rider.event = EVENT_DISMOUNTED
+              SystemSet(SYS_CHARFASTFUNCTION, FindIndex(rider), 0, FAST_FUNCTION_EVENT)
+              target.event = EVENT_DISMOUNTED
+              SystemSet(SYS_CHARFASTFUNCTION, FindIndex(target), 0, FAST_FUNCTION_EVENT)
+              child.aitimer = target.aitimer
+
+
+          // Now swap the target and child, so character slots
+          // (like a third character's self.owner) don't get
+          // all confused...
+          SystemSet(SYS_SWAPCHARACTERS, 0, FindIndex(child), FindIndex(target))
+          i = target
+          target = child
+          child = i
+
+
+          // If we're disenchanting a morph'd player, we'll need
+          // to make that player control his old character...
+          player = 0
+          while(player < 4)
+            if(SystemGet(SYS_LOCALPLAYER, player, 0) == FindIndex(child))
+              // Yes, this is necessary...
+              SystemSet(SYS_LOCALPLAYER, player, 0, FindIndex(child))
+            player++
+
+
+
+      if(destroy_target)
+        // Give experience for disenchanting an enemy summon...
+        if(!unmorph_target)
+          if(target.team != self.team)
+            killer_amount = target.expgive>>1
+            team_amount = target.expgive - killer_amount
+            ExperienceFunction(FindIndex(self), EXPERIENCE_GIVE, killer_amount, FALSE)
+            ExperienceFunction(FindIndex(target), EXPERIENCE_GIVE, team_amount, TRUE)
+
+
+        // Poof the summon'd/morph'd monster...
+        i = self.target
+        self.target = FindIndex(target)
+        LogMessage("Disenchant Poofing Monster")
+        GoPoof(POOF_TARGET)
+        self.target = i
+        LogMessage("Monster Poofed")
+      else
+        // Need to update character, in case it was an equip'd item...
+        index = FindIndex(target)
+        SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+        SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+    else
+      if(IndexIsLocalPlayer(FindIndex(self)))
+        BuzzerSound()
+    return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
+// Called when used with a normal button press...
+int Event()
+  int self
+  float dx, dy, dis
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  ENCHANT.Event(MANA_COST, "FILE:LITESPRK.RGB", "FILE:LITESPRK.RGB", 10, 0.5)
+
+  self = FindSelf()
+  dx = self.lastway - 128
+  dy = self.nextway - 128
+  dis = (dx*dx) + (dy*dy)
+  if(dis > 750.0 || self.aitimer > 0)
+    self.oflags = self.oflags | OTHER_FLAG_ENCHANT_MOVED
+
+
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+//  StringClear(DEBUG_STRING)
+//  StringAppend(DEBUG_STRING, "DChant Dis == ", 256)
+//  StringAppendNumber(DEBUG_STRING, sqrt(dis), 256)
+//  if(self.oflags & OTHER_FLAG_ENCHANT_MOVED)
+//    StringAppend(DEBUG_STRING, ", Ready", 256)
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+
+//-----------------------------------------------------------------------
+// Called when joystick button is released...
+int Unpressed()
+  int self
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return FALSE
+  self = FindSelf()
+  if(self.oflags & OTHER_FLAG_ENCHANT_MOVED)
+    self.oflags = self.oflags & (255 - OTHER_FLAG_ENCHANT_MOVED)
+    ENCHANT.Unpressed(MANA_COST)
+  else
+    self.oflags = self.oflags & (255 - OTHER_FLAG_ENCHANT_CENTER)
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage()
+  if(KZPRIEST.BlockLegacyOrb(FindBinding(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    return TRUE
+  ENCHANT.DirectUsage(MANA_COST)
+
+
+//-----------------------------------------------------------------------
+

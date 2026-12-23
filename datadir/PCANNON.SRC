@@ -1,0 +1,90 @@
+#define SMOKE_COLOR (128)
+
+//-----------------------------------------------------------------------
+int ShotEffect(float x, float y, float z, float vx, float vy, float vz, int owner_index, int charge)
+  int child, owner, i, main_particle
+
+
+  // Make sure owner is valid
+  owner = FindByIndex(owner_index)
+  if(owner)
+    // Attack particle...
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      child.vx = vx
+      child.vy = vy
+      child.vz = vz
+      child.image = "FILE:=CANNON.RGB"
+      child.flags = PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_CHAR_COLLISION_ON | PART_GRAVITY_ON
+      child.misc6 = charge
+      child.misc7 = 20     // Number of bubbles...
+      child.length = 1.75
+      child.width = 1.75
+      child.alpha = 255
+      child.team = owner.team
+      child.owner = owner_index
+      child.timer = 1
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, child
+
+
+  // Shot update
+  self = FindSelf()
+  if(DEFLECT.Event(255, 1.0, FALSE))
+    return TRUE
+  if(self.event == EVENT_TIMER)
+    GoPoof(POOF_SELF)
+  if(self.event == EVENT_HIT_WATER)
+    if(RoomWaterType() == WATER_TYPE_WATER)
+      PSPLASH.Effect(self.x, self.y, 0.5)
+    else
+      self.event = EVENT_HIT_FLOOR
+  if(self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_CHARACTER)
+    // Explosion effect...
+    PEXPLODE.Effect(self.lastx, self.lasty, self.lastz, 0.0, 0.0, (0.013*self.misc6)+0.025, DAMAGE_FIRE, (self.misc6>>5), 1, self.owner, self.team, "FILE:FIRE1.RGB", SMOKE_COLOR, self.misc6)
+    PSPARK.Effect(self.lastx, self.lasty, self.lastz, 8, 7)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, child, i
+  float scale
+
+
+  // Spawn motion blur particles...
+  self = FindSelf()
+  scale = 0.5
+  i = 0
+  while(i < 4)
+    child = Spawn(PARTICLE, self.x, self.y self.z, 0)
+    if(child)
+      child.lastx = self.x-(self.vx*scale)
+      child.lasty = self.y-(self.vy*scale)
+      child.lastz = self.z-(self.vz*scale)
+      child.image = "FILE:=CANNON.RGB"
+      child.trail = 255
+      child.length = 1.0
+      child.width = 1.75
+      child.alpha = 75
+      child.evtimer = 1
+      if(child > self)
+        child.evtimer++
+    scale = scale + 0.5
+    i++
+
+
+  // Slow down if under water...  Bubble trail too...
+  if(self.flags & PART_IN_WATER)
+    if(self.misc7 > 0)
+      if(self.misc7 & 1)
+        PDROWN.Effect(self.x, self.y, self.z, 1)
+      self.misc7--
+
+  self.timer = 1
+
+
+//-----------------------------------------------------------------------
+

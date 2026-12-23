@@ -1,0 +1,165 @@
+#define position      self.int0001
+#define openfile      self.int0203
+#define button_one    self.stat04l
+#define button_two    self.stat04h
+#define button_three  self.stat05l
+#define button_four   self.stat05h
+#define button_five   self.stat06l
+#define filename      self.string0
+
+#define SDF_FLAG_WAS_UPDATED 128
+
+//-----------------------------------------------------------------------
+ClearButtons()
+  int self
+  self = FindSelf()
+  button_one = 0
+  button_two = 0
+  button_three = 0
+  button_four = 0
+  button_five = 0
+
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  position = 0
+  StringClear(filename)
+  openfile = NULL
+  ClearButtons()
+
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    self
+  int    length
+  int    input_return
+  int    runfile
+  self = FindSelf()
+
+
+  // Force large scaling for Emacs window...
+  SystemSet(SYS_WINDOWSCALE, 0, 0, 2<<10)
+
+
+  // What mode are we in?
+  if(openfile == NULL)
+    // No file loaded...
+
+
+    // Button actions
+    if(button_one == 250)
+      ButtonSound()
+      SystemSet(SYS_WINDOWSCALE, 0, 0, ((FileReadByte("FILE:CONFIG.DAT", 64)<<8)&768)<<2)
+      GoPoof(POOF_SELF)
+    if(button_two == 250)
+      ButtonSound()
+      if(CheckExtension(filename, "SRC") || CheckExtension(filename, "TXT"))
+        openfile = FileOpen(filename, FILE_NORMAL)
+        if(openfile)
+          SystemSet(SYS_FILESETFLAG, filename, 0, SDF_FLAG_WAS_UPDATED)
+          ClearButtons()
+          position = 0
+
+
+
+    // Title bar
+    WindowBorder(TRUE, -4.5. -0.0, -12.85, 9,  1, BORDER_TITLE)
+    WindowString(WHITE, 0.0, -0.1, "Text Edit")
+
+
+    // Main window
+    WindowBorder(FALSE, -16.0, -11.15, 32, 4, BORDER_FULL)
+    WindowString(WHITE, 9.0, 0.5, "File:")
+    input_return = WindowInput(14.5, 0.5, 13, filename, 1)
+    StringUppercase(filename)
+
+
+    // Buttons...
+    button_one = ButtonImage(button_one, 0.0, 2.0, 16.0, 2.0, "Go Poof")
+    button_two = ButtonImage(button_two, 16.0, 2.0, 16.0, 2.0, "Load")
+    if(input_return == 255)
+      button_two = input_return
+  else
+    // File loaded...
+
+
+    // Button actions
+    if(button_one == 250)
+      ButtonSound()
+      openfile = NULL
+      ClearButtons()
+      SystemSet(SYS_WINDOWSCALE, 0, 0, ((FileReadByte("FILE:CONFIG.DAT", 64)<<8)&768)<<2)
+      return TRUE
+    if(button_two == 250)
+      ButtonSound()
+      StringClear(String(0))
+      StringAppend(String(0), filename, 256)
+      StringChopRight(String(0), 3)
+      StringAppend(String(0), "RUN", 256)
+      runfile = FileOpen(String(0), FILE_NORMAL)
+      if(runfile)
+        // Does the file start with a W?
+        if(StringGetValue(String(0), 0) == 87)
+          Spawn(WINDOW, 200.0, 150.0, 0.0, runfile)
+      ClearButtons()
+    if(button_three == 251)
+      WindowBorder(FALSE, -20.5, -11.15, 41, 26, BORDER_FULL)
+      WindowString(WHITE, 12.5, 0.0, "Wait a minute...")
+      button_three--
+    if(button_three == 250)
+      ButtonSound()
+      button_three--
+      UpdateFiles(UPDATE_RECOMPILE)
+      // Script aborts after update_recompile to prevent bad things...
+    if(button_three == 249)
+      WindowBorder(FALSE, -20.5, -11.15, 41, 26, BORDER_FULL)
+      WindowString(WHITE, 12.5, 0.0, "Updating files...")
+      button_three = 0
+      UpdateFiles(UPDATE_END)
+    if(button_four == 250)
+      ButtonSound()
+      UpdateFiles(UPDATE_SDFSAVE)
+      ClearButtons()
+    if(button_five == 250)
+      ButtonSound()
+      FileOpen(filename, FILE_EXPORT)
+      ClearButtons()
+
+
+    // Title bar
+    length = StringLength(filename)+10
+    WindowBorder(TRUE, -0.5*length, -12.85, length,  1, BORDER_TITLE)
+    WindowString(WHITE, 0.0, -0.1, "Text Edit:")
+    WindowString(WHITE,10.0, -0.1, filename)
+
+
+    // Main window
+    WindowBorder(FALSE, -20.5, -11.15, 41, 26, BORDER_FULL)
+    position = WindowEmacs(0.0, 0.0, 41, 22, position, openfile)
+
+
+    // Cursor position
+    WindowImage(32.0, 22.0, 9.0, 2.0, "FILE:WINALT.RGB", NULL, 0)
+    StringClear(String(0))
+    StringAppendNumber(String(0), (position&63) + ((position>>12)&255), 256)
+    WindowString(WHITE, 33.0, 22.5, String(0))
+    StringClear(String(0))
+    StringAppendNumber(String(0), ((position>>6)&63) + ((position>>20)&4095), 256)
+    WindowString(WHITE, 36.5, 22.5, String(0))
+
+
+    // Button images
+    button_one = ButtonImage(button_one, 0.0, 22.0, 16.0, 2.0, "Accept")
+    button_two = ButtonImage(button_two, 16.0, 22.0, 16.0, 2.0, "Spawn")
+    button_three = ButtonImage(button_three, 0.0, 24.0, 16.0, 2.0, "Recompile")
+    button_four = ButtonImage(button_four, 16.0, 24.0, 16.0, 2.0, "SDF Save")
+    button_five = ButtonImage(button_five, 32.0, 24.0, 9.0, 2.0, "Export")
+
+
+
+  // Revert to normal scaling...
+  SystemSet(SYS_WINDOWSCALE, 0, 0, ((FileReadByte("FILE:CONFIG.DAT", 64)<<8)&768)<<2)
+
+//-----------------------------------------------------------------------

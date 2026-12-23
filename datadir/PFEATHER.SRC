@@ -1,0 +1,40 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float vx, float vy, int color)
+  int child
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.red = (color>>16)&255
+    child.green = (color>>8)&255
+    child.blue = (color)&255
+    child.vx = vx
+    child.vy = vy
+    child.vz = -0.025
+    child.length = 1.0
+    child.width = 1.0
+    child.colsize = 0.5
+    child.flags = PART_SPIN_ON
+    child.misc6 = RollDice(1, 256)
+    child.misc7 = RollDice(1, 256)
+    child.spin = (child.misc6<<8)
+    child.image = "FILE:=FEATHER.RGB"
+    child.timer = 1
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+  // Feather is falling and fading...
+  self = FindSelf()
+  self.vx = self.vx * 0.98
+  self.vy = self.vy * 0.98
+  self.misc7 = self.misc7 + 2
+  self.spin = (6000.0*sin((self.misc7*360)>>8)) + (self.misc6<<8)
+  self.timer = 1
+  self.alpha = self.alpha - 1
+  if(self.alpha < 15)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+

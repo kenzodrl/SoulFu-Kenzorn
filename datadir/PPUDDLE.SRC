@@ -1,0 +1,74 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float size, int alpha, int time, int damage, int wound, int color, int owner_index)
+  int child, owner
+
+  // Spawn the puddle particle...
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.flags = PART_FLAT_ON | PART_SPIN_ON
+    child.image = "FILE:=MPPUDDL.RGB"
+    child.length = size
+    child.width = size
+    child.spin = RollDice(1, 256)<<8
+    child.alpha = alpha
+    child.red = color>>16
+    child.green = color>>8
+    child.blue = color
+    child.misc4 = time   // Time remaining
+    child.misc6 = damage
+    child.misc7 = wound
+    if(damage > 0 || wound > 0)
+      owner = FindByIndex(owner_index)
+      if(owner)
+        child.flags = child.flags | PART_SLOW_ON | PART_CHAR_COLLISION_ON
+        child.owner = owner_index
+        child.team = owner.team
+    child.timer = 1
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, target
+
+  self = FindSelf()
+  if(self.event == EVENT_HIT_CHARACTER || self.event == EVENT_BLOCKED || self.event == EVENT_DEFLECTED)
+    target = FindTarget()
+    if(target)
+      PlaySound("FILE:-PUDDLE.RAW", 256, 255)
+      DamageTarget(DAMAGE_ACID, self.misc6, self.misc7)
+      self.evtimer = 1
+      self.timer = 0
+      self.flags = PART_FLAT_ON | PART_SPIN_ON
+    return 0
+  self.alpha = (self.alpha * 0.95)
+  if(self.alpha < 4)
+    GoPoof(POOF_SELF)
+  self.alpha--
+  self.width = self.width * 0.95
+  self.length = self.width
+  self.evtimer = 1
+    
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  float offx, offy
+
+
+  self = FindSelf()
+  if(self.misc4 < 1)
+    self.flags = PART_FLAT_ON | PART_SPIN_ON
+    self.timer = 0
+    self.evtimer = 1
+  else
+    if(self.misc4 > 10)
+      if(RollDice(1, 40) < self.width)
+        offx = (((RollDice(1, 100)*0.01) * self.width) - (self.width*0.5))*0.5
+        offy = (((RollDice(1, 100)*0.01) * self.width) - (self.width*0.5))*0.5
+        PBUBBLE.Effect(self.x+offx, self.y+offy, self.z, 0.5+(((RollDice(1, 100)+100)>>1)*0.001*self.width), self.alpha, 60, (self.red<<16)+(self.green<<8)+(self.blue))
+    self.misc4--
+    self.timer = 10
+
+
+//-----------------------------------------------------------------------
+

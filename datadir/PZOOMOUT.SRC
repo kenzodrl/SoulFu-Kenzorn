@@ -1,0 +1,42 @@
+#define ZOOM_LEVEL 50
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, target, zoom
+  self = FindSelf()
+
+
+  target = FindTarget()
+  if(target)
+    if(target.team == self.team)
+      zoom = SystemGet(SYS_CAMERAZOOM, 0, 0)
+      if(zoom < ZOOM_LEVEL)
+        SystemSet(SYS_CAMERAZOOM, 0, 0, ZOOM_LEVEL)
+      self.timer = 1
+      return TRUE
+  self.target = MAX_CHARACTER
+
+
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(target)
+      if(target.team == self.team)
+        zoom = SystemGet(SYS_CAMERAZOOM, 0, 0)
+        if(zoom < ZOOM_LEVEL)
+          SystemSet(SYS_CAMERAZOOM, 0, 0, ZOOM_LEVEL)
+        self.target = i
+        i = MAX_CHARACTER
+    i++
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.target = MAX_CHARACTER
+
+
+//-----------------------------------------------------------------------
+

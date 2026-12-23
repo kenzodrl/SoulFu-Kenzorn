@@ -1,0 +1,53 @@
+#define mode          self.stat00l
+#define timer         self.stat01w
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  mode = 0
+  timer = 0
+  SystemSet(SYS_CURSORDRAW, 0, 0, FALSE)
+  PlayMusic("FILE:GOODNITE.MUS", FileReadByte("FILE:GOODNITE.MUS", 26), MUSIC_ONCE)
+
+
+//-----------------------------------------------------------------------
+Refresh()
+  int self, i, scaling
+  float u, span, l, r, t, b
+  self = FindSelf()
+  timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)
+  i = 0
+  while(i < 256)
+    if(SystemGet(SYS_KEYPRESSED, i, 0))
+      StopMusic()
+      timer = 260
+    i++
+  if(SystemGet(SYS_UINAV, UI_ANYKEY, 0))
+    // Controller button or click...
+    StopMusic()
+    timer = 260
+  if(timer >= 260)
+    SystemSet(SYS_CURSORDRAW, 0, 0, TRUE)
+    Spawn(WINDOW, self.x, 150.0, 1.0, "FILE:WMAIN.RUN")
+    GoPoof(POOF_SELF)
+    return 0
+  scaling = SystemGet(SYS_WINDOWSCALE, 0, 0)
+  SystemSet(SYS_WINDOWSCALE, 0, 0, 0)
+  WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
+  WindowMegaImage(-160.0,-30.0,160.0,-30.0,160.0,30.0,-160.0,30.0,0.0,0.0,1.0,1.0,BLACK,ALPHA_NONE,NULL)
+  u = 50.0 / 454.0
+  span = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  if(span < (u * 4986.0))
+    u = span / 4986.0
+  r = u * 415.5
+  b = u * 227.0
+  l = 0.0 - r
+  t = 0.0 - b
+  if(timer < 130)
+    WindowMegaImage(l,t,0.0,t,0.0,b,l,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZA0.RGB")
+    WindowMegaImage(0.0,t,r,t,r,b,0.0,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZA1.RGB")
+  else
+    WindowMegaImage(l,t,0.0,t,0.0,b,l,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZB0.RGB")
+    WindowMegaImage(0.0,t,r,t,r,b,0.0,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZB1.RGB")
+  SystemSet(SYS_WINDOWSCALE, 0, 0, scaling)

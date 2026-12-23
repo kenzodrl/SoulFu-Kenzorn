@@ -1,0 +1,48 @@
+//-----------------------------------------------------------------------
+int SetImage(int self, int type)
+  self.image  = "FILE:SPARK8.RGB"
+  if(type == 1)
+    self.image  = "FILE:SPARK4.RGB"
+  if(type == 2)
+    self.image  = "FILE:SPARK10.RGB"
+  if(type == 3)
+    self.image  = "FILE:SPARK3.RGB"
+  if(type == 4)
+    self.image  = "FILE:SPARK6.RGB"
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+
+  self = FindSelf()
+  self.flags = PART_LIGHT_ON | PART_SPIN_ON | PART_FLAT_ON
+  self.width = 8.0
+  self.length = self.width
+  self.vspin = 200
+  self.alpha = 128
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, child
+
+  self = FindSelf()
+  SetImage(self, self.misc7)
+  child = PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.5, 7.0, 64, 2, "FILE:LITESPRK.RGB")
+  if(child)
+    SetImage(child, self.misc7)
+
+  child = PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, 8.0, 128, 255, "FILE:LITESPRK.RGB")
+  if(child)
+    child.flags = child.flags | PART_FLAT_ON
+    child.spin = -self.spin
+    child.timer = 1
+    SetImage(child, self.misc7)
+  self.timer = 1
+
+
+
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,70 @@
+//-----------------------------------------------------------------------
+int ButtonEvent()
+  STANDARD.ButtonEvent()
+
+//-----------------------------------------------------------------------
+int Event()
+  STANDARD.Event()
+
+//-----------------------------------------------------------------------
+int FrameEvent()
+  STANDARD.FrameEvent()
+
+//-----------------------------------------------------------------------
+int ModelSetup()
+  int self, subtype, child, color
+  self = FindSelf()
+  subtype = (self.eqcol01>>7)
+
+
+  color = 255<<8
+
+  ModelAssign(self+MODEL_BASE_FILE, "FILE:VINMAGE.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0, "FILE:DYELLOW.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1, "FILE:=VINMAGE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2, "FILE:=VINMAGE.RGB")
+  STANDARD.EyeSetup(self+MODEL_BASE_TEX3, self.team)
+  ModelAssign(self+MODEL_BASE_COLOR, color)
+
+
+  // Spawn the glowy ball particle...
+  GoPoof(POOF_STUCK_PARTICLES)
+  CWISP.SpawnAttachedOrb(1.5, 0, 64, 64, 92, color, "FILE:SPARK0.RGB")
+
+
+//-----------------------------------------------------------------------
+int GetName()
+  int self, subtype
+
+  self = FindSelf()
+  subtype = (self.eqcol01>>7)
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING, StringLanguage(450), 256)
+  STANDARD.NameAppendHits()
+
+//-----------------------------------------------------------------------
+int AIScript()
+  STANDARD.AIScript()
+
+//-----------------------------------------------------------------------
+int Refresh()
+  STANDARD.Refresh()
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self, subtype
+  self = FindSelf()
+  subtype = (self.eqcol01>>7)
+
+  self.boxsize = 1.5
+  self.height = 4
+  self.flags = CHAR_HOVER_ON
+  self.hoverz = 2.0
+  self.vspin = 256
+  self.hits = 10
+  self.hitsmax = 10
+  self.timer = 1
+  ModelSetup()
+
+
+//-----------------------------------------------------------------------

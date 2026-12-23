@@ -1,0 +1,159 @@
+#define SMOKE_COLOR (128)
+
+//-----------------------------------------------------------------------
+int SpawnerEffect(float x, float y, float z, int owner_index, int charge)
+  // Make sure owner is valid
+  int child, owner
+
+  owner = FindByIndex(owner_index)
+  if(owner)
+    // Attack particle...
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      PlaySound("FILE:-SPELL03.RAW", 256, 255)
+      child.image = NULL
+      child.flags = PART_SPIN_ON
+      child.misc6 = TRUE
+      child.misc7 = charge>>2
+      child.timer = 1
+      child.team = owner.team
+      child.owner = owner_index
+
+//-----------------------------------------------------------------------
+int ShotEffect(float x, float y, float z, float vx, float vy, float vz, int owner_index, int charge)
+  int child, owner
+
+
+  // Make sure owner is valid
+  owner = FindByIndex(owner_index)
+  if(owner)
+    // Attack particle...
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      child.vx = vx
+      child.vy = vy
+      child.vz = vz
+      if(child.vz > -0.01)
+        child.vz = -0.01
+      child.image = "FILE:=FSTORM.RGB"
+      child.flags = PART_FIT_LENGTH_ON | PART_WALL_COLLISION_ON | PART_CHAR_COLLISION_ON
+      child.misc6 = FALSE
+      child.misc7 = 20    // Number of bubbles...
+      child.length = 5.0
+      child.width = 2.5
+      child.colsize = 0.0
+      child.alpha = 0
+      child.team = owner.team
+      child.owner = owner_index
+      child.timer = 1
+
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, child, worked, target
+
+
+  // Shot update
+  self = FindSelf()
+  if(DEFLECT.Event(80, 1.0, FALSE))
+//  if(DEFLECT.Event(255, 1.0, FALSE))
+    return TRUE
+  if(self.event == EVENT_TIMER)
+    GoPoof(POOF_SELF)
+  if(self.event == EVENT_HIT_WATER)
+    if(RoomWaterType() == WATER_TYPE_WATER)
+      PSPLASH.Effect(self.x, self.y, 0.5)
+    else
+      self.event = EVENT_HIT_FLOOR
+  if(self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_CHARACTER)
+    // Damage whatever character we hit...
+    worked = TRUE
+    if(self.event == EVENT_HIT_CHARACTER)
+      worked = FALSE
+      target = FindTarget()
+      if(target)
+        DamageTarget(DAMAGE_FIRE, 3, 1)
+        PBURNING.Effect(target, 4, self.owner)
+        worked = TRUE
+
+
+    // Do a custom explosion effect...
+    if(worked)
+      PlaySound("FILE:BAD4.RAW", 225 + RollDice(1, 50), 64)
+
+
+      child = PSMOKE.Effect(self.lastx, self.lasty, self.lastz, 0.0, 0.0, 0.0, 2.0, 0.20, FALSE, WHITE, 255, 5)
+      if(child)
+        child.flags = child.flags | PART_LIGHT_ON
+        child.image = "FILE:FIRE0.RGB"
+      child = PSMOKE.Effect(self.lastx, self.lasty, self.lastz, 0.0, 0.0, 0.0, 3.0, 0.90, TRUE, WHITE, 255, 25)
+      if(child)
+        child.flags = child.flags | PART_LIGHT_ON
+        child.image = "FILE:FIRE1.RGB"
+      PSMOKE.Effect(self.lastx, self.lasty, self.lastz, 0.0, 0.0, 0.0, 3.0, 0.05, FALSE, SMOKE_COLOR, 255, 30)
+      PSPARK.Effect(self.lastx, self.lasty, self.lastz, 3, 7)
+      SystemSet(SYS_SCREENSHAKE, 0, 2, 4)
+
+
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, child, temp
+  float scale, angle, x, y, z, dis, testz, vx, vy, vz
+
+  self = FindSelf()
+  if(self.misc6)
+    // Particle is the spawner type...  Spawn little
+    // meteor things & check for poofing...
+    dis = RollDice(1, 50)*0.2
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    x = sin(angle)*dis
+    y = sin(90.0+angle)*dis
+    vx = x*0.01
+    vy = y*0.01
+    vz = -0.8
+    x = x + self.x
+    y = y + self.y
+    z = 25.0
+    testz = AreaHeightXY(x, y, 3.0)
+    if(testz < z)
+      ShotEffect(x, y, z, vx, vy, vz, self.owner, (self.misc7+255)>>1)
+
+
+    self.timer = 4
+    if(self.misc7 < 20)
+      self.timer = self.timer + 3
+      if(self.misc7 < 10)
+        self.timer = self.timer + 2
+    self.misc7--
+    if(self.misc7 == 0)
+      GoPoof(POOF_SELF)
+  else
+    // Particle is a little meteor...
+    // Slow down if under water...  Bubble/Smoke trail too...
+    if(self.flags & PART_IN_WATER)
+      if(self.misc7 > 0)
+        if(self.misc7 & 1)
+          PDROWN.Effect(self.x, self.y, self.z, 1)
+        self.misc7--
+    else
+      PSMOKE.Effect(self.lastx, self.lasty, self.lastz, 0.0, 0.0, 0.0, self.width, 0.85, TRUE, SMOKE_COLOR, self.alpha>>1, 8)
+      child = PSMOKE.Effect(self.lastx, self.lasty, self.lastz, 0.0, 0.0, 0.0, self.width*0.50, 0.85, TRUE, WHITE, self.alpha, 6)
+      if(child)
+        child.flags = child.flags | PART_LIGHT_ON
+        child.image = "FILE:FIRE1.RGB"
+
+
+
+    if(self.alpha < 255)
+      temp = self.alpha + 20
+      if(temp > 255)
+        temp = 255
+      self.alpha = temp
+    self.timer = 1
+
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,61 @@
+// <ZZ> Water ripple...
+
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float scale, float scale_add, int alpha_add, int alpha_minus)
+  int child
+  float z
+
+  child = NULL
+  if(RoomWaterType() != WATER_TYPE_SAND)
+    z = RoomWaterLevel() + 0.05
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      child.width = scale
+      child.length = scale
+      child.misc4 = alpha_add
+      child.misc5 = 0
+      child.misc6 = scale_add*100
+      child.misc7 = (alpha_minus>>1)+1
+      if(RoomWaterType() == WATER_TYPE_LAVA)
+        child.flags = PART_SPIN_ON | PART_FLAT_ON | PART_LIGHT_ON
+        child.image = "FILE:LAVARIPP.RGB"
+      else
+        child.flags = PART_SPIN_ON | PART_FLAT_ON
+        child.image = "FILE:LITERIPP.RGB"
+      child.timer = 1
+      child.alpha = 0
+      child.spin = RollDice(1, 256)<<8
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  // Gravity type thing (special use for Kart wheels...)
+  int self
+
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    self.vz = self.vz - 0.02
+    self.evtimer = 1
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  // Change size and alpha...
+  int self
+  self = FindSelf()
+  if(self.misc5 < 10)
+    // Fade in
+    self.alpha = self.alpha+self.misc4
+    self.misc5++
+  else
+    // Fade out
+    if(self.alpha > self.misc7)
+      self.alpha = self.alpha - self.misc7
+    else
+      GoPoof(POOF_SELF)
+  self.timer = 1
+  self.width = self.width + (self.misc6*0.01)
+  self.length = self.width
+
+//-----------------------------------------------------------------------
+

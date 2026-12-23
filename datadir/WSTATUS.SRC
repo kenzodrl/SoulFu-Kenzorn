@@ -1,0 +1,2918 @@
+#define CHEAT FALSE // (SystemGet(SYS_KEYDOWN, 6, 0))
+#define CHEAT_ARMOR_VARIANT  ((RollDice(1, 4)-1)*(RollDice(1,2)-1))
+#define CHEAT_WEAPON_VARIANT ((RollDice(1, 8)-1)*(RollDice(1,2)-1))
+#define CHEAT_ITEM_00  (ITEM_TINKER)
+#define CHEAT_ITEM_01  (ITEM_SHIELD + ((RollDice(1, 4) - 1)<<2) | CHEAT_ARMOR_VARIANT)
+#define CHEAT_ITEM_02  (ITEM_HELM_1 + ((RollDice(1, 5) - 1)<<2) | CHEAT_ARMOR_VARIANT)
+#define CHEAT_ITEM_03  (ITEM_BODY_1 + ((RollDice(1, 5) - 1)<<2) | CHEAT_ARMOR_VARIANT)
+#define CHEAT_ITEM_04  (ITEM_LEGS_1 + ((RollDice(1, 5) - 1)<<2) | CHEAT_ARMOR_VARIANT)
+#define CHEAT_ITEM_05  (ITEM_RING)
+#define CHEAT_ITEM_06  (ITEM_DAGGER+((RollDice(1, 6)-1)<<3) | CHEAT_WEAPON_VARIANT)
+#define CHEAT_ITEM_07  (ITEM_HAMMER+((RollDice(1, 6)-1)<<3) | CHEAT_WEAPON_VARIANT)
+#define CHEAT_ITEM_08  (ITEM_QUIVER_10)
+#define CHEAT_ITEM_09  (ITEM_HEAL + RollDice(1, 4) - 1)
+#define CHEAT_ITEM_10  (ITEM_BOOK_5 + RollDice(1, 5) - 1)
+#define CHEAT_ITEM_11  (ITEM_ONE_UP)
+#define CHEAT_ITEM_12  RANDOM.SpellOrb(1)
+#define CHEAT_ITEM_13  RANDOM.SpellOrb(2)
+#define CHEAT_ITEM_14  RANDOM.SpellOrb(3)
+#define CHEAT_ITEM_15  RANDOM.SpellOrb(4)
+
+
+
+#define name      binding.name
+#define hits      binding.hits
+#define mana      binding.mana
+#define hits_tap  binding.hitstap
+#define mana_tap  binding.manatap
+#define hits_max  binding.hitsmax
+#define mana_max  binding.manamax
+#define keys      binding.keys
+#define money     binding.money
+#define ammo      binding.ammo
+#define gem0      self.stat00l
+#define gem1      self.stat00h
+#define gem2      self.stat01l
+#define gem3      self.stat01h
+#define icon_pick self.stat02l
+#define player    self.stat02h
+#define icon_drag self.stat03l
+#define icon_drop self.stat03h
+#define timer     self.stat04w
+#define shop_on   self.stat05l
+#define button1   self.stat05h
+#define shop_x    self.stat06w
+#define shop_y    self.stat07w
+#define merchant_code self.stat08l
+#define compare_hands self.stat09h
+#define compare_name String(12)
+// stat10w unused
+#define icon_from self.stat11w
+#define button2   self.stat12l
+#define button3   self.stat12h
+#define button4   self.stat13l
+#define button5   self.stat13h
+#define button6   self.stat14l
+#define button7   self.stat14h
+#define joy_mode  self.stat15l // !!! DO NOT MOVE!!!  Special joystick/keyboard inventory mode...  Used for joystick targeting of enchants...
+#define joy_hit   self.stat15h // !!! DO NOT MOVE!!!  Joystick buttons pressed...  Used for joystick targeting of enchants...
+#define joy_x     self.stat16l
+#define joy_y     self.stat16h
+#define joy_timer self.stat17l
+#define helper    self.stat17h   // Used by WHELPER and KZBAG
+#define garbage_mode self.stat18l
+#define garbage_timer self.stat18h
+#define spawn_delay self.stat19l
+#define start_spawn self.stat19h
+#define shop_pet  self.stat20l
+#define mouse_shop self.stat20h
+#define shop_pet_one_price self.stat21l
+#define shop_pet_two_price self.stat21h
+#define shop_pet_one_name  self.string0
+#define shop_pet_two_name  self.string1
+#define shop_pet_one_file  self.int2223
+#define shop_pet_two_file  self.int2425
+
+// txt4567 is used for the shop inventory...  Starts in
+// window data at 140...
+
+
+
+#define HITS_RED    (224<<16)
+#define POISON_GREEN (192<<8)
+#define MANA_BLUE   (255 | (64<<8))
+
+
+//-----------------------------------------------------------------------
+DrawStatusBar(float x, float y, int color, int current, int max, int tap, int poison)
+  int hurt
+  float brx, bry, texty
+  float percent, inverse, sx, ex, tlx, tly
+
+  if(poison)
+    color = POISON_GREEN
+
+
+  tlx = x
+  tly = y
+  brx = x+10.5
+  bry = y+1.1
+  WindowMegaImage(tlx,tly,  brx,tly,  brx,bry,  tlx,bry,  0.0,0.0,  1.0,1.0,  WHITE, ALPHA_TRANS | 192, "FILE:STATBAR.RGB")
+
+
+  tlx = x+0.1
+  tly = y+0.1
+  brx = x+10.4
+  bry = y+1.0
+
+  if(max > 0 && current > 0)
+    percent = (current)/ToFloat(max)
+    inverse = 1.0-percent
+    sx = tlx
+    ex = (tlx*inverse) + (brx*percent)
+    WindowMegaImage(sx,tly,  ex,tly,  ex,bry,  sx,bry,  0.0,0.0,  1.0,1.0,  color, ALPHA_NONE, NULL)
+
+  if(max > 0 && tap > 0)
+    percent = (max-tap)/ToFloat(max)
+    inverse = 1.0-percent
+    sx = (tlx*inverse) + (brx*percent)
+    ex = brx
+    tly = tly+0.30
+    bry = bry-0.30
+    WindowMegaImage(sx,tly,  ex,tly,  ex,bry,  sx,bry,  0.0,0.0,  1.0,1.0,  WHITE, ALPHA_NONE, NULL)
+
+
+
+
+
+  // Text display...
+  StringClear(String(0))
+  StringAppendNumber(String(0), current, 256)
+  StringAppend(String(0), "/", 256)
+  StringAppendNumber(String(0), max, 256)
+  color = white
+  if(poison)
+    color = GREEN
+//  WindowString(color, 17.0-StringLength(String(0)), y+0.1, String(0))
+  CenterString(color, 11.75, y+0.1, String(0))
+
+
+//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+// !!!BAD!!!
+// !!!BAD!!!  Get rid of bad_text to make multilingual...
+// !!!BAD!!!
+DefenseString(float x, float y, int amount, int type, int bad_text)
+//DefenseString(float x, float y, int amount, int type, int index)
+  int self, length
+
+  self = FindSelf()
+  StringClear(String(0))
+  if(amount > 127)
+    if(amount > 246)
+      // Negative defense rating...
+      StringAppendNumber(String(0), (amount-256), 3)
+      length = 2
+    else
+      // Extra low defense rating...
+      StringAppend(String(0), "-?", 3)
+      length = 2
+  else
+    if(amount > 19)
+      // Extra high defense...
+      StringAppend(String(0), "+?", 3)
+      length = 2
+    else
+      if(amount > 9)
+        // High defense...
+        StringAppendNumber(String(0), amount, 3)
+        length = 2
+      else
+        // Normal defense rating...
+        StringAppendNumber(String(0), amount, 3)
+        length = 1
+
+  
+  WindowImage(x, y, 1.0, 1.0, NULL, bad_text, 255)
+//  WindowImage(x, y, 1.0, 1.0, NULL, StringLanguage(index), 255)
+  if(length == 1)
+    WindowString(SystemGet(SYS_DAMAGECOLOR, 0, type), x, y, String(0))
+  else
+    StringSetValue(String(1), 0, StringGetValue(String(0), 0))
+    StringSetValue(String(1), 1, 0)
+    WindowString(SystemGet(SYS_DAMAGECOLOR, 0, type), x-0.55, y, String(1))
+    StringSetValue(String(1), 0, StringGetValue(String(0), 1))
+    WindowString(SystemGet(SYS_DAMAGECOLOR, 0, type), x, y, String(1))
+
+
+//-----------------------------------------------------------------------
+NumberString(int amount, int high_amount, int index, int size, float x, float y)
+  int length, lil_size
+  StringClear(String(0))
+  StringAppend(String(0), StringLanguage(index), size)
+  length = StringLength(String(0))
+  if(amount > 9)
+    length++
+  if(amount > 99)
+    length++
+  if(amount > 999)
+    length++
+  if(amount > 9999)
+    length++
+  if(high_amount > -1)
+    length++
+    length++
+    if(high_amount > 9)
+      length++
+    if(high_amount > 99)
+      length++
+    if(high_amount > 999)
+      length++
+    if(high_amount > 9999)
+      length++
+    if(high_amount == 65535)
+      length--
+      length--
+  lil_size = size-2
+  while(length < lil_size)
+    StringAppend(String(0), " ", size)
+    length++
+  StringAppendNumber(String(0), amount, size)
+  if(high_amount > -1)
+    StringAppend(String(0), "/", size)
+    if(high_amount == 65535)
+      StringAppend(String(0), "MAX", size)
+    else
+      StringAppendNumber(String(0), high_amount, size)
+  WindowString(WHITE, x, y, String(0))
+
+//-----------------------------------------------------------------------
+GetSlotFlags(int slot)
+  // Each inventory slot has different allowable item types...
+  // Returns a mask that tells which types are allowed...
+  if(slot == 242)
+    // Left hand
+    return (ITEM_FLAG_WEAPON | ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL | ITEM_FLAG_LEFT)
+  if(slot == 243)
+    // Right hand
+    return (ITEM_FLAG_WEAPON | ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL | ITEM_FLAG_RIGHT)
+  if(slot == 244)
+    // Left special
+    return (ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL)
+  if(slot == 245)
+    // Right special
+    return (ITEM_FLAG_ITEM | ITEM_FLAG_SPECIAL)
+  if(slot == 246)
+    // Helm
+    return (ITEM_FLAG_HELM)
+  if(slot == 247)
+    // Body
+    return (ITEM_FLAG_BODY)
+  if(slot == 248)
+    // Leggings
+    return (ITEM_FLAG_LEGS)
+  // Normal inventory...
+  return 65535
+
+//-----------------------------------------------------------------------
+int IconSwap(int icon1, int icon2)
+  // Actually switches inventory/equipment items for the
+  // character...  Return code tells whether it worked or not...
+  int binding, value1, value2, index, self
+  int flags1, flags2
+  int price1, price2, amount_owed
+  int from_binding
+  int min_str, min_dex, min_int, min_mana
+  int no_slot
+  binding = FindBinding()
+  self = FindSelf()
+
+
+  // Error check...
+  if(icon1 > 253)
+    // Shouldn't happen...
+    BuzzerSound()
+    return FALSE
+
+
+
+  // Funky thing for window to window transfers...
+  from_binding = binding
+  if(icon_from < 65535)
+    from_binding = FindByIndex(icon_from)
+    icon_from = 65535  // Reset for next time
+    if(!from_binding)
+      // Character died before transfer worked?
+      BuzzerSound()
+      return FALSE
+    if(icon1 < 224 || icon1 > 251 || icon2 < 224 || (icon2 > 251 && icon2 < 254))
+      // Be careful what we allow to transfer...
+      BuzzerSound()
+      return FALSE
+
+
+
+  // Trash slot...
+  if(icon2 == 254)
+    if(icon1 < 224)
+      // Moving from shop to trash...  Hmmm...
+      BuzzerSound()
+      return FALSE
+    else
+      // Find the price of the item...  Can't throw out if can't sell...
+      value1 = SystemGet(SYS_ITEMSLOT, from_binding, icon1)
+      price1 = SystemGet(SYS_ITEMREGISTRYPRICE,  value1, 0)
+      if(price1 < 0)
+        // Can't discard item
+        BuzzerSound()
+        return FALSE
+      else
+        // Item thrown out
+        SystemSet(SYS_ITEMSLOT, from_binding, icon1, ITEM_NONE)
+        ButtonSound()
+
+        // Need to update character, in case it was an equip'd item...
+        index = FindIndex(from_binding)
+        SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+        SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+        return TRUE
+
+
+  // Quick equip slot...
+  if(icon2 == 255)
+    if(icon1 < 224)
+      value1 = SystemGet(SYS_ITEMSLOT, self, icon1)
+    else
+      value1 = SystemGet(SYS_ITEMSLOT, from_binding, icon1)
+    flags1 = SystemGet(SYS_ITEMREGISTRYFLAGS, value1, 0) & GetSlotFlags(icon2)
+    if(flags1 & ITEM_FLAG_WEAPON)
+      icon2 = 243
+    if(flags1 & ITEM_FLAG_SPECIAL)
+      icon2 = 244
+    if(flags1 & ITEM_FLAG_ITEM)
+      icon2 = 245
+    if(flags1 & ITEM_FLAG_LEFT)
+      icon2 = 242
+    if(flags1 & ITEM_FLAG_RIGHT)
+      icon2 = 243
+    if(flags1 & ITEM_FLAG_HELM)
+      if(binding.sflags & SCRIPT_ALLOW_HELM)
+        icon2 = 246
+    if(flags1 & ITEM_FLAG_BODY)
+      if(binding.sflags & SCRIPT_ALLOW_BODY)
+        icon2 = 247
+    if(flags1 & ITEM_FLAG_LEGS)
+      if(binding.sflags & SCRIPT_ALLOW_LEGS)
+        icon2 = 248
+    if(icon2 == 255)
+      // Had trouble...
+      BuzzerSound()
+      return FALSE
+  // Find the item type for each slot...
+  if(icon1 < 224)
+    value1 = SystemGet(SYS_ITEMSLOT, self, icon1)
+  else
+    value1 = SystemGet(SYS_ITEMSLOT, from_binding, icon1)
+  if(icon2 < 224)
+    value2 = SystemGet(SYS_ITEMSLOT, self, icon2)
+  else
+    value2 = SystemGet(SYS_ITEMSLOT, binding, icon2)
+
+
+
+
+  if(!KZDRUID.EquipOkay(binding, value1, icon2))
+    return FALSE
+  if(!KZDRUID.EquipOkay(from_binding, value2, icon1))
+    return FALSE
+
+  // Check for transfering unsellable/undroppable items 'tween characters...
+  if(from_binding != binding)
+    // Check for illegal transfers...
+    price1 = SystemGet(SYS_ITEMREGISTRYPRICE,  value1, 0)
+    if(price1 < 0)
+      BuzzerSound()
+      return FALSE
+    // New illegal check...
+    price2 = SystemGet(SYS_ITEMREGISTRYPRICE,  value2, 0)
+    if(price2 < 0)
+      BuzzerSound()
+      return FALSE
+
+
+
+
+  if(icon2 == 243 && !KZGEAR.Allow(binding, value1))
+    BuzzerSound()
+    return FALSE
+  if(icon1 == 243 && !KZGEAR.Allow(from_binding, value2))
+    BuzzerSound()
+    return FALSE
+  // Check minimum stat requirements...
+  if(icon2 > 239 && icon2 < 249)
+    min_str = SystemGet(SYS_ITEMREGISTRYSTR, value1, 0)
+    min_dex = SystemGet(SYS_ITEMREGISTRYDEX, value1, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, value1, 0)
+    min_mana = SystemGet(SYS_ITEMREGISTRYMANA, value1, 0)
+    if(binding.str < min_str || binding.dex < min_dex || binding.int < min_int || binding.manamax < min_mana)
+      // Minimum stat requirement not met...
+      BuzzerSound()
+      return FALSE
+
+
+  // Check minimum stat requirements...
+  if(icon1 > 239 && icon1 < 249)
+    min_str = SystemGet(SYS_ITEMREGISTRYSTR, value2, 0)
+    min_dex = SystemGet(SYS_ITEMREGISTRYDEX, value2, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, value2, 0)
+    min_mana = SystemGet(SYS_ITEMREGISTRYMANA, value2, 0)
+    if(from_binding.str < min_str || from_binding.dex < min_dex || from_binding.int < min_int || from_binding.manamax < min_mana)
+      // Minimum stat requirement not met...  But don't bother if we're selling...
+      if(icon2 < 140 || icon2 > 155)
+        BuzzerSound()
+        return FALSE
+
+
+
+  // Check flags to make sure swap is okay...
+  flags1 = SystemGet(SYS_ITEMREGISTRYFLAGS, value1, 0) & GetSlotFlags(icon2)
+  flags2 = SystemGet(SYS_ITEMREGISTRYFLAGS, value2, 0) & GetSlotFlags(icon1)
+  if((flags1 && flags2) || (icon2 < 224))
+    // Are we buying from a shop???
+    if(icon1 < 224 || icon2 < 224)
+      // Yes, we've got a shop operation going...
+      if(icon1 < 224 && icon2 < 224)
+        // Error check...  Trying to sell shop item to shop...
+        BuzzerSound()
+        return FALSE
+
+
+      // Determine how much it's gonna cost us...
+      price1 = SystemGet(SYS_ITEMREGISTRYPRICE,  value1, 0)
+      price2 = SystemGet(SYS_ITEMREGISTRYPRICE,  value2, 0)
+      if(price1 < 0 || price2 < 0)
+        // Some items can't be sold...
+        BuzzerSound()
+        return FALSE
+
+
+
+      if(icon1 < 224)
+        // Buying item1 from shop, and selling back some other item...
+        if(value2 == ITEM_GOLD_BAR)
+          // Gold bar is sold at full value...
+          amount_owed = price1 - price2
+        else
+          // Others sold at half price
+          amount_owed = price1 - ((price2)>>1)
+      else
+        // Selling item1 to shop, no exchange...
+        if(value1 == ITEM_GOLD_BAR)
+          // Gold bar is sold at full value...
+          amount_owed = -(price1)
+        else
+          // Others sold at half price
+          amount_owed = -((price1)>>1)
+
+
+
+      // Do we have enough money for the transaction?
+      if(amount_owed > binding.money || (binding.money-amount_owed) > MAX_MONEY)
+        if(amount_owed > binding.money)
+          LocalMessage("Shop", "Not enough coins.")
+        else
+          LocalMessage("Shop", "Wallet full. Item kept.")
+        BuzzerSound()
+        return FALSE
+
+
+      // Yup...  Do the money transfer...
+      binding.money = binding.money-amount_owed
+      if(binding.money > MAX_MONEY)
+        binding.money = MAX_MONEY
+
+
+      // Then do the item exchange...
+      if(icon1 < 224)
+        // Buying an item from shop...
+        SystemSet(SYS_ITEMSLOT, binding, icon2, value1)
+      else
+        // Selling an item to the shop...
+        SystemSet(SYS_ITEMSLOT, binding, icon1, ITEM_NONE)
+
+
+      // Switched some icons...  Need to call the binding's
+      // ModelSetup() and DefenseRating() functions...
+      index = FindIndex(binding)
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+      ButtonSound()
+    else
+      // Nope, this is a simple inventory exchange...
+      SystemSet(SYS_ITEMSLOT, from_binding, icon1, value2)
+      SystemSet(SYS_ITEMSLOT, binding, icon2, value1)
+      // Switched some icons...  Need to call the binding's
+      // ModelSetup() and DefenseRating() functions...
+      index = FindIndex(binding)
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+      if(from_binding != binding)
+        // Also need to update whoever the items came from...  Funky
+        // inter-window stuff...
+        index = FindIndex(from_binding)
+        SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+        SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+      ButtonSound()
+  else
+    BuzzerSound()
+
+//-----------------------------------------------------------------------
+int MockText(float x, float y, int text)
+  int length
+  float lx, ty, rx, by
+
+  length = StringLength(text)
+  lx = x - (length*0.5) - 0.5
+  rx = x + (length*0.5) + 0.5
+  ty = y - 0.625
+  by = y + 0.625
+  WindowMegaImage(lx,ty,  lx+0.5,ty,  lx+0.5,by,  lx,by,  0.0,0.0,  0.02,1.0,  WHITE, ALPHA_TRANS | 180, "FILE:WINALT.RGB")
+  WindowMegaImage(lx+0.5,ty,  rx-0.5,ty,  rx-0.5,by,  lx+0.5,by,  0.02,0.0,  0.98,1.0,  WHITE, ALPHA_TRANS | 180, "FILE:WINALT.RGB")
+  WindowMegaImage(rx-0.5,ty,  rx,ty,  rx,by,  rx-0.5,by,  0.98,0.0,  1.00,1.0,  WHITE, ALPHA_TRANS | 180, "FILE:WINALT.RGB")
+  WindowString(WHITE, lx+0.5, ty+0.125, text)
+
+
+//-----------------------------------------------------------------------
+int KZRequest(int customer, int merchant, int confirm)
+  int state, item, slot, label, click, self
+  self = FindSelf()
+  if(merchant != 1 && merchant != 2)
+    return 0
+  if(CharacterScriptFile(FindIndex(customer)) != "FILE:CPLAYER.RUN")
+    return 0
+  state = FileReadByte(customer, 93+merchant)&3
+  if(merchant == 1)
+    label = "Talk: Mira"
+    item = ITEM_FISH
+    if(state == 1)
+      label = "Fish>3 keys"
+    if(state == 2)
+      label = "Mira: Fed!"
+  else
+    label = "Talk: Bram"
+    item = ITEM_SHORT_SWORD
+    if(state == 1)
+      label = "Sword > $40"
+    if(state == 2)
+      label = "Bram: Done"
+  if(joy_mode && joy_y == 10)
+    SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+  click = ButtonImage(0, 4.5, 0.8, 12.5, 1.3, label)
+  if(joy_mode && joy_y == 10)
+    DrawStatHighlight(10.75, 1.45, 6.4, 0.65, 1.0, timer, WHITE)
+  if(click != 255 && !confirm)
+    return 0
+  if(state == 2)
+    if(merchant == 1)
+      LocalMessage("Mira", "The kittens are fed. Thank you!")
+    else
+      LocalMessage("Bram", "The watch has your blade. Thank you!")
+    return 0
+  if(merchant == 2 && customer.level < 3)
+    LocalMessage("Bram", "Come back at level 3. The watch needs help.")
+    return 0
+  if(state == 0)
+    if(merchant == 1)
+      LocalMessage("Mira", "Bring a fish for my kittens. I'll give you three keys.")
+    else
+      LocalMessage("Bram", "Bring a plain short sword in your bag for 40 coins.")
+    FileWriteByte(customer, 93+merchant, (FileReadByte(customer, 93+merchant)&252)|1)
+    ButtonSound()
+    return 0
+  if(state != 1)
+    return 0
+  slot = 224
+  while(slot < 240)
+    if(SystemGet(SYS_ITEMSLOT, customer, slot) == item)
+      if(merchant == 1)
+        if(customer.keys > (MAX_KEYS-3))
+          LocalMessage("Mira", "Make room for three keys first.")
+          return 0
+        customer.keys = customer.keys + 3
+        LocalMessage("Mira", "Three keys, as promised. Listen to them purr!")
+      else
+        if(customer.money > (MAX_MONEY-40))
+          LocalMessage("Bram", "Make room for 40 coins first.")
+          return 0
+        customer.money = customer.money + 40
+        LocalMessage("Bram", "A fine blade for the watch. Here are 40 coins.")
+      SystemSet(SYS_ITEMSLOT, customer, slot, ITEM_NONE)
+      FileWriteByte(customer, 93+merchant, (FileReadByte(customer, 93+merchant)&252)|2)
+      ExperienceFunction(FindIndex(customer), EXPERIENCE_GIVE, 60*merchant, FALSE)
+      ButtonSound()
+      return 1
+    slot++
+  if(merchant == 1)
+    LocalMessage("Mira", "Bring me one fish from your bag.")
+  else
+    LocalMessage("Bram", "I need a plain short sword in your bag.")
+  return 0
+
+// Keep the tooltip compact in the original window. Show the first unmet stat.
+int AddEquipHint(int actor, int need_str, int need_dex, int need_int, int need_mana)
+  int stat_tag, amount
+  stat_tag = 0
+  if(actor.str < need_str)
+    stat_tag = " [STR "
+    amount = need_str
+  else
+    if(actor.dex < need_dex)
+      stat_tag = " [DEX "
+      amount = need_dex
+    else
+      if(actor.int < need_int)
+        stat_tag = " [INT "
+        amount = need_int
+      else
+        if(actor.manamax < need_mana)
+          stat_tag = " [MP "
+          amount = need_mana
+  if(stat_tag)
+    StringAppend(NAME_STRING, stat_tag, 256)
+    StringAppendNumber(NAME_STRING, amount, 256)
+    StringAppend(NAME_STRING, "]", 256)
+  return 0
+
+//-----------------------------------------------------------------------
+int ArmorRatings(int item)
+  item = SystemGet(SYS_ITEMFAMILY, item, 0)
+  if(item == ITEM_HELM_1)
+    return 143235465
+  if(item == (ITEM_HELM_1|1))
+    return 143235482
+  if(item == (ITEM_HELM_1|2))
+    return 143243674
+  if(item == (ITEM_HELM_1|3))
+    return 143366554
+  if(item == ITEM_HELM_2)
+    return 144214154
+  if(item == (ITEM_HELM_2|1))
+    return 144214171
+  if(item == (ITEM_HELM_2|2))
+    return 144218267
+  if(item == (ITEM_HELM_2|3))
+    return 144279707
+  if(item == ITEM_HELM_3)
+    return 144214171
+  if(item == (ITEM_HELM_3|1))
+    return 144214188
+  if(item == (ITEM_HELM_3|2))
+    return 144218284
+  if(item == (ITEM_HELM_3|3))
+    return 144279724
+  if(item == ITEM_HELM_4)
+    return 145262763
+  if(item == (ITEM_HELM_4|1))
+    return 145262780
+  if(item == (ITEM_HELM_4|2))
+    return 145266876
+  if(item == (ITEM_HELM_4|3))
+    return 145328316
+  if(item == ITEM_HELM_5)
+    return 144284075
+  if(item == (ITEM_HELM_5|1))
+    return 144284092
+  if(item == (ITEM_HELM_5|2))
+    return 144292284
+  if(item == (ITEM_HELM_5|3))
+    return 144415164
+  if(item == ITEM_BODY_1)
+    return 143235465
+  if(item == (ITEM_BODY_1|1))
+    return 143235482
+  if(item == (ITEM_BODY_1|2))
+    return 143243674
+  if(item == (ITEM_BODY_1|3))
+    return 143366554
+  if(item == ITEM_BODY_2)
+    return 144214154
+  if(item == (ITEM_BODY_2|1))
+    return 144214171
+  if(item == (ITEM_BODY_2|2))
+    return 144218267
+  if(item == (ITEM_BODY_2|3))
+    return 144279707
+  if(item == ITEM_BODY_3)
+    return 144214171
+  if(item == (ITEM_BODY_3|1))
+    return 144214188
+  if(item == (ITEM_BODY_3|2))
+    return 144218284
+  if(item == (ITEM_BODY_3|3))
+    return 144279724
+  if(item == ITEM_BODY_4)
+    return 145262763
+  if(item == (ITEM_BODY_4|1))
+    return 145262780
+  if(item == (ITEM_BODY_4|2))
+    return 145266876
+  if(item == (ITEM_BODY_4|3))
+    return 145328316
+  if(item == ITEM_BODY_5)
+    return 144284075
+  if(item == (ITEM_BODY_5|1))
+    return 144284092
+  if(item == (ITEM_BODY_5|2))
+    return 144292284
+  if(item == (ITEM_BODY_5|3))
+    return 144415164
+  if(item == ITEM_LEGS_1)
+    return 143235465
+  if(item == (ITEM_LEGS_1|1))
+    return 143235482
+  if(item == (ITEM_LEGS_1|2))
+    return 143243674
+  if(item == (ITEM_LEGS_1|3))
+    return 143366554
+  if(item == ITEM_LEGS_2)
+    return 144214154
+  if(item == (ITEM_LEGS_2|1))
+    return 144214171
+  if(item == (ITEM_LEGS_2|2))
+    return 144218267
+  if(item == (ITEM_LEGS_2|3))
+    return 144279707
+  if(item == ITEM_LEGS_3)
+    return 144214171
+  if(item == (ITEM_LEGS_3|1))
+    return 144214188
+  if(item == (ITEM_LEGS_3|2))
+    return 144218284
+  if(item == (ITEM_LEGS_3|3))
+    return 144279724
+  if(item == ITEM_LEGS_4)
+    return 145262763
+  if(item == (ITEM_LEGS_4|1))
+    return 145262780
+  if(item == (ITEM_LEGS_4|2))
+    return 145266876
+  if(item == (ITEM_LEGS_4|3))
+    return 145328316
+  if(item == ITEM_LEGS_5)
+    return 144284075
+  if(item == (ITEM_LEGS_5|1))
+    return 144284092
+  if(item == (ITEM_LEGS_5|2))
+    return 144292284
+  if(item == (ITEM_LEGS_5|3))
+    return 144415164
+  return 143165576
+
+int ArmorCurrent(int actor, int item)
+  int base
+  base = SystemGet(SYS_ITEMFAMILY, item, 0) & 252
+  if(base >= ITEM_HELM_1 && base <= ITEM_HELM_5)
+    if(actor.sflags & SCRIPT_ALLOW_HELM)
+      return actor.eqhelm
+    return -1
+  if(base >= ITEM_BODY_1 && base <= ITEM_BODY_5)
+    if(actor.sflags & SCRIPT_ALLOW_BODY)
+      return actor.eqbody
+    return -1
+  if(base >= ITEM_LEGS_1 && base <= ITEM_LEGS_5)
+    if(actor.sflags & SCRIPT_ALLOW_LEGS)
+      return actor.eqlegs
+  return -1
+
+int ArmorDamageIcon(int kind)
+  if(kind == DAMAGE_EDGE)
+    return "FILE:=ISSWORD.RGB"
+  if(kind == DAMAGE_BASH)
+    return "FILE:=IHAMMER.RGB"
+  if(kind == DAMAGE_ACID)
+    return "FILE:=KZACID.RGB"
+  if(kind == DAMAGE_FIRE)
+    return "FILE:=OFIRE.RGB"
+  if(kind == DAMAGE_ICE)
+    return "FILE:=OICE.RGB"
+  if(kind == DAMAGE_VOLT)
+    return "FILE:=OVOLT.RGB"
+  return NULL
+
+int ArmorDelta(float x, float y, int kind, int change)
+  int line, hue, marker
+  marker = ArmorDamageIcon(kind)
+  line = String(13)
+  hue = GREEN
+  StringClear(line)
+  if(marker)
+    WindowMegaImage(x,y-0.1, x+1.4,y-0.1, x+1.4,y+1.3, x,y+1.3, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, marker)
+  else
+    WindowString(WHITE, x, y, "W")
+  if(change > 0)
+    StringAppend(line, "+", 18)
+  else
+    StringAppend(line, "-", 18)
+    change = 0-change
+    hue = RED
+  StringAppendNumber(line, change, 18)
+  WindowString(hue, x+1.65, y+0.1, line)
+  return TRUE
+
+int DrawArmorPreview(int actor, int item, float top)
+  int current, proposed, previous, kind, delta, count, caption
+  float x, y
+  current = ArmorCurrent(actor, item)
+  if(current < 0)
+    return FALSE
+  proposed = ArmorRatings(item)
+  previous = ArmorRatings(current)
+  WindowBorder(FALSE, -9.5, top, 19, 6.9, BORDER_BOX)
+  MockText(9.5, 0.78, compare_name)
+  kind = SystemGet(SYS_ITEMFAMILY, item, 0) & 252
+  if(kind < ITEM_BODY_1)
+    caption = "Helmet Defense"
+  else
+    if(kind < ITEM_LEGS_1)
+      caption = "Body Armor Defense"
+    else
+      caption = "Leg Armor Defense"
+  WindowString(WHITE, 0.65, 1.68, caption)
+  if(current == ITEM_NONE)
+    WindowString(YELLOW, 0.65, 2.72, "No armor equipped")
+  else
+    WindowString(YELLOW, 0.65, 2.72, "vs. Equipped")
+  if(previous == proposed)
+    WindowString(WHITE, 0.65, 3.89, "No defense change")
+    return TRUE
+  count = 0
+  kind = 0
+  while(kind < 7)
+    delta = ((proposed >> (kind*4)) & 15)-((previous >> (kind*4)) & 15)
+    if(delta)
+      x = 0.65+((count%4)*4.45)
+      y = 3.89+((count/4)*1.55)
+      ArmorDelta(x, y, kind, delta)
+      count++
+    kind++
+  return TRUE
+
+//-----------------------------------------------------------------------
+int MeleeRating(int item, int field)
+  item = SystemGet(SYS_ITEMFAMILY, item, 0) & 248
+  if(item == ITEM_DAGGER)
+    if(field == 1)
+      return 0
+    if(field == 2)
+      return 2
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_SHORT_SWORD)
+    if(field == 1)
+      return 1
+    if(field == 2)
+      return 3
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_SWORD)
+    if(field == 1)
+      return 1
+    if(field == 2)
+      return 4
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_GREAT_SWORD)
+    if(field == 1)
+      return 1
+    if(field == 2)
+      return 5
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_OBSIDIAN_BLADE)
+    if(field == 1)
+      return 1
+    if(field == 2)
+      return 6
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_DRAGON_SWORD)
+    if(field == 1)
+      return 1
+    if(field == 2)
+      return 7
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_HAMMER)
+    if(field == 1)
+      return 0
+    if(field == 2)
+      return 2
+    if(field == 3)
+      return 1
+    return TRUE
+  if(item == ITEM_PICK_AXE)
+    if(field == 1)
+      return 1
+    if(field == 2)
+      return 1
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_HATCHET)
+    if(field == 1)
+      return 2
+    if(field == 2)
+      return 2
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_MACE)
+    if(field == 1)
+      return 3
+    if(field == 2)
+      return 6
+    if(field == 3)
+      return 1
+    return TRUE
+  if(item == ITEM_BROAD_AXE)
+    if(field == 1)
+      return 4
+    if(field == 2)
+      return 5
+    if(field == 3)
+      return 0
+    return TRUE
+  if(item == ITEM_WAR_HAMMER)
+    if(field == 1)
+      return 5
+    if(field == 2)
+      return 8
+    if(field == 3)
+      return 1
+    return TRUE
+  return 0
+
+int MeleeBase(int item)
+  return MeleeRating(item, 0)
+
+int MeleeKind(int item)
+  int variant
+  variant = item & 7
+  if(variant >= WEAPON_VARIANT_FIRE && variant <= WEAPON_VARIANT_VOLT)
+    return variant+1
+  return MeleeRating(item, 3)
+
+int MeleeBound(int item, int field)
+  int variant, amount
+  amount = MeleeRating(item, field)
+  variant = item & 7
+  if(variant == WEAPON_VARIANT_MAGIC)
+    amount++
+  if(variant >= WEAPON_VARIANT_FIRE && variant <= WEAPON_VARIANT_VOLT)
+    amount = amount + 2
+  if(variant == WEAPON_VARIANT_UNHOLY)
+    amount = amount + 3
+  return amount
+
+int MeleeRange(float x, float y, int item, int lo, int hi, int hue)
+  int line, icon, effect, kind
+  if(!MeleeBase(item))
+    if(item == ITEM_NONE)
+      WindowString(WHITE, x, y, "Empty")
+    else
+      WindowString(WHITE, x, y, "Other")
+    return FALSE
+  kind = MeleeKind(item)
+  icon = ArmorDamageIcon(kind)
+  WindowMegaImage(x,y-0.12, x+1.05,y-0.12, x+1.05,y+0.93, x,y+0.93, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, icon)
+  line = String(13)
+  StringClear(line)
+  StringAppendNumber(line, lo, 18)
+  StringAppend(line, "-", 18)
+  StringAppendNumber(line, hi, 18)
+  WindowString(hue, x+1.2, y, line)
+  // Elemental overlays are already represented by the damage icon.
+  effect = item & 7
+  if(effect == WEAPON_VARIANT_MAGIC || effect >= WEAPON_VARIANT_POISON)
+    icon = SystemGet(SYS_ITEMREGISTRYOVERLAY, item, 0)
+    if(icon)
+      x = x+4.55
+      WindowMegaImage(x,y-0.12, x+1.05,y-0.12, x+1.05,y+0.93, x,y+0.93, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, icon)
+  return TRUE
+
+int DrawMeleeRow(int actor, int current, int chosen, float y, int hand)
+  int lo, hi, newlo, newhi, hue, bonus, self
+  self = FindSelf()
+  bonus = actor.str
+  bonus = (bonus / 10)
+  lo = MeleeBound(current, 1)
+  hi = MeleeBound(current, 2)
+  newlo = MeleeBound(chosen, 1)
+  newhi = MeleeBound(chosen, 2)
+  lo = lo + bonus
+  hi = hi + bonus
+  newlo = newlo + bonus
+  newhi = newhi + bonus
+  // Keep preview evidence in the dedicated free byte block, never the
+  // merchant state (stat08) or other WSTATUS flags.
+  FileWriteByte(self, 72, newlo)
+  FileWriteByte(self, 73, newhi)
+  if(hand == 1)
+    FileWriteByte(self, 74, hi)
+    WindowString(WHITE, 0.65, y, "Right")
+  else
+    FileWriteByte(self, 75, hi)
+    WindowString(WHITE, 0.65, y, "Left")
+  hue = WHITE
+  // Only color a clear range improvement/loss for the same type and effect.
+  if(MeleeBase(current) && ((current & 7) == (chosen & 7)))
+    if(MeleeKind(current) == MeleeKind(chosen))
+      if(newlo >= lo && newhi >= hi && (newlo > lo || newhi > hi))
+        hue = GREEN
+      if(newlo <= lo && newhi <= hi && (newlo < lo || newhi < hi))
+        hue = RED
+  MeleeRange(6.35, y, current, lo, hi, WHITE)
+  WindowString(WHITE, 12.15, y, ">")
+  MeleeRange(13.3, y, chosen, newlo, newhi, hue)
+  return TRUE
+
+int DrawWeaponPreview(int actor, int chosen, int hands, float top)
+  int self
+  self = FindSelf()
+  FileWriteByte(self, 72, 0)
+  FileWriteByte(self, 73, 0)
+  FileWriteByte(self, 74, 0)
+  FileWriteByte(self, 75, 0)
+  WindowBorder(FALSE, -9.5, top, 19, 6.9, BORDER_BOX)
+  MockText(9.5, 0.78, compare_name)
+  WindowString(WHITE, 0.65, 1.68, "Damage per hit")
+  if(!hands)
+    WindowString(YELLOW, 0.65, 2.85, "Requirements not met")
+    return TRUE
+  WindowString(YELLOW, 6.35, 2.78, "Now")
+  WindowString(YELLOW, 13.3, 2.78, "New")
+  if(hands & 1)
+    DrawMeleeRow(actor, actor.eqright, chosen, 4.00, 1)
+  if(hands & 2)
+    DrawMeleeRow(actor, actor.eqleft, chosen, 5.33, 2)
+  return TRUE
+
+int RangedFamily(int item)
+  if(KZTHROW.IsNew(item))
+    return 3
+  if(item == ITEM_GONNE || item == 132 || item == 133)
+    return 1
+  if(item == ITEM_WILDWOOD_BOW || (SystemGet(SYS_ITEMFAMILY, item, 0) & 252) == ITEM_BOW || (SystemGet(SYS_ITEMFAMILY, item, 0) & 252) == ITEM_LONG_BOW)
+    return 2
+  return 0
+
+int RangedKind(int item)
+  if(item == 133)
+    return DAMAGE_FIRE
+  if(item == ITEM_WILDWOOD_BOW)
+    return DAMAGE_EDGE
+  if(RangedFamily(item) == 2)
+    if((item & 3) == WEAPON_VARIANT_FIRE)
+      return DAMAGE_FIRE
+    if((item & 3) == WEAPON_VARIANT_ICE)
+      return DAMAGE_ICE
+  return DAMAGE_EDGE
+
+int RangedLow(int actor, int item)
+  int lo, variant
+  if(KZTHROW.IsNew(item))
+    return KZTHROW.ShotBase(item)+(actor.str/10)
+  if(item == 133)
+    return 6
+  if(item == 132)
+    lo = FileReadByte(actor,88)
+    if(lo > 50)
+      lo = 50
+    if(lo < 30 || FileReadByte(actor,204) != CLASS_GNOME)
+      lo = 30
+    lo = (lo - 30)/5
+    lo = lo+7
+    return lo
+  if(item == ITEM_GONNE)
+    return 2
+  if(RangedFamily(item) != 2)
+    return 0
+  lo = 1+(actor.dex/10)
+  if(item == ITEM_WILDWOOD_BOW)
+    lo = lo+3
+  else
+    if((SystemGet(SYS_ITEMFAMILY, item, 0) & 252) == ITEM_LONG_BOW)
+      lo++
+    variant = item & 3
+    if(variant == WEAPON_VARIANT_MAGIC)
+      lo++
+    if(variant == WEAPON_VARIANT_FIRE || variant == WEAPON_VARIANT_ICE)
+      lo = lo+2
+  return lo
+
+int RangedHigh(int actor, int item)
+  int high
+  if(KZTHROW.IsNew(item))
+    return RangedLow(actor, item)
+  if(item == 133)
+    return 6
+  if(item == 132)
+    high = RangedLow(actor,item)
+    high = high+2
+    return high
+  if(item == ITEM_GONNE)
+    return 4
+  high = RangedLow(actor, item)
+  if(high)
+    high = high + 2
+  return high
+
+int DrawRangedValue(int actor, int item, float x, float y, int hue)
+  int lo, hi, img, line
+  if(!RangedFamily(item))
+    if(MeleeBase(item))
+      MeleeRange(x, y, item, MeleeBound(item, 1)+(actor.str/10), MeleeBound(item, 2)+(actor.str/10), WHITE)
+    else
+      if(item == ITEM_NONE)
+        WindowString(WHITE, x, y, "Empty")
+      else
+        WindowString(WHITE, x, y, "Other")
+    return FALSE
+  lo = RangedLow(actor, item)
+  hi = RangedHigh(actor, item)
+  img = ArmorDamageIcon(RangedKind(item))
+  WindowMegaImage(x,y-0.12, x+1.05,y-0.12, x+1.05,y+0.93, x,y+0.93, 0.0,0.0, 1.0,1.0, WHITE, ALPHA_TRANS | 255, img)
+  line = String(13)
+  StringClear(line)
+  StringAppendNumber(line, lo, 18)
+  if(hi != lo)
+    StringAppend(line, "-", 18)
+    StringAppendNumber(line, hi, 18)
+  WindowString(hue, x+1.2, y, line)
+  return TRUE
+
+int DrawRangedPreview(int actor, int chosen, int hands, float top)
+  int self, current, hand, lo, hi, hue, note, bonus
+  self = FindSelf()
+  FileWriteByte(self, 72, 0)
+  FileWriteByte(self, 73, 0)
+  FileWriteByte(self, 74, 0)
+  FileWriteByte(self, 75, 0)
+  WindowBorder(FALSE, -9.5, top, 19, 6.9, BORDER_BOX)
+  MockText(9.5, 0.78, compare_name)
+  WindowString(WHITE, 0.65, 1.68, "Base damage per shot")
+  if(!hands)
+    WindowString(YELLOW, 0.65, 2.85, "Requirements not met")
+    return TRUE
+  WindowString(YELLOW, 6.35, 2.78, "Now")
+  WindowString(YELLOW, 13.3, 2.78, "New")
+  hand = hands & 1
+  if(hand)
+    current = actor.eqright
+    WindowString(WHITE, 0.65, 4.0, "Right")
+  else
+    current = actor.eqleft
+    WindowString(WHITE, 0.65, 4.0, "Left")
+  lo = RangedLow(actor, chosen)
+  hi = RangedHigh(actor, chosen)
+  FileWriteByte(self, 72, lo)
+  FileWriteByte(self, 73, hi)
+  if(hand)
+    FileWriteByte(self, 74, RangedHigh(actor, current))
+  else
+    FileWriteByte(self, 75, RangedHigh(actor, current))
+  hue = WHITE
+  // Tint only a direct bow-to-bow comparison with the same arrow effect.
+  if(RangedFamily(current) == 2 && RangedFamily(chosen) == 2 && (current & 3) == (chosen & 3))
+    if(lo > RangedLow(actor, current))
+      hue = GREEN
+    if(lo < RangedLow(actor, current))
+      hue = RED
+  DrawRangedValue(actor, current, 6.35, 4.0, WHITE)
+  WindowString(WHITE, 12.15, 4.0, ">")
+  DrawRangedValue(actor, chosen, 13.3, 4.0, hue)
+  if(KZTHROW.IsSpear(chosen))
+    WindowString(YELLOW, 0.65, 5.33, "Tap: thrust / Hold 0.5s: throw")
+  if(KZTHROW.IsAxe(chosen))
+    WindowString(YELLOW, 0.65, 5.33, "Returns after throw")
+  if(chosen == 132)
+    WindowString(YELLOW, 0.65, 5.33, "Bonus vs heavy armor")
+  if(chosen == 133)
+    bonus = KZGEAR.AdvancedTraining(actor, 35)
+    if(bonus)
+      note = String(13)
+      StringClear(note)
+      StringAppend(note, "Splash: +", 36)
+      StringAppendNumber(note, bonus, 36)
+      StringAppend(note, " vs groups", 36)
+      WindowString(YELLOW, 0.65, 5.33, note)
+    else
+      WindowString(YELLOW, 0.65, 5.33, "Splash damage")
+  return TRUE
+
+//-----------------------------------------------------------------------
+int PriestQuickEquip(int actor, int source, int item, int action)
+  int self, slot
+  self = FindSelf()
+  if(self.stat09h == 217)
+    self.stat08l = 5
+    self.stat08h = actor.class
+  if(source < 224 || source >= 240)
+    return FALSE
+  if(item != ITEM_PRIEST_RITES && item != ITEM_PRAY)
+    return FALSE
+  if(!actor)
+    return FALSE
+  if(actor.class != CLASS_HEALER)
+    return FALSE
+  slot = 245
+  if(item == ITEM_PRAY)
+    if(actor.eqspec2 == ITEM_PRIEST_RITES || actor.eqspec1 == ITEM_NONE)
+      slot = 244
+  if(item == ITEM_PRIEST_RITES && actor.eqspec2 != ITEM_NONE && actor.eqspec1 == ITEM_NONE)
+    slot = 244
+  if(action == PLAYER_DEVICE_BUTTON_SPECIAL1)
+    slot = 244
+  if(action == PLAYER_DEVICE_BUTTON_SPECIAL2)
+    slot = 245
+  icon_from = 65535
+  if(self.stat09h == 217)
+    self.stat08l = 6
+    self.stat09l = slot
+  IconSwap(source,slot)
+  if(self.stat09h == 217)
+    self.stat08l = 7
+  return TRUE
+
+int RowIcon(int icon_index, float x, float y)
+  int self, click, image_file, name_valid, item_type, binding, price
+  int mouseover, show_compare
+  int last_object, last_item, last_script, target, worked
+  int item_ammo, overlay_file, item_flags, min_str, min_dex, min_int, min_mana
+  int item_script, index, joy_index, draw_trash, i, draw_coins, color, c
+  float msx, msy, offx, offy, scale
+
+
+  self = FindSelf()
+  binding = FindBinding()
+  price = -1
+
+
+  // Figure funky stuff for joystick/keyboard access mode...
+  joy_index = 0
+  if(joy_mode)
+    joy_index = KZBAG.SlotAt(self, joy_x, joy_y)
+
+    
+  // Figure out which item we're drawing...
+  if(icon_index > 253)
+    // Special quick equip slot...  Or trash...
+    item_type = ITEM_NONE
+  else
+    // Other slots...
+    if(icon_index < 224)
+      // Shop's inventory...
+      item_type = SystemGet(SYS_ITEMSLOT, self, icon_index)
+    else
+      // Character's inventory or equipment...
+      item_type = SystemGet(SYS_ITEMSLOT, binding, icon_index)
+
+
+  if(joy_mode)
+    c = KZBAG.Note(self, 0)
+    if(c == 2 && icon_index != joy_index && icon_index == KZBAG.Note(self, 1))
+      // Origin of the item being moved...
+      SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 2)
+      WindowImage(x, y, 3.0, 3.0, NULL, NULL, 0)
+    if(icon_index == joy_index && (c == 0 || c == 2))
+      SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+  if(icon_index == 245 && binding.class == CLASS_DRUID && item_type == ITEM_NONE)
+    return KZDRUID.AbilityIcon(x, y)
+
+  // Get the image...  Some slots have special images...
+  image_file = SystemGet(SYS_ITEMREGISTRYICON, item_type, 0)
+  min_str = SystemGet(SYS_ITEMREGISTRYSTR, item_type, 0)
+  min_dex = SystemGet(SYS_ITEMREGISTRYDEX, item_type, 0)
+  min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+  min_mana = SystemGet(SYS_ITEMREGISTRYMANA, item_type, 0)
+  item_flags = SystemGet(SYS_ITEMREGISTRYFLAGS, item_type, 0)
+  color = WHITE
+  if(item_flags != 65535)
+    if(!KZGEAR.Allow(binding, item_type))
+      color = DARK_RED
+    if(binding.str < min_str || binding.dex < min_dex || binding.int < min_int || binding.manamax < min_mana)
+      color = DARK_RED
+    if(item_flags & ITEM_FLAG_HELM)
+      if(!(binding.sflags & SCRIPT_ALLOW_HELM))
+        color = DARK_RED
+    if(item_flags & ITEM_FLAG_BODY)
+      if(!(binding.sflags & SCRIPT_ALLOW_BODY))
+        color = DARK_RED
+    if(item_flags & ITEM_FLAG_LEGS)
+      if(!(binding.sflags & SCRIPT_ALLOW_LEGS))
+        color = DARK_RED
+  overlay_file=SystemGet(SYS_ITEMREGISTRYOVERLAY, item_type, 0)
+  if(item_type == ITEM_NONE && icon_index > 245)
+    image_file = "FILE:=IGNONE.RGB"
+    if(icon_index == 254)
+      image_file = "FILE:=ITRASH.RGB"
+    if(icon_index == 255)
+      image_file = "FILE:=IEQUIP.RGB"
+
+
+
+  // Find the mouse position,,,
+  msx = SystemGet(SYS_CURSORPOS, 0, 0) * 0.01
+  msy = SystemGet(SYS_CURSORPOS, 0, 1) * 0.01
+  mouseover = FALSE
+  if(msx > x && msy > y)
+    if(msx < (x+3.0) && msy < (y+3.0))
+      mouseover = TRUE
+
+
+
+  // Draw the icon image...  
+  scale = 1.5
+  click = 0
+  draw_trash = FALSE
+  draw_coins = FALSE
+  name_valid = FALSE
+  show_compare = FALSE
+
+
+
+  if(item_type != ITEM_NONE && (mouseover || icon_drag == icon_index || icon_index == joy_index))
+    if(SystemGet(SYS_ITEMREGISTRYNAME, item_type, 0))
+      if(shop_on && gem3)
+        price = SystemGet(SYS_ITEMREGISTRYPRICE, item_type, 0)
+        if(price < 0)
+          StringAppend(NAME_STRING, " (CANNOT SELL)", 256)
+        else
+          if(icon_index >= 224)
+            if(item_type != ITEM_GOLD_BAR)
+              // Selling price of items is usually half of buying price...
+              price = price>>1
+          StringAppend(NAME_STRING, " ($", 256)
+          StringAppendNumber(NAME_STRING, price, 256)
+          StringAppend(NAME_STRING, ")", 256)
+      AddEquipHint(binding, min_str, min_dex, min_int, min_mana)
+      if(gem3 && !icon_drag && (!joy_mode || KZBAG.Note(self, 0) != 2) && (icon_index == joy_index || (mouseover && !joy_mode)))
+        if((icon_index >= 224 && icon_index < 240) || (icon_index >= 140 && icon_index < 146))
+          if(ArmorCurrent(binding, item_type) >= 0)
+            show_compare = TRUE
+            SystemSet(SYS_ITEMSLOT, self, 31, item_type)
+          else
+            if(MeleeBase(item_type) || RangedFamily(item_type))
+              show_compare = TRUE
+              SystemSet(SYS_ITEMSLOT, self, 31, item_type)
+              if(binding.str >= min_str && binding.dex >= min_dex && binding.int >= min_int && binding.manamax >= min_mana && KZGEAR.Allow(binding, item_type))
+                if(item_flags & GetSlotFlags(243))
+                  compare_hands = compare_hands | 1
+                if(item_flags & GetSlotFlags(242))
+                  compare_hands = compare_hands | 2
+          if(show_compare)
+            StringClear(compare_name)
+            StringAppend(compare_name, NAME_STRING, 256)
+      name_valid = TRUE
+
+
+
+
+  if(icon_drag == icon_index)
+    // Write the item name into the mouse text, but not if
+    // we're pointin' at a character...
+    worked = TRUE
+    last_object = SystemGet(SYS_MOUSELASTOBJECT, 0, 0)
+    if(last_object == 0)
+      last_item = SystemGet(SYS_MOUSELASTITEM, 0, 0)
+      target = FindByIndex(last_item)
+      if(target)
+        worked = FALSE
+    if(worked && name_valid)
+      SystemSet(SYS_MOUSETEXT, 0, 0, NAME_STRING)
+    WindowMegaImage(x-0.5,y-0.5,  x+3.5,y-0.5,  x+3.5,y+3.5,  x-0.5,y+3.5,  0.0,0.0,  1.0,1.0,  color, ALPHA_NONE, image_file)
+    DrawHighlight(x-0.5, y-0.5, timer, color)
+    offx = 0.5
+    offy = 2.5
+  else
+    if(mouseover || (icon_index == joy_index))
+      WindowMegaImage(x-0.5,y-0.5,  x+3.5,y-0.5,  x+3.5,y+3.5,  x-0.5,y+3.5,  0.0,0.0,  1.0,1.0,  color, ALPHA_NONE, image_file)
+      click = WindowImage(x-0.5, y-0.5, 4.0, 4.0, NULL, NULL, 0)
+      if(!show_compare && name_valid && (icon_index == joy_index || (mouseover && !joy_mode && !icon_drag)))
+        KZBAG.NameTag(self, x+1.5, y+4.0, NAME_STRING)
+      if(icon_index == joy_index)
+        DrawHighlight(x-0.5, y-0.5, timer, color)
+        if(garbage_mode)
+          // Draw a little garbage can over icon...
+          draw_trash = TRUE
+        if(shop_on && gem3)
+          // Draw a little buy/sell thing over icon...
+          draw_coins = TRUE
+      offx = 0.5
+      offy = 2.5
+    else
+      WindowMegaImage(x,y,  x+3.0,y,  x+3.0,y+3.0,  x,y+3.0,  0.0,0.0,  1.0,1.0,  color, ALPHA_NONE, image_file)
+      offx = 0.5
+      offy = 2.0
+      scale = 1.0
+
+
+
+  // Draw the overlay...
+  if(overlay_file)
+    if(item_flags & ITEM_FLAG_ITEM)
+      DrawOverlay(x+0.5, y+0.5, timer<<1, overlay_file, 255, color+WHITE>>1, scale)
+    else
+      DrawOverlay(x+offx*2.0, y+offy*0.33, timer<<1, overlay_file, 255, color+WHITE>>1, scale)
+  if(draw_trash)
+    DrawOverlay(x+0.5, y+0.5, timer<<1, "FILE:=ITRASH.RGB", 255, WHITE, scale)
+  if(draw_coins && price >= 0)
+    if(joy_y == 8)
+      DrawBuySell(x, y, TRUE)
+    else
+      DrawBuySell(x, y, FALSE)
+
+
+
+
+  // Draw the ammo amount for certain item types...
+  item_ammo = SystemGet(SYS_ITEMREGISTRYAMMO, item_type, 0)
+  if(item_type == 132 || item_type == 133)
+    item_ammo = KZGEAR.Stock(binding, item_type)
+  if(item_ammo > 0 || item_type == 132 || item_type == 133)
+    StringClear(String(0))
+    StringAppendNumber(String(0), item_ammo, 3)
+    if(item_ammo < 10)
+      offx = offx + 0.5
+    WindowString(WHITE, x+offx, y+offy, String(0))
+
+
+  // Capture the actual slot under the mouse. This does not change the
+  // inventory until IconSwap validates the transaction.
+  if(mouseover && SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))
+    i = x*100
+    worked = y*100
+    SystemSet(SYS_UINAV, UI_SPLIT_HOVER, icon_index, (i&65535) | ((worked&65535)<<16))
+    if(SystemGet(SYS_UINAV, UI_SPLIT_DRAGGING, 0))
+      DrawHighlight(x-0.5, y-0.5, timer, 0x80DFFF)
+
+  // Swap items...
+  if(icon_drop)
+    i = SystemGet(SYS_UINAV, UI_SPLIT_DROP_SLOT, icon_index)
+    if((i && i == icon_index) || (mouseover && (icon_from == 65535 || !SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))))
+      // Switch icons...  icon_pick and icon_index...
+      icon_drop = FALSE
+      if(icon_pick != icon_index || icon_from != 65535)
+        IconSwap(icon_pick, icon_index)
+
+
+
+  // Handle clicking on items...
+  if(click == 255)
+    // Try to pick up the item with our cursor...
+    if(item_type != ITEM_NONE)
+      if(SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_ACTIVE))
+        // Actually, we're trying to target the item for an enchantment...
+        SystemSet(SYS_ENCHANTCURSOR, self.binding, icon_index, self)
+        return 0
+      else
+        // Pick it up...
+        icon_pick = icon_index
+        icon_drag = icon_index
+        icon_drop = FALSE
+        icon_from = 65535
+        ButtonSound()
+  else
+    if(joy_hit < 4 && joy_index == icon_index && icon_drag != icon_index)
+      // Item is selected with joystick funky thing and one of the 4 buttons was hit...
+      if(item_type != ITEM_NONE)
+        if(garbage_mode)
+          // Try to discard this item...
+          if(joy_hit == 3)
+            price = SystemGet(SYS_ITEMREGISTRYPRICE, item_type, 0)
+            if(price >= 0 && icon_index >= 224 && icon_index < 240)
+              // Discard the item...
+              SystemSet(SYS_ITEMSLOT, binding, icon_index, ITEM_NONE)
+              ButtonSound()
+            else
+              // Cannot sell/discard
+              BuzzerSound()
+        else
+          if(!SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS_DOWN))
+            if(shop_on && gem3)
+              // We're either buying or selling the desired item...
+              if(joy_y == 8)
+                // We're trying to buy the item...  Look
+                // through inventory for an open slot...
+                i = 224
+                while(i < 240)
+                  if(SystemGet(SYS_ITEMSLOT, binding, i) == ITEM_NONE)
+                    // We found an empty slot...
+                    icon_from = 65535 // Just in case
+                    IconSwap(icon_index, i)
+                    i = 250
+                  i++
+                if(i == 240)
+                  LocalMessage("Shop", "Bag full. Free a slot.")
+                  BuzzerSound()
+              else
+                // We're trying to sell the item...
+                icon_from = 65535 // Just in case
+                IconSwap(icon_index, 140)
+            else
+              if(KZPRIEST.BlockLegacyOrb(binding, item_type))
+                return item_type
+              // Try to do the direct usage for this item...
+              SystemSet(SYS_ITEMINDEX, 0, 0, item_type)
+              item_script = SystemGet(SYS_ITEMREGISTRYSCRIPT, item_type, 0)
+              SystemSet(SYS_KEEPITEM, 0, 0, TRUE)
+              SystemSet(SYS_FASTFUNCTION, self, item_script, FAST_FUNCTION_DIRECTUSAGE)
+              if(SystemGet(SYS_FASTFUNCTIONFOUND, 0, 0))
+                // Use up the item if DirectUsage said it's a one use type of thing...
+                if(SystemGet(SYS_KEEPITEM, 0, 0) == FALSE)
+                  SystemSet(SYS_ITEMSLOT, binding, icon_index, ITEM_NONE)
+              else
+                // This item didn't have a DirectUsage script, so we'll auto-equip it instead...
+                if(item_flags & (ITEM_FLAG_HELM | ITEM_FLAG_BODY | ITEM_FLAG_LEGS))
+                  // Auto Equip armor...
+                  icon_from = 65535 // Just in case
+                  IconSwap(icon_index, 255)
+                else
+                  // Otherwise swap it to desired slot...
+                  icon_from = 65535 // Just in case
+                  IconSwap(icon_index, 242+joy_hit)
+    else
+      if(mouseover)
+        // Cursor is over, but not left clicking...  Check for right clicks...
+        if(item_type != ITEM_NONE && (SystemGet(SYS_CURSORBUTTONPRESSED, 0, 1) || SystemGet(SYS_CURSORBUTTONPRESSED, 0, 2)))
+          if(icon_index < 224)
+            // Don't allow direct usage of shop items...
+            BuzzerSound()
+          else
+            // Don't allow direct usage while we're dragging an item either...
+            if(icon_drag != icon_index)
+              if(KZPRIEST.BlockLegacyOrb(binding, item_type))
+                return item_type
+              if(PriestQuickEquip(binding,icon_index,item_type,255))
+                return item_type
+              // Try to do the direct usage for this item...
+              SystemSet(SYS_ITEMINDEX, 0, 0, item_type)
+              item_script = SystemGet(SYS_ITEMREGISTRYSCRIPT, item_type, 0)
+              SystemSet(SYS_KEEPITEM, 0, 0, TRUE)
+              SystemSet(SYS_FASTFUNCTION, self, item_script, FAST_FUNCTION_DIRECTUSAGE)
+              if(SystemGet(SYS_FASTFUNCTIONFOUND, 0, 0))
+                // Use up the item if DirectUsage said it's a one use type of thing...
+                if(SystemGet(SYS_KEEPITEM, 0, 0) == FALSE)
+                  SystemSet(SYS_ITEMSLOT, binding, icon_index, ITEM_NONE)
+              else
+                // This item didn't have a DirectUsage script, so we'll auto-equip it instead...
+                icon_from = 65535 // Just in case
+                IconSwap(icon_index, 255)
+  return item_type
+
+
+//-----------------------------------------------------------------------
+DrawHighlight(float x, float y, int cycle, int color)
+  float lx, rx
+  float ty, by
+  float size
+  float y
+  int alpha
+
+  size = sin(cycle*0.00549316)
+  alpha = 200-(size*50)
+  size = (size*0.100)+0.950
+  size = size*2.0
+
+  x = x+2.0
+  y = y+2.0
+  lx = x - size
+  rx = x + size
+  ty = y - size
+  by = y + size
+  WindowMegaImage(lx,ty,  rx,ty,  rx,by,  lx,by,  0.0,0.0,  1.0,1.0,  color, ALPHA_LIGHT | alpha, "FILE:ICSELECT.RGB")
+
+//-----------------------------------------------------------------------
+DrawStatHighlight(float x, float y, float width, float height, float scale, int cycle, int color)
+  float lx, rx
+  float ty, by
+  float size
+  float y
+  int alpha
+
+  size = sin(cycle*0.00549316)
+  alpha = 200-(size*50)
+  size = (size*0.100)+0.950
+  size = size*scale
+
+  lx = x - size - width
+  rx = x + size + width
+  ty = y - size - height
+  by = y + size + height
+  WindowMegaImage(lx,ty,  rx,ty,  rx,by,  lx,by,  0.0,0.0,  1.0,1.0,  color, ALPHA_LIGHT | alpha, "FILE:ICSELECT.RGB")
+
+//-----------------------------------------------------------------------
+DrawOverlay(float x, float y, int cycle, int overlay_file, int alpha, int color, float scale)
+  float lx, rx
+  float ty, by
+  float size
+  float y
+
+  size = sin(cycle*0.00549316)
+  size = (size*0.100)+0.750
+  size = size*scale
+
+  x = x+1.0
+  y = y+1.0
+  lx = x - size
+  rx = x + size
+  ty = y - size
+  by = y + size
+  WindowMegaImage(lx,ty,  rx,ty,  rx,by,  lx,by,  0.0,0.0,  1.0,1.0, color, ALPHA_TRANS | alpha, overlay_file)
+
+
+//-----------------------------------------------------------------------
+DrawBuySell(float x, float y, int buy)
+  int image_file
+  float lx, rx
+  float ty, by
+  float sizex, sizey
+  float y
+
+  x = x+1.5
+  y = y+2.0
+  if(buy)
+    sizex = 1.5
+    sizey = 0.75
+    image_file = "FILE:=BUY.RGB"
+  else
+    sizex = 1.3
+    sizey = 0.65
+    image_file = "FILE:=SELL.RGB"
+  lx = x - sizex
+  rx = x + sizex
+  ty = y - sizey
+  by = y + sizey
+  WindowMegaImage(lx,ty,  rx,ty,  rx,by,  lx,by,  0.0,0.0,  1.0,1.0, WHITE, ALPHA_TRANS | 255, image_file)
+
+
+//-----------------------------------------------------------------------
+Spawn()
+  int    self
+  self = FindSelf()
+  player = self.z
+  gem0 = FALSE
+  gem1 = FALSE
+  gem2 = FALSE
+  gem3 = FALSE
+  timer = 0
+  icon_pick = 224
+  icon_drag = 0
+  icon_drop = FALSE
+  icon_from = 65535    // Only used in item transfers from window to window...
+  shop_on = FALSE
+  merchant_code = 0
+  shop_x = 0
+  shop_y = 0
+  spawn_delay = 0
+  start_spawn = TRUE
+
+  button1 = 0
+  button2 = 0
+  button3 = 0
+  button4 = 0
+  button5 = 0
+  button6 = 0
+  button7 = 0
+
+  SystemSet(SYS_LOCALPLAYERINPUT, player, 0, TRUE)
+  joy_mode = FALSE
+  joy_hit = 255
+  joy_x = 0
+  joy_y = 5
+  joy_timer = 0
+  helper = FALSE
+  KZBAG.Reset(self)
+  garbage_mode = FALSE
+  garbage_timer = 0
+  self.binding = SystemGet(SYS_LOCALPLAYER, player, 0)
+  JustifyVertical(self, TRUE)
+
+  shop_pet = FALSE
+  mouse_shop = FALSE
+  if(player >= 0 && player < 4)
+    mouse_shop = FileReadByte("FILE:CONFIG.DAT", 284+(player<<5))
+
+
+//-----------------------------------------------------------------------
+Badge(int virtue, int type, float x, float y)
+  int image, badge_text
+
+  if(virtue == 255)
+    if(type == 0)
+      image = "FILE:=BADCOMP.RGB"
+    if(type == 1)
+      image = "FILE:=BADDILL.RGB"
+    if(type == 2)
+      image = "FILE:=BADHONO.RGB"
+    if(type == 3)
+      image = "FILE:=BADFAIT.RGB"
+    if(type == 4)
+      image = "FILE:=BADCOUR.RGB"
+    badge_text = StringLanguage(78 + type)
+    WindowImage(9.7 + (1.4*type), 0.2, 2.0, 2.0, image, badge_text, 255)
+  if(virtue > 100)
+    virtue = 100
+  NumberString(virtue, -1, 72+type, 18, x, y)
+
+//-----------------------------------------------------------------------
+CenterVertical(int self)
+  float size, statsize, remain, scale
+  int binding
+
+  size = 2.0
+  binding = FindByIndex(self.binding)
+  gem0 = FALSE
+  gem1 = FALSE
+  gem2 = FALSE
+  gem3 = TRUE
+  scale = ((SystemGet(SYS_WINDOWSCALE, 0, 0) * 0.00166666666) + 6.0)
+  statsize = size*scale
+  size = size + 1.75 + 19.15
+  if(shop_on && gem3)
+    size = size + 7.75
+  size = size * scale
+
+
+  remain = SystemGet(SYS_UINAV, UI_HEIGHT, player) - size
+  if(gem2 == FALSE)
+    remain = remain-11.75*scale
+    if(remain > 0.0)
+      gem2 = TRUE
+    else
+      remain = remain+11.75*scale
+  self.y = (remain * 0.5) + scale
+
+//-----------------------------------------------------------------------
+JustifyVertical(int self, int force)
+  float scale, size
+  int binding
+
+  binding = FindByIndex(self.binding)
+  size = 2.0
+  if(gem0)
+    // Text stats window has fixed size...
+    size = 8.0
+  size = size + 0.75
+  if(gem1)
+    size = size+7.75
+  if(gem2)
+    size = size+11.75
+  if(gem3)
+    size = size+19.15
+  if(shop_on && gem3)
+    size = size+7.75
+  scale = ((SystemGet(SYS_WINDOWSCALE, 0, 0) * 0.00166666666) + 6.0)
+  size = size*scale
+  if(self.y + size > SystemGet(SYS_UINAV, UI_HEIGHT, player) || force)
+    self.y = SystemGet(SYS_UINAV, UI_HEIGHT, player) - size
+
+//-----------------------------------------------------------------------
+int TargetUnpressAll(int target)
+  int index
+
+
+  if(target)
+    index = FindIndex(target)
+    if(target.baxis & 16)
+      target.event = 8 | BUTTON_LEFT
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_BUTTONEVENT)
+    if(target.baxis & 32)
+      target.event = 8 | BUTTON_RIGHT
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_BUTTONEVENT)
+    if(target.baxis & 64)
+      target.event = 8 | BUTTON_SPECIAL1
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_BUTTONEVENT)
+    if(target.baxis & 128)
+      target.event = 8 | BUTTON_SPECIAL2
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_BUTTONEVENT)
+    target.bflags = 0
+    target.baxis = 0
+
+//-----------------------------------------------------------------------
+int SpecialDragDropStuff()
+  int self, c, last_object, last_item, last_script, item_type
+  int index, target, binding, worked
+  float x, y
+
+
+  self = FindSelf()
+  binding = FindBinding()
+  if(binding)
+    icon_drop = FALSE
+    if(icon_drag)
+      x = SystemGet(SYS_CURSORPOS, 0, 0)*0.01
+      y = SystemGet(SYS_CURSORPOS, 0, 1)*0.01
+      c = SystemGet(SYS_CURSORBUTTONDOWN, 0, 0)
+      if(c)
+        if(SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))
+          if(icon_drag < 224)
+            item_type = SystemGet(SYS_ITEMSLOT, self, icon_drag)
+          else
+            item_type = SystemGet(SYS_ITEMSLOT, binding, icon_drag)
+          if(item_type == ITEM_NONE)
+            icon_drag = 0
+            icon_drop = FALSE
+          else
+            // Draw once, above all viewports, after the window pass.
+            SystemSet(SYS_UINAV, UI_SPLIT_NOTE_DRAG, 0, item_type)
+        else
+          if(RowIcon(icon_drag, x-1.0, y-1.0) == ITEM_NONE)
+            icon_drag = 0
+            icon_drop = FALSE
+      else
+        // Put the icon down...
+        icon_drop = TRUE
+        icon_drag = 0
+
+
+        // Are we dropping on another window or on a character?
+        // Transfers within the same window are handled when
+        // RowIcon() gets around to it...  Other transfers are
+        // handled directly...
+        last_object = SystemGet(SYS_MOUSELASTOBJECT, 0, 0)
+        if(last_object && last_object != self && SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))
+          if(!SystemGet(SYS_UINAV, UI_SPLIT_QUEUE, 0))
+            // No highlighted inventory slot at release. Keep the item.
+            icon_drop = FALSE
+            BuzzerSound()
+            return FALSE
+        if(last_object != self)
+          worked = FALSE
+          icon_drop = FALSE
+          last_item   = SystemGet(SYS_MOUSELASTITEM, 0, 0)
+          last_script = SystemGet(SYS_MOUSELASTSCRIPT, 0, 0)
+          // Find item type like above...
+          if(icon_pick >= 224 && icon_pick <= 251)
+            // Find the type of item to transfer...
+            item_type = SystemGet(SYS_ITEMSLOT, binding, icon_pick)
+
+            // Find the target of the item transfer
+            if(last_object == 0)
+              // Trying to give to a character...
+              target = FindByIndex(last_item)
+              if(target && target != binding)
+                if(SystemGet(SYS_ITEMREGISTRYPRICE, item_type, 0) >= 0)
+                  if(GiveItemToCharacter(target, item_type))
+                    SystemSet(SYS_ITEMSLOT, binding, icon_pick, ITEM_NONE)
+
+                    // Switched some icons...  Need to call the binding's
+                    // ModelSetup() and DefenseRating() functions...
+                    index = FindIndex(binding)
+                    SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+                    SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+                    worked = TRUE
+            else
+              // Trying to drop on some other window?
+              if(last_script == "FILE:WSTATUS.RUN" || last_script == "FILE:WHELPER.RUN")
+                last_object.stat02l = icon_pick
+                last_object.stat03l = icon_drag
+                last_object.stat03h = TRUE
+                last_object.stat11w = self.binding
+                worked = 3
+          // Make sure we don't screw things up...
+          item_type = ITEM_NONE
+          if(worked == TRUE)
+            ButtonSound()
+          if(worked == FALSE)
+            BuzzerSound()
+
+//-----------------------------------------------------------------------
+#define MODE_CANRESPAWN     0
+#define MODE_CANRESPAWNTOWN 1
+#define MODE_CANNOTRESPAWN  2
+Refresh()
+  int    self, c, binding, child, icon_index, max, bubble_string
+  int    blue_green, alpha
+  int    last_object, last_item, last_script, worked, item_type, target, index
+  int    lowy, highy, mode, curroom, script_file, temp
+  int    statmax, level_xp_base, level_xp_goal, level_xp_current, recruit_near, recruit_open
+  float  disx, disy
+  int rite_status
+  float  x, y, ypos, size
+
+
+  // Make sure our binding is valid
+  self = FindSelf()
+  self.binding = SystemGet(SYS_LOCALPLAYER, player, 0)
+  // Split Screen moves this window to the view of its hero, and back...
+  c = SystemGet(SYS_UINAV, UI_ARRANGE, (player<<8) | (shop_on&1) | ((gem0&1)<<1) | ((gem1&1)<<2) | ((gem2&1)<<3) | ((gem3&1)<<4))
+  if(c)
+    JustifyVertical(self, c == 2)
+  binding = FindBinding()
+  if(!binding)
+    KZBAG.Shut(self)
+    // Player is no longer active...  That means the character
+    // either left the room or was poof'd...  Try to figger out
+    // if we should let 'em respawn...
+    SystemSet(SYS_RESPAWNCHARACTER, 0, 0, self.binding)
+    binding = FindBinding()
+    if(binding)
+      // Okay we respawn'd 'em temporarily...
+      mode = MODE_CANNOTRESPAWN
+      curroom = MAPGEN.GetCurrentRoom()
+      if(MAPGEN.GetRoomFlags(curroom) & MAP_ROOM_FLAG_TOWN)
+        mode = MODE_CANRESPAWNTOWN
+      else
+        if(CharacterHasItem(binding, ITEM_ONE_UP, FALSE))
+          mode = MODE_CANRESPAWN
+
+
+      // Draw a little status window...
+      TitleBar(TRUE, 0.0, 0.0, name)
+      WindowBorder(FALSE, -8.5, 0.0, 17, 2, BORDER_BOX)
+      if(mode == MODE_CANNOTRESPAWN)
+        // Game over...
+        CenterString(WHITE, 8.5, 0.5, StringLanguage(193))
+      else
+        // Check for player wanting to respawn...
+        CenterString(WHITE, 8.5, 0.5, StringLanguage(194))
+        temp = FALSE
+        if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_LEFT))
+          temp = TRUE
+        if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_RIGHT))
+          temp = TRUE
+        if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL1))
+          temp = TRUE
+        if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL2))
+          temp = TRUE
+        if(start_spawn)
+          temp = TRUE
+        if(temp)
+          // To find out this character's animation & flags & stuff, we'll need
+          // to temporarily spawn another of its type...
+          script_file = SystemGet(SYS_CHARACTERSCRIPTFILE, 0, self.binding)
+          if(script_file)
+            SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_TEAM, binding.team)
+            SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_SUBTYPE, binding.eqcol01)
+            SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_CLASS, binding.class)
+
+
+            child = Spawn(CHARACTER, 0.0, 0.0, 20.0, script_file)
+            if(child)
+              if(mode == MODE_CANRESPAWN)
+                // Cost us a Wunnup's cup and a lot of Courage...
+                CharacterHasItem(binding, ITEM_ONE_UP, TRUE)
+                ExperienceFunction(self.binding, EXPERIENCE_VIRTUE_COURAGE, -100, FALSE)
+              // Only a real death clears progress, not initial spawn,
+              // a loaded live hero or a transition. Whether town or one-up,
+              // a trained character keeps all earned levels/stat points.
+              if(binding.hits == 0)
+                ExperienceFunction(self.binding, EXPERIENCE_RESET_PROGRESS, 0, FALSE)
+              // !!!BAD!!!
+              // !!!BAD!!! Position character better...
+              // !!!BAD!!!
+              binding.x = 0.0
+              binding.y = 0.0
+              binding.z = RoomHeightXY(binding.x, binding.y)
+              binding.vx = 0.0
+              binding.vy = 0.0
+              binding.vz = 0.0
+              binding.hits = binding.hitsmax
+              binding.hitstap = 0
+              binding.manatap = 0
+              binding.mana = binding.manamax
+              binding.rltimer = 30
+              binding.rrtimer = 30
+              binding.intimer = 60
+              binding.action = child.action
+              binding.daction = child.action
+              if(script_file == "FILE:CZOMBI.RUN")
+                binding.action = ACTION_STAND
+                binding.daction = ACTION_STAND
+                child.flags = child.flags & (65535-CHAR_NO_COLLISION)
+                child.alpha = 255
+              binding.flags = child.flags
+              binding.sflags = child.sflags
+              binding.vspin = child.vspin
+              binding.bright = child.bright
+              if(binding.theight > binding.height)
+                binding.height = binding.theight
+              binding.boxsize = child.boxsize
+              binding.pttimer = 0
+              binding.pstimer = 0
+              binding.money = 0
+              SystemSet(SYS_LOCALPLAYERINPUT, player, 0, FALSE)
+              spawn_delay = 15
+              binding.keys = 0
+
+
+              // Do the respawn effect...
+              if(start_spawn)
+                start_spawn = FALSE
+                JustifyVertical(self, TRUE)
+              else
+                PlaySound("FILE:-GONG0.RAW", 256, 255)
+              PFLASH.FocusEffect(binding.x, binding.y, binding.z+(binding.height*0.5), (binding.boxsize+binding.height), "FILE:LITESPRK.RGB", 25)
+              PFLASH.Effect(binding, "FILE:LITESPRK.RGB", WHITE, TRUE, 1.5)
+              PFLASH.Effect(binding, "FILE:LITESPRK.RGB", (128<<16) | (128<<8) | 128, TRUE, 4.0)
+
+
+              // Make sure our character's model & stuff are right...
+              SystemSet(SYS_CHARFASTFUNCTION, self.binding, 0, FAST_FUNCTION_MODELSETUP)
+              SystemSet(SYS_CHARFASTFUNCTION, self.binding, 0, FAST_FUNCTION_DEFENSERATING)
+
+
+              // Get rid of the temporary character...
+              self.target = FindIndex(child)
+              GoPoof(POOF_TARGET_STUCK_PARTICLES)
+              GoPoof(POOF_TARGET)
+              return 0
+              // !!!BAD!!!
+              // !!!BAD!!!
+              // !!!BAD!!!
+
+      
+      // Get rid of this character again...
+      self.target = self.binding
+      GoPoof(POOF_TARGET)
+    return 0
+  else
+    // Binding is valid...  Make sure it's at least level 1,
+    // so players can level up...
+    if(binding.level < 1)
+      binding.level = 1
+
+
+    if(joy_mode)
+      if(binding.hits < 1 || !SystemGet(SYS_UINAV, UI_ONLINE, player) || SystemGet(SYS_UINAV, UI_ARRIVED, 0))
+        // Nobody can answer a question now.  Every item stays where it is.
+        KZBAG.Shut(self)
+        JustifyVertical(self, TRUE)
+    if(spawn_delay > 0)
+      spawn_delay--
+      if(spawn_delay == 0)
+        SystemSet(SYS_LOCALPLAYERINPUT, player, 0, TRUE)
+
+
+
+    recruit_near = FileReadByte(self, 69)
+    if(recruit_near)
+      FileWriteByte(self, 69, recruit_near-1)
+    recruit_open = FALSE
+    c = SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS)
+    if((shop_on || recruit_near) && SystemGet(SYS_UINAV, UI_ONLINE, player) == 2)
+      if(KZBAG.Press(self, ACT_MENU))
+        c = TRUE
+    // Deliberate interaction only: walking past the board never opens a shop.
+    if(recruit_near && !shop_on && spawn_delay == 0)
+      if(c)
+        PSHOP.SetupShopInventory(self, 14)
+        gem0 = FALSE
+        gem1 = FALSE
+        gem2 = FALSE
+        gem2 = KZBAG.Fits(self)
+        gem3 = TRUE
+        KZBAG.Reset(self)
+        joy_mode = TRUE
+        joy_x = 0
+        joy_y = 8
+        joy_timer = 0
+        joy_hit = 255
+        SystemSet(SYS_LOCALPLAYERINPUT, player, 0, FALSE)
+        TargetUnpressAll(binding)
+        JustifyVertical(self, TRUE)
+        recruit_open = TRUE
+
+    // Ordinary inventory and shop interaction.
+    if(KZBAG.Leave(self))
+      c = TRUE
+    if(!recruit_open && c && spawn_delay == 0)
+      KZBAG.Reset(self)
+      if(shop_on && gem3)
+        garbage_timer = 0
+        if(joy_mode)
+          // Done accessing shop
+          ButtonSound()
+          joy_mode = FALSE
+          SystemSet(SYS_LOCALPLAYERINPUT, player, 0, TRUE)
+          gem0 = FALSE
+          gem1 = FALSE
+          gem2 = FALSE
+          gem3 = FALSE
+          JustifyVertical(self, TRUE)
+        else
+          // Shop/Inventory Access
+          ButtonSound()
+          joy_mode = TRUE
+          SystemSet(SYS_LOCALPLAYERINPUT, player, 0, FALSE)
+          TargetUnpressAll(binding)
+          joy_x = 0
+          joy_y = 8
+          if(!gem2)
+            gem2 = KZBAG.Fits(self)
+            JustifyVertical(self, TRUE)
+      else
+        garbage_timer = 0
+        if(joy_mode)
+          ButtonSound()
+          gem0 = FALSE
+          gem1 = FALSE
+          gem2 = FALSE
+          if(!gem3 && shop_on)
+            gem3 = TRUE
+            joy_y = 5
+          else
+            gem3 = FALSE
+          JustifyVertical(self, TRUE)
+        else
+          ButtonSound()
+          joy_mode = TRUE
+          joy_timer = 0
+          SystemSet(SYS_LOCALPLAYERINPUT, player, 0, FALSE)
+          TargetUnpressAll(binding)
+          if(binding.statpts > 0 && !shop_on)
+            // Level up access
+            joy_y = 0
+            joy_x = 0
+            gem0 = TRUE
+            gem1 = FALSE
+            gem2 = FALSE
+            gem3 = FALSE
+          else
+            // Inventory Access
+            if(joy_x > 5)
+              joy_x = 5
+            if(joy_y < 5)
+              joy_y = 5
+            if(joy_y > 7)
+              joy_y = 5
+            if(shop_on)
+              joy_x = 0
+              joy_y = 8
+            gem0 = FALSE
+            gem1 = FALSE
+            gem2 = KZBAG.Fits(self)
+            gem3 = TRUE
+          JustifyVertical(self, TRUE)
+
+
+
+
+    // Stuff for joy-access of non-inventory menu things...
+    if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS_DOWN))
+      if(!shop_on)
+        if(binding.statpts == 0)
+          if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_LEFT))
+            gem0 = TRUE
+            gem1 = FALSE
+            gem2 = FALSE
+            gem3 = FALSE
+            garbage_timer = 255
+            JustifyVertical(self, TRUE)
+          if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_RIGHT))
+            gem0 = FALSE
+            gem1 = TRUE
+            gem2 = FALSE
+            gem3 = FALSE
+            garbage_timer = 255
+            JustifyVertical(self, TRUE)
+          if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL1))
+            gem0 = FALSE
+            gem1 = FALSE
+            gem2 = TRUE
+            gem3 = FALSE
+            garbage_timer = 255
+            JustifyVertical(self, TRUE)
+    else
+      if(joy_mode && !gem3 && !shop_on && (binding.statpts == 0 || !gem0) && KZBAG.Note(self, 4) == 0)
+        gem0 = FALSE
+        gem1 = FALSE
+        gem2 = FALSE
+        joy_mode = FALSE
+        JustifyVertical(self, TRUE)
+        SystemSet(SYS_LOCALPLAYERINPUT, player, 0, TRUE)
+
+
+
+
+    // Inventory controls with joystick...
+    joy_hit = 255
+    garbage_mode = FALSE
+    if(joy_mode)
+      if(garbage_timer < 255)
+        if(garbage_timer > 30)
+          if(shop_on == FALSE)
+            garbage_mode = SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS_DOWN)
+        else
+          garbage_timer = garbage_timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_LEFT))
+        joy_hit = PLAYER_DEVICE_BUTTON_LEFT
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_RIGHT))
+        joy_hit = PLAYER_DEVICE_BUTTON_RIGHT
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL1))
+        joy_hit = PLAYER_DEVICE_BUTTON_SPECIAL1
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL2))
+        joy_hit = PLAYER_DEVICE_BUTTON_SPECIAL2
+      // Directions, pages and Confirm of this player's own device...
+      joy_hit = KZBAG.Input(self, binding, joy_hit)
+
+
+    if(self.stat09h == 217)
+      self.stat08l = 1
+    if(joy_mode && gem3 && !shop_on && joy_hit < 4)
+      if(self.stat09h == 217)
+        self.stat08l = 2
+      if(!SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS_DOWN))
+        if(self.stat09h == 217)
+          self.stat08l = 3
+        if(joy_y >= 5 && joy_y <= 7 && joy_x <= 5)
+          icon_index = 224 + joy_x + ((joy_y-5)*6)
+          if(joy_y == 7)
+            if(joy_x == 0 || joy_x == 5)
+              icon_index = 255
+            else
+              icon_index--
+          if(self.stat09h == 217)
+            self.stat08l = 4
+            self.stat09l = icon_index
+          if(icon_index >= 224 && icon_index < 240 && icon_drag != icon_index)
+            temp = SystemGet(SYS_ITEMSLOT, binding, icon_index)
+            if(PriestQuickEquip(binding,icon_index,temp,joy_hit))
+              joy_hit = 255
+
+    SystemSet(SYS_ITEMSLOT, self, 31, ITEM_NONE)
+    compare_hands = 0
+    // Title bar
+    TitleBar(TRUE, 0.0, 0.0, name)
+
+
+    // Size of main window...
+//    size = ((hits_max + 9) / 10) + ((mana_max + 9) / 10)
+//    if(size < 2)
+    size = 2
+    rite_status = 0
+    if(!gem0 && self.binding < MAX_CHARACTER && binding.hits > 0)
+      rite_status = SystemGet(SYS_PRIESTBUFF,self.binding,self.binding<<2)
+      if(rite_status > 0)
+        size = 3.35
+    if(gem0)
+      // Text stats window has fixed size...
+      size = 8
+    y = 0.75+size
+    if(gem1)
+      y = y+7.75
+    if(gem2)
+      y = y+11.75
+    if(gem3)
+      y = y+11.75
+    if(shop_on && gem3)
+      y = y+7.75
+      
+
+
+    ypos = y
+    // Draw conditional windows...
+    // Shop window
+    if(shop_on && gem3)
+      y = y-7.75
+      WindowBorder(FALSE, -8.5, y, 17, 7, BORDER_LOW_TITLE)
+
+
+      if(shop_pet)
+        // We're selling pets, so draw the special button...
+        if(joy_mode && joy_y == 9)
+          SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+        button1 = ButtonImage(button1, 0.0, 4.8, 17, 2.0, shop_pet_two_name)
+        if(joy_mode && joy_y == 8)
+          SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+        button7 = ButtonImage(button7, 0.0, 2.8, 17, 2.0, shop_pet_one_name)
+
+
+
+        if(!recruit_open && joy_mode && joy_y == 9)
+          DrawStatHighlight(8.5, 5.8, 10.0, 0.8, 1.0, timer, WHITE)
+          if(joy_hit < 4)
+            button1 = 255
+        if(!recruit_open && joy_mode && joy_y == 8)
+          DrawStatHighlight(8.5, 3.8, 10.0, 0.8, 1.0, timer, WHITE)
+          if(joy_hit < 4)
+            button7 = 255
+        if(button1 == 255)
+          // Trying to buy pet type two...
+          if(ChildCount(binding) < MaxHelpers(binding, 0))
+            if(binding.money >= shop_pet_two_price*10)
+              SetSpawnTeam(binding.team)
+              SetSpawnOwner(self.binding)
+              if(shop_pet_one_file == shop_pet_two_file)
+                SetSpawnSubtype((RollDice(1, 256)&112) | 128 | (binding.eqcol23>>4))
+              else
+                SetSpawnSubtype((RollDice(1, 256)&240) | (binding.eqcol23>>4))
+              child = Spawn(CHARACTER, binding.x, binding.y, binding.z, shop_pet_two_file)
+              if(child)
+                binding.money = binding.money - shop_pet_two_price*10
+                ButtonSound()
+                child.spin = binding.spin
+                child.aitimer = 1
+                child.level = 1
+              else
+                BuzzerSound()
+            else
+              BuzzerSound()
+          else
+            // !!!BAD!!!
+            // !!!BAD!!! Need a "You've got too many helpers" voice...
+            // !!!BAD!!!
+            BuzzerSound()
+        if(button7 == 255)
+          // Trying to buy pet type one...
+          if(ChildCount(binding) < MaxHelpers(binding, 0))
+            if(binding.money >= shop_pet_one_price*10)
+              SetSpawnTeam(binding.team)
+              SetSpawnOwner(self.binding)
+              if(shop_pet_one_file == shop_pet_two_file)
+                SetSpawnSubtype((RollDice(1, 256)&112) | (binding.eqcol23>>4))
+              else
+                SetSpawnSubtype((RollDice(1, 256)&240) | (binding.eqcol23>>4))
+              child = Spawn(CHARACTER, binding.x, binding.y, binding.z, shop_pet_one_file)
+              if(child)
+                binding.money = binding.money - shop_pet_one_price*10
+                ButtonSound()
+                child.spin = binding.spin
+                child.aitimer = 1
+                child.level = 1
+              else
+                BuzzerSound()
+            else
+              BuzzerSound()
+          else
+            // !!!BAD!!!
+            // !!!BAD!!! Need a "You've got too many helpers" voice...
+            // !!!BAD!!!
+            BuzzerSound()
+      else
+        // We're selling keys, so draw the special key button...
+        KZRequest(binding, merchant_code, (joy_mode && joy_y == 10 && joy_hit < 4))
+        if(joy_mode && joy_y == 9)
+          SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+        button1 = ButtonImage(button1, 0.0, 5.2, 17, 2.0, StringLanguage(195))
+
+
+        // We're also selling 6 items...
+        x = -0.5
+        icon_index = 140
+        while(icon_index < 146)
+          RowIcon(icon_index, x, 2.2)
+          x = x+3.000
+          icon_index++
+
+
+        // Finish up the key stuff...
+        if(joy_mode && joy_y == 9)
+          DrawStatHighlight(8.5, 6.2, 10.0, 0.8, 1.0, timer, WHITE)
+          if(joy_hit < 4)
+            button1 = 255
+        if(button1 == 255)
+          if(binding.money >= 10 && binding.keys < MAX_KEYS)
+            ButtonSound()
+            binding.money = binding.money - 10
+            binding.keys++
+          else
+            BuzzerSound()
+
+
+
+      if(merchant_code == 15)
+        WindowBorder(FALSE, -9.5, y+0.5, StringLength("Recruit"), 1, BORDER_FULL)
+        WindowString(WHITE, 0.0, 0.0, "Recruit")
+      else
+        WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(196)), 1, BORDER_FULL)
+        WindowString(WHITE, 0.0, 0.0, StringLanguage(196))
+
+
+    if(shop_on)
+      // Check for shop closure from walking away...
+      disx = (shop_x-32767) - binding.x
+      disy = (shop_y-32767) - binding.y
+      if(((disx*disx) + (disy*disy)) > 4.0)
+        shop_on = FALSE
+        merchant_code = 0
+        gem0 = FALSE
+        gem1 = FALSE
+        gem2 = FALSE
+        gem3 = FALSE
+        icon_pick = 224
+        icon_drag = 0
+        icon_drop = FALSE
+        ButtonSound()
+        JustifyVertical(self, TRUE)
+    SystemSet(SYS_CURRENTITEM, 0, 0, 100)
+
+
+
+
+    // Items
+    if(gem3)
+      y = y-11.75
+      WindowBorder(FALSE, -8.5, y, 17, 11, BORDER_LOW_TITLE)
+
+
+      // Draw the Trash & Equip icons...
+      RowIcon(255,14.5, 8.2)  // Quick equip slot...
+      RowIcon(254,-0.5, 8.2)  // Trash
+
+
+      // Draw the inventory icons from bottom to top...
+      x = -0.5+3.0
+      icon_index = 236
+      while(icon_index < 240)
+        RowIcon(icon_index, x, 8.2)
+        x = x+3.000
+        icon_index++
+      x = -0.5
+      icon_index = 230
+      while(icon_index < 236)
+        RowIcon(icon_index, x, 5.2)
+        x = x+3.000
+        icon_index++
+      x = -0.5
+      icon_index = 224
+      while(icon_index < 230)
+        RowIcon(icon_index, x, 2.2)
+        x = x+3.000
+        icon_index++
+
+
+      // New Money
+      StringClear(String(0))
+      StringAppend(String(0), "$", 256)
+      StringAppendNumber(String(0), money, 256)
+      WindowString(WHITE, 17-StringLength(String(0)), 0.2, String(0))
+
+
+      // Keys
+      if(keys > 0)
+        StringClear(String(0))
+        if(keys > 5)
+          // Show number
+          StringAppend(String(0), "\7x", 256)
+          StringAppendNumber(String(0), keys, 256)
+        else
+          // Show individual keys
+          c = 0
+          while(c < keys)
+            StringAppend(String(0), "\7", 256)
+            c++
+        WindowString(WHITE, 17-StringLength(String(0)), 1.2, String(0))
+
+
+
+      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(197)), 1, BORDER_FULL)
+      WindowString(WHITE, 0.0, 0.0, StringLanguage(197))
+      // Cheat button...
+      if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
+        if(ButtonImage(0, -0.5, -0.5, 6.0, 2.0, StringLanguage(198)) == 255)
+          binding.money = 1000
+          binding.keys = 20
+          binding.item00 = CHEAT_ITEM_00
+          binding.item01 = CHEAT_ITEM_01
+          binding.item02 = CHEAT_ITEM_02
+          binding.item03 = CHEAT_ITEM_03
+          binding.item04 = CHEAT_ITEM_04
+          binding.item05 = CHEAT_ITEM_05
+          binding.item06 = CHEAT_ITEM_06
+          binding.item07 = CHEAT_ITEM_07
+          binding.item08 = CHEAT_ITEM_08
+          binding.item09 = CHEAT_ITEM_09
+          binding.item10 = CHEAT_ITEM_10
+          binding.item11 = CHEAT_ITEM_11
+          binding.item12 = CHEAT_ITEM_12
+          binding.item13 = CHEAT_ITEM_13
+          binding.item14 = CHEAT_ITEM_14
+          binding.item15 = CHEAT_ITEM_15
+
+
+
+    SystemSet(SYS_CURRENTITEM, 0, 0, 200)
+
+
+    // Equipment
+    if(gem2)
+      y = y-11.75
+      WindowBorder(FALSE, -8.5, y, 17, 11, BORDER_LOW_TITLE)
+
+      WindowBorder(FALSE, -8.0, y+2.2, 7, 8, BORDER_BOX)
+      SystemSet(SYS_UINAV, UI_EQUIP_LABEL, player, 0)
+      RowIcon(242, 0.5, 1.0)
+      RowIcon(243, 3.5, 1.0)
+
+
+      SystemSet(SYS_UINAV, UI_EQUIP_LABEL, player, 1)
+      RowIcon(244, 0.5, 5.0)
+      RowIcon(245, 3.5, 5.0)
+
+
+
+
+      WindowBorder(FALSE, 0.0, y+0.2, 8, 10, BORDER_BOX)
+      if(binding.sflags & SCRIPT_ALLOW_HELM)
+        CenterString(WHITE, 2.5, 1.0, StringLanguage(201))
+        RowIcon(246, 5.0, 0.0)  // Helm
+      if(binding.sflags & SCRIPT_ALLOW_BODY)
+        CenterString(WHITE, 2.5, 4.0, StringLanguage(202))
+        RowIcon(247, 5.0, 3.0)  // Body Armor
+      if(binding.sflags & SCRIPT_ALLOW_LEGS)
+        CenterString(WHITE, 2.5, 7.0, StringLanguage(203))
+        RowIcon(248, 5.0, 6.0)  // Leggings
+
+
+      if(binding.class == CLASS_GNOME)
+        CenterString(WHITE, 4.0, 0.0, KZGEAR.Title(KZGEAR.Hat(binding)))
+      DefenseString(0.00, 9.0, binding.defedge, DAMAGE_EDGE, StringLanguage(187))
+      DefenseString(1.40, 9.0, binding.defbash, DAMAGE_BASH, StringLanguage(188))
+      DefenseString(2.80, 9.0, binding.deffire, DAMAGE_FIRE, StringLanguage(189))
+      DefenseString(4.20, 9.0, binding.defice,  DAMAGE_ICE,  StringLanguage(190))
+      DefenseString(5.60, 9.0, binding.defacid, DAMAGE_ACID, StringLanguage(191))
+      DefenseString(7.00, 9.0, binding.defvolt, DAMAGE_VOLT, StringLanguage(192))
+
+
+
+      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(204)), 1, BORDER_FULL)
+      WindowString(WHITE, 0.0, 0.0, StringLanguage(204))
+
+
+
+    SystemSet(SYS_CURRENTITEM, 0, 0, 300)
+
+
+    // Virtue
+    if(gem1)
+      y = y-7.75
+      WindowBorder(FALSE, -8.5, y, 17, 7, BORDER_LOW_TITLE)
+      Badge(binding.vircomp, 0, 0.0, 2.2)
+      Badge(binding.virdill, 1, 0.0, 3.2)
+      Badge(binding.virhono, 2, 0.0, 4.2)
+      Badge(binding.virfait, 3, 0.0, 5.2)
+      Badge(binding.vircour, 4, 0.0, 6.2)
+      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(205)), 1, BORDER_FULL)
+      WindowString(WHITE, 0.0, 0.0, StringLanguage(205))
+    SystemSet(SYS_CURRENTITEM, 0, 0, 400)
+
+
+    // Stats
+    if(gem0)
+      // Special stats window...
+      x = 1.0
+      if(binding.statpts > 0)
+        x = -0.5
+      WindowBorder(FALSE, -8.5, 0.0, 17, 8, BORDER_BOX)
+      NumberString(binding.level, -1, 52, 13, 3.0, 0.0)
+      // Stat points are next...
+      if(binding.level < 10)
+        level_xp_base = ExperienceFunction(self.binding, EXPERIENCE_GET_LEVEL_BASE, 0, FALSE)
+        level_xp_goal = ExperienceFunction(self.binding, EXPERIENCE_GET_NEEDED, 1, FALSE)
+        level_xp_current = binding.exp - level_xp_base
+        if(level_xp_current < 0)
+          level_xp_current = 0
+        NumberString(level_xp_current, level_xp_goal-level_xp_base, 53, 17, 1.0, 2.0)
+      else
+        NumberString(ExperienceFunction(self.binding, EXPERIENCE_GET_SCORE_XP, 0, FALSE), -1, 53, 17, 1.0, 2.0)
+      NumberString(binding.hits, binding.hitsmax, 50, 17, x, 3.0)
+      if(binding.class == CLASS_DRUID)
+        WindowString(WHITE, x, 4.0, "No mana")
+      else
+        NumberString(binding.mana, binding.manamax, 51, 17, x, 4.0)
+      NumberString(binding.str, -1, 59, 17, x, 5.0)
+      NumberString(binding.dex, -1, 60, 17, x, 6.0)
+      NumberString(binding.int, -1, 61, 17, x, 7.0)
+
+
+
+      if(binding.statpts > 0)
+        // Show points, and allow stat purchases...
+        statmax = 20
+        if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
+          statmax = 50
+        NumberString(binding.statpts, -1, 58, 13, 3.0, 1.0)
+        if(button2 == 255 && binding.statpts > 0)
+          button2 = 252
+          if(binding.hitsmax > 0 && binding.hitsmax < statmax)
+            binding.hits++
+            binding.hitsmax++
+            binding.statpts--
+            ButtonSound()
+          else
+            BuzzerSound()
+        if(button3 == 255 && binding.statpts > 0)
+          button3 = 252
+          if(binding.class != CLASS_DRUID && binding.manamax < statmax)
+            binding.statpts--
+            if(binding.manamax == 0 && binding.manacst > 1)
+              binding.manacst--
+            else
+              binding.mana++
+              binding.manamax++
+            ButtonSound()
+          else
+            BuzzerSound()
+        if(button4 == 255 && binding.statpts > 0)
+          button4 = 252
+          if(binding.str < statmax)
+            binding.str++
+            binding.statpts--
+            ButtonSound()
+          else
+            BuzzerSound()
+        if(button5 == 255 && binding.statpts > 0)
+          button5 = 252
+          if(binding.dex < statmax)
+            binding.dex++
+            binding.statpts--
+            ButtonSound()
+          else
+            BuzzerSound()
+        if(button6 == 255 && binding.statpts > 0)
+          button6 = 252
+          if(binding.int < statmax)
+            binding.int++
+            binding.statpts--
+            ButtonSound()
+          else
+            BuzzerSound()
+        if(joy_mode && joy_y == 0)
+          SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+        button2 = ButtonImage(button2, 15.5, 3.0, 2.0, 1.0, "+")
+        if(binding.class == CLASS_DRUID)
+          button3 = 0
+        else
+          if(binding.manamax == 0 && binding.manacst > 1)
+            StringClear(String(0))
+            StringAppendNumber(String(0), binding.manacst, 5)
+            if(joy_mode && joy_y == 1)
+              SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+            button3 = ButtonImage(button3, 15.5, 4.0, 2.0, 1.0, String(0))
+          else
+            if(joy_mode && joy_y == 1)
+              SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+            button3 = ButtonImage(button3, 15.5, 4.0, 2.0, 1.0, "+")
+        if(joy_mode && joy_y == 2)
+          SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+        button4 = ButtonImage(button4, 15.5, 5.0, 2.0, 1.0, "+")
+        if(joy_mode && joy_y == 3)
+          SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+        button5 = ButtonImage(button5, 15.5, 6.0, 2.0, 1.0, "+")
+        if(joy_mode && joy_y == 4)
+          SystemSet(SYS_UINAV, UI_MARK, self.stat02h, 1)
+        button6 = ButtonImage(button6, 15.5, 7.0, 2.0, 1.0, "+")
+        if(joy_mode && joy_y < 5)
+          DrawStatHighlight(16.5, 3.5 + joy_y, 0.7, 0.4, 0.7, timer, WHITE)
+          if(!SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS_DOWN))
+            if(joy_hit < 4)
+              if(joy_y == 0)
+                button2 = 255
+              if(joy_y == 1)
+                button3 = 255
+              if(joy_y == 2)
+                button4 = 255
+              if(joy_y == 3)
+                button5 = 255
+              if(joy_y == 4)
+                button6 = 255
+      else
+        // Joy mode stuff...
+        if(joy_mode && joy_y < 5)
+          joy_y = 5
+      if(binding.statpts == 0)
+        // Clear out buttons...
+        button2 = 0
+        button3 = 0
+        button4 = 0
+        button5 = 0
+        button6 = 0
+    else
+      // Normal bubble stats window...
+      WindowBorder(FALSE, -8.5, 0.0, 17, size, BORDER_BOX)  // 65534)
+
+
+      // Hits
+      WindowString(WHITE, 1.0, 0.0, StringLanguage(50))
+      WSTATUS.DrawStatusBar(6.5, 0.0, HITS_RED, binding.hits, binding.hitsmax, binding.hitstap, binding.pstimer)
+
+
+      // Mana
+      if(binding.manamax > 0)
+        WindowString(WHITE, 1.0, 1.0, StringLanguage(51))
+        WSTATUS.DrawStatusBar(6.5, 1.0, MANA_BLUE, binding.mana, binding.manamax, binding.manatap, FALSE)
+      if(rite_status > 0)
+        RiteHud(rite_status)
+
+
+
+
+//      y = 0.0
+
+
+      // Hits bar
+//      bubble_string = "\2"
+//      if(binding.pstimer > 0)
+//        bubble_string = "\3"
+//      if(hits_max > 0)
+//        x = 7.0
+//        c = 0
+//        WindowString(WHITE, 1.0, y, StringLanguage(50))
+//        while(c < hits)
+//          if(x > 16.5)
+//            x = 7.0
+//            y++
+//          WindowString(WHITE, x, y, bubble_string)
+//          c++
+//          x++
+//        max = hits_max - hits_tap
+//        while(c < max)
+//          if(x > 16.5)
+//            x = 7.0
+//            y++
+//          WindowString(WHITE, x, y, "\5")
+//          c++
+//          x++
+//        c = 0
+//        while(c < hits_tap)
+//          if(x > 16.5)
+//            x = 7.0
+//            y++
+//          WindowString(WHITE, x, y, "\6")
+//          c++
+//          x++
+
+
+
+//      // Mana bar
+//      if(mana_max > 0)
+//        x = 7.0
+//        y++
+//        c = 0
+//        WindowString(WHITE, 1.0, y, StringLanguage(51))
+//        while(c < mana)
+//          if(x > 16.5)
+//            x = 7.0
+//            y++
+//          WindowString(WHITE, x, y, "\4")
+//          c++
+//          x++
+//        max = mana_max - mana_tap
+//        while(c < max)
+//          if(x > 16.5)
+//            x = 7.0
+//            y++
+//          WindowString(WHITE, x, y, "\5")
+//          c++
+//          x++
+//        c = 0
+//        while(c < mana_tap)
+//          if(x > 16.5)
+//            x = 7.0
+//            y++
+//          WindowString(WHITE, x, y, "\6")
+//          c++
+//          x++
+
+
+    // !!!BAD!!!
+    // !!!BAD!!!
+    // !!!BAD!!!
+    // Draw prayer effect whammies that're left...
+    if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
+      if(binding.vflags & VIRTUE_FLAG_HITS)
+        if(ButtonImage(0, 0.0, -0.5, 10.0, 1.0, "Whammy") == 255)
+          binding.vflags = binding.vflags & (255 - VIRTUE_FLAG_HITS)
+      else
+        if(ButtonImage(0, 0.0, -0.5, 10.0, 1.0, "NoWhammy") == 255)
+          binding.vflags = binding.vflags | VIRTUE_FLAG_HITS
+      if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
+        if(ButtonImage(0, 0.0, 0.5, 10.0, 1.0, "Paying") == 255)
+          SystemSet(SYS_PAYINGCUSTOMER, 0, 0, FALSE)
+          binding.statpts = 0
+      else
+        if(ButtonImage(0, 0.0, 0.5, 10.0, 1.0, "NonPaying") == 255)
+          SystemSet(SYS_PAYINGCUSTOMER, 0, 0, TRUE)
+      if(ButtonImage(0, 0.0, 1.5, 10.0, 1.0, "Splash") == 255)
+        Spawn(WINDOW, 200.0, 150.0, 1.0, "FILE:WSPLASH.RUN")
+    // !!!BAD!!!
+    // !!!BAD!!!
+    // !!!BAD!!!
+
+
+
+    // Gemstones...  In corner of either stats window...
+    SystemSet(SYS_CURRENTITEM, 0, 0, 500)
+
+
+    // Stats Switch Image
+    c = 0
+    if(gem0 || (binding.statpts > 0 && timer & 64))
+      c = WindowImage(-0.6, -0.6, 1.0, 1.0, "FILE:=WINGEMG.RGB", NULL, 0)
+    else
+      c = WindowImage(-0.6, -0.6, 1.0, 1.0, "FILE:=WINGEMR.RGB", NULL, 0)
+    if(c == 255) 
+      gem0 = (gem0+1)&1
+      ButtonSound()
+      if(gem0 == FALSE)
+        joy_mode = FALSE
+        SystemSet(SYS_LOCALPLAYERINPUT, player, 0, TRUE)
+
+ 
+    // Virtue Switch Image
+    c = 0
+    if(gem1)
+      c = WindowImage(-0.6, 0.2, 1.0, 1.0, "FILE:=WINGEMG.RGB", NULL, 0)
+    else
+      c = WindowImage(-0.6, 0.2, 1.0, 1.0, "FILE:=WINGEMR.RGB", NULL, 0)
+    if(c == 255) 
+      gem1 = (gem1+1)&1
+      ButtonSound()
+
+
+    // Equipment Switch Image
+    c = 0
+    if(gem2)
+      c = WindowImage(-0.6, 1.0, 1.0, 1.0, "FILE:=WINGEMG.RGB", NULL, 0)
+    else
+      c = WindowImage(-0.6, 1.0, 1.0, 1.0, "FILE:=WINGEMR.RGB", NULL, 0)
+    if(c == 255) 
+      gem2 = (gem2+1)&1
+      ButtonSound()
+
+
+    // Items Switch Image
+    c = 0
+    if(gem3 || (shop_on > 0 && timer & 64))
+      c = WindowImage(-0.6, 1.8, 1.0, 1.0, "FILE:=WINGEMG.RGB", NULL, 0)
+    else
+      c = WindowImage(-0.6, 1.8, 1.0, 1.0, "FILE:=WINGEMR.RGB", NULL, 0)
+    if(c == 255) 
+      gem3 = (gem3+1)&1
+      ButtonSound()
+      if(gem3 == FALSE)
+        joy_mode = FALSE
+        SystemSet(SYS_LOCALPLAYERINPUT, player, 0, TRUE)
+
+
+
+
+    // Do the special drag/drop stuff...
+    SpecialDragDropStuff()
+
+
+
+
+    // Hunger indicator...
+    if(binding.food < 7650 && binding.food > 0)
+      blue_green = 255
+      alpha = 255
+      if(binding.food < 2550)
+        blue_green = 255 * (sin((52+(binding.food<<1)) % 180))
+      else
+        alpha = (5100-(binding.food-2550))/20
+      blue_green = (255 << 16) | (blue_green << 8) | (blue_green)
+
+
+      DrawOverlay(6.5 - (0.5 * StringLength(name)), -2.5, timer<<1, "FILE:=OHUNGER.RGB", alpha, blue_green, 1.5)
+      DrawOverlay(8.5 + (0.5 * StringLength(name)), -2.5, timer<<1, "FILE:=OHUNGER.RGB", alpha, blue_green, 1.5)
+
+    if(binding.class == CLASS_GNOME && !gem0 && !gem3)
+      if(SystemGet(SYS_TINKERWHEEL, self.binding, 0) >= 0)
+        KZWHEEL.Draw(self, binding, player)
+    if(binding.class == CLASS_HEALER && !gem0 && !gem3)
+      KZPRITES.Draw(self, binding)
+    if(binding.class == CLASS_DRUID && !gem0 && !gem3)
+      KZDRUID.Draw(self, binding)
+    if(gem3 && SystemGet(SYS_ITEMSLOT, self, 31) != ITEM_NONE)
+      if(MeleeBase(SystemGet(SYS_ITEMSLOT, self, 31)))
+        DrawWeaponPreview(binding, SystemGet(SYS_ITEMSLOT, self, 31), compare_hands, ypos+0.15)
+      else
+        if(RangedFamily(SystemGet(SYS_ITEMSLOT, self, 31)))
+          DrawRangedPreview(binding, SystemGet(SYS_ITEMSLOT, self, 31), compare_hands, ypos+0.15)
+        else
+          DrawArmorPreview(binding, SystemGet(SYS_ITEMSLOT, self, 31), ypos+0.15)
+    if(joy_mode)
+      // The list covers the panel that does not hold the item...
+      y = ypos-11.75
+      if(shop_on && gem3)
+        y = y-7.75
+      if(gem2 && gem3 && KZBAG.Note(self, 1) < 240)
+        y = y-11.75
+      KZBAG.Route(self, binding, ypos+0.15)
+      KZBAG.Popup(self, binding, y)
+    KZBAG.Help(self, binding)
+    if(recruit_near && !shop_on && !joy_mode)
+      WindowBorder(FALSE, -8.5, -3.9, 17, 1.2, BORDER_BOX)
+      if(SystemGet(SYS_UINAV, UI_ONLINE, player) == 2)
+        MockText(8.5, 0.58, "Recruit Companions [Menu]")
+      else
+        MockText(8.5, 0.58, "Recruit Companions [Items]")
+    timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)*900
+
+//-----------------------------------------------------------------------
+
+int RiteHud(int info)
+  int charges, seconds
+  charges = info & 3
+  seconds = info >> 2
+  if(charges)
+    WindowMegaImage(0.65,1.95,1.65,1.95,1.65,2.95,0.65,2.95,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=KPWARD.RGB")
+    StringClear(String(0))
+    StringAppendNumber(String(0),charges,12)
+    WindowString(WHITE,1.9,2.0,String(0))
+  if(seconds)
+    WindowMegaImage(4.15,1.95,5.15,1.95,5.15,2.95,4.15,2.95,0.0,0.0,1.0,1.0,WHITE,ALPHA_NONE,"FILE:=KPBLES.RGB")
+    StringClear(String(0))
+    StringAppendNumber(String(0),seconds,12)
+    StringAppend(String(0),"s",12)
+    WindowString(WHITE,5.4,2.0,String(0))
+  return TRUE

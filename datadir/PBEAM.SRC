@@ -1,0 +1,188 @@
+//-----------------------------------------------------------------------
+int Effect(float vx, float vy, float vz, float zadd, float size, int color, int dtype, int damage, int wound, int owner_index, int special_flags)
+  int child, owner
+
+  child = NULL
+  owner = FindByIndex(owner_index)
+  if(owner)
+    child = Spawn(PARTICLE, owner.x, owner.y, owner.z+zadd, 0)
+    if(child)
+      child.owner = owner_index
+      child.team = owner.team
+      child.vx = vx
+      child.vy = vy
+      child.vz = vz
+      child.flags = PART_SPIN_ON | PART_FAST_ON | PART_WALL_COLLISION_ON | PART_CHAR_COLLISION_ON | PART_IGNORE_INTIMER
+      child.image = NULL
+      child.length = size
+      child.width = 1.0
+      child.colsize = 0.0
+      child.misc3 = special_flags
+      child.misc4 = TRUE // Allow deflection
+      child.trail = 255
+      child.misc5 = dtype
+      child.misc6 = damage
+      child.misc7 = wound
+      child.red = (color>>16)&255
+      child.green = (color>>8)&255
+      child.blue = (color)&255
+      child.alpha = 0
+      child.evtimer = 300
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, child, owner, subspawn, smokespawn, target, drain_amount, defwoun, volume
+  float angle, vx, vy
+  self = FindSelf()
+
+
+  subspawn = FALSE
+  smokespawn = FALSE
+  if(self.event == EVENT_DEFLECTED)
+    target = FindTarget()
+    subspawn = TRUE
+    smokespawn = TRUE
+  if(self.event == EVENT_TIMER)
+    subspawn = TRUE
+  if(self.event == EVENT_BLOCKED)
+    PSPARK.Effect(self.x, self.y, self.z, RollDice(1, 4)>>2, 4)
+    smokespawn = TRUE
+    subspawn = TRUE
+    target = FindTarget()
+    if(target)
+      target.vx = 0.0
+      target.vy = 0.0
+    if((SystemGet(SYS_MAINGAMEFRAME, 0, 0) & 7) == 0)
+      volume = self.length * 128.0
+      if(volume > 255)
+        volume = 255
+      PlaySound("FILE:-BEAM.RAW", 245+RollDice(1,20), volume)
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_CHARACTER || self.event == EVENT_HIT_WATER)
+    if((SystemGet(SYS_MAINGAMEFRAME, 0, 0) & 7) == 0)
+      volume = self.length * 128.0
+      if(volume > 255)
+        volume = 255
+      PlaySound("FILE:-BEAM.RAW", 245+RollDice(1,20), volume)
+    smokespawn = TRUE
+    subspawn = TRUE
+    if(self.event == EVENT_HIT_CHARACTER)
+      target = FindTarget()
+      if(target)
+        if(target.intimer == 0)
+          defwoun = target.defwoun
+          if(self.misc3 & SPECIAL_FLAG_INVERT_DEFWOUN)
+            if(target.defwoun < 128)
+              target.defwoun = -target.defwoun
+          if(self.misc3 & SPECIAL_FLAG_DRAIN)
+            drain_amount = target.hits
+          if(self.misc6 > 0 || self.misc7 > 0)
+            DamageTarget(self.misc5, self.misc6, self.misc7)
+          // Undo damage inversion...
+          target.defwoun = defwoun
+          if(self.misc3 & SPECIAL_FLAG_DRAIN)
+            if(!(target.flags & CHAR_NO_BACKSTAB))
+              drain_amount = drain_amount - target.hits
+              owner = FindOwner()
+              if(drain_amount > 0 && owner)
+                owner.hits = owner.hits + drain_amount
+                if(owner.hits > (owner.hitsmax-owner.hitstap))
+                  drain_amount = drain_amount - (owner.hits - (owner.hitsmax-owner.hitstap))
+                  owner.hits = (owner.hitsmax-owner.hitstap)
+                // Spawn the heal number particle...
+                if(drain_amount > 0)
+                  child = Spawn(PARTICLE, owner.x, owner.y, owner.z + (owner.height - 1), "FILE:PNUMBER.RUN") 
+                  if(child)
+                    child.number = drain_amount
+          if(self.misc3 & SPECIAL_FLAG_POISON)
+            STANDARD.PoisonCharacter(self.target, self.owner, 600)
+          if(self.misc3 & SPECIAL_FLAG_PETRIFY)
+            STANDARD.PetrifyCharacter(self.target, self.owner, 600)
+          if(self.misc5 == DAMAGE_FIRE && (self.misc6 > 0 || self.misc7 > 0))
+            // Catch the target on fire...
+            if(target.combo < 2)
+              // Don't want too many burny particles...
+              PBURNING.Effect(target, 4, self.owner)
+
+
+    else
+      self.x = self.x - self.vx
+      self.y = self.y - self.vy
+      self.z = self.z - self.vz
+      if(self.event == EVENT_HIT_WATER)
+        PRIPPLE.Effect(self.x, self.y, self.length, 0.10, 40, 40)
+
+
+
+
+
+  if(smokespawn)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    vx = sin(angle)*0.05
+    vy = sin(90.0+angle)*0.05
+    PSMOKE.Effect(self.x, self.y, self.z, vx, vy, 0.2, self.length, 0.95, TRUE, (self.red<<16) | (self.green<<8) | (self.blue), 180, 30)
+    child = PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, self.length*2.0, 255, 150, "FILE:LITESPRK.RGB")
+    if(child)
+      child.flags = PART_SPIN_ON
+      child.red = self.red
+      child.green = self.green
+      child.blue = self.blue
+      PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, self.length, 255, 150, "FILE:LITESPRK.RGB")
+
+
+
+  if(subspawn)
+    owner = FindOwner()
+    if(owner)
+      child = Spawn(PARTICLE, self.x, self.y, self.z, 0)
+      if(child)
+        child.lastx = self.lastx
+        child.lasty = self.lasty
+        child.lastz = self.lastz
+        child.image = "FILE:LITEBEAM.RGB"
+        child.length = 1.0
+        child.width = self.length
+        child.red = self.red
+        child.green = self.green
+        child.blue = self.blue
+        child.alpha = 255
+        child.trail = 255
+        child.timer = 1
+        if(child > self)
+          child.timer++
+      child = Spawn(PARTICLE, self.x, self.y, self.z, 0)
+      if(child)
+        child.lastx = self.lastx
+        child.lasty = self.lasty
+        child.lastz = self.lastz
+        child.image = "FILE:LITEBEAM.RGB"
+        child.length = 1.0
+        child.width = 0.5*self.length
+        child.flags = PART_LIGHT_ON
+        child.alpha = 128
+        child.trail = 255
+        child.timer = 1
+        if(child > self)
+          child.timer++
+    if(self.event == EVENT_DEFLECTED)
+      if(DEFLECT.Event(2, 1.0, FALSE))
+        if(self.misc4)
+          owner = FindOwner()
+          if(owner)
+            child = Effect(self.vx, self.vy, self.vz, 0.0, self.length, (self.red<<16) | (self.green<<8) | self.blue, self.misc5, self.misc6, self.misc7, self.owner, self.misc3)
+            if(child)
+              child.x = self.x
+              child.y = self.y
+              child.z = self.z
+              child.lastx = self.x
+              child.lasty = self.y
+              child.lastz = self.z
+              child.misc4 = FALSE // Don't allow deflection
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+

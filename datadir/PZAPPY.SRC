@@ -1,0 +1,244 @@
+//-----------------------------------------------------------------------
+int TrailEffect()
+  int child, self
+  float offx, offy, angle
+
+
+  // Spawn a trail particle...
+  self = FindSelf()
+  child = Spawn(PARTICLE, self.x, self.y, self.z, 0)
+  if(child)
+    child.vx = 0.0
+    child.vy = 0.0
+    child.vz = 0.0
+    child.lastx = self.lastx
+    child.lasty = self.lasty
+    child.lastz = self.lastz
+    child.flags = PART_LIGHT_ON
+    if(RollDice(1, 10) < 5)
+      child.image = "FILE:ZAPPY1.RGB"
+    else
+      child.image = "FILE:ZAPPY2.RGB"
+    child.misc5 = RollDice(1, 10)
+    child.misc6 = self.misc4        // Time before poof
+    child.trail = 255
+    child.length = 1.05
+    child.width = self.misc7*0.005
+    child.colsize = child.width*2.0
+    if(self.misc5 == 0)
+      // Damage particle is bright...
+      child.alpha = (self.misc7+255)>>1
+    else
+      // Other ones are dim...
+      child.alpha = (self.misc7+255)>>2
+    child.timer = 1
+
+    // Trail particle remembers who it connects to...
+    child.target = self.target
+
+    // Attack particle remembers the last trail particle it spawned...
+    self.target = FindIndex(child)
+
+
+
+  // Occasional ember particles
+  if((RollDice(1, 256) & 7) == 0 && self.misc4 > 0)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    offx = sin(angle)
+    offy = sin(90.0+angle)
+    PEMBER.Effect(self.x, self.y, self.z, offx*0.025, offy*0.025, 0.0, (self.misc7+64)*0.005, (self.misc7+256)>>1, 80/self.misc4, "FILE:ZAPPY1.RGB")
+
+//-----------------------------------------------------------------------
+int ShotEffect(float x, float y, float z, float vx, float vy, float vz, int owner_index, int charge)
+  int child, owner, i, count
+  float scale
+
+
+  // Make sure owner is valid
+  owner = FindByIndex(owner_index)
+  if(owner)
+    // Attack particles...
+    PlaySound("FILE:-SHOCK.RAW", 245+RollDice(1, 20), ((charge*3) + 255)>>2)
+
+
+    i = 0
+    count = 4
+    while(i < count)
+      child = Spawn(PARTICLE, x, y, z, 0)
+      if(child)
+        child.vx = vx
+        child.vy = vy
+        child.vz = vz
+        child.length = (charge * 0.02) + 2.0
+        child.width = child.length
+        child.image = NULL
+        child.flags = PART_LIGHT_ON | PART_WALL_COLLISION_ON
+        if(i == 0)
+          child.flags = child.flags | PART_CHAR_COLLISION_ON
+          child.team = owner.team
+          child.owner = owner_index
+        else
+          scale = ((RollDice(1, 100) * 0.01) + 0.5)
+          child.vx = child.vx*scale
+          child.vy = child.vy*scale
+          child.vz = child.vz*scale
+        child.misc4 = 20      // Length of trail
+        child.misc5 = i       // Particle number...
+        child.misc6 = 128     // Time before poof...
+        child.misc7 = charge
+        child.evtimer = 1
+        child.target = 65535  // Remember last trail particle spawned...
+      i++
+
+
+
+//-----------------------------------------------------------------------
+int ChargeEffect(float x, float y, float z, int charge)
+  int child
+  float offx, offy, angle
+
+
+  // Big charge ball...
+  PCHARGE.BallEffect(x, y, z, charge, "FILE:ZAPPY0.RGB")
+
+
+  // Spikes from big charge ball...
+  PCHARGE.SpikeEffect(x, y, z, charge, "FILE:ZAPPY1.RGB")
+
+
+  // Occasional ember particles
+  if((RollDice(1, 256) & 7) == 0)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    offx = sin(angle)
+    offy = sin(90.0+angle)
+    PEMBER.Effect(x, y, z, offx*0.025, offy*0.025, 0.05, 0.50, charge, 2, "FILE:ZAPPY1.RGB")
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, target
+  float vx, water_level
+
+
+  // Shot update
+  self = FindSelf()
+  if(DEFLECT.Event(80 + self.misc7, 1.0, TRUE))
+    return TRUE
+
+
+  if(self.event == EVENT_SPAWNED_IN_WATER)
+    PDROWN.Effect(self.x, self.y, self.z, 2)
+    GoPoof(POOF_SELF)
+
+
+  if(self.event == EVENT_TIMER)
+    if(self.misc6 == 0)
+      GoPoof(POOF_SELF)
+    self.misc6--
+    TrailEffect()
+    if(self.misc5 > 0)
+      if(self.misc5 < 2)
+        // Erratic stream...  Only one...
+        self.vx = self.vx+((RollDice(1, 100)*0.01)-0.5)
+        self.vy = self.vy+((RollDice(1, 100)*0.01)-0.5)
+        self.vz = self.vz+((RollDice(1, 100)*0.01)-0.5)
+      else
+        // Semi-erratic streams...
+        self.vx = self.vx+((RollDice(1, 100)*0.001)-0.05)
+        self.vy = self.vy+((RollDice(1, 100)*0.001)-0.05)
+        self.vz = self.vz+((RollDice(1, 100)*0.001)-0.05)
+      water_level = RoomWaterLevel()
+      if(self.z < water_level)
+        self.z = water_level
+        if(self.vz < 0.0)
+          self.vz = -0.5*self.vz
+    self.evtimer = 1
+    return 0
+  if(self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WALL)
+    PEMBER.Effect(self.lastx, self.lasty, self.lastz, 0.0, 0.0, 0.0, (0.02*self.misc7)+0.5, (self.misc7+256)>>1, 10, "FILE:ZAPPY0.RGB")
+  if(self.event == EVENT_HIT_FLOOR)
+    // Grounded...
+    GoPoof(POOF_SELF)
+  if(self.event == EVENT_HIT_WALL)
+    if(self.misc6 < 32)
+      GoPoof(POOF_SELF)
+    self.misc6 = 16
+    self.vx = self.vx*-0.5
+    self.vy = self.vy*-0.5
+    self.vz = self.vz - 0.5 
+    if(RollDice(1, 100) < 50)
+      vx = self.vx
+      self.vx = self.vy
+      self.vy = vx
+    self.x = self.lastx
+    self.y = self.lasty
+
+
+  if(self.event == EVENT_HIT_CHARACTER || self.event == EVENT_BLOCKED)
+    // Damage target...  Blocking prevents most damage...
+    target = FindTarget()
+    if(target)
+      if(self.event == EVENT_BLOCKED)
+        DamageTarget(DAMAGE_VOLT, (self.misc7>>6), 0)
+      else
+        DamageTarget(DAMAGE_VOLT, (self.misc7>>5)+1, 0)
+
+
+      // Zaps carried through water...
+      if(target.flags & CHAR_IN_WATER)
+        if(RoomWaterType() == WATER_TYPE_WATER)
+          PELECTRO.Effect(target.x, target.y, self.owner)
+
+
+
+
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, target
+  float x, y, z, distance
+
+  // Trail update
+  self = FindSelf()
+  if(self.misc6 < 1)
+    GoPoof(POOF_SELF)
+  self.misc6--
+  self.width = self.colsize * ((RollDice(1, 100)*0.01)+0.5)
+  self.timer = 1
+
+  // Flip image left & right for cheesy animation...
+  if(RollDice(1, 10) == 1)
+    self.colsize = -self.colsize
+  self.colsize = self.colsize*0.95
+
+
+  // Change actual image file for a little more animation...
+  self.misc5--
+  if(self.misc5 == 0)
+    self.misc5 = RollDice(1, 10)
+    if(RollDice(1, 10) < 5)
+      self.image = "FILE:ZAPPY1.RGB"
+    else
+      self.image = "FILE:ZAPPY2.RGB"
+
+
+  // Shuffle around the points of the lightning ray...
+  target = FindParticle(self.target)
+  if(target)
+    x = self.lastx-target.x
+    y = self.lasty-target.y
+    z = self.lastz-target.z
+    distance = x*x + y*y + z*z
+    if(distance < 1.0)
+      self.lastx = self.lastx+((RollDice(1, 100)*0.005)-0.25)
+      self.lasty = self.lasty+((RollDice(1, 100)*0.005)-0.25)
+      self.lastz = self.lastz+((RollDice(1, 100)*0.005)-0.25)
+      target.x = self.lastx
+      target.y = self.lasty
+      target.z = self.lastz
+
+
+
+//-----------------------------------------------------------------------
+

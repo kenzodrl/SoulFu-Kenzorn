@@ -1,0 +1,207 @@
+//-----------------------------------------------------------------------
+int Effect(int type, float x, float y, float z)
+  int child
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.flags = PART_SPIN_ON
+    SystemSet(SYS_ITEMSLOT, child, 75, type)
+    child.image = NULL
+    child.length = 0.0
+    child.width = 0.0
+    child.timer = 1
+    child.evtimer = 20
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, owner, charge, dex, child, spell
+  float vx, vy, vz, x, y
+
+  self = FindSelf()
+  spell = SystemGet(SYS_ITEMSLOT, self, 75)
+  if(self.event == EVENT_TIMER)
+    owner = FindOwner()
+    if(owner)
+      dex = owner.dex
+      if(dex > 50)
+        dex = 50
+      charge = 50
+      if(owner.int > 10)
+        charge = 50 + ((owner.int-10)*5)
+        if(charge > 255)
+          charge = 255
+
+
+      // Do the final delayed effect based on type...
+      if(spell == ITEM_SPELL_POISON_CLOUD)
+        AutoAim(0.50, 0.50, owner.spin, owner.team, dex, 8192 + (dex*164), AUTOAIM_CRUNCH)
+        vx = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_X)
+        vy = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Y)
+        vz = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Z)+0.05
+        PPSNBALL.ShotEffect(self.x, self.y, self.z, vx, vy, vz, self.owner, charge)
+      if(spell == ITEM_SPELL_MISSILE)
+        AutoAim(0.50, 0.0, owner.spin, owner.team, dex, 8192 + (dex*164), AUTOAIM_CRUNCH)
+        vx = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_X)
+        vy = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Y)
+        vz = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Z)
+        PMISSILE.ShotEffect(self.x, self.y, self.z, vx, vy, vz, self.owner, charge, "FILE:SPARK5.RGB", "FILE:SPARK6.RGB")
+      if(spell == ITEM_SPELL_KNOCK)
+        vx = owner.frontx*0.5
+        vy = owner.fronty*0.5
+        vz = 0.0
+        PKNOCK.ShotEffect(self.x, self.y, self.z, vx, vy, vz, self.owner, charge)
+      if(spell == ITEM_SPELL_LIGHTNING_BOLT)
+        AutoAim(5.0, 5.0, owner.spin, owner.team, dex, 8192 + (dex*164), AUTOAIM_CRUNCH)
+        vx = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_X)
+        vy = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Y)
+        vz = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Z)
+        PZAPPY.ShotEffect(self.x, self.y, self.z, vx, vy, vz, self.owner, charge)
+      if(spell == ITEM_SPELL_FIREBALL)
+        AutoAim(0.50, 0.50, owner.spin, owner.team, dex, 8192 + (dex*164), AUTOAIM_CRUNCH)
+        vx = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_X)
+        vy = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Y)
+        vz = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Z)+0.05
+        PFIRBALL.ShotEffect(self.x, self.y, self.z, vx, vy, vz, self.owner, charge)
+      if(spell == ITEM_SPELL_ICEBALL)
+        AutoAim(0.50, 0.50, owner.spin, owner.team, dex, 8192 + (dex*164), AUTOAIM_CRUNCH)
+        vx = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_X)
+        vy = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Y)
+        vz = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Z)+0.05
+        PICEBALL.ShotEffect(self.x, self.y, self.z, vx, vy, vz, self.owner, charge)
+      if(spell == ITEM_SPELL_FLAME_WALL)
+        x = owner.x + (owner.frontx*5.0)
+        y = owner.y + (owner.fronty*5.0)
+        PFWALL.Effect(x, y, owner.z, 10.0, owner.spin, 8, self.owner, charge, (charge>>5)+1, TRUE)
+      if(spell == ITEM_SPELL_ENTANGLE)
+        x = owner.x + (owner.frontx*5.0)
+        y = owner.y + (owner.fronty*5.0)
+        PTANGLE.Effect(x, y, owner, charge)
+      if(spell == ITEM_SPELL_LUCK)
+        ILUCK.LuckEffect(owner)
+      if(spell == ITEM_SPELL_MAPPING)
+        IMAPPING.RevealEffect(owner)
+
+
+    // Get rid of the delay particle...
+    PSPARK.Effect(self.x, self.y, self.z, 10, 5)
+    GoPoof(POOF_SELF)
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, owner, charge, pitch, volume, spell
+
+
+  self = FindSelf()
+  spell = SystemGet(SYS_ITEMSLOT, self, 75)
+  owner = FindOwner()
+  if(owner)
+    // Update the delay particle's position
+    self.x = owner.x + (owner.frontx*2.0)
+    self.y = owner.y + (owner.fronty*2.0)
+    self.z = owner.z + (owner.height*0.5)
+    self.timer = 1
+
+
+    // Determine the charge...
+    charge = 50
+    if(owner.int > 10)
+      charge = 50 + ((owner.int-10)*5)
+      if(charge > 255)
+        charge = 255
+    volume = charge
+    charge = charge * (20-self.evtimer) / 20
+
+
+
+    // Do the sound effect...
+    if(self.evtimer == 19)
+      pitch = 250 + RollDice(1, 10)
+      if(spell != ITEM_SPELL_LIGHTNING_BOLT && spell != ITEM_SPELL_FIREBALL && spell != ITEM_SPELL_ICEBALL && spell != ITEM_SPELL_POISON_CLOUD)
+        if(spell == ITEM_SPELL_ANIMATE_DEAD)
+          PlaySound("FILE:-SPELL02.RAW", pitch, volume)
+        else
+          if(spell == ITEM_SPELL_ENCHANT || spell == ITEM_SPELL_FLAME_BRAND || spell == ITEM_SPELL_ICE_BRAND || spell == ITEM_SPELL_LEVITATE || spell == ITEM_SPELL_HASTE || spell == ITEM_SPELL_DEFLECT || spell == ITEM_SPELL_DISENCHANT)
+            if(spell == ITEM_SPELL_DISENCHANT)
+              pitch = pitch-64
+            PlaySound("FILE:-SPELL01.RAW", pitch, volume)
+          else
+            if(spell == ITEM_SPELL_FLAME_WALL)
+              PlaySound("FILE:-SPELL03.RAW", pitch, volume)
+            else
+              if(spell == ITEM_SPELL_KNOCK)
+                PlaySound("FILE:-KNOCK.RAW", pitch, volume)
+              else
+                PlaySound("FILE:-SPELL00.RAW", pitch, volume)
+
+
+
+    // Give us some sparklies too...
+    if(spell == ITEM_SPELL_POISON_CLOUD)
+      PPSNBALL.ChargeEffect(self.x, self.y, self.z, charge)
+      return 0
+    if(spell == ITEM_SPELL_MISSILE)
+      PMISSILE.ChargeEffect(self.x, self.y, self.z, charge, "FILE:SPARK6.RGB")
+      return 0
+    if(spell == ITEM_SPELL_KNOCK)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:SPARK2.RGB", TRUE, charge)
+      return 0
+    if(spell == ITEM_SPELL_LIGHTNING_BOLT)
+      PZAPPY.ChargeEffect(self.x, self.y, self.z, charge)
+      return 0
+    if(spell == ITEM_SPELL_FIREBALL)
+      PFIRBALL.ChargeEffect(self.x, self.y, self.z, charge)
+      return 0
+    if(spell == ITEM_SPELL_ICEBALL)
+      PICEBALL.ChargeEffect(self.x, self.y, self.z, charge)
+      return 0
+    if(spell == ITEM_SPELL_FLAME_WALL)
+      PFIRBALL.ChargeEffect(self.x, self.y, self.z, charge)
+      return 0
+    if(spell == ITEM_SPELL_ENTANGLE)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:POISON0.RGB", FALSE, charge)
+      return 0
+    if(spell == ITEM_SPELL_LUCK)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:SPARK10.RGB", FALSE, charge)
+      return 0
+    if(spell == ITEM_SPELL_MAPPING)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:SPARK11.RGB", FALSE, charge)
+      return 0
+
+
+
+    // Spells that just use PDELAY for the casting effect...
+    if(spell == ITEM_SPELL_INVISIBILITY)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:SPARK3.RGB", FALSE, charge)
+      return 0
+    if(spell == ITEM_SPELL_HASTE)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:SPARK6.RGB", FALSE, charge)
+      return 0
+    if(spell == ITEM_SPELL_DISENCHANT)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:LITESPRK.RGB", FALSE, charge)
+      return 0
+    if(spell == ITEM_SPELL_PETRIFY)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:LITESPRK.RGB", TRUE, charge)
+      return 0
+    if(spell == ITEM_SPELL_ENCHANT)
+      PZAPPY.ChargeEffect(self.x, self.y, self.z, charge)
+      return 0
+    if(spell == ITEM_SPELL_MORPH)
+      STANDARD.ChargeEffect(self.x, self.y, self.z, "FILE:POISON1.RGB", FALSE, charge)
+      return 0
+    if(spell == ITEM_SPELL_FLAME_BRAND)
+      PFIRBALL.ChargeEffect(self.x, self.y, self.z, charge)
+      return 0
+    if(spell == ITEM_SPELL_ICE_BRAND)
+      PICEBALL.ChargeEffect(self.x, self.y, self.z, charge)
+      return 0
+
+
+    // Default charge effect
+    PCOLLECT.Effect(self.x, self.y, self.z, 0.1, 0.1*self.evtimer, 5, charge)
+
+
+//-----------------------------------------------------------------------
+
+

@@ -1,0 +1,151 @@
+#define SMOKE_COLOR (128)
+
+//-----------------------------------------------------------------------
+int TrailEffect(float x, float y, float z, int charge)
+  int child
+  float offx, offy, angle
+  float scale
+
+
+  // General scale for smoke and ember velocities...
+  scale = charge * 0.001
+
+
+  // Trail fire particles
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.flags = PART_LIGHT_ON | PART_SPIN_ON
+    child.image = "FILE:FIRE1.RGB"
+    child.length = (charge * 0.010) + 0.15
+    child.width = child.length
+    child.vspin = (RollDice(1, 200)-100)<<5
+    child.spin = RollDice(1, 256)<<8
+    child.alpha = (charge+256)>>1
+    child.timer = 1
+
+
+  // Smoke particles...
+  angle = ((RollDice(1, 256) * 360) >> 8)
+  offx = sin(angle)*scale
+  offy = sin(90.0+angle)*scale
+  PSMOKE.Effect(x+offx, y+offy, z, offx*0.05, offy*0.05, 0.0, (charge * 0.010) + 1.0, 0.95, TRUE, SMOKE_COLOR, (charge+256)>>1, (charge+256)/10)
+
+
+  // Occasional ember particles
+  if((RollDice(1, 256) & 7) == 0)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    offx = sin(angle)*scale
+    offy = sin(90.0+angle)*scale
+    PEMBER.Effect(x, y, z, offx*0.1, offy*0.1, 0.05, 0.75, charge, 2, "FILE:FIRE2.RGB")
+
+
+//-----------------------------------------------------------------------
+int ShotEffect(float x, float y, float z, float vx, float vy, float vz, int owner_index, int charge)
+  int child, owner
+
+
+  // Make sure owner is valid
+  owner = FindByIndex(owner_index)
+  if(owner)
+    PlaySound("FILE:-SPELL03.RAW", 245+RollDice(1, 20), ((charge*3) + 255)>>2)
+
+
+    // Attack particle...
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      child.vx = vx
+      child.vy = vy
+      child.vz = vz
+      child.image = "FILE:FIRE0.RGB"
+      child.flags = PART_LIGHT_ON | PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_CHAR_COLLISION_ON
+      child.misc6 = charge
+      child.length = (charge * 0.010) + 0.1
+      child.width = child.length
+      child.vspin = 6100
+      child.spin = RollDice(1, 256)<<8
+      child.alpha = 255
+      child.evtimer = 1
+      child.team = owner.team
+      child.owner = owner_index
+
+
+//-----------------------------------------------------------------------
+int ChargeEffect(float x, float y, float z, int charge)
+  int child
+  float offx, offy, angle
+
+
+  // Big charge ball...
+  PCHARGE.BallEffect(x, y, z, charge, "FILE:FIRE0.RGB")
+
+
+  // Spikes from big charge ball...
+  PCHARGE.SpikeEffect(x, y, z, charge, "FILE:FIRE2.RGB")
+
+
+  // Smoke particles that fall from mouth while button is held...
+  angle = ((RollDice(1, 256) * 360) >> 8)
+  offx = sin(angle)
+  offy = sin(90.0+angle)
+  PSMOKE.Effect(x+offx*0.25, y+offy*0.25, z, offx*0.025, offy*0.025, -0.05, (charge*0.012) + 0.50, 0.025, FALSE, SMOKE_COLOR, charge, charge/20)
+
+
+  // Occasional ember particles
+  if((RollDice(1, 256) & 7) == 0)
+    angle = ((RollDice(1, 256) * 360) >> 8)
+    offx = sin(angle)
+    offy = sin(90.0+angle)
+    PEMBER.Effect(x, y, z, offx*0.025, offy*0.025, 0.05, 0.50, charge, 2, "FILE:FIRE2.RGB")
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+
+
+  // Shot update
+  self = FindSelf()
+  if(DEFLECT.Event(self.misc6 + 80, 1.0, TRUE))
+    return TRUE
+  if(self.event == EVENT_TIMER)
+    TrailEffect(self.x, self.y, self.z, self.misc6)
+    self.evtimer = 1
+    self.vz = self.vz - 0.004
+    return 0
+
+
+  if(self.event == EVENT_SPAWNED_IN_WATER)
+    PDROWN.Effect(self.x, self.y, self.z, 10)
+    GoPoof(POOF_SELF)
+
+
+  if(self.event == EVENT_HIT_WATER)
+    PSPLASH.Effect(self.x, self.y, 0.5)
+    self.event = EVENT_HIT_FLOOR
+
+
+
+  if(self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_CHARACTER || self.event == EVENT_BLOCKED)
+    // Explosion effect...
+    PEXPLODE.Effect(self.x, self.y, self.z, 0.0, 0.0, (0.013*self.misc6)+0.025, DAMAGE_FIRE, (self.misc6>>5), 1, self.owner, self.team, "FILE:FIRE1.RGB", SMOKE_COLOR, self.misc6)
+    PSPARK.Effect(self.lastx, self.lasty, self.lastz, 8, 7)
+    GoPoof(POOF_SELF)
+
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+
+  // Trail update
+  self = FindSelf()
+  if(self.alpha < 9)
+    GoPoof(POOF_SELF)
+  self.alpha = self.alpha - 8
+  self.timer = 1
+  self.width = self.width * 0.9
+  self.length = self.width
+
+//-----------------------------------------------------------------------
+

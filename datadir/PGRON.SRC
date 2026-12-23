@@ -1,0 +1,76 @@
+// Gronnade particle...
+#define hit_count   self.misc7
+#define SMOKE_COLOR (128)
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float vx, float vy, float vz)
+  int child
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.image = "FILE:=KP3.RGB"
+    child.vx = vx
+    child.vy = vy
+    child.vz = vz
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, damage, wound
+
+
+  // Explode
+  self = FindSelf()
+  damage = 2+RollDice(1, 3)
+  wound = 3
+  if(self.team != TEAM_GOOD)
+    damage--
+    wound = 1
+  PSPARK.Effect(self.x, self.y, self.z, 8, 7)
+  PEXPLODE.Effect(self.lastx, self.lasty, self.lastz, 0.0, 0.0, 2.3, DAMAGE_FIRE, damage, wound, self.owner, self.team, "FILE:FIRE1.RGB", SMOKE_COLOR, 180)
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR)
+    self.x = self.lastx
+    self.y = self.lasty
+    self.z = self.lastz
+    if(self.vspin < 32768)
+      self.vspin = -(self.vspin)
+    else
+      self.vspin = (65536-self.vspin)
+    self.vz = self.vz * -0.5
+    if(self.event == EVENT_HIT_WALL)
+      self.vx = self.vx * -0.5
+      self.vy = self.vy * -0.5
+    else
+      self.vx = self.vx * 0.5
+      self.vy = self.vy * 0.5
+      hit_count++
+      if(hit_count > 4)
+        self.vx = 0
+        self.vy = 0
+        self.vz = 0
+        self.flags = PART_SPIN_ON
+        self.vspin = 0
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.length = 1.30
+  self.width = 1.00
+  self.flags = PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_GRAVITY_ON
+  self.spin = 27500 - (RollDice(1, 256)<<6)
+  if(RollDice(1, 100) > 50)
+    self.vspin = 2000
+  else
+    self.vspin = -2000
+  hit_count = 0
+  self.colsize = 0.5
+  self.timer = 120
+
+//-----------------------------------------------------------------------
+

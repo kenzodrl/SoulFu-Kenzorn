@@ -1,0 +1,21 @@
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("LIGHT LEGGINGS", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// Called to get item's defense ratings
+int DefenseRating()
+  int variant
+  variant = SystemGet(SYS_ITEMINDEX, 0, 0) & 3
+  STANDARD.DefenseBoost(variant, 1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_EDGE,  3)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_BASH,  1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_FIRE,  0)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ICE,   0)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_VOLT,  1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ACID,  0)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_WOUND, 0)
+
+
+//-----------------------------------------------------------------------
+

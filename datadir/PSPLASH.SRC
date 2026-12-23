@@ -1,0 +1,160 @@
+#define SAND_COLOR 14069374
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  // Main particle refresh and poofing...
+  int self
+  float z, scale
+  self = FindSelf()
+  scale = self.misc5 * 0.10
+  if(self.alpha == 240)
+    SubSplash(self.x, self.y, RoomWaterLevel()+1.0, 9, 0.10 + (0.05*scale), 1.0+scale, TRUE, 0.50, 26)
+  if(self.alpha > 245)
+    // Bubbles under water...
+    z = RoomWaterLevel() - ((self.alpha-240)*0.07)
+    PDROWN.Effect(self.x, self.y, z, 1)
+
+  scale = (scale + 3.0) * 0.25
+  self.length = self.length + ((self.misc7-128)*0.015*scale)
+  if(self.length < 0.5)
+    GoPoof(POOF_SELF)
+  self.width = self.width*0.95
+  self.misc7 = self.misc7 - self.misc6
+  self.z = RoomWaterLevel() + (self.length*0.5)
+  self.timer = 1
+  self.alpha--
+
+//-----------------------------------------------------------------------
+int Event()
+  // Subsplash refresh and poofing...
+  int self
+  self = FindSelf()
+
+  if(self.event == EVENT_TIMER)
+    if(self.alpha < ((self.misc7>>3)+3))
+      GoPoof(POOF_SELF)
+    self.alpha = self.alpha - ((self.misc7>>3)+3)
+    self.misc7++
+    self.evtimer = 1
+    self.vz = self.vz - (self.misc6*0.001)
+    self.width = self.width * 1.02
+    return FALSE
+
+
+//-----------------------------------------------------------------------
+int SubSplash(float x, float y, float z, int count, float speed, float scale, int trail, float vz, int grav)
+  int angle, child, add, offset, temp, image, flagor
+  float velx, vely
+
+
+  image = "FILE:LITESPLI.RGB"
+  flagor = 0
+  if(RoomWaterType() == WATER_TYPE_LAVA)
+    image = "FILE:LAVASPLI.RGB"
+    flagor = PART_LIGHT_ON
+
+
+  if(count > 0)
+    add = 360/count
+    angle = 0
+    offset = RollDice(1, 100)
+
+    while(angle < 360)
+      child = Spawn(PARTICLE, x, y, z, 0)
+      if(child)
+        temp = angle + offset
+        if(trail)
+          child.flags = PART_FLAT_ON | flagor
+          child.trail = 245
+          child.length = 1.0
+        else
+          child.flags = PART_SPIN_ON | PART_FLAT_ON | flagor
+          child.length = scale
+          child.spin = temp*182
+        child.width = scale
+        velx = sin(temp)*speed
+        vely = sin(temp+90)*speed
+        child.vx = velx
+        child.vy = vely
+        child.vz = vz
+        child.image = image
+        child.evtimer = 1
+        child.misc6 = grav
+        child.misc7 = 1
+      angle = angle + add
+
+//-----------------------------------------------------------------------
+int RowSplashEffect(float x, float y, float vx, float vy, float width)
+  int image, flagor, child
+  float z
+
+
+  z = RoomWaterLevel() + 0.05
+  image = "FILE:LITESPLI.RGB"
+  flagor = 0
+  if(RoomWaterType() == WATER_TYPE_LAVA)
+    image = "FILE:LAVASPLI.RGB"
+    flagor = PART_LIGHT_ON
+
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.flags = PART_FLAT_ON | flagor
+    child.trail = 255
+    child.width = width
+    child.length = 1.0
+    child.vx = vx
+    child.vy = vy
+    child.vz = 0.0
+    child.image = image
+    child.evtimer = 1
+    child.misc6 = 0
+    child.misc7 = 20
+  return child
+
+//-----------------------------------------------------------------------
+// Scale of 1.0 should be a human-sized splash...
+int Effect(float x, float y, float scale)
+  int child, water_type
+  float z
+
+
+  // Spawn the main effect particle...
+  z = RoomWaterLevel()
+
+
+  // Do the sound
+  water_type = RoomWaterType()
+  if(water_type == WATER_TYPE_WATER)
+    PlaySound("FILE:BAD1.RAW", 225 + RollDice(1, 50), 255)
+
+
+  if(water_type == WATER_TYPE_SAND)
+    PDUST.FullEffect(x, y, z, 0.05, 2.00, 0.25, 20, SAND_COLOR, 100, 192, 0, FALSE, 0)
+  else
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      if(water_type == WATER_TYPE_LAVA)
+        child.image = "FILE:LAVASPLI.RGB"
+        child.flags = PART_SPIN_ON | PART_LIGHT_ON
+      else
+        child.image = "FILE:LITESPLI.RGB"
+        child.flags = PART_SPIN_ON
+      child.width = 6.00+scale
+      child.length = 1.0
+      child.spin = 0
+      child.timer = 1
+      child.misc5 = scale*10.0
+      child.misc6 = 2
+      child.misc7 = 50+128
+
+
+    // More particles...
+    SubSplash(x, y, z, 6, 0.05*scale, scale, TRUE, 0.50, 20)
+    PRIPPLE.Effect(x, y, 2.00*scale, 0.10, 25, 8)
+    PRIPPLE.Effect(x, y, scale, 0.20, 25, 10)
+
+
+//-----------------------------------------------------------------------
+

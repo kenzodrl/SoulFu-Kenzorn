@@ -1,0 +1,51 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, int spin, int type)
+  int child
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.spin = spin
+    child.misc7 = type
+    if(type == 0)
+      child.vz = 0.03
+      child.evtimer = 40
+      child.misc6 = 360/child.evtimer
+    if(type == 1)
+      child.evtimer = 60
+      child.misc6 = 360/child.evtimer
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  float angle
+  self = FindSelf()
+  angle = (self.evtimer * self.misc6) + 270.0
+  self.alpha = (sin(angle)+1.0) * 127.0
+  if(self.misc7 == 1)
+    self.length = self.length + 0.03
+    self.width = self.length
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.image = "FILE:PORTAL.RGB"
+  self.width = 11.0
+  self.length = 11.0
+  self.flags = PART_SPIN_ON | PART_LIGHT_ON | PART_FLAT_ON
+  self.spin = 0
+  self.alpha = 0
+  self.timer = 1
+  PlaySound("FILE:-SPELL02.RAW", 256, 128)
+
+
+//-----------------------------------------------------------------------
+

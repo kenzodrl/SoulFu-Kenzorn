@@ -1,0 +1,203 @@
+#define POTION_MANA_COST 2
+#define POTION_MANA_TAP 1
+#define ENCHANT_MANA_COST 4
+#define ENCHANT_MANA_TAP  2
+#define BRAND_MANA_COST 6
+#define BRAND_MANA_TAP  4
+
+#define MAGIC_COLOR 8421631
+#define FLAME_COLOR 128
+#define ICE_COLOR   4239600
+
+#define joy_mode  self.stat15l  // Must match WSTATUS.SRC
+#define joy_hit   self.stat15h  // Must match WSTATUS.SRC
+#define targetx   self.lastway  // Offset of targeting circle...
+#define targety   self.nextway  // Offset of targeting circle...
+
+
+//-----------------------------------------------------------------------
+int GetName()
+  int item_index
+
+  item_index = SystemGet(SYS_ITEMINDEX, 0, 0)
+  if(item_index == ITEM_SPELL_ENCHANT)
+    STANDARD.ItemName("SPELL ORB", "ENCHANT", 255, 0, 0, 0, 0)
+  if(item_index == ITEM_SPELL_FLAME_BRAND)
+    STANDARD.ItemName("SPELL ORB", "FLAME BRAND", 255, 0, 0, 0, 0)
+  if(item_index == ITEM_SPELL_ICE_BRAND)
+    STANDARD.ItemName("SPELL ORB", "ICE BRAND", 255, 0, 0, 0, 0)
+
+
+//-----------------------------------------------------------------------
+// TRUE for a plain item of the given range of families that exists in the
+// variant this orb makes...
+int Fits(int item, int low, int high)
+  int family, orb
+  family = SystemGet(SYS_ITEMFAMILY, item, 0)
+  if(family < low || family > high || SystemGet(SYS_ITEMVARIANT, item, 0) != item)
+    return FALSE
+  orb = SystemGet(SYS_ITEMINDEX, 0, 0)
+  return (SystemGet(SYS_ITEMVARIANT, item, orb&3) != item)
+
+//-----------------------------------------------------------------------
+// Called when targeting cursor is finally clicked on a target character or item...
+// Returns FALSE if cursor should stay in targeting mode (temporarily unable to cast)...
+// Returns TRUE if cursor should revert to normal mode (spell cast properly or big trouble)...
+int EnchantUsage()
+  int self, min_int, item_type, index, worked
+  int target, target_item, target_item_type, new_item_type
+  int mana_cost, mana_tap, old_target
+
+
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return TRUE
+  self = FindSelf()
+  if(ENCHANT.ActionOkay(self))
+    item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+    if(item_type == ITEM_SPELL_ENCHANT)
+      mana_cost = ENCHANT_MANA_COST
+      mana_tap = ENCHANT_MANA_TAP
+    else
+      mana_cost = BRAND_MANA_COST
+      mana_tap = BRAND_MANA_TAP
+
+    // Figger cost of enchanting a potion...
+    target = FindByIndex(SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET))
+    target_item = SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET_ITEM)
+    if(target && target_item)
+      target_item_type = SystemGet(SYS_ITEMSLOT, target, target_item)
+      if(target_item_type == ITEM_MANA || target_item_type == ITEM_HEAL)
+        mana_cost = POTION_MANA_COST
+        mana_tap = POTION_MANA_TAP
+
+
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+    worked = FALSE
+    if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, mana_cost))
+      target = FindByIndex(SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET))
+      target_item = SystemGet(SYS_ENCHANTCURSOR, 0, ENCHANT_CURSOR_TARGET_ITEM)
+      if(target_item == 0)
+        // Targeting a character defaults to their right hand...
+        target_item = 243
+        if(target)
+          target_item_type = SystemGet(SYS_ITEMSLOT, target, target_item)
+          if(!(Fits(target_item_type, ITEM_DAGGER, ITEM_WAR_HAMMER)))
+            // Try left hand if right hand is no good...
+            target_item = 242
+            target_item_type = SystemGet(SYS_ITEMSLOT, target, target_item)
+            if(!(Fits(target_item_type, ITEM_DAGGER, ITEM_WAR_HAMMER)) && !(Fits(target_item_type, ITEM_SHIELD, ITEM_LONG_BOW)))
+              // Try body armor
+              target_item = 247
+              target_item_type = SystemGet(SYS_ITEMSLOT, target, target_item)
+              if(!(Fits(target_item_type, ITEM_HELM_1, ITEM_LEGS_5)))
+                // Try legs armor
+                target_item = 248
+                target_item_type = SystemGet(SYS_ITEMSLOT, target, target_item)
+                if(!(Fits(target_item_type, ITEM_HELM_1, ITEM_LEGS_5)))
+                  // Try head armor
+                  target_item = 246
+      if(EnchantItemCheck(target, target_item))
+        target_item_type = SystemGet(SYS_ITEMSLOT, target, target_item)
+        new_item_type = target_item_type
+
+        if(item_type == ITEM_SPELL_ENCHANT)
+          // Enchant allows the manufacture of Super Potions...
+          if(target_item_type == ITEM_HEAL)
+            new_item_type = ITEM_SUPER_HEAL
+          if(target_item_type == ITEM_MANA)
+            new_item_type = ITEM_SUPER_MANA
+        else
+          // Brand spells cause potions to explode...
+          if(target_item_type >= ITEM_HEAL && target_item_type <= ITEM_SUPER_MANA)
+            new_item_type = ITEM_NONE
+            old_target = self.target
+            self.target = FindIndex(self)
+            self.combo = 3
+            if(item_type == ITEM_SPELL_FLAME_BRAND)
+              PEXPLODE.Effect(target.x, target.y, target.z, 0.0, 0.0, 3.34, DAMAGE_FIRE, 7, 1, FindIndex(self), self.team, "FILE:FIRE1.RGB", FLAME_COLOR, 255)
+              PSPARK.Effect(target.x, target.y, target.z, 8, 7)
+              DamageTarget(DAMAGE_FIRE, 7, 1)
+            else
+              PEXPLODE.Effect(target.x, target.y, target.z, 0.0, 0.0, 3.34, DAMAGE_ICE, 7, 1, FindIndex(self), self.team, "FILE:ICE0.RGB", ICE_COLOR, 255)
+              DamageTarget(DAMAGE_ICE, 7, 1)
+            self.target = old_target
+        if(Fits(target_item_type, ITEM_SHIELD, ITEM_LEGS_5))
+          // Trying to enchant some armor...
+          new_item_type = SystemGet(SYS_ITEMVARIANT, target_item_type, item_type&3)
+        if(Fits(target_item_type, ITEM_DAGGER, ITEM_WAR_HAMMER))
+          // Trying to enchant a weapon...
+          new_item_type = SystemGet(SYS_ITEMVARIANT, target_item_type, item_type&3)
+        if(new_item_type != target_item_type)
+          worked = TRUE
+    if(worked)
+      SystemSet(SYS_ITEMSLOT, target, target_item, new_item_type)
+      self.mana = self.mana-mana_cost
+      self.manatap = self.manatap+mana_tap
+      if(self.action != ACTION_RIDE && self.daction != ACTION_KNOCK_OUT)
+        self.action = ACTION_MAGIC
+        self.daction = ACTION_STAND
+
+
+      // Do the casting sparklies...
+      index = FindIndex(self)
+      SetSpawnOwner(index)
+      SetSpawnTeam(self.team)
+      PDELAY.Effect(item_type, self.x, self.y, self.z+self.height)
+      if(item_type == ITEM_SPELL_ENCHANT)
+        PFLASH.Effect(target, "FILE:STAR0.RGB", WHITE, TRUE, 0.9)
+        PFLASH.Effect(target, "FILE:=MPDUST.RGB", MAGIC_COLOR, FALSE, 1.0)
+      if(item_type == ITEM_SPELL_FLAME_BRAND)
+        PFLASH.Effect(target, "FILE:FIRE0.RGB", WHITE, TRUE, 0.9)
+        PFLASH.Effect(target, "FILE:=MPDUST.RGB", FLAME_COLOR, FALSE, 1.0)
+      if(item_type == ITEM_SPELL_ICE_BRAND)
+        PFLASH.Effect(target, "FILE:ICE0.RGB", WHITE, TRUE, 0.9)
+        PFLASH.Effect(target, "FILE:=MPDUST.RGB", ICE_COLOR, FALSE, 1.0)
+
+
+
+      // Need to update character, in case it was an equip'd item...
+      index = FindIndex(target)
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+    else
+      if(IndexIsLocalPlayer(FindIndex(self)))
+        BuzzerSound()
+    return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
+// Called when used with a normal button press...
+int Event()
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_SPELL_ENCHANT)
+    ENCHANT.Event(ENCHANT_MANA_COST, "FILE:LITESPRK.RGB", "FILE:LITESPRK.RGB", 10.0, 0.5)
+  else
+    if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_SPELL_ICE_BRAND)
+      ENCHANT.Event(BRAND_MANA_COST, "FILE:ICE0.RGB", "FILE:ICE0.RGB", 10.0, 0.5)
+    else
+      ENCHANT.Event(BRAND_MANA_COST, "FILE:FIRE0.RGB", "FILE:FIRE0.RGB", 10.0, 0.5)
+
+//-----------------------------------------------------------------------
+// Called when joystick button is released...
+int Unpressed()
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return FALSE
+  if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_SPELL_ENCHANT)
+    ENCHANT.Unpressed(ENCHANT_MANA_COST)
+  else
+    ENCHANT.Unpressed(BRAND_MANA_COST)
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage()
+  if(KZPRIEST.BlockLegacyOrb(FindBinding(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    return TRUE
+  if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_SPELL_ENCHANT)
+    ENCHANT.DirectUsage(ENCHANT_MANA_COST)
+  else
+    ENCHANT.DirectUsage(BRAND_MANA_COST)
+
+//-----------------------------------------------------------------------
+

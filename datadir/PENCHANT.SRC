@@ -1,0 +1,73 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float vz, float size, int image, int image2, int light_active, int color, int owner_index)
+  int child, owner
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.vz = vz
+    if(light_active)
+      child.flags = PART_SPIN_ON | PART_LIGHT_ON
+    else
+      child.flags = PART_SPIN_ON
+    child.image = image
+    child.image2 = image2
+    child.red = (color>>16)&255
+    child.green = (color>>8)&255
+    child.blue = color&255
+    child.length = size
+    child.width = size
+    child.spin = RollDice(1, 256)<<8
+    child.vspin = (RollDice(1, 200)-100)*20
+    child.alpha = 64
+    child.timer = 1
+    child.evtimer = 8
+    child.number = 0
+    child.owner = owner_index
+    child.trail = 255
+    owner = FindByIndex(owner_index)
+    if(owner)
+      child.lastx = owner.x
+      child.lasty = owner.y
+      child.lastz = owner.z
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+
+  self = FindSelf()
+  if(self.image2 != NULL)
+    self.image = self.image2
+    self.image2 = self.image
+  self.evtimer = 8
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, owner
+
+  self = FindSelf()
+  owner = FindOwner()
+  if(owner)
+    self.x = self.x + (owner.x - self.lastx)*0.5
+    self.y = self.y + (owner.y - self.lasty)*0.5
+    self.z = self.z + (owner.z - self.lastz)*0.5
+    self.lastx = owner.x
+    self.lasty = owner.y
+    self.lastz = owner.z
+  if(self.number)
+    // Decreasing...
+    if(self.alpha < 15)
+      GoPoof(POOF_SELF)
+    self.alpha = self.alpha - 15
+    self.width = self.width * 0.97
+    self.length = self.width
+  else
+    // Increasing...
+    self.alpha = self.alpha + 40
+    if(self.alpha > 220)
+      self.alpha = 255
+      self.number = 1
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+

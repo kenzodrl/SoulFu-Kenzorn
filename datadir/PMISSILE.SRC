@@ -1,0 +1,198 @@
+#define age   self.misc4
+#define offx  self.misc5
+#define offy  self.misc6
+#define offz  self.misc7
+
+#define SECONDS_TO_LAST 7
+
+//-----------------------------------------------------------------------
+int ShotEffect(float x, float y, float z, float vx, float vy, float vz, int owner_index, int charge, int image, int image2)
+  int child, owner, count
+
+
+  // Make sure owner is valid
+  owner = FindByIndex(owner_index)
+  if(owner)
+    // Spawn several particles...
+    count = (charge/50)
+    while(count > 0)
+      // Attack particle...
+      child = Spawn(PARTICLE, x, y, z, 0)
+      if(child)
+        child.image = image
+        child.image2 = image2
+        child.flags = PART_LIGHT_ON | PART_WALL_COLLISION_ON | PART_CHAR_COLLISION_ON
+        child.length = 1.0
+        child.width = 0.5
+        child.colsize = 0.1
+        child.trail = 220
+        child.alpha = 255
+        child.team = owner.team
+        child.owner = owner_index
+        child.timer = 1
+        child.spin = owner.spin
+        AutoAim(0.50, (RollDice(1, 100)-50)*0.005, child.spin, child.team, 0, 16000, AUTOAIM_CRUNCH)
+        child.target = 65535
+        child.vx = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_X)
+        child.vy = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Y)
+        child.vz = AutoAim(0.0, 0.0, 0, 0, 0, 0, AUTOAIM_Z)
+        child.misc4 = 0
+        child.misc5 = RollDice(1, 256)
+        child.misc6 = RollDice(1, 256)
+        child.misc7 = RollDice(1, 256)
+        child.evtimer = 20
+      count--
+
+
+//-----------------------------------------------------------------------
+int ChargeEffect(float x, float y, float z, int charge, int image2)
+  int i
+  float dx, dy, dz, angle
+
+
+  // Big charge ball...
+  PCHARGE.BallAlphaEffect(x, y, z, charge*0.0125, image2, charge)
+
+  // Little ball effects
+  i = charge>>4
+  charge = charge>>1
+  while(i > 0)
+    angle = RollDice(1, 256) * 1.4
+    dx = sin(angle)*0.5
+    dy = sin(angle+90.0)*0.5
+    dz = (RollDice(1, 100)-50)*0.0025
+    PEMBER.Effect(x+dx, y+dy, z+dz, 0.0, 0.0, 0.0, 0.25, 255, 16, image2)
+    i--
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, target, target_script, damage, wound, owner, honor
+  float vx
+
+
+  // Shot update
+  self = FindSelf()
+  target = FindTarget()
+  if(target)
+    if(self.event == EVENT_BLOCKED)
+      // Collision effect...
+      PSPARK.Effect(self.x, self.y, self.z, 10, 1)
+      PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, 5.0, self.alpha, 16, self.image2)
+      GoPoof(POOF_SELF)
+    if(target.team != self.team && target.team != TEAM_NEUTRAL)
+      if(DEFLECT.Event(50, 1.0, TRUE))
+        return TRUE
+      if(self.event == EVENT_HIT_CHARACTER)
+        target_script = SystemGet(SYS_CHARACTERSCRIPTFILE, 0, self.target)
+        if(target_script == "FILE:CDOOR.RUN")
+          self.event = EVENT_HIT_WALL
+          DamageTarget(DAMAGE_BASH, 0, 2)
+        else
+          honor = 0
+          owner = FindOwner()
+          if(owner)
+            honor = owner.virhono
+          if(target.action < ACTION_KNOCK_OUT_BEGIN || target.action > ACTION_KNOCK_OUT_END || honor < 5)
+            damage = RollDice(1, 3)-1
+            wound = 1
+            if(target.defwoun < 128)
+              // Don't allow wounding to be resisted...
+              wound = wound + target.defwoun
+            DamageTarget(DAMAGE_BASH, damage, wound)
+
+            // Collision effect...
+            PSPARK.Effect(self.x, self.y, self.z, 10, 2)
+            PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, 5.0, self.alpha, 16, self.image2)
+            GoPoof(POOF_SELF)
+  if(self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WALL)
+    // Bounce off floor and walls
+    self.x = self.x - self.vx
+    self.y = self.y - self.vy
+    self.z = self.z - self.vz
+    if(self.event == EVENT_HIT_FLOOR)
+      self.vz = -self.vz
+    else
+      vx = self.vx
+      self.vx = -self.vy
+      self.vy = vx
+
+    // Collision effect...
+    PSPARK.Effect(self.x, self.y, self.z, 10, 2)
+    PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, 5.0, self.alpha, 16, self.image2)
+    if(age == 0 && self.evtimer == 20)
+      // Uh, oh...  Looks like we spawned in a wall...
+      GoPoof(POOF_SELF)
+    else
+      age++
+      if(self.evtimer > 1)
+        self.evtimer = self.evtimer>>1
+  if(self.event == EVENT_TIMER)
+    // Pick new random target offset...
+    offx = RollDice(1, 256)
+    offy = RollDice(1, 256)
+    offz = RollDice(1, 256)
+
+    target = FindTarget()
+    if(target == NULL)
+      // Find a new target to chase...
+      self.target = AcquireTarget(ACQUIRE_SEE_ENEMY, NULL, 150.0)
+      target = FindTarget()
+      if(target == NULL)
+        // Couldn't find a target...  Let's try looking behind us...
+        self.target = AcquireTarget(ACQUIRE_SEE_BEHIND | ACQUIRE_SEE_ENEMY, NULL, 50.0)
+        target = FindTarget()
+        if(target == NULL)
+          // Still can't find one, so let's just fade...
+          if(age < SECONDS_TO_LAST)
+            age = SECONDS_TO_LAST
+
+
+
+    // Age update...
+    age++
+    if(age > SECONDS_TO_LAST)
+      // Quickly fade away...
+      if(self.alpha < 8)
+        GoPoof(POOF_SELF)
+      self.alpha = self.alpha-5
+      self.evtimer = 1
+    else
+      self.evtimer = 60
+
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, child, target
+  float dx, dy, dz, distance, scale
+
+
+  // Trail update
+  self = FindSelf()
+  child = PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, 0.75, self.alpha, (self.alpha>>4)+1, self.image2)
+  if(child)
+    child.trail = 255
+    child.flags = PART_LIGHT_ON
+    child.lastx = self.lastx
+    child.lasty = self.lasty
+    child.lastz = self.lastz
+  self.timer = 3
+
+
+
+  // Update velocity to chase target
+  target = FindTarget()
+  if(target)
+    dx = target.x + ((offx-128)*0.08) - self.x
+    dy = target.y + ((offy-128)*0.08) - self.y
+    dz = target.z + ((offz-128)*0.01) + (target.height*0.5) - self.z
+    distance = dx*dx + dy*dy + dz*dz
+    if(distance > 0.1)
+      distance = sqrt(distance)
+      scale = 0.05*0.5/distance
+      self.vx = (self.vx*0.95) + (dx*scale)
+      self.vy = (self.vy*0.95) + (dy*scale)
+      self.vz = (self.vz*0.95) + (dz*scale)
+
+//-----------------------------------------------------------------------
+

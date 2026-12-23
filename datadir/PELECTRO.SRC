@@ -1,0 +1,126 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, int owner_index)
+  int child, owner, child_script, i, j
+  float z, dx, dy, distance
+
+  // Make sure there aren't any other PELECTRO particles
+  // nearby...
+  i = 0
+  while(i < MAX_PARTICLE)
+    child = FindParticle(i)
+    if(child)
+      child_script = SystemGet(SYS_PARTICLESCRIPTFILE, 0, i)
+      if(child_script == "FILE:PELECTRO.RUN")
+        // We found another PELECTRO particle...
+        // Check distance...
+        dx = child.x - x
+        dy = child.y - y
+        distance = dx*dx + dy*dy
+        if(distance < 100.0)
+          // Particle is within our effect radius...
+          // Let's tell it to not do it's costly effects...
+          child.misc7 = FALSE
+    i++
+
+
+
+  owner = FindByIndex(owner_index)
+  child = NULL
+  if(owner)
+    z = RoomWaterLevel()
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      child.owner = owner_index
+      child.team = owner.team
+      child.length = 1.0
+      child.width = 1.0
+      child.alpha = 255
+      child.image = "FILE:ZAPPY0.RGB"
+      child.flags = PART_SPIN_ON | PART_FLAT_ON | PART_LIGHT_ON
+      child.misc7 = TRUE  // Do effects
+      child.evtimer = 90
+      child.timer = 1
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, j, target, child, count
+  float x, y, z, dis, angle, add, nx, ny
+
+  self = FindSelf()
+  if(self.alpha > 7)
+    self.alpha = (self.alpha-5)*0.95
+    self.length = self.length+2.0
+    self.width = self.length
+  else
+    self.image = NULL
+
+
+  // Water sparklies...
+  if(self.alpha > 7 && self.misc7)
+    count = 15
+    i = 0
+    while(i < count)
+      angle = RollDice(1, 100)*3.6
+      dis = self.length*(100-RollDice(2, 100))*0.0033
+      x = self.x + sin(angle)*dis
+      y = self.y + sin(angle+90.0)*dis
+      z = RoomHeightXY(x, y)
+      if(z < self.z)
+        j = self.alpha + RollDice(1, 100)
+        if(j > 255)
+          j = 255
+        child = PCHARGE.SpikeEffect(x, y, self.z, 150 + RollDice(1, 80), "FILE:ZAPPY1.RGB")
+        if(child)
+          child.alpha = j
+          child.width = 0.35
+        child = PCHARGE.SpikeEffect(x, y, self.z, 150 + RollDice(1, 80), "FILE:ZAPPY1.RGB")
+        if(child)
+          child.alpha = j
+          child.width = 0.35
+      i++
+
+ 
+
+  // Affect characters...
+  if(self.misc7 || self.evtimer == 60)
+    count = (self.evtimer>>4)+1
+    i = 0
+    while(i < MAX_CHARACTER)
+      target = FindByIndex(i)
+      if(target)
+        if(target.team != self.team && (target.flags & CHAR_IN_WATER))
+          x = target.x - self.x
+          y = target.y - self.y
+          dis = x*x + y*y
+          if(dis < 100.0)
+            // Target is within 10 feet of center and standing in water...
+            // Do the sparkie effect...
+            dis = target.boxsize*0.75
+            j = 0
+            while(j < count)
+              angle = RollDice(1, 100)*3.6
+              x = target.x + sin(angle)*dis
+              y = target.y + sin(angle+90.0)*dis
+              z = target.z + target.height*(RollDice(2, 50)*0.009)
+              child = PCHARGE.SpikeEffect(x, y, z, 100 + RollDice(1, 80), "FILE:ZAPPY1.RGB")
+              if(child)
+                child.width = 0.35
+              j++
+            // Inflict damage
+            if(target.defvolt == 0 || target.defvolt > 128)
+              if(self.evtimer == 60)
+                self.target = i
+                DamageTarget(DAMAGE_VOLT, 1, 0)
+      i++
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+

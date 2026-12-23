@@ -1,0 +1,394 @@
+#define damage_amount    self.misc6
+#define damage_type      self.dtype
+#define wound_amount     self.misc7
+#define special_flags    self.number
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, owner, target, drain_amount, child, target_script
+  int temp_damage_amount, temp_wound_amount
+  int dex, str, critical, rider, old_target, defwoun
+  float x, y, z, dot, scale
+
+
+
+  self = FindSelf()
+  if(self.event == EVENT_BLOCKED || self.event == EVENT_HIT_CHARACTER || self.event == EVENT_DEFLECTED)
+    owner = FindOwner()
+    target = FindTarget()
+    if(owner && target)
+      // Funky stuff for deflection...
+      if(self.event == EVENT_DEFLECTED)
+        if((damage_type & 15) == DAMAGE_EDGE || (damage_type&15) == DAMAGE_BASH)
+          if(target.eqleft == ITEM_MIRROR_SHIELD && target.action >= ACTION_BLOCK_BEGIN && target.action <= ACTION_BLOCK_END)
+            // Mirror shield blocking non-attached, normal damage particle...
+            // This would be something like the Roachie's attack...
+            self.event = EVENT_BLOCKED
+          else
+            self.event = EVENT_HIT_CHARACTER
+        else
+          if(DEFLECT.Event(80, 1.0, FALSE))
+            return TRUE
+
+
+      // Is the target in front of the attacker?
+      if(self.flags & PART_STUCK_ON)
+        // Particle is stuck...
+        x = target.x-owner.x
+        y = target.y-owner.y
+        dot = (x*owner.frontx) + (y*owner.fronty)
+      else
+        // Particle is free moving...
+        dot = 1.0
+      if(dot < 0.0)
+        // Hit an enemy behind us...  Don't allow that...
+        return 0
+      else
+        // Handle blocked attacks...
+        if(self.event == EVENT_BLOCKED)
+          if((self.flags & PART_STUCK_ON) || (damage_type & 15) == DAMAGE_EDGE || (damage_type&15) == DAMAGE_BASH)
+            // Do the sound
+            PlaySound("FILE:BLOCK.RAW", 225 + RollDice(1, 50), 255)
+            if(owner.action >= ACTION_BASH_LEFT && owner.action <= ACTION_SLASH_RIGHT)
+              owner.action = ACTION_ATTACK_FAIL
+              owner.daction = ACTION_STAND
+            PSPARK.Effect(self.x, self.y, self.z, 10, 1)
+            self.evtimer = 1  // Poof after all collisions checked...
+            return 0
+          else
+            // Particle is a non-physical type...  Can't be blocked...
+            // This is for PCone type attacks...
+            self.event = EVENT_HIT_CHARACTER
+
+
+        // Handle attack damage...
+        if(self.event == EVENT_HIT_CHARACTER)
+          // Use temporary damage values so we don't change actual particle values...
+          temp_damage_amount = damage_amount
+          temp_wound_amount = wound_amount
+          dex = owner.dex
+          if(dex > 50)
+            dex = 50
+
+
+
+          // Make head hits do more damage...
+          if(target.mflags & MORE_FLAG_HIT_HEAD)
+            z = (self.z - target.z) * 2.0
+            if(z > target.height)
+              temp_damage_amount = temp_damage_amount<<1
+              temp_wound_amount = temp_wound_amount<<1
+          // Code to do extra damage to petrified targets
+          if(special_flags & SPECIAL_FLAG_ROCK_CRUSHER)
+            target_script = SystemGet(SYS_CHARACTERSCRIPTFILE, 0, self.target)
+            if(target.pttimer > 0 || target_script == "FILE:CLURKER.RUN")
+              temp_damage_amount = temp_damage_amount<<2
+              temp_wound_amount = temp_wound_amount<<2
+          // Code to poison enemy...
+          if(special_flags & SPECIAL_FLAG_POISON)
+            STANDARD.PoisonCharacter(self.target, self.owner, 600)
+          // Code to petrify enemy...
+          if(special_flags & SPECIAL_FLAG_PETRIFY)
+            STANDARD.PetrifyCharacter(self.target, self.owner, 600)
+          // Code to backstab enemy...
+          if(target.team != self.team && !(target.flags & CHAR_NO_BACKSTAB))
+            if(target.daction < ACTION_KNOCK_OUT_BEGIN || target.daction > ACTION_KNOCK_OUT_END)
+              // We already made sure our target is in front of us, but are we behind
+              // the target?
+              x = owner.x-(target.x-target.frontx*target.boxsize*0.5)
+              y = owner.y-(target.y-target.frontx*target.boxsize*0.5)
+              dot = (x*target.frontx) + (y*target.fronty)
+              if(dot < 0.0)
+                // Is it a big backstab, or a little one?
+                if((special_flags & SPECIAL_FLAG_BACKSTAB) && self.team == TEAM_GOOD)
+                  // Big backstab...
+                  PBACKSTB.Effect("FILE:=BACKSTB.RGB", damage_type, target.x, target.y, target.z+target.height)
+                  if(target.defwoun > 128 || target.defwoun == 0 || (special_flags & SPECIAL_FLAG_INVERT_DEFWOUN))
+                    // Normal behavior...
+                    temp_wound_amount = temp_wound_amount * RollDice(1, 3) + (dex/10)
+                  else
+                    // Hitting an undead or something...
+                    temp_damage_amount = temp_damage_amount * RollDice(1, 3) + (dex/10)
+                  target.combo = 4
+                  ExperienceFunction(self.owner, EXPERIENCE_VIRTUE_HONOR, -10, FALSE)
+                else
+                  // Little backstabs are just bad for honor...
+                  ExperienceFunction(self.owner, EXPERIENCE_VIRTUE_HONOR, -5, FALSE)
+          // Code for critical hits...
+          critical = FALSE
+          if(self.flags & PART_STUCK_ON)
+            // Only do critical hit if particle is attached to a weapon...
+            if(target.team != self.team && self.team == TEAM_GOOD)
+              if(!(target.flags & CHAR_NO_BACKSTAB))
+                if(target.action < ACTION_KNOCK_OUT_BEGIN || target.action > ACTION_KNOCK_OUT_END)
+                  if(((RollDice(1, 100)-1)<<2) < dex)
+                    if(target.defwoun > 128 || target.defwoun == 0 || (special_flags & SPECIAL_FLAG_INVERT_DEFWOUN))
+                      // Normal behavior...
+                      temp_wound_amount = temp_wound_amount * RollDice(1, 3) + (dex/10)
+                    else
+                      // Hitting an undead or something...
+                      temp_damage_amount = temp_damage_amount * RollDice(1, 3) + (dex/10)
+                    critical = TRUE
+                    if((damage_type & 15) != DAMAGE_BASH)
+                      target.combo = 4
+          // Allow free moving attack particles to burn guys automatically...
+          else
+            if((damage_type & 15) == DAMAGE_FIRE)
+              if(target.combo < 2)
+                PBURNING.Effect(target, 4, self.owner)
+          // Code for lightning in water...
+          if(target.flags & CHAR_IN_WATER)
+            if((damage_type & 15) == DAMAGE_VOLT)
+              if(RoomWaterType() == WATER_TYPE_WATER)
+                PELECTRO.Effect(target.x, target.y, self.owner)
+          // Code to drain enemy...
+          if(special_flags & SPECIAL_FLAG_DRAIN)
+            drain_amount = target.hits
+          // Code to knock rider off mount...
+          if(special_flags & SPECIAL_FLAG_KNOCK_DOWN)
+            old_target = self.target
+            rider = FindByIndex(target.rider)
+            if(rider)
+              // Make sure rider isn't invincible...
+              if(rider.nctimer == 0 && rider.intimer == 0)
+                // Damage rider, not mount...
+                rider.combo = 4
+                self.target = target.rider
+          // Some weapons can hurt characters that have high wound defense...
+          defwoun = target.defwoun
+          if(special_flags & SPECIAL_FLAG_INVERT_DEFWOUN)
+            if(target.defwoun < 128)
+              target.defwoun = -target.defwoun
+          // Code to damage enemy...
+          if(temp_damage_amount > 0 || temp_wound_amount > 0)
+            DamageTarget(damage_type&15, temp_damage_amount, temp_wound_amount)
+            PSPARK.Effect(self.x, self.y, self.z, 10, 0)
+          // Undo defwoun inversion...
+          target.defwoun = defwoun
+          // Allow free moving attack particles to burn guys automatically...
+          if(!(self.flags & PART_STUCK_ON))
+            if((damage_type & 15) == DAMAGE_FIRE)
+              target.combo = 4
+          // Code to knock rider off mount...
+          if(special_flags & SPECIAL_FLAG_KNOCK_DOWN)
+            self.target = old_target
+          // Code to drain enemy...  Continued...
+          if(special_flags & SPECIAL_FLAG_DRAIN)
+            if(!(target.flags & CHAR_NO_BACKSTAB))
+              drain_amount = drain_amount - target.hits
+              if(drain_amount > 0)
+                owner.hits = owner.hits + drain_amount
+                if(owner.hits > (owner.hitsmax-owner.hitstap))
+                  drain_amount = drain_amount - (owner.hits - (owner.hitsmax-owner.hitstap))
+                  owner.hits = (owner.hitsmax-owner.hitstap)
+                // Spawn the heal number particle...
+                if(drain_amount > 0)
+                  child = Spawn(PARTICLE, owner.x, owner.y, owner.z + (owner.height - 1), "FILE:PNUMBER.RUN") 
+                  if(child)
+                    child.number = drain_amount
+          // Finish up critical hits...
+          if(critical)
+            if((damage_type & 15) != DAMAGE_BASH || ((damage_type & 15) == DAMAGE_BASH && target.hits == 0) || target.action == ACTION_KNOCK_OUT_BEGIN)
+              PBACKSTB.Effect("FILE:=CRITICL.RGB", damage_type, target.x, target.y, target.z+target.height)
+              str = owner.str
+              if(str > 50)
+                str = 50
+              scale = (str*0.01) + 0.5
+              target.vx = owner.frontx*scale 
+              target.vy = owner.fronty*scale
+              target.vz = scale-0.1
+
+              if((damage_type & 15) == DAMAGE_FIRE)
+                PBURNING.Effect(target, 4, self.owner)
+            else
+              PBACKSTB.Effect("FILE:=CRITICL.RGB", damage_type, target.x, target.y, target.z+target.height*0.5)
+              target.flatten = 50
+          // Code to hit multiple enemies...
+          // NOTE: If not hitting multiple enemies, the particle width & length
+          // should be small, so best character is hit...
+          if(special_flags&SPECIAL_FLAG_CHOP_THROUGH)
+            return 0
+
+
+
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR)
+    // Only handle wall and floor hits for physical-type weapons...
+    // This is so the PCone effects don't get too funky...
+    if((self.flags & PART_STUCK_ON) || (damage_type & 15) == DAMAGE_EDGE || (damage_type&15) == DAMAGE_BASH)
+      // Do the sound
+      PlaySound("FILE:BLOCK.RAW", 225 + RollDice(1, 50), 255)
+      owner = FindOwner()
+      if(owner)
+        if(owner.action >= ACTION_BASH_LEFT && owner.action <= ACTION_SLASH_RIGHT)
+          owner.action = ACTION_ATTACK_FAIL
+          owner.daction = ACTION_STAND
+      self.x = (self.x + self.lastx) * 0.5
+      self.y = (self.y + self.lasty) * 0.5
+      self.z = (self.z + self.lastz) * 0.5
+      PSPARK.Effect(self.x, self.y, self.z, 10, 2)
+      self.evtimer = 1  // Poof after all collisions checked...
+      self.flags = PART_SPIN_ON | PART_CHAR_COLLISION_ON
+    return 0
+
+
+  if(self.event == EVENT_HIT_WATER || self.event == EVENT_SPAWNED_IN_WATER)
+    return 0
+
+  GoPoof(POOF_SELF)
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self, target
+  self = FindSelf()
+
+
+
+  if(SystemGet(SYS_DEBUGACTIVE, 0, 0))
+    if(self.team == TEAM_MONSTER)
+      self.image = "FILE:=YELLOW.RGB"
+    if(self.team == TEAM_GOOD)
+      self.image = "FILE:=GREEN.RGB"
+    if(self.team == TEAM_EVIL)
+      self.image = "FILE:=RED.RGB"
+  self.flags = PART_SPIN_ON | PART_CHAR_COLLISION_ON | PART_WALL_COLLISION_ON
+  self.evtimer = 16
+  target = FindTarget()
+  if(target)
+    // If target is specified, we need to attach to it...  Target at this point should
+    // actually be the owner...  Used to make attack particle sit on top of weapon bone...
+    if(self.x < 0.0)
+      // Left attack...
+      AttachToTarget(1)
+    else
+      // Right attack...
+      AttachToTarget(2)
+    // Modify the attachment matrix manually, so we get the particle
+    // sittin' on the end of our bone...
+    self.misc0 = 50 // Length along weapon...  64 is at base...
+    self.misc1 = 64
+    self.misc2 = 64
+    self.misc3 = 45 // Should be less than misc0...  Used to determine directionality
+    self.misc4 = 64
+    self.misc5 = 64
+
+
+    // Make it hit the ground if too low...
+    self.colsize = 0.25
+
+
+    // Set the facing of the particle so attack direction gets set correctly...
+    self.spin = target.spin
+
+
+//-----------------------------------------------------------------------
+// <ZZ> Used by free moving attack particles that change size...
+int Refresh()
+  int self
+  float radius_add
+  self = FindSelf()
+  radius_add = (self.misc0 - 128) * 0.05
+  self.length = self.length + radius_add
+  self.width = self.length
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+// <ZZ> Use this function to spawn free moving particles...
+int Effect(float x, float y, float z, float vx, float vy, float vz, int type, int damage, int wound, float radius, float radius_add, int duration, int flags)
+  int self, index, child
+  self = FindSelf()
+
+
+  // Bonus for Luck...
+  if(self.team == TEAM_GOOD)
+    if(SystemGet(SYS_LUCK, 0, 0))
+      damage++
+
+
+  index = FindIndex(self)
+  SetSpawnTarget(65535)  // Make sure we don't attach...
+  SetSpawnOwner(index)
+  SetSpawnTeam(self.team)
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.vx = vx
+    child.vy = vy
+    child.vz = vz
+    child.misc6 = damage
+    child.dtype = type
+    child.misc7 = wound
+    child.width = radius
+    child.length= radius
+    child.misc0 = (radius_add*20.0) + 128
+    if(radius_add > 0.01 || radius_add < -0.01)
+      child.timer = 1
+    if(duration > 0)
+      child.evtimer = duration
+    child.number= flags
+  return child
+
+//-----------------------------------------------------------------------
+// <ZZ> Use this function to spawn attached particles...
+int FrameEvent(int type, int damage, int wound, int grip, int weapon_range, float weapon_radius, int flags, int enchantment)
+  int self, index, child
+  self = FindSelf()
+
+
+  // Adjust stuff for enchantment types...
+  enchantment = SystemGet(SYS_ITEMINDEX, 0, 0)&7
+  if(KZTHROW.IsNew(SystemGet(SYS_ITEMINDEX, 0, 0)))
+    enchantment = 0
+  if(enchantment == WEAPON_VARIANT_MAGIC)
+    damage++
+    flags = flags | SPECIAL_FLAG_INVERT_DEFWOUN // Makes it able to damage ghosts & stuff better...
+  if(enchantment == WEAPON_VARIANT_FIRE)
+    damage = damage + 2
+    type = DAMAGE_FIRE
+  if(enchantment == WEAPON_VARIANT_ICE)
+    damage = damage + 2
+    type = DAMAGE_ICE
+  if(enchantment == WEAPON_VARIANT_VOLT)
+    damage = damage + 2
+    type = DAMAGE_VOLT
+  if(enchantment == WEAPON_VARIANT_POISON)
+    flags = flags | SPECIAL_FLAG_POISON
+  if(enchantment == WEAPON_VARIANT_HOLY)
+    wound++
+    flags = flags | SPECIAL_FLAG_INVERT_DEFWOUN // Makes it able to damage ghosts & stuff better...
+  if(enchantment == WEAPON_VARIANT_UNHOLY)
+    damage = damage + 3
+    flags = flags | SPECIAL_FLAG_DRAIN
+  damage = damage + (self.str/10)
+
+
+
+  // Random bonus for Luck...
+  if(self.team == TEAM_GOOD)
+    if(SystemGet(SYS_LUCK, 0, 0))
+      if(RollDice(1, 4) == 1)
+        damage = damage+RollDice(1, 4)
+
+
+  index = FindIndex(self)
+  SetSpawnTarget(index)
+  SetSpawnOwner(index)
+  SetSpawnTeam(self.team)
+  if(grip == MODEL_LEFT_FILE)
+    child = Spawn(PARTICLE, -1.0, 0.0, 0.0, 0)
+  else
+    child = Spawn(PARTICLE,  1.0, 0.0, 0.0, 0)
+  if(child)
+    child.misc6 = damage
+    child.dtype = type
+    child.misc7 = wound
+    child.number= flags
+    if(!(self.flags & CHAR_ON_GROUND))
+      if(!(self.flags & CHAR_HOVER_ON))
+        // Character is doing a jump attack...
+        child.number = child.number | SPECIAL_FLAG_KNOCK_DOWN
+    child.misc0 = weapon_range
+    child.width = weapon_radius
+    child.length= weapon_radius
+
+//-----------------------------------------------------------------------
+

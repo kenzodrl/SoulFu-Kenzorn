@@ -1,0 +1,38 @@
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SUPER MANA POTION", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  if(self)
+    PlaySound("FILE:-POTION.RAW", 256, 255)
+    PPOTION.Effect(self.x, self.y, self.z, self.height*0.05, self.boxsize*1.5, 20, WHITE, "FILE:SPARK3.RGB", 20)
+    PFLASH.Effect(self, "FILE:SPARK3.RGB", WHITE, TRUE, 1.0)
+    if(self.action == ACTION_STAND || self.action == ACTION_WALK)
+      self.action = ACTION_SPECIAL_2
+    RestoreCharacterMana(self, self.manamax, 1)
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self, grip
+
+  self = FindSelf()
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  STANDARD.AutoReload(self, grip)
+  ButtonHandled()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage()
+  int self
+
+  self = FindBinding()
+  Effect(self)
+  SystemSet(SYS_KEEPITEM, 0, 0, FALSE)
+
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,74 @@
+#define MANA_COST 4
+#define MANA_TAP  2
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "ANIMATE DEAD", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  int min_int, item_type, index, oldcomp
+  int child
+  float testx, testy, testz
+
+  if((KZPRIEST.IsPriest(self) || KZPRIEST.NoWizardOrbsDruid(self)))
+    return FALSE
+  if(self)
+    if(self.action == ACTION_WALK || self.action == ACTION_STAND || self.action == ACTION_JUMP || self.action == ACTION_DOUBLE)
+      ButtonHandled()
+      item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+      min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+
+      // Twiddle compassion - since animate shouldn't be limited
+      // by badge...
+      oldcomp = self.vircomp
+      self.vircomp = 0
+      if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, MANA_COST) && ChildCount(self) < MaxHelpers(self, 2))
+        if(STANDARD.ItemReload(self))
+          index = FindIndex(self)
+          testx = self.x+self.frontx*(self.boxsize+3.0)
+          testy = self.y+self.fronty*(self.boxsize+3.0)
+          testz = self.z
+          if(TestLocation(testx, testy, testz, 1.75))
+            SetSpawnOwner(index)
+            if(FindByIndex(self.owner))
+              SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_OWNER, self.owner)
+            SetSpawnTeam(self.team)
+            SetSpawnSubtype(0)
+            testz = AreaHeightXY(testx, testy, 1.75)
+            child = Spawn(CHARACTER, testx, testy, testz, "FILE:CZOMBI.RUN")
+            if(child)
+              child.aitimer = 30
+              child.spin =  self.spin
+              child.b0timer = 30
+              if(child.team == TEAM_GOOD)
+                child.level = 1
+                child.item00 = ITEM_NONE
+              self.mana = self.mana-MANA_COST
+              self.manatap = self.manatap+MANA_TAP
+              ExperienceFunction(FindIndex(self), EXPERIENCE_VIRTUE_FAITH, -25, FALSE)
+              self.action = ACTION_MAGIC
+              self.daction = ACTION_STAND
+              SetSpawnOwner(index)
+              SetSpawnTeam(self.team)
+              PDELAY.Effect(item_type, self.x, self.y, self.z+self.height)
+      else
+        if(IndexIsLocalPlayer(FindIndex(self)))
+          BuzzerSound()
+      self.vircomp = oldcomp
+
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self
+
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  self = FindSelf()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,161 @@
+// !!!NOTE!!!
+// !!!NOTE!!! Flamer script assumes that the ACTION_GONNE_RIGHT
+// !!!NOTE!!! animation has its frame event on an even number'd
+// !!!NOTE!!! frame (or is it odd?)...  May get crazy with high
+// !!!NOTE!!! dexterity otherwise...
+// !!!NOTE!!!
+
+
+
+#define SMOKE_COLOR 128
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("FLAMER", NULL, DAMAGE_FIRE, 1, 4, 0, 0)
+
+
+//-----------------------------------------------------------------------
+// Called to put item in character's hand
+int ModelSetup()
+  int self, grip
+
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  if(grip == MODEL_RIGHT_FILE)
+    self = FindSelf()
+
+    ModelAssign(self+grip, "FILE:FLAMER.RDY")
+    ModelAssign(self+grip+4, "FILE:WHITE.RGB")
+    ModelAssign(self+grip+8, "FILE:=FLAMER.RGB")
+    ModelAssign(self+grip+12, "FILE:RED.RGB")
+    ModelAssign(self+grip+16, "FILE:=FLAMER.RGB")
+    ModelAssign(self+grip+20, WHITE)
+    if(self.class == CLASS_GNOME)
+      ModelAssign(self+grip+0, "FILE:KZFIRE.RDY")
+      ModelAssign(self+grip+4, "FILE:DSTEEL.RGB")
+      ModelAssign(self+grip+8, "FILE:BRONZE.RGB")
+      ModelAssign(self+grip+12, "FILE:DGOLD.RGB")
+      ModelAssign(self+grip+16, "FILE:NYELLOW.RGB")
+      ModelAssign(self+grip+20, WHITE)
+
+
+
+    grip = MODEL_LEFT2_FILE
+    ModelAssign(self+grip, "FILE:FLAMERB.RDY")
+    ModelAssign(self+grip+4, "FILE:WHITE.RGB")
+    ModelAssign(self+grip+8, "FILE:=FLAMER.RGB")
+    ModelAssign(self+grip+12, "FILE:=FLAMER.RGB")
+    ModelAssign(self+grip+16, "FILE:=FLAMER.RGB")
+    ModelAssign(self+grip+20, WHITE)
+    if(self.class == CLASS_GNOME)
+      ModelAssign(self+grip+0, "FILE:KZFLASK.RDY")
+      ModelAssign(self+grip+4, "FILE:DSTEEL.RGB")
+      ModelAssign(self+grip+8, "FILE:BRONZE.RGB")
+      ModelAssign(self+grip+12, "FILE:DGOLD.RGB")
+      ModelAssign(self+grip+16, "FILE:NYELLOW.RGB")
+      ModelAssign(self+grip+20, WHITE)
+
+
+
+//-----------------------------------------------------------------------
+// Called when attack particle is supposed to be spawned
+int FrameEvent()
+  int self
+
+
+  self = FindSelf()
+  if(self.bflags & 2)
+    if(self.charge < 128)
+      self.frame--
+      if(!(self.frame & 1))
+        // Just in case we have high dexterity
+        self.frame--
+      self.charge++
+      self.charge++
+    if(self.charge & 128)
+      self.frame = self.frame + 10
+      self.charge = 255
+  else
+    self.frame = self.frame + 10
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self, grip
+
+  self = FindSelf()
+  if(self.action == ACTION_WALK || self.action == ACTION_STAND || self.action == ACTION_JUMP || self.action == ACTION_DOUBLE)
+    grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+    if(grip == MODEL_RIGHT_FILE)
+      if(self.rrtimer == 0)
+        if(self.charge < 127)
+          // Fire off a shot...
+          self.action = ACTION_GONNE_RIGHT
+          self.daction = ACTION_STAND
+        else
+          // We've overheated...
+          ButtonHandled()
+
+
+//-----------------------------------------------------------------------
+Refresh()
+  int enchantment, i
+  int self, owner_index, child
+  int image1, image2, r, g, b, color
+  int smoke_image1, smoke_image2, bone
+  float x, y, z, size
+
+
+  self = FindSelf()
+  r = 255
+  g = (127-(self.charge&127)) << 1
+  b = g
+  color = (r<<16) | (g<<8) | (b)
+  ModelAssign(self+MODEL_RIGHT_FILE+20, color)
+  if(self.charge & 128)
+    // Flamer is over heated...
+    if(self.charge == 128)
+      self.charge = 0
+    else
+      self.charge--
+
+
+    // Do the overheat smoke...
+    SystemSet(SYS_WEAPONREFRESHXYZ, 0, 0, 0)
+    x = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 0) * 0.001
+    y = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 1) * 0.001
+    z = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 2) * 0.001
+    PSMOKE.Effect(x, y, z, 0.0, 0.0, 0.05, 0.25, 0.02, FALSE, WHITE, (self.charge&127), 30 + RollDice(1, 20))
+    return FALSE
+  else
+    if(self.bflags & 2)
+      // Flamer button is held...
+      if(self.action == ACTION_GONNE_RIGHT)
+        SystemSet(SYS_WEAPONREFRESHXYZ, 0, 0, 0)
+        x = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 0) * 0.001
+        y = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 1) * 0.001
+        z = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 2) * 0.001
+        PCONE.Effect(x, y, z, self.frontx, self.fronty, 0.05, DAMAGE_FIRE, RollDice(1, 4), 0, SPECIAL_FLAG_CHOP_THROUGH, ((self.charge>>1)&7) + 195, SMOKE_COLOR, "FILE:FIRE1.RGB")
+    else
+      // Flamer doesn't have button held...
+      if(self.charge > 0)
+        self.charge--
+
+      // Put the little pilot flame on the end of it...
+      if(self.action != ACTION_GONNE_RIGHT)
+        owner_index = FindIndex(self)
+        SystemSet(SYS_WEAPONREFRESHXYZ, 0, 0, 0)
+        x = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 0) * 0.001
+        y = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 1) * 0.001
+        z = SystemGet(SYS_WEAPONREFRESHXYZ, 0, 2) * 0.001
+        size = ((RollDice(1, 50)*0.01)+0.50)*0.5
+        image1 = "FILE:FIRE0.RGB"
+        image2 = "FILE:FIRE1.RGB"
+        color = WHITE
+        PENCHANT.Effect(x, y, z-0.2, 0.06, size, image1, image2, TRUE, color, owner_index)
+
+        if((SystemGet(SYS_MAINGAMEFRAME, 0, 0) & 1) == 0)
+          smoke_image1 = "FILE:=MPDUST.RGB"
+          smoke_image2 = NULL
+          child = PENCHANT.Effect(x, y, z-0.2, 0.07, size + 0.25, smoke_image1, smoke_image2, FALSE, SMOKE_COLOR, owner_index)
+
+//-----------------------------------------------------------------------

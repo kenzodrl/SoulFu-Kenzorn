@@ -1,0 +1,45 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float width, int one_frame)
+  int child
+  float xadd, yadd
+
+  width = width*0.01
+  xadd = SystemGet(SYS_MAPSIDENORMAL, 0, 0) * width
+  yadd = SystemGet(SYS_MAPSIDENORMAL, 1, 0) * width
+  child = Spawn(PARTICLE, x+xadd, y+yadd, z, 0)
+  if(child && one_frame)
+    child.evtimer = 2
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha - 5
+  self.width  = self.width - 0.04
+  self.length = self.length - 0.04
+  self.vz = self.vz * 0.90
+  if(self.alpha < 20)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.image = "FILE:=EXCLAIM.RGB"
+  self.width = 2.0
+  self.length = 2.0
+  self.flags = PART_SPIN_ON
+  self.timer = 10
+  self.vz = 0.1
+
+//-----------------------------------------------------------------------
+

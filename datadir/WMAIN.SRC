@@ -1,0 +1,359 @@
+#define CHEAT (SystemGet(SYS_KEYDOWN, 6, 0))
+
+#define button1 self.stat00l
+#define button2 self.stat00h
+#define button3 self.stat01h
+#define button4 self.stat02l
+#define button5 self.stat02h
+#define button6 self.stat03l
+#define button7 self.stat16h
+#define button8 self.stat18l
+
+#define flag1   self.stat03h
+#define flag2   self.stat04l
+#define flag3   self.stat04h
+#define flag4   self.stat05l
+#define flag5   self.stat05h
+#define flag6   self.stat06l
+#define flag7   self.stat06h
+#define picked_flag self.stat07l
+#define no_players  self.stat07h
+#define ticker1 self.stat08w
+#define ticker2 self.stat09w
+#define ticker3 self.stat10w
+#define ticker4 self.stat11w
+#define ticker5 self.stat12w
+#define ticker6 self.stat13w
+#define ticker7 self.stat14w
+#define ticker8 self.stat15w
+#define ticker_alpha self.stat16l
+#define timer   self.stat17l
+
+#define FLASH_RATE 300
+
+
+//-----------------------------------------------------------------------
+ResetTickers()
+  int self
+  self = FindSelf()
+  ticker1 = 0
+  ticker2 = 8192
+  ticker3 = 16384
+  ticker4 = 24576
+  ticker5 = 32768
+  ticker6 = 40960
+  ticker7 = 49152
+  ticker8 = 57344
+
+//-----------------------------------------------------------------------
+DrawHighlight(int cycle, int main_alpha)
+  float lx, rx
+  float ty, by
+  float size
+  float y
+  int alpha
+
+  size = (cycle/65535.0)
+  alpha = (1.0 - sin(size*360.0+90.0))*20
+  alpha = (alpha*main_alpha)>>8
+  y = sin(size*360.0)*0.5
+  size = size*20.0
+  lx = 0.0  - size
+  rx = 16.0 + size
+  ty = 8.0-y
+  by = 10.0-y
+  WindowMegaImage(lx,ty,  rx,ty,  rx,by,  lx,by,  0.0,0.0,  1.0,1.0,  white, ALPHA_LIGHT | alpha, "FILE:=GREEN.RGB")
+  ty = 8.0+y
+  by = 10.0+y
+  WindowMegaImage(lx,ty,  rx,ty,  rx,by,  lx,by,  0.0,0.0,  1.0,1.0,  white, ALPHA_LIGHT | alpha, "FILE:=RED.RGB")
+  
+
+//-----------------------------------------------------------------------
+int NumberOfLocalPlayers()
+  int i
+  i = 0
+  if(SystemGet(SYS_PLAYERDEVICE, 0, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    i++
+  if(SystemGet(SYS_PLAYERDEVICE, 1, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    i++
+  if(SystemGet(SYS_PLAYERDEVICE, 2, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    i++
+  if(SystemGet(SYS_PLAYERDEVICE, 3, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    i++
+  return i
+
+//-----------------------------------------------------------------------
+#define kzfocus self.stat18h
+
+
+int KZButton(int state, float u, float y, int focus)
+  float x, w, h, r, b
+  int hover, self
+  self = FindSelf()
+  // The highlight follows the device used last
+  if(SystemGet(SYS_UINAV, UI_DEVICE, 0) == 0)
+    focus = FALSE
+  x = u * -91.0
+  w = u * 189.0
+  h = u * 22.0
+  r = x + w
+  b = y + h
+  hover = WindowImage(x, y, w, h, NULL, NULL, 0)
+  if(state >= 250)
+    state--
+  else
+    state = hover
+    if(hover)
+      kzfocus = (((y/u)+94.5)/25.0) + 1.0
+    if(focus)
+      if(SystemGet(SYS_UINAV, UI_TAKE, ACT_CONFIRM))
+        state = 255
+  if(hover || focus || state >= 250)
+    WindowMegaImage(x,y,r,y,r,b,x,b,0.0,0.0,1.0,1.0,16744200,ALPHA_LIGHT+95,NULL)
+    WindowMegaImage(x,y,r,y,r,y+u*2.0,x,y+u*2.0,0.0,0.0,1.0,1.0,YELLOW,ALPHA_LIGHT+210,NULL)
+    WindowMegaImage(x,b-u*2.0,r,b-u*2.0,r,b,x,b,0.0,0.0,1.0,1.0,YELLOW,ALPHA_LIGHT+210,NULL)
+  return state
+
+KZMenu()
+  int self, scaling
+  float u, span, l, r, t, b, a, d
+  self = FindSelf()
+  // This screen draws its own focus...
+  SystemSet(SYS_UINAV, UI_MANUAL, 0, 0)
+  if(SystemGet(SYS_UINAV, UI_UNUSEDPAD, 0))
+    SystemSet(SYS_UINAV, UI_PROMPT, 0, 3)
+  scaling = SystemGet(SYS_WINDOWSCALE, 0, 0)
+  SystemSet(SYS_WINDOWSCALE, 0, 0, 0)
+  WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
+  WindowMegaImage(-160.0,-30.0,160.0,-30.0,160.0,30.0,-160.0,30.0,0.0,0.0,1.0,1.0,BLACK,ALPHA_NONE,NULL)
+  u = 50.0 / 492.0
+  span = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  if(span < (u * 4920.0))
+    u = span / 4920.0
+  r = u * 410.0
+  b = u * 246.0
+  l = 0.0 - r
+  t = 0.0 - b
+  a = l * 0.5
+  d = r * 0.5
+  WindowMegaImage(l,t,a,t,a,0.0,l,0.0,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZM0.RGB")
+  WindowMegaImage(a,t,0.0,t,0.0,0.0,a,0.0,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZM1.RGB")
+  WindowMegaImage(0.0,t,d,t,d,0.0,0.0,0.0,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZM2.RGB")
+  WindowMegaImage(d,t,r,t,r,0.0,d,0.0,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZM3.RGB")
+  WindowMegaImage(l,0.0,a,0.0,a,b,l,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZM4.RGB")
+  WindowMegaImage(a,0.0,0.0,0.0,0.0,b,a,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZM5.RGB")
+  WindowMegaImage(0.0,0.0,d,0.0,d,b,0.0,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZM6.RGB")
+  WindowMegaImage(d,0.0,r,0.0,r,b,d,b,0.001,0.001,0.999,0.999,WHITE,ALPHA_NONE,"FILE:KZM7.RGB")
+  KZSKIN.Caption(u,4.0,133.0,10.0,"Kenzorn Lead: Kenzo Luckmann")
+  KZSKIN.Caption(u,4.0,148.0,10.0,"Original SoulFu: Aaron Bishop")
+  KZSKIN.Caption(u,4.0,172.0,9.4,"Original Game Copyright 2007")
+  KZSKIN.Caption(u,4.0,205.0,10.3,"SoulFu: Kenzorn v0.38.5")
+  KZSKIN.Caption(u,4.0,233.0,9.4,"A Community Edition of SoulFu")
+  if(SystemGet(SYS_UINAV, UI_TAKE, ACT_DOWN))
+    kzfocus++
+    if(kzfocus > 8)
+      kzfocus = 1
+  if(SystemGet(SYS_UINAV, UI_TAKE, ACT_UP))
+    if(kzfocus < 2)
+      kzfocus = 9
+    kzfocus--
+  button1 = KZButton(button1, u, u * -94.0, kzfocus == 1)
+  button8 = KZButton(button8, u, u * -69.0, kzfocus == 2)
+  button2 = KZButton(button2, u, u * -44.0, kzfocus == 3)
+  button3 = KZButton(button3, u, u * -19.0, kzfocus == 4)
+  button4 = KZButton(button4, u, u * 6.0, kzfocus == 5)
+  button5 = KZButton(button5, u, u * 31.0, kzfocus == 6)
+  button6 = KZButton(button6, u, u * 56.0, kzfocus == 7)
+  button7 = KZButton(button7, u, u * 81.0, kzfocus == 8)
+  SystemSet(SYS_UINAV, UI_MEMORY, 0, kzfocus)
+  SystemSet(SYS_WINDOWSCALE, 0, 0, scaling)
+
+Spawn()
+  int self
+
+
+  self = FindSelf()
+  button1 = 0
+  button2 = 0
+  button3 = 0
+  button4 = 0
+  button5 = 0
+  button6 = 0
+  button7 = 0
+  button8 = 0
+  flag1 = 0
+  flag2 = 0
+  flag3 = 0
+  flag4 = 0
+  flag5 = 0
+  flag6 = 0
+  flag7 = 0
+  timer = 0
+  picked_flag = FileReadByte("FILE:CONFIG.DAT", 67) + 1
+  no_players = FALSE
+  ticker_alpha = 0
+
+  // Come back to the option that was used...
+  kzfocus = SystemGet(SYS_UINAV, UI_REMEMBER, 0)
+  if(kzfocus < 1 || kzfocus > 8)
+    kzfocus = 1
+  if(picked_flag != 1)
+    FileWriteByte("FILE:CONFIG.DAT", 67, 0)
+    SystemSet(SYS_USERLANGUAGE, 0, 0, 0)
+  // Message of the day...
+  Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:WBUBBLE.RUN")
+
+
+  // Intro...
+// !!!BAD!!!
+// !!!BAD!!!  Only do once...
+// !!!BAD!!!
+//  Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WSPLASH.RUN")
+
+
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    i, self
+  float  y, yadd, xpos, xadd
+  float screenx
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  xadd = screenx / 2
+  xpos = xadd / 2
+
+  // Allow us to save data in the window's properties...
+  self = FindSelf()
+
+
+  // Make this the topmost window...
+
+
+
+  // Keep tryin' to leave any network game we're in...
+  GoPoof(POOF_ALL_CHARACTERS)
+  GoPoof(POOF_ALL_PARTICLES)
+  SystemSet(SYS_LEAVEGAME, 0, 0, 0)
+
+
+  // Button actions
+  if(button1 == 250)
+    StopMusic()
+    i = NumberOfLocalPlayers()
+    if(i > 0)
+      ButtonSound()
+      GoPoof(POOF_ALL_OTHER_WINDOWS)
+      Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+      MAPGEN.Setup()
+      MAPGEN.SetCurrentRoom(0)
+      SystemSet(SYS_JOINGAME, 255, 255, 255)
+      if(SystemGet(SYS_PLAYERDEVICE, 0, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+        Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WSPAWN.RUN")
+      if(SystemGet(SYS_PLAYERDEVICE, 1, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+        Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WSPAWN.RUN")
+      if(SystemGet(SYS_PLAYERDEVICE, 2, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+        Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WSPAWN.RUN")
+      if(SystemGet(SYS_PLAYERDEVICE, 3, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+        Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WSPAWN.RUN")
+      Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLEAVE.RUN")
+      GoPoof(POOF_SELF)
+    else
+      BuzzerSound()
+      no_players = TRUE
+      ResetTickers()
+  if(button8 == 250)
+    StopMusic()
+    i = NumberOfLocalPlayers()
+    if(i > 0)
+      ButtonSound()
+      GoPoof(POOF_ALL_OTHER_WINDOWS)
+      Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+      MAPGEN.Setup()
+      SystemSet(SYS_JOINGAME, 255, 255, 255)
+      if(SystemGet(SYS_LOAD, 1, 0))
+        SystemSet(SYS_LOAD, 1, 0, 0)
+        if(SystemGet(SYS_LOCALPLAYER, 0, 0) != 65535)
+          Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WLOAD.RUN")
+        if(SystemGet(SYS_LOCALPLAYER, 1, 0) != 65535)
+          Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WLOAD.RUN")
+        if(SystemGet(SYS_LOCALPLAYER, 2, 0) != 65535)
+          Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WLOAD.RUN")
+        if(SystemGet(SYS_LOCALPLAYER, 3, 0) != 65535)
+          Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WLOAD.RUN")
+      if(!SystemGet(SYS_LOAD, 1, 0))
+        GoPoof(POOF_ALL_OTHER_WINDOWS)
+        Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+      Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLOADER.RUN")
+      GoPoof(POOF_SELF)
+    else
+      BuzzerSound()
+      no_players = TRUE
+      ResetTickers()
+  if(button2 == 250)
+    StopMusic()
+    i = NumberOfLocalPlayers()
+    if(i > 0)
+      ButtonSound()
+      GoPoof(POOF_ALL_OTHER_WINDOWS)
+      Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+      Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WNETMAP.RUN")
+      GoPoof(POOF_SELF)
+    else
+      BuzzerSound()
+      no_players = TRUE
+      ResetTickers()
+  if(button3 == 250)
+    StopMusic()
+    ButtonSound()
+    GoPoof(POOF_ALL_OTHER_WINDOWS)
+    Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+    Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WSETTING.RUN")
+    GoPoof(POOF_SELF)
+  if(button4 == 250)
+    StopMusic()
+    ButtonSound()
+    GoPoof(POOF_ALL_OTHER_WINDOWS)
+    Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+    Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WCONTROL.RUN")
+    Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WCONTROL.RUN")
+    Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WCONTROL.RUN")
+    Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WCONTROL.RUN")
+    Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WCLOSER.RUN")
+    GoPoof(POOF_SELF)
+  if(button5 == 250)
+    StopMusic()
+    if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
+      ButtonSound()
+      GoPoof(POOF_ALL_OTHER_WINDOWS)
+      Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+      Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WMESSAGE.RUN")
+      Spawn(WINDOW, self.x, self.y, 1.0, "FILE:WTOOLS.RUN")
+      GoPoof(POOF_SELF)
+    else
+      if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0) == FALSE)
+        ButtonSound()
+        GoPoof(POOF_ALL_OTHER_WINDOWS)
+        Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+        Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WMONEY.RUN")
+        GoPoof(POOF_SELF)
+      else
+        PlaySound("FILE:-THANKS.RAW", 256, 255)
+  if(button6 == 250)
+    StopMusic()
+    ButtonSound()
+    GoPoof(POOF_ALL_OTHER_WINDOWS)
+    Spawn(WINDOW, 0.0, 0.0, 0.0, "FILE:KZBACK.RUN")
+    Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WHISCORE.RUN")
+    GoPoof(POOF_SELF)
+  if(button7 == 250)
+    StopMusic()
+    ButtonSound()
+    if(SystemGet(SYS_NETWORKFINISHED, 0, 0))
+      SystemSet(SYS_QUITGAME, 0, 0, TRUE)
+
+
+  if(no_players)
+    kzfocus = 5
+    no_players = FALSE
+  KZMenu()
+  return 0

@@ -1,0 +1,247 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float vx, float vy, float vz, int dtype, int damage, int wound, int owner_index, int team, int image, int smoke_color, int charge)
+  int child, i, child_script
+  float size, dx, dy, distance, radius, grand
+
+
+  // Make sure owner is valid
+  child = NULL
+
+  // Screen shake
+  if((charge>>5) > 1)
+    SystemSet(SYS_SCREENSHAKE, 0, (charge>>5)-1, (charge>>4)+4)
+
+
+  // Do the sound...
+  if(damage > 0 || wound > 0)
+    PlaySound("FILE:BAD4.RAW", 225 + RollDice(1, 50), ((charge*3) + 255)>>2)
+
+
+  // Throw around certain particles near explosion...
+  size = 0.10*charge+2.0
+  grand = (size*0.25)+3.0
+  radius = grand*grand
+  if(damage > 2)
+    i = 0
+    while(i < MAX_PARTICLE)
+      child = FindParticle(i)
+      if(child)
+        child_script = SystemGet(SYS_PARTICLESCRIPTFILE, 0, i)
+        if(child_script == "FILE:PGRON.RUN" || child_script == "FILE:PKEY.RUN" || child_script == "FILE:PCOIN.RUN" || child_script == "FILE:PDROP.RUN")
+          // We found a particle...  But is it close enough?
+          dx = child.x - x
+          dy = child.y - y
+          distance = dx*dx + dy*dy
+          if(distance < radius && distance > 0.0)
+            // Particle is within our effect radius...
+            distance = sqrt(distance)
+            child.vx = dx/distance
+            child.vy = dy/distance
+            child.vx = child.vx * (distance*0.166)
+            child.vy = child.vy * (distance*0.166)
+            child.vz = 1.0
+            if(distance > 1.0)
+              child.vz = child.vz/distance
+            child.misc7 = 0  // hit count or last hit was wall...
+            child.flags = PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_GRAVITY_ON
+            if(child_script == "FILE:PGRON.RUN")
+              child.timer = (child.timer>>1)+1
+            if(child_script == "FILE:PGRON.RUN" || child_script == "FILE:PDROP.RUN")
+              child.vspin = 2000 - (RollDice(1, 2)-1) * 4000
+            // Make potions explode in a chain reaction...
+            if(child_script == "FILE:PDROP.RUN")
+              if(SystemGet(SYS_ITEMSLOT, child, 74) >= ITEM_HEAL && SystemGet(SYS_ITEMSLOT, child, 74) <= ITEM_SUPER_MANA)
+                child.evtimer = 1
+                child.team = team
+                child.owner = owner_index
+                child.dtype = dtype
+              if(SystemGet(SYS_ITEMSLOT, child, 74) == ITEM_EXPLOSIVES && dtype == DAMAGE_FIRE)
+                child.evtimer = 1
+                child.team = team
+                child.owner = owner_index
+                child.dtype = dtype
+                child.vz = (child.vz*0.5) + 0.1
+      i++
+
+
+  // Main damage particle (emits flares and smoke)
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.vx = (vx*0.25)
+    child.vy = (vy*0.25)
+    child.vz = (vz*0.25)
+    child.flags = PART_SPIN_ON | PART_LIGHT_ON
+    if(damage > 0 || wound > 0)
+      child.flags = child.flags | PART_CHAR_COLLISION_ON | PART_HIT_OWNER_ON | PART_ATTACK_SPIN_ON
+    child.image = image
+    child.width = size
+    child.length = size
+    child.misc1 = SMOKE_COLOR>>16  // Red
+    child.misc2 = SMOKE_COLOR>>8   // Green
+    child.misc3 = SMOKE_COLOR      // Blue
+    child.dtype = dtype
+    child.misc5 = damage
+    child.misc6 = wound
+    child.misc7 = charge
+    child.alpha = (charge+RollDice(1, 256))>>1
+    child.spin = RollDice(1, 256)<<8
+    child.vspin = (RollDice(1, 200)-100)<<4
+    child.team = team
+    child.owner = owner_index
+    child.evtimer = 1
+  return child
+
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, child, target
+  int i, charge, count, smoke_color, item, image, old_action
+  float scale, size, size_scale, angle, vx, vy, vz
+  float nvx, nvy, nvz
+  float offx, offy, offz, offscale
+
+
+
+
+  // Main damage particle update...
+  self = FindSelf()
+  if(DEFLECT.Event(self.misc7>>1, 1.0, TRUE))
+    return TRUE
+  if(self.event == EVENT_TIMER)
+    // Emit flares...
+    charge = self.misc7
+    offscale = (charge*0.0001) + 0.001
+    scale = 0.05
+    size = 0.02*charge+1.0
+    i = 0
+    count = 2 + (charge>>6)
+    if(self.image == NULL)
+      count = 0
+    while(i < count)
+      offx = (RollDice(1, 200)-100)*offscale
+      offy = (RollDice(1, 200)-100)*offscale
+      offz = (RollDice(1, 200)-100)*offscale
+      child = Spawn(PARTICLE, self.x+offx, self.y+offy, self.z+offz, 0)
+      if(child)
+        child.vx = (offx*scale) + (self.vx)
+        child.vy = (offy*scale) + (self.vy)
+        child.vz = (offz*scale) + (self.vz)
+        child.flags = PART_SPIN_ON | PART_LIGHT_ON
+        child.image = self.image
+        child.width = size
+        child.length = size
+        child.alpha = (self.alpha+RollDice(1, 256))>>1
+        child.spin = RollDice(1, 256)<<8
+        child.vspin = (RollDice(1, 200)-100)<<4
+        child.timer = 1
+      i++
+
+
+    // Emit smoke particles...
+    charge = self.misc7
+    smoke_color = (self.misc1<<16) + (self.misc2<<8) + (self.misc3)
+    offscale = (charge*0.000025) + 0.001
+    scale = 0.5
+    size = (0.1*charge+1.0)
+    size_scale = 0.925 + ((255-charge)*0.00002)
+    i = 0
+    count = 2
+    while(i < count)
+      offx = (RollDice(1, 200)-100)*offscale
+      offy = (RollDice(1, 200)-100)*offscale
+      offz = (RollDice(1, 200)-100)*offscale
+      nvx = (offx*scale) + (self.vx*0.5)
+      nvy = (offy*scale) + (self.vy*0.5)
+      nvz = (offz*scale) + (self.vz*0.5)
+      PSMOKE.Effect(self.x+offx, self.y+offy, self.z+offz, nvx, nvy, nvz, size, size_scale, TRUE, smoke_color, 255, (charge>>5)+RollDice(1, 40))
+      i++
+
+
+    // Only do damage on first frame of effect...
+    self.flags = self.flags & (65535-PART_CHAR_COLLISION_ON)
+
+
+
+    // Decrease damage particle in size & stuff...
+    if(self.alpha < 5)
+      GoPoof(POOF_SELF)
+    self.alpha = (self.alpha * 0.95)-1
+    self.misc7 = self.misc7*0.90
+    self.width = self.width * 0.95
+    self.length = self.width
+    self.vx = self.vx*0.95
+    self.vy = self.vy*0.95
+    self.vz = self.vz*0.95
+    self.evtimer = 1
+    return 0
+  if(self.event == EVENT_HIT_CHARACTER || self.event == EVENT_BLOCKED)
+    // Damage target...  Not able to block...
+    target = FindTarget()
+    if(target)
+      if(self.misc5 > 2)
+        if(target.daction != ACTION_BLOCK)
+          target.combo = 4  // Knock down if able...
+        if((self.dtype&15) == DAMAGE_FIRE)
+          PBURNING.Effect(target, 4, self.owner)
+      // Throw super potions around...
+      if(target.daction != ACTION_KNOCK_OUT)
+        count = 0
+        i = 224
+        while(i < 246)
+          if(i != 240 && i != 241)
+            item = SystemGet(SYS_ITEMSLOT, target, i)
+            if(item == ITEM_SUPER_HEAL || item == ITEM_SUPER_MANA)
+              SystemSet(SYS_ITEMSLOT, target, i, ITEM_NONE)
+              scale = (RollDice(1, 4)*0.05) + 0.2
+              angle = RollDice(1, 100)*3.60
+              vx = sin(angle)*scale
+              vy = sin(angle+90.0)*scale
+              vz = (RollDice(1, 4)*0.1) + 0.5
+              if(item == ITEM_SUPER_HEAL)
+                image = "FILE:=DRPSHEA.RGB"
+              else
+                image = "FILE:=DRPSMAN.RGB"
+              child = PDROP.Effect(target.x, target.y, target.z+2.0, vx, vy, vz, 1.75, image, item)
+              if(child)
+                child.evtimer = 1
+                child.dtype = self.dtype&15
+                child.owner = self.owner
+                child.team = self.team
+              count++
+              if(count > 4)
+                i = 246
+          i++
+      old_action = target.daction
+      if(target.pttimer)
+        // Petrified things take extra damage...
+        DamageTarget(self.dtype&15, self.misc5*3, self.misc6*3)
+      else
+        DamageTarget(self.dtype&15, self.misc5, self.misc6)
+      if(old_action == ACTION_BLOCK)
+        if(target.combo < 4)
+          target.action = ACTION_BLOCK
+          target.daction = ACTION_BLOCK
+    return 0
+
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+
+  // Flare particle update
+  self = FindSelf()
+  if(self.alpha < 5)
+    GoPoof(POOF_SELF)
+  self.alpha = self.alpha-2
+  self.width = self.width * 0.95
+  self.length = self.width
+  self.vx = self.vx*0.90
+  self.vy = self.vy*0.90
+  self.vz = self.vz*0.90
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+

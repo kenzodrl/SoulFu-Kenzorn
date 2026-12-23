@@ -1,0 +1,238 @@
+#define scaling           self.stat00w
+#define screen            self.stat01w
+#define rgb_bit           self.stat02w
+#define z_bit             self.stat03w
+#define mode              self.stat04w
+#define sound_volume      self.stat05l
+#define music_volume      self.stat05h
+#define button_one        self.stat06l
+#define button_two        self.stat06h   // Cancel
+#define pretty_water_on   self.stat07l
+#define pretty_shadows_on self.stat07h
+#define cartoon_mode      self.stat08l
+#define mip_on            self.stat08h
+#define fastandugly_on    self.stat09l
+#define flip_pan_on       self.stat09h
+#define skip_intro_on     self.stat10l
+#define coop_camera       self.stat11w   // 0 Shared, 256 Split Screen
+
+//-----------------------------------------------------------------------
+// Values of the saved configuration...
+LoadValues()
+  int self, file
+  self = FindSelf()
+  file = "FILE:CONFIG.DAT"
+  scaling           = FileReadByte(file, 64)<<8
+  screen            = FileReadByte(file, 68)<<8
+  rgb_bit           = ((FileReadByte(file, 69)-8)>>3)<<8
+  z_bit             = ((FileReadByte(file, 70)-8)>>3)<<8
+  mode              = FileReadByte(file, 72)<<8
+  sound_volume      = FileReadByte(file, 65)
+  music_volume      = FileReadByte(file, 66)
+  mip_on            = FileReadByte(file, 98)
+  pretty_water_on   = FileReadByte(file, 99)
+  pretty_shadows_on = FileReadByte(file, 71)&1
+  skip_intro_on     = (FileReadByte(file, 71)>>1)&1
+  cartoon_mode      = FileReadByte(file, 100)
+  fastandugly_on    = FileReadByte(file, 101)
+  flip_pan_on       = FileReadByte(file, 102)
+  // Any other value is a file from an older version...
+  coop_camera       = 0
+  if(FileReadByte(file, 103) == 1)
+    coop_camera     = 256
+  button_one = 0
+  button_two = 0
+
+
+//-----------------------------------------------------------------------
+Spawn()
+  LoadValues()
+
+
+//-----------------------------------------------------------------------
+// Volume, text size and effects change while they are edited.  Bring them back...
+Cancel()
+  int self, was_mip, was_fast
+  self = FindSelf()
+  was_mip = mip_on
+  was_fast = fastandugly_on
+  LoadValues()
+  SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
+  SystemSet(SYS_MUSICVOLUME, 0, 0, music_volume)
+  SystemSet(SYS_SFXVOLUME, 0, 0, sound_volume)
+  SystemSet(SYS_CARTOONMODE, 0, 0, cartoon_mode)
+  SystemSet(SYS_WATERLAYERSACTIVE, 0, 0, pretty_water_on)
+  SystemSet(SYS_FLIPPAN, 0, 0, flip_pan_on)
+  if(was_mip != mip_on || was_fast != fastandugly_on)
+    SystemSet(SYS_MIPMAPACTIVE, 0, 0, mip_on)
+    SystemSet(SYS_FASTANDUGLY, 0, 0, fastandugly_on)
+    UpdateFiles(UPDATE_RELOADALLTEXTURES)
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    self, file
+  int    i
+  float screenx
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+
+  // Allow us to save data in the window's properties...
+  self = FindSelf()
+
+
+
+  // Button actions
+  if(button_two == 250 || SystemGet(SYS_UINAV, UI_TAKE, ACT_BACK))
+    Cancel()
+    ButtonSound()
+    Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WMAIN.RUN")
+    GoPoof(POOF_SELF)
+    return 0
+  if(button_one == 250)
+    // Save settings
+    file = "FILE:CONFIG.DAT"
+    FileWriteByte(file, 64, scaling>>8)
+    FileWriteByte(file, 65, sound_volume)
+    FileWriteByte(file, 66, music_volume)
+    FileWriteByte(file, 98, mip_on)
+    FileWriteByte(file, 99, pretty_water_on)
+    FileWriteByte(file, 71, (pretty_shadows_on&1) | ((skip_intro_on&1)<<1))
+    FileWriteByte(file, 100, cartoon_mode)
+    FileWriteByte(file, 101, fastandugly_on)
+    FileWriteByte(file, 102, flip_pan_on)
+    FileWriteByte(file, 103, (coop_camera>>8)&1)
+
+
+    // Save settings and mark video as needing a test if changed...
+    screen = screen >> 8
+    rgb_bit = ((rgb_bit>>8)<<3)+8
+    z_bit = ((z_bit>>8)<<3)+8
+    mode = mode >> 8
+    if(FileReadByte(file, 68) != screen)
+      FileWriteByte(file, 68, screen)
+      FileWriteByte(file, 73, TRUE)
+    if(FileReadByte(file, 69) != rgb_bit)
+      FileWriteByte(file, 69, rgb_bit)
+      FileWriteByte(file, 73, TRUE)
+    if(FileReadByte(file, 70) != z_bit)
+      FileWriteByte(file, 70, z_bit)
+      FileWriteByte(file, 73, TRUE)
+    if(FileReadByte(file, 72) != mode)
+      FileWriteByte(file, 72, mode)
+      FileWriteByte(file, 73, TRUE)
+    ButtonSound()
+    Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WMAIN.RUN")
+    GoPoof(POOF_SELF)
+
+
+
+
+
+  // Title bar (no drag)
+  KZSKIN.Heading(FALSE, 0.0, -9.0, StringLanguage(2))   // Settings
+
+
+
+  // Note window
+  i = StringLength(StringLanguage(36))
+  KZSKIN.Panel(FALSE, -0.5*i, 11.35, i, 2, BORDER_FULL)
+  WindowString(WHITE, 0.0, 0.0, StringLanguage(36))
+  WindowString(WHITE, 0.0, 1.0, StringLanguage(37))
+
+
+  // Main window
+  KZSKIN.Panel(FALSE, -13.0, -9.0, 26, 18, BORDER_FULL)
+
+
+  // Button images
+  button_one = KZSKIN.Action(button_one, 0.0, 16.0, 13.0, 2.0, StringLanguage(20))
+  button_two = KZSKIN.Action(button_two, 13.0, 16.0, 13.0, 2.0, "Cancel")
+
+
+  // Skip intro on/off
+  skip_intro_on = WindowYesBox(skip_intro_on, 0.5, 15.0)
+  WindowString(White, 2.0, 15.0, StringLanguage(259))
+
+  // Flip speaker pan...
+  flip_pan_on = WindowYesBox(flip_pan_on, 0.5, 14.0)
+  WindowString(White, 2.0, 14.0, StringLanguage(206))
+  SystemSet(SYS_FLIPPAN, 0, 0, flip_pan_on)
+
+
+  // Fast and Ugly mode
+  WindowString(White, 2.0, 13.0, StringLanguage(207))
+  if(WindowYesBox(fastandugly_on, 0.5, 13.0) != fastandugly_on)
+    fastandugly_on = (fastandugly_on+1)&1
+    SystemSet(SYS_FASTANDUGLY, 0, 0, fastandugly_on)
+    UpdateFiles(UPDATE_RELOADALLTEXTURES)
+
+
+  // Pretty Shadows
+  pretty_shadows_on = WindowYesBox(pretty_shadows_on, 0.5, 12.0)
+  WindowString(White, 2.0, 12.0, StringLanguage(208))
+  // maybe I should add runtime switch via SystemSet...
+
+  // Pretty Water
+  pretty_water_on = WindowYesBox(pretty_water_on, 0.5, 11.0)
+  WindowString(White, 2.0, 11.0, StringLanguage(209))
+  SystemSet(SYS_WATERLAYERSACTIVE, 0, 0, pretty_water_on)
+
+
+  // Terrain lines
+  i = (WindowYesBox(cartoon_mode&2, 0.5, 10.0)<<1)
+  WindowString(White, 2.0, 10.0, StringLanguage(210))
+
+
+  // Character Lines
+  i = i | WindowYesBox(cartoon_mode&1, 0.5, 9.0)
+  WindowString(White, 2.0, 9.0, StringLanguage(211))
+  cartoon_mode = i
+  SystemSet(SYS_CARTOONMODE, 0, 0, cartoon_mode)
+
+
+  // Mip mapping
+  WindowString(WHITE, 2.0, 8.0, StringLanguage(212))
+  if(WindowYesBox(mip_on, 0.5, 8.0) != mip_on)
+    mip_on = (mip_on+1)&1
+    SystemSet(SYS_MIPMAPACTIVE, 0, 0, mip_on)
+    UpdateFiles(UPDATE_RELOADALLTEXTURES)
+
+
+  // Window scaling...
+  WindowString(WHITE, 0.0, 7.0, StringLanguage(34))
+  scaling = WindowMiniList(8.0, 7.0, 18, 4, scaling, StringLanguage(35))
+  SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
+
+
+
+  // Volume sliders
+  WindowString(WHITE, 0.0, 6.0, StringLanguage(33))
+  music_volume = WindowSlider(8.0, 6.0, 18, 1, music_volume)
+  SystemSet(SYS_MUSICVOLUME, 0, 0, music_volume)
+
+
+  WindowString(WHITE, 0.0, 5.0, StringLanguage(32))
+  sound_volume = WindowSlider(8.0, 5.0, 18, 1, sound_volume)
+  SystemSet(SYS_SFXVOLUME, 0, 0, sound_volume)
+
+
+  // One camera for the group, or one for each hero...
+  WindowString(WHITE, 0.0, 4.0, "Co-op Camera:")
+  coop_camera = WindowMiniList(13.0, 4.0, 13, 2, coop_camera, "Shared,Split Screen")
+
+
+  // Screen settings...
+  WindowString(WHITE, 0.0, 3.0, StringLanguage(30))
+  mode = WindowMiniList(8.0, 3.0, 18, 2, mode, StringLanguage(31))
+
+  WindowString(WHITE, 0.0, 2.0, StringLanguage(213))
+  z_bit = WindowMiniList(8.0, 2.0, 18, 4, z_bit, "8 bit,16 bit,24 bit,32 bit")
+
+  WindowString(WHITE, 0.0, 1.0, StringLanguage(28))
+  rgb_bit = WindowMiniList(8.0, 1.0, 18, 4, rgb_bit, "8 bit,16 bit,24 bit,32 bit")
+
+  WindowString(WHITE, 0.0, 0.0, StringLanguage(27))
+  screen = WindowMiniList(8.0, 0.0, 18, 11, screen, "320x200,320x240,640x400,640x480,800x600,1024x768,1280x720,1280x1024,1366x768,1600x1200,1920x1080")
+
+
+//-----------------------------------------------------------------------

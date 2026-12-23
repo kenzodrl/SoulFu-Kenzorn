@@ -1,0 +1,58 @@
+//-----------------------------------------------------------------------
+int Refresh()
+  // Main particle refresh and poofing...
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha - 5
+  self.width = self.width + 0.05
+  self.vz = self.vz - 0.015
+  if(self.z < (RoomWaterLevel()-3.0) || self.alpha < 10)
+    PRIPPLE.Effect(self.x, self.y, 2.0, 0.1, 10, 10)
+    GoPoof(POOF_SELF)
+    
+
+//-----------------------------------------------------------------------
+int Event()
+  // Subsplash refresh and poofing...
+  int self, child, count
+  float angle
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    count = 0
+    while(count < 3)
+      self.evtimer = 1
+      child = Spawn(PARTICLE, self.x, self.y, self.z, NULL)
+      if(child)
+        child.flags = 0
+        angle = RollDice(1, 256)*1.40625
+        child.vx = sin(angle)
+        child.vy = sin(angle+90.0)
+        angle = RollDice(1, 256)*1.40625
+        child.vz = sin(angle)
+        child.vx = child.vx*child.vz*0.14
+        child.vy = child.vy*child.vz*0.14
+        child.vz = sin(angle+90.0)*0.175+0.2510
+
+        child.image = "FILE:LITEFALL.RGB"
+        child.trail = 245
+        child.spin = RollDice(1, 255)<<8
+        child.vspin = (RollDice(1, 100)<<2)-200
+        child.evtimer = 0
+        child.timer = 1
+      count++
+    return FALSE
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+
+  self.width = 1.0
+  self.length = 1.0
+  self.flags = PART_SPIN_ON
+  self.image = NULL
+  self.evtimer = 1
+
+//-----------------------------------------------------------------------
+

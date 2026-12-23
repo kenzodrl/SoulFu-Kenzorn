@@ -1,0 +1,187 @@
+#define SPEED_RISE  0.05
+#define SPEED_SCALE 0.25
+#define SIZE_CHANGE 0.05
+
+#define TYPE_SHAFT   0
+#define TYPE_SPARK   1
+#define TYPE_DEBRIS  2
+#define TYPE_BURST   3
+#define TYPE_LITTLE_BURST 4
+
+
+//-----------------------------------------------------------------------
+int ShaftEffect(float x, float y, float z, float scale, float angle, float centerz)
+  int child
+  float offx, offy
+
+
+  // Shaft of light particle...
+  offx = sin(angle)
+  offy = sin(90.0+angle)
+  child = Spawn(PARTICLE, x+scale*offx, y+scale*offy, z, "FILE:PBOSS.RUN")
+  if(child)
+    child.image = "FILE:BOSSSHAF.RGB"
+    child.vx = offx*SPEED_SCALE
+    child.vy = offy*SPEED_SCALE
+    child.vz = (z-centerz)*SPEED_RISE
+    child.trail = 255
+    child.misc7 = TYPE_SHAFT
+    child.flags = PART_LIGHT_ON
+    child.length = 1.0
+    child.width = 3.4
+    child.timer = 1
+    child.alpha = 255
+  return child
+
+
+//-----------------------------------------------------------------------
+int SparkEffect(float x, float y, float z, float scale, float angle, float centerz)
+  int child
+  float offx, offy
+
+
+  // Vacuum spark particle...
+  offx = sin(angle)
+  offy = sin(90.0+angle)
+  child = Spawn(PARTICLE, x+scale*offx, y+scale*offy, z, "FILE:PBOSS.RUN")
+  if(child)
+    child.image = "FILE:SPARK2.RGB"
+    child.vx = (x - child.x) * 0.015625
+    child.vy = (y - child.y) * 0.015625
+    child.vz = (centerz - child.z) * 0.015625
+    child.misc7 = TYPE_SPARK
+    child.flags = PART_LIGHT_ON
+    child.trail = 240
+    child.length = 1.0
+    child.width = 0.1
+    child.alpha = 1
+    child.timer = 1
+  return child
+
+
+//-----------------------------------------------------------------------
+int DebrisEffect(float x, float y, float z, float scale, float angle, float centerz)
+  int child
+  float offx, offy
+  float distance
+
+
+  // Death Star explosion debris particles...
+  offx = sin(angle)
+  offy = sin(90.0+angle)
+  scale = scale * RollDice(1, 64) * 0.015625 
+  child = Spawn(PARTICLE, x+scale*offx, y+scale*offy, z, "FILE:PBOSS.RUN")
+  if(child)
+    child.image = "FILE:SPARK2.RGB"
+    child.vx = (child.x - x)
+    child.vy = (child.y - y)
+    child.vz = (child.z - centerz)
+    distance = child.vx*child.vx + child.vy*child.vy + child.vz*child.vz
+    distance = sqrt(distance) * 3.0
+    child.vx = child.vx/distance
+    child.vy = child.vy/distance
+    child.vz = child.vz/distance
+    child.misc7 = TYPE_DEBRIS
+    child.flags = PART_LIGHT_ON | PART_SPIN_ON
+    child.length = (RollDice(1, 100) * 0.01) + 1.0
+    child.width = child.length
+    child.spin = RollDice(1, 256)<<8
+    child.vspin = 2000
+    child.alpha = 255
+    child.timer = 1
+  return child
+
+
+//-----------------------------------------------------------------------
+int BurstEffect(float x, float y, float z, int flat)
+  int child
+
+
+  // Burst particle...
+  child = Spawn(PARTICLE, x, y, z, "FILE:PBOSS.RUN")
+  if(child)
+    child.image = "FILE:BOSSSPRK.RGB"
+    child.misc7 = TYPE_BURST
+    child.flags = PART_SPIN_ON | PART_LIGHT_ON
+    if(flat)
+      child.flags = child.flags | PART_FLAT_ON
+    child.spin = RollDice(1, 256) << 8
+    child.vspin = 2000
+    child.width = 1.0
+    child.length = child.width
+    child.alpha = 128
+    child.timer = 1
+  return child
+
+
+//-----------------------------------------------------------------------
+int LittleBurstEffect(float x, float y, float z, int flat)
+  int child
+
+
+  // Little Burst particle...
+  child = Spawn(PARTICLE, x, y, z, "FILE:PBOSS.RUN")
+  if(child)
+    child.image = "FILE:BOSSSPRK.RGB"
+    child.misc7 = TYPE_LITTLE_BURST
+    child.flags = PART_SPIN_ON | PART_LIGHT_ON
+    if(flat)
+      child.flags = child.flags | PART_FLAT_ON
+    child.spin = RollDice(1, 256) << 8
+    child.vspin = 2000
+    child.width = 1.0
+    child.length = child.width
+    child.alpha = 255
+    child.timer = 1
+  return child
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+  self = FindSelf()
+  if(self.misc7 == TYPE_SHAFT)
+    if(self.alpha < 5)
+      GoPoof(POOF_SELF)
+    self.width = self.width - SIZE_CHANGE
+    self.alpha = self.alpha - 4
+    self.timer = 1
+    return 0
+  if(self.misc7 == TYPE_SPARK)
+    if(self.alpha > 128)
+      GoPoof(POOF_SELF)
+    self.alpha = self.alpha + 2
+    self.timer = 1
+    self.width = self.width + 0.01
+    return 0
+  if(self.misc7 == TYPE_DEBRIS)
+    if(self.alpha < 3)
+      GoPoof(POOF_SELF)
+    self.vx = self.vx*0.96
+    self.vy = self.vy*0.96
+    self.vz = self.vz*0.96
+    self.length = self.length * 0.96
+    self.width = self.length
+    self.alpha = self.alpha - 2
+    self.timer = 1
+    return 0
+  if(self.misc7 == TYPE_BURST)
+    if(self.alpha < 7)
+      GoPoof(POOF_SELF)
+    self.width = self.width + 3.00
+    self.length = self.width
+    self.alpha = self.alpha - 6
+    self.timer = 1
+    return 0
+  if(self.misc7 == TYPE_LITTLE_BURST)
+    if(self.alpha < 5)
+      GoPoof(POOF_SELF)
+    self.width = self.width + 0.25
+    self.length = self.width
+    self.alpha = self.alpha - 4
+    self.timer = 1
+    return 0
+
+//-----------------------------------------------------------------------
+

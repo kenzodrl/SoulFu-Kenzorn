@@ -1,0 +1,83 @@
+// <ZZ> Water bubble that rises to surface for drowning...
+
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, int amount)
+  int count, child
+
+  if(RoomWaterType() == WATER_TYPE_WATER)
+    count = 0
+    while(count < amount)
+      child = Spawn(PARTICLE, x, y, z - (RollDice(1, 20)*0.1), 0)
+      if(child)
+        child.width = 0.5 + (RollDice(1, 10)*0.05)
+        child.length = child.width
+      count++
+    return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
+int Event()
+  // Poof when timer runs out...
+  int self, child
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    child = PRIPPLE.Effect(self.x, self.y, RollDice(1, 5) * 0.10, 0.10, 18, RollDice(1, 5)+10)
+    if(child)
+      child.image = "FILE:LITEBRIP.RGB"
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  // Randomize position...
+  int self
+  float x, y, angle, depth
+  self = FindSelf()
+
+  self.timer = 10
+  self.misc6 = self.misc6 + self.misc7
+  angle = self.misc6*1.40625
+  self.vx = sin(angle)*0.03
+  self.vy = sin(angle+90.0)*0.03
+  depth = (SystemGet(SYS_ROOMWATERLEVEL, 0, 0)*0.01) - self.z
+  if(depth > 5.0)
+    depth = 140.0 - ((depth-5.0)*10.0)
+    if(depth > 0)
+      self.alpha = depth
+  else
+    self.alpha = 140
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  float water_level
+
+  self = FindSelf()
+  self.flags = PART_SPIN_ON | PART_AFTER_WATER
+  self.image = "FILE:LITEBUBL.RGB"
+  self.width = 0.5
+  self.length = self.width
+  self.vz = 0.10 + (RollDice(1, 20) * 0.001)
+  self.alpha = 0
+  self.timer = 1
+  water_level = RoomWaterLevel()
+  if(self.z < water_level)
+    self.evtimer = ((water_level - self.z) / self.vz)
+    self.evtimer++
+  else
+    self.z = water_level
+    self.evtimer = 1
+  self.misc6 = RollDice(1, 256)
+  if(self.misc6 > 128)
+    if(self.misc6 > 192)
+      self.misc7 = 20
+    else
+      self.misc7 = -40
+  else
+    if(self.misc6 > 64)
+      self.misc7 = 40
+    else
+      self.misc7 = -20
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,5 @@
+int GetName()
+  STANDARD.ItemName("TAME", "HOLD, AIM, RELEASE", 255, 0, 0, 0, 0)
+
+int Event()
+  return FALSE

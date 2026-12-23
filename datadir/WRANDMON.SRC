@@ -1,0 +1,111 @@
+#define button_one    self.stat00l
+#define button_two    self.stat00h
+#define button_three  self.stat01l
+#define button_four   self.stat01h
+#define area          self.stat02l
+#define openfile      self.int0405
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  button_one = 0
+  button_two = 0
+  button_three = 0
+  button_four = 0
+  area = 0
+  openfile = FileOpen("RANDMON.DAT", FILE_NORMAL)
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    i, self, temp, sub0, sub1, sub2, sub3, sub4
+  float  y
+
+
+  // Allow us to save data in the window's properties...
+  self = FindSelf()
+
+
+  // Button actions
+  if(button_one == 250)
+    ButtonSound()
+    area--
+    if(area == 255)
+      area = 0
+  if(button_two == 250)
+    ButtonSound()
+    area++
+    if(area == 16)
+      area = 15
+  if(button_three == 250)
+    ButtonSound()
+    UpdateFiles(UPDATE_SDFSAVE)
+    FileOpen("RANDMON.DAT", FILE_EXPORT)
+  if(button_four == 250)
+    ButtonSound()
+    GoPoof(POOF_SELF)
+
+
+  // Title bar
+  TitleBar(TRUE, 0.0, -13.0, "Random Monster Tool")
+
+
+  // Main window
+  WindowBorder(FALSE, -20.0, -13.0, 40, 26, BORDER_FULL)
+
+
+  // Button images
+  button_one = ButtonImage(button_one, 0.0, 0.0, 6.0, 2.0, "<<")
+  button_two = ButtonImage(button_two,34.0, 0.0, 6.0, 2.0, ">>")
+  button_three = ButtonImage(button_three,0.0,24.0,20.0,2.0, "SDF Save")
+  button_four = ButtonImage(button_four,20.0,24.0,20.0,2.0, "GoPoof")
+
+
+  // Area Name Text
+  if(area > 15)
+    area = 15
+  if(openfile)
+    StringClear(String(0))
+    StringAppend(String(0), "Area ", 256)
+    StringAppendNumber(String(0), area, 256)
+    CenterString(WHITE, 20.0, 0.0, String(0))
+    CenterString(WHITE, 20.0, 1.0, openfile+(area*192))
+
+
+    // Monster types...
+    i = 0
+    y = 2.35
+    while(i < 16)
+      StringClear(String(0))
+      StringAppend(String(0), "Monster ", 256)
+      if(i < 10)
+        StringAppend(String(0), " ", 256)
+      StringAppendNumber(String(0), i, 256)
+      StringAppend(String(0), ":", 256)
+      WindowString(WHITE, 0.0, y, String(0))
+
+      WindowInput(12.0, y, 9, openfile+(area*192)+(i*10)+32, 6)
+      StringUppercase(openfile+(192*area)+(i*10)+32)
+
+      WindowString(WHITE, 21.0, y, ".RUN")
+
+      WindowString(WHITE, 26.0, y, "Subtype")
+      temp = FileReadByte(openfile, (area*192)+(i*10)+41)
+      sub0 = temp&1
+      sub1 = temp&2
+      sub2 = temp&4
+      sub3 = temp&8
+      sub4 = temp&16
+      sub0 = WindowYesBox(sub0, 33.0, y)
+      sub1 = WindowYesBox(sub1, 34.0, y)
+      sub2 = WindowYesBox(sub2, 35.0, y)
+      sub3 = WindowYesBox(sub3, 36.0, y)
+      WindowString(WHITE, 37.0, y, "WD")
+      sub4 = WindowYesBox(sub4, 39.0, y)
+      temp = sub0 | (sub1<<1) | (sub2<<2) | (sub3<<3) | (sub4<<4)
+      FileWriteByte(openfile, (area*192)+(i*10)+41, temp)
+
+      y = y + 1.35
+      i++
+
+//-----------------------------------------------------------------------

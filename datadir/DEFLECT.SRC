@@ -1,0 +1,127 @@
+//-----------------------------------------------------------------------
+int Event(int deflect_adder, float scale, int sphere)
+  int self, target, i, child, child_script, temp, found
+  float ix, iy, iz, id, nx, ny, nz, nd, ox, oy, oz, dot
+
+  self = FindSelf()
+  if(self.event == EVENT_DEFLECTED)
+    target = FindTarget()
+    if(target)
+      // Make friendly fire not damage the deflection sphere...
+      if(self.team == target.team)
+        deflect_adder = 0
+
+
+      // Make good guy deflects last longer...
+      if(target.team == TEAM_GOOD)
+        deflect_adder = (deflect_adder>>1)+1
+
+
+      // Change our velocity to deflect off a sphere center'd
+      // on the character we hit...  Also change the team so
+      // particle now behaves as if it belongs to the deflector...
+      if(sphere)
+        // Normalize our incident vector...
+        id = sqrt(self.vx*self.vx + self.vy*self.vy + self.vz*self.vz)+0.000001
+        ix = self.vx/id
+        iy = self.vy/id
+        iz = self.vz/id
+
+
+        // Find the surface normal of the surface our particle hit
+        nx = target.x - (self.x - self.vx)
+        ny = target.y - (self.y - self.vy)
+        nz = target.z + (target.height*0.5) - (self.z - self.vz)
+        nd = sqrt(nx*nx + ny*ny + nz*nz)+0.000001
+        nx = nx/nd
+        ny = ny/nd
+        nz = nz/nd
+
+
+        // Solve the equation Outgoing = Incoming - 2N(Incoming dot N)
+        dot = ix*nx + iy*ny + iz*nz
+        ox = ix - (2.0 * nx * dot)
+        oy = iy - (2.0 * ny * dot)
+        oz = iz - (2.0 * nz * dot)
+
+
+        // Now fix the velocity...
+        id = id*scale
+        self.vx = id*ox
+        self.vy = id*oy
+        self.vz = id*oz
+      else
+        // Normalize our incident vector...
+        id = sqrt(self.vx*self.vx + self.vy*self.vy)+0.000001
+        ix = self.vx/id
+        iy = self.vy/id
+
+
+        // Find the surface normal of the surface our particle hit
+        nx = target.x - (self.x - self.vx)
+        ny = target.y - (self.y - self.vy)
+        nd = sqrt(nx*nx + ny*ny)+0.000001
+        nx = nx/nd
+        ny = ny/nd
+
+
+        // Solve the equation Outgoing = Incoming - 2N(Incoming dot N)
+        dot = ix*nx + iy*ny
+        ox = ix - (2.0 * nx * dot)
+        oy = iy - (2.0 * ny * dot)
+
+
+        // Now fix the velocity...
+        id = id*scale
+        self.vx = id*ox
+        self.vy = id*oy
+
+
+
+
+
+      // Change team & stuff...
+      self.team = target.team
+      self.owner = FindIndex(target)
+
+
+
+      // Find the PDeflect particle that is attached to the
+      // character we hit...
+      found = FALSE
+      i = 0
+      while(i < MAX_PARTICLE)
+        child = FindParticle(i)
+        if(child)
+          if(child.owner == self.target)
+            child_script = SystemGet(SYS_PARTICLESCRIPTFILE, 0, i)
+            if(child_script == "FILE:PDFLECT.RUN")
+              // We found the PDflect particle...
+              temp = child.misc7 + deflect_adder
+              if(temp > 255)
+                temp = 255
+              child.misc7 = temp
+              child.alpha = 255
+              i = MAX_PARTICLE
+              found = TRUE
+        i++
+
+      // If we didn't find a PDflect, it's probably because
+      // we changed rooms...  Spawn a new one...
+      if(!found)
+        if(!(target.eflags & ENCHANT_FLAG_MIRROR_DEFLECT))
+          // Spawn a deflect particle and damage it...
+          child = PDFLECT.Effect(target, FALSE)
+          if(child)
+            temp = deflect_adder
+            if(temp > 255)
+              temp = 255
+            child.misc7 = temp
+            child.alpha = 255
+          else
+            // Hmm...  That didn't work, so lets just make it go away...
+            target.eflags = target.eflags & (255-ENCHANT_FLAG_DEFLECT)
+    return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------

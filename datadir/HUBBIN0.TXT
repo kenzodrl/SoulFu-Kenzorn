@@ -1,0 +1,3 @@
+Bal,Bel,Ber,Bul,Cul,Dol,Dul,Fid,Fil,For,Gil,Gor,Hil,Jil,Jim,Pip,Pul,Rel,Ril,Til,Tol,Wil
+bin,bo,bun,din,do,dun,pin,po,pun,-in,ko,kun,-ow,-ot,-un,ry
+

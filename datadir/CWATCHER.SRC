@@ -1,0 +1,206 @@
+// A short-range Watcher counter or a telegraphed ranged strike. A Spork
+// Wraithe can use the long-range discharge. Recheck the target at release.
+int KZArc(int release, int watcher)
+  int self, enemy, damage, delay, child
+  float x, y, z, origin, distance, speed
+  self = FindSelf()
+  if(self.team != TEAM_MONSTER || !self.hits || self.pttimer || (self.sflags & SCRIPT_BOSS_DEFEAT))
+    return FALSE
+  if(self.action != ACTION_STAND && self.action != ACTION_WALK)
+    return FALSE
+  if(self.tetimer || self.setimer)
+    return FALSE
+  enemy = FindTarget()
+  if(!enemy)
+    return FALSE
+  if((enemy.team != TEAM_GOOD && enemy.team != TEAM_EVIL) || !enemy.hits || (enemy.eflags & ENCHANT_FLAG_INVISIBLE))
+    return FALSE
+  if(enemy.daction == ACTION_KNOCK_OUT || (enemy.flags & CHAR_NO_COLLISION))
+    return FALSE
+  origin = self.height*0.5
+  x = enemy.x-self.x
+  y = enemy.y-self.y
+  z = (enemy.z+enemy.height*0.5)-(self.z+origin)
+  distance = sqrt(x*x+y*y+z*z)
+  if(distance < 0.5 || distance > 32.0)
+    return FALSE
+  damage = 2
+  delay = 30
+  if(distance < 9.0)
+    if(!watcher)
+      return FALSE
+    damage = 1
+    delay = 15
+  else
+    if(x*self.frontx+y*self.fronty < distance*0.70)
+      return FALSE
+  if(!release)
+    self.gotox = self.x
+    self.gotoy = self.y
+    self.setimer = delay
+    self.aitimer = delay+2
+    PSPARK.Effect(self.x, self.y, self.z+origin, 6, 4)
+    return TRUE
+  speed = 0.50/distance
+  self.tetimer = 100
+  child = PBEAM.Effect(x*speed, y*speed, z*speed, origin, 0.55, 7132415, DAMAGE_VOLT, damage, 0, FindIndex(self), 0)
+  if(child)
+    child.evtimer = (distance*2.0)+6
+    return TRUE
+  return FALSE
+
+// !!!BAD!!!
+// !!!BAD!!!  Main eye should look at its goto point...
+// !!!BAD!!!
+
+//-----------------------------------------------------------------------
+int ButtonEvent()
+  STANDARD.ButtonEvent()
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, spin, eframe
+  self = FindSelf()
+  if(self.event == EVENT_SECONDARY_TIMER && self.team == TEAM_MONSTER)
+    KZArc(TRUE, TRUE)
+    return 0
+  spin = self.spin
+  eframe = self.eframe
+  STANDARD.Event()
+
+
+  // Make eye correct...
+  self.eaction = ACTION_BONING
+  self.eframe = eframe
+
+
+  // Boss Defeat stuff...
+  if(self.action == ACTION_KNOCK_OUT_BEGIN)
+    STANDARD.BossDefeatStart()
+    self.spin = spin
+
+
+//-----------------------------------------------------------------------
+int FrameEvent()
+  STANDARD.FrameEvent()
+
+//-----------------------------------------------------------------------
+int ModelSetup()
+  int self, subtype
+  self = FindSelf()
+  subtype = (self.eqcol01>>4) >> 3
+
+  ModelAssign(self+MODEL_BASE_FILE, "FILE:WATCHER.RDY")
+  if(subtype == 0)
+    // Watcher
+    ModelAssign(self+MODEL_BASE_TEX0, "FILE:PURPLE.RGB")
+    ModelAssign(self+MODEL_BASE_TEX1, "FILE:DGREEN.RGB")
+  if(subtype == 1)
+    // Observer
+    ModelAssign(self+MODEL_BASE_TEX0, "FILE:RED.RGB")
+    ModelAssign(self+MODEL_BASE_TEX1, "FILE:YELLOW.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2, "FILE:WATCHER.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3, "FILE:SHADWATC.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR, WHITE)
+
+
+
+  ModelAssign(self+MODEL_EYES_FILE, "FILE:WATCHEYE.RDY")
+  ModelAssign(self+MODEL_EYES_TEX0, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_EYES_TEX1, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_EYES_TEX2, "FILE:WATCHER.RGB")
+  ModelAssign(self+MODEL_EYES_TEX3, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_EYES_COLOR, WHITE)
+
+
+//-----------------------------------------------------------------------
+int GetName()
+  int self, subtype
+  self = FindSelf()
+  subtype = (self.eqcol01>>4) >> 3
+
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING, StringLanguage(455 + subtype), 256)
+  STANDARD.NameAppendHits()
+
+//-----------------------------------------------------------------------
+int AIScript()
+  int self
+  self = FindSelf()
+  if(self.team == TEAM_MONSTER)
+    if(self.setimer)
+      self.aitimer = self.setimer+2
+      return 0
+    if(!self.tetimer)
+      self.target = AcquireTarget(ACQUIRE_SEE_ENEMY | ACQUIRE_SEE_BEHIND | ACQUIRE_STANDING_ONLY, NULL, 32.0)
+      if(KZArc(FALSE, TRUE))
+        return 0
+  STANDARD.AIScript()
+
+//-----------------------------------------------------------------------
+#define WIDTH 10000
+int Refresh()
+  int self, angle, target, desired
+
+
+  self = FindSelf()
+  self.hoverz = self.floorz + 2.0
+  desired = 8
+  if(!STANDARD.BossDefeatRefresh())
+    self.timer = 10
+    target = FindTarget()
+    if(target)
+      // Find the desired eye angle from the Watcher to its target...
+      angle = SystemGet(SYS_ARCTANANGLE, (target.x-self.x)*100.0, (target.y-self.y)*100.0)
+      angle = angle*65536/360
+      angle = (angle - self.spin - 16384) & 65535
+      if(angle > 32768)
+        // Target is to our left...
+        if(angle < (65535-WIDTH))
+          // Look far to left...
+          desired = 16
+        else
+          // Look at target...
+          desired = 8 + ((65535-angle)*8)/WIDTH
+      else
+        // Target is to our right...
+        if(angle > WIDTH)
+          // Look far to right...
+          desired = 0
+        else
+          // Look at target...
+          desired = 8 - (angle*8)/WIDTH
+
+
+
+  // Make the eye move to the desired place...
+  if(self.eframe < desired)
+    self.eframe++
+  if(self.eframe > desired)
+    self.eframe--
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+
+  self.boxsize = 5.0
+  self.height = 10
+  self.flags = CHAR_FUZZY_ON | CHAR_HOVER_ON | CHAR_FINISH_ACTION
+  self.sflags = SCRIPT_NO_KNOCK_OUT | SCRIPT_NO_PETRIFY
+  self.vflags = VIRTUE_FLAG_IMMUNE | VIRTUE_FLAG_BUMP_IMMUNE
+  self.oflags = OTHER_FLAG_NO_MORPH
+  self.vspin = 128
+  self.timer = 1
+  self.aitimer = 1
+
+  self.hoverz = self.floorz + 2.0
+  self.hitsmax = 20
+  self.hits = self.hitsmax
+
+  ModelSetup()
+  self.eaction = ACTION_BONING
+  self.eframe = 8
+
+//-----------------------------------------------------------------------

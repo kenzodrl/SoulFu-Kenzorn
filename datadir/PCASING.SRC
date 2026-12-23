@@ -1,0 +1,74 @@
+// Shotgonne shell casing particle...
+#define hit_count self.misc7
+//-----------------------------------------------------------------------
+int Effect(int ammo_type, float x, float y, float z)
+  int child
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    if(ammo_type > 1)
+      child.image = "FILE:CASING2.RGB"
+    if(ammo_type == 1)
+      child.image = "FILE:CASING1.RGB"
+    if(ammo_type < 1)
+      child.image = "FILE:CASING0.RGB"
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha - 3
+  if(self.alpha < 15)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR)
+    self.x = self.lastx
+    self.y = self.lasty
+    self.z = self.lastz
+    if(self.vspin < 32768)
+      self.vspin = -(self.vspin)
+    else
+      self.vspin = (65536-self.vspin)
+    self.vz = self.vz * -0.5
+    if(self.event == EVENT_HIT_WALL)
+      self.vx = self.vx * -0.5
+      self.vy = self.vy * -0.5
+    else
+      self.vx = self.vx * 0.5
+      self.vy = self.vy * 0.5
+      hit_count++
+      if(hit_count > 4)
+        self.vx = 0
+        self.vy = 0
+        self.vz = 0
+        self.flags = PART_SPIN_ON
+        self.vspin = 0
+        self.timer = 800
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  float angle, scale
+  self = FindSelf()
+  self.length = 0.84
+  self.width = 0.48
+  self.flags = PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_GRAVITY_ON
+  self.alpha = 255
+  self.spin = RollDice(1, 256) << 8
+  self.vspin = (RollDice(1, 100) - 50) << 6
+  angle = RollDice(1, 100)*3.6
+  scale = RollDice(1, 100)*0.003
+  self.vx = sin(angle) * scale
+  self.vy = sin(angle+90.0) * scale
+  self.vz = 0.40
+  self.timer = 100
+  hit_count = 0
+  self.colsize = 0.5
+
+//-----------------------------------------------------------------------
+

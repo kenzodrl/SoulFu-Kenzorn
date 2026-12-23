@@ -1,0 +1,45 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float vx, float vy, float vz, int color, int smoke, int time)
+  int child
+
+
+  // Attack particle...
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.vx = vx
+    child.vy = vy
+    child.vz = vz
+    child.red = (color>>16)&255
+    child.green = (color>>8)&255
+    child.blue = color&255
+    child.image = "FILE:=DRIP.RGB"
+    child.flags = PART_WALL_COLLISION_ON | PART_GRAVITY_ON | PART_SPIN_ON
+    child.width = 0.65
+    child.length = 0.65
+    child.spin = 0
+    child.vspin = 0
+    child.alpha = 192
+    child.colsize = 0.01
+    child.misc6 = smoke
+    child.misc7 = time
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+
+  self = FindSelf()
+  if(self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_CHARACTER)
+    if(self.misc6)
+      // Smoke effect
+      PDUST.FullEffect(self.x, self.y, self.z, 0.025, 1.0, 0.04, self.misc6, ((self.red>>1)<<16) | ((self.green>>1)<<8) | (self.blue>>1), 90, 64, 0, FALSE, 65535)
+    else
+      // Bubble effect
+      PBUBBLE.Effect(self.x, self.y, self.z, 1.5, 192, 5, (self.red<<16)+(self.green<<8)+(self.blue))
+
+    if(self.event == EVENT_HIT_FLOOR)
+      PPUDDLE.Effect(self.x, self.y, self.lastz, 1.0, 192, self.misc7, 0, 0, (self.red<<16) | (self.green<<8) | self.blue, 65535)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+

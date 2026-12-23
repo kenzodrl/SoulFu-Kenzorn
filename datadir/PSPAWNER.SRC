@@ -1,0 +1,62 @@
+//-----------------------------------------------------------------------
+// This particle constantly spawns random monsters that enter through a
+// random door in the room...
+//-----------------------------------------------------------------------
+#define MAX_TO_SPAWN 5
+#define MIN_TO_SPAWN -1
+#define TRIAL_DELAY 20
+#define PUSHBACK 5.0
+#define SHUTTER_DOOR 2
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, door, target, count, child, subtype
+  self = FindSelf()
+
+
+  // Find a random shutter/open door...
+  i = RollDice(1, MAX_CHARACTER)-1
+  door = FindByIndex(i)
+  if(door)
+    if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CDOOR.RUN")
+      subtype = door.eqcol01>>6
+      if(subtype == SHUTTER_DOOR && door.daction != ACTION_KNOCK_OUT)
+        // We found a door...  Now count all monsters on team...
+        count = 0
+        i = 0
+        while(i < MAX_CHARACTER)
+          target = FindByIndex(i)
+          if(target)
+            if(target.team == self.team)
+              count++
+          i++
+        if(count < MAX_TO_SPAWN && count > MIN_TO_SPAWN)
+          // We don't have too many monsters in the room, so throw one in...
+          SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_TEAM, self.team)
+          SystemSet(SYS_GLOBALSPAWN, 0, GLOBAL_SPAWN_SUBTYPE, RollDice(1, 256))
+          child = Spawn(CHARACTER, door.x-(door.frontx*PUSHBACK), door.y-(door.fronty*PUSHBACK), door.z, "FILE:CRANDOM.RUN")
+          if(child)
+            child.spin = door.spin
+            child.aitimer = 1
+            child.gotox = door.x + (door.frontx*4.0)
+            child.gotoy = door.y + (door.fronty*4.0)
+            if(child.alpha == 255)
+              PINVIS.FadeInEffect(child)
+
+
+  // Do it again in a little while...
+  self.timer = TRIAL_DELAY
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.image = NULL
+  self.length = 1.0
+  self.width = 1.0
+  self.flags = PART_SPIN_ON
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,34 @@
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("PRIEST'S KISS", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  float vx, vy
+
+  if(self)
+    if(self.action == ACTION_WALK || self.action == ACTION_STAND || self.action == ACTION_JUMP || self.action == ACTION_DOUBLE)
+      ButtonHandled()
+      if(self.class == CLASS_HEALER && self.hits > 1)
+        self.hits--
+        self.action = ACTION_SPECIAL_0
+        self.daction = ACTION_STAND
+        vx = ((self.frontx*0.1) + ((RollDice(1, 100)-50)*0.0005)) * 0.01
+        vy = ((self.fronty*0.1) + ((RollDice(1, 100)-50)*0.0005)) * 0.01
+        SetSpawnOwner(FindIndex(self))
+        PlaySound("FILE:-KISS.RAW", 256, 255)
+        PHEART.Effect(HEALER_HEART, self.x+(vx*5.0), self.y+(vy*5.0), self.z+(0.7*self.height), vx, vy, -0.00025)
+      else
+        BuzzerSound()
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self
+
+  self = FindSelf()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+

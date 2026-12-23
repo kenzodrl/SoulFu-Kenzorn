@@ -1,0 +1,302 @@
+#define CHEAT FALSE //SystemGet(SYS_KEYDOWN, 6, 0)
+#define mode          self.stat00l
+#define timer         self.stat01w
+#define escape_mode   self.stat02l
+#define button_one    self.stat02h
+#define button_two    self.stat03l
+
+#define button_three  self.stat03h   // Resume
+#define button_four   self.stat04l   // Map
+#define button_five   self.stat04h   // Messages
+#define asking        self.stat05l   // Exit confirmation
+#define button_yes    self.stat05h
+#define button_no     self.stat06l
+#define button_six    self.stat06h   // Co-op Camera
+
+//-----------------------------------------------------------------------
+ClearButtons()
+  int self
+  self = FindSelf()
+  button_three = 0
+  button_four = 0
+  button_five = 0
+  button_six = 0
+  asking = FALSE
+  button_yes = 0
+  button_no = 0
+
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  mode = 3
+  timer = 0
+  escape_mode = FALSE
+  button_one = 0
+  button_two = 0
+  ClearButtons()
+
+
+//-----------------------------------------------------------------------
+DrawBlack(int alpha)
+  WindowMegaImage(-44.0,-17.0,  44.0,-17.0,  44.0,17.0,  -44.0,17.0,  0.01,0.0,  1.0,1.0,  BLACK, ALPHA_TRANS | alpha, NULL)
+
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    self, alpha, scaling, skip, curroom, roomflags, map, log, hero, players
+  float screenx, midx, row
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  midx = screenx / 2
+
+  self = FindSelf()
+  if(SystemGet(SYS_STARTGAME, 0, 0))
+    if(mode == 0)
+      // Idle mode...  Waiting for players to die...
+      if(NumLocalPlayerActive() == 0)
+        // All players are poof'd...  Go, go, go!
+        mode = 1
+        timer = 0
+        SystemSet(SYS_CURSORDRAW, 0, 0, FALSE)
+        PlayMusic("FILE:GAMEOVER.MUS", FileReadByte("FILE:GAMEOVER.MUS", 26), MUSIC_PLAY)
+    else
+      // Check if the players are back...
+      if(mode != 3)
+        if(NumLocalPlayerActive() != 0)
+          mode = 3
+          timer = 0
+
+
+    // Set the scaling to large...
+    SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
+
+
+    // Make this the topmost window...
+    SystemSet(SYS_TOPWINDOW, 0, 0, 0)
+
+
+    // Prepare to draw...
+    WindowBorder(FALSE, 0.0, 0.0, 0, 0, BORDER_NONE)
+    skip = SystemGet(SYS_MAINFRAMESKIP, 0, 0)
+
+
+
+    // Draw the fade effect, based on current mode...
+    if(mode == 3)
+      // Fade back in...
+      alpha = 255 - timer
+      if(alpha < 0)
+        // Ready to idle again...
+        alpha = 0
+        mode = 0
+        timer = 0
+        SystemSet(SYS_CURSORDRAW, 0, 0, TRUE)
+        //PlayMusic(NULL, 0, MUSIC_STOP)
+        curroom = MAPGEN.GetCurrentRoom()
+        PGAMEMUS.Music(curroom, curroom)
+      else
+        timer = timer + (skip<<3)
+      DrawBlack(alpha)
+    if(mode == 2)
+      // Full black with text that fades in...
+      DrawBlack(255)
+      CenterString(WHITE, 0.0, 0.0, StringLanguage(240))
+      alpha = 255 - timer
+      if(alpha < 0)
+        alpha = 0
+      else
+        timer = timer + (skip<<2)
+      DrawBlack(alpha)
+    if(mode == 1)
+      // Fade out to black...
+      alpha = timer
+      if(alpha > 255)
+        // Allow respawn...
+        alpha = 255
+        timer = 0
+        mode++
+        CDOOR.ChangeRoom(SystemGet(SYS_MAPROOM, 0, MAP_ROOM_LAST_TOWN), TRUE)
+      else
+        timer = timer + skip
+      DrawBlack(alpha)
+
+
+
+    // Reset the scaling to whatever the user wants...
+    scaling = FileReadByte("FILE:CONFIG.DAT", 64)<<8
+    SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
+
+
+
+    // Pause menu.  Opened by the Menu command of any player...
+    map = FindWindow(65535, "FILE:WAUTOMAP.RUN")
+    if(map)
+      if(map.stat10l == FALSE)
+        map = 0
+    if(!map)
+      if(SystemGet(SYS_UINAV, UI_TAKE, ACT_MENU))
+        ButtonSound()
+        if(asking)
+          asking = FALSE
+          SystemSet(SYS_UINAV, UI_RESET, 0, 0)
+        else
+          escape_mode = !escape_mode
+          SystemSet(SYS_UINAV, UI_MEMORY, 1, 0)
+          // Reuse the F9-pause code
+          SystemSet(SYS_PAUSE, 0, 0, escape_mode)
+      else
+        if(escape_mode)
+          if(SystemGet(SYS_UINAV, UI_TAKE, ACT_BACK))
+            ButtonSound()
+            if(asking)
+              asking = FALSE
+              SystemSet(SYS_UINAV, UI_RESET, 0, 0)
+            else
+              escape_mode = FALSE
+              SystemSet(SYS_PAUSE, 0, 0, FALSE)
+    if(escape_mode)
+      if(map)
+        // The map is on top...
+        return 0
+      SystemSet(SYS_UINAV, UI_MODAL, 0, 0)
+
+
+      if(button_yes == 250)
+        ButtonSound()
+        GoPoof(POOF_ALL_OTHER_WINDOWS)
+        Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WMAIN.RUN")
+        SystemSet(SYS_LEAVEGAME, 0, 0, 0)
+        GoPoof(POOF_SELF)
+        return 0
+      if(asking)
+        if(button_no == 250)
+          ButtonSound()
+          asking = FALSE
+          SystemSet(SYS_UINAV, UI_RESET, 0, 0)
+        WindowBorder(FALSE, -13.0, -3.0, 26, 6, BORDER_FULL)
+        CenterString(WHITE, 13.0, 0.5, "Exit to the main menu?")
+        CenterString(YELLOW, 13.0, 2.0, "Unsaved progress is lost")
+        SystemSet(SYS_UINAV, UI_PREFER, 0, 2)
+        button_no = ButtonImage(button_no, 0.0, 4.0, 13.0, 2.0, "Stay")
+        button_yes = ButtonImage(button_yes, 13.0, 4.0, 13.0, 2.0, "Exit")
+        return 0
+
+
+      if(button_one == 250)
+        ButtonSound()
+        asking = TRUE
+        button_yes = 0
+        button_no = 0
+        SystemSet(SYS_UINAV, UI_RESET, 0, 0)
+      if(button_three == 250)
+        ButtonSound()
+        escape_mode = FALSE
+        SystemSet(SYS_PAUSE, 0, 0, FALSE)
+        ClearButtons()
+        return 0
+      curroom = MAPGEN.GetCurrentRoom()
+      roomflags = MAPGEN.GetRoomFlags(curroom)
+      if((roomflags & MAP_ROOM_FLAG_TOWN) || CHEAT)
+        if(button_two == 250)
+          Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WSAVE.RUN")
+          ButtonSound()
+          escape_mode = FALSE
+          button_two = 0
+          return 0
+      else
+        if(button_two == 250)
+          BuzzerSound()
+      if(button_four == 250)
+        ButtonSound()
+        button_four = 0
+        // Come back to this option...
+        SystemSet(SYS_UINAV, UI_MEMORY, 1, 1)
+        map = FindWindow(65535, "FILE:WAUTOMAP.RUN")
+        if(SystemGet(SYS_UINAV, UI_MAP_COMPACT, 0))
+          if(map)
+            map.stat00l = 255
+          else
+            map = Spawn(WINDOW, midx, 0.0, 1.0, "FILE:WAUTOMAP.RUN")
+          escape_mode = FALSE
+          SystemSet(SYS_PAUSE, 0, 0, FALSE)
+          ClearButtons()
+          return 0
+        if(map)
+          // Opened by mouse before...  Start again as part of the menu
+          map.stat00l = 255
+        map = Spawn(WINDOW, midx, 60.0, 1.0, "FILE:WAUTOMAP.RUN")
+        if(map)
+          map.stat10l = TRUE
+          return 0
+      log = FindWindow(65535, "FILE:WMESSAGE.RUN")
+      if(log && button_five == 250)
+        // The message window hides itself when it is moved up...
+        ButtonSound()
+        if(log.stat00l)
+          log.stat00l = FALSE
+          log.y = -999.0
+        else
+          log.stat00l = TRUE
+          log.y = 999.0
+
+
+      // Say who has the menu when more than one hero is playing...
+      players = 0
+      skip = 0
+      while(skip < 4)
+        hero = SystemGet(SYS_LOCALPLAYER, skip, 0)
+        if(FindByIndex(hero))
+          players++
+        skip++
+      row = 0.0
+      if(players > 1)
+        row = 1.9
+      WindowBorder(FALSE, -8.0, -6.0 - (row*0.5), 16, 12 + (players > 1)*2, BORDER_FULL)
+      CenterString(WHITE, 8.0, 0.4, "Game Menu")
+      skip = SystemGet(SYS_UINAV, UI_OWNER, 0)
+      if(players > 1 && skip)
+        StringClear(String(0))
+        StringAppend(String(0), StringLanguage(3), 32)
+        StringAppendNumber(String(0), skip, 32)
+        CenterString(YELLOW, 8.0, 1.3, String(0))
+      // The first option when the menu opens, the last one used after a submenu...
+      skip = 2
+      if(SystemGet(SYS_UINAV, UI_REMEMBER, 1))
+        skip = 1
+      SystemSet(SYS_UINAV, UI_PREFER, 0, skip)
+      button_three = ButtonImage(button_three, 0.0, 2.5, 16.0, 1.9, "Resume")
+      if(SystemGet(SYS_UINAV, UI_MAP_COMPACT, 0))
+        if(FindWindow(65535, "FILE:WAUTOMAP.RUN"))
+          button_four = ButtonImage(button_four, 0.0, 4.4, 16.0, 1.9, "Map: On")
+        else
+          button_four = ButtonImage(button_four, 0.0, 4.4, 16.0, 1.9, "Map: Off")
+      else
+        button_four = ButtonImage(button_four, 0.0, 4.4, 16.0, 1.9, "Map")
+      button_five = ButtonImage(button_five, 0.0, 6.3, 16.0, 1.9, "Messages")
+      if(players > 1)
+        skip = (FileReadByte("FILE:CONFIG.DAT", 103) == 1)
+        if(button_six == 250)
+          // Seen at once behind the menu, and kept for the next game...
+          ButtonSound()
+          skip = !skip
+          FileWriteByte("FILE:CONFIG.DAT", 103, skip)
+          button_six = 0
+        if(skip)
+          button_six = ButtonImage(button_six, 0.0, 8.2, 16.0, 1.9, "Camera: Split")
+        else
+          button_six = ButtonImage(button_six, 0.0, 8.2, 16.0, 1.9, "Camera: Shared")
+      if((roomflags & MAP_ROOM_FLAG_TOWN) || CHEAT)
+        button_two = ButtonImage(button_two, 0.0, 8.2+row, 16.0, 1.9, StringLanguage(218))  // Save Game
+      else
+        button_two = ButtonImage(button_two, 0.0, 8.2+row, 16.0, 1.9, StringLanguage(241))  // Cant Save
+      button_one = ButtonImage(button_one, 0.0, 10.1+row, 16.0, 1.9, StringLanguage(19))
+    else
+      button_one = 0
+      button_two = 0
+      ClearButtons()
+  return 0
+
+
+//-----------------------------------------------------------------------

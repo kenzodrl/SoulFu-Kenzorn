@@ -1,0 +1,97 @@
+#define HIDE_MAX 3.00
+#define HIDE_MIN 2.12
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("HIDE", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+int SafeToHide(int self)
+  int target
+  float minz, z
+
+  if(self)
+    if(!(self.flags & CHAR_HOVER_ON) && (self.action == ACTION_STAND || self.action == ACTION_WALK))
+      minz = self.z
+      z = RoomHeightXY(self.x, self.y-HIDE_MAX)
+      if(z > minz)
+        minz = z
+      z = RoomHeightXY(self.x+HIDE_MIN, self.y-HIDE_MIN)
+      if(z > minz)
+        minz = z
+      z = RoomHeightXY(self.x+HIDE_MAX, self.y)
+      if(z > minz)
+        minz = z
+      z = RoomHeightXY(self.x+HIDE_MIN, self.y+HIDE_MIN)
+      if(z > minz)
+        minz = z
+      z = RoomHeightXY(self.x, self.y+HIDE_MAX)
+      if(z > minz)
+        minz = z
+      z = RoomHeightXY(self.x-HIDE_MIN, self.y+HIDE_MIN)
+      if(z > minz)
+        minz = z
+      z = RoomHeightXY(self.x-HIDE_MAX, self.y)
+      if(z > minz)
+        minz = z
+      z = RoomHeightXY(self.x-HIDE_MIN, self.y-HIDE_MIN)
+      if(z > minz)
+        minz = z
+
+
+      target = FindByIndex(AcquireTarget(ACQUIRE_SEE_NEUTRAL | ACQUIRE_SEE_BEHIND, "FILE:CCRATE.RUN", 5.0))
+      if(target)
+        if(target.daction != ACTION_KNOCK_OUT)
+          z = target.z + target.height
+          if(z > minz)
+            minz = z
+      target = FindByIndex(AcquireTarget(ACQUIRE_SEE_NEUTRAL | ACQUIRE_SEE_BEHIND, "FILE:CCHEST.RUN", 5.0))
+      if(target)
+        if(target.daction != ACTION_KNOCK_OUT)
+          z = target.z + target.height
+          if(z > minz)
+            minz = z
+      target = FindByIndex(AcquireTarget(ACQUIRE_SEE_NEUTRAL | ACQUIRE_SEE_BEHIND, "FILE:CBARREL.RUN", 5.0))
+      if(target)
+        if(target.daction != ACTION_KNOCK_OUT)
+          z = target.z + target.height
+          if(z > minz)
+            minz = z
+      target = FindByIndex(AcquireTarget(ACQUIRE_SEE_NEUTRAL | ACQUIRE_SEE_BEHIND, "FILE:CSTATUE.RUN", 5.0))
+      if(target)
+        z = target.z + target.height
+        if(z > minz)
+          minz = z
+
+
+      if(minz > (self.z+1.5))
+        // Adequate cover to hide...
+        return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  if(self)
+    if(self.alpha == 255)
+      if(SafeToHide(self))
+        // Adequate cover to hide...
+        PINVIS.Effect(self, TRUE)
+        PlaySound("FILE:JUMP.RAW", 384, 255)
+//      else
+//        // There's no place to hide...  Do voice...
+//        ButtonSound()
+
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self, grip
+
+  self = FindSelf()
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  ButtonHandled()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,34 @@
+//-----------------------------------------------------------------------
+// <ZZ> Cone effect is kinda funky...  Charge should run up to 255 then back down to 200...
+//      A damage particle is spawned every time charge is 200 (so it has to loop back like that)...
+int Effect(float x, float y, float z, float vx, float vy, float vz, int type, int damage, int wound, int flags, int charge, int smoke_color, int image)
+  int child, volume
+  float tx, ty, tz
+
+
+  if((SystemGet(SYS_MAINGAMEFRAME, 0, 0) & 7) == 0)
+    volume = RollDice(1, 200) + 55
+    PlaySound("FILE:-SPELL03.RAW", 245+RollDice(1, 20), volume)
+
+
+  if(charge == 200)
+    PATTACK.Effect(x, y, z, vx, vy, vz, type, damage, wound, 4.0, 0.5, 6, flags)
+
+  tx = vx*0.3 + ((RollDice(1, 200) - 100) * 0.0015)
+  ty = vy*0.3 + ((RollDice(1, 200) - 100) * 0.0015)
+  tz = vz*0.3
+  PSMOKE.Effect(x, y, z, tx, ty, tz, (charge * 0.004) + 0.95, 0.05, FALSE, smoke_color, 255, 40)
+
+  tx = vx*0.3 + ((RollDice(1, 200) - 100) * 0.0015)
+  ty = vy*0.3 + ((RollDice(1, 200) - 100) * 0.0015)
+  child = PSMOKE.Effect(x, y, z, tx, ty, tz, (charge * 0.002) + 0.5, 0.09, FALSE, WHITE, 192, 30)
+  if(child)
+    child.image = image
+    child.flags = child.flags | PART_LIGHT_ON
+
+  if((SystemGet(SYS_MAINGAMEFRAME, 0, 0) & 7) == 0)
+    tx = vx*0.3 + ((RollDice(1, 200) - 100) * 0.0015)
+    ty = vy*0.3 + ((RollDice(1, 200) - 100) * 0.0015)
+    PEMBER.Effect(x, y, z, tx, ty, tz, (charge * 0.004) + 0.25, 255, 4, image)
+
+//-----------------------------------------------------------------------

@@ -1,0 +1,137 @@
+#define GREY 8421504
+//-----------------------------------------------------------------------
+int GetName()
+  int type
+  type = SystemGet(SYS_ITEMFAMILY, SystemGet(SYS_ITEMINDEX, 0, 0), 0) & 252
+  if(type == ITEM_MIRROR_SHIELD)
+    STANDARD.ItemName("MIRROR SHIELD", "LEFT HAND", 255, 0, 0, 0, 0)
+  else
+    STANDARD.ItemName("SHIELD", "LEFT HAND", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// Called to put item in character's hand
+int ModelSetup()
+  int self, grip, type, owner, class
+  int r, g, b, color
+
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  if(grip == MODEL_LEFT_FILE || grip == MODEL_RIGHT_FILE)
+    self = FindSelf()
+    owner = FindOwner()
+
+    type = SystemGet(SYS_ITEMFAMILY, SystemGet(SYS_ITEMINDEX, 0, 0), 0) & 252
+    if(type == ITEM_MIRROR_SHIELD)
+      // Mirror shield...
+      ModelAssign(self+grip, "FILE:MSHIELD.RDY")
+      ModelAssign(self+grip+4, "FILE:GOLD.RGB")
+      ModelAssign(self+grip+8, "FILE:STEEL.RGB")
+      ModelAssign(self+grip+12, "FILE:DGOLD.RGB")
+      ModelAssign(self+grip+16, "FILE:=SHIELD5.RGB")
+
+      if(owner)
+        color = RGBColor(owner.eqcol23>>4)
+      else
+        color = RGBColor(self.eqcol23>>4)
+      r = (color>>16) & 255
+      g = (color>>8) & 255
+      b = (color) & 255
+      r = (r + 255)>>1
+      g = (g + 255)>>1
+      b = (b + 255)>>1
+      color = (r<<16) | (g<<8) | b
+      ModelAssign(self+grip+20, color)
+    else
+      // Normal steel shield...
+      ModelAssign(self+grip, "FILE:SHIELD.RDY")
+      ModelAssign(self+grip+4, "FILE:STEEL.RGB")
+      if(owner)
+        ModelAssign(self+grip+8, DullColor(owner.eqcol23>>4))
+      else
+        ModelAssign(self+grip+8, DullColor(self.eqcol23>>4))
+      ModelAssign(self+grip+12, "FILE:DSTEEL.RGB")
+
+
+
+      // Shield decal...
+      type = 0
+      if(self.team == TEAM_NEUTRAL || self.team == TEAM_GOOD)
+        type++
+        class = self.class
+        if(owner)
+          class = owner.class
+        if(class != CLASS_NONE)
+          type = type+(class>>1)
+      if(type == 0) 
+        ModelAssign(self+grip+16, "FILE:=SHIELD0.RGB")
+      if(type == 1) 
+        ModelAssign(self+grip+16, "FILE:=SHIELD1.RGB")
+      if(type == 2) 
+        ModelAssign(self+grip+16, "FILE:=SHIELD2.RGB")
+      if(type == 3) 
+        ModelAssign(self+grip+16, "FILE:=SHIELD3.RGB")
+      if(type == 4) 
+        ModelAssign(self+grip+16, "FILE:=SHIELD4.RGB")
+      ModelAssign(self+grip+20, WHITE)
+
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int grip, self, type
+
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  self = FindSelf()
+  if(self.action == ACTION_WALK || self.action == ACTION_STAND || self.action == ACTION_JUMP || self.action == ACTION_DOUBLE)
+    if(grip == MODEL_LEFT_FILE)
+      self.action = ACTION_BLOCK_BEGIN
+      self.daction = ACTION_BLOCK
+      ButtonPress(BUTTON_HANDLED, 0, 0)
+      self.eflags = self.eflags & (255-ENCHANT_FLAG_MIRROR_DEFLECT)
+      type = SystemGet(SYS_ITEMFAMILY, SystemGet(SYS_ITEMINDEX, 0, 0), 0) & 252
+      if(type == ITEM_MIRROR_SHIELD)
+        self.eflags = self.eflags | ENCHANT_FLAG_MIRROR_DEFLECT
+
+
+
+
+//-----------------------------------------------------------------------
+// Called when the item use button is released...
+int Unpressed()
+  int self, type
+
+  self = FindSelf()
+  if(self.action == ACTION_BLOCK || self.action == ACTION_BLOCK_BEGIN)
+    self.action = ACTION_BLOCK_END
+    self.daction = ACTION_STAND
+    type = SystemGet(SYS_ITEMFAMILY, SystemGet(SYS_ITEMINDEX, 0, 0), 0) & 252
+    if(type == ITEM_MIRROR_SHIELD)
+      self.eflags = self.eflags & (255-ENCHANT_FLAG_MIRROR_DEFLECT)
+
+
+//-----------------------------------------------------------------------
+// Called to get item's defense ratings
+int DefenseRating()
+  int variant, type
+  type = SystemGet(SYS_ITEMFAMILY, SystemGet(SYS_ITEMINDEX, 0, 0), 0) & 252
+  variant = SystemGet(SYS_ITEMINDEX, 0, 0) & 3
+  if(type == ITEM_MIRROR_SHIELD)
+    STANDARD.DefenseBoost(variant, 2)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_EDGE,  2)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_BASH,  2)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_FIRE,  1)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ICE,   1)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_VOLT,  1)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ACID,  1)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_WOUND, 0)
+  else
+    STANDARD.DefenseBoost(variant, 1)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_EDGE,  1)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_BASH,  1)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_FIRE,  0)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ICE,   0)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_VOLT,  1)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ACID,  0)
+    SystemSet(SYS_DEFENSERATING, 0, DAMAGE_WOUND, 0)
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,163 @@
+#define button1       self.stat00l
+#define got_match     self.stat00h
+#define timer         self.stat01w
+#define oath          self.string0
+#define oath_to_match self.string4
+
+//-----------------------------------------------------------------------
+KeyboardButton(float x, float y, int value)
+  int self
+  self = FindSelf()
+  if(KZSKIN.Action(0, (x*3.0)+0.1, (y*2.0)+0.1, 2.8, 1.8, value) == 255)
+    ButtonSound()
+    StringAppend(oath, value, 60)
+
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self, stars
+  self = FindSelf()
+  button1 = 0
+  got_match = FALSE
+  timer = 0
+  StringClear(oath)
+  StringClear(oath_to_match)
+  StringAppend(oath_to_match, "I SWEAR I DID SOMETHING NICE", 256)
+  SystemSet(SYS_LASTINPUTCURSORPOS, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+Refresh()             
+  int self, i, value, length
+  float x, y, screenx
+  self = FindSelf()
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+
+
+  // Button actions
+  if(button1 == 250)
+    // Abort changes...
+    ButtonSound()
+    Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WMAIN.RUN")
+    GoPoof(POOF_SELF)
+
+
+
+  // Title window
+  KZSKIN.Heading(TRUE, 0.0, -12.0, StringLanguage(220))
+
+
+  // Button window
+  KZSKIN.Panel(FALSE, -18.5, 4.7, 15, 2, BORDER_LOW_TITLE)
+  button1 = KZSKIN.Action(button1, 0.0, 0.2, 14.5, 2.0, StringLanguage(22))
+
+
+  // Main window
+  KZSKIN.Panel(FALSE, -18.5, -12.0, 37, 16, BORDER_FULL)
+
+
+  // Main window text                                                  TOO FAR
+  WindowString(WHITE, 0.0, 0.0,  StringLanguage(222))
+  WindowString(WHITE, 0.0, 1.0,  StringLanguage(223))
+  WindowString(WHITE, 0.0, 2.0,  StringLanguage(224))
+  WindowString(WHITE, 0.0, 3.0,  StringLanguage(225))
+  WindowString(WHITE, 0.0, 4.0,  StringLanguage(226))
+
+  WindowString(WHITE, 0.0, 6.0,  StringLanguage(227))
+  WindowString(WHITE, 0.0, 7.0,  StringLanguage(228))
+  WindowString(WHITE, 0.0, 8.0,  StringLanguage(229))
+
+  WindowString(WHITE, 0.0, 10.0, StringLanguage(230))
+  WindowString(WHITE, 0.0, 11.0, StringLanguage(231))
+  // Main window text                                                  TOO FAR
+
+
+
+  // Type in window...
+  KZSKIN.Panel(FALSE, -18.0, 1.5, 36, 2, BORDER_FULL)
+  if(got_match == FALSE)
+    CenterString(WHITE, 18.0, 0.0, oath_to_match)
+    length = StringLength(oath_to_match) + 1
+    WindowInput(18.0-(length*0.5), 1.0, length, oath, 1)
+    SystemSet(SYS_MAKEINPUTACTIVE, 0, 0, 0)
+    StringUpperCase(oath)
+  else
+    CenterString(WHITE, 18.0, 0.0, oath_to_match)
+    CenterString(WHITE, 18.0, 1.0, oath_to_match)
+
+
+
+
+  // Keyboard window...
+  KZSKIN.Panel(FALSE, -2.5, 5.0, 21, 8, BORDER_FULL)
+  KeyboardButton(0.0, 0.0, "A")
+  KeyboardButton(1.0, 0.0, "B")
+  KeyboardButton(2.0, 0.0, "C")
+  KeyboardButton(3.0, 0.0, "D")
+  KeyboardButton(4.0, 0.0, "E")
+  KeyboardButton(5.0, 0.0, "F")
+  KeyboardButton(6.0, 0.0, "G")
+
+  KeyboardButton(0.0, 1.0, "H")
+  KeyboardButton(1.0, 1.0, "I")
+  KeyboardButton(2.0, 1.0, "J")
+  KeyboardButton(3.0, 1.0, "K")
+  KeyboardButton(4.0, 1.0, "L")
+  KeyboardButton(5.0, 1.0, "M")
+  KeyboardButton(6.0, 1.0, "N")
+
+  KeyboardButton(0.0, 2.0, "O")
+  KeyboardButton(1.0, 2.0, "P")
+  KeyboardButton(2.0, 2.0, "Q")
+  KeyboardButton(3.0, 2.0, "R")
+  KeyboardButton(4.0, 2.0, "S")
+  KeyboardButton(5.0, 2.0, "T")
+  KeyboardButton(6.0, 2.0, "U")
+
+  KeyboardButton(0.0, 3.0, "V")
+  KeyboardButton(1.0, 3.0, "W")
+  KeyboardButton(2.0, 3.0, "X")
+  KeyboardButton(3.0, 3.0, "Y")
+  KeyboardButton(4.0, 3.0, "Z")
+  KeyboardButton(5.0, 3.0, " ")
+  KeyboardButton(6.0, 3.0, "\39")
+
+
+  // Highlight next needed key...
+  length = StringLength(oath)
+  if(length < StringLength(oath_to_match))
+    value = StringGetValue(oath_to_match, length)
+    x = -1.0
+    y = -1.0
+    if(value == 32)
+      x = 5.0
+      y = 3.0
+    if(value == 39)
+      x = 6.0
+      y = 3.0
+    if(value >= 'A' && value <= 'Z')
+      x = (value-'A')%7
+      y = (value-'A')/7
+    if(x > -0.5)
+      x = x*3.0
+      y = y*2.0
+      x = x+1.5
+      y = y+1.0
+      WSTATUS.DrawStatHighlight(x, y, 1.0, 0.66, 1.0, timer, WHITE)
+  timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)*900
+
+
+
+
+  if(got_match == FALSE)
+    SystemSet(SYS_PAYINGCUSTOMER, 0, 0, FALSE)
+    if(StringCompare(oath, oath_to_match))
+      got_match = TRUE
+      PlaySound("FILE:-THANKS.RAW", 256, 255)
+  if(got_match)
+    SystemSet(SYS_PAYINGCUSTOMER, 0, 0, TRUE)
+    KZSKIN.Panel(FALSE, -10.0, -1.5, 20, 5, BORDER_FULL)
+    CenterString(WHITE, 10.0, 2.0, StringLanguage(221))
+
+
+//-----------------------------------------------------------------------

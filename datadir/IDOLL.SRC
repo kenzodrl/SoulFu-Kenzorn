@@ -1,0 +1,35 @@
+//-----------------------------------------------------------------------
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING, "My Little Annigalx ", 256)
+  StringSetValue(NAME_STRING, 17, 8)
+  StringAppend(NAME_STRING, "DOLL", 256)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  if(self)
+    ButtonSound()
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self, grip
+
+  self = FindSelf()
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  STANDARD.AutoReload(self, grip)
+  ButtonHandled()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage()
+  int self
+
+  self = FindBinding()
+  Effect(self)
+  SystemSet(SYS_KEEPITEM, 0, 0, FALSE)
+
+//-----------------------------------------------------------------------
+

@@ -1,0 +1,52 @@
+//-----------------------------------------------------------------------
+int Effect(int image, int damage_type, float x, float y, float z)
+  int child
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.image = image
+    if(damage_type == DAMAGE_ACID)
+      child.red   = 117
+      child.green = 214
+      child.blue  = 0
+    if(damage_type == DAMAGE_FIRE)
+      child.red   = 255
+      child.green = 128
+      child.blue  = 0
+    if(damage_type == DAMAGE_ICE)
+      child.red   = 142
+      child.green = 255
+      child.blue  = 255
+    if(damage_type == DAMAGE_VOLT)
+      child.red   = 255
+      child.green = 255
+      child.blue  = 0
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha - 8
+  self.width  = self.width + 0.10
+  self.length = self.length - 0.025
+  if(self.alpha < 20)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.image = "FILE:=BACKSTB.RGB"
+  self.width = 5.0
+  self.length = 1.25
+  self.flags = PART_SPIN_ON
+  self.alpha = 255
+  self.timer = 20
+  self.vz = 0.05
+  self.red   = 200
+  self.green = 0
+  self.blue  = 0
+
+//-----------------------------------------------------------------------
+

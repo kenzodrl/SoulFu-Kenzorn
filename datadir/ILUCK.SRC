@@ -1,0 +1,41 @@
+#define MANA_COST 1
+#define MANA_TAP  0
+
+//-----------------------------------------------------------------------
+int LuckEffect(int owner)
+  int time, old_time
+
+  if(owner)
+    if(owner.team == TEAM_GOOD || owner.team == TEAM_NEUTRAL)
+      time = 60*owner.int
+      old_time = SystemGet(SYS_LUCK, 0, 0)
+      if(time > old_time)
+        SystemSet(SYS_LUCK, 0, 0, time)
+    else
+      SystemSet(SYS_LUCK, 0, 0, 0)
+
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "LUCK", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  if((KZPRIEST.IsPriest(self) || KZPRIEST.NoWizardOrbsDruid(self)))
+    return FALSE
+  STANDARD.SpellEffect(self, MANA_COST, MANA_TAP)
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self
+
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  self = FindSelf()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+

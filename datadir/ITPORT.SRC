@@ -1,0 +1,103 @@
+#define MANA_COST 1
+#define MANA_TAP  0
+#define targetx   self.lastway
+#define targety   self.nextway
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "TELEPORT", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// Script to do the teleport...  Returns TRUE if it worked...
+int TeleportCharacterXY(int self, float x, float y, int cost_mana)
+  int min_int, item_type, index, worked
+  float distance, dx, dy, z
+
+
+  if(cost_mana && (KZPRIEST.IsPriest(self) || KZPRIEST.NoWizardOrbsDruid(self)))
+    return FALSE
+  item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+  min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+  worked = TRUE
+  dx = x - self.x
+  dy = y - self.y
+  distance = dx*dx + dy*dy
+  if(distance < 16.0)
+    // Don't allow teleport within 4 feet of old position...
+    worked = FALSE
+  else
+    if(cost_mana)
+      worked = FALSE
+      if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, MANA_COST))
+        self.mana = self.mana-MANA_COST
+        self.manatap = self.manatap+MANA_TAP
+        worked = TRUE
+  z = AreaHeightXY(x, y, self.boxsize)
+  if(z < -18.0)
+    worked = FALSE
+  if(worked)
+    PlaySound("FILE:-SPELL00.RAW", 256, 128)
+
+
+    if(self.action != ACTION_RIDE && cost_mana)
+      self.action = ACTION_MAGIC
+      self.daction = ACTION_STAND
+
+
+    // Do the casting sparklies...
+    index = FindIndex(self)
+    PFLASH.Effect(self, "FILE:SPARK8.RGB", WHITE, TRUE, 1.5)
+    PFLASH.FocusEffect(self.x, self.y, (self.z+self.height*0.5), self.boxsize*2.0, "FILE:SPARK7.RGB", 50)
+
+
+    // Do a halfway decent stuck-in-wall check
+    self.x = x
+    self.y = y
+    if(z > self.z || !(self.flags & CHAR_HOVER_ON))
+      if(z < 20.0)
+        self.z = z
+      else
+        FixCharacterLocation(self)
+    PFLASH.Effect(self, "FILE:SPARK8.RGB", WHITE, TRUE, 1.5)
+    PFLASH.BlossomEffect(self.x, self.y, (self.z+self.height*0.5), self.boxsize, "FILE:SPARK7.RGB", 50)
+    return TRUE
+  else
+    if(IndexIsLocalPlayer(FindIndex(self)))
+      BuzzerSound()
+    return FALSE
+
+
+//-----------------------------------------------------------------------
+// Called when used with a normal button press...
+int Event()
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  ENCHANT.EventTargetXY(MANA_COST, "FILE:SPARK8.RGB", 10.0, 1.0)
+
+//-----------------------------------------------------------------------
+// Called when joystick button is released...
+int Unpressed()
+  int self
+  float x, y
+
+  if((KZPRIEST.IsPriest(FindSelf()) || KZPRIEST.NoWizardOrbsDruid(FindSelf())))
+    return FALSE
+  self = FindSelf()
+  if(ENCHANT.ActionOkay(self) && ((self.oflags & OTHER_FLAG_ENCHANT_CENTER) || self.aitimer > 0))
+    if(self.aitimer > 0)
+      // AI Characters teleport to their goto location...
+      x = self.gotox
+      y = self.gotoy
+      TeleportCharacterXY(self, x, y, TRUE)
+    else
+      // Players teleport to their chosen destination...
+      x = self.x + (targetx-128)*0.2
+      y = self.y + (targety-128)*0.2
+      // Make sure action hasn't been cancel'd (clumsy way of doin' it...)
+      if(self.target == MAX_CHARACTER)
+        TeleportCharacterXY(self, x, y, TRUE)
+  self.oflags = self.oflags & (255 - OTHER_FLAG_ENCHANT_CENTER)
+
+//-----------------------------------------------------------------------
+

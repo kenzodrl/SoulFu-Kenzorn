@@ -1,0 +1,191 @@
+#define button_one    self.stat00l
+#define button_two    self.stat00h
+
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  button_one = 0
+  button_two = 0
+  if(!SystemGet(SYS_NETWORKON, 0, 0))
+    GoPoof(POOF_SELF)
+  if(!SystemGet(SYS_MAINSERVERLOCATED, 0, 0))
+    GoPoof(POOF_SELF)
+  SystemGet(SYS_SERVERSTATISTICS, 0, 0)
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    self
+  int    request_join, request_player_join
+  int    actual_join, actual_paying_join
+  int    verified_exit, verified_minutes
+  int    shard_count, player_count
+  float  percent_with_password
+  int    percent_high, percent_low
+  float  players_per_machine
+  float  hours_per_player
+  float  hours_verified
+  float  high_estimate
+  float  realistic_estimate
+  float  low_estimate
+
+
+  // Allow us to save data in the window's properties...
+  self = FindSelf()
+
+
+  // Button actions
+  if(button_one == 250)
+    ButtonSound()
+    GoPoof(POOF_SELF)
+  if(button_two == 250)
+    SystemGet(SYS_SERVERSTATISTICS, 0, 0)
+    ButtonSound()
+
+
+  // Get the statistics
+  request_join = SystemGet(SYS_SERVERSTATISTICS, 0, 1)
+  request_player_join = SystemGet(SYS_SERVERSTATISTICS, 0, 2)
+  actual_join = SystemGet(SYS_SERVERSTATISTICS, 0, 3)
+  actual_paying_join = SystemGet(SYS_SERVERSTATISTICS, 0, 4)
+  verified_exit = SystemGet(SYS_SERVERSTATISTICS, 0, 5)
+  verified_minutes = SystemGet(SYS_SERVERSTATISTICS, 0, 6)
+  shard_count = SystemGet(SYS_SERVERSTATISTICS, 0, 7)
+  player_count = SystemGet(SYS_SERVERSTATISTICS, 0, 8)
+
+
+
+  // Title bar
+  TitleBar(TRUE, 0.0, -7.5, "Server Statistics")
+
+
+  // Main window
+  WindowBorder(FALSE, -20.0, -7.5, 40, 15, BORDER_FULL)
+
+
+  // Start writing statistics...
+  StringClear(String(0))
+  StringAppendNumber(String(0), request_join, 256)
+  StringAppend(String(0), " join requests", 256)
+  WindowString(WHITE, 0.0, 0.0, String(0))
+
+
+  StringClear(String(0))
+  StringAppendNumber(String(0), actual_join, 256)
+  StringAppend(String(0), " actual joins", 256)
+  WindowString(WHITE, 0.0, 1.0, String(0))
+
+
+  StringClear(String(0))
+  StringAppendNumber(String(0), verified_exit, 256)
+  StringAppend(String(0), " nice exits", 256)
+  WindowString(WHITE, 0.0, 2.0, String(0))
+
+
+  if(actual_join > 0)
+    percent_with_password = (actual_paying_join*100.0)/actual_join
+    percent_high = percent_with_password
+    percent_low = (percent_with_password - percent_high) * 1000.0
+    StringClear(String(0))
+    StringAppendNumber(String(0), percent_high, 256)
+    StringAppend(String(0), ".", 256)
+    StringAppendNumber(String(0), percent_low, 256)
+    StringAppend(String(0), "% are paying customers", 256)
+    WindowString(WHITE, 0.0, 3.0, String(0))
+
+
+  players_per_machine = 1.0
+  if(request_join > 0)
+    players_per_machine = (request_player_join * 1.0) / request_join
+    percent_high = players_per_machine
+    percent_low = (players_per_machine - percent_high) * 1000.0
+    StringClear(String(0))
+    StringAppendNumber(String(0), percent_high, 256)
+    StringAppend(String(0), ".", 256)
+    StringAppendNumber(String(0), percent_low, 256)
+    StringAppend(String(0), " players per machine", 256)
+    WindowString(WHITE, 0.0, 4.0, String(0))
+
+
+  if(verified_exit > 0)
+    hours_per_player = verified_minutes/(verified_exit * 60.0)
+    percent_high = hours_per_player 
+    percent_low = (hours_per_player - percent_high) * 1000.0
+    StringClear(String(0))
+    StringAppendNumber(String(0), percent_high, 256)
+    StringAppend(String(0), ".", 256)
+    StringAppendNumber(String(0), percent_low, 256)
+    StringAppend(String(0), " hours player per player", 256)
+    WindowString(WHITE, 0.0, 5.0, String(0))
+
+
+    hours_verified = verified_minutes/60.0
+    percent_high = hours_verified 
+    percent_low = (hours_verified - percent_high) * 1000.0
+    StringClear(String(0))
+    StringAppendNumber(String(0), percent_high, 256)
+    StringAppend(String(0), ".", 256)
+    StringAppendNumber(String(0), percent_low, 256)
+    StringAppend(String(0), " machine hours (verified)", 256)
+    WindowString(WHITE, 0.0, 6.0, String(0))
+
+
+    high_estimate = actual_join * players_per_machine * verified_minutes / (verified_exit * 60.0)
+    low_estimate = verified_minutes * players_per_machine / 60.0
+    realistic_estimate = (high_estimate + low_estimate) * 0.5
+
+
+    percent_high = high_estimate 
+    percent_low = (high_estimate - percent_high) * 1000.0
+    StringClear(String(0))
+    StringAppendNumber(String(0), percent_high, 256)
+    StringAppend(String(0), ".", 256)
+    StringAppendNumber(String(0), percent_low, 256)
+    StringAppend(String(0), " man hours played (high)", 256)
+    WindowString(WHITE, 0.0, 7.0, String(0))
+
+
+    percent_high = realistic_estimate 
+    percent_low = (realistic_estimate - percent_high) * 1000.0
+    StringClear(String(0))
+    StringAppendNumber(String(0), percent_high, 256)
+    StringAppend(String(0), ".", 256)
+    StringAppendNumber(String(0), percent_low, 256)
+    StringAppend(String(0), " man hours played (realistic)", 256)
+    WindowString(WHITE, 0.0, 8.0, String(0))
+
+
+    percent_high = low_estimate 
+    percent_low = (low_estimate - percent_high) * 1000.0
+    StringClear(String(0))
+    StringAppendNumber(String(0), percent_high, 256)
+    StringAppend(String(0), ".", 256)
+    StringAppendNumber(String(0), percent_low, 256)
+    StringAppend(String(0), " man hours played (low)", 256)
+    WindowString(WHITE, 0.0, 9.0, String(0))
+
+
+  StringClear(String(0))
+  StringAppendNumber(String(0), 156-shard_count, 256)
+  StringAppend(String(0), " empty shards", 256)
+  WindowString(WHITE, 0.0, 10.0, String(0))
+
+
+  StringClear(String(0))
+  StringAppendNumber(String(0), shard_count, 256)
+  StringAppend(String(0), " shards running", 256)
+  WindowString(WHITE, 0.0, 11.0, String(0))
+
+
+  StringClear(String(0))
+  StringAppendNumber(String(0), player_count, 256)
+  StringAppend(String(0), " players in 'em", 256)
+  WindowString(WHITE, 0.0, 12.0, String(0))
+
+
+  button_one = ButtonImage(button_one, 0.0, 13.0, 20.0, 2.0, "GoPoof")
+  button_two = ButtonImage(button_two, 20.0, 13.0, 20.0, 2.0, "Refresh")
+
+
+//-----------------------------------------------------------------------

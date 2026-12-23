@@ -1,0 +1,66 @@
+//-----------------------------------------------------------------------
+int Effect(int owner, int do_effect)
+  int owner_index, child
+
+  child = NULL
+  if(owner)
+    owner_index = FindIndex(owner)
+    child = Spawn(PARTICLE, owner.x, owner.y, owner.z+(owner.height*0.5), 0)
+    if(child)
+      child.flags = PART_SPIN_ON | PART_LIGHT_ON
+      child.image = "FILE:SPHERE.RGB"
+      child.owner = owner_index
+      child.misc6 = (owner.boxsize+owner.height)*8.0
+      child.misc7 = 128
+      child.alpha = 255
+      child.length = child.misc6 * (child.misc7+256) * 0.0003
+      child.width = child.length
+      child.timer = 1
+      child.evtimer = 1
+      if(do_effect)
+        PFLASH.Effect(owner, "FILE:LITESPRK.RGB", WHITE, TRUE, 1.5)
+        PFLASH.FocusEffect(child.x, child.y, child.z, (owner.boxsize+owner.height)*0.5, "FILE:SPARK2.RGB", 50)
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, owner
+
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    owner = FindOwner()
+    if(owner)
+      self.evtimer = 4
+      if(self.misc7 > 250 || !(owner.eflags & ENCHANT_FLAG_DEFLECT))
+        // Shatter the sphere...
+        owner.eflags = owner.eflags & (255-ENCHANT_FLAG_DEFLECT)
+        PFLASH.Effect(owner, "FILE:LITESPRK.RGB", WHITE, TRUE, 1.5)
+        PFLASH.BlossomEffect(self.x, self.y, self.z, owner.boxsize, "FILE:SPARK2.RGB", 50)
+        PSHATTER.Effect(self.x, self.y, self.z, self.length, 40)
+        GoPoof(POOF_SELF)
+      else
+        self.length = self.misc6 * (self.misc7+256) * 0.0003
+        self.width = self.length
+        if(self.misc7 > 0)
+          self.misc7--
+
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, owner, temp
+
+
+  self = FindSelf()
+  owner = FindOwner()
+  if(owner)
+    self.x = owner.x
+    self.y = owner.y
+    self.z = owner.z + (owner.height*0.5)
+    self.alpha = (self.alpha*15)>>4
+    self.timer = 1
+  else
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+

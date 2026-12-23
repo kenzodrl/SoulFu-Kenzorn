@@ -1,0 +1,177 @@
+#define SECONDS_FOR_TANGLE 10
+#define SECONDS_FOR_AREA 4
+#define PVINES -123
+
+//-----------------------------------------------------------------------
+int Effect(float cx, float cy, int owner, int charge)
+  int i, number, child, owner_index, owner_team
+  float x, y, z, cz, angle, radius, distance
+
+
+
+  // Height check...
+  cz = RoomHeightXY(cx, cy)
+  if(owner == PVINES)
+    owner_index = MAX_CHARACTER
+    owner_team = TEAM_NEUTRAL
+  else
+    if(owner)
+      if(cz > (owner.z+5.0) || cz < (owner.z-5.0))
+        return FALSE
+      owner_index = FindIndex(owner)
+      owner_team = owner.team
+    else
+      return FALSE
+
+
+
+
+  radius = (charge*0.03) + 1.0
+  number = radius*radius
+  distance = 0.0
+  i = 0
+  while(i < number)
+    angle = RollDice(1, 40)*9 + RollDice(1, 10)
+    distance = sqrt(RollDice(1, 100)*0.01)*radius
+    x = cx + sin(angle)*distance
+    y = cy + sin(angle+90.0)*distance
+    z = RoomHeightXY(x, y)
+    if(z < (cz+1.0) && z > (cz-1.0))
+      SetSpawnOwner(owner_index)
+      SetSpawnTeam(owner_team)
+      child = Spawn(PARTICLE, x, y, z+0.75, 0)
+      if(child)
+        child.image = "FILE:=TANGLE0.RGB"
+        child.flags = PART_SPIN_ON | PART_SLOW_ON | PART_CHAR_COLLISION_ON
+        child.width = 0.0
+        child.length = 0.0
+        child.spin = 0
+        child.vspin = 0
+        child.alpha = 255
+        child.evtimer = 1
+        child.timer = 1
+        child.misc3 = 0
+        child.misc4 = 8
+        child.misc5 = 15
+        child.misc6 = FALSE
+        child.misc7 = i&3
+        if(owner == PVINES)
+          child.misc3 = 101
+          child.misc6 = TRUE
+          child.evtimer = 0
+          child.width = (child.misc4 * child.misc3) * 0.001
+          child.length = (child.misc5 * child.misc3) * 0.001
+      child = Spawn(PARTICLE, x, y, z+0.05, 0)
+      if(child)
+        child.image = "FILE:=TANGLE4.RGB"
+        child.flags = PART_SPIN_ON | PART_FLAT_ON
+        child.width = 0.0
+        child.length = 0.0
+        child.spin = RollDice(1, 256)<<8
+        child.vspin = 0
+        child.alpha = 192
+        child.evtimer = 1
+        child.misc3 = 0
+        child.misc4 = 40
+        child.misc5 = 40
+        child.misc6 = FALSE
+        child.misc7 = i&3
+        if(owner == PVINES)
+          child.misc3 = 101
+          child.misc6 = TRUE
+          child.evtimer = 0
+          child.width = (child.misc4 * child.misc3) * 0.001
+          child.length = (child.misc5 * child.misc3) * 0.001
+    i++
+  return TRUE
+
+//-----------------------------------------------------------------------
+// Animation by switching image...
+int Refresh()
+  int self
+
+  self = FindSelf()
+  self.misc7++
+  self.misc7 = self.misc7&7
+  self.timer = RollDice(1, 2)+3
+  if(self.misc7 == 0 || self.misc7 == 7)
+    self.image = "FILE:=TANGLE0.RGB"
+    return TRUE
+  if(self.misc7 == 1 || self.misc7 == 6)
+    self.image = "FILE:=TANGLE1.RGB"
+    return TRUE
+  if(self.misc7 == 2 || self.misc7 == 5)
+    self.image = "FILE:=TANGLE2.RGB"
+    return TRUE
+  self.image = "FILE:=TANGLE3.RGB"
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, temp, target, spawn_vine, i
+
+
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    // Fade in/out...
+    if(self.misc6 == 0)
+      // Fading in...
+      self.misc3 = self.misc3+4
+      if(self.misc3 > 100)
+        self.misc6 = TRUE
+        self.evtimer = (60*SECONDS_FOR_AREA) + RollDice(1, 10)
+        if(self.timer)
+          self.evtimer = self.evtimer+10
+      else
+        self.evtimer = 1
+      self.width = (self.misc4 * self.misc3) * 0.001
+      self.length = (self.misc5 * self.misc3) * 0.001
+      return TRUE
+    else
+      // Fading out...
+      if(self.timer > 0)
+        // Animated ones just shrink down...
+        temp = self.misc3-4
+        if(temp > 0)
+          self.misc3 = temp
+          self.evtimer = 1
+          self.width = (self.misc4 * self.misc3) * 0.001
+          self.length = (self.misc5 * self.misc3) * 0.001
+        else
+          GoPoof(POOF_SELF)
+      else
+        temp = self.alpha - 10
+        if(temp > 0)
+          self.alpha = temp
+          self.evtimer = 1
+        else
+          GoPoof(POOF_SELF)
+  if(self.event == EVENT_HIT_CHARACTER)
+    target = FindTarget()
+    if(target)
+      if(target.team != self.team || self.team == TEAM_NEUTRAL)
+        spawn_vine = FALSE
+        if(target.action == ACTION_KNOCK_OUT && target.evtimer > 10 && target.evtimer < 400 && target.intimer == 0)
+          spawn_vine = TRUE
+        else
+          if((target.oflags & OTHER_FLAG_EASY_ENTANGLE) && (target.action == ACTION_STUN) && target.evtimer > 10 && target.evtimer < 400 && target.intimer == 0)
+            spawn_vine = TRUE
+        if(spawn_vine)
+          // Make sure this target isn't already vine'd up...
+          i = 0
+          while(i < MAX_CHARACTER)
+            temp = FindByIndex(i)
+            if(temp)
+              if(temp.target == self.target)
+                if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CTANGLE.RUN")
+                  spawn_vine = FALSE
+                  i = MAX_CHARACTER
+            i++
+          if(spawn_vine)
+            target.evtimer = 60*SECONDS_FOR_TANGLE
+            SetSpawnOwner(self.owner)
+            SetSpawnTeam(TEAM_NEUTRAL)
+            SetSpawnTarget(self.target)
+            Spawn(CHARACTER, target.x, target.y, target.floorz, "FILE:CTANGLE.RUN")
+
+//-----------------------------------------------------------------------
+

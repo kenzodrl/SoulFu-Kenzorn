@@ -1,0 +1,74 @@
+//-----------------------------------------------------------------------
+// Special script for ITEM_NONE...  So attacking with no item will make
+// character try to get a weapon from his inventory...
+//-----------------------------------------------------------------------
+int AutoEquipItem(int self, int grip, int search_low, int search_high, int keep_old_item)
+  int offset, item_type, family, i
+  int min_str, min_dex, min_int, min_mana, index, old_item_type
+
+
+  if(grip == MODEL_LEFT_FILE || grip == MODEL_RIGHT_FILE || grip == MODEL_LEFT2_FILE || grip == MODEL_RIGHT2_FILE || grip == MODEL_LEGS_FILE || grip == MODEL_CHEST_FILE || grip == MODEL_HEAD_FILE)
+    index = FindIndex(self)
+    offset = 242
+    if(grip == MODEL_RIGHT_FILE)
+      offset = 243
+    if(grip == MODEL_LEFT2_FILE)
+      offset = 244
+    if(grip == MODEL_RIGHT2_FILE)
+      offset = 245
+    if(grip == MODEL_HEAD_FILE)
+      offset = 246
+    if(grip == MODEL_CHEST_FILE)
+      offset = 247
+    if(grip == MODEL_LEGS_FILE)
+      offset = 248
+
+
+    // Remember what old slot had in it...  Should be
+    // empty, but some other items (like quiver) use this
+    // function to swap items...
+    if(keep_old_item)
+      old_item_type = SystemGet(SYS_ITEMSLOT, self, offset)
+    else
+      old_item_type = ITEM_NONE
+
+
+    // Okay, now try to find a weapon in our inventory...
+    // If slot is LEFT2, try to find the jump action...
+    // If slot is RIGHT2, try to find the talk action...
+    i = 0
+    while(i < 16)
+      item_type = SystemGet(SYS_ITEMSLOT, self, i+224)
+      family = SystemGet(SYS_ITEMFAMILY, item_type, 0)
+      if(search_high == ITEM_LAST)
+        family = item_type
+      if(family >= search_low && family <= search_high)
+        // Found a suitable item in our inventory...  Check if our stats are high enough to use it...
+        min_str = SystemGet(SYS_ITEMREGISTRYSTR, item_type, 0)
+        min_dex = SystemGet(SYS_ITEMREGISTRYDEX, item_type, 0)
+        min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+        min_mana = SystemGet(SYS_ITEMREGISTRYMANA, item_type, 0)
+        if(self.str >= min_str && self.dex >= min_dex && self.int >= min_int && self.manamax >= min_mana && KZDRUID.EquipOkay(self, item_type, offset))
+          // Safe to use this item...
+          SystemSet(SYS_ITEMSLOT, self, offset, item_type)
+          SystemSet(SYS_ITEMSLOT, self, i+224, old_item_type)
+          SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+          SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+          return TRUE
+      i++
+  return FALSE
+
+//-----------------------------------------------------------------------
+int Event()
+  int self, grip
+  ButtonHandled()
+  self = FindSelf()
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  if(grip == MODEL_LEFT2_FILE)
+    return AutoEquipItem(self, grip, ITEM_JUMP, ITEM_JUMP, TRUE)
+  if(grip == MODEL_RIGHT2_FILE)
+    return AutoEquipItem(self, grip, ITEM_TALK, ITEM_TALK, TRUE)
+  return AutoEquipItem(self, grip, 136, 231, TRUE)
+
+//-----------------------------------------------------------------------
+

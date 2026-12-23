@@ -1,0 +1,31 @@
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.image = NULL
+  self.width = 3.0
+  self.length = 3.0
+  self.flags = PART_SPIN_ON
+  self.alpha = 255
+  self.spin = 0
+  self.vspin = 0
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+  self = FindSelf()
+  if(self.misc7 == 0)
+    self.image = "FILE:=TULIPS1.RGB"
+  if(self.misc7 == 1)
+    self.image = "FILE:=TULIPS2.RGB"
+  if(self.misc7 == 2)
+    self.image = "FILE:=BONES1.RGB"
+  if(self.misc7 == 3)
+    self.image = "FILE:=BONES2.RGB"
+  self.spin = 0
+
+
+//-----------------------------------------------------------------------
+

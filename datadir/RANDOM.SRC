@@ -1,0 +1,159 @@
+//-----------------------------------------------------------------------
+// <ZZ> More generic functions...  This time for random items
+//      and stuff...
+//-----------------------------------------------------------------------
+// Returns a random monster script...  Well if you give it a
+// random class that is...
+#define MAX_MONSTER_SCRIPT 14
+int MonsterScript(int class)
+  if(class == 0)
+    if(RollDice(1, 100) < 25)
+      // Common monsters spawn more frequently...
+      class = RollDice(1, 4)
+    else
+      class = RollDice(1, MAX_MONSTER_SCRIPT)
+  if(class > MAX_MONSTER_SCRIPT)
+    class = (class % MAX_MONSTER_SCRIPT)+1
+  if(class == 1)
+    return "FILE:CPORC.RUN"
+  if(class == 2)
+    return "FILE:CLUMPKIN.RUN"
+  if(class == 3)
+    return "FILE:CCARRION.RUN"
+  if(class == 4)
+    return "FILE:CZOMBI.RUN"
+  if(class == 5)
+    return "FILE:CBAT.RUN"
+  if(class == 6)
+    return "FILE:CRAT.RUN"
+  if(class == 7)
+    return "FILE:CSLIME.RUN"
+  if(class == 8)
+    return "FILE:CMUSHI.RUN"
+  if(class == 9)
+    return "FILE:CGRUBMUM.RUN"
+  if(class == 10)
+    return "FILE:CTRANCH.RUN"
+  if(class == 11)
+    return "FILE:CWRAITHE.RUN"
+  if(class == 12)
+    return "FILE:CWUFF.RUN"
+  if(class == 13)
+    return "FILE:CROACHIE.RUN"
+  if(class == 14)
+    return "FILE:CGREMF.RUN"
+//  if(class == 15)
+//    return "FILE:CLIZZER.RUN"
+//  if(class == 16)
+//    return "FILE:CSKULTON.RUN"
+  return "FILE:CPORC.RUN"
+
+
+//-----------------------------------------------------------------------
+// Returns a random boss monster script...  Well if you give
+// it a random class that is...
+#define MAX_BOSS_MONSTER_SCRIPT 3
+int BossMonsterScript(int class)
+  if(class == 0)
+    class = RollDice(1, MAX_BOSS_MONSTER_SCRIPT)
+  if(class > MAX_BOSS_MONSTER_SCRIPT)
+    class = (class % MAX_BOSS_MONSTER_SCRIPT)+1
+  if(class == 1)
+    return "FILE:CWHELP.RUN"
+  if(class == 2)
+    return "FILE:CMEDUSA.RUN"
+  if(class == 3)
+    return "FILE:CDRAGON.RUN"
+  if(class == 4)
+    return "FILE:COGRE.RUN"
+  if(class == 5)
+    return "FILE:CWATCHER.RUN"
+  if(class == 6)
+    return "FILE:CWARLOCK.RUN"
+  return "FILE:CWHELP.RUN"
+
+//-----------------------------------------------------------------------
+// Returns one entry of the random item table...  192 low bytes of the item
+// types, then their 192 high bytes...
+int TableItem(int slot)
+  slot = FileReadByte("FILE:RANDITEM.DAT", slot) | (FileReadByte("FILE:RANDITEM.DAT", slot+192)<<8)
+  return slot
+
+//-----------------------------------------------------------------------
+// Returns a random spell orb item...  Level should be from 1 to 4...
+// Level 0 is random...  Spell orbs are assumed to be last 4 items in
+// random item editor thing...
+int SpellOrb(int level)
+  int item
+  if(level < 0)
+    level = 0
+  if(level > 4)
+    level = 4
+  if(level == 0)
+    level = RollDice(1, 4)
+  item = (RollDice(1, 6)-1) + ((level-1)*6)
+  item = ((item>>2)<<5) + (item&3) + 28
+  return TableItem(item)
+
+//-----------------------------------------------------------------------
+// Spawns some treasure particles, for urns and stuff...
+int Goodies(int money)
+  int self
+
+
+  self = FindSelf()
+  money = money*NumLocalPlayer()
+  if(RollDice(1, 100) > 50)
+    PCOIN.Effect(RollDice(2, money), self.x, self.y, self.z)
+  else
+    if(RollDice(1, 100) > 50)
+      PKEY.Effect(1, self.x, self.y, self.z)
+    else
+      PHEART.Effect(RED_HEART, self.x, self.y, self.z+2.0, 0.0, 0.0, 0.0)
+
+
+//-----------------------------------------------------------------------
+// Returns a random item type to use as treasure...  Level should range
+// from 1 - 6...  Level 0 is random...  Higher levels give better items...
+int Treasure(int level)
+  int type, enchant, chance, family
+  if(level < 0)
+    level = 0
+  if(level > 6)
+    level = 6
+  if(level == 0)
+    level = RollDice(1, 6)
+  level--
+  chance = 6
+  if(level > 0)
+    chance--
+  if(level > 1)
+    chance--
+  type = (level << 5) + (RollDice(1, 255)&31)
+  type = TableItem(type)
+  family = SystemGet(SYS_ITEMFAMILY, type, 0)
+  if(family >= ITEM_DAGGER && family <= (ITEM_WAR_HAMMER+7))
+    // Weapon item...  Possibly enchanted...
+    type = SystemGet(SYS_ITEMVARIANT, type, 0)
+    if(RollDice(1, chance) == 1)
+      if(RollDice(1, 3) == 1 && level > 0)
+        // Major enchantment...
+        type = SystemGet(SYS_ITEMVARIANT, type, RollDice(1, 6)+1)
+      else
+        // Minor enchantment...
+        type = SystemGet(SYS_ITEMVARIANT, type, WEAPON_VARIANT_MAGIC)
+  else
+    if(family >= ITEM_SHIELD && family <= (ITEM_LEGS_5+3))
+      // Armor item...  Possibly enchanted...
+      type = SystemGet(SYS_ITEMVARIANT, type, 0)
+      if(RollDice(1, chance) == 1)
+        if(RollDice(1, 3) == 1 && level > 0)
+          // Major enchantment...
+          type = SystemGet(SYS_ITEMVARIANT, type, RollDice(1, 2)+1)
+        else
+          // Minor enchantment...
+          type = SystemGet(SYS_ITEMVARIANT, type, ARMOR_VARIANT_MAGIC)
+  return type
+
+//-----------------------------------------------------------------------
+

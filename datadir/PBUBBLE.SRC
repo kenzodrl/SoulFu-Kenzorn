@@ -1,0 +1,60 @@
+// Lava/Acid bubble type things...  PDrown is for water bubbles...
+
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float size, int alpha, int time, int color)
+  int child
+
+  // Spawn the bubble particle...
+  child = Spawn(PARTICLE, x, y, z+(size*0.5), 0)
+  if(child)
+    child.flags = PART_SPIN_ON
+    child.image = "FILE:=BUBBLE.RGB"
+    child.length = 0.25
+    child.width = 0.25
+    child.spin = 0
+    child.alpha = 0
+    child.red = color>>16
+    child.green = color>>8
+    child.blue = color
+    child.misc4 = time    // Time remaining
+    child.misc5 = time    // Total time
+    child.misc6 = alpha   // Target alpha...
+    child.colsize = size  // Target size...
+    child.timer = 1
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+
+  self = FindSelf()
+  if(self.misc4 < 1)
+    GoPoof(POOF_SELF)
+  self.width = self.width * 0.90
+  self.length = self.width
+  self.alpha = self.alpha * 0.90
+  self.misc4--
+  self.evtimer = 1
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+
+  self = FindSelf()
+  if(self.misc4 < 1 || self.misc5 < 1)
+    self.image = "FILE:=BUBPOP.RGB"
+    self.width = self.width * 1.5
+    self.length = self.width
+    self.timer = 0
+    self.evtimer = 1
+    self.misc4 = 15
+  else
+    self.alpha = ((self.misc5-self.misc4)*self.misc6)/(self.misc5)
+    self.width = (self.width*0.95)+(self.colsize*0.05)
+    self.length = self.width
+    self.misc4--
+    self.timer = 1
+
+
+//-----------------------------------------------------------------------
+

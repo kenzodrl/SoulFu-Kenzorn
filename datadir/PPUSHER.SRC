@@ -1,0 +1,66 @@
+//-----------------------------------------------------------------------
+// This particle is used to push players off of a ledge when there's a 
+// shutter door...
+//-----------------------------------------------------------------------
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, door, target
+  float x, y, dis, dot
+
+  self = FindSelf()
+  self.timer = 1
+  if(self.misc5 == FALSE)
+    // Find our best shutter door...
+    i = 0
+    while(i < MAX_CHARACTER)
+      target = FindByIndex(i)
+      if(target)
+        if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CDOOR.RUN")
+          // We found a door...
+          x = target.x - self.x
+          y = target.y - self.y
+          dis = x*x + y*y
+          if(dis < 25.0)
+            self.target = i
+            self.x = target.x
+            self.y = target.y
+            self.misc5 = TRUE
+            return 0
+      i++
+    // Failed to find a door...
+    GoPoof(POOF_SELF)
+  else
+    door = FindTarget()
+    if(door)
+      if(door.daction != ACTION_KNOCK_OUT)
+        i = 0
+        while(i < MAX_CHARACTER)
+          target = FindByIndex(i)
+          if(target)
+            if(target.team == TEAM_GOOD)
+              x = target.x - self.x
+              y = target.y - self.y
+              dis = x*x + y*y
+              if(dis < 100.0)
+                dot = x*door.frontx + y*door.fronty
+                if(dot < 4.0)
+                  target.x = target.x + door.frontx*0.1
+                  target.y = target.y + door.fronty*0.1
+          i++
+
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.image = NULL
+  self.length = 1.0
+  self.width = 1.0
+  self.flags = PART_SPIN_ON
+  self.misc5 = FALSE
+
+//-----------------------------------------------------------------------
+

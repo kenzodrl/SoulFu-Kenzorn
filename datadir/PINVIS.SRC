@@ -1,0 +1,94 @@
+#define INVIS_BEGIN  0
+#define INVIS_STABLE 1
+#define INVIS_END    2
+
+//-----------------------------------------------------------------------
+int FadeInEffect(int owner)
+  int child
+
+  child = PINVIS.Effect(owner, FALSE)
+  if(child)
+    owner.alpha = 0
+    child.misc6 = INVIS_END
+  return child
+
+//-----------------------------------------------------------------------
+int Effect(int owner, int hide)
+  int owner_index, child
+
+  if(owner)
+    owner_index = FindIndex(owner)
+    child = Spawn(PARTICLE, owner.x, owner.y, owner.z, 0)
+    if(child)
+      child.flags = PART_SPIN_ON
+      child.image = NULL
+      child.alpha = 0
+      child.length = 0.0
+      child.width = child.length
+      child.owner = owner_index
+      child.misc6 = INVIS_BEGIN
+      child.misc7 = hide
+      child.timer = 1
+    owner.vflags = owner.vflags | VIRTUE_FLAG_AFTER_WATER
+    return child
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, owner, child
+  float angle, x, y
+
+
+  self = FindSelf()
+  owner = FindOwner()
+  if(owner)
+    self.x = owner.x
+    self.y = owner.y
+    self.z = owner.z
+
+    if(self.misc6 == INVIS_STABLE)
+      // Hide mode...  Invisibility ends if we moved too far from the wall...
+      if(IHIDE.SafeToHide(owner) == FALSE)
+        // We're not hiding well enough...
+        self.misc6 = INVIS_END
+        self.timer = 1
+      else
+        self.misc6 = INVIS_STABLE
+        self.timer = 10
+    else
+      if(self.misc6 == INVIS_BEGIN)
+        if(owner.alpha > 32)
+          owner.alpha = owner.alpha - 16
+          self.timer = 1
+        else
+          self.misc6++
+          self.timer = 10
+          if(self.misc7 == FALSE)
+            // Invisibility is a permanent effect...
+            GoPoof(POOF_SELF)
+      else
+        if(owner.alpha < (255-16))
+          owner.alpha = owner.alpha + 16
+          self.timer = 1
+        else
+          owner.alpha = 255
+          owner.vflags = owner.vflags & (65535 - VIRTUE_FLAG_AFTER_WATER)
+          GoPoof(POOF_SELF)
+  else
+    // Owner has died...
+    SystemSet(SYS_RESPAWNCHARACTER, 0, 0, self.owner)
+    owner = FindOwner()
+    if(owner)
+      if(self.misc7 == FALSE)
+        // Invisibility is a permanent effect
+        owner.alpha = 32
+      else
+        // Hiding...
+        owner.alpha = 255
+      self.target = self.owner
+      GoPoof(POOF_TARGET)
+    GoPoof(POOF_SELF)
+
+
+//-----------------------------------------------------------------------
+

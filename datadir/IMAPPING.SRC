@@ -1,0 +1,86 @@
+#define MANA_COST 2
+#define MANA_TAP  0
+
+
+//-----------------------------------------------------------------------
+int RevealEffect(int owner)
+  int room, flags, x, y, dx, dy, dis, radius, level, subwin
+  int found
+  float z
+
+
+  if(owner)
+    radius = owner.int * 10 // 500ft at 50 INT
+    radius = radius*radius
+    room = MAPGEN.GetCurrentRoom()
+    x = MAPGEN.GetRoomX(room)
+    y = MAPGEN.GetRoomY(room)
+    level = MAPGEN.GetRoomLevel(room)
+
+
+    flags = MAPGEN.GetRoomFlags(room)
+    if(flags & MAP_ROOM_FLAG_DUAL_LEVEL)
+      // Current room is a staircase type of room...
+      // Display next level down if players are low enough...
+      z = SystemGet(SYS_LOCALPLAYERZ, 0, 0)
+      if(z < -1.0)
+        level++
+
+
+    found = 0
+    room = 0
+    while(room < MAX_MAP_ROOM)
+      flags = MAPGEN.GetRoomFlags(room)
+      if(!(flags & MAP_ROOM_FLAG_FOUND))
+        dx = MAPGEN.GetRoomLevel(room)
+        dy = dx
+        if(flags & MAP_ROOM_FLAG_DUAL_LEVEL)
+          dy++
+        if(level == dx || level == dy)
+          dx = MAPGEN.GetRoomX(room) - x
+          dy = MAPGEN.GetRoomY(room) - y
+          dis = dx*dx + dy*dy
+          if(dis < radius)
+            flags = flags | MAP_ROOM_FLAG_FOUND
+            SystemSet(SYS_MAPROOM, room, MAP_ROOM_UPDATE_FLAGS, flags)
+            found++
+      room++
+
+
+    // Did we find any?
+    if(found)
+      // Force the automap window to update...
+      subwin = FindWindow(65535, "FILE:WAUTOMAP.RUN")
+      if(subwin)
+        subwin.stat09h = TRUE
+
+
+      // Give the caster some dilligence...
+      found = (found+1)>>1
+      ExperienceFunction(FindIndex(owner), EXPERIENCE_VIRTUE_DILLIGENCE, found, FALSE)
+
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "MAPPING", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  if((KZPRIEST.IsPriest(self) || KZPRIEST.NoWizardOrbsDruid(self)))
+    return FALSE
+  STANDARD.SpellEffect(self, MANA_COST, MANA_TAP)
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self
+
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  self = FindSelf()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+

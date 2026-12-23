@@ -1,0 +1,83 @@
+// Turn undead particle...
+//-----------------------------------------------------------------------
+int Effect(int owner_index, float x, float y, float z)
+  int child, owner
+
+  child = NULL
+  owner = FindByIndex(owner_index)
+  if(owner)
+    child = Spawn(PARTICLE, x, y, z, 0)
+    if(child)
+      child.owner = owner_index
+      child.team = owner.team
+      child.flags = PART_SPIN_ON
+      child.image = NULL
+      child.length = 0.0
+      child.width = 0.0
+      child.timer = 20
+      child.evtimer = 21 + (owner.level-1)*10
+  return child
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    // Maximum duration reached...
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, owner, target, i, best_target, honor
+  float x, y, distance, best_distance
+
+
+  // Look for an undead monster to destroy
+  self = FindSelf()
+  owner = FindOwner()
+  if(owner)
+    best_distance = 9999999.0
+    best_target = MAX_CHARACTER
+    i = 0
+    while(i < MAX_CHARACTER)
+      target = FindByIndex(i)
+      if(target)
+        if(target.defwoun > 0 && target.team != TEAM_GOOD && target.daction != ACTION_SPECIAL_0 && target.hits > 0)
+          // Limit to 25 feet of owner...
+          x = target.x - owner.x
+          y = target.y - owner.y
+          distance = x*x + y*y
+          if(distance < 625.0)
+            x = target.x - self.x
+            y = target.y - self.y
+            distance = x*x + y*y
+            if(target.daction == ACTION_KNOCK_OUT || target.daction == ACTION_STUN)
+              distance = distance + 99999.0 - (target.hits*100.0)
+            if(distance < best_distance)
+              best_target = i
+              best_distance = distance
+      i++
+    // Damage any we found...
+    if(best_target < MAX_CHARACTER)
+      target = FindByIndex(best_target)
+      if(target)
+        self.x = target.x
+        self.y = target.y
+        self.target = best_target
+        PFLASH.Effect(target, "FILE:SPARK4.RGB", WHITE, TRUE, 1.5)
+        PFLASH.FocusEffect(target.x, target.y, (target.z+target.height*0.5), target.boxsize, "FILE:SPARK0.RGB", 20)
+        // Don't let us lose honor for hittin' guys on the ground...
+        honor = owner.virhono
+        DamageTarget(DAMAGE_VOLT, 0, target.defwoun+RollDice(1, 3))
+        if(honor > owner.virhono)
+          owner.virhono = honor
+      self.timer = 10
+      return TRUE
+
+
+  // Didn't find any undead or owner is gone, so let's end...
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+
+

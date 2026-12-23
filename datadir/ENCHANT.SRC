@@ -1,0 +1,297 @@
+//-----------------------------------------------------------------------
+// Common stuff for Enchantment Targeting with joystick...
+#define joy_mode  self.stat15l  // Must match WSTATUS.SRC and WHELPER.SRC
+#define joy_hit   self.stat15h  // Must match WSTATUS.SRC and WHELPER.SRC
+#define targetx   self.lastway  // Offset of targeting circle...
+#define targety   self.nextway  // Offset of targeting circle...
+
+#define FULLDIS  3.00
+#define PARTDIS  2.12
+
+//-----------------------------------------------------------------------
+// Returns TRUE if the character is able to cast...
+int ActionOkay(int self)
+  return (self.action == ACTION_WALK || self.action == ACTION_STAND || self.action == ACTION_JUMP || self.action == ACTION_DOUBLE || self.action == ACTION_RIDE)
+
+//-----------------------------------------------------------------------
+// Used to setup the enchantment (and to make sure there's nothing terribly wrong)
+int Effect(int self, int mana_cost)
+  int min_int, item_type
+
+
+  if(self)
+    ButtonHandled()
+    item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+    if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, mana_cost))
+      SystemSet(SYS_ENCHANTCURSOR, 0, 0, self)
+      if(IndexIsLocalPlayer(FindIndex(self)) || IndexIsLocalPlayer(self.owner))
+        ButtonSound()
+    else
+      if(IndexIsLocalPlayer(FindIndex(self)) || IndexIsLocalPlayer(self.owner))
+        BuzzerSound()
+
+//-----------------------------------------------------------------------
+// Helper for doing wall checks...
+float TestHeightXYZ(float x, float y, float z)
+  float tz
+  tz = RoomHeightXY(x, y)
+  if(tz > z)
+    z = tz
+  return z
+
+//-----------------------------------------------------------------------
+// Helper for doing wall checks...  Returns TRUE if XY position
+// is valid...  Modifies position if not valid...
+int PositionValidXY(float x, float y)
+  int self, i
+  float z, addx, addy, movex, movey, angle
+
+  self = FindSelf()
+  z = RoomHeightXY(x, y)
+  z = TestHeightXYZ(x+FULLDIS, y, z)
+  z = TestHeightXYZ(x-FULLDIS, y, z)
+  z = TestHeightXYZ(x, y+FULLDIS, z)
+  z = TestHeightXYZ(x, y-FULLDIS, z)
+  z = TestHeightXYZ(x+PARTDIS, y+PARTDIS, z)
+  z = TestHeightXYZ(x-PARTDIS, y+PARTDIS, z)
+  z = TestHeightXYZ(x+PARTDIS, y-PARTDIS, z)
+  z = TestHeightXYZ(x-PARTDIS, y-PARTDIS, z)
+  if(z > self.z+20.0)
+    // Uh, oh...  Our position is bad, so let's fix it...
+    z = self.z+20.0
+    i = 0
+    while(i < 2)
+      movex = 0.0
+      movey = 0.0
+      angle = 0.0
+      while(angle < 359.9)
+        addx = sin(angle)*FULLDIS
+        addy = sin(angle+90.0)*FULLDIS
+        if(RoomHeightXY(x+addx, y+addy) > z) 
+          movex = movex-(addx*0.1)
+          movey = movey-(addy*0.1)
+        angle = angle+30.0
+      x = x+movex
+      y = y+movey
+      i++
+    targetx = ((x-self.x)*5.0)+128
+    targety = ((y-self.y)*5.0)+128
+    return FALSE
+  return TRUE
+
+
+//-----------------------------------------------------------------------
+// Called when used with a normal button press...
+// This alternate version of Event() is for targeting
+// an XY location rather than a character...
+int EventTargetXY(int mana_cost, int image, float size, float speed)
+  int self, child, i, timer
+  int min_int, item_type
+  float x, y, z, scale, dis, bump
+
+  self = FindSelf()
+  if(self.aitimer == 0 && IndexIsLocalPlayer(FindIndex(self)))
+    // Let local players target the spell with their controller...
+    // But let's check stats first...
+    item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+    if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, mana_cost))
+      if(self.action == ACTION_STAND || self.action == ACTION_WALK || self.action == ACTION_JUMP || self.action == ACTION_DOUBLE)
+        // Let player move around the targeting circle...
+        x = (self.gotox-self.x)*speed
+        y = (self.gotoy-self.y)*speed
+        x = (targetx-128)+x
+        y = (targety-128)+y
+        dis = x*x + y*y
+        if(dis > 14400)
+          dis = sqrt(dis)
+          x = 120.0*x/dis
+          y = 120.0*y/dis
+        targetx = x+128.0
+        targety = y+128.0
+      
+
+        // Stop the character from moving...
+        self.gotox = self.x
+        self.gotoy = self.y
+        if(!(self.oflags & OTHER_FLAG_ENCHANT_CENTER))
+          // Center if it hasn't been yet
+          targetx = 128
+          targety = 128
+          self.oflags = self.oflags | OTHER_FLAG_ENCHANT_CENTER
+
+
+        // Draw the targeting circle...
+        bump = 0.2
+        x = self.x + (targetx-128)*bump
+        y = self.y + (targety-128)*bump
+        while(PositionValidXY(x, y) == FALSE && bump > -0.2)
+          bump = bump - 0.01
+          x = self.x + (targetx-128)*bump
+          y = self.y + (targety-128)*bump
+        if(!(bump > -0.2))
+          x = self.x
+          y = self.y
+        z = RoomHeightXY(x, y)+0.1
+        child = PSMOKE.Effect(x, y, z, 0.0, 0.0, 0.0, size, 0.90, TRUE, WHITE, 128, 10)
+        if(child)
+          child.image = image
+          child.flags = PART_LIGHT_ON | PART_SPIN_ON | PART_FLAT_ON
+          child.vspin = 0
+
+
+        self.target = MAX_CHARACTER
+      else
+        // Action is invalid for player...  Cancel casting if we've been whacked...
+        self.target = FindIndex(self)
+        ButtonHandled()
+
+//-----------------------------------------------------------------------
+// Called when used with a normal button press...
+int Event(int mana_cost, int image, int snap_image, float size, float speed)
+  int self, child, i, target, timer, mount
+  int min_int, item_type, snap
+  float x, y, z, dis, bestdis, dx, dy, scale
+
+  self = FindSelf()
+  if(self.aitimer == 0 && IndexIsLocalPlayer(FindIndex(self)))
+    // Let local players target the spell with their controller...
+    // But let's check stats first...
+    item_type = SystemGet(SYS_ITEMINDEX, 0, 0)
+    min_int = SystemGet(SYS_ITEMREGISTRYINT, item_type, 0)
+    if(self.int >= min_int && MagicWillWork(self.manamax, self.mana, mana_cost))
+      if(self.action == ACTION_STAND || self.action == ACTION_WALK || self.action == ACTION_JUMP || self.action == ACTION_DOUBLE)
+        // Let player move around the targeting circle...
+        x = (self.gotox-self.x)*speed
+        y = (self.gotoy-self.y)*speed
+        snap = FALSE
+        dis = x*x + y*y
+        if(dis < 9.0)
+          snap = TRUE
+        x = (targetx-128)+x
+        y = (targety-128)+y
+        dis = x*x + y*y
+        if(dis > 14400)
+          dis = sqrt(dis)
+          x = 120.0*x/dis
+          y = 120.0*y/dis
+        targetx = x+128.0
+        targety = y+128.0
+
+
+        // Stop the character from moving...
+        self.gotox = self.x
+        self.gotoy = self.y
+        if(!(self.oflags & OTHER_FLAG_ENCHANT_CENTER))
+          // Center if it hasn't been yet
+          targetx = 128
+          targety = 128
+          self.oflags = self.oflags | OTHER_FLAG_ENCHANT_CENTER
+
+
+        // Draw the targeting circle
+        x = self.x + (targetx-128)*0.2
+        y = self.y + (targety-128)*0.2
+        if(PositionValidXY(x, y) == FALSE)
+          x = self.x + (targetx-128)*0.2
+          y = self.y + (targety-128)*0.2
+        z = RoomHeightXY(x, y)+0.1
+        child = PSMOKE.Effect(x, y, z, 0.0, 0.0, 0.0, size, 0.90, TRUE, WHITE, 128, 10)
+        if(child)
+          child.image = image
+          child.flags = PART_LIGHT_ON | PART_SPIN_ON | PART_FLAT_ON
+          child.vspin = 0
+
+
+
+        // Find the best target for our circle...
+        self.target = MAX_CHARACTER
+        bestdis = 999999.0
+        i = 0
+        while(i < MAX_CHARACTER)
+          target = FindByIndex(i)
+          if(target)
+            if(!(target.mflags & MORE_FLAG_DOOR))
+              dx = target.x-x
+              dy = target.y-y
+              dis = dx*dx + dy*dy
+              if(dis < bestdis)
+                mount = FindByIndex(target.mount)
+                if(!mount)
+                  bestdis = dis
+                  self.target = i
+          i++
+        if(bestdis < 25.0)
+          // We found a valid target...  Draw the target highlight...
+          target = FindTarget()
+          if(target)
+            timer = SystemGet(SYS_MAINGAMEFRAME, 0, 0) & 63
+            scale = sin(5.625*timer) + (target.height*1.5)
+            child = PSMOKE.Effect(target.x, target.y, target.z+(target.height*0.5), 0.0, 0.0, 0.0, scale*size/10.0, 0.90, FALSE, WHITE, 128, 5)
+            if(child)
+              child.image = snap_image
+              child.flags = PART_LIGHT_ON | PART_SPIN_ON
+              child.spin = SystemGet(SYS_MAINGAMEFRAME, 0, 0)<<6
+              child.vspin = 0
+            // Also try to keep the cursor on the target as it moves...
+            if(snap)
+              x = self.x + (targetx-128)*0.2
+              y = self.y + (targety-128)*0.2
+              x = target.x*0.25 + x*0.75
+              y = target.y*0.25 + y*0.75
+              x = x-self.x
+              y = y-self.y
+              x = (x*5.0)
+              y = (y*5.0)
+              dis = x*x + y*y
+              if(dis > 14400)
+                dis = sqrt(dis)
+                x = 120.0*x/dis
+                y = 120.0*y/dis
+              targetx = x+128.0
+              targety = y+128.0
+        else
+          // No valid target
+          self.target = MAX_CHARACTER
+      else
+        // Action is invalid for player...  Cancel casting if we've been whacked...
+        self.target = MAX_CHARACTER
+        ButtonHandled()
+
+
+//-----------------------------------------------------------------------
+// Called when joystick button is released...
+int Unpressed(int mana_cost)
+  int self, temp, moretemp
+
+  // Force enchantment script to use self.target as the target of
+  // our spell by pretending to be an AI caster...
+  self = FindSelf()
+  if(self.target < MAX_CHARACTER && ((self.oflags & OTHER_FLAG_ENCHANT_CENTER) || self.aitimer > 0))
+    moretemp = self.owner
+    temp = self.aitimer
+    self.aitimer = 5
+    self.owner = 65535
+    Effect(self, mana_cost)
+    self.aitimer = temp
+    self.owner = moretemp
+  self.oflags = self.oflags & (255 - OTHER_FLAG_ENCHANT_CENTER)
+
+
+//-----------------------------------------------------------------------
+// Called when right clicked in inventory...
+int DirectUsage(int mana_cost)
+  int self
+
+  self = FindSelf()
+  if(joy_mode && joy_hit < 4)
+    // Window is in joystick access mode and joystick button is being hit...
+    //  We want to equip, not use...
+    SystemSet(SYS_FASTFUNCTIONFOUND, 0, 0, FALSE)
+    return FALSE
+  self = FindBinding()
+  Effect(self, mana_cost)
+  return TRUE
+
+//-----------------------------------------------------------------------

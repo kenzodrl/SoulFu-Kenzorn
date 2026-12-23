@@ -1,0 +1,336 @@
+// Saved per actor. The bottom two bits of bytes 94 and 95 belong to the
+// two town quests. The remaining bits hold learned plans and the current hat. The wheel lives only during input.
+int Rank(int plan)
+  if(plan == 7)
+    return 6
+  if(plan == 8)
+    return 8
+  return 0
+
+int Skill(int plan)
+  if(plan == 6)
+    return 50
+  if(plan == 7)
+    return 30
+  if(plan == 8)
+    return 35
+  return (15+plan*5)
+
+int Ready(int actor, int plan)
+  if(actor.class != CLASS_GNOME || plan < 1 || plan > 8)
+    return FALSE
+  if(actor.level < Rank(plan) || actor.int < Skill(plan))
+    return FALSE
+  return TRUE
+
+int Hat(int actor)
+  int plan
+  if(actor.class == CLASS_GNOME)
+    plan = (FileReadByte(actor, 95)>>2)&7
+    if(plan > 0 && plan <= 6 && (FileReadByte(actor, 94)&(2<<plan)))
+      if(Ready(actor, plan))
+        return plan
+  return 0
+
+int Title(int plan)
+  if(plan == 1)
+    return "Collector"
+  if(plan == 2)
+    return "Scanner"
+  if(plan == 3)
+    return "Sights"
+  if(plan == 4)
+    return "Engineer"
+  if(plan == 5)
+    return "Guardian"
+  if(plan == 6)
+    return "Crown"
+  if(plan == 7)
+    return "Sniper"
+  if(plan == 8)
+    return "Bazooka"
+  return "No rig"
+
+int Allow(int actor, int item)
+  if(item == 132 || item == 133)
+    if(CharacterScriptFile(FindIndex(actor)) != "FILE:CPLAYER.RUN")
+      return FALSE
+    return Ready(actor, item-125)
+  return TRUE
+
+// A design only needs its first successful assembly. The workshop and
+// the actual roll use the same multiple of five, expressed as a percentage.
+int Odds(int actor, int plan)
+  int chance
+  if(!Ready(actor, plan))
+    return 0
+  if(plan > 6 || (FileReadByte(actor, 94)&(2<<plan)))
+    return 100
+  chance = 70+((actor.int-Skill(plan))*5)
+  if(chance > 95)
+    return 95
+  return chance
+
+// Two previously unused CPLAYER bytes. Never read a window or a shop as
+// a player. Stock belongs to the hero, even when a gun is handed to a peer.
+int Stock(int actor, int gun)
+  if(gun == 132)
+    return FileReadByte(actor, 218)
+  if(gun == 133)
+    return FileReadByte(actor, 219)
+  return 0
+
+int Spend(int actor, int gun)
+  int count
+  count = Stock(actor, gun)
+  if(count > 0)
+    FileWriteByte(actor, gun+86, count-1)
+    return TRUE
+  return FALSE
+
+int Arm(int actor, int gun)
+  int i, item, slot, owned, batch, count
+  slot = 0
+  owned = (actor.eqright == gun)
+  i = 224
+  while(i < 240)
+    item = SystemGet(SYS_ITEMSLOT, actor, i)
+    if(!item)
+      slot = i
+    if(item == gun)
+      owned = TRUE
+    i++
+  if(!owned)
+    if(!slot)
+      LocalMessage("Tinker", "Free one bag slot to build this gun.")
+      return FALSE
+    SystemSet(SYS_ITEMSLOT, actor, slot, gun)
+  batch = 6
+  if(gun == 133)
+    batch = 3
+  count = Stock(actor, gun)
+  if(count >= batch*2)
+    LocalMessage("Tinker", "Full reserve.")
+    return TRUE
+  count = count+batch
+  if(count > batch*2)
+    count = batch*2
+  FileWriteByte(actor, gun+86, count)
+  if(gun == 132)
+    LocalMessage("Sniper", "Precision cartridges ready.")
+  else
+    LocalMessage("Bazooka", "Rune rockets ready.")
+  return TRUE
+
+int Build(int actor, int plan)
+  int state, known, flag
+  if(actor.class != CLASS_GNOME)
+    return FALSE
+  state = FileReadByte(actor, 95)&31
+  if(plan < 1 || plan > 8)
+    return FALSE
+  if(!Ready(actor, plan))
+    if(plan <= 6)
+      LocalMessage("Tinker", "This hat needs more INT.")
+    else
+      LocalMessage("Tinker", "Check the level and INT on the plan.")
+    BuzzerSound()
+    return FALSE
+  known = FileReadByte(actor, 94)
+  if(plan <= 6)
+    flag = 2<<plan
+    if(!(known & flag))
+      if((RollDice(1, 20)*5) > Odds(actor, plan))
+        LocalMessage("Tinker", "Misfire. Try again for free.")
+        BuzzerSound()
+        return FALSE
+      FileWriteByte(actor, 94, known|flag)
+    if(((state>>2)&7) == plan)
+      plan = 0
+    FileWriteByte(actor, 95, (state&3)|(plan<<2))
+    actor.timer = 1
+    SystemSet(SYS_CHARFASTFUNCTION, FindIndex(actor), 0, FAST_FUNCTION_MODELSETUP)
+    SystemSet(SYS_CHARFASTFUNCTION, FindIndex(actor), 0, FAST_FUNCTION_DEFENSERATING)
+    LocalMessage("Rig", Title(plan))
+  else
+    if(!Arm(actor, plan+125))
+      return FALSE
+  ButtonSound()
+  return TRUE
+
+int Near(int a, int b, float radius)
+  float x, y, z
+  x = a.x-b.x
+  y = a.y-b.y
+  z = a.z-b.z
+  return ((x*x+y*y+z*z) <= (radius*radius))
+
+int Ping(int target, int image, float height)
+  int child
+  child = PEXCLAIM.Effect(target.x, target.y, target.z+height, 1.0, FALSE)
+  if(child)
+    child.image = image
+    child.width = 2.25
+    child.length = 2.25
+    child.vz = 0.025
+    child.evtimer = 24
+  return child
+
+int Trap(int trap)
+  int i, actor
+  i = 0
+  while(i < 4)
+    actor = FindByIndex(SystemGet(SYS_LOCALPLAYER, i, 0))
+    if(actor)
+      if(actor.hits && Hat(actor) == 2 && Near(actor, trap, 24.0))
+        return Ping(trap, "FILE:=TRAP.RGB", 2.5)
+    i++
+  return 0
+
+int Scan(int actor)
+  int i, target, file, count, kind
+  count = 0
+  i = 0
+  while(i < MAX_CHARACTER && count < 12)
+    target = FindByIndex(i)
+    if(target)
+      if(target != actor && target.hits && Near(actor, target, 24.0))
+        file = CharacterScriptFile(i)
+        if(file == "FILE:CCHEST.RUN" || file == "FILE:CCHESTA.RUN")
+          if(!(target.eqcol01 & 48) && target.action == ACTION_STAND)
+            kind = target.eqcol01>>6
+            if(kind == 2)
+              Ping(target, "FILE:=TRAP.RGB", 4.5)
+            else
+              if(kind == 1)
+                Ping(target, "FILE:=EXCLAIM.RGB", 4.5)
+              else
+                Ping(target, "FILE:=IGOLD.RGB", 4.5)
+            count++
+        else
+          if(target.team == TEAM_MONSTER || target.team == TEAM_EVIL)
+            if((target.eflags & ENCHANT_FLAG_INVISIBLE) || target.alpha <= 64)
+              Ping(target, "FILE:=EXCLAIM.RGB", target.height+1.0)
+              count++
+    i++
+  return count
+
+int Repair(int actor)
+  int i, target, file
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(target)
+      if(target.owner == FindIndex(actor) && target.hits && target.hits < target.hitsmax && Near(actor,target,10.0))
+        file = CharacterScriptFile(i)
+        if(file == "FILE:CCOPTER.RUN" || file == "FILE:CTANKE.RUN" || file == "FILE:CKART.RUN")
+          if(target.rider >= MAX_CHARACTER || target.rider == FindIndex(actor))
+            target.hits++
+            Ping(target, "FILE:=IHEAL.RGB", 4.0)
+            return TRUE
+    i++
+  return FALSE
+
+int Pulse(int actor)
+  int rig, frame
+  rig = Hat(actor)
+  if(actor.hits && (rig == 2 || rig == 6))
+    frame = SystemGet(SYS_MAINGAMEFRAME, 0, 0)
+    actor.timer = 24
+    if((frame%240) < 24)
+      actor.eaction = 1
+    if(rig == 2)
+      Scan(actor)
+    if(rig == 6 && (frame%312) < 24)
+      Repair(actor)
+  else
+    STANDARD.Refresh()
+
+int Improve(int actor, int recipe, int chance)
+  if(chance > 0 && recipe >= 5 && Hat(actor) == 4)
+    chance = chance+10
+    if(chance > 90)
+      chance = 90
+  return chance
+
+// A native defense stat is a signed byte, exposed as 0..255 in scripts.
+// Keep weaknesses, ordinary armor, and extreme resistances intact. This
+// amount applies to one impact and never changes the target's stats.
+int Pierce(int defense, int limit)
+  if(defense <= 4 || defense >= 128)
+    return 0
+  if(defense > (4+limit))
+    return limit
+  return defense-4
+
+// Cosmetic explosion only. Apply fire once per hostile in the sphere,
+// with no secondary potion chains or direct hit on top of the splash.
+// Record a capped rating from the Gnome at projectile release.
+int AdvancedTraining(int actor, int threshold)
+  int steps
+  if(actor)
+    if(actor.class == CLASS_GNOME && actor.int >= threshold)
+      steps = (actor.int-threshold)/5
+      if(steps > 4)
+        steps = 4
+      return steps
+  return 0
+
+// The starter Gonne never calls this. Preserve signed weaknesses.
+int SniperPierce(int defense, int mastery)
+  int floor, cap
+  floor = 4-mastery
+  cap = 5+mastery
+  if(defense <= floor || defense >= 128)
+    return 0
+  if(defense > floor+cap)
+    return cap
+  return defense-floor
+
+int BlastEligible(int shot, int victim, int i, float radius)
+  if(victim)
+    if(i != shot.owner && victim.hits && victim.team != TEAM_NEUTRAL && victim.team != shot.team)
+      if(!victim.intimer && Near(shot, victim, radius))
+        return TRUE
+  return FALSE
+
+int Blast(int shot)
+  int i, victim, prior, hits, skill, count, bonus
+  float radius
+  prior = shot.target
+  hits = 0
+  skill = shot.misc5
+  radius = 7.0+(skill*0.5)
+  bonus = 0
+  if(skill)
+    count = 0
+    i = 0
+    while(i < MAX_CHARACTER && count < 2)
+      victim = FindByIndex(i)
+      if(BlastEligible(shot, victim, i, radius))
+        count++
+      i++
+    if(count >= 2)
+      bonus = skill
+
+  i = 0
+  while(i < MAX_CHARACTER)
+    victim = FindByIndex(i)
+    if(BlastEligible(shot, victim, i, radius))
+      shot.target = i
+      DamageTarget(DAMAGE_FIRE, 6+bonus+Pierce(victim.deffire, 3), 1)
+      hits++
+    else
+      // Wooden crates are neutral but use the ordinary damage/break event.
+      // Never count scenery towards the group damage bonus.
+      if(victim && i != shot.owner)
+        if(victim.team == TEAM_NEUTRAL && victim.hits && !victim.intimer)
+          if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CCRATE.RUN")
+            if(Near(shot, victim, radius))
+              shot.target = i
+              DamageTarget(DAMAGE_FIRE, 6, 1)
+    i++
+  shot.target = prior
+  PlaySound("FILE:BAD4.RAW", 200, 200)
+  PEXPLODE.Effect(shot.x, shot.y, shot.z, 0.0, 0.0, 1.5, DAMAGE_FIRE, 0, 0, shot.owner, shot.team, "FILE:FIRE1.RGB", 128, 165)
+  return hits

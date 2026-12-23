@@ -1,0 +1,171 @@
+#define SPEED_START 0.35
+
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, int amount, int type)
+  int i, child
+  float scale, angle
+
+  angle = RollDice(1, 100)*3.60
+  i = 0
+  while(i < amount)
+    child = Spawn(PARTICLE, x, y, z, "FILE:PSPARK.RUN")
+    if(child)
+      scale = (((RollDice(1, 10)/10.0f)*0.5)+0.5)*SPEED_START
+      child.vx = scale*sin(angle + (i*360.0/amount))
+      child.vy = scale*sin(90.0 + angle + (i*360.0/amount))
+      child.vz = scale*(RollDice(1, 7)-4)*0.25
+      if(type == 0)
+        child.trail = 210
+      if(type == 1 || type == 4)
+        child.image = "FILE:SPARK2.RGB"
+        child.flags = child.flags | PART_GRAVITY_ON | PART_WALL_COLLISION_ON
+        child.trail = 190
+        child.misc7 = 3
+        child.width = 0.125 + (RollDice(1, 6)*0.05)
+        child.length = 1.0 + (RollDice(1, 6)*0.20)
+        child.vx = child.vx * 0.5
+        child.vy = child.vy * 0.5
+        child.vz = child.vz + 0.40
+      if(type == 2)
+        child.trail = 210
+        child.image = "FILE:SPARK2.RGB"
+      if(type == 3)
+        child.image = "FILE:SPARK3.RGB"
+        if(child.vz < 0.0)
+          child.vz = -child.vz
+          child.trail = 225
+          child.vx = child.vx*0.5
+          child.vy = child.vy*0.5
+        else
+          child.trail = 210
+          child.x = child.x + (child.vx*10.0)
+          child.y = child.y + (child.vy*10.0)
+          child.lastx = child.x
+          child.lasty = child.y
+          child.vx = 0.0
+          child.vy = 0.0
+        child.misc7 = 8
+      if(type == 5)
+        child.vx = child.vx*0.50
+        child.vy = child.vy*0.50
+        child.vz = child.vz*0.50
+      if(type == 6)
+        child.vx = child.vx*0.25
+        child.vy = child.vy*0.25
+        child.vz = child.vz*0.25
+      if(type == 7 || type == 8)
+        child.image = "FILE:SPARK0.RGB"
+        child.flags = child.flags | PART_GRAVITY_ON | PART_WALL_COLLISION_ON
+        child.trail = 190
+        child.misc7 = 3
+        child.width = 0.125 + (RollDice(1, 6)*0.05)
+        child.length = 1.0 + (RollDice(1, 6)*0.20)
+        if(type == 7)
+          child.vx = child.vx * 0.5
+          child.vy = child.vy * 0.5
+        child.vz = child.vz + 0.40
+    i++
+
+  // Spawn a little flare particle
+  child = Spawn(PARTICLE, x, y, z, "FILE:PSPARK.RUN")
+  if(child)
+    if(type == 0)
+      child.image = "FILE:SPARK1.RGB"
+      child.width = 1.5
+      child.length = 1.5
+      child.misc7 = 14
+      child.misc6 = 1
+    if(type == 1)
+      child.image = "FILE:SPARK3.RGB"
+      child.width = 1.5
+      child.length = 1.5
+      child.misc7 = 14
+      child.misc6 = 4
+    if(type == 2)
+      child.image = "FILE:SPARK3.RGB"
+      child.width = 1.5
+      child.length = 1.5
+      child.misc7 = 14
+      child.misc6 = 1
+    if(type == 3)
+      child.image = "FILE:SPARK2.RGB"
+      child.width = 2.5
+      child.length = 2.5
+      child.misc7 = 8
+      child.alpha = 128
+      child.misc6 = 1
+      child.flags = child.flags | PART_FLAT_ON
+    if(type == 4)
+      child.image = "FILE:SPARK3.RGB"
+      child.width = 1.0
+      child.length = 1.0
+      child.alpha = 128
+      child.misc7 = 30
+      child.misc6 = 8
+    if(type == 7 || type == 8)
+      child.image = "FILE:SPARK1.RGB"
+      child.width = 1.0
+      child.length = 1.0
+      child.alpha = 128
+      child.misc7 = 30
+      child.misc6 = 8
+    child.flags = child.flags | PART_SPIN_ON
+    child.timer = 0
+    child.evtimer = 1
+
+
+  if(type == 3)
+    PSPARK.Effect(x, y, z+2.0, 20, 1)
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+
+  if(self.event == EVENT_TIMER)
+    if(self.alpha <= self.misc7)
+      GoPoof(POOF_SELF)
+    self.alpha = self.alpha-self.misc7
+    self.width = self.width + (self.misc6 * 0.10)
+    self.length = self.width
+    self.evtimer = 1
+  else
+    if(self.event == EVENT_HIT_FLOOR)
+      // Bounce off floor or wall...
+      self.vz = -0.70*self.vz
+      self.length = self.length*0.5
+      self.misc7 = self.misc7 + 6
+    else
+      // Bounce off wall...
+      self.vx = -self.vx
+      self.vy = -self.vy
+      self.length = self.length*0.5
+      self.misc7 = self.misc7 + 6
+
+
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  float x, y
+  self = FindSelf()
+
+  if(self.alpha <= self.misc7)
+    GoPoof(POOF_SELF)
+  self.alpha = self.alpha-self.misc7
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.image = "FILE:SPARK0.RGB"
+  self.width = 0.25
+  self.length = 2.0
+  self.flags = PART_LIGHT_ON
+  self.timer = 1
+  self.misc7 = 16  // Alpha fade rate
+
+//-----------------------------------------------------------------------
+

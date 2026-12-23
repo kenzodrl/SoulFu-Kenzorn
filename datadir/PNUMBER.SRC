@@ -1,0 +1,26 @@
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  self.alpha = self.alpha - 10
+  self.length = self.length + 0.05
+  self.width = self.width - 0.02
+  if(self.alpha < 20)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.vx = 0.0
+  self.vy = 0.0
+  self.vz = 0.05
+  self.image = "FILE:=ASCII.RGB"
+  self.length = 1.0
+  self.width = 1.0
+  self.flags = PART_NUMBER_ON | PART_SPIN_ON
+  self.timer = 80
+
+//-----------------------------------------------------------------------
+

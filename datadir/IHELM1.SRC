@@ -1,0 +1,21 @@
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("LEATHER HOOD", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// Called to get item's defense ratings
+int DefenseRating()
+  int variant
+  variant = SystemGet(SYS_ITEMINDEX, 0, 0) & 3
+  STANDARD.DefenseBoost(variant, 2)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_EDGE,  1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_BASH,  0)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_FIRE,  1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ICE,   1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_VOLT,  0)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ACID,  1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_WOUND, 0)
+
+
+//-----------------------------------------------------------------------
+

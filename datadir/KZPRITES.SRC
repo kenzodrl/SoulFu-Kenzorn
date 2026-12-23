@@ -1,0 +1,279 @@
+int Title(int n)
+  if(n == 1)
+    return "Holy Bolt"
+  if(n == 2)
+    return "Sanctuary"
+  if(n == 3)
+    return "Ward"
+  if(n == 4)
+    return "Cleanse"
+  if(n == 5)
+    return "Bless"
+  return "Consecration"
+
+int Cost(int n)
+  if(n == 1 || n == 4)
+    return 1
+  if(n == 2 || n == 3 || n == 5)
+    return 2
+  return 4
+
+int Glyph(int n)
+  if(n == 1)
+    return "FILE:=KPBOLT.RGB"
+  if(n == 2)
+    return "FILE:=KPSANC.RGB"
+  if(n == 3)
+    return "FILE:=KPWARD.RGB"
+  if(n == 4)
+    return "FILE:=KPCLNS.RGB"
+  if(n == 5)
+    return "FILE:=KPBLES.RGB"
+  return "FILE:=KPCONS.RGB"
+
+int Sheet(int picture, float x, float y, float r, int tint)
+  WindowMegaImage(x-r,y-r,x+r,y-r,x+r,y+r,x-r,y+r,0.0,0.0,1.0,1.0,tint,ALPHA_NONE,picture)
+
+int Caption(int tint, float y, int label)
+  WindowString(tint,0.0-(StringLength(label)*0.5),y,label)
+
+int Slot(int id, int n, int focus, float x, float y)
+  int tint, unlocked
+  float r
+  tint = 11184810
+  r = 2.6
+  unlocked = SystemGet(SYS_PRIESTWHEEL,id,7)
+  if(unlocked & (1<<(n-1)))
+    tint = WHITE
+  if(n == focus)
+    Sheet("FILE:=KPFOCUS.RGB",x,y,3.35,WHITE)
+    r = 3.0
+    if(unlocked & (1<<(n-1)))
+      tint = 16768921
+  Sheet(Glyph(n),x,y,r,tint)
+  if(!(unlocked & (1<<(n-1))))
+    Sheet("FILE:=KPLOCK.RGB",x+1.8,y+1.8,0.85,WHITE)
+
+int Draw(int panel, int actor)
+  int id, focus, scale, previous, unlocked, tint, aimed
+  float x, y, unit
+  id = FindIndex(actor)
+  focus = SystemGet(SYS_PRIESTWHEEL,id,0)
+  if(focus < 0)
+    return FALSE
+  aimed = focus
+  if(!focus)
+    focus = SystemGet(SYS_PRIESTWHEEL,id,1)
+  scale = SystemGet(SYS_PRIESTWHEEL,id,4)
+  previous = SystemGet(SYS_WINDOWSCALE,0,0)
+  unlocked = SystemGet(SYS_PRIESTWHEEL,id,7)
+  x = SystemGet(SYS_PRIESTWHEEL,id,2)*0.001
+  y = SystemGet(SYS_PRIESTWHEEL,id,3)*0.001
+  unit = 6.0+(scale/600.0)
+  SystemSet(SYS_WINDOWSCALE,0,0,scale)
+  WindowBorder(FALSE,(x-panel.x)/unit,(y-panel.y)/unit,-3,-3,BORDER_NONE)
+  WindowMegaImage(-13.3,-13.3,13.3,-13.3,13.3,13.3,-13.3,13.3,0.0,0.0,1.0,1.0,WHITE,ALPHA_TRANS+200,"FILE:=KPFRAME.RGB")
+  Slot(id,1,aimed,0.0,-9.0)
+  Slot(id,2,aimed,7.8,-4.5)
+  Slot(id,3,aimed,7.8,4.5)
+  Slot(id,4,aimed,0.0,9.0)
+  Slot(id,5,aimed,-7.8,4.5)
+  Slot(id,6,aimed,-7.8,-4.5)
+  tint = 16768921
+  if(!(unlocked & (1<<(focus-1))))
+    tint = 14408614
+  Caption(tint,-1.45,Title(focus))
+  StringClear(String(0))
+  StringAppendNumber(String(0),Cost(focus),32)
+  StringAppend(String(0)," Mana",32)
+  if(actor.mana >= Cost(focus))
+    Caption(WHITE,0.1,String(0))
+  else
+    Caption(16744576,0.1,String(0))
+  if(!(unlocked & (1<<(focus-1))))
+    if(focus == 6)
+      Caption(14408614,1.65,"Lv8 / INT35")
+    if(focus == 3)
+      Caption(14408614,1.65,"Lv2 / INT10")
+    if(focus == 4)
+      Caption(14408614,1.65,"Level 3")
+    if(focus == 5)
+      Caption(14408614,1.65,"Level 5")
+  else
+    if(actor.mana < Cost(focus))
+      Caption(16744576,1.65,"Not enough mana")
+    else
+      if(focus == 6 && !SystemGet(SYS_PRIESTWHEEL,id,8))
+        Caption(14408614,1.65,"Recharging")
+      else
+        if(aimed)
+          Caption(WHITE,1.65,"Release to aim")
+        else
+          Caption(WHITE,1.65,"Choose a Rite")
+  if(aimed && (unlocked & (1<<(focus-1))))
+    if(focus == 4)
+      Caption(WHITE,3.15,"Needs poison")
+    if(focus == 5)
+      Caption(WHITE,3.15,"Ally or self")
+    if(focus == 6)
+      Caption(WHITE,3.15,"Nearby enemies")
+  SystemSet(SYS_WINDOWSCALE,0,0,previous)
+  return TRUE
+
+int GetName()
+  STANDARD.ItemName("PRIEST RITES", NULL, 255, 0, 0, 0, 0)
+
+int Ward(int actor)
+  int ally
+  if(SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),13) == 1)
+    ally = FindByIndex(SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),9))
+    if(!ally)
+      return FALSE
+  else
+    ally = FindByIndex(AcquireTarget(ACQUIRE_SEE_FRIENDLY | ACQUIRE_STANDING_ONLY, NULL, 6.0))
+    if(!ally)
+      ally = actor
+  if(!SystemGet(SYS_PRIESTBUFF,FindIndex(actor),(FindIndex(ally)<<2)|1))
+    LocalMessage("Priest","A stronger Ward is already active.")
+    return FALSE
+  KZPGLOW.Show(ally,1)
+  PCOLLECT.Effect(ally.x,ally.y,ally.z,0.02,ally.boxsize,20,200)
+  PlaySound("FILE:-BELL1.RAW",256,92)
+  return TRUE
+
+int Bless(int actor)
+  int ally
+  if(SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),13) == 1)
+    ally = FindByIndex(SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),9))
+    if(!ally)
+      return FALSE
+  else
+    ally = FindByIndex(AcquireTarget(ACQUIRE_SEE_FRIENDLY | ACQUIRE_STANDING_ONLY, NULL, 8.0))
+    if(!ally)
+      ally = actor
+  if(!SystemGet(SYS_PRIESTBUFF,FindIndex(actor),(FindIndex(ally)<<2)|2))
+    LocalMessage("Priest","A stronger Bless is already active.")
+    return FALSE
+  KZPGLOW.Show(ally,2)
+  PFLASH.Effect(ally,"FILE:=MPDUST.RGB",16768921,FALSE,1.0)
+  PlaySound("FILE:-BELL1.RAW",256,110)
+  return TRUE
+
+int Consecration(int actor)
+  int i, victim, prior, hit, base, rank, damage, script
+  float dx, dy, dz, centerx, centery, centerz
+  centerx = actor.x
+  centery = actor.y
+  centerz = actor.z
+  if(SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),13) == 1)
+    centerx = SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),10)*0.001
+    centery = SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),11)*0.001
+    centerz = SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),12)*0.001
+  prior = actor.target
+  rank = actor.int/10
+  if(rank > 5)
+    rank = 5
+  base = 2 + rank/2
+  hit = 0
+  i = 0
+  while(i < MAX_CHARACTER)
+    victim = FindByIndex(i)
+    if(victim)
+      if(victim.hits > 0 && victim.team != TEAM_NEUTRAL && victim.team != actor.team)
+        dx = victim.x-centerx
+        dy = victim.y-centery
+        dz = victim.z-centerz
+        if(dx*dx+dy*dy < 30.25 && dz*dz < 9.0)
+          damage = base
+          script = CharacterScriptFile(i)
+          if(script == "FILE:CZOMBI.RUN" || script == "FILE:CWRAITHE.RUN")
+            damage = damage + 1 + rank/2
+            actor.target = i
+            DamageTarget(DAMAGE_FIRE,damage,0)
+          else
+            actor.target = i
+            DamageTarget(DAMAGE_BASH,damage,0)
+          PEMBER.Effect(victim.x,victim.y,victim.z+0.7,0.0,0.0,0.02,0.65,200,15,"FILE:SPARK4.RGB")
+          hit++
+    i++
+  actor.target = prior
+  if(!hit)
+    LocalMessage("Priest","No enemies within Consecration.")
+    return FALSE
+  PCOLLECT.Effect(centerx,centery,centerz,0.015,5.5,26,200)
+  PlaySound("FILE:-BELL1.RAW",384,160)
+  return TRUE
+
+// Cure poison, including on an ally whose HP bar is already full.
+// Nearest eligible character wins, with self at distance zero.
+int Cleanse(int actor)
+  int index, probe, target, active
+  float dx, dy, dz, distance, best
+  index = 0
+  best = 36.001
+  target = NULL
+  if(SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),13) == 1)
+    target = FindByIndex(SystemGet(SYS_PRIESTWHEEL,FindIndex(actor),9))
+    index = MAX_CHARACTER
+  while(index < MAX_CHARACTER)
+    probe = FindByIndex(index)
+    if(probe)
+      if(probe.team == actor.team && probe.hits > 0 && probe.pstimer > 0)
+        dx = probe.x-actor.x
+        dy = probe.y-actor.y
+        dz = probe.z-actor.z
+        distance = dx*dx+dy*dy
+        if(distance < best && dz*dz < 9.0)
+          target = probe
+          best = distance
+    index++
+  if(!target)
+    LocalMessage("Priest","No poisoned ally nearby.")
+    return FALSE
+  active = target.pstimer
+  if(active <= 0)
+    return FALSE
+  target.pstimer = 0
+  PCOLLECT.Effect(target.x,target.y,target.z,0.025,target.boxsize,14,200)
+  PlaySound("FILE:-BELL1.RAW",256,92)
+  return TRUE
+
+int Event()
+  int self, n, mana, success
+  self = FindSelf()
+  if(!KZPRIEST.IsPriest(self))
+    return FALSE
+  n = SystemGet(SYS_PRIESTWHEEL,FindIndex(self),6)
+  if(n == -1)
+    LocalMessage("Priest","Rite locked. Hold to see requirements.")
+    BuzzerSound()
+    return FALSE
+  if(n < 1 || n > 6)
+    return FALSE
+  if(!(SystemGet(SYS_PRIESTWHEEL,FindIndex(self),7) & (1<<(n-1))))
+    return FALSE
+  if(n == 6 && !SystemGet(SYS_PRIESTWHEEL,FindIndex(self),8))
+    LocalMessage("Priest","Consecration is recharging.")
+    return FALSE
+  mana = Cost(n)
+  if(self.mana < mana)
+    LocalMessage("Priest","Not enough mana.")
+    BuzzerSound()
+    return FALSE
+  success = FALSE
+  if(n == 1)
+    success = KZPBOLT.Cast(self)
+  if(n == 2)
+    success = KZPSANC.Cast(self)
+  if(n == 3)
+    success = Ward(self)
+  if(n == 4)
+    success = Cleanse(self)
+  if(n == 5)
+    success = Bless(self)
+  if(n == 6)
+    success = Consecration(self)
+  if(success)
+    self.mana = self.mana-mana
+  return success
+

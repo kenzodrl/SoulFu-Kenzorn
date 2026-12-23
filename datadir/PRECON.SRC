@@ -1,0 +1,103 @@
+#define SMOKE_COLOR (128)
+
+//-----------------------------------------------------------------------
+int AmmoEffect(int do_damage_to_target)
+  int self, child, damage, wound
+
+  self = FindSelf()
+  if(do_damage_to_target)
+    // Does about half damage of the shotgonne...
+    damage = RollDice(1, 3)
+    wound = RollDice(1, 2)
+    DamageTarget(DAMAGE_EDGE, damage, wound)
+
+
+  self.x = self.lastx
+  self.y = self.lasty
+  self.z = self.lastz
+  PSPARK.Effect(self.x, self.y, self.z, 10, 5)
+  child = PEMBER.Effect(self.x, self.y, self.z, 0.0, 0.0, 0.0, 2.0, 128, 15, "FILE:=MPDUST.RGB")
+  if(child)
+    child.flags = PART_SPIN_ON
+    child.red = SMOKE_COLOR>>16
+    child.green = SMOKE_COLOR>>8
+    child.blue = SMOKE_COLOR
+
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+
+
+  self = FindSelf()
+  if(DEFLECT.Event(40, 1.0, FALSE))
+    return TRUE
+  if(self.event == EVENT_BLOCKED)
+    AmmoEffect(FALSE)
+    self.evtimer = 1  // Poof after all collisions checked...
+    self.flags = PART_CHAR_COLLISION_ON
+    return 0
+
+
+  if(self.event == EVENT_SPAWNED_IN_WATER)
+    PDROWN.Effect(self.x, self.y, self.z, 5)
+    GoPoof(POOF_SELF)
+
+
+  if(self.event == EVENT_HIT_CHARACTER)
+    if(self.target == self.image2)
+      // Able to ignore specified character...
+      return 0
+    AmmoEffect(TRUE)
+
+
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR)
+    AmmoEffect(FALSE)
+    self.evtimer = 1  // Poof after all collisions checked...
+    self.flags = PART_CHAR_COLLISION_ON
+    return 0
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self, owner
+  self = FindSelf()
+
+
+  self.image = NULL
+  self.flags = PART_SPIN_ON | PART_WALL_COLLISION_ON | PART_CHAR_COLLISION_ON | PART_FAST_ON
+  self.length = 4.0
+  self.width = 4.0
+  self.image2 = 65535  // Ignore nobody by default
+  self.evtimer = 400 // Make sure it poofs before too long...
+
+
+  // Make it hit the ground if too low...
+  self.colsize = 0.25
+
+
+  // Set the facing of the particle so attack direction gets set correctly...
+  owner = FindOwner()
+  if(owner)
+    self.spin = owner.spin
+
+
+//-----------------------------------------------------------------------
+int FrameEvent(float x, float y, float z, float vx, float vy, float vz, int target_to_ignore)
+  int self, index, child
+  self = FindSelf()
+
+
+  index = FindIndex(self)
+  SetSpawnTarget(index)
+  SetSpawnOwner(index)
+  SetSpawnTeam(self.team)
+  child = Spawn(PARTICLE,  x, y, z, 0)
+  if(child)
+    child.vx = vx
+    child.vy = vy
+    child.vz = vz
+    child.image2 = FindIndex(target_to_ignore)
+
+//-----------------------------------------------------------------------
+

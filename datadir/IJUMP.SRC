@@ -1,0 +1,83 @@
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("JUMP", NULL, 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self, dex, levitate, rider
+  float z
+
+
+  self = FindSelf()
+  dex = self.dex
+  if(dex > 50)
+    dex = 50
+
+
+  levitate = FALSE
+  if((self.flags & CHAR_IN_WATER) && ((self.z+2.0) < (SystemGet(SYS_ROOMWATERLEVEL, 0, 0)*0.01) || RoomWaterType()!=WATER_TYPE_WATER))
+    if(RoomWaterType() == WATER_TYPE_WATER)
+      // Dive in water...
+      self.vz = -0.10
+    else
+      // Surface in sand or lava...
+      z = (SystemGet(SYS_ROOMWATERLEVEL, 0, 0)*0.01) - (self.z+2.0)
+      if(z > 0.0)
+        if(self.vz < 0.10)
+          self.vz = 0.10
+          if(z < 1.0)
+            if(self.height <= 4)
+              self.vz = z*0.10
+            else
+              self.vz = z*0.06
+      levitate = TRUE
+  else
+    if((self.action == ACTION_WALK || self.action == ACTION_STAND) && (self.flags & (CHAR_ON_GROUND | CHAR_ON_PLATFORM)))
+      self.action = ACTION_JUMP_BEGIN
+      self.daction = ACTION_JUMP
+      self.vz = 0.65 + (dex * 0.0025)
+      self.flags = self.flags | CHAR_FALL_ON
+      self.flags = self.flags & (65535-CHAR_ON_PLATFORM)
+      PlaySound("FILE:JUMP.RAW", 384, 255)
+      ButtonHandled()
+      levitate = TRUE
+    else
+      // Highly dextrous characters get a double jump...  Only
+      // Human characters...
+      if(self.daction == ACTION_JUMP && self.dex > 29 && self.class != CLASS_NONE)
+        self.action = ACTION_DOUBLE_BEGIN
+        self.daction = ACTION_DOUBLE
+        self.vz = 0.65 + (dex * 0.0025)
+        self.flags = self.flags | CHAR_FALL_ON
+        PlaySound("FILE:JUMP.RAW", 325 + RollDice(1, 50), 255)
+        ButtonHandled()
+        levitate = TRUE
+      else
+        levitate = TRUE
+        if(self.vz > 0.11)
+          ButtonHandled()
+
+
+  if(levitate && (self.eflags & ENCHANT_FLAG_LEVITATE) && self.hits > 0)
+    // Character has levitate enchantment...
+    self.flags = self.flags | CHAR_HOVER_ON
+    self.flags = self.flags & (65535 - CHAR_GRAVITY_ON)
+    self.hoverz = self.z + (self.vz*5.0)
+    PLEVITAT.Effect(self)
+    ButtonHandled()
+
+
+
+//-----------------------------------------------------------------------
+// Called when the item use button is released...
+int Unpressed()
+  int self
+  self = FindSelf()
+  if(self.eflags & ENCHANT_FLAG_LEVITATE)
+    // Character is levitating, but wants to stop...
+    self.flags = self.flags & (65535 - CHAR_HOVER_ON)
+    self.flags = self.flags | CHAR_GRAVITY_ON
+
+//-----------------------------------------------------------------------
+

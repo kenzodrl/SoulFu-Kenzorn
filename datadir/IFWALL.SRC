@@ -1,0 +1,52 @@
+#define MANA_COST 1
+#define MANA_TAP  0
+
+#define MAX_FLAME_WALL 1
+
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("SPELL ORB", "FLAME WALL", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// What this item does when used...
+int Effect(int self)
+  int i, child, child_script, index, count
+
+
+  if((KZPRIEST.IsPriest(self) || KZPRIEST.NoWizardOrbsDruid(self)))
+    return FALSE
+  if(self.rltimer == 0)
+    // Count the number of Flame Walls this caster has in play...
+    // Flame Wall is pretty particle intensive, so we don't want
+    // to hose low-end machines by having a bunch of 'em at once...
+    index = FindIndex(self)
+    count = 0
+    i = 0
+    while(i < MAX_PARTICLE)
+      child = FindParticle(i)
+      if(child)
+        if(child.owner == index)
+          child_script = SystemGet(SYS_PARTICLESCRIPTFILE, 0, i)
+          if(child_script == "FILE:PFWALL.RUN")
+            if(child.misc3)
+              count++
+      i++
+
+    if(count < MAX_FLAME_WALL)
+      STANDARD.SpellEffect(self, MANA_COST, MANA_TAP)
+    else
+      self.rltimer = 60
+
+//-----------------------------------------------------------------------
+// Called when item is first used, to start proper animation
+int Event()
+  int self
+
+  if(KZPRIEST.BlockLegacyOrb(FindSelf(), SystemGet(SYS_ITEMINDEX, 0, 0)))
+    ButtonHandled()
+    return TRUE
+  self = FindSelf()
+  Effect(self)
+
+//-----------------------------------------------------------------------
+

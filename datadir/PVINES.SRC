@@ -1,0 +1,24 @@
+// This particle is used in the room editor to spawn
+// large patches of permanent tangle vines...
+
+#define PVINES -123
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_TIMER)
+    PTANGLE.Effect(self.x, self.y, PVINES, 180)
+    GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.evtimer = 1
+  self.image = NULL
+  self.flags = PART_SPIN_ON
+
+//-----------------------------------------------------------------------
+

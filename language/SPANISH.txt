@@ -1,0 +1,474 @@
+Menú principal
+Ajustes
+Reproductor 
+Actualización de
+Mensaje
+Mapa
+Estadísticas
+Técnicas
+Inventario
+Equipo
+Libro
+Pecho
+Bocallave
+Trampa
+Juego local
+Juego en red
+Controles
+Cómprame
+Salir de
+Guardar cambios
+Continuar
+Volver atrás
+Comprar
+Vender
+Cerrar
+Red rota
+Pantalla :
+Colores :
+Gamma :
+Modo :
+Ventana,Pantalla completa
+Sonido :
+Música :
+Escala:
+Pequeño,Mediano,Grande,Enorme
+Nota: Tendrá que reiniciar para que
+       algunos cambios funcionen...
+Velocidad :
+Dispositivo :
+Ninguno,Teclado,Joystk 1,Joystk 2,Joystk 3,Joystk 4
+Izquierda :
+Botón 1,Botón 2,Botón 3,Botón 4,Botón 5,Botón 6,Botón 7,Botón 8,Ninguno
+Derecha :
+Cámara :
+Hablar :
+Invent:
+Equip:
+Lento :
+Rápido :
+Impactos
+Mana:
+Nivel:
+Exp:
+Montura:
+Str:
+Dex:
+Int:
+Puntos:
+Fuerza:
+Destreza:
+Inteligencia:
+Todos los derechos reservados
+Riñonera
+Cabeza
+Cuello
+Cuerpo
+Espalda
+Pies
+Manos
+Izquierda
+Derecha
+Compasión:
+Dilligencia:
+Honor:
+Fe:
+Valentía:
+Compañerismo:
+Insignia de la Compasión
+Insignia de la Dilligencia
+Insignia de Honor
+Insignia de la Fe
+Insignia del Valor
+Insignia del compañerismo
+Soldado
+Mago
+Sanador
+G'nome
+Elfo
+Místico
+D'warf
+Hubbin
+92 Reservado
+93 Reservado
+94 Reservado
+95 Reservado
+96 Reservado
+97 Reservado
+98 Reservado
+99 Reservado
+100 Reservado
+101 Reservado
+102 Reservado
+103 Reservado
+104 Reservado
+105 Reservado
+106 Reservado
+107 Reservado
+Teclado
+109 GANDALF derrotó a JIMBOBO
+110 GANDALF fue derrotado
+111 Gandalf subió de nivel
+112 Gandalf ganó una insignia de virtud
+113 Gandalf se siente mal por hacer eso...
+114 Gandalf disfrutó demasiado con eso...
+115 Gandalf se quedó dormido...
+116 Gandalf está confuso
+117 Gandalf se siente mal
+118 Gandalf está ciego
+119 Gandalf no recuerda nada
+120 Gandalf se siente mejor
+121 Gandalf se siente poderoso
+122 Gandalf se siente cansado
+123 Eso no sabía demasiado bien...
+124 Gandalf aún tiene hambre...
+125 Gandalf ya no tiene hambre...
+126 ¡Gandalf se ha desmayado!
+127 Gandalf no puede leer la extraña escritura...
+128 Gandalf ha completado su ayuno...
+129 Ese objeto no puede ser equipado...
+130 Ese objeto es demasiado caro...
+131 Ese objeto no se puede vender...
+132 Gandalf no puede comer carne...
+133 El cartel dice...
+134 Sellado por una buena razón
+135 Sala de los Mímicos
+136 Sala de las Espadas
+137 Sala de las Estatuas
+138 Sala del Trono 
+139 Sala de los Puzzles
+140 Sala del Tesoro
+141 Torre del Faro
+142 El Tribunal Supremo
+143 Bienvenido al Palacio de Ceniza
+144 Bienvenido al Palacio de Hielo
+145 Bienvenido al Palacio de las Sombras
+146 Cámara del Jefe
+147 Cuidado con el Dragón
+148 Peligro  Campo de minas
+149 No mires hacia arriba
+150 ¡Corre!
+151 Un solo sentido
+152 Cascos requeridos en esta área
+153 Controles de la compuerta de inundación
+154 Mecanismo de llave bajo esta señal
+155 Mecanismo de trampa situado bajo este panel
+156 Lugar de descanso de la cápsula del tiempo
+157 Este panel necesita más peso
+158 Mira detrás de la estatua
+159 Tesoro enterrado
+160 El tesoro está encima del pilar
+161 Atrapado
+162 No atrapado
+163 Ese objeto está maldito
+164 Gandalf activó una trampa
+165 Gandalf forzó la cerradura
+166 Gandalf ha encontrado un secreto
+167 La puerta está cerrada
+168 El cofre está cerrado
+169 Reservado
+170 Reservado
+171 Reservado
+172 Reservado
+173 Reservado
+174 Reservado
+175 Reservado
+176 Reservado
+177 Reservado
+178 Reservado
+179 Reservado
+Cargar Juego
+Herramientas
+Gracias
+¿Quieres más?
+¡Sé amable!
+¡Es gratis!
+Puntuaciones altas
+Defensa de bordes
+Defensa Bash
+Defensa Fuego
+Defensa de Hielo
+Defensa Ácido
+Defensa Eléctrica
+FIN DEL JUEGO
+RESPAWN LISTO
+Comprar  ($10)
+Comprar
+Artículos
+Trampa
+Armas
+Especial
+Cabeza
+Cuerpo
+Piernas
+Equipamiento
+Virtud
+Altavoces invertidos
+Rápido y Feo
+Sombras bonitas
+Agua bonita
+Líneas del terreno
+Líneas de personajes
+Mapa Mip
+Z Bit :
+Probando
+¿Cómo va el vídeo?
+Tiempo restante: 
+Se ve bien
+Guardar Juego
+Slot 1,Slot 2,Slot 3,Slot 4,Slot 5,Slot 6,Slot 7,Slot 8,Slot 9,Slot 10,Slot 11,Slot 12
+¡SE AMABLE!
+¡GRACIAS!
+¡Este juego es NICEWARE!  Para desbloquear
+la versión completa, DEBES hacer
+algo bueno por otra persona.
+Así de fácil.  Sólo tienes que escribir la frase
+de abajo y ya está...
+¡Aquí está el truco!  Tienes que hacer
+una buena acción cada vez que juegues al
+juego...
+Y hablar a otros sobre SoulFu
+de paso.
+ Jugadores en red
+Salir del juego
+Empezar partida
+Tabla de puntuaciones
+Nombre
+Puntuación
+Clase
+Go Poof
+Y casi se pierde la esperanza...  Casi...
+Cant Save
+¿De verdad renunciar?
+Tienda Mouse
+Artículos:
+ActionR:
+AcciónL:
+Cámara
+Mover 
+249 Reservado
+250 Reservado
+251 Reservado
+252 Reservado
+253 Reservado
+254 Reservado
+255 Reservado
+256 Reservado
+257 Reservado
+258 Reservado
+259 Reservado
+"Todos los animales son iguales, pero algunos son más iguales que otros."
+"Los trucos y la traición son la práctica de los tontos, que no tienen el sentido común de ser honestos." -Benjamin_Franklin
+"Los que emiten los votos no deciden nada.  Los que cuentan los votos lo deciden todo." -Josef_Stalin
+"En tiempos de engaño universal, decir la verdad se convierte en un acto revolucionario."
+"Yo era mentalmente apto para llevar armas nucleares, pero no lo soy si veo un OVNI."
+"Lo escribí, hasta que al final llegó a ser, a lo largo y a lo ancho, lo grande que ves."
+"Somos copas, que se llenan constante y silenciosamente.  El truco está en saber cómo volcarnos y dejar salir las cosas bellas." -Ray_Bradbury
+"La vida es como un rollo de papel higiénico, cuanto más se acerca al final, más rápido se va." -Andy_Rooney
+"La mejor cura para el insomnio es dormir mucho."
+"Cuando la gente fea pone caras raras, la gente rara gana carreras." -Lerry
+"Para ser duradero, el gobierno tiene que ser justo."
+"Los hombres a menudo se convierten en lo que creen que son."
+"Ser el último hombre en la Luna es un honor muy dudoso." -Gene_Cernan
+"El cuerpo dice lo que las palabras no pueden." -Martha_Graham
+"Confía en ti mismo; cada corazón vibra con esa cuerda de hierro."
+"Siempre haz lo que temes hacer." -Ralph_Waldo_Emerson
+"No es deseable cultivar el respeto por la ley, tanto como por el derecho."
+"Si me hubieras dicho hace cincuenta años que construiría mis actividades con las ganancias de las campanas de viento, te habría dicho que estabas loco."
+"No heredamos la tierra de nuestros padres, la tomamos prestada de nuestros hijos" -Kenyan_Proverb
+"Observa mi palabra: Una combinación de avión y automóvil está llegando. Puede que sonrías. Pero llegará..." -Henry_Ford
+"No puedes depender de tus ojos cuando tu imaginación está desenfocada." -Mark_Twain
+"A menos que intentemos lo absurdo, no podremos conseguir lo imposible."
+"Cada generación se ríe de las viejas modas, pero sigue religiosamente las nuevas." -Henry_David_Thoreau
+"La ropa hace al hombre. La gente desnuda tiene poca o ninguna influencia en la sociedad." -Mark_Twain
+"Creo firmemente que la autoeducación es el único tipo de educación que existe."
+"La verdadera disciplina consiste en decir no a las oportunidades equivocadas." -Peter_Drucker
+"Los verdaderos pistoleros siempre intentaban evitar sacar sus pistolas." -Michael_Crichton
+"Vive como desearías haber vivido cuando estés muriendo." -Christian_Gellert
+288 Reservado
+289 Reservado
+290 Reservado
+291 Reservado
+292 Reservado
+293 Reservado
+294 Reservado
+295 Reservado
+296 Reservado
+297 Reservado
+298 Reservado
+299 Reservado
+300 Reservado
+301 Reservado
+302 Reservado
+303 Reservado
+304 Reservado
+305 Reservado
+306 Reservado
+307 Reservado
+308 Reservado
+309 Reservado
+¡Toda tu base nos pertenece!
+¡Comiencen a ejercitarse!
+¡Racecar deletreado al revés es Racecar!
+Intenta jugar al estilo Ironman.
+¡El alcohol es malo para ti!
+¡Las bibliotecas son divertidas!
+La televisión es una pérdida de tiempo.
+¡Los préstamos cuestan el doble!
+¡Aléjate de las tarjetas de crédito!
+¡Sé más amable con mamá y papá!
+¡Adelante!  ¡Invítala a salir!
+¡Cambia siempre a mejor!
+¡Los videojuegos te pudren el cerebro!
+¡No puedes chuparte el codo!
+¡Ponte el cinturón de seguridad y conduce DESPACIO!
+¡Los gatos son mejores que los perros!
+¡Los perros son mejores que los gatos!
+¡Aprende a SOÑAR LUCIDO!
+¡Come más fruta!
+¡Sonríe más!  ¡Sonríe AHORA!
+
+vacío
+Audience
+Barrel
+Trapped Barrel
+Giant Bat
+Cave Bat
+Dungeon Bat
+Vampire Bat
+Button
+Eagle Eye
+Carrion Mage
+Feather Knight
+Tengu
+Chair
+Chest
+Chest Mimic
+Trapped Chest
+Metal Box
+G'nomish Copter
+Crate
+Trapped Crate
+Door
+Red Dragon
+Green Dragon
+Blue Dragon
+Black Dragon
+White Dragon
+Eye Bat
+Petriff Eye
+Sentinel
+Magic Eye
+FLYING WEAPON
+Stone Golem
+Iron Golem
+Crystal Golem
+G'nomish Juggernaut
+Gremlin
+Gremf
+Papa Gremf
+Mini Divil
+Grub Bug
+Puddle Bug
+Crimson Bug
+Dusk Bug
+Grub Mum
+Puddle Mum
+Crimson Mum
+Dusk Mum
+G'nomish Kart
+G'nomish Hedgehog
+Kitten
+Puppy
+Big 
+Lizzerman
+Stalker
+Naga
+Dragonman
+Lumpkin
+Goblin
+Impkin
+Divilkin
+Stone Lurker
+Mr. Stalagums
+Frostcicle
+Iron Spike
+Kidusa
+Gorgon
+Medusa
+Jivedusa
+G'nomish MiniGonne
+Mushi
+Ogre
+Ogre Shaman
+Frost Giant
+Fire Giant
+Player
+Porc
+O'ink-Hai
+Dark Warrior
+Dark Champion
+Great Rat
+Lab Rat
+Plague Rat
+Snow King Rat
+Roachie
+Slippergoo
+Snatcher
+Grippler
+ROW BOAT
+Skulton
+Reaper
+Bone Mage
+Lich King
+Slime
+Ooze
+Blob
+Cement
+Slimette
+Oozette
+Blobette
+Cemette
+Emerald Snake
+Dust Rattler
+Twister
+Spit Viper
+Squire
+Apprentice
+Gonner
+Statue
+Tangle Vines
+Impish 
+G'nomish 
+Tanke
+Recon
+Tranch
+Blue Recluse
+Blood Widow
+Spider Queen
+Tree
+Vine Mage
+Enchanter
+Summoner
+Warlock
+Noggindorf
+Watcher
+Observer
+Red Dragon Whelp
+Green Dragon Whelp
+Blue Dragon Whelp
+Black Dragon Whelp
+White Dragon Whelp
+WISP
+Ghost
+Haunt
+Wraithe
+Spork Wraithe
+Wuff
+Dire Wuff
+Winter Wuff
+Hot Dog
+Zombi
+Ghoul
+Mummy
+Ex Pharoh

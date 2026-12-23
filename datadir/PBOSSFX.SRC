@@ -1,0 +1,27 @@
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, i, target
+  self = FindSelf()
+
+
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(target)
+      if(target.team == self.team)
+        if(self.misc7 == 0)
+          PlaySound("FILE:-HOWDARE.RAW", 256, 255)
+        GoPoof(POOF_SELF)
+    i++
+  self.timer = 30
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  self.timer = 30
+  self.target = MAX_CHARACTER
+
+
+//-----------------------------------------------------------------------
+

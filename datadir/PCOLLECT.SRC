@@ -1,0 +1,36 @@
+//-----------------------------------------------------------------------
+int Effect(float x, float y, float z, float vz, float radius, int amount, int alpha)
+  int child
+
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.vz = vz
+    child.flags = PART_SPIN_ON
+    child.image = NULL
+    child.colsize = radius
+    child.misc6 = amount
+    child.misc7 = alpha
+    child.timer = 1
+  return child
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  float x, y, z, angle
+
+
+  self = FindSelf()
+  if(self.misc6 < 1)
+    GoPoof(POOF_SELF)
+
+
+  self.misc6--
+  angle = (RollDice(1, 256)*360)>>8
+  x = self.x+self.colsize*sin(angle)
+  y = self.y+self.colsize*sin(angle+90.0)
+  z = self.z
+  PEMBER.Effect(x, y, z, 0.0, 0.0, 0.0, RollDice(1, 100)*0.01+0.5, self.misc7, RollDice(1, 8) + 4, "FILE:SPARK4.RGB")
+  self.timer = 1
+
+//-----------------------------------------------------------------------
+
