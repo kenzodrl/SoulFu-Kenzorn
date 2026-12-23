@@ -231,8 +231,10 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     q=[roofpt(i,y0),roofpt(i+1,y0),roofpt(i+1,y1r),roofpt(i,y1r)]
     uv=[((xx[i]-ux0)/8,(y0-uy0)/10),((xx[i+1]-ux0)/8,(y0-uy0)/10),((xx[i+1]-ux0)/8,(y1r-uy0)/10),((xx[i]-ux0)/8,(y1r-uy0)/10)]
     b.quad(23,*[t(*pt) for pt in q],uv)
-    if abs(y0-uy0)<.01 or abs(y1r-uy1)<.01 or i in (0,len(xx)-2):
-     q=[(u,v,z-.10) for u,v,z in q];quad(3,*q[::-1])
+    if y0<uy0 or y1r>uy1 or i in (0,len(xx)-2):
+     # Solid timber soffit underneath every overhang panel. Both camera
+     # orientations show the enclosed thickness instead of a floating trim.
+     q=[(u,v,z-.10) for u,v,z in q];quad(3,*q[::-1]);quad(3,*q)
   # Gables: exact shared vertices at the wall-plane, and oak fascia.
   for yv,Y in [(uy0,uy0-.88),(uy1,uy1+.88)]:
    for i in range(1,len(xx)-2):
