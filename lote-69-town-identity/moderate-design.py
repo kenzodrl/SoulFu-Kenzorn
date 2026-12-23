@@ -20,7 +20,7 @@ room=srf.decode(old,'TOWN000.SRF');before=srf.decode(old,'TOWN000.SRF')
 # endpoints and elevations. Extend the west, north and south perimeter.
 # A rectangular town with short chamfered gates at the original immutable
 # exits. The north/west/south edges are straight, laid out as town blocks.
-boundary=[(0,-86),(54.8984375,-86),(54.8984375,-39.09375),(65.6640625,-28.1171875),(90,-28.1171875),(90,47.1640625),(70.625,47.1640625),(52.41015625,66.9609375),(52.41015625,94),(-6,94),(-65,94),(-87,82),(-87,36),(-87,-7),(-87,-69),(-65,-86)]
+boundary=[(0,-82),(54.8984375,-82),(54.8984375,-39.09375),(65.6640625,-28.1171875),(80,-28.1171875),(80,47.1640625),(70.625,47.1640625),(52.41015625,66.9609375),(52.41015625,89),(-6,89),(-65,89),(-87,78),(-87,36),(-87,-7),(-87,-65),(-65,-82)]
 area=lambda p:sum(p[i][0]*p[(i+1)%len(p)][1]-p[i][1]*p[(i+1)%len(p)][0] for i in range(len(p)))*.5
 assert area(boundary)>0
 # geometry builder, vertex and UV welding
@@ -2475,10 +2475,10 @@ def battlement(a,c,h,width):
  a=np.array(a,float);c=np.array(c,float);t=c-a;L=np.linalg.norm(t);t=t/L
  b.beam(a,c,width,0,h,4,5)
  b.beam(a,c,width+.8,h,h+.75,5,5)
- for j in range(int(L/5.0)+1):
-  st=j*5.0
-  if st+2.7>L:break
-  b.beam(a+t*st,a+t*(st+2.7),width+.2,h+.75,h+3.0,4,5)
+ for j in range(int(L/5.8)+1):
+  st=j*5.8
+  if st+3.0>L:break
+  b.beam(a+t*st,a+t*(st+3.0),width+.2,h+.75,h+3.0,4,5)
 def tower(pt,r=6.0,h=24.0,roof=False):
  x,y=pt;b.cyl(x,y,r,0,h,4,5,12);b.cyl(x,y,r+.8,h-1,h+.5,5,5,12)
  if roof:
@@ -2648,7 +2648,7 @@ def broadleaf(x,y,scale):
  stylized_trunk(x,y,z,scale,lean)
  for ox,oy,h,r,hh in [(-1.7,.3,5.5,3.15,3.4),(1.6,.8,6.3,3.25,3.7),(lean,-.8,8.0,3.7,4.1)]:
   crown(x+ox*scale,y+oy*scale,z+h*scale,r*scale,hh*scale,seed+ox,28,lean*.4*scale)
-for x,y,s in [(-75,50,1.1),(-72,70,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(78,22,1),(82,14,1.2),(34,80,.9),(-80,14,.85),(-35,85,.8),(-30,40,.85),(-69,45,.85),(-78,-48,1.0),(98,57,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
+for x,y,s in [(-75,50,1.1),(-72,70,.8),(-18,80,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(70,22,1),(70,14,1.2),(34,80,.9),(-80,14,.85),(-35,81,.8),(-30,40,.85),(-69,45,.85),(-78,-48,1.0),(98,57,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
 # Productive garden in the empty eastern quadrant between the two gates.
 # Three aligned raised beds, a perimeter path and short timber fence.
 for k in range(3):
