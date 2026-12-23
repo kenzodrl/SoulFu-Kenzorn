@@ -88,7 +88,7 @@ def design(kind):
  high.save(out/('Plaquinha-'+('Recrutamento' if kind=='recruit' else 'Pets')+'.png'))
  texture=Image.new('RGB',(W,H),(70,43,25));sm=im.resize((W,H),Image.Resampling.LANCZOS);texture.paste(sm,(0,0),sm);texture.save(out/('KZRECRUT.JPG' if kind=='recruit' else 'KZPETSGN.JPG'),quality=97,subsampling=0)
 for kind in ('recruit','pets'):design(kind)
-atlas=Image.new('RGB',(512,256),(74,41,25))
+atlas=Image.new('RGB',(512,512),(74,41,25))
 for i,name in enumerate(('KZRECRUT.JPG','KZPETSGN.JPG')):
  atlas.paste(Image.open(out/name).convert('RGB'),(0,i*128))
 # Separate arena plaque: warm red field, chunky cream/gold hand-lettered
@@ -110,4 +110,27 @@ for i,ch in enumerate('ARENA'):
   for k,c in enumerate(row):
    if c=='1':d.rectangle((x+k*5,y+j*6,x+k*5+4,y+j*6+5),fill=(246,222,159))
 atlas.paste(p,(256,0))
+# Hand-laid radial stones and a colored compass in the central square.
+m=Image.new('RGB',(256,256),(87,78,65));d=ImageDraw.Draw(m)
+rng=random.Random(744)
+radii=[0,22,41,60,81,101,121,128]
+palette=[(157,141,119),(136,132,122),(169,151,126),(143,137,120),(168,153,132),(135,126,112),(103,112,114)]
+for j,(r0,r1) in enumerate(zip(radii,radii[1:])):
+ N=max(8,int(2*math.pi*(r0+r1)/2/15))
+ for k in range(N):
+  t0=(k+.15*(j%2))*math.tau/N;t1=(k+1+.15*(j%2))*math.tau/N
+  pts=[(128+r0*math.cos(t0),128+r0*math.sin(t0)),(128+r1*math.cos(t0),128+r1*math.sin(t0)),(128+r1*math.cos(t1),128+r1*math.sin(t1)),(128+r0*math.cos(t1),128+r0*math.sin(t1))]
+  c=tuple(max(0,min(255,v+rng.randint(-8,8))) for v in palette[j])
+  d.polygon(pts,fill=c,outline=(81,69,54))
+  d.line(pts[:3],fill=tuple(min(255,v+15) for v in c),width=1)
+for rr,w,c in [(120,4,(52,58,61)),(115,3,(204,181,133)),(80,4,(61,74,84)),(75,2,(211,186,134)),(41,4,(60,75,86)),(36,2,(216,191,142))]:
+ d.ellipse((128-rr,128-rr,128+rr,128+rr),outline=c,width=w)
+for k in range(8):
+ a=k*math.tau/8;v=(math.cos(a),math.sin(a));n=(-v[1],v[0])
+ pts=[(128+v[0]*r+n[0]*side,128+v[1]*r+n[1]*side) for r,side in [(10,-6),(69 if k%2==0 else 50,0),(10,6),(3,0)]]
+ d.polygon(pts,fill=(216,179,93) if k%2==0 else (102,128,147),outline=(57,59,54))
+ d.line(pts[:2],fill=(247,224,163),width=2)
+d.ellipse((115,115,141,141),fill=(82,98,111),outline=(44,47,45),width=3)
+d.ellipse((120,120,136,136),fill=(225,187,103),outline=(122,91,52),width=2)
+atlas.paste(m,(256,256))
 atlas.save(out/'KZINNSGN.JPG',quality=97,subsampling=0)

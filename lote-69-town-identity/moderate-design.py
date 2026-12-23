@@ -125,7 +125,8 @@ def zground(x,y):
  r=np.linalg.norm((p-lake)/lr)
  # Native water basin: gentle shoreline into deep swimming bowl.
  if r<=.62:return -6.25
- if r<1.12:return -6.25*(1-(r-.62)/.50)
+ if r<1.04:return -6.25+(r-.62)/.42*5.23
+ if r<1.12:return -1.02+(r-1.04)/.08*1.02
  z=max(-.62,min(1.75,.92*math.sin((x+13)*.041)*math.cos((y+7)*.049)+.66*math.sin((y-9)*.062)*math.cos(x*.039)+.38))
  flat=min(1.,max(0.,(np.linalg.norm(p-plaza)-28.)/10.))
  # Keep the five approved houses and merchant aprons level; modest hills
@@ -2518,7 +2519,7 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
   b.beam(local(u-1,-depth,0)[:2],local(u+1,-depth,0)[:2],1.4,high-1.45,high+1.1,25,25)
  # Connect exterior road visually beyond the former bridge; no new walkable area beyond walls.
  tex(13,'CAVE',F['NOHEIGHT']|F['NOLINE']|F['FLOORTEX']|F['NOSHADOW'])
- for z0,z1,yy0,yy1 in [(1.60,1.60,0,6),(1.60,.40,6,15),(.40,-.1,15,28)]:
+ for z0,z1,yy0,yy1 in [(1.60,1.60,0,6),(1.60,1.40,6,15),(1.40,1.34,15,25),(1.34,1.20,25,37)]:
   b.quad(13,local(-5.8,yy0,z0),local(5.8,yy0,z0),local(5.8,yy1,z1),local(-5.8,yy1,z1))
  # Portal silhouettes behind the actual linked gate, built with closed
  # geometry and NOHEIGHT so the original map exits remain authoritative.
@@ -2542,6 +2543,12 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
    x0=4.8*math.cos(A);x1=4.8*math.cos(C)
    z0=8.5+4.2*math.sin(A);z1=8.5+4.2*math.sin(C)
    b.quad(9,local(x0,19.55,1.2),local(x1,19.55,1.2),local(x1,19.55,z1),local(x0,19.55,z0),[door_uv]*4)
+  # Deep lancet windows over the solid castle walls.
+  for X in (-11,-5,5,11):
+   for H in (15.5,24.):
+    pts=[local(X-.62,19.93,H),local(X+.62,19.93,H),local(X+.62,19.93,H+2.7),local(X,19.93,H+3.6),local(X-.62,19.93,H+2.7)]
+    for j in range(1,4):
+     v=[pts[k] for k in (0,j,j+1)];b.tri(9,v,[door_uv]*3);b.tri(9,v[::-1],[door_uv]*3)
   # Real flags visible above gatehouse and keep.
   for X in (-8,8):
    mass(X-.20,21,X+.20,21.4,33,42)
@@ -2556,13 +2563,25 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
    p0=local(x0,y0,0)[:2];p1=local(x1,y1,0)[:2]
    b.beam(p0,p1,2.3,16,23,25,25)
    b.cyl(*p0,1.9,0,18,25,25,7)
+   # Genuine arches and solid plinth give the stadium a recognizable facade.
+   b.beam(p0,p1,2.6,0,4.1,25,25)
+   v=p1-p0;L=np.linalg.norm(v);u=v/L;n=np.array([-u[1],u[0]])*1.12
+   for k in range(5):
+    t0=k/5;t1=(k+1)/5;za=10.2+4.1*math.sin(math.pi*t0);zb=10.2+4.1*math.sin(math.pi*t1)
+    P=p0+v*t0;Q=p0+v*t1
+    for sg in (-1,1):
+     pp=[(*(P+n*sg),za),(*(Q+n*sg),zb),(*(Q+n*sg),16.2),(*(P+n*sg),16.2)]
+     b.quad(25,*pp)
+    b.quad(25,(*(P-n),za),(*(Q-n),zb),(*(Q+n),zb),(*(P+n),za))
    # upper red flags evoke the original arena's martial character.
    if j%3==0:
     b.beam(p0,p1,2.8,22.8,24.4,25,25)
-  arena_sign_faces.append([local(-5.1,-depth-.34,15.35),local(5.1,-depth-.34,15.35),
-                           local(5.1,-depth-.34,19.15),local(-5.1,-depth-.34,19.15)])
+  arena_sign_faces.append([local(-5.1,-depth-.66,15.35),local(5.1,-depth-.66,15.35),
+                           local(5.1,-depth-.66,19.15),local(-5.1,-depth-.66,19.15)])
   # Gold/stone sign surround rendered as an attached actual panel.
-  mass(-5.45,-depth-.53,5.45,-depth-.12,15.0,19.48,25)
+  mass(-5.45,-depth-.56,5.45,-depth-.12,15.0,19.48,25)
+  for X in (-8.7,8.7):
+   b.quad(22,local(X-1.7,-depth-.62,7.0),local(X+1.7,-depth-.62,7.0),local(X+1.7,-depth-.62,15.0),local(X-1.7,-depth-.62,15.0))
 # Trees on the lawn/exterior, with trunks, layered foliage and variable sizes.
 def tree(x,y,scale=1):
  z=zground(x,y);b.cyl(x,y,.55*scale,z,z+5*scale,29,29,6)
@@ -2630,8 +2649,8 @@ for x in range(-95,101,6):
  for y in range(-88,107,6):
   if inside((x,y),boundary):points.append((x,y))
 for r in (.62,.90,1.04,1.12,1.25):
- for k in range(28):
-  a=k*2*math.pi/28;points.append(tuple(lake+lr*r*np.array([math.cos(a),math.sin(a)])))
+ for k in range(40):
+  a=k*2*math.pi/40;points.append(tuple(lake+lr*r*np.array([math.cos(a),math.sin(a)])))
 for k in range(56):
  a=k*2*math.pi/56;points.append(tuple(plaza+28*np.array([math.cos(a),math.sin(a)])))
 for a,c in paths:
@@ -2665,6 +2684,7 @@ for k in (0,.35,.72,1):
   a=np.array([x,y]);d=a-centre;limit=min((124-centre[j])/d[j] if d[j]>0 else (-124-centre[j])/d[j] for j in (0,1));edge=centre+d*limit
   p=a+(edge-a)*k
   z=-.15 if k==0 else -1.0+math.sin(i*2.1+k*3.8)*k*6+math.sin(i*.8)*k*3
+  if i in (2,3,6,7):z=min(z,.55)
   rr.append((float(p[0]),float(p[1]),z))
  rings.append(rr)
 for k in range(3):
@@ -2674,10 +2694,10 @@ for k in range(3):
   q=[rings[k][i],rings[k+1][i],rings[k+1][j],rings[k][j]]
   if area([(x,y) for x,y,z in q])<0:q.reverse()
   b.quad(14,*q,uv=[(x/12,y/12) for x,y,z in q])
-for i in (1,4,8,11,14):
+for i in (1,4,11,14):
  x,y,z=rings[2][i]
  # cone-like distant ridges, actual volumes outside.
- b.cone(x,y,7.5,z,z+11,15,9)
+ b.cone(x,y,7.5,z,z+11,14,9)
 # Keep four shop subtype particles, 11 crates/barrels and 8 ambient residents.
 # Delete original house/tower/cardboard castle/bridge model records only; new architecture replaces them.
 npcpos=[(59,40,0),( -50,-20,64),(-8,-41,64),(-45,15,0),(-24,20,32),(-35,-32,128),(38,12,192),(49,-26,128)]
@@ -2745,13 +2765,19 @@ assert len(inn_sign_faces)==2 and len(arena_sign_faces)==1
 sign_slot=next(i for i in range(32) if i not in native_slots and i not in (20,glass_slot) and not b.t[i])
 tex(sign_slot,'KZINNSGN',F['NOHEIGHT']|F['NOLINE']|F['NOSHADOW'])
 for index,face in inn_sign_faces:
- lo=index*.5+.006;hi=(index+1)*.5-.006
+ lo=index*.25+.003;hi=(index+1)*.25-.003
  uv=[(.497,hi),(.003,hi),(.003,lo),(.497,lo)]
  b.quad(sign_slot,*face,uv);b.quad(sign_slot,*face[::-1],uv[::-1])
 for face in arena_sign_faces:
- uv=[(.503,.495),(.997,.495),(.997,.006),(.503,.006)]
+ uv=[(.503,.247),(.997,.247),(.997,.003),(.503,.003)]
  b.quad(sign_slot,*face,uv);b.quad(sign_slot,*face[::-1],uv[::-1])
-print('Native standalone inn/arena signs',sign_slot)
+# A hand-painted plaza mosaic, fully flat over collision terrain.
+for k in range(48):
+ A=k*math.tau/48;C=(k+1)*math.tau/48
+ pts=[(0.,0.,.075),(22.2*math.cos(A),22.2*math.sin(A),.075),(22.2*math.cos(C),22.2*math.sin(C),.075)]
+ uv=[(.75+.242*X/22.2,.75+.242*Y/22.2) for X,Y,Z in pts]
+ b.tri(sign_slot,pts,uv);b.tri(sign_slot,pts[::-1],uv[::-1])
+print('Native standalone inn/arena signs and plaza mosaic',sign_slot)
 # Add two pure display characters at the end, stable existing indices.
 # Explicit raised shelf at 1.20 feet and same orientation, not NPC routes.
 for group in room.groups:
@@ -2768,7 +2794,7 @@ for group in room.groups:
  for X in (3.5,-17.5):
   group.append(srf.Thing(b'KZINTABL.DDD'.ljust(13,b'\0'),0x44,0x44,128,(round(X*256),round(57.20*256),round(.94*256))))
  # Original real mount actor, at a native-water spawn near the pier.
- group.append(srf.Thing(b'CROWBOAT.RUN'.ljust(13,b'\0'),0xf0,2,0,(round(-42*256),round(63.0*256),round(-.98*256))))
+ group.append(srf.Thing(b'CROWBOAT.RUN'.ljust(13,b'\0'),0xf0,2,0,(round(-46*256),round(63.0*256),round(-.98*256))))
  # Recruitment marker is ground-level, original item/menu proximity route.
  # Native pet shop uses its standard elevated collision trigger.
  for typ,X,Z in [(14,5.1,.94),(15,-19.1,9.24)]:
