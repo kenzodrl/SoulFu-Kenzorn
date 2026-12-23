@@ -15,7 +15,7 @@ def check_stock(old,new,allow):
   if allow:
    expected=[('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]
    for obj,(n,X) in zip(additions,expected):
-    assert obj.name==n and obj.detail==0xF8 and obj.team==0 and obj.facing==64 and tuple(obj.place)==(round(X*256),round(-40.34*256),round(1.2*256)),(obj.name,obj.place)
+    assert obj.name==n and obj.detail==0xF8 and obj.team==0 and obj.facing==0 and tuple(obj.place)==(round(X*256),round(-40.82*256),round(1.2*256)),(obj.name,obj.place)
   for t,u in zip(gg,hh):
    k=tuple(t.place[:2])
    if allow and k in stock and t.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN','PFLUFF.RUN'):

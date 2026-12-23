@@ -17,7 +17,7 @@ def check_stock(old,new,allow):
   if allow:
    expected=[('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]
    for obj,(n,X) in zip(additions,expected):
-    assert obj.name==n and obj.detail==0xF8 and obj.team==0 and obj.facing==64 and tuple(obj.place)==(round(X*256),round(-40.34*256),round(1.2*256)),(obj.name,obj.place)
+    assert obj.name==n and obj.detail==0xF8 and obj.team==0 and obj.facing==0 and tuple(obj.place)==(round(X*256),round(-40.82*256),round(1.2*256)),(obj.name,obj.place)
   for t,u in zip(gg,hh):
    k=tuple(t.place[:2])
    if allow and k in stock and t.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN','PFLUFF.RUN'):
@@ -47,6 +47,11 @@ if '--smith-stock' in sys.argv:
   print('PASS mannequin native CPLAYER equipped models and black exposed skin',n,expected)
 pieces,missing=roomworld.assemble(after,a,name);assert not missing
 grid=roomworld.heightmap(a,pieces)
+if '--smith-stock' in sys.argv:
+ for X in (32.2,43.8):
+  h=float(grid[round(-40.82*4)+512,round(X*4)+512])/409.6
+  print('Display floor',X,h)
+  assert .90<=h<=1.5,(X,h)
 walk=(grid!=32767)&(grid>=-410)&(grid<=820)
 clear=distance_transform_edt(walk)/4
 cc,num=label(walk&(clear>=1.5));l=cc[416,472];assert l

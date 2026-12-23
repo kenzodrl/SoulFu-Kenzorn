@@ -1142,8 +1142,12 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    timberbox(L-.14,back,R+.14,Y0+.31,.64,z0)
    timberbox(L-.14,Y0-.15,R+.14,Y0+.29,z1-.12,z1+.14)
    # Equal plinth dimensions, true physical platform inside each display.
-   timberbox(cx-.88,back+.47,cx+.88,Y0-.35,z0,z0+.22)
-   boxloc(L+.02,Y0-.055,R-.02,Y0+.015,z0,z1,1,1)
+   # Stable collision floor at mannequin feet, with drawn wood over its
+   # walkable substrate. Keep the blue glass face vertical (no roof-like
+   # hidden horizontal cap which could raise a spawned character).
+   boxloc(cx-.93,back+.47,cx+.93,Y0-.28,z0,z0+.20,11,11)
+   wood([(cx-.93,back+.47,z0+.215),(cx+.93,back+.47,z0+.215),(cx+.93,Y0-.28,z0+.215),(cx-.93,Y0-.28,z0+.215)])
+   quad(1,(L+.02,Y0+.015,z0),(R-.02,Y0+.015,z0),(R-.02,Y0+.015,z1),(L+.02,Y0+.015,z1))
    contour([(L,Y0+.23,z0),(R,Y0+.23,z0),(R,Y0+.23,z1),(L,Y0+.23,z1)],.112,True)
    # A transparent native LITE texture; all pixels have 15-30 percent opacity,
    # tinted sky blue. Draw both faces but keep the collision cap invisible.
@@ -1697,7 +1701,7 @@ for group in room.groups:
  for n,X in [('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]:
   assert n in source and n[:-4]+'.SRC' in source
   assert not any(obj.name==n for obj in group)
-  group.append(srf.Thing(n.encode().ljust(13,b'\0'),0xF8,0,64,(round(X*256),round(-40.34*256),round(1.2*256))))
+  group.append(srf.Thing(n.encode().ljust(13,b'\0'),0xF8,0,0,(round(X*256),round(-40.82*256),round(1.20*256))))
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.
 # New links avoid lake and buildings; door 03/07 still at same offsets.
