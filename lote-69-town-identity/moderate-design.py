@@ -1627,12 +1627,34 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    b.quad(9,*[t(*q) for q in pts[::-1]],[door_uv]*4)
   def plasterface(pts):
    b.quad(9,*[t(*q) for q in pts],[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
+  def woodface(pts):
+   # Existing exclusive smith timber quadrant, hand-painted grain. The
+   # face is inked with a real narrow perimeter and no floating overlays.
+   p=[np.array(q,float) for q in pts]
+   U=max(.001,np.linalg.norm(p[1]-p[0]));V=max(.001,np.linalg.norm(p[3]-p[0]))
+   fu=min(.21,.09/U);fv=min(.21,.09/V)
+   def at(a,c):return tuple((1-a)*(1-c)*p[0]+a*(1-c)*p[1]+a*c*p[2]+(1-a)*c*p[3])
+   inner=[at(fu,fv),at(1-fu,fv),at(1-fu,1-fv),at(fu,1-fv)]
+   for k in range(4):
+    n=(k+1)%4;ink([tuple(p[k]),tuple(p[n]),inner[n],inner[k]])
+   # Orient the long-axis grain along the longest face dimension.
+   uv=[(.04,.04),(.48,.04),(.48,.48),(.04,.48)]
+   if U>V:uv=[(.04,.04),(.04,.48),(.48,.48),(.48,.04)]
+   b.quad(3,*[t(*q) for q in inner],uv);b.quad(3,*[t(*q) for q in inner[::-1]],uv[::-1])
+  def woodbox(x0,y0,x1,y1,z0,z1):
+   # Native collision body plus a separately inked opaque skin.
+   boxloc(x0,y0,x1,y1,z0,z1,16,16)
+   e=.025
+   p=[(x0-e,y0-e),(x1+e,y0-e),(x1+e,y1+e),(x0-e,y1+e)]
+   for j in range(4):
+    a,c=p[j],p[(j+1)%4];woodface([(*a,z0),(*c,z0),(*c,z1+e),(*a,z1+e)])
+   woodface([(*a,z1+e) for a in p])
   def post(X,Y,z0,z1,r=.34):
-   boxloc(X-r,Y-r,X+r,Y+r,z0,z1,16,16)
+   woodbox(X-r,Y-r,X+r,Y+r,z0,z1)
   def rim(a,c,Y,z0,z1):
    # thick native painted black rim behind the actual oak edge.
    ink([(c+.14,Y,z0-.12),(a-.14,Y,z0-.12),(a-.14,Y,z1+.12),(c+.14,Y,z1+.12)])
-   boxloc(a,Y+.035,c,Y+.23,z0,z1,16,16)
+   woodbox(a,Y+.05,c,Y+.30,z0,z1)
   def window(cx,Y,z0,ww,hh):
    # inset rounded-top blue glass, dark surround and chunky mullions.
    ar=[(-ww/2,0),(ww/2,0),(ww/2,hh*.68),(ww*.36,hh*.9),(0,hh),(-ww*.36,hh*.9),(-ww/2,hh*.68)]
@@ -1643,13 +1665,13 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    fan(9,[(X*1.17,(Z-hh/2)*1.13+hh/2) for X,Z in ar],.06)
    fan(17,[(X*.87,(Z-hh/2)*.90+hh/2) for X,Z in ar],.12)
    rim(cx-ww*.56,cx+ww*.56,Y+.18,z0-.37,z0-.04)
-   boxloc(cx-.13,Y+.15,cx+.13,Y+.37,z0+.10,z0+hh*.87,16,16)
-   boxloc(cx-ww*.42,Y+.15,cx+ww*.42,Y+.37,z0+hh*.48,z0+hh*.53,16,16)
+   woodbox(cx-.13,Y+.15,cx+.13,Y+.37,z0+.10,z0+hh*.87)
+   woodbox(cx-ww*.42,Y+.15,cx+ww*.42,Y+.37,z0+hh*.48,z0+hh*.55)
   def brace(a,z0,c,z1,Y,width=.60):
    dx=c-a;dz=z1-z0;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
    def face(m,depth):
     return [(c+nx*m,Y+depth,z1+nz*m),(a+nx*m,Y+depth,z0+nz*m),(a-nx*m,Y+depth,z0-nz*m),(c-nx*m,Y+depth,z1-nz*m)]
-   ink(face(1.38,.0));quad(16,*face(1.,.06))
+   woodface(face(1.,.11))
   def walls(x0,x1,y0,y1,zbase,top,base=3.6):
    for a,c in [((x0,y0),(x1,y0)),((x0,y1),(x0,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1))]:
     quad(11,(*a,zbase),(*c,zbase),(*c,base),(*a,base))
@@ -1659,7 +1681,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   def gabled(x0,x1,y0,y1,base,H):
    # Closed hand-sculpted stepped curvature; all gable wall/roof joins share edges.
    mid=(x0+x1)/2;half=(x1-x0)/2
-   us=[-1,-.70,-.34,0,.34,.70,1];zs=[0,.34,.71,1,.72,.34,0]
+   us=[-1,-.70,-.34,0,.34,.70,1];zs=[0,.24,.64,1,.65,.25,0]
    def r(i,Y):return (mid+us[i]*half+.32*(1-abs(us[i])),Y,base+H*zs[i])
    for Y0,Y1 in zip([y0-.72,y0,(y0+y1)/2,y1],[y0,(y0+y1)/2,y1,y1+.72]):
     for j in range(6):
@@ -1671,19 +1693,23 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     for j in range(6):
      a=r(j,Y);c=r(j+1,Y)
      pts=[(a[0],Y,base),(c[0],Y,base),c,a]
-     plasterface(pts[::-1] if side>0 else pts)
+     # Entire gable shares one plaster coordinate system, eliminating
+     # repeated vertical strips between the roof's curved segments.
+     if side>0:pts.reverse()
+     uv=[(.113+.274*(X-x0)/(x1-x0),.98-.276*(Z-base)/H) for X,Y0,Z in pts]
+     b.quad(9,*[t(*q) for q in pts],uv)
      aa=r(j,Y+side*.74);cc=r(j+1,Y+side*.74)
      edge=[aa,cc,(cc[0],cc[1],cc[2]-.52),(aa[0],aa[1],aa[2]-.52)]
-     quad(16,*edge if side>0 else edge[::-1]);quad(16,*edge[::-1] if side>0 else edge)
+     woodface(edge)
    for X in (x0,x1):
-    boxloc(X-.36,y0-.72,X+.36,y1+.72,base-.36,base+.04,16,16)
+    woodbox(X-.34,y0-.72,X+.34,y1+.72,base-.35,base+.03)
   # Approach delineated from street and two quiet seating areas, all level.
   boxloc(-14,-11,14,17,0,.28,11,7)
   # Tall central hall with jettied white upper story and two single-storey lodging wings.
   walls(-8.45,8.45,-9.65,8.35,.28,8.5)
   walls(-9.08,9.08,-10.05,9.0,8.5,16.0,8.51)
   # continuous sill at the jetty, supporting the exposed timbers.
-  boxloc(-9.13,-10.05,9.13,9.18,8.31,8.92,16,16)
+  woodbox(-9.26,-10.24,9.26,9.20,8.31,8.92)
   for sg in (-1,1):
    a,c=sorted((sg*8.43,sg*12.7))
    walls(a,c,-8.6,9.0,.28,6.55)
@@ -1720,42 +1746,72 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   for zz in (8.89,15.25):rim(-8.85,8.85,9.01,zz,zz+.49)
   for X in (-5.38,0,5.38):window(X,9.04,10.22,3.1,3.8)
   for sg in (-1,1):
-   brace(sg*8.50,9.43,sg*7.20,10.16,9.03,.45)
-   brace(sg*8.50,15.21,sg*7.20,14.17,9.03,.45)
+   # Gable braces run from the eave beam to real window jamb joins, never
+   # end as tiny isolated black stumps.
+   brace(sg*7.75,16.1,sg*2.23,19.10,9.025,.65)
    window(sg*10.72,9.05,2.70,2.70,3.2)
   window(.10,9.03,17.08,3.8,3.8)
+  # Full uninterrupted timber frames on both sides and rear, no empty
+  # giant plaster planes. Native white infill and no inaccessible side windows.
+  def side_frame(X):
+   for Y in (-9.8,-3.5,3.5,8.75):
+    woodbox(X-.23,Y-.28,X+.23,Y+.28,9.05,15.72)
+   for z in (9.00,15.22):
+    woodbox(X-.25,-9.8,X+.25,8.75,z,z+.48)
+   for ya,yc in ((-9.75,-3.55),(3.55,8.70)):
+    p=np.array([ya,9.48]);q=np.array([yc,15.22]);d=q-p;D=np.linalg.norm(d);n=np.array([-d[1],d[0]])*.30/D
+    v=[tuple(p+n),tuple(q+n),tuple(q-n),tuple(p-n)]
+    woodface([(X,yy,zz) for yy,zz in v])
+  side_frame(-9.15);side_frame(9.15)
+  for X in (-8.8,-2.55,2.55,8.8):
+   woodbox(X-.27,-10.24,X+.27,-10.02,9.03,15.74)
+  for z in (9.03,15.23):woodbox(-8.8,-10.30,8.8,-10.03,z,z+.50)
+  for sg in (-1,1):
+   # full structural diagonals across the broad rear bays.
+   P=np.array([sg*8.6,9.53]);Q=np.array([sg*2.75,15.23]);D=Q-P;n=np.array([-D[1],D[0]])*.30/np.linalg.norm(D)
+   woodface([(xx,-10.32,zz) for xx,zz in [P+n,Q+n,Q-n,P-n]])
+  # Rear gable uses the same continuous frame, with a simple center beam.
+  woodbox(-.27,-10.20,.27,-10.03,16.0,23.05)
+  for sg in (-1,1):
+   P=np.array([sg*7.7,16.25]);Q=np.array([0.,21.5]);D=Q-P;n=np.array([-D[1],D[0]])*.29/np.linalg.norm(D)
+   woodface([(xx,-10.24,zz) for xx,zz in [P+n,Q+n,Q-n,P-n]])
   # A real open porch, broad curved tiled canopy on wooden columns.
   # Clear center approach; no fake interior or merchant marker.
   for X in (-7.45,7.45):post(X,12.0,.28,8.05,.43)
-  boxloc(-7.85,11.75,7.85,12.24,7.63,8.08,16,16)
+  woodbox(-7.85,11.75,7.85,12.24,7.63,8.08)
   for q0,q1,z0,z1 in [(8.65,10.55,9.1,8.52),(10.55,12.52,8.52,8.02)]:
    quad(19,(-7.84,q0,z0),(7.84,q0,z0),(7.84,q1,z1),(-7.84,q1,z1))
    quad(16,(-7.84,q1,z1-.20),(7.84,q1,z1-.20),(7.84,q0,z0-.20),(-7.84,q0,z0-.20))
-  boxloc(-7.87,12.43,7.87,12.65,7.75,8.03,16,16)
+  woodbox(-7.87,12.43,7.87,12.65,7.75,8.03)
   # Seating beside the building rather than on the road.
   for sg in (-1,1):
    X=sg*10.55
-   boxloc(X-1.90,11.35,X+1.90,12.52,1.26,1.72,16,16)
+   woodbox(X-1.90,11.35,X+1.90,12.52,1.26,1.72)
    for xx in (X-1.5,X+1.5):post(xx,11.95,.28,1.27,.24)
-   boxloc(X-1.90,11.23,X+1.90,11.55,2.06,2.91,16,16)
+   woodbox(X-1.90,11.23,X+1.90,11.55,2.06,2.91)
   # Large readable three-dimensional hanging tankard sign: no icon billboard.
   sx=-6.4;sy=12.75
-  post(sx,12.22,7.6,10.65,.25)
-  boxloc(sx-.30,12.16,sx+.30,13.25,10.27,10.70,16,16)
+  woodbox(sx-.22,12.16,sx+.22,13.12,7.65,7.93)
+  for X in (sx-.80,sx+.80):woodbox(X-.10,12.79,X+.10,12.98,7.08,7.70)
   body=[(-1.40,0),(1.10,0),(1.43,2.95),(-1.62,2.95)]
   def signface(slot,pp,Y):
-   vs=[(sx+X,Y,5.0+Z) for X,Z in pp]
+   vs=[(sx+X,Y,3.8+Z) for X,Z in pp]
    if slot==9:ink(vs)
+   elif slot==16:woodface(vs)
    else:quad(slot,*vs);quad(slot,*vs[::-1])
   # The tankard has a thick solid sculpted body behind the inked front.
-  back=[(sx+X,sy-.32,5.0+Z) for X,Z in body];fore=[(sx+X,sy+.07,5.0+Z) for X,Z in body]
+  back=[(sx+X,sy-.32,3.8+Z) for X,Z in body];fore=[(sx+X,sy+.07,3.8+Z) for X,Z in body]
   quad(16,*back)
   for j in range(4):quad(16,back[j],back[(j+1)%4],fore[(j+1)%4],fore[j])
   signface(9,[(-1.58,-.18),(1.28,-.18),(1.64,3.12),(-1.84,3.12)],sy)
   signface(16,body,sy+.09)
   for Z in (.47,2.40):signface(11,[(-1.34,Z),(1.27,Z),(1.34,Z+.33),(-1.41,Z+.33)],sy+.15)
   # exaggerated foamy upper lip, sand-white native plaster.
-  plasterface([(sx-1.64,sy+.17,8.02),(sx+1.44,sy+.17,8.02),(sx+1.34,sy+.17,8.55),(sx-1.73,sy+.17,8.55)][::-1])
+  plasterface([(sx-1.64,sy+.17,6.82),(sx+1.44,sy+.17,6.82),(sx+1.34,sy+.17,7.35),(sx-1.73,sy+.17,7.35)][::-1])
+  # Rounded foam relief, not a straight block.
+  for X,Z,R in [(-1.12,7.25,.43),(-.42,7.45,.58),(.39,7.34,.50),(1.03,7.20,.37)]:
+   pp=[(sx+X+R*math.cos(j*math.tau/10),sy+.19,Z+R*.72*math.sin(j*math.tau/10)) for j in range(10)]
+   for j in range(1,9):b.tri(9,[t(*pp[k]) for k in (0,j+1,j)],[(.22,.83)]*3)
   # Wooden handle loop, black outline around the carved relief; no floating gap.
   for a,c in zip([(1.12,.55),(2.03,.60),(2.42,1.20),(2.28,2.12)],[(2.03,.60),(2.42,1.20),(2.28,2.12),(1.29,2.45)]):
    dx=c[0]-a[0];dz=c[1]-a[1];L=math.hypot(dx,dz);nx=-dz/L*.37;nz=dx/L*.37
@@ -2114,7 +2170,7 @@ def broadleaf(x,y,scale):
    a=k*2*math.pi/10;c=(k+1)*2*math.pi/10
    p=(xx+rs*math.cos(a),yy+rs*math.sin(a),zc);q=(xx+rs*math.cos(c),yy+rs*math.sin(c),zc)
    b.tri(28,[p,q,(xx,yy,zc+rs*.72)]);b.tri(28,[q,p,(xx,yy,zc-rs*.55)])
-for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-28,-38,.8),(23,-26,.8),(78,22,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-20,46,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
+for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-28,-38,.8),(23,-26,.8),(78,22,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-25,41,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
 # A small community garden, water-side pier, market stalls/benches.
 for k in range(3):
  x=-40+k*4.4
