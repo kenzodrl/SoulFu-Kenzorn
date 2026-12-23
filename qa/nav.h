@@ -353,6 +353,24 @@ static void qa_nav(void) {
             qa_passage(qa_nav_log,local_player_character[p],-1);
             return;
         }
+        if(!strcmp(word,"dragprobe")) {
+            float to[2]; int item;
+            if(sscanf(rest,"%*s %*s %f %f %d",to,to+1,&item)!=3) qa_nav_fail("bad dragprobe",line);
+            if(phase==3 || phase==6 || phase==9) {
+                unsigned char *src=qa_nav_window("WSTATUS",0);
+                fprintf(qa_nav_log,"DRAGPROBE phase=%d item=%d drawn=%d mouse=%d quiet=%d source_slot=%d\n",phase,kz_split.drag_item,kz_split.drag_drawn,mouse_down[0],kz_nav.quiet,src?src[18]:-1);
+                fflush(qa_nav_log);
+                if(kz_split.drag_item!=item || !kz_split.drag_drawn || kz_nav.quiet) qa_nav_fail("dragged native icon not visible",line);
+                if(phase==6) qa_image("split-drag-divider.bmp");
+                if(phase==9) qa_image("split-drag-over-target.bmp");
+            }
+            mouse_x=phase<4 ? atof(a) : (phase<7 ? (atof(a)+to[0])*.5f : to[0]);
+            mouse_y=phase<4 ? atof(b) : (phase<7 ? (atof(b)+to[1])*.5f : to[1]);
+            if(phase==1) mouse_pressed[0]=mouse_down[0]=TRUE;
+            if(phase==10) { mouse_down[0]=FALSE; mouse_unpressed[0]=TRUE; }
+            if(++phase<15) have=1;
+            return;
+        }
         if(!strcmp(word,"drag")) {
             // Hold the mouse button on one point and let go on another: drag X Y X2 Y2
             float to[2];

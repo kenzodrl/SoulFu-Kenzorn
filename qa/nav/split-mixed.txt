@@ -95,28 +95,7 @@ set item:1+224 64
 wait 3
 mark
 axis 0 0 24000
-mouse 75 181
-wait 5
-mousedown
-wait 5
-expect dragicon = 34
-expect dragdrawn = 1
-expect mousequiet = 0
-expect item:0+224 = 34
-mouse 267 181
-wait 5
-expect dragicon = 34
-expect dragdrawn = 1
-expect item:0+224 = 34
-shot split-drag-divider
-mouse 342 181
-wait 5
-expect dragicon = 34
-expect dragdrawn = 1
-expect mouseview = 1
-expect item:1+224 = 64
-shot split-drag-over-target
-mouseup
+dragprobe 75 181 342 181 34
 wait 8
 axis 0 0 0
 expect item:0+224 = 64

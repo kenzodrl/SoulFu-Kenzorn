@@ -635,7 +635,7 @@ static int kz_split_mouse_engaged(void) {
     for(int n=0;n<main_used_window_count;n++) {
         int id=main_window_order[n];
         const unsigned char *win=main_window_data[id];
-        if(main_window_script_start[id]==kz_split_script("WSTATUS") && win[16]==kz_split.mouse &&
+        if(main_window_script_start[id]==kz_split_script("WSTATUS") && win[17]==kz_split.mouse &&
            (win[12] || win[13] || win[14] || win[15])) return 1;
         if(main_window_script_start[id]==kz_split_script("WHELPER") && kz_split.window[id].owner==kz_split.mouse && win[12]) return 1;
     }
@@ -678,6 +678,27 @@ static int kz_split_drop_slot(const unsigned char *win, int slot) {
     return slot;
 }
 static void kz_split_finish_drag(void) {
+    // Source-window state remains authoritative even across the divider.
+    if(kz_split.active && mouse_down[0] && !kz_split.drag_reported) {
+        for(int n=0;n<main_used_window_count;n++) {
+            int id=main_window_order[n];
+            unsigned char *win=main_window_data[id];
+            if(main_window_script_start[id]!=kz_split_script("WSTATUS")) continue;
+            const int p=win[17], slot=win[18];
+            if(p>=MAX_LOCAL_PLAYER || !slot) continue;
+            unsigned char *actor=kz_split_hero(p);
+            if(!actor) continue;
+            int item=0;
+            if(kz_item_wearable(slot)) item=kz_item_get(actor,slot);
+            else if(slot>=KZ_SHOP && slot<KZ_SHOP_END) item=kz_item_get(win,slot);
+            const KzView *v=kz_split_view(p);
+            if(item<=0 || !v) continue;
+            kz_split.drag_item=item;
+            kz_split.drag_reported=1;
+            kz_split.drag_size=4.f*script_window_scale*v->px.h/v->virtual_y*virtual_y/screen_y;
+            break;
+        }
+    }
     if(!kz_split.active || (!kz_split.drag_reported && !kz_split.drop.win && !kz_split.drop_used)) kz_split.drag_item=0;
 }
 static void kz_split_draw_item_icon(const unsigned char *image, const unsigned char *overlay) {
