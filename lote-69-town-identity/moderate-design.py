@@ -694,19 +694,19 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
  if shop==0:
   from collections import defaultdict
   starts=[len(g) for g in b.t];mats={}
-  tex(30,'KZGENART',F['NOHEIGHT']|F['NOLINE'])
-  assert len(before.tris[30])==0,"general shop material slot is not empty"
+  tex(12,'KZGENART',F['NOHEIGHT']|F['NOLINE'])
+  assert len(b.t[12])==0,"general shop material slot is not empty"
   ps,missing=roomworld.assemble(source,before,'TOWN000.SRF');assert not missing
-  assert not any(slot==30 and len(tri) for piece in ps for slot,tri in piece.tris)
+  assert not any(slot==12 and len(tri) for piece in ps for slot,tri in piece.tris)
   ax0,ax1=-13.85,5.25;ay0,ay1=-10.25,10.20;wallz=12.6;step=.32
   ink=(3.5/256,3.5/256)
   def painted(slot,pts,uv):
    b.quad(slot,*[t(*p) for p in pts],uv);b.quad(slot,*[t(*p) for p in pts[::-1]],uv[::-1])
   def art(pts,kind,uv=None):
-   start=len(b.t[30])
+   start=len(b.t[12])
    if uv is None:uv=[(.04,.96),(.96,.96),(.96,.04),(.04,.04)]
-   painted(30,pts,uv)
-   for j in range(start,len(b.t[30])):mats[30,j]=kind
+   painted(12,pts,uv)
+   for j in range(start,len(b.t[12])):mats[12,j]=kind
   def wood(pts,kind='wood',uv=None):
    start=len(b.t[3])
    if uv is None:uv=[(.04,.04),(.04,.96),(.96,.96),(.96,.04)]
@@ -719,8 +719,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    start=len(b.t[3]);boxloc(x0,y0,x1,y1,z0,z1,3,3)
    for j in range(start,len(b.t[3])):mats[3,j]=kind
   def boxart(x0,y0,x1,y1,z0,z1,kind):
-   start=len(b.t[30]);boxloc(x0,y0,x1,y1,z0,z1,30,30)
-   for j in range(start,len(b.t[30])):mats[30,j]=kind
+   start=len(b.t[12]);boxloc(x0,y0,x1,y1,z0,z1,12,12)
+   for j in range(start,len(b.t[12])):mats[12,j]=kind
   def beam(P,Q,coord,sg,width=.54):
    a,z=P;c,hz=Q;dx=c-a;dz=hz-z;L=math.hypot(dx,dz)
    if L<.21:return
@@ -777,11 +777,16 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Framing: tall vertical posts and broad diagonal braces; window surrounds
   # use the same continuous timber paint and black frame as the smith.
   for X in (ax0,ax1):
-   for U in (ay0,ay1):boxwood(X-.29,U-.29,X+.29,U+.29,dado,wallz)
+   for U in (ay0,ay1):boxwood(X-.25,U-.25,X+.25,U+.25,dado,wallz-.42)
   for sg in (-1,1):
    L=ax0+.36;R=ax1-.36;mid=(L+R)/2
-   for z0 in (dado+.16,7.4,wallz-.28):brace(L,z0,R,z0,sg,.65)
-   for X in (L,mid,R):brace(X,7.4,X,wallz-.28,sg,.62)
+   # Do not draw a horizontal crossbar through the black entry.
+   if sg==1:
+    brace(L,dado+.16,doorL-.35,dado+.16,sg,.65)
+    brace(doorR+.35,dado+.16,R,dado+.16,sg,.65)
+   else:brace(L,dado+.16,R,dado+.16,sg,.65)
+   for z0 in (7.4,wallz-.72):brace(L,z0,R,z0,sg,.65)
+   for X in (L,mid,R):brace(X,7.4,X,wallz-.72,sg,.62)
    # Two tall glazed windows on upper storey, not on sides.
    for cx in (L+4.15,R-3.7):
     lo=9.42;hi=11.67;Y0=ay1+.20 if sg==1 else ay0-.20
@@ -791,12 +796,12 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     for z0 in (lo,hi,(lo+hi)/2):brace(cx-1.54,z0,cx+1.54,z0,sg,.21)
     brace(cx,lo,cx,hi,sg,.19)
     brace(cx-1.55,lo,cx-1.55,hi,sg,.23);brace(cx+1.55,lo,cx+1.55,hi,sg,.23)
-   brace(L,7.45,L+2.5,wallz-.28,sg,.55);brace(R,7.45,R-2.15,wallz-.28,sg,.55)
+   brace(L,7.45,L+2.5,wallz-.72,sg,.55);brace(R,7.45,R-2.15,wallz-.72,sg,.55)
   for sg in (-1,1):
    L=ay0+.35;R=ay1-.35;M=(L+R)/2
-   for z0 in (dado+.18,7.4,wallz-.26):sidebrace(L,z0,R,z0,sg,.65)
-   for U in (L,M,R):sidebrace(U,dado+.18,U,wallz-.26,sg,.61)
-   sidebrace(L,7.4,M,wallz-.26,sg,.58);sidebrace(M,wallz-.26,R,7.4,sg,.58)
+   for z0 in (dado+.18,7.4,wallz-.72):sidebrace(L,z0,R,z0,sg,.65)
+   for U in (L,M,R):sidebrace(U,dado+.18,U,wallz-.72,sg,.61)
+   sidebrace(L,7.4,M,wallz-.72,sg,.58);sidebrace(M,wallz-.72,R,7.4,sg,.58)
   # Distinct red-tiled large bell gable with slightly off-center peak.
   # Continuous eaves and matching plaster gables; no separate floating cap.
   roof_x=[ax0-1.03,ax0,ax0+2.2,ax0+6.2,-4.05,1.85,ax1,ax1+.92]
@@ -835,7 +840,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    quad(11,(*a,step),(*c,step),(*c,dado),(*a,dado));plaster([(*a,dado),(*c,dado),(*c,sz),(*a,sz)])
   for U in (sy0,sy1):
    plaster([(sx0,U,sz),(sx1,U,sz),(sx1,U,sz),(sx0,U,10.5)])
-   boxwood(sx1-.3,U-.3,sx1+.3,U+.3,dado,sz)
+   boxwood(sx1-.24,U-.24,sx1+.24,U+.24,dado,sz-.40)
   lowroof=[(sx0-.08,sy0-.75,10.5),(sx1+.94,sy0-.75,sz-.34),(sx1+.94,sy1+.75,sz-.34),(sx0-.08,sy1+.75,10.5)]
   b.quad(19,*[t(*p) for p in lowroof],[(p[0]/6,p[1]/9) for p in lowroof]);wood([(u,v,z-.11) for u,v,z in lowroof])
   for a,c in zip(lowroof,lowroof[1:]+lowroof[:1]):wood([a,c,(c[0],c[1],c[2]-.30),(a[0],a[1],a[2]-.30)])
@@ -867,7 +872,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for rr,qq in zip(rings,rings[1:]):
     for k in range(n):art([rr[k],rr[(k+1)%n],qq[(k+1)%n],qq[k]],material)
    for k in range(1,n-1):
-    p=[rings[-1][0],rings[-1][k],rings[-1][k+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3);mats[30,len(b.t[30])-1]=material
+    p=[rings[-1][0],rings[-1][k],rings[-1][k+1]];b.tri(12,[t(*q) for q in p],[(.5,.5)]*3);mats[12,len(b.t[12])-1]=material
   for i,(cx,cy) in enumerate([(-12.25,10.92),(-10.85,10.92),(-9.40,10.92)]):
    col='heal' if i!=1 else 'mana'
    solid_ring(cx,cy,[(2.86,.29),(3.00,.47),(3.39,.48),(3.68,.31),(3.94,.16),(4.2,.16)],col)
@@ -878,7 +883,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    top=[(cx+(p[0]-cx)*.73,cy+(p[1]-cy)*.70,z+.43) for p in pts]
    for j in range(6):art([pts[j],pts[(j+1)%6],top[(j+1)%6],top[j]],'fish')
    for j in range(1,5):
-    p=[top[0],top[j],top[j+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3);mats[30,len(b.t[30])-1]='fish'
+    p=[top[0],top[j],top[j+1]];b.tri(12,[t(*q) for q in p],[(.5,.5)]*3);mats[12,len(b.t[12])-1]='fish'
    art([(cx-.50,cy,z+.20),(cx-.99,cy-.32,z+.13),(cx-.99,cy+.32,z+.13),(cx-.50,cy,z+.20)],'fish')
   lowfish(-7.45,11.00,2.86);lowfish(-7.31,11.00,3.19)
   # Golden bar and 1-Up goblet on right-hand secure counter; tan tripe
@@ -902,7 +907,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   M3={'wood':((0.,0.),(.5,.5)),'bench':((0.,.5),(.5,.5)),'glass':((.75,.875),(.25,.125))}
   M30={'sign':((0.,0.),(.5,.5)),'canvasGreen':((.5,0.),(.25,.25)),'canvasCream':((.75,0.),(.25,.25)),'heal':((.5,.25),(.25,.25)), 'mana':((.75,.25),(.25,.25)),
        'fish':((0.,.5),(.25,.25)),'tripe':((.25,.5),(.25,.25)), 'gold':((.5,.5),(.25,.25)), 'silver':((.75,.5),(.25,.25))}
-  for slot,table in [(3,M3),(30,M30)]:
+  for slot,table in [(3,M3),(12,M30)]:
    for idx in range(starts[slot],len(b.t[slot])):
     tri=b.t[slot][idx]
     if slot==3 and all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
@@ -911,7 +916,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     b.t[slot][idx]=[(v,b.ui(tuple(off[j]+.006+(sz[j]-.012)*(q[j]-mn[j])/scale[j] for j in (0,1)))) for (v,old),q in zip(tri,uv)]
   # Bold native ink contours on structural and merchandise crease edges.
   faces=defaultdict(list);seen=set()
-  for slot in (3,11,19,30):
+  for slot in (3,11,19,12):
    for tri in b.t[slot][starts[slot]:]:
     ids=tuple(int(v) for v,u in tri);key=tuple(sorted(ids))
     if key in seen:continue
