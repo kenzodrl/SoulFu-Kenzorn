@@ -66,6 +66,7 @@ class B:
    self.tri(s,[(x+r*math.cos(a),y+r*math.sin(a),z0),(x+r*math.cos(b),y+r*math.sin(b),z0),(x,y,z1)],[(0,0),(1,0),(.5,1)])
 b=B()
 glass_faces=[]
+magic_tris=[]
 # Room wall vertices kept distinct and registered first. The door positions
 # use exact original integer coordinates and wall IDs.
 wallids=[b.vi((x,y,1.59375)) for x,y in boundary]
@@ -1162,7 +1163,6 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # The door, two displays, shop trigger and walkable forecourt stay clear.
   # Ground is continuous around the existing crate, with separate paving
   # sections (no coplanar overlapping surfaces).
-  boxloc(-13.30,-2.95,-9.10,3.0,0,.28,11,7)
   boxloc(-14.05,10.25,-9.10,17.0,0,.28,11,7)
   # Decorative, non-breakable merchant handcart: chunky muted native wood,
   # fully modeled rims, axle, four spokes, plank boards and two tow handles.
@@ -1221,27 +1221,6 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
      triangle([(X,roll_y,H),p(roll_y,a),p(roll_y,c)],'leatherLight');inkline(p(roll_y,a),p(roll_y,c),.05)
     for roll_y in (U+(V-U)*.30,U+(V-U)*.70):
      dark([p(roll_y-.075,a,R+.025),p(roll_y-.075,c,R+.025),p(roll_y+.075,c,R+.025),p(roll_y+.075,a,R+.025)])
-  # A leather drying rack near the shop wall, behind the crate. The
-  # irregular flared silhouettes make the trade recognizable at game scale.
-  ry=1.55;X0=-12.86;X1=-9.51
-  for X in (X0,X1):
-   board(X-.13,ry-.16,X+.13,ry+.16,Z,4.67)
-   board(X-.23,ry-.48,X+.23,ry+.48,Z,.52)
-  board(X0-.18,ry-.17,X1+.18,ry+.18,4.36,4.65)
-  for cx,kind,scale in [(-12.05,'leatherLight',.94),(-10.45,'leather',.82)]:
-   # A stylized whole hide, curved with little 3D depth; tanned colour
-   # rather than fur, and deliberately asymmetrical feet and shoulder.
-   coords=[(-.34,4.33),(-.66,3.94),(-.38,3.57),(-.67,2.99),(-.54,2.25),(-.71,1.52),(-.28,1.72),(0,1.40),(.32,1.82),(.72,1.58),(.50,2.39),(.66,3.05),(.36,3.52),(.66,3.95),(.28,4.33)]
-   pts=[(cx+a*scale,ry+.25+.08*math.cos(a*3),4.33-(4.33-z)*scale) for a,z in coords]
-   center=(cx,ry+.39,2.92)
-   for a,c in zip(pts,pts[1:]+pts[:1]):triangle([center,a,c],kind)
-   contour(pts,.055,True)
-   for X in (cx-.20,cx+.20):
-    inkline((X,ry+.18,4.52),(X,ry+.32,4.21),.052)
-   # Simple inked fold/crease line, not a repeated square texture.
-   inkline((cx-.22,ry+.401,3.76),(cx-.12,ry+.401,3.22),.034)
-   inkline((cx+.15,ry+.401,3.13),(cx+.25,ry+.401,2.54),.034)
-  # The existing real crate stays on its own patch in between these props.
   # No icon plaque. Native display characters are appended later, after
   # every original room object, leaving all published IDs unchanged.
   # Remap the new wood triangles into the same original smith wood tile,
@@ -1287,6 +1266,199 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   assert (x,y)==(38,-51) and all(23.8<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
   print('Armour guild native outlines',min(len(strokes),160))
   shop_centers[2]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
+  return
+ # FOURTH authored residence: arcane merchant. A small timber/plaster
+ # guild shop built against a tall, tapered octagonal observatory, with a
+ # sculpted crescent and crystal emblem. The original shop is unchanged.
+ if shop==3:
+  assert (x,y,ang)==(-63,15,90)
+  start30=len(b.t[30]);start3=len(b.t[3]);mats={}
+  ink=(3.5/256,3.5/256)
+  def paint(slot,pts,uv=None):
+   if uv is None:uv=[(.04,.96),(.96,.96),(.96,.04),(.04,.04)]
+   b.quad(slot,*[t(*p) for p in pts],uv);b.quad(slot,*[t(*p) for p in pts[::-1]],uv[::-1])
+  def mat(pts,kind,uv=None):
+   n=len(b.t[30]);paint(30,pts,uv)
+   for j in range(n,len(b.t[30])):mats[j]=kind
+  def tri(pts,kind,uv=None):
+   if uv is None:uv=[(.07,.88),(.93,.88),(.5,.06)]
+   n=len(b.t[30]);b.tri(30,[t(*p) for p in pts],uv);b.tri(30,[t(*p) for p in pts[::-1]],uv[::-1])
+   for j in range(n,len(b.t[30])):mats[j]=kind
+  def wood(pts):paint(3,pts,[(.04,.05),(.04,.95),(.95,.95),(.95,.05)])
+  def dark(pts):paint(3,pts,[ink]*4)
+  def line(P,Q,r=.085):
+   p=np.array(t(*P),float);q=np.array(t(*Q),float);u=q-p;L=np.linalg.norm(u)
+   if L<.01:return
+   u/=L;ref=np.array([0.,0.,1.]) if abs(u[2])<.87 else np.array([1.,0.,0.])
+   v=np.cross(u,ref);v/=np.linalg.norm(v);w0=np.cross(u,v);ring=[v*r,w0*r,-v*r,-w0*r]
+   for j in range(4):
+    k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
+  def contour(pts,r=.10):
+   for a,c in zip(pts,pts[1:]+pts[:1]):line(a,c,r)
+  def timber(x0,y0,x1,y1,z0,z1):boxloc(x0,y0,x1,y1,z0,z1,3,3)
+  def beam(P,Q,coord,width=.56):
+   a,z=P;c,k=Q;dx=c-a;dz=k-z;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
+   def panel(m,d):return [coord(a+nx*m,z+nz*m,d),coord(c+nx*m,k+nz*m,d),coord(c-nx*m,k-nz*m,d),coord(a-nx*m,z-nz*m,d)]
+   dark(panel(1.30,0));wood(panel(1.,.10))
+  def plaster(pts):paint(9,pts,[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
+  X0,X1=-7.0,12.1;Y0,Y1=-8.7,11.1;Z=.32;H=12.6;D=2.85
+  # Separate threshold stone paving and side stock pads. Keep the
+  # original shop marker, centered entrance, and all interactive records.
+  boxloc(X0-.5,Y0-.55,X1+.5,Y1+.35,0,Z,11,7)
+  b.prism([t(*p,0)[:2] for p in [(X0-.6,Y1+.31),(X1+.5,Y1+.31),(X1+.9,19.4),(-8.2,19.4)]],0,.23,11,7)
+  boxloc(-18.7,3.2,-12.5,9.5,0,.28,11,7) # original magic merchant stock
+  # Main walls, native plaster and charcoal stone plinth. Tower overlaps
+  # the closed rear part only, never the doorway or the display.
+  for a,c in [((X0,Y0),(X1,Y0)),((X1,Y0),(X1,Y1)),((X0,Y1),(X0,Y0)),((X0,Y1),(-D,Y1)),((D,Y1),(X1,Y1))]:
+   quad(11,(*a,Z),(*c,Z),(*c,3.4),(*a,3.4));plaster([(*a,3.4),(*c,3.4),(*c,H),(*a,H)])
+  # A clear original-style, non-enterable arch; the shop is activated
+  # outside. Arch voussoirs and solid black interior, not a floating decal.
+  spring=5.5;top=7.9
+  arc=[(D*math.cos(k*math.pi/14),Y1,spring+2.4*math.sin(k*math.pi/14)) for k in range(15)]
+  for a,c in zip(arc,arc[1:]):
+   plaster([a,c,(c[0],Y1,H),(a[0],Y1,H)])
+  mat([(-D,Y1-.14,Z),(D,Y1-.14,Z),(D,Y1-.14,spring),(-D,Y1-.14,spring)],'dark')
+  for a,c in zip(arc,arc[1:]):tri([(0,Y1-.14,spring),(a[0],Y1-.14,a[2]),(c[0],Y1-.14,c[2])],'dark')
+  for X in (-D-.27,D+.27):boxloc(X-.32,Y1-.03,X+.32,Y1+.42,Z,spring,11,11)
+  for k in range(14):
+   a=k*math.pi/14;c=(k+1)*math.pi/14
+   ring=[(D*math.cos(a),Y1+.24,spring+2.4*math.sin(a)),(D*math.cos(c),Y1+.24,spring+2.4*math.sin(c)),((D+.74)*math.cos(c),Y1+.24,spring+3.2*math.sin(c)),((D+.74)*math.cos(a),Y1+.24,spring+3.2*math.sin(a))]
+   quad(11,*ring);line(ring[0],ring[3],.06)
+  contour([(-D,Y1+.15,Z),(D,Y1+.15,Z),(D,Y1+.15,spring)]+[(a,Y1+.15,z) for a,u,z in arc[1:]],.095)
+  # Logical structural posts and beams; leave the tall display windows
+  # wholly within a framed bay. Native painted wood, no disconnected sticks.
+  for sg in (-1,1):
+   U=Y1+.13 if sg>0 else Y0-.13;coord=lambda a,z,d:(a,U+sg*d,z)
+   for A in (X0+.3,-3.4,3.4,X1-.3):beam((A,3.45),(A,H-.3),coord,.58)
+   for z in (3.45,H-.35):beam((X0+.3,z),(X1-.3,z),coord,.62)
+  for sg in (-1,1):
+   X=X1 if sg>0 else X0;coord=lambda a,z,d:(X+sg*(.13+d),a,z)
+   for U in (Y0+.3,Y1-.3):beam((U,3.45),(U,H-.35),coord,.58)
+   for z in (3.45,H-.35):beam((Y0+.3,z),(Y1-.3,z),coord,.60)
+   for U in (-2.2,3.3):beam((U,3.45),(U,H-.35),coord,.48)
+  def framed_window(A,U,Z0,Z1,W,sg=1):
+   # arched stained glass with thick cartoon black mullions.
+   rad=W;sp=Z1-rad
+   pts=[(A-W,U,Z0),(A+W,U,Z0),(A+W,U,sp)]+[(A+rad*math.cos(k*math.pi/10),U,sp+rad*math.sin(k*math.pi/10)) for k in range(1,11)]
+   center=(A,U,(Z0+sp)/2)
+   for a,c in zip(pts,pts[1:]+pts[:1]):tri([center,a,c],'glass')
+   contour(pts,.19);line((A,U+.04*sg,Z0),(A,U+.04*sg,Z1),.11)
+   line((A-W,U+.04*sg,(Z0+sp)/2),(A+W,U+.04*sg,(Z0+sp)/2),.10)
+  framed_window(-5.15,Y1+.29,4.15,10.6,1.16)
+  framed_window(7.68,Y1+.29,4.05,10.80,2.64)
+  # Broad curved gable roof with a slightly skewed crown and native-scale
+  # violet slate tiles. End-wall joins are welded, fascia follows edges.
+  xs=[X0-.86,X0,-4.0,-.75,2.95,6.0,9.6,X1,X1+.86]
+  zs=[H-.35,H,H+1.45,H+3.65,H+5.7,H+3.4,H+1.14,H,H-.35]
+  ys=[Y0-.85,Y0,-4.3,1.2,6.7,Y1,Y1+.85]
+  def rp(k,U):return (xs[k]+.20*(1-abs(k-4)/4)*(U/11),U,zs[k]+.31*(U/11)**2*(1-abs(k-4)/4))
+  for U,V in zip(ys,ys[1:]):
+   for k in range(len(xs)-1):
+    pts=[rp(k,U),rp(k+1,U),rp(k+1,V),rp(k,V)]
+    mat(pts,'roof',[(.02,.02),(.98,.02),(.98,.98),(.02,.98)])
+    if U<Y0 or V>Y1 or k in (0,len(xs)-2):wood([(a,c,z-.13) for a,c,z in pts])
+  for sg in (-1,1):
+   U=Y1 if sg>0 else Y0;E=U+sg*.85
+   for k in range(1,len(xs)-2):
+    a=rp(k,U);c=rp(k+1,U);plaster([(a[0],U,H),(c[0],U,H),c,a])
+   for k in range(len(xs)-1):
+    a=rp(k,E);c=rp(k+1,E);wood([a,c,(c[0],c[1],c[2]-.34),(a[0],a[1],a[2]-.34)]);line(a,c,.11)
+   for k in (0,len(xs)-1):
+    for U0,V in zip(ys,ys[1:]):line(rp(k,U0),rp(k,V),.085)
+  # Moon medallion on the front gable: faceted metal disk, curved crescent
+  # and star cut in 3D. No pasted inventory icon or unreadable text label.
+  U=Y1+.23;A=2.8;B=15.15;R=1.40
+  pts=[(A+R*math.cos(k*math.tau/16),U,B+R*math.sin(k*math.tau/16)) for k in range(16)]
+  for a,c in zip(pts,pts[1:]+pts[:1]):tri([(A,U,B),a,c],'dark')
+  contour(pts,.12)
+  for k in range(12):
+   a=(-.5+k/12)*math.pi*1.5;c=(-.5+(k+1)/12)*math.pi*1.5
+   p=[(A-.16+1.10*math.cos(a),U+.12,B+1.1*math.sin(a)),(A-.16+1.10*math.cos(c),U+.12,B+1.1*math.sin(c)),(A-.37+.67*math.cos(c),U+.12,B+.67*math.sin(c)),(A-.37+.67*math.cos(a),U+.12,B+.67*math.sin(a))]
+   mat(p,'gold')
+  star=[(A+.50+(.48 if k%2==0 else .18)*math.cos(k*math.tau/10+math.pi/2),U+.15,B+.35+(.48 if k%2==0 else .18)*math.sin(k*math.tau/10+math.pi/2)) for k in range(10)]
+  for a,c in zip(star,star[1:]+star[:1]):tri([(A+.5,U+.16,B+.35),a,c],'gold')
+  # The tall octagonal tower is a different silhouette from the armorer's
+  # house. Tapered stone base, lavender upper plaster, window frames, and
+  # several smoothly bent conical roof rings.
+  cx=-8.15;cy=-4.75;n=8
+  def ring(R,z,dx=0.,dy=0.):return [(cx+dx+R*math.cos((k+.5)*math.tau/n),cy+dy+R*math.sin((k+.5)*math.tau/n),z) for k in range(n)]
+  rs=[ring(6.0,Z),ring(6.0,6.1),ring(5.5,17.3),ring(5.25,22.8)]
+  for j in range(len(rs)-1):
+   for k in range(n):
+    l=(k+1)%n;p=[rs[j][k],rs[j][l],rs[j+1][l],rs[j+1][k]]
+    if j==0:quad(11,*p)
+    else:mat(p,'plaster')
+    line(p[0],p[3],.095)
+  # Decorative stone belts: visible contours, not disconnected ledges.
+  for z,R in ((6.0,6.12),(16.90,5.66),(22.65,5.49)):
+   low=ring(R,z-.16);high=ring(R,z+.23)
+   for k in range(n):
+    j=(k+1)%n;mat([low[k],low[j],high[j],high[k]],'stone');line(high[k],high[j],.095)
+  # Tall windows on four visible tower panels, with perspective-correct
+  # local tangent and radial normal. They are not painted on the roof.
+  for k in range(n):
+   a=(k+1)*math.tau/n;N0=np.array([math.cos(a),math.sin(a)]);V0=np.array([-N0[1],N0[0]])
+   mid=np.asarray([cx,cy])+N0*(5.43*math.cos(math.pi/8)+.19)
+   def tw(q,z,depth=0):p=mid+V0*q+N0*depth;return (p[0],p[1],z)
+   P=[tw(-.9,18.05),tw(.9,18.05),tw(.9,20.25),tw(.61,20.97),tw(0,21.34),tw(-.61,20.97),tw(-.9,20.25)]
+   for a0,c in zip(P,P[1:]+P[:1]):tri([tw(0,19.7,.02),a0,c],'glass')
+   contour(P,.135);line(tw(0,18.05,.055),tw(0,21.25,.055),.09)
+  rings=[ring(6.22,22.65),ring(5.84,23.55),ring(4.81,26.2,.10,.04),ring(3.45,29.85,.34,.10),ring(1.75,33.0,.72,.16),ring(.61,35.3,1.08,.25),ring(.045,36.35,1.5,.30)]
+  for j in range(len(rings)-1):
+   for k in range(n):
+    l=(k+1)%n;P=[rings[j][k],rings[j][l],rings[j+1][l],rings[j+1][k]]
+    mat(P,'roof',[(.02,.02),(.98,.02),(.98,.98),(.02,.98)])
+    line(P[0],P[3],.075 if j>0 else .11)
+  for k in range(n):line(rings[0][k],rings[0][(k+1)%n],.12)
+  # Gold finial cap, sculpted rather than floating UI sign.
+  small=[ring(.24,36.25,1.5,.3),ring(.43,36.85,1.56,.31),ring(.03,37.45,1.61,.32)]
+  for j in range(2):
+   for k in range(n):
+    l=(k+1)%n;mat([small[j][k],small[j][l],small[j+1][l],small[j+1][k]],'gold')
+  # A neat magical workbench outside the right window; books, crystals
+  # and one orb on a stand signal arcane wares, not purchasable props.
+  def board(a,u,c,v,z0,z1):
+   timber(a,u,c,v,z0,z1)
+   for q in (u,v):contour([(a,q,z0),(c,q,z0),(c,q,z1),(a,q,z1)],.07)
+  for A in (5.05,10.35):
+   for U in (12.0,14.3):board(A-.20,U-.18,A+.20,U+.18,Z,2.7)
+  board(4.65,11.45,10.76,14.85,2.60,3.0)
+  board(4.87,11.72,10.55,14.58,2.31,2.63)
+  boxloc(4.82,11.72,10.61,14.57,Z,3.0,1,1)
+  for k in range(3):
+   A=5.06+k*.11;U=12.05+k*.07;z=3.0+k*.25
+   board(A,U,A+1.68,U+1.02,z,z+.23)
+   mat([(A+.12,U+.05,z+.06),(A+1.58,U+.05,z+.06),(A+1.58,U+.05,z+.18),(A+.12,U+.05,z+.18)],'paper')
+  def gem(A,U,z,r,h,kind):
+   N=6;ring0=[(A+r*math.cos(k*math.tau/N),U+r*math.sin(k*math.tau/N),z+h*.33) for k in range(N)]
+   top=(A+.12,U,z+h);low=(A,U,z)
+   for k in range(N):
+    p=ring0[k];q=ring0[(k+1)%N];tri([low,p,q],kind);tri([p,q,top],kind);line(p,top,.045);line(low,p,.04)
+  gem(8.84,13.63,3.02,.58,1.93,'violet');gem(9.80,13.75,3.02,.41,1.23,'blue')
+  # Native shaped 3D orb, faceted and with a painted highlight.
+  A=7.78;U=12.28;ZC=4.27
+  board(A-.48,U-.48,A+.48,U+.48,3.00,3.19)
+  board(A-.16,U-.16,A+.16,U+.16,3.15,3.70)
+  nr=10
+  rr=[[(A+.68*math.cos(a)*math.cos(k*math.tau/nr),U+.68*math.cos(a)*math.sin(k*math.tau/nr),ZC+.68*math.sin(a)) for k in range(nr)] for a in np.linspace(-math.pi/2,math.pi/2,7)]
+  for j in range(6):
+   for k in range(nr):mat([rr[j][k],rr[j][(k+1)%nr],rr[j+1][(k+1)%nr],rr[j+1][k]],'orb')
+  for k in range(nr):line(rr[3][k],rr[3][(k+1)%nr],.055)
+  # Every new timber triangle UV maps into the same native timber tile
+  # used on the other residences. Preserve shared art and solid ink.
+  for i in range(start3,len(b.t[3])):
+   T=b.t[3][i]
+   if all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in T):continue
+   uv=[np.array(b.uv[u],float)/256 for v,u in T];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];sc=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
+   b.t[3][i]=[(v,b.ui(tuple(.008+.482*(q[j]-mn[j])/sc[j] for j in (0,1)))) for (v,old),q in zip(T,uv)]
+  tiles={'roof':((0.,0.),(.5,.5)),'plaster':((.5,0.),(.25,.25)),'stone':((.75,0.),(.25,.25)),'glass':((.5,.25),(.25,.25)),'gold':((.75,.25),(.25,.25)),'dark':((0.,.5),(.25,.25)),'paper':((.25,.5),(.25,.25)),'violet':((.5,.5),(.25,.25)),'blue':((.75,.5),(.25,.25)),'orb':((0.,.75),(.25,.25))}
+  for i in range(start30,len(b.t[30])):
+   T=b.t[30][i];off,sz=tiles[mats[i]];uv=[np.array(b.uv[u],float)/256 for v,u in T]
+   mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];sc=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
+   b.t[30][i]=[(v,b.ui(tuple(off[j]+.007+(sz[j]-.014)*(q[j]-mn[j])/sc[j] for j in (0,1)))) for (v,old),q in zip(T,uv)]
+  magic_tris.extend(b.t[30][start30:]);del b.t[30][start30:]
+  assert (x,y)==(-63,15) and all(-80<=b.v[i][0]/256<=-42 and 1<=b.v[i][1]/256<=35 for i in range(first_vertex,len(b.v)))
+  shop_centers[3]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
  # paved entrance forecourt set at grade (floor texture), decorative step
  boxloc(-w/2-3,-d/2-2,w/2+3,d/2+8,0,.32,4,7)
@@ -1768,7 +1940,7 @@ assert moved==set(stock),moved
 def atlas_quadrant(tri,col,row):
  return [(v,b.ui((col*.5+b.uv[u][0]/512,row*.5+b.uv[u][1]/512))) for v,u in tri]
 assert len(b.t[30])>100 and len(b.t[0])>100
-b.t[3]=[atlas_quadrant(tri,0,0) for tri in b.t[3]]+[atlas_quadrant(tri,1,0) for tri in b.t[30]]+[atlas_quadrant(tri,0,1) for tri in b.t[0]]
+b.t[3]=[atlas_quadrant(tri,0,0) for tri in b.t[3]]+[atlas_quadrant(tri,1,0) for tri in b.t[30]]+[atlas_quadrant(tri,0,1) for tri in b.t[0]]+[atlas_quadrant(tri,1,1) for tri in magic_tris]
 b.t[30]=[];b.t[0]=[]
 # Glass gets its own ordinary room material, never changes any existing
 # texture slot used by a wall/placed model/generated geometry.

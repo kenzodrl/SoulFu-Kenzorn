@@ -194,6 +194,36 @@ armour()
 # Native textures untouched; each former merchant image retains every texel.
 left=Image.open(P/'KZSMWOOD.JPG').convert('RGB');right=Image.open(P/'KZGENART.JPG').convert('RGB');arm=Image.open(P/'KZARMART.JPG').convert('RGB')
 both=Image.new('RGB',(512,512));both.paste(left,(0,0));both.paste(right,(256,0));both.paste(arm,(0,256))
+# Arcane merchant has its own fourth quadrant, preserving the other art.
+def magic():
+ im=Image.new('RGB',(256,256),(27,22,39))
+ roof=Image.new('RGB',(128,128),(28,26,54));d=ImageDraw.Draw(roof);rng=random.Random(598)
+ for j in range(-1,5):
+  y=j*32
+  for i in range(-1,5):
+   x=i*32+(16 if j%2 else 0);c=color((77,61,130),rng.randint(-13,13))
+   pts=[(x+1,y+1),(x+31,y+1),(x+30,y+25),(x+25,y+31),(x+7,y+31),(x+2,y+26)]
+   d.polygon(pts,fill=c);d.line([(x+3,y+3),(x+29,y+3)],fill=color(c,34),width=2);d.line(pts[2:]+[pts[0]],fill=(30,25,52),width=3)
+ im.paste(roof,(0,0))
+ def tile(col,hi=20):
+  t=Image.new('RGB',(64,64));a=ImageDraw.Draw(t)
+  for y in range(64):
+   c=color(col,int(hi*math.sin(math.pi*y/63)-12*y/63));a.line((0,y,63,y),fill=c)
+  return t
+ pl=tile((157,145,180),14);d=ImageDraw.Draw(pl)
+ d.line([(3,9),(19,11),(46,8),(61,12)],fill=(170,157,194),width=2)
+ im.paste(pl,(128,0))
+ stone=Image.fromarray(textures.decode(source.read('MPWL03A.JPG'),'MPWL03A.JPG').rgb).resize((64,64),Image.Resampling.LANCZOS);im.paste(stone,(192,0))
+ g=tile((47,101,140),21);d=ImageDraw.Draw(g);d.polygon([(4,5),(16,5),(4,23)],fill=(171,207,221));d.line((5,12,54,45),fill=(102,159,182),width=2);im.paste(g,(128,64))
+ gold=Image.fromarray(textures.decode(source.read('GOLD.JPG'),'GOLD.JPG').rgb).resize((64,64),Image.Resampling.LANCZOS);im.paste(gold,(192,64))
+ im.paste(Image.new('RGB',(64,64),(3,4,6)),(0,128))
+ pap=tile((207,186,133),9);d=ImageDraw.Draw(pap)
+ for y in (14,23,31,41,49):d.line((5,y,60,y),fill=(118,91,60),width=2)
+ im.paste(pap,(64,128))
+ for off,col,light in [((128,128),(115,63,168),(213,165,247)),((192,128),(45,122,173),(122,215,238)),((0,192),(51,128,141),(193,240,219))]:
+  g=tile(col,25);d=ImageDraw.Draw(g);d.polygon([(6,7),(24,7),(6,26)],fill=light);d.line((3,2,61,2),fill=light,width=2);im.paste(g,off)
+ return im
+both.paste(magic(),(256,256))
 both.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)
 
 # Native light texture: the engine converts brightness to alpha, and
