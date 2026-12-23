@@ -35,6 +35,10 @@ static struct {
     const char *notice;                                 // Said on the screen for a few seconds
     int notice_left;
     int drawing, ui, mouse, drag;                       // Player whose view is in use now, or -1
+    // A native item drag is a full-screen overlay, not part of its clipped origin view.
+    int drag_item, drag_reported, drag_drawn, drop_age, drop_used;
+    float drag_size;
+    struct { const unsigned char *win; int slot; float l,t,r,b; } hover, last_hover, drop;
     int running;                                        // Window that is being drawn
     int check, fault;                                   // fault is only set by the test driver
     struct {                                            // Shared camera while a view is drawn
@@ -174,9 +178,9 @@ static void kz_split_to_view(const KzView *v, float *x, float *y) {
     *x=(*x*screen_x/virtual_x-v->px.x)*v->virtual_x/v->px.w;
     *y=(*y*screen_y/virtual_y-v->px.y)*v->virtual_y/v->px.h;
 }
-// The mouse belongs to the heroes who play with the keyboard. If all use pads it is
-// free and works in every view.
-static int kz_split_mouse_allowed(int player) {
+// World camera ownership follows the keyboard when present. Inventory mouse
+// ownership is always the view under the cursor, regardless of assigned device.
+static int kz_split_mouse_camera_allowed(int player) {
     int keyboard=0;
     for(int n=0;n<kz_split.count;n++) keyboard|=player_device_type[kz_split.order[n]]==PLAYER_DEVICE_KEYBOARD;
     return !keyboard || player_device_type[player]==PLAYER_DEVICE_KEYBOARD;
@@ -188,7 +192,7 @@ static int kz_split_under_mouse(void) {
         const KzRect r=kz_split.view[p].px;
         // The cursor may rest on the last pixel line of the window.
         const float px=x>=screen_x ? screen_x-1.f : x, py=y>=screen_y ? screen_y-1.f : y;
-        if(kz_split_inside(r,px,py)) return kz_split_mouse_allowed(p) ? p : -1;
+        if(kz_split_inside(r,px,py)) return p;
     }
     return -1;
 }
@@ -215,10 +219,13 @@ static void kz_split_begin_frame(void) {
         }
         kz_split.wide=screen_x; kz_split.high=screen_y; kz_split.roster=0;
         kz_split.mouse=kz_split.drag=-1;
+        kz_split.drag_item=kz_split.drag_reported=kz_split.drag_drawn=0;
+        kz_split.hover.win=kz_split.last_hover.win=kz_split.drop.win=NULL;
         return;
     }
     if(!kz_split.active || roster!=kz_split.roster || screen_x!=kz_split.wide || screen_y!=kz_split.high) {
         kz_split.active=1; kz_split.stamp++; kz_split.check=1;
+        kz_split.hover.win=kz_split.last_hover.win=kz_split.drop.win=NULL;
         kz_split.roster=roster; kz_split.wide=screen_x; kz_split.high=screen_y;
         kz_split.count=0;
         for(int p=0;p<MAX_LOCAL_PLAYER;p++) {
@@ -457,7 +464,10 @@ static void kz_split_cam_out(int player) {
 // A drag keeps turning the view in which it began.
 static int kz_split_mouse_camera(void) {
     if(!kz_split.active) return -1;
-    if(!mouse_camera_active) kz_split.drag=kz_split_under_mouse();
+    if(!mouse_camera_active) {
+        int p=kz_split_under_mouse();
+        kz_split.drag=p>=0 && kz_split_mouse_camera_allowed(p) ? p : -1;
+    }
     return kz_split.drag;
 }
 static int kz_split_key_camera(void) {
@@ -538,6 +548,10 @@ static float kz_split_text_size(const unsigned char *script) {
     return kz_split_text(script_window_scale,virtual_x,virtual_y,columns,rows);
 }
 static void kz_split_windows_begin(void) {
+    memcpy(&kz_split.last_hover,&kz_split.hover,sizeof kz_split.last_hover);
+    kz_split.hover.win=NULL;
+    kz_split.drag_reported=kz_split.drag_drawn=kz_split.drop_used=0;
+    if(kz_split.drop.win && ++kz_split.drop_age>2) kz_split.drop.win=NULL;
     unsigned char seen[MAX_WINDOW]={0};
     for(int n=0;n<main_used_window_count;n++) seen[main_window_order[n]]=1;
     for(int id=0;id<MAX_WINDOW;id++) if(!seen[id] || kz_split.window[id].script!=main_window_script_start[id]) {
@@ -612,6 +626,78 @@ static void kz_split_window_in(int id) {
     memcpy(win,at,sizeof at);
 }
 static void kz_split_window_out(void) { kz_split_ui_out(); }
+
+// The active personal inventory remains mouse-enabled while a different pad
+// moves in the world. Other pads still send their own normal gameplay events.
+static int kz_split_mouse_engaged(void) {
+    if(!kz_split.active || kz_split.mouse<0) return 0;
+    if(mouse_down[0] || mouse_pressed[0] || mouse_unpressed[0] || mouse_down[1] || mouse_pressed[1]) return 1;
+    for(int n=0;n<main_used_window_count;n++) {
+        int id=main_window_order[n];
+        const unsigned char *win=main_window_data[id];
+        if(main_window_script_start[id]==kz_split_script("WSTATUS") && win[16]==kz_split.mouse &&
+           (win[12] || win[13] || win[14] || win[15])) return 1;
+        if(main_window_script_start[id]==kz_split_script("WHELPER") && kz_split.window[id].owner==kz_split.mouse && win[13]) return 1;
+    }
+    return 0;
+}
+static void kz_split_note_drag(int item) {
+    const KzView *v=kz_split_view(kz_split.ui);
+    if(!v || !mouse_down[0] || item<=0) return;
+    kz_split.drag_item=item; kz_split.drag_reported=1;
+    kz_split.drag_size=4.f*script_window_scale*v->px.h/v->virtual_y*kz_split.was.virtual_y/screen_y;
+}
+// Capture the exact native inventory slot that was highlighted. A release may
+// arrive before the next frame; don't retarget it merely because the cursor
+// moves after releasing. Coordinates are in full-window virtual units.
+static void kz_split_note_hover(const unsigned char *win, int slot, int xy) {
+    const KzView *v=kz_split_view(kz_split.ui);
+    if(!v || kz_split.ui!=kz_split.mouse) return;
+    const float x=script_window_x+((short)(xy&65535))*.01f*script_window_scale;
+    const float y=script_window_y+((short)((unsigned)xy>>16))*.01f*script_window_scale;
+    kz_split.hover.win=win; kz_split.hover.slot=slot;
+    kz_split.hover.l=(v->px.x+x*v->px.w/v->virtual_x)*kz_split.was.virtual_x/screen_x;
+    kz_split.hover.t=(v->px.y+y*v->px.h/v->virtual_y)*kz_split.was.virtual_y/screen_y;
+    kz_split.hover.r=kz_split.hover.l+3.f*script_window_scale*v->px.w/v->virtual_x*kz_split.was.virtual_x/screen_x;
+    kz_split.hover.b=kz_split.hover.t+3.f*script_window_scale*v->px.h/v->virtual_y*kz_split.was.virtual_y/screen_y;
+}
+static int kz_split_queue_drop(void) {
+    if(!kz_split.active || !mouse_last_object || mouse_down[0]) return 0;
+    // The last hit-test, from the visible frame, is the source of truth.
+    const float x=kz_split.was.mouse_x, y=kz_split.was.mouse_y;
+    if(kz_split.last_hover.win!=mouse_last_object ||
+       x<kz_split.last_hover.l || x>=kz_split.last_hover.r ||
+       y<kz_split.last_hover.t || y>=kz_split.last_hover.b) return 0;
+    memcpy(&kz_split.drop,&kz_split.last_hover,sizeof kz_split.drop);
+    kz_split.drop_age=0;
+    return 1;
+}
+static int kz_split_drop_slot(const unsigned char *win, int slot) {
+    if(!kz_split.active || kz_split.drop.win!=win || kz_split.drop.slot!=slot) return 0;
+    kz_split.drop.win=NULL; kz_split.drop_used=1;
+    return slot;
+}
+static void kz_split_finish_drag(void) {
+    if(!kz_split.active || (!kz_split.drag_reported && !kz_split.drop.win && !kz_split.drop_used)) kz_split.drag_item=0;
+}
+static void kz_split_draw_item_icon(const unsigned char *image, const unsigned char *overlay) {
+    if(!kz_split.active || !image || kz_split.drag_size<=0) return;
+    // Called with full-screen projection restored and after the per-view UI.
+    const float s=kz_split.drag_size;
+    const float x=fmaxf(0.f,fminf(mouse_x-s*.5f,virtual_x-s));
+    const float y=fmaxf(0.f,fminf(mouse_y-s*.5f,virtual_y-s));
+    unsigned int tex;
+    memcpy(&tex,image+2,4);
+    glPushAttrib(GL_ENABLE_BIT|GL_COLOR_BUFFER_BIT|GL_CURRENT_BIT|GL_TEXTURE_BIT);
+    display_texture_on(); display_blend_trans(); display_color(white);
+    display_image(x,y,x+s,y+s,tex);
+    if(overlay) {
+        memcpy(&tex,overlay+2,4);
+        display_image(x+s*.1f,y+s*.1f,x+s*.40f,y+s*.40f,tex);
+    }
+    glPopAttrib();
+    kz_split.drag_drawn=1;
+}
 
 // WSTATUS asks before it is drawn: 0 stay, 1 keep it on the screen, 2 back to the lower edge.
 static int kz_split_arrange(int player, int state) {

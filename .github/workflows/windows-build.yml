@@ -45,6 +45,7 @@ on:
       - lote-57-druid-ornaments
       - integration/v0.37.9
       - integration/v0.38.1-stable
+      - fix/split-mixed-input-transfer
     paths-ignore:
       - 'docs/**'
       - '**/*.md'

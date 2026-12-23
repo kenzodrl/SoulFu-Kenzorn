@@ -1,5 +1,5 @@
 # from boot
-# Split Screen: keyboard and mouse on the left, a pad on the right. The mouse stays with its player.
+# Split Screen: keyboard and mouse on the left, a pad on the right. Personal mouse UI follows the cursor independently of the pad.
 until win:KZINTRO = 1
 wait 5
 attach 1
@@ -43,16 +43,16 @@ wait 3
 expect mouseview = 0
 mouse 400 150
 wait 3
-expect mouseview = -1
-pass the cursor does nothing on the view of the pad
-# a click over there opens nothing
+expect mouseview = 1
+pass the mouse reaches either personal viewport
+# Open either inventory with the mouse even if the owner uses a pad.
 at 1 66.6 295
 wait 3
 mousedown
 wait 3
 mouseup
 wait 8
-expect win:WSTATUS:1+14 = 0
+expect win:WSTATUS:1+14 = 1
 at 0 66.6 295
 wait 3
 mousedown
@@ -71,6 +71,46 @@ expect item:0+224 = 0
 expect item:0+225 = 34
 shot split-mixed-drag
 pass a drag inside one view
+# A moving pad player cannot steal the mouse. The real item stays in the
+# origin until release, is drawn globally across the divider, and then
+# appears exactly once in the selected destination slot.
+set bag:0 0
+set bag:1 0
+set item:0+224 34
+set item:1+224 64
+wait 3
+mark
+axis 0 0 24000
+mouse 75 181
+wait 5
+mousedown
+wait 5
+expect dragicon = 34
+expect dragdrawn = 1
+expect mousequiet = 0
+expect item:0+224 = 34
+mouse 267 181
+wait 5
+expect dragicon = 34
+expect dragdrawn = 1
+expect item:0+224 = 34
+shot split-drag-divider
+mouse 342 181
+wait 5
+expect dragicon = 34
+expect dragdrawn = 1
+expect mouseview = 1
+expect item:1+224 = 64
+shot split-drag-over-target
+mouseup
+wait 8
+axis 0 0 0
+expect item:0+224 = 64
+expect item:1+224 = 34
+expect dragicon = 0
+expect moved:1 > 50
+expect moved:0 < 50
+pass mouse drag across players exchanges exactly once while pad walks
 # camera keys turn the view of the keyboard
 let a turn:0
 let b turn:1

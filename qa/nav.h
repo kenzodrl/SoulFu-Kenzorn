@@ -102,6 +102,9 @@ static int qa_nav_term(const char *t) {
                fabsf(virtual_x-screen_x*300.f/screen_y)<.01f;
     }
     if(!strcmp(t,"aim")) return enchant_cursor_active;
+    if(!strcmp(t,"dragicon")) return kz_split.drag_item;
+    if(!strcmp(t,"dragdrawn")) return kz_split.drag_drawn;
+    if(!strcmp(t,"mousequiet")) return kz_nav.quiet;
     if(sscanf(t,"note:%d:%d",&a,&b)==2) return kz_nav.note[a&3][b&15];
     if(sscanf(t,"config:%d",&a)==1) {
         unsigned char *e=sdf_find_filetype("CONFIG",SDF_FILE_IS_DAT);
