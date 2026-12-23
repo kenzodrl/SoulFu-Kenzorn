@@ -3,6 +3,7 @@
 //
 //   hop P SCRIPT[:n] FRONT RIGHT   hero P is put next to a resident, in tenths
 //                                  of a foot in front of its post and to the right
+//   meet P SCRIPT[:n] FRONT RIGHT  the same, but where the resident is now
 //   poke SCRIPT[:n]+OFF VALUE      write one byte of a resident
 //   hurt SCRIPT[:n] P              hero P hits it: 40 points, fire
 //   talk P 1 | 0                   hero P starts or ends the Talk action
@@ -112,12 +113,14 @@ static int sf_npc_term(const char *t, int *out) {
 }
 static int sf_npc_word(const char *word, const char *rest) {
     char name[24]="", x[24]="", y[24]=""; int p=0;
-    if(!strcmp(word,"hop")) {
-        if(sscanf(rest,"%d %23s %23s %23s",&p,name,x,y)!=4) qa_nav_fail("bad hop",rest);
+    if(!strcmp(word,"hop") || !strcmp(word,"meet")) {
+        if(sscanf(rest,"%d %23s %23s %23s",&p,name,x,y)!=4) qa_nav_fail("bad place",rest);
         unsigned char *c=sf_npc_find(name), *h=qa_nav_hero(p);
         if(!c || !h) qa_nav_fail("nobody to hop to",rest);
-        const float a=c[222]*(6.2831853f/256.f), f=.1f*qa_nav_term(x), r=.1f*qa_nav_term(y);
+        float a=c[222]*(6.2831853f/256.f), front[2];
+        const float f=.1f*qa_nav_term(x), r=.1f*qa_nav_term(y);
         float at[3]={((c[218]<<8|c[219])-32768)/128.f, ((c[220]<<8|c[221])-32768)/128.f, 0.f};
+        if(word[0]=='m') { memcpy(at,c,8); memcpy(front,c+120,8); a=atan2f(front[1],front[0]); }
         at[0]+=cosf(a)*f+sinf(a)*r; at[1]+=sinf(a)*f-cosf(a)*r;
         memcpy(at+2,c+8,4); at[2]+=.5f;
         memcpy(h,at,12); memcpy(h+12,at,8);

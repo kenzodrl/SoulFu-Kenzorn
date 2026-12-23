@@ -160,12 +160,12 @@ def tour(d, players=1):
     start = (QA / ('_play.txt' if players == 1 else '_two.txt')).read_text()
     out = [start, f'expect npcs:{name} > 0', f'expect npcw:{name}+76 = 65535',
            'wait 60', 'shot room', 'mark',
-           f'hop 0 {name} 30 0', 'wait 12', 'shot near']
+           f'meet 0 {name} 30 0', 'wait 12', 'shot near']
     if players > 1:
-        out[-2:-2] = [f'hop 1 {name} 30 25']
+        out[-2:-2] = [f'meet 1 {name} 30 25']
     if not talk:
         return '\n'.join([*out, 'wait 120', 'shot later', 'quit', ''])
-    out += ['expect talk:0 = 1']
+    out += ['until talk:0 = 1']     # one that walks comes back
     if talk['open'] == 'ask':
         out += ['tap 0 RB', 'wait 14']
     out += ['expect talk:0+14 = 1', 'shot talk1']
