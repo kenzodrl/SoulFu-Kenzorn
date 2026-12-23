@@ -12,14 +12,14 @@ assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=
 assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
-assert len(list(data.glob('*.DDD'))) == 283
+assert len(list(data.glob('*.DDD'))) == 285
 assert len(list(data.glob('KZ*.JPG'))) == 20
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 276 script pairs, 20 menu tiles, 146 rooms, 283 models')
+print(f'Kenzorn {version}: 276 script pairs, 20 menu tiles, 146 rooms, 285 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -82,13 +82,18 @@ for model in ("KZDWOLF","KZDSPID","KZDBEAR","KZDBAT","KZDDRACO"):
 
 bear=(data/"KZDBEAR.DDD").read_bytes()
 # The former >700 vertex check described the discarded Meshy sculpt.
-# The intentionally low-poly replacement is 452 vertices; demand its exact
+# The heroic low-poly Bear has 526 vertices; demand its exact
 # reviewed bytes as well as the native rig/frame identity.
 bear_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-55-bear-polish/payload.json').read_text())
-assert int.from_bytes(bear[12:14],"big")==452
+assert int.from_bytes(bear[12:14],"big")==526
 assert int.from_bytes(bear[6:8],"big")==327 and bear[5]==1
 assert int.from_bytes(bear[16:18],"big")==30 and int.from_bytes(bear[18:20],"big")==22
-assert hashlib.sha256(bear).hexdigest()==bear_payload['KZDBEAR.DDD']['after']
+guardian_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-56-druid-guardian/payload.json').read_text())
+assert hashlib.sha256(bear).hexdigest()==guardian_payload['KZDBEAR.DDD']['after']
+for asset,meta in guardian_payload.items():
+    assert hashlib.sha256((data/asset).read_bytes()).hexdigest()==meta['after'],asset
+    token=asset[:-3]+('RDY' if asset.endswith('.DDD') else 'RGB')
+    assert token.encode() in (data/'CPLAYER.RUN').read_bytes(),asset
 # The native renderer treats "=" and "-" textures as color-keyed sprites.
 # Bear fur uses the top-left palette swatch on solid triangles, not as a key.
 bear_script=(data/"CPLAYER.RUN").read_bytes()
