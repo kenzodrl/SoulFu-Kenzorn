@@ -1738,7 +1738,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for X in (x0,x1):
     woodbox(X-.34,y0-.72,X+.34,y1+.72,base-.35,base+.03)
   def functional_veranda(front):
-   deck=.90;back=max(8.9,front);yfront=18.55;aa=-14.75;cc=14.75
+   deck=.90;back=7.40 if inn_variant=='B' else max(8.9,front);yfront=18.55;aa=-16.25 if inn_variant=='B' else -14.75;cc=-aa
    # Collision-bearing plank floor, with the original castle plank texture
    # already in the smith atlas. The actual heightmap sees the deck and steps.
    boxloc(aa,back,cc,yfront,.28,deck,11,26)
@@ -1747,22 +1747,51 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     uv=[(.516,.020),(.984,.020),(.984,.480),(.516,.480)]
     b.quad(3,*[t(*p) for p in pts],uv)
    for xa,xb in zip(np.linspace(aa,cc,7),np.linspace(aa,cc,7)[1:]):
-    for ya,yb in zip(np.linspace(back,yfront,3),np.linspace(back,yfront,3)[1:]):decking(xa,ya,xb,yb,deck+.028)
+    for ya,yb in zip(np.linspace(back,yfront,4),np.linspace(back,yfront,4)[1:]):decking(xa,ya,xb,yb,deck+.028)
+   # Two lateral terraces meet the front planks exactly at the wall and
+   # share the same collision height, extending the veranda into a U.
+   if inn_variant=='B':
+    for a,c in ((aa,-7.45),(7.45,cc)):
+     boxloc(a,-6.8,c,back,.28,deck,11,26)
+     for ya,yb in zip(np.linspace(-6.8,back,5),np.linspace(-6.8,back,5)[1:]):
+      decking(a,ya,c,yb,deck+.028)
    # Three broad, modest steps on the central street-facing approach.
    for j,(a,c,h) in enumerate([(18.55,19.65,.60),(19.65,20.75,.30)]):
     boxloc(-4.25,a,4.25,c,0,h,11,26);decking(-4.25,a,4.25,c,h+.027)
-   for X in (-14.35,14.35):
-    for Y in (back+.2,back+(yfront-back)*.5,yfront-.25):
-     post(X,Y,deck,deck+2.1,.26)
-    woodbox(X-.19,back+.2,X+.19,yfront-.25,deck+1.75,deck+2.05)
-    woodbox(X-.19,back+.2,X+.19,yfront-.25,deck+.48,deck+.69)
+   # Framed low railing wraps the outer side and front shoulders, with
+   # the centre open to the same broad stair and clear of the approach.
+   def railing(x0,y0,x1,y1):
+    side=abs(x1-x0)<.01
+    for u in np.linspace(0.,1.,max(2,math.ceil(math.hypot(x1-x0,y1-y0)/4.4)+1)):
+     post(x0+(x1-x0)*u,y0+(y1-y0)*u,deck,deck+2.1,.22)
+    for z0,z1 in ((deck+.48,deck+.69),(deck+1.75,deck+2.05)):
+     if side:woodbox(x0-.19,min(y0,y1),x0+.19,max(y0,y1),z0,z1)
+     else:woodbox(min(x0,x1),y0-.19,max(x0,x1),y0+.19,z0,z1)
+   for X in (-15.85,15.85) if inn_variant=='B' else (-14.35,14.35):
+    railing(X,-6.55 if inn_variant=='B' else back+.20,X,yfront-.25)
+    if inn_variant=='B':railing(X,-6.55,math.copysign(7.75,X),-6.55)
+   railing(aa+.40,yfront-.25,-4.65,yfront-.25)
+   railing(4.65,yfront-.25,cc-.40,yfront-.25)
+   if inn_variant=='B':
+    # Four small matching seats beside original castle tables, orientation
+    # faces the table. Full geometry and painted native timber outlines.
+    def chair(cx,cy,sg):
+     # sg=+1 back on north side; use square legs and visible slat back.
+     for xx in (cx-.57,cx+.57):
+      for yy in (cy-.52,cy+.52):woodbox(xx-.11,yy-.11,xx+.11,yy+.11,deck,deck+1.03)
+     woodbox(cx-.76,cy-.67,cx+.76,cy+.67,deck+.96,deck+1.18)
+     Y=cy+sg*.59
+     for xx in (cx-.58,cx+.58):woodbox(xx-.12,Y-.13,xx+.12,Y+.13,deck+1.15,deck+2.47)
+     for z in (deck+1.72,deck+2.20):woodbox(cx-.66,Y-.16,cx+.66,Y+.16,z,z+.22)
+    for X in (-10.50,10.50):
+     chair(X,-.95,-1);chair(X,4.55,1)
    # Two distinct service boards at the back of the veranda. Open centre
    # aisle and two real tables from the castle pets room remain reachable.
    for index,X in enumerate((-5.60,5.60)):
     # Slim solid wooden sign, a single central support and true painted
     # approved art. No black glyphs cut through a plaster billboard.
     Y=14.10 if inn_variant=='B' else back+.90
-    X=math.copysign(8.10,X)
+    X=math.copysign(6.30,X)
     post(X,Y-.22,deck,deck+3.75,.25)
     woodbox(X-2.35,Y-.22,X+2.35,Y+.10,deck+1.75,deck+4.05)
     pts=[(X+2.31,Y+.135,deck+1.79),(X-2.31,Y+.135,deck+1.79),
@@ -1889,7 +1918,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   else:
    # Reference-inspired three-storey coaching inn. Every jettied volume
    # is a closed solid; curved steep twin gables share exact wall vertices.
-   boxloc(-14.5,-12.0,14.5,18.55,0,.28,11,7)
+   boxloc(-16.25,-12.0,16.25,18.55,0,.28,11,7)
    # Ground-floor house is noticeably narrower than upper living quarters.
    walls(-7.45,7.45,-8.65,7.4,.28,8.0,2.85)
    walls(-9.30,9.30,-9.95,8.25,8.0,15.55,8.02)
@@ -1899,48 +1928,93 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    LX0,LX1,LY0,LY1=-11.35,-.70,-10.45,11.15
    RX0,RX1,RY0,RY1=-.70,11.35,-10.10,7.25
    walls(LX0,LX1,LY0,LY1,15.55,23.20,15.57)
-   walls(RX0,RX1,RY0,RY1,15.55,22.40,15.57)
+   walls(RX0,RX1,RY0,RY1,15.55,23.20,15.57)
    woodbox(-9.50,-10.15,9.50,8.42,7.68,8.30)
    woodbox(LX0-.20,LY0-.20,LX1+.13,LY1+.17,15.24,15.89)
    woodbox(RX0-.13,RY0-.20,RX1+.20,RY1+.17,15.24,15.89)
-   # Main roof rises front-to-back over the tall projecting bay.
-   gabled(LX0,LX1,LY0,LY1,23.20,8.20)
-   # Tall gable kingpost, linked continuously to the ridge and tie beam.
-   for Y in (LY0-.04,LY1+.04):
-    woodbox((LX0+LX1)/2-.05,Y-.11,(LX0+LX1)/2+.49,Y+.11,23.20,31.31)
-   # The right wing has side-facing gables: ridge turns 90 degrees. The
-   # near end terminates against the tall bay's closed wall. All roof
-   # and plaster vertices are generated from the same continuous profile.
-   def transverse_roof(x0,x1,y0,y1,base,H):
-    ys=[-1,-.72,-.37,0,.37,.72,1];zs=[0,.28,.71,1,.69,.25,0]
-    mid=(y0+y1)/2;half=(y1-y0)/2
-    def pt(j,X):
-     end=(X-(x0+x1)/2)/max(1,(x1-x0)/2)
-     return (X,mid+ys[j]*half,base+H*zs[j]+.35*end*end*(1-abs(ys[j])))
-    xs=[x0,(x0+x1)/2,x1,x1+.72]
-    for A,C in zip(xs,xs[1:]):
-     for j in range(6):
-      q=[pt(j,A),pt(j,C),pt(j+1,C),pt(j+1,A)]
+   # Genuinely joined cross-gable: right roof intersects the sloped
+   # left roof along a shared valley. Split each surface at the exact
+   # height intersection; there are no coincident/hidden overlapping faces.
+   BZ=23.20;HL=8.20;HR=5.35
+   Xs=np.linspace(LX0,LX1,7)
+   Ls=np.array([0.,.22,.62,1.,.64,.23,0.])*HL
+   Ys=np.array([RY0,RY0+(RY1-RY0)*.14,RY0+(RY1-RY0)*.315,(RY0+RY1)/2,RY0+(RY1-RY0)*.685,RY0+(RY1-RY0)*.86,RY1])
+   Rs=np.array([0.,.28,.71,1.,.69,.25,0.])*HR
+   def zl(X):return BZ+float(np.interp(X,Xs,Ls))
+   def zr(Y):return BZ+float(np.interp(Y,Ys,Rs,left=0.,right=0.))
+   def seam(Y):
+    return float(np.interp(zr(Y)-BZ,Ls[3:][::-1],Xs[3:][::-1]))
+   ycuts=[LY0-.72,LY0,RY0,RY1,LY1,LY1+.72,*Ys.tolist()]
+   # Subdivide at each slope profile boundary, so shared diagonal edges
+   # are identical on both meshes and no T-junction follows the valley.
+   for k in range(6):
+    z0,z1=Rs[k],Rs[k+1]
+    if abs(z1-z0)<.001:continue
+    for hcut in Ls[3:]:
+     if min(z0,z1)<hcut<max(z0,z1):
+      ycuts.append(float(Ys[k]+(Ys[k+1]-Ys[k])*(hcut-z0)/(z1-z0)))
+   ycuts=sorted(set(ycuts))
+   assert all(abs(zl(seam(Y))-zr(Y))<1.e-5 for Y in ycuts)
+   print('PASS exact cross-gable roof valley welds',len(ycuts))
+   for Y0,Y1 in zip(ycuts,ycuts[1:]):
+    xend0,xend1=seam(Y0),seam(Y1)
+    for xa,xb in zip(Xs,Xs[1:]):
+     C0,C1=min(xb,xend0),min(xb,xend1)
+     if max(C0,C1)<=xa+1e-7:continue
+     C0=max(xa,C0);C1=max(xa,C1)
+     q=[(xa,Y0,zl(xa)),(C0,Y0,zl(C0)),(C1,Y1,zl(C1)),(xa,Y1,zl(xa))]
+     quad(19,*q)
+     if Y0<LY0 or Y1>LY1:quad(16,*[(X,Y,Z-.18) for X,Y,Z in q[::-1]])
+    if Y0>=RY0-1.e-6 and Y1<=RY1+1.e-6:
+     # Water flows out of the same shared valley towards the front/back
+     # eaves of the transverse bay. Tile coordinates remain room-scale.
+     for frac0,frac1 in ((0,.5),(.5,1)):
+      A0=xend0+(RX1+.70-xend0)*frac0;C0=xend0+(RX1+.70-xend0)*frac1
+      A1=xend1+(RX1+.70-xend1)*frac0;C1=xend1+(RX1+.70-xend1)*frac1
+      q=[(A0,Y0,zr(Y0)),(C0,Y0,zr(Y0)),(C1,Y1,zr(Y1)),(A1,Y1,zr(Y1))]
       quad(19,*q)
-      if C>x1:quad(16,*[(X,Y,Z-.16) for X,Y,Z in q[::-1]])
-    # Only the visible end has a gable; the hidden end sits flush into
-    # the projecting bay, eliminating roof intersection and black seams.
-    for j in range(6):
-     a,c=pt(j,x1),pt(j+1,x1)
-     plasterface([(x1,a[1],base),(x1,c[1],base),c,a])
-     aa,cc=pt(j,x1+.73),pt(j+1,x1+.73)
-     woodface([aa,cc,(cc[0],cc[1],cc[2]-.43),(aa[0],aa[1],aa[2]-.43)])
-    for Y in (y0,y1):
-     woodbox(x0,Y-.30,x1+.72,Y+.30,base-.35,base+.04)
-   transverse_roof(RX0,RX1,RY0,RY1,22.40,5.35)
-   woodbox(RX1-.08,(RY0+RY1)/2-.25,RX1+.12,(RY0+RY1)/2+.25,22.40,27.82)
-   # Narrow vertical flashing links both wings at the joint.
-   woodbox(-.94,RY0-.12,-.53,RY1+.12,22.15,23.17)
-   # Door recessed against the closed plaster wall: classic black opening.
+   # Shared roof profiles are closed by exact gable faces and narrow
+   # continuous verge timbers, including a real central kingpost.
+   for Y,sg in ((LY0,-1),(LY1,1)):
+    for xa,xb in zip(Xs,Xs[1:]):
+     p=[(xa,Y,BZ),(xb,Y,BZ),(xb,Y,zl(xb)),(xa,Y,zl(xa))]
+     if sg>0:p.reverse()
+     plasterface(p)
+     E=Y+sg*.73
+     woodface([(xa,E,zl(xa)),(xb,E,zl(xb)),(xb,E,zl(xb)-.43),(xa,E,zl(xa)-.43)])
+    woodbox((LX0+LX1)/2-.25,Y-.10,(LX0+LX1)/2+.25,Y+.10,BZ,BZ+HL-.16)
+   for ya,yb in zip(Ys,Ys[1:]):
+    p=[(RX1,ya,BZ),(RX1,yb,BZ),(RX1,yb,zr(yb)),(RX1,ya,zr(ya))]
+    plasterface(p)
+    E=RX1+.71
+    woodface([(E,ya,zr(ya)),(E,yb,zr(yb)),(E,yb,zr(yb)-.40),(E,ya,zr(ya)-.40)])
+   woodbox(RX1-.06,(RY0+RY1)/2-.24,RX1+.12,(RY0+RY1)/2+.24,BZ,BZ+HR-.15)
+   woodbox(LX0-.26,LY0-.72,LX0+.26,LY1+.72,BZ-.32,BZ+.01)
+   for Y in (RY0,RY1):woodbox(RX0,Y-.25,RX1+.70,Y+.25,BZ-.32,BZ+.01)
+   # Connector at the exposed front/rear steps only; no beam crosses the valley.
+   for Y0,Y1 in ((LY0,RY0),(RY1,LY1)):
+    woodbox(LX1-.24,Y0,LX1+.24,Y1,BZ-.32,BZ+.01)
+   # Closed timber door, a solid noninteractive architectural entrance.
+   # Grain mapped continuously across an arched panel with dark seams.
    door=[(-2.65,0),(2.65,0),(2.65,3.9),(1.93,5.15),(0,5.73),(-1.93,5.15),(-2.65,3.9)]
    for j in range(1,len(door)-1):
-    pp=[t(door[k][0],7.49,.9+door[k][1]) for k in (0,j+1,j)]
+    P=[door[k] for k in (0,j+1,j)]
+    pp=[t(X,7.49,.9+Z) for X,Z in P]
     b.tri(9,pp,[door_uv]*3);b.tri(9,pp[::-1],[door_uv]*3)
+    inner=[(X*.92,.12+Z*.94) for X,Z in P]
+    v=[t(X,7.54,.9+Z) for X,Z in inner]
+    uv=[(.04+.44*(X+2.65)/5.3,.48-.44*Z/5.73) for X,Z in inner]
+    b.tri(3,v,uv);b.tri(3,v[::-1],uv[::-1])
+   for X in (-1.70,-.85,0,.85,1.70):
+    top=.12+.94*float(np.interp(abs(X)/.92,[0,1.93,2.65],[5.73,5.15,3.9]))-.12
+    ink([(X-.045,7.58,1.04),(X+.045,7.58,1.04),(X+.045,7.58,.90+top),(X-.045,7.58,.90+top)])
+   # Small iron latch and rounded knob, clearly distinct from a shop door.
+   woodbox(1.48,7.53,1.85,7.72,3.02,3.26)
+   for j in range(10):
+    A=j*math.tau/10;C=(j+1)*math.tau/10
+    q=[(1.48,7.76,3.14),(1.48+.18*math.cos(A),7.76,3.14+.18*math.sin(A)),(1.48+.18*math.cos(C),7.76,3.14+.18*math.sin(C))]
+    b.tri(9,[t(*p) for p in q],[door_uv]*3)
+
    for xx in (-2.89,2.89):post(xx,7.49,.28,5.0,.30)
    for P,Q in zip(door[2:],door[3:]+door[2:3]):
     if P[1]<3.8 or Q[1]<3.8:continue
@@ -2005,7 +2079,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     for X,sg in ((x0+.40,1),(x1-.40,-1)):
      brace(X,z0+.46,X+sg*2.30,z1-.45,y1+.07,.42)
    upper_frame(LX0,LX1,LY0,LY1,15.98,22.90,-6.1,2.6,3.78,False)
-   upper_frame(RX0,RX1,RY0,RY1,15.98,22.10,5.3,4.0,4.2,True)
+   upper_frame(RX0,RX1,RY0,RY1,15.98,22.90,5.3,4.0,4.2,True)
    # Reference-inspired projecting oriel, a small true volume on the
    # left of the middle storey. Recessed right balcony remains visible.
    boxloc(-8.65,8.23,-3.8,9.72,9.05,13.98,16,16)
@@ -2621,8 +2695,8 @@ petroom=srf.decode(source.read('CELLR008.SRF'),'CELLR008.SRF')
 table=next(t for g in petroom.groups for t in g if t.name=='TABLE00.DDD')
 assert table.kind=='model'
 for group in room.groups:
- for X in (3.9,-17.9):
-  group.append(srf.Thing(b'KZINTABL.DDD'.ljust(13,b'\0'),0x44,0x44,128,(round(X*256),round(43.45*256),round(.94*256))))
+ for X in (3.5,-17.5):
+  group.append(srf.Thing(b'KZINTABL.DDD'.ljust(13,b'\0'),0x44,0x44,128,(round(X*256),round(57.20*256),round(.94*256))))
  # Recruitment marker is ground-level, original item/menu proximity route.
  # Native pet shop uses its standard elevated collision trigger.
  for typ,X,Z in [(14,-2.4,.94),(15,-11.6,9.24)]:
