@@ -1778,7 +1778,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     def chair(cx,cy,sg):
      # sg=+1 back on north side; use square legs and visible slat back.
      for xx in (cx-.57,cx+.57):
-      for yy in (cy-.52,cy+.52):woodbox(xx-.11,yy-.11,xx+.11,yy+.11,deck,deck+1.03)
+      for yy in (cy-.52,cy+.52):boxloc(xx-.11,yy-.11,xx+.11,yy+.11,deck,deck+1.03,16,16)
      woodbox(cx-.76,cy-.67,cx+.76,cy+.67,deck+.96,deck+1.18)
      Y=cy+sg*.59
      for xx in (cx-.58,cx+.58):woodbox(xx-.12,Y-.13,xx+.12,Y+.13,deck+1.15,deck+2.47)
