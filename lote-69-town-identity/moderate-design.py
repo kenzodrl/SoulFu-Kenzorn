@@ -52,11 +52,11 @@ class B:
   for i,(x,y) in enumerate(p):
    x2,y2=p[(i+1)%len(p)]
    self.quad(side,(x,y,z0),(x2,y2,z0),(x2,y2,z1),(x,y,z1))
-  if cap and len(p)==4 and all((p[(i+1)%4][0]-p[i][0])*(p[(i+2)%4][1]-p[(i+1)%4][1])-(p[(i+1)%4][1]-p[i][1])*(p[(i+2)%4][0]-p[(i+1)%4][0])>0 for i in range(4)):
-   # Convex planar caps need two triangles, not four. Identical surface,
-   # winding and world UV, with more native SRF triangle budget for props.
+  if cap and len(p)>=4 and all((p[(i+1)%len(p)][0]-p[i][0])*(p[(i+2)%len(p)][1]-p[(i+1)%len(p)][1])-(p[(i+1)%len(p)][1]-p[i][1])*(p[(i+2)%len(p)][0]-p[(i+1)%len(p)][0])>0 for i in range(len(p))):
+   # Convex planar caps use the minimum n-2 triangles; exact boundary
+   # and world UV preserved (no center vertex). Includes cylindrical rims.
    q=[(x,y,z1) for x,y in p]
-   self.tri(top,q[:3]);self.tri(top,[q[0],q[2],q[3]])
+   for j in range(1,len(q)-1):self.tri(top,[q[0],q[j],q[j+1]])
   elif cap:
    xx=sum(x for x,y in p)/len(p);yy=sum(y for x,y in p)/len(p)
    for i,(x,y) in enumerate(p):
