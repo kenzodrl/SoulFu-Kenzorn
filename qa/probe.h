@@ -63,6 +63,7 @@ static void qa_key(int scan) {
 #include "priest.h"
 #include "tame.h"
 #include "druid.h"
+#include "druid_shadow.h"
 #include "../lote-26/keyshop.h"
 #include "mixer.h"
 #include "workshop.h"
@@ -226,6 +227,8 @@ static void qa_tick(void) {
                 exit(622);
             if(!kz_lookup((const KzByte*)"=IDRUID",SDF_FILE_IS_RGB))exit(624);
             qa_image("druid-town.bmp");
+            if(!qa_druid_shadow_assets()) exit(897);
+            fprintf(trace,"PASS Wildshape jewelry shadows: only four cosmetic models omitted, all body meshes retained\n"); fflush(trace);
             qa_druid_forms(trace,id);
             qa_druid_bear(trace,id);
             qa_druid_late_gates(trace,id);

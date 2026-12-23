@@ -87,6 +87,7 @@ static int qa_nav_term(const char *t) {
     if(!strcmp(t,"pick")) return kz_nav.list_pick;
     if(!strcmp(t,"room")) return map_current_room;
     if(!strcmp(t,"wide")) return (int)virtual_x;
+    if(!strcmp(t,"druid-shadow-assets")) return qa_druid_shadow_assets();
     if(!strcmp(t,"menu-centered")) {
         unsigned char *w=qa_nav_window("WMAIN",0);
         float xy[2]; if(!w) return 0; memcpy(xy,w,sizeof xy);
@@ -309,7 +310,14 @@ static void qa_nav(void) {
         }
         if(!strcmp(word,"set")) {
             char name[24]; int p;
-            if(sscanf(a,"hero:%d+%d",&p,&y)==2 && qa_nav_hero(p)) qa_nav_hero(p)[y]=qa_nav_term(b);
+            if(sscanf(a,"shadowform:%d",&p)==1 && qa_nav_hero(p)) {
+                unsigned id=local_player_character[p&3];
+                unsigned char* h=qa_nav_hero(p);
+                h[204]=8; h[86]=50;
+                kz_druid_form(id,qa_nav_term(b));
+                if(h[218]!=qa_nav_term(b)) qa_nav_fail("shape transition",line);
+            }
+            else if(sscanf(a,"hero:%d+%d",&p,&y)==2 && qa_nav_hero(p)) qa_nav_hero(p)[y]=qa_nav_term(b);
             else if(sscanf(a,"herow:%d+%d",&p,&y)==2 && qa_nav_hero(p)) { unsigned short v=qa_nav_term(b); memcpy(qa_nav_hero(p)+y,&v,2); }
             else if(sscanf(a,"item:%d+%d",&p,&y)==2 && qa_nav_hero(p)) kz_item_set(qa_nav_hero(p),y,qa_nav_term(b));
             else if(sscanf(a,"bag:%d",&p)==1 && qa_nav_hero(p)) for(int i=224;i<240;i++) kz_item_set(qa_nav_hero(p),i,qa_nav_term(b));

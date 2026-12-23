@@ -246,6 +246,7 @@ jobs:
           python3 lote-59-highscore-bounds/apply.py source-tree
           python3 lote-60-town-npcs/apply.py source-tree
           python3 lote-54-split-screen/apply.py source-tree
+          python3 lote-65-druid-shadow/apply.py source-tree
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-54-split-screen/split_test.c -o "$RUNNER_TEMP/split-screen"
           "$RUNNER_TEMP/split-screen"
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-48-menu-navigation/nav_test.c -lm -o "$RUNNER_TEMP/menu-nav"
