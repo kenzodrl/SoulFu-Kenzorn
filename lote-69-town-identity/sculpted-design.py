@@ -1,0 +1,602 @@
+"""Terrain and architecture of a larger Kenzorn town, generated as native SRF.
+Keep both real door spans and all interactive objects; use map tool guard,
+stage/patch/preview to validate the intentionally redesigned room.
+"""
+from pathlib import Path
+import sys,json,math
+import numpy as np
+from scipy.spatial import Delaunay
+from collections import defaultdict
+from PIL import Image,ImageDraw
+P=Path(__file__).parent
+sys.path.insert(0,str(P.parent/'town-pilot/pipeline'))
+from sfpipe import sdf,srf,roomworld,patch,textures
+source=sdf.open_source(P.parent/'npc-lote60/smoke/datafile.sdf')
+old=source.read('TOWN000.SRF')
+room=srf.decode(old,'TOWN000.SRF');before=srf.decode(old,'TOWN000.SRF')
+# Strategic pre-layout. Two engine door spans deliberately retain their exact indices,
+# endpoints and elevations. Extend the west, north and south perimeter.
+boundary=[(5,-87),(39,-82),(54.8984375,-39.09375),(65.6640625,-28.1171875),(98,1),(99,25),(70.625,47.1640625),(52.41015625,66.9609375),(32,99),(-6,106),(-43,98),(-76,73),(-92,36),(-92,-7),(-75,-43),(-38,-75)]
+area=lambda p:sum(p[i][0]*p[(i+1)%len(p)][1]-p[i][1]*p[(i+1)%len(p)][0] for i in range(len(p)))*.5
+assert area(boundary)>0
+# geometry builder, vertex and UV welding
+class B:
+ def __init__(self):self.v=[];self.vmap={};self.uv=[];self.umap={};self.t=[[] for _ in range(32)]
+ def vi(self,x):
+  q=tuple(int(round(k*256)) for k in x);assert all(-32768<=a<=32767 for a in q),q
+  if q not in self.vmap:self.vmap[q]=len(self.v);self.v.append(q)
+  return self.vmap[q]
+ def ui(self,x):
+  q=tuple(int(round(k*256)) for k in x);assert all(-32768<=a<=32767 for a in q),q
+  if q not in self.umap:self.umap[q]=len(self.uv);self.uv.append(q)
+  return self.umap[q]
+ def tri(self,s,pts,uv=None):
+  if uv is None:uv=[(a[0]/12,a[1]/12) for a in pts]
+  ids=[(self.vi(p),self.ui(t)) for p,t in zip(pts,uv)]
+  if len(set(v for v,u in ids))!=3:return
+  self.t[s].append(ids)
+ def quad(self,s,a,b,c,d,uv=None):
+  if uv is None:
+   length=np.linalg.norm(np.array(b)-a);h=np.linalg.norm(np.array(c)-b)
+   uv=[(0,0),(length/10,0),(length/10,h/10),(0,h/10)]
+  self.tri(s,[a,b,c],uv[:3]);self.tri(s,[a,c,d],[uv[0],uv[2],uv[3]])
+ def floor(self,s,x0,y0,x1,y1,z):
+  self.quad(s,(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z),[(x0/10,y0/10),(x1/10,y0/10),(x1/10,y1/10),(x0/10,y1/10)])
+ def prism(self,poly,z0,z1,side=4,top=5,cap=True):
+  p=list(poly)
+  if area(p)<0:p.reverse()
+  for i,(x,y) in enumerate(p):
+   x2,y2=p[(i+1)%len(p)]
+   self.quad(side,(x,y,z0),(x2,y2,z0),(x2,y2,z1),(x,y,z1))
+  if cap:
+   xx=sum(x for x,y in p)/len(p);yy=sum(y for x,y in p)/len(p)
+   for i,(x,y) in enumerate(p):
+    x2,y2=p[(i+1)%len(p)]
+    self.tri(top,[(xx,yy,z1),(x,y,z1),(x2,y2,z1)])
+ def box(self,x0,y0,x1,y1,z0,z1,side=4,top=5):
+  self.prism([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],z0,z1,side,top)
+ def beam(self,xy1,xy2,width,z0,z1,slot=16,top=None):
+  a=np.array(xy1,float);c=np.array(xy2,float);t=c-a;t=t/np.linalg.norm(t);n=np.array([-t[1],t[0]])*width/2
+  self.prism([tuple(a-n),tuple(c-n),tuple(c+n),tuple(a+n)],z0,z1,slot,slot if top is None else top)
+ def cyl(self,x,y,r,z0,z1,side=4,top=5,n=10):
+  self.prism([(x+r*math.cos(i*2*math.pi/n),y+r*math.sin(i*2*math.pi/n)) for i in range(n)],z0,z1,side,top)
+ def cone(self,x,y,r,z0,z1,s,n=8):
+  for i in range(n):
+   a=i*2*math.pi/n;b=(i+1)*2*math.pi/n
+   self.tri(s,[(x+r*math.cos(a),y+r*math.sin(a),z0),(x+r*math.cos(b),y+r*math.sin(b),z0),(x,y,z1)],[(0,0),(1,0),(.5,1)])
+b=B()
+# Room wall vertices kept distinct and registered first. The door positions
+# use exact original integer coordinates and wall IDs.
+wallids=[b.vi((x,y,1.59375)) for x,y in boundary]
+assert len(set(wallids))==16
+for i in (2,3,6,7):
+ assert tuple(b.v[wallids[i]])==tuple(before.verts[before.walls[i][0]])
+room.walls=[(wallids[i],flags) for i,(_,flags) in enumerate(before.walls)]
+# All outer fence surfaces hidden (not the door geometry), replaced by real
+# thick geometry. Dedicated slot flags for nonwalkable outside and decorative roofs.
+for slot in range(32):room.tris[slot]=np.zeros((0,3,2),np.uint16)
+def tex(slot,name,flags=None):
+ room.names[slot]=name.encode().ljust(8,b'\0');assert len(room.names[slot])==8
+ if flags is not None:room.flags[slot]=flags
+F=srf.FLAGS
+room.flags[1]|=F['NODRAW'];room.flags[2]|=F['NODRAW']
+tex(4,'MPWL03A',0);tex(5,'MPWL03A',0);tex(6,'MPWL03A',0)
+tex(7,'MPFL07A',F['FLOORTEX']|F['NOLINE']);tex(8,'LAWN',F['FLOORTEX']|F['NOLINE']|F['SMOOTH'])
+tex(10,'CAVE',F['FLOORTEX']|F['NOLINE']);tex(12,'CAVE',F['FLOORTEX']|F['NOLINE'])
+tex(14,'LAWN',F['NOHEIGHT']|F['NOLINE']|F['SMOOTH']|F['FLOORTEX']|F['NOSHADOW'])
+tex(15,'KZTREE',F['NOHEIGHT']|F['NOLINE']);tex(16,'MPBR05A',0)
+tex(17,'KZWINDOW',F['NOHEIGHT']|F['NOLINE']);tex(18,'KZPLAST',0)
+tex(19,'KZROOF1',F['NOHEIGHT']);tex(20,'KZROOF2',F['NOHEIGHT'])
+tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(22,'KZBANNER',F['NOHEIGHT']|F['NOLINE']);tex(28,'KZLEAF',F['NOHEIGHT']|F['NOLINE']);tex(23,'MPFL09A',F['NOSHADOW'])
+tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL03A',F['NOHEIGHT']|F['NOSHADOW'])
+tex(26,'MPBR05A',F['FLOORTEX']|F['NOLINE']);tex(27,'KZPOND',F['NOHEIGHT']|F['NOLINE']);tex(29,'KZTRUNK',F['NOHEIGHT']|F['NOLINE'])
+# Site plan: polygon, streets and a sculpted lake in the north-west.
+plaza=np.array([-10.,3.]);lake=np.array([-40.,66.]);lr=np.array([22.,15.])
+houses=[
+ # x,y, width, depth, wall height, ridge height, orientation, alternate roof, shop type
+ (-58,-37,29,22,10.5,5.8,0,True,1), # Smith, faces north
+ ( -8,-61,32,23,13,6.8,0,False,0), # General
+ ( 38,-51,27,23,16,5.5,0,False,2), # Armour
+ (-63,15,27,25,12,6,90,True,3), # Magic, faces east
+ (-7,59,25,20,17,8,180,True,None), # Lodge
+ (58,9,23,19,12,7,-90,False,None), # Guest house
+]
+# A house has a real door and front patio, no solid roof hovering over entry.
+shop_centers={};fronts=[]
+def zground(x,y):
+ t=np.linalg.norm((np.array([x,y])-lake)/lr)
+ if t<.72:return -4.5
+ if t<1.20:return -4.5+(t-.72)/.48*4.5
+ # Ramp into the existing gate elevations.
+ gate=min(np.linalg.norm(np.array([x,y])-np.mean(np.array(boundary)[i-1:i+1],0)) for i in (3,7))
+ return 1.59375*max(0.,1.-gate/15.) 
+def orient(x,y,ang):
+ a=math.radians(ang);return (x*math.cos(a)+y*math.sin(a),-x*math.sin(a)+y*math.cos(a))
+def house(x,y,w,d,h,rise,ang,alternate,shop):
+ # local front +y faces plaza. floor no ceiling collision, door open.
+ first_vertex=len(b.v)
+ # Exaggerated hand-built silhouettes: each shop has a distinct lean and eaves.
+ shape={0:(1.5,-1.0,3.0),1:(-1.7,.9,2.5),2:(1.0,-.5,2.0),3:(-.2,.05,2.8),None:(2.1,-.65,3.3)}
+ leanx,leany,swell=shape[shop]
+ if shop is None and h<15:leanx=-2.1;leany=.8
+
+ def t(a,b,z):
+  u,v=orient(a,b,ang);return (x+u,y+v,z)
+ def quad(slot,a,c,d0,e):b.quad(slot,t(*a),t(*c),t(*d0),t(*e))
+ def poly(slot,pts):b.tri(slot,[t(*q) for q in pts])
+ def boxloc(x0,y0,x1,y1,z0,z1,s,top):b.prism([t(x0,y0,0)[:2],t(x1,y0,0)[:2],t(x1,y1,0)[:2],t(x0,y1,0)[:2]],z0,z1,s,top)
+ # paved entrance forecourt set at grade (floor texture), decorative step
+ boxloc(-w/2-3,-d/2-2,w/2+3,d/2+8,0,.32,4,7)
+ # rear, sides and front walls; stone base dado + timber/plaster top.
+ x0,x1=-w/2,w/2;y0,y1=-d/2,d/2
+ for a,c in [((x0,y0),(x1,y0)),((x0,y1),(x0,y0)),((x1,y0),(x1,y1)),((x1,y1),(3.8,y1)),((-3.8,y1),(x0,y1))]:
+  quad(4,(*a,.32),(*c,.32),(*c,3.6),(*a,3.6))
+  quad(18,(*a,3.6),(*c,3.6),(*c,h),(*a,h))
+ quad(21,(3.8,y1,8.6),(-3.8,y1,8.6),(-3.8,y1,h),(3.8,y1,h))
+ for xx in (-4.05,4.05):boxloc(xx-.35,y1-.1,xx+.35,y1+.25,.32,9.1,16,16)
+ boxloc(-4.4,y1-.1,4.4,y1+.25,8.65,9.25,29,29)
+ # timber beam projections and cross braces, two front windows, solid sill.
+ for xx in (x0+.25,x1-.25):
+  boxloc(xx-.30,y1-.15,xx+.30,y1+.30,3.6,h,16,16)
+ for z in (3.6,h-.35):
+  boxloc(x0,y1-.12,x1,y1+.28,z,z+.5,29,29)
+ for wx in (-w*.32,w*.32):
+  quad(17,(wx+2.4,y1+.35,6),(wx-2.4,y1+.35,6),(wx-2.4,y1+.35,9.4),(wx+2.4,y1+.35,9.4))
+  boxloc(wx-2.6,y1+.2,wx+2.6,y1+.8,5.65,6.05,16,16)
+  for dx in (-2.5,0,2.5):boxloc(wx+dx-.13,y1+.25,wx+dx+.13,y1+.45,6,9.6,16,16)
+ # Sagging eaves, steep bent rafters, asymmetrical rising ridge. Each span
+ # has an actual sculpted cross-section, with continuous UVs across bends.
+ xr=w/2+2.5;yr=d/2+2.3
+ roof=20 if alternate else 19
+ def swept_gable(along_x=False,base=h,height=None,half=None,long=None,slot=roof,lean=1.0,offset=(0,0),gables=True):
+  A=half if half is not None else (yr if along_x else xr)
+  L=long if long is not None else (xr if along_x else yr)
+  H=height if height is not None else rise*1.62+3.2
+  # Unequal slopes and curled ends, old SoulFu tile silhouette, not flat slabs.
+  us=[-1,-.78,-.45,-.12,.20,.58,.84,1]
+  zs=[-.9,1.7,H*.58,H,H*.67,H*.25,.8,-.65]
+  def q(i,j,wall=False,drop=0):
+   u=us[i];v=j
+   U=u*A*(1+.045*v);V=v*L
+   # ridge bows along its length: high pointed ends, less rigid center.
+   z=base+zs[i]+(1.75*v*v-.6*v)*(1-abs(u)*.6)-drop
+   U+=lean*(1-abs(u))*(1.4*v+.5)
+   V+=.55*u*(1-v*v)
+   if wall:V=v*(L-2.0)
+   x,y=(V,U) if along_x else (U,V)
+   return (x+offset[0],y+offset[1],z)
+  vs=[-1,-.5,0,.5,1]
+  for j0,j1 in zip(vs,vs[1:]):
+   for i in range(len(us)-1):
+    pts=[q(i,j0),q(i+1,j0),q(i+1,j1),q(i,j1)]
+    uv=[((us[i]+1)*A/8,(j0+1)*L/8),((us[i+1]+1)*A/8,(j0+1)*L/8),((us[i+1]+1)*A/8,(j1+1)*L/8),((us[i]+1)*A/8,(j1+1)*L/8)]
+    if along_x:pts.reverse();uv.reverse()
+    b.quad(slot,*[t(*pt) for pt in pts],uv)
+  if gables:
+   # End caps fill up to the curved tile profile. Wooden fascia follows every curve.
+   for j in (-1,1):
+    for i in range(len(us)-1):
+     a=q(i,j,True);c=q(i+1,j,True)
+     if a[2]<base:a=(*a[:2],base)
+     if c[2]<base:c=(*c[:2],base)
+     pts=[(*a[:2],base),(*c[:2],base),c,a]
+     if (j>0)!=along_x:pts.reverse()
+     quad(21,*pts)
+     a=q(i,j);c=q(i+1,j)
+     pts=[a,c,(*c[:2],c[2]-.72),(*a[:2],a[2]-.72)]
+     if (j<0)!=along_x:pts.reverse()
+     quad(29,*pts)
+   for i in (0,len(us)-1):
+    for j0,j1 in zip(vs,vs[1:]):
+     a=q(i,j0);c=q(i,j1);pts=[a,c,(*c[:2],c[2]-.65),(*a[:2],a[2]-.65)]
+     if (i==0)!=along_x:pts.reverse()
+     quad(29,*pts)
+ def bent_spire(cx,cy,base,rad,H,slot=20,tilt=1):
+  rings=[(0,rad,0,0),(.18,rad*.83,.3,0),(.42,rad*.56,.65,.15),(.65,rad*.31,1.1,.25),(.84,rad*.15,2.1,.45),(1,0,3.8,.6)]
+  n=12
+  for k in range(len(rings)-1):
+   for i in range(n):
+    a0=i*math.tau/n;a1=(i+1)*math.tau/n
+    def pt(k,a):
+     z,r,dx,dy=rings[k];return (cx+r*math.cos(a)+tilt*dx,cy+r*math.sin(a)+dy,base+H*z)
+    pts=[pt(k,a0),pt(k,a1),pt(k+1,a1),pt(k+1,a0)]
+    b.quad(slot,*[t(*pt) for pt in pts],[(i/n*4,k/2),((i+1)/n*4,k/2),((i+1)/n*4,(k+1)/2),(i/n*4,(k+1)/2)])
+  return (cx+tilt*3.8,cy+.6,base+H)
+ if shop==1:
+  swept_gable(True,height=10.4,lean=-1.1)
+ elif shop==2:
+  # Fortified guild hall, irregular stone parapet under high curved tiled crown.
+  for a,c in [((-w/2,-d/2),(w/2,-d/2)),((w/2,-d/2),(w/2,d/2)),((w/2,d/2),(-w/2,d/2)),((-w/2,d/2),(-w/2,-d/2))]:
+   v=np.array(c)-a; L=np.linalg.norm(v);v=v/L
+   a0=t(*a,0);c0=t(*c,0);b.beam(a0[:2],c0[:2],1.35,h-1,h+.5,4,5)
+   for j in range(max(1,int(L/5.5))):
+    st=j*5.5;pa=np.array(a)+v*st;pc=np.array(a)+v*min(st+2.9,L)
+    b.beam(t(*pa,0)[:2],t(*pc,0)[:2],1.55,h+.5,h+2.2+.65*(j%2),4,5)
+  swept_gable(False,base=h+2.0,height=13,half=w/2+1.7,long=d/2+1.7,lean=-1)
+ elif shop==3:
+  swept_gable(False,height=8,lean=.45)
+  tx,ty=t(-5,-3,0)[:2]
+  b.cyl(tx,ty,7.7,0,23.5,4,5,8)
+  b.cyl(tx,ty,8.15,17.0,17.8,5,5,8)
+  b.cyl(tx,ty,8.3,23.0,24.0,5,5,8)
+  tip=bent_spire(-5,-3,24,10.3,17,20,1)
+  u,v,z=t(*tip);b.cyl(u,v,.35,z-.2,z+1.8,16,5,6);b.cone(u,v,.92,z+1.4,z+2.9,22,6)
+  for k in range(8):
+   a=(k+.5)*math.pi/4;q=np.array([math.cos(a),math.sin(a)]);v=np.array([-q[1],q[0]])
+   u=np.array([tx,ty])+q*7.26
+   b.quad(17,(*(u-v*1.15),18.2),(*(u+v*1.15),18.2),(*(u+v*1.15),21.8),(*(u-v*1.15),21.8))
+ else:
+  swept_gable(False,height=rise*1.65+3,lean=1.0 if h>15 or shop==0 else -1.0)
+ # gable ridge/edge has real timber trim, with front braces and side window variants.
+ for xx in (-w/2+.4,w/2-.4):
+  boxloc(xx-.25,y1-.1,xx+.25,y1+.35,3.6,h,29,29)
+ for xx in (-w/2+.7,w/2-.7):
+  boxloc(xx-.2,-d/2-.22,xx+.2,-d/2+.2,3.6,h,29,29)
+ # Decorative gable framework and tall shutters; different facades by purpose.
+ def trim(a,z0,c,z1,width=.55):
+  dx=c-a;dz=z1-z0;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
+  quad(29,(c+nx,y1+.43,z1+nz),(a+nx,y1+.43,z0+nz),(a-nx,y1+.43,z0-nz),(c-nx,y1+.43,z1-nz))
+ if shop in (0,None):
+  # Timber detail climbs to the peak, a deliberately lopsided decorative brace.
+  peak=rise*1.65+3
+  trim(-w*.27,h+.3,-w*.13,h+peak*.42,.72)
+  trim(-w*.13,h+peak*.42,-w*.06,h+peak*.67,.72)
+  trim(-w*.06,h+peak*.67,.02*w,h+peak*.84,.72)
+  trim(w*.28,h+.35,w*.18,h+peak*.27,.65)
+  trim(w*.18,h+peak*.27,.02*w,h+peak*.84,.65)
+ for wx in (-w*.32,w*.32):
+  for side in (-1,1):
+   xx=wx+side*3.25
+   boxloc(xx-.6,y1+.18,xx+.6,y1+.65,6,9.4,29,29)
+ # Three-dimensional recognizable merchandise, not generic plaque dots.
+ def signpoly(points,slot=22,zbase=0.):
+  # face front, no paper decal; relief has side thickness
+  poly(slot,[(a,y1+.91,zbase+z) for a,z in points])
+ def signboard(cx,z):
+  boxloc(cx-3.9,y1+.2,cx+3.9,y1+.85,z-2.4,z+2.4,29,29)
+ if shop==0:
+  # General store: long market awning, post framing and supply shelves.
+  for j in range(4):
+   z=[11.4,10.9,9.4,7.9,7.5];a=y1+.3+j*1.5;c=a+1.5
+   quad(19,(-w/2,a,z[j]),(w/2,a,z[j]),(w/2,c,z[j+1]),(-w/2,c,z[j+1]))
+  for xx in (-w/2+.8,w/2-.8):
+   boxloc(xx-.35,y1+5.9,xx+.35,y1+6.4,.32,7.8,29,29)
+  for xx in (-13,13):
+   boxloc(xx-2.9,y1+2,xx+2.9,y1+5,.32,3.1,16,26)
+   for dd in (-1.5,1.5):
+    boxloc(xx+dd-.7,y1+2.5,xx+dd+.7,y1+4,3.1,4.0,26,26)
+  signboard(0,11.3)
+  # bottle and crate silhouette
+  boxloc(-2.55,y1+.87,-.35,y1+1.2,10.0,12.2,26,26)
+  boxloc( .65,y1+.87,1.95,y1+1.2,10.0,12.15,22,22)
+  boxloc(1.02,y1+.87,1.58,y1+1.2,12.15,12.95,22,22)
+ elif shop==1:
+  # Weaponsmith: massive forge chimney, anvil and a crossed-swords relief.
+  cx=-w/2+4;cy=-d/2+4
+  rings=[(0,0,.32,3),(0,0,10,3),(-.6,.25,17,2.7),(-1.7,.8,23,2.35),(-2.1,1.2,24,3.2),(-2.3,1.3,25,3.2)]
+  def ch(r,i):
+   dx,dy,z,R=r;ox,oy=[(-1,-1),(1,-1),(1,1),(-1,1)][i];return (cx+dx+R*ox,cy+dy+R*oy,z)
+  for a,c in zip(rings,rings[1:]):
+   for i in range(4):quad(4,ch(a,i),ch(a,(i+1)%4),ch(c,(i+1)%4),ch(c,i))
+  quad(5,*[ch(rings[-1],i) for i in range(4)])
+  boxloc(w/2-7,y1+1.2,w/2-2,y1+6,.32,2.6,4,5)
+  boxloc(w/2-6,y1+2.3,w/2-3,y1+4.9,2.6,4.25,6,5)
+  signboard(0,8.2)
+  # blade diamond and crossguard rendered as chunky relief
+  for sg in (-1,1):
+   signpoly([(-sg*2.55,-1.55),(0,1.6),(sg*.48,1.95),(sg*2.55,-1.15),(sg*2.2,-1.8)],5,8.2)
+  boxloc(-2.8,y1+.95,2.8,y1+1.15,7.25,7.7,26,26)
+ elif shop==2:
+  # Armour shop: stone pillars, recessed porch and large shield emblems.
+  for xx in (-w/2+.85,w/2-.85):
+   boxloc(xx-.9,y1-.3,xx+.9,y1+1.3,.32,14.7,4,5)
+  for xx in (-w*.29,w*.29):
+   z=12.0
+   signpoly([(xx-2.15,2.3),(xx+2.15,2.3),(xx+1.8,-.75)],22,z)
+   signpoly([(xx-2.15,2.3),(xx+1.8,-.75),(xx,-2.4)],22,z)
+   signpoly([(xx-2.15,2.3),(xx,-2.4),(xx-1.8,-.75)],22,z)
+   boxloc(xx-.28,y1+.96,xx+.28,y1+1.14,z-1.2,z+1.9,5,5)
+  boxloc(-5.8,y1+.2,5.8,y1+1.6,9,10.1,4,5)
+ elif shop==3:
+  # Mage shop: rune-carved sign and moon-like gem set into the low annex.
+  signboard(0,10.1)
+  for j in range(8):
+   a=j*math.pi/4;c=(j+1)*math.pi/4
+   signpoly([(0,0),(2.05*math.cos(a),2.05*math.sin(a)),(2.05*math.cos(c),2.05*math.sin(c))],27,10.1)
+  signpoly([(-.6,0),(0,1.8),(.6,0)],22,10.1);signpoly([(-.6,0),(0,-1.8),(.6,0)],22,10.1)
+ elif h>15:
+  # Inn: projected second floor balcony, split upper windows and dormer.
+  boxloc(-w/2-.7,y1+.2,w/2+.7,y1+3.5,h-5,h-4.4,29,26)
+  for xx in np.linspace(-w/2,w/2,8):
+   boxloc(xx-.16,y1+3.12,xx+.16,y1+3.45,h-4.4,h-1.8,29,29)
+  boxloc(-w/2-.6,y1+3.05,w/2+.6,y1+3.5,h-1.85,h-1.4,29,29)
+  for xx in (-w*.26,w*.26):
+   quad(17,(xx+2.2,y1+.38,h-4),(xx-2.2,y1+.38,h-4),(xx-2.2,y1+.38,h-.9),(xx+2.2,y1+.38,h-.9))
+  signboard(0,h-7.4)
+  boxloc(-1.6,y1+.9,1.6,y1+1.2,h-9,h-6.1,26,26)
+ else:
+  # Guest house: small cottage, side loggia and flower box.
+  boxloc(-w/2+1,y1+1,-w/2+6,y1+2.1,.5,2.2,29,26)
+  for xx in np.linspace(-w/2+1.7,-w/2+5.3,4):
+   tx,ty=t(xx,y1+1.5,0)[:2];b.cone(tx,ty,.45,2.0,3.0,28,5)
+ # Warped upper story, deliberately asymmetric; lower doors and all path/collision
+ # anchors stay fixed. Transformation in local basis for every shell and prop.
+ a=math.radians(ang)
+ for i in range(first_vertex,len(b.v)):
+  X,Y,Z=np.array(b.v[i],float)/256;dx=X-x;dy=Y-y
+  u=dx*math.cos(a)-dy*math.sin(a);v=dx*math.sin(a)+dy*math.cos(a)
+  # Keep ground and approach entirely fixed; pronounced top-heavy, leaning structure.
+  f=max(0,min(1.7,(Z-4.0)/max(8,h-4)))
+  u=u*(1+(.005 if shop==3 else .055)*f)+leanx*f*f*.72
+  v=v*(1+(.005 if shop==3 else .035)*f)+leany*f
+  Z+=.045*f*u+ .035*f*v
+  new=t(u,v,Z);b.v[i]=tuple(round(q*256) for q in new)
+ # Rebuild welded vertex indices after in-place warp.
+ b.vmap={v:i for i,v in enumerate(b.v)}
+ if shop is not None:
+  q=t(0,y1+6.6,8.65);shop_centers[shop]=q
+ f=t(0,y1+10,0);fronts.append(np.array(f[:2]))
+for h in houses:house(*h)
+# Large plaza ring with stepped fountain and pedestal, seating at four edges.
+b.cyl(*plaza,8,0,.62,4,5,n=12);b.cyl(*plaza,6.9,.62,1.55,4,5,n=12)
+# water surface visual disc and centerpiece. Water is not a path/walkable platform.
+b.cyl(*plaza,5.7,1.55,1.72,27,27,n=16)
+b.cyl(*plaza,2.0,1.72,2.25,4,5,n=10);b.cyl(*plaza,1.15,2.25,5.35,4,5,n=10)
+b.cyl(*plaza,2.95,5.15,5.55,4,5,n=12);b.cyl(*plaza,2.5,5.55,5.63,27,27,n=12)
+b.cyl(*plaza,.7,5.6,7.2,5,5,n=8);b.cyl(*plaza,.95,7.1,7.45,27,27,n=8)
+for k in range(4):
+ a=k*math.pi/2;v=np.array([math.cos(a),math.sin(a)]);n=np.array([-v[1],v[0]])*.15
+ for j in range(7):
+  t0=j/7;t1=(j+1)/7;p0=plaza+v*(.85+4.3*t0);p1=plaza+v*(.85+4.3*t1)
+  z0=7.3+2.0*math.sin(math.pi*t0)-5.5*t0;z1=7.3+2.0*math.sin(math.pi*t1)-5.5*t1
+  b.quad(27,(*(p0-n),z0),(*(p1-n),z1),(*(p1+n),z1),(*(p0+n),z0))
+# stone-paved ring with a patterned compass motif, purely decorative (no step).
+for k in range(8):
+ a=k*math.pi/4;v=np.array([math.cos(a),math.sin(a)]);n=np.array([-v[1],v[0]])
+ b.tri(27,[(*(plaza+v*8.6+n*1.6),.035),(*(plaza+v*11.2),.035),(*(plaza+v*8.6-n*1.6),.035)])
+
+for xx,yy,orient0 in [(-28,3,0),(8,3,0),(-10,-16,1),(-10,22,1)]:
+ if orient0:
+  for dx in (-2.25,2.25):b.box(xx+dx-.35,yy-.55,xx+dx+.35,yy+.55,.1,.9,4,5)
+  b.box(xx-3,yy-.9,xx+3,yy+.9,.85,1.3,16,16);b.box(xx-3,yy+.62,xx+3,yy+.9,1.3,2.65,29,29)
+ else:
+  for dy in (-2.25,2.25):b.box(xx-.55,yy+dy-.35,xx+.55,yy+dy+.35,.1,.9,4,5)
+  b.box(xx-.9,yy-3,xx+.9,yy+3,.85,1.3,16,16);b.box(xx+.62,yy-3,xx+.9,yy+3,1.3,2.65,29,29)
+# Rounded planters with small raised shrubs, framing open paths and fountain.
+for xx,yy in [(-27,-12),(7,-12),(-27,18),(7,18)]:
+ b.cyl(xx,yy,2.6,0,.7,4,5,8)
+ b.cyl(xx,yy,2.15,.7,.85,29,29,8)
+ for qx,qy in [(-.7,0),(.7,0),(0,.75)]:
+  b.cone(xx+qx,yy+qy,.85,.85,2.7,15,6)
+# Stone perimeter depth plus parapet and regular merlons; no billboard fences.
+def battlement(a,c,h,width):
+ a=np.array(a,float);c=np.array(c,float);t=c-a;L=np.linalg.norm(t);t=t/L
+ b.beam(a,c,width,0,h,4,5)
+ b.beam(a,c,width+.8,h,h+.75,5,5)
+ for j in range(int(L/5.0)+1):
+  st=j*5.0
+  if st+2.7>L:break
+  b.beam(a+t*st,a+t*(st+2.7),width+.2,h+.75,h+3.0,4,5)
+def tower(pt,r=6.0,h=24.0):
+ x,y=pt;b.cyl(x,y,r,0,h,4,5,12);b.cyl(x,y,r+.8,h-1,h+.5,5,5,12)
+ for j in range(8):
+  a=2*math.pi*j/8;xx=x+(r-.3)*math.cos(a);yy=y+(r-.3)*math.sin(a)
+  b.box(xx-1.05,yy-1.05,xx+1.05,yy+1.05,h+.5,h+3.6,4,5)
+for i,pt in enumerate(boundary):
+ if i not in (3,7):battlement(boundary[i-1],pt,16.5,3.4)
+for i in (0,4,8,10,12,14):tower(boundary[i],5.6,22)
+# Gatehouses flank the genuine existing passages; arch opening is unobstructed.
+for i,high,r in [(3,21,4.3),(7,29,6.2)]:
+ a=np.array(boundary[i-1]);c=np.array(boundary[i]);t=(c-a)/np.linalg.norm(c-a)
+ outward=np.array([t[1],-t[0]])
+ tower(a-t*(r*.55)+outward*1.0,r,high);tower(c+t*(r*.55)+outward*1.0,r,high)
+ # One coherent gatehouse with deep stone arch and solid jambs.
+ centre=(a+c)/2.0; L=np.linalg.norm(c-a);half=min(7.2,L/2-.8)
+ depth=4.6;d=outward*depth
+ def local(xx,yy,z):
+  p=centre+t*xx+outward*yy
+  return (*p,z)
+ for sign in (-1,1):
+  x0=sign*half;x1=sign*(L/2+2.6)
+  b.prism([local(x0,-depth,0)[:2],local(x1,-depth,0)[:2],local(x1,depth,0)[:2],local(x0,depth,0)[:2]],0,high-2.2,4,5)
+ for k in range(16):
+  q0=math.pi*k/16;q1=math.pi*(k+1)/16
+  x0=half*math.cos(q0);x1=half*math.cos(q1)
+  z0=8.2+5.9*math.sin(q0);z1=8.2+5.9*math.sin(q1)
+  for sg in (-1,1):
+   q=[local(x0,sg*depth,z0),local(x1,sg*depth,z1),local(x1,sg*depth,high-2.2),local(x0,sg*depth,high-2.2)]
+   if sg<0:q.reverse()
+   b.quad(25,*q)
+   rr=sg*(depth+.28)
+   q=[local(x0,rr,z0),local(x1,rr,z1),local(x1,rr,z1+1.15),local(x0,rr,z0+1.15)]
+   if sg<0:q.reverse()
+   b.quad(25,*q)
+  b.quad(25,local(x0,-depth,z0),local(x1,-depth,z1),local(x1,depth,z1),local(x0,depth,z0))
+ b.beam(a,c,2*depth+.7,high-2.2,high-1.45,25,25)
+ for u in np.linspace(-L/2,L/2,6):
+  b.beam(local(u-1,-depth,0)[:2],local(u+1,-depth,0)[:2],1.4,high-1.45,high+1.1,25,25)
+ # Connect exterior road visually beyond the former bridge; no new walkable area beyond walls.
+ tex(13,'CAVE',F['NOHEIGHT']|F['NOLINE']|F['FLOORTEX']|F['NOSHADOW'])
+ for z0,z1,yy0,yy1 in [(1.60,1.60,0,6),(1.60,.40,6,15),(.40,-.1,15,28)]:
+  b.quad(13,local(-5.8,yy0,z0),local(5.8,yy0,z0),local(5.8,yy1,z1),local(-5.8,yy1,z1))
+# Trees on the lawn/exterior, with trunks, layered foliage and variable sizes.
+def tree(x,y,scale=1):
+ z=zground(x,y);b.cyl(x,y,.55*scale,z,z+5*scale,29,29,6)
+ b.cone(x,y,3.2*scale,z+2.5*scale,z+9.5*scale,15)
+ b.cone(x,y,2.7*scale,z+5*scale,z+12.5*scale,15)
+ b.cone(x,y,1.8*scale,z+8*scale,z+14*scale,15)
+def broadleaf(x,y,scale):
+ z=zground(x,y);b.cyl(x,y,.7*scale,z,z+6.5*scale,29,29,7)
+ for ox,oy,h,r in [(-1.8,0,6.7,3.6),(1.6,1.2,7.2,3.6),(0,-1.5,7.5,3.9),(0,0,9.3,4.4)]:
+  xx=x+ox*scale;yy=y+oy*scale;zc=z+h*scale;rs=r*scale
+  for k in range(10):
+   a=k*2*math.pi/10;c=(k+1)*2*math.pi/10
+   p=(xx+rs*math.cos(a),yy+rs*math.sin(a),zc);q=(xx+rs*math.cos(c),yy+rs*math.sin(c),zc)
+   b.tri(28,[p,q,(xx,yy,zc+rs*.72)]);b.tri(28,[q,p,(xx,yy,zc-rs*.55)])
+for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-28,-38,.8),(23,-26,.8),(78,22,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-20,46,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
+# A small community garden, water-side pier, market stalls/benches.
+for k in range(3):
+ x=-40+k*4.4
+ b.box(x,-28,x+3.7,-20,0,.65,16,5)
+ for yy in (-26.3,-23.0):b.cone(x+1.8,yy,.95,.65,2.3,15,6)
+# pier is a real flat platform at shoreline, separate from future function
+b.box(-42,50,-38,62,-.8,.35,16,26)
+for x in (-42,-38):
+ for y in (51,59):b.cyl(x,y,.35,-2,.4,16,16,6)
+# Reed clusters and low rounded stones at the water's edge, no collision.
+for k in (2,5,8,12,15,18,22,26,30,34,38):
+ a=k*2*math.pi/40;x,y=lake+lr*1.04*np.array([math.cos(a),math.sin(a)])
+ z=zground(x,y)
+ for j in range(3):
+  b.cone(x+(j-1)*.58,y+.34*(j%2),.31,z,z+1.7+.45*(j%2),28,5)
+ if k%2==0:b.cyl(x+1.1,y,.95,z,z+.5,25,25,6)
+# Connect footpaths with main plaza/paving and gates through a triangulated ground mesh.
+def inside(pt,poly):
+ x,y=pt;flag=False
+ for i,(a,c) in enumerate(poly):
+  q,r=poly[(i+1)%len(poly)]
+  if (c>y)!=(r>y) and x<(q-a)*(y-c)/(r-c)+a:flag=not flag
+ return flag
+def distseg(p,a,c):
+ a=np.asarray(a);c=np.asarray(c);v=c-a;t=np.clip(np.dot(p-a,v)/np.dot(v,v),0,1);return np.linalg.norm(p-(a+t*v))
+paths=[(plaza,np.asarray(f)) for f in fronts]
+for i in (3,7):
+ a,c=np.array(boundary[i-1]),np.array(boundary[i]);t=(c-a)/np.linalg.norm(c-a);normal=np.array([t[1],-t[0]])
+ mid=(a+c)/2;approach=mid-normal*14
+ paths.extend([(plaza,approach),(approach,mid)])
+paths.append((plaza,np.array([-40,47.])))
+def groundslot(p):
+ if np.linalg.norm(p-plaza)<27:return 7
+ if any(distseg(p,a,c)<5.5 for a,c in paths):return 10
+ if .95<np.linalg.norm((p-lake)/lr)<1.22:return 7
+ return 8
+points=[]
+# boundary subdivided (with exact gate points), triangulation grid and lake rings
+for i,a in enumerate(boundary):
+ c=np.array(boundary[(i+1)%len(boundary)]);a=np.array(a)
+ for j in range(max(1,int(np.linalg.norm(c-a)/5))):points.append(tuple(a+(c-a)*j/max(1,int(np.linalg.norm(c-a)/5))))
+for x in range(-95,101,4):
+ for y in range(-88,107,4):
+  if inside((x,y),boundary):points.append((x,y))
+for r in (.7,.92,1.18):
+ for k in range(28):
+  a=k*2*math.pi/28;points.append(tuple(lake+lr*r*np.array([math.cos(a),math.sin(a)])))
+for k in range(56):
+ a=k*2*math.pi/56;points.append(tuple(plaza+27*np.array([math.cos(a),math.sin(a)])))
+for a,c in paths:
+ v=c-a;L=np.linalg.norm(v);n=np.array([-v[1],v[0]])/L
+ for i in range(max(1,int(L/3))+1):
+  for side in (-1,1):
+   q=a+v*i/max(1,int(L/3))+n*5.5*side
+   if inside(q,boundary):points.append(tuple(q))
+points=np.unique(np.round(points,4),axis=0)
+tri=Delaunay(points)
+def permitted(p):
+ if inside(p,boundary):return True
+ return min(distseg(p,np.array(a),np.array(boundary[(i+1)%16])) for i,a in enumerate(boundary))<.04
+for ids in tri.simplices:
+ p=points[ids];mid=p.mean(0)
+ if not permitted(mid) or not all(permitted((p[i]+p[(i+1)%3])/2) for i in range(3)):continue
+ if area(p)<0:p=p[::-1]
+ b.tri(groundslot(mid),[(float(x),float(y),zground(x,y)) for x,y in p])
+# Lake water native plane. Actual bowl geometry below the playable shoreline.
+wp=[tuple(lake+lr*.91*np.array([math.cos(i*2*math.pi/40),math.sin(i*2*math.pi/40)])) for i in range(40)]
+for i,(x,y) in enumerate(wp):
+ x1,y1=wp[(i+1)%len(wp)]
+ b.tri(31,[(lake[0],lake[1],-.98),(x,y,-.98),(x1,y1,-.98)])
+# exterior retaining ground extends to the native limit, with terrain shaped into hills.
+# Entire ring is NOHEIGHT and cannot open an unintended traversable area.
+centre=np.array([3.,6.]);rings=[]
+for k in (0,.35,.72,1):
+ rr=[]
+ for i,(x,y) in enumerate(boundary):
+  a=np.array([x,y]);d=a-centre;limit=min((124-centre[j])/d[j] if d[j]>0 else (-124-centre[j])/d[j] for j in (0,1));edge=centre+d*limit
+  p=a+(edge-a)*k
+  z=-.15 if k==0 else -1.0+math.sin(i*2.1+k*3.8)*k*6+math.sin(i*.8)*k*3
+  rr.append((float(p[0]),float(p[1]),z))
+ rings.append(rr)
+for k in range(3):
+ for i in range(16):
+  j=(i+1)%16
+  # inner -> outer ring orientation
+  q=[rings[k][i],rings[k+1][i],rings[k+1][j],rings[k][j]]
+  if area([(x,y) for x,y,z in q])<0:q.reverse()
+  b.quad(14,*q,uv=[(x/12,y/12) for x,y,z in q])
+for i in (1,4,8,11,14):
+ x,y,z=rings[2][i]
+ # cone-like distant ridges, actual volumes outside.
+ b.cone(x,y,7.5,z,z+11,15,9)
+# Keep four shop subtype particles, 11 crates/barrels and 8 ambient residents.
+# Delete original house/tower/cardboard castle/bridge model records only; new architecture replaces them.
+npcpos=[(59,40,0),( -50,-20,64),(-8,-41,64),(-45,15,0),(-24,20,32),(-35,-32,128),(38,12,192),(49,-26,128)]
+# shop stock and crate positions remain associated with buildings instead of streets.
+cratepos=[(-16,-48),(-18,-44),(-61,-20),(-53,-20),(-45,-20),(-43,-20),(-56,30),(-58,32),(-3,-48),(-2,-47),(36,-36)]
+objects=[];ci=0
+for i,thing in enumerate(before.groups[0]):
+ if thing.kind=='model':continue
+ t=srf.Thing(thing.raw,thing.detail,thing.team,thing.facing,thing.place)
+ if thing.name=='PSHOP.RUN':
+  x,y,z=shop_centers[thing.detail&15];t.place=tuple(round(k*256) for k in (x,y,z))
+ elif thing.name=='CVILLAGE.RUN':
+  x,y,face=npcpos[(thing.detail&15)-8];t.place=tuple(round(k*256) for k in (x,y,zground(x,y)));t.facing=face
+ elif thing.name in ('CCRATE.RUN','CCHEST.RUN','CBARREL.RUN'):
+  x,y=cratepos[ci];ci+=1;t.place=tuple(round(k*256) for k in (x,y,zground(x,y)+.35))
+ elif thing.name=='PFLUFF.RUN':
+  # Keep original ambient dust/flower particle spawns only if on safe ground; original locations now may overlap buildings.
+  x,y,z=thing.place; x=x/256;y=y/256
+  t.place=tuple(round(k*256) for k in (x,y,zground(x,y)+3.18))
+ objects.append(t)
+finalsrc=sdf.open_source(P.parent/'release039-final/verified/datafile.sdf')
+finalroom=srf.decode(finalsrc.read('TOWN000.SRF'),'TOWN000.SRF')
+room.groups=[list(g) for g in finalroom.groups]
+# Preserve all existing interactive objects; guest house relocation does not move merchants.
+# Existing traveler is already standing near new cottage approach.
+
+room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
+# Keep existing waypoints/links but relocate central routes around fountain and widen roads.
+# New links avoid lake and buildings; door 03/07 still at same offsets.
+ways=[(45,38),(43,13),(-39,-15),(-40,17),(-10,35),(14,15),(17,-26),(-16,-31),(-40,47),(46,-24),(51,48)]
+room.waypoints=np.rint(np.array(ways)*256).astype(np.int16)
+room.links=[(0,1),(1,5),(2,3),(2,7),(3,4),(3,8),(4,5),(4,8),(5,6),(6,7),(6,9),(9,1),(0,10),(1,10)]
+room.routes=srf.build_routes(room.waypoints,room.links)
+room.minimap=srf.build_minimap(room)
+srf.check(room,'TOWN000.SRF',before)
+new=srf.encode(room)
+# Export custom slot textures. Deterministic low-poly neutral shades, no new texture use elsewhere.
+A=P/'art';A.mkdir(exist_ok=True)
+def tile(name,c1,c2,w=64):
+ yy,xx=np.mgrid[0:w,0:w];v=(.5+.5*np.sin(xx*.14+yy*.21))*0.16
+ v+=yy/(w-1)*.45
+ rgb=np.asarray(c1)[None,None,:]*(1-v[:,:,None])+np.asarray(c2)[None,None,:]*v[:,:,None]
+ Image.fromarray(np.uint8(rgb)).save(A/(name+'.png'))
+tile('KZTREE',(50,82,39),(123,157,79));tile('KZTRUNK',(78,53,33),(149,106,56))
+tile('KZWINDOW',(25,44,51),(96,139,139));tile('KZPOND',(52,110,124),(117,185,178))
+# Recolor original tile pattern (not just a different texture on the same building):
+# new varied slate roof, preserving iconic curved shingle details.
+tile('KZPLAST',(178,155,120),(218,202,172));tile('KZBANNER',(139,34,36),(207,90,50));tile('KZLEAF',(56,96,46),(126,158,67))
+tile('KZCAP',(112,103,91),(162,148,128))
+tile('KZPATH',(138,117,85),(174,151,117))
+# Hand-painted staggered slate/tile courses, no stretched billboard texture.
+def shingles(name,col):
+ im=Image.new('RGB',(128,128));d=ImageDraw.Draw(im)
+ for j in range(8):
+  for i in range(-1,9):
+   x=i*16+(8 if j%2 else 0);y=j*16
+   m=((i*17+j*31)%7)-3;cc=tuple(max(0,min(255,c+m*4)) for c in col)
+   d.rectangle((x,y,x+15,y+15),fill=tuple(max(0,c-24) for c in cc))
+   d.rounded_rectangle((x+1,y+1,x+14,y+13),radius=2,fill=cc)
+   d.line((x+3,y+2,x+12,y+2),fill=tuple(min(255,c+19) for c in cc))
+ im.save(A/(name+'.png'))
+orig=textures.decode(source.read('MPROOF00.JPG'),'MPROOF00.JPG').rgb.astype(float)
+Image.fromarray(np.uint8(orig)).save(A/'KZROOF1.png')
+# Use native highlights and shadows, shifting only palette to cool slate.
+lum=(orig[:,:,0]*.30+orig[:,:,1]*.59+orig[:,:,2]*.11)
+t=np.clip((lum-lum.min())/(lum.max()-lum.min()),0,1)
+slate=np.array([21,34,61])*(1-t[:,:,None])+np.array([139,193,220])*t[:,:,None]
+Image.fromarray(np.uint8(slate)).save(A/'KZROOF2.png')
+# old source no longer used
+roof=textures.decode(source.read('MPROOF00.JPG'),'MPROOF00.JPG').rgb.astype(float)
+lum=roof.mean(2);t=(lum-lum.min())/max(1.,lum.max()-lum.min());rgb=np.array([39,49,59])*(1-t[:,:,None])+np.array([115,141,151])*t[:,:,None];pass
+(P/'town-new.SRF').write_bytes(new)
+print('Room geometry:',len(b.v),len(b.uv),'triangles',sum(map(len,b.t)),'original area',abs(area([tuple(before.verts[v,:2]/256) for v,_ in before.walls])),'new outline',area(boundary),'objects',len(objects),'minimap',len(room.minimap))
+print('Shops',shop_centers,'NPCs',npcpos)

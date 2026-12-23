@@ -1,4 +1,4 @@
-name: Town identity and real shop validation
+name: Sculpted town architecture and real shop validation
 on:
   push:
     branches: [lote-69-town-identity]
@@ -20,9 +20,7 @@ jobs:
           python-version: '3.12'
       - name: Prepare validated native game tools
         working-directory: npc-tool/tools/asset-pipeline
-        run: |
-          bash setup.sh engine
-          python -m pip install scipy==1.15.2
+        run: bash setup.sh engine
       - name: Build real game with town-only gate visual and private shop driver
         run: |
           python lote-69-town-identity/qa_shop.py npc-tool/tools/asset-pipeline/native/npc_play.h
@@ -55,7 +53,7 @@ jobs:
           assert p['plays_the_same'] is False and p['collision_cells_changed'] > 0
           assert all(p['campaigns'][k].startswith('PASS 32 generated maps') for k in ('before','after'))
           PY
-          python "$CLI" preview TOWN000 town-refine-results/details --source "$after" --size 960 --camera plaza=-10,-28,35,-10,3,3 --camera castle=43,20,35,61,57,12 --camera overview=0,-180,185,0,5,0 --camera general=-8,-27,26,-8,-61,10 --camera smith=-42,-10,23,-58,-37,8 --camera armour=48,-17,29,38,-51,11 --camera magic=-34,8,36,-63,15,19 --camera inn=-10,31,26,-7,59,12 --camera cottage=28,5,27,58,9,10 > town-refine-results/details.json
+          python "$CLI" preview TOWN000 town-refine-results/details --source "$after" --size 960 --camera plaza=-10,-28,35,-10,3,3 --camera castle=43,20,35,61,57,12 --camera overview=0,-180,185,0,5,0 --camera general=-8,-20,29,-8,-61,15 --camera smith=-36,-5,29,-58,-37,13 --camera armour=48,-8,33,38,-51,17 --camera magic=-25,9,37,-63,15,22 --camera inn=-12,22,30,-7,59,18 --camera cottage=19,4,29,58,9,14 > town-refine-results/details.json
       - name: Open and purchase at each existing map shop
         run: |
           python lote-69-town-identity/make_shop_tests.py npc-tool/tools/asset-pipeline/native/play.txt town-refine-results/scripts
@@ -68,6 +66,23 @@ jobs:
           mkdir -p town-refine-results
           git rev-parse HEAD > town-refine-results/COMMIT.txt
           cp ../town-refine-build/build.log town-refine-results/build.log || true
+      - name: Collect compact native PNG samples
+        if: always()
+        run: |
+          mkdir -p town-whimsy-views
+          cp town-refine-results/COMMIT.txt town-whimsy-views
+          cp town-refine-results/{details.json,geometry.log} town-whimsy-views || true
+          cp town-refine-results/details/TOWN000-game-*.png town-whimsy-views || true
+          for i in 0 1 2 3; do
+            f=$(find town-refine-results/shop-$i -name 'play.log' -o -name '*.log' | head -1)
+            if [ -n "$f" ]; then cp "$f" town-whimsy-views/shop-$i.log; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: town-whimsy-views
+          path: town-whimsy-views
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
