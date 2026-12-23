@@ -52,7 +52,7 @@ class B:
   for i,(x,y) in enumerate(p):
    x2,y2=p[(i+1)%len(p)]
    self.quad(side,(x,y,z0),(x2,y2,z0),(x2,y2,z1),(x,y,z1))
-  if cap and len(p)>=4 and all((p[(i+1)%len(p)][0]-p[i][0])*(p[(i+2)%len(p)][1]-p[(i+1)%len(p)][1])-(p[(i+1)%len(p)][1]-p[i][1])*(p[(i+2)%len(p)][0]-p[(i+1)%len(p)][0])>0 for i in range(len(p))):
+  if cap and len(p)>=3 and all((p[(i+1)%len(p)][0]-p[i][0])*(p[(i+2)%len(p)][1]-p[(i+1)%len(p)][1])-(p[(i+1)%len(p)][1]-p[i][1])*(p[(i+2)%len(p)][0]-p[(i+1)%len(p)][0])>0 for i in range(len(p))):
    # Convex planar caps use the minimum n-2 triangles; exact boundary
    # and world UV preserved (no center vertex). Includes cylindrical rims.
    q=[(x,y,z1) for x,y in p]
@@ -2699,7 +2699,7 @@ def farm_leaf(X,Y,Z,a,R,H,w):
  p=(X,Y,Z);q=(X+vx*R*.52+nx*w,Y+vy*R*.52+ny*w,Z+H*.76)
  c=(X+vx*R*.60,Y+vy*R*.60,Z+H);r=(X+vx*R*.52-nx*w,Y+vy*R*.52-ny*w,Z+H*.76)
  tip=(X+vx*R,Y+vy*R,Z+H*.38)
- for pts in ((p,q,c),(p,c,r),(q,tip,c),(c,tip,r)):
+ for pts in ((p,q,tip),(p,tip,r)):
   uv=[(.12,.91),(.50,.16),(.88,.66)]
   b.tri(28,pts,uv);b.tri(28,pts[::-1],uv[::-1])
 # Four substantial crop rows, a fifth left fallow for visibly worked soil.
@@ -2726,11 +2726,53 @@ for X,Y in ((47,-12.6),(54,-12.6),(62,-12.6),(70.6,-10),(70.6,0),(70.6,10.5),(47
  farm_post(X,Y)
 for a,c in [((47,-12.6),(54,-12.6)),((54,-12.6),(62,-12.6)),((62,-12.6),(70.6,-10)),((70.6,-10),(70.6,0)),((70.6,0),(70.6,10.5)),((70.6,10.5),(70.6,13.6)),((47,13.6),(53,13.6)),((63,13.6),(70.6,13.6))]:
  farm_rail(a,c)
+# Native cartoony farm materials: sample the same approved smith oak
+# and steel atlas, with an opaque dark backing and an inset front face.
+farm_ink=(3.5/256,3.5/256)
+def farm_panel(pts,kind='wood',edge=.085):
+ ps=np.array(pts,float);centre=ps.mean(axis=0)
+ n=np.cross(ps[1]-ps[0],ps[2]-ps[0]);n/=np.linalg.norm(n)
+ # A black edge of real world thickness, independent of distance/texture.
+ spans=[np.linalg.norm(ps[(i+1)%4]-ps[i]) for i in range(4)]
+ f=min(.26,max(.025,edge/max(.18,min(spans))));inner=centre+(ps-centre)*(1-2*f)+n*.018
+ b.quad(3,*[tuple(p) for p in ps],[farm_ink]*4)
+ if kind=='steel':uv=[(.52,.52),(.72,.52),(.72,.72),(.52,.72)]
+ elif kind=='floor':uv=[(.52,.03),(.97,.03),(.97,.47),(.52,.47)]
+ else:uv=[(.03,.03),(.47,.03),(.47,.47),(.03,.47)]
+ b.quad(3,*[tuple(p) for p in inner],uv)
+def farm_box(x0,y0,x1,y1,z0,z1,kind='wood',edge=.065,solid=True):
+ # Keep exact previous solid collision; visible surfaces sit just outside it.
+ if solid:b.box(x0,y0,x1,y1,z0,z1,16,16)
+ E=.019
+ farm_panel([(x0-E,y1,z0),(x0-E,y0,z0),(x0-E,y0,z1),(x0-E,y1,z1)],kind,edge)
+ farm_panel([(x1+E,y0,z0),(x1+E,y1,z0),(x1+E,y1,z1),(x1+E,y0,z1)],kind,edge)
+ farm_panel([(x0,y0-E,z0),(x1,y0-E,z0),(x1,y0-E,z1),(x0,y0-E,z1)],kind,edge)
+ farm_panel([(x1,y1+E,z0),(x0,y1+E,z0),(x0,y1+E,z1),(x1,y1+E,z1)],kind,edge)
+ farm_panel([(x0,y0,z1+E),(x1,y0,z1+E),(x1,y1,z1+E),(x0,y1,z1+E)],kind,edge)
+def farm_line(A,C,r=.09):
+ A=np.array(A,float);C=np.array(C,float);v=C-A;v/=np.linalg.norm(v)
+ ref=np.array([0.,0.,1.]) if abs(v[2])<.85 else np.array([1.,0.,0.])
+ q=np.cross(v,ref);q=q/np.linalg.norm(q)*r;u=np.cross(v,q)
+ ring=[q,u,-q,-u]
+ for j in range(4):
+  k=(j+1)%4;b.quad(3,tuple(A+ring[j]),tuple(C+ring[j]),tuple(C+ring[k]),tuple(A+ring[k]),[farm_ink]*4)
 # Farm storehouse. Wooden plank walls, substantial stone footings and one
 # slightly uneven gable; its closed door faces the working yard and avenue.
 X0,X1,Y0,Y1=61.5,70.1,17.0,28.0;H=6.8;R=(Y0+Y1)*.5+.40
 b.box(X0-.40,Y0-.40,X1+.40,Y1+.40,0,.46,4,5)
 b.box(X0,Y0,X1,Y1,.46,H,16,16)
+# Upright overlapping timber boards, heavy inked joints around every panel,
+# darker and less saturated than breakable crates.
+for j in range(7):
+ a=Y0+(Y1-Y0)*j/7;c=Y0+(Y1-Y0)*(j+1)/7
+ farm_panel([(X0-.022,c,.46),(X0-.022,a,.46),(X0-.022,a,H),(X0-.022,c,H)],edge=.065)
+ farm_panel([(X1+.022,a,.46),(X1+.022,c,.46),(X1+.022,c,H),(X1+.022,a,H)],edge=.065)
+for j in range(6):
+ a=X0+(X1-X0)*j/6;c=X0+(X1-X0)*(j+1)/6
+ farm_panel([(a,Y0-.022,.46),(c,Y0-.022,.46),(c,Y0-.022,H),(a,Y0-.022,H)],edge=.065)
+ farm_panel([(c,Y1+.022,.46),(a,Y1+.022,.46),(a,Y1+.022,H),(c,Y1+.022,H)],edge=.065)
+for X in (X0-.14,X1+.14):
+ for Y in (Y0-.14,Y1+.14):farm_line((X,Y,.44),(X,Y,H+.01),.13)
 for X in (X0-.15,X1-.10):
  for Y in (Y0-.12,Y1-.15):b.box(X-.13,Y-.13,X+.16,Y+.15,.46,H+.12,29,29)
 # West and east gables connect directly to both roof slopes.
@@ -2740,11 +2782,17 @@ for X in (X0,X1):
 for xlow,xhigh in ((X0-.65,X1+.65),):
  b.quad(19,(xlow,Y0-.63,H-.14),(xhigh,Y0-.63,H-.14),(xhigh,R,H+3.16),(xlow,R,H+3.16),[(0,0),(1,0),(1,1),(0,1)])
  b.quad(19,(xlow,R,H+3.16),(xhigh,R,H+3.16),(xhigh,Y1+.66,H-.14),(xlow,Y1+.66,H-.14),[(0,0),(1,0),(1,1),(0,1)])
+# Bold brown-black roof edges and connected fascia.
+for X in (X0-.65,X1+.65):
+ for Y in (Y0-.63,Y1+.66):farm_line((X,Y,H-.14),(X,R,H+3.16),.11)
+for Y in (Y0-.63,Y1+.66):farm_line((X0-.65,Y,H-.14),(X1+.65,Y,H-.14),.11)
+farm_line((X0-.65,R,H+3.16),(X1+.65,R,H+3.16),.085)
 # Broad timber door with frame and diagonal brace; no fake enterable hole.
 D=22.1
-b.quad(29,(X0-.04,D-1.52,.46),(X0-.04,D-1.52,4.25),(X0-.04,D+1.52,4.25),(X0-.04,D+1.52,.46),[(0,1),(0,0),(1,0),(1,1)])
-for Y in (D-1.60,D+1.60):b.box(X0-.21,Y-.14,X0+.10,Y+.14,.44,4.43,16,16)
-for Z in (.55,2.0,4.22):b.box(X0-.24,D-1.65,X0-.09,D+1.65,Z,Z+.19,16,16)
+farm_panel([(X0-.075,D+1.52,.46),(X0-.075,D-1.52,.46),(X0-.075,D-1.52,4.25),(X0-.075,D+1.52,4.25)],edge=.14)
+for Y in (D-.75,D,D+.75):farm_line((X0-.10,Y,.65),(X0-.10,Y,4.15),.041)
+for Y in (D-1.60,D+1.60):farm_box(X0-.21,Y-.14,X0+.10,Y+.14,.44,4.43,edge=.047,solid=False)
+for Z in (.55,2.0,4.22):farm_box(X0-.24,D-1.65,X0-.09,D+1.65,Z,Z+.19,edge=.035,solid=False)
 b.quad(16,(X0-.255,D-1.40,.68),(X0-.255,D-1.40,1.06),(X0-.255,D+1.40,3.90),(X0-.255,D+1.40,3.52))
 b.box(X0-.38,D+.94,X0-.19,D+1.22,2.03,2.36,4,5)
 # A real small shaded window in the side wall; separate thick timber frame.
@@ -2753,19 +2801,20 @@ for X in (63.8,67.2):b.box(X-.14,Y0-.20,X+.14,Y0+.06,2.9,5.02,29,29)
 for Z in (2.88,4.86):b.box(63.66,Y0-.20,67.34,Y0+.06,Z,Z+.17,29,29)
 # Farm cart, box with planked walls, two visible solid spoked wheels,
 # axle and handles, muted wood distinct from breakable golden crates.
-cx,cy=53.5,18.5
-b.box(cx-1.37,cy-2.2,cx+1.37,cy+1.8,1.06,1.34,16,26)
-for X in (cx-1.37,cx+1.13):b.box(X,cy-2.20,X+.24,cy+1.80,1.34,2.45,16,16)
-for Y in (cy-2.2,cy+1.57):b.box(cx-1.13,Y,cx+1.13,Y+.23,1.34,2.45,16,16)
-for X in (cx-.72,cx+.72):b.box(X-.13,cy-3.8,X+.13,cy-2.12,.79,1.08,16,16)
+cx,cy=53.5,17.0
+farm_box(cx-1.37,cy-2.2,cx+1.37,cy+1.8,1.06,1.34,'floor',.07)
+for X in (cx-1.37,cx+1.13):farm_box(X,cy-2.20,X+.24,cy+1.80,1.34,2.45,edge=.075)
+for Y in (cy-2.2,cy+1.57):farm_box(cx-1.13,Y,cx+1.13,Y+.23,1.34,2.45,edge=.075)
+for X in (cx-.72,cx+.72):farm_box(X-.13,cy-3.8,X+.13,cy-2.12,.79,1.08,edge=.04,solid=False)
 b.box(cx-1.58,cy-.16,cx+1.58,cy+.16,.94,1.18,29,29)
 for sg in (-1,1):
  X=cx+sg*1.52;Z=1.02
  def wheel(r,a,dx=0):return (X+dx,cy+r*math.cos(a),Z+r*math.sin(a))
  for j in range(10):
   a=j*math.tau/10;c=(j+1)*math.tau/10
-  b.quad(29,wheel(1.08,a,sg*.13),wheel(1.08,c,sg*.13),wheel(.77,c,sg*.13),wheel(.77,a,sg*.13))
-  b.quad(29,wheel(1.08,a,sg*.13),wheel(1.08,a,-sg*.13),wheel(1.08,c,-sg*.13),wheel(1.08,c,sg*.13))
+  b.quad(3,wheel(1.08,a,sg*.13),wheel(1.08,c,sg*.13),wheel(.77,c,sg*.13),wheel(.77,a,sg*.13),[farm_ink]*4)
+  b.quad(3,wheel(1.0,a,sg*.15),wheel(1.0,c,sg*.15),wheel(.84,c,sg*.15),wheel(.84,a,sg*.15),[(.07,.08),(.43,.08),(.43,.43),(.07,.43)])
+  b.quad(3,wheel(1.08,a,sg*.13),wheel(1.08,a,-sg*.13),wheel(1.08,c,-sg*.13),wheel(1.08,c,sg*.13),[farm_ink]*4)
   b.quad(29,wheel(.77,a,-sg*.13),wheel(.77,c,-sg*.13),wheel(1.08,c,-sg*.13),wheel(1.08,a,-sg*.13))
  for j in range(4):
   a=j*math.tau/4;d=.12
@@ -2779,14 +2828,14 @@ def farm_rod(A,C,r,s=29):
  for j in range(6):
   a=j*math.tau/6;c=(j+1)*math.tau/6
   e=r*(v1*math.cos(a)+v2*math.sin(a));f=r*(v1*math.cos(c)+v2*math.sin(c))
-  b.quad(s,tuple(A+e),tuple(A+f),tuple(C+f),tuple(C+e))
+  farm_panel([tuple(A+e),tuple(A+f),tuple(C+f),tuple(C+e)],edge=.035)
 for j,Y in enumerate((18.4,19.55,20.7)):
  farm_rod((60.15,Y,.65),(61.3,Y,3.9),.115)
  # metal tool heads use a muted grey native stone sample, with geometry
  # that reads as separate spade, hoe and rake silhouettes in the engine.
- b.box(59.93,Y-(.36 if j!=1 else .49),60.26,Y+(.36 if j!=1 else .49),.22,.88 if j==0 else .48,4,5)
+ farm_box(59.93,Y-(.36 if j!=1 else .49),60.26,Y+(.36 if j!=1 else .49),.22,.88 if j==0 else .48,'steel',.06,False)
  if j==2:
-  for q in (-.29,0,.29):b.box(59.78,Y+q-.055,59.97,Y+q+.055,.05,.34,4,5)
+  for q in (-.29,0,.29):farm_box(59.78,Y+q-.055,59.97,Y+q+.055,.05,.34,'steel',.025,False)
 # Native castle plank artwork, individual irregular boards and dark seams.
 # Solid platform collision and attached drawn planks using smith atlas.
 b.box(-51,47,-45,60,-.55,.36,16,26)
@@ -2845,12 +2894,15 @@ path((39,0),(39,46),mid-normal*14,mid)
 # Quiet narrow garden/lake promenade, not a major arterial road.
 path((-8,29),(-30,29),(-48,47))
 def pathwidth(k):return 2.45 if k>=len(paths)-2 else 5.0
+# Gravel workyard lane connects the public avenue to the shed's actual door.
+farm_lane=[(39,19.8),(47,19.8),(52,20.1),(61.50,20.1),(61.50,24.0),(52,24.0),(47,23.3),(39,23.3)]
 def groundslot(p):
  if abs(p[0])<22 and abs(p[1])<17:return 27
  # Main streets and the narrow footpath use the same hand-painted setts.
  # The lake path is intentionally half the width of major streets.
  if any(distseg(p,a,c)<pathwidth(k) for k,(a,c) in enumerate(paths)):return 10
  if any(distseg(p,a,c)<pathwidth(k)+.70 for k,(a,c) in enumerate(paths)):return 7
+ if inside(p,farm_lane):return 7
  if inside(p,farmland):return 12
  if lake_radius(p)<1.23:return 12
  return 8
@@ -2878,10 +2930,11 @@ for k,(a,c) in enumerate(paths):
     if inside(q,boundary) and lake_radius(q)>=1.23:points.append(tuple(q))
 # Weld farm boundary into the actual terrain triangulation; no raised
 # overlay or separate rectangular boxes. Every small patch shares vertices.
-for i,A in enumerate(farmland):
- C=np.array(farmland[(i+1)%len(farmland)],float);A=np.array(A,float)
- n=max(1,int(np.linalg.norm(C-A)/2.0))
- for j in range(n+1):points.append(tuple(A+(C-A)*j/n))
+for poly in (farmland,farm_lane):
+ for i,A in enumerate(poly):
+  C=np.array(poly[(i+1)%len(poly)],float);A=np.array(A,float)
+  n=max(1,int(np.linalg.norm(C-A)/2.0))
+  for j in range(n+1):points.append(tuple(A+(C-A)*j/n))
 points=np.unique(np.round(points,4),axis=0)
 tri=Delaunay(points)
 def permitted(p):
