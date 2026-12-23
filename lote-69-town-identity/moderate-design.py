@@ -1158,6 +1158,90 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    glass_faces.append([t(L+.08,Y0+.24,z0+.14),t(R-.08,Y0+.24,z0+.14),t(R-.08,Y0+.24,z1-.14),t(L+.08,Y0+.24,z1-.14)])
    material([(L+.19,Y0+.26,z1-.39),(L+.40,Y0+.26,z1-.39),(L+.86,Y0+.26,z1-1.20),(L+.67,Y0+.26,z1-1.20)],'glassGlint')
    material([(R-.55,Y0+.26,z0+.18),(R-.36,Y0+.26,z0+.18),(R-.18,Y0+.26,z0+.52),(R-.18,Y0+.26,z0+.88)],'glassGlint')
+  # Small leatherworker's service yard on the same side as existing stock.
+  # The door, two displays, shop trigger and walkable forecourt stay clear.
+  # Ground is continuous around the existing crate, with separate paving
+  # sections (no coplanar overlapping surfaces).
+  boxloc(-13.30,-2.95,-9.10,3.0,0,.28,11,7)
+  boxloc(-14.05,10.25,-9.10,17.0,0,.28,11,7)
+  # Decorative, non-breakable merchant handcart: chunky muted native wood,
+  # fully modeled rims, axle, four spokes, plank boards and two tow handles.
+  C=-11.72;D=12.85;Z=.29
+  def board(x0,y0,x1,y1,z0,z1):
+   timberbox(x0,y0,x1,y1,z0,z1)
+   for Y in (y0,y1):contour([(x0,Y,z0),(x1,Y,z0),(x1,Y,z1),(x0,Y,z1)],.064,True)
+   for X in (x0,x1):contour([(X,y0,z0),(X,y1,z0),(X,y1,z1),(X,y0,z1)],.064,True)
+  # Low invisible volume prevents walking through the cart; separate
+  # drawing material on every decorative piece avoids extra collision.
+  boxloc(C-1.28,D-1.63,C+1.28,D+1.72,Z,2.23,1,1)
+  board(C-1.12,D-1.8,C+1.12,D+1.65,1.12,1.38)
+  for X in (C-1.15,C+.90):
+   for j in range(2):
+    a=1.40+j*.39;board(X,D-1.83,X+.25,D+1.72,a,a+.35)
+   for U in (D-1.53,D+1.43):
+    board(X-.10,U-.10,X+.35,U+.13,1.06,2.23)
+  for U in (D-1.83,D+1.46):
+   for j in range(2):
+    a=1.40+j*.39;board(C-.91,U,C+.91,U+.25,a,a+.35)
+  # Shafts extend forward to the carrying end, supported by a short stand.
+  for X in (C-.71,C+.71):
+   board(X-.09,D+1.60,X+.09,D+3.31,.92,1.16)
+  board(C-.95,D+2.70,C-.77,D+2.91,Z,.98)
+  board(C-.94,D-.25,C+.94,D+.10,.92,1.19)
+  # Real three-dimensional radial tire, wooden rim and hub. Two wheel
+  # faces rather than a flat billboard, with strong graphite contour.
+  for sg in (-1,1):
+   Q=C+sg*1.38;wc=D-.03;zc=Z+1.08
+   for k in range(12):
+    a=math.tau*k/12;c=math.tau*(k+1)/12
+    def wh(X,r,v):return (X,wc+r*math.cos(v),zc+r*math.sin(v))
+    P=wh(Q+sg*.13,1.08,a);R=wh(Q+sg*.13,1.08,c)
+    P0=wh(Q+sg*.13,.75,a);R0=wh(Q+sg*.13,.75,c)
+    wood([P,R,R0,P0]);dark([P,wh(Q-sg*.15,1.08,a),wh(Q-sg*.15,1.08,c),R])
+    inkline(P,R,.075);inkline(P0,R0,.065)
+   for k in range(6):
+    a=math.tau*k/6;X=Q+sg*.14
+    # wide rectangular spoke with dark silhouette and wood face
+    A=(X,wc+math.cos(a)*.18,zc+math.sin(a)*.18)
+    B=(X,wc+math.cos(a)*.79,zc+math.sin(a)*.79)
+    nx=-math.sin(a)*.105;nz=math.cos(a)*.105
+    dark([(X,A[1]+nx*1.4,A[2]+nz*1.4),(X,B[1]+nx*1.4,B[2]+nz*1.4),(X,B[1]-nx*1.4,B[2]-nz*1.4),(X,A[1]-nx*1.4,A[2]-nz*1.4)])
+    u=X+sg*.035
+    wood([(u,A[1]+nx,A[2]+nz),(u,B[1]+nx,B[2]+nz),(u,B[1]-nx,B[2]-nz),(u,A[1]-nx,A[2]-nz)])
+   board(Q-.20,wc-.25,Q+.20,wc+.25,zc-.24,zc+.24)
+  # Two tied rolls of leather in the cart, actual polygonal cylinders,
+  # dark ends and straps. Quiet browns remain distinct from loot crates.
+  for k,(U,V,R) in enumerate([(D-1.05,D+.31,.39),(D+.43,D+1.25,.46)]):
+   X=C+(-.32 if k==0 else .38);H=2.12
+   for j in range(10):
+    a=math.tau*j/10;c=math.tau*(j+1)/10
+    def p(y,v,r=R):return (X+r*math.cos(v),y,H+r*math.sin(v))
+    material([p(U,a),p(U,c),p(V,c),p(V,a)],'leather' if k==0 else 'leatherLight')
+    for y in (U,V):
+     triangle([(X,y,H),p(y,a),p(y,c)],'leatherLight');inkline(p(y,a),p(y,c),.05)
+    for y in (U+(V-U)*.30,U+(V-U)*.70):
+     dark([p(y-.075,a,R+.025),p(y-.075,c,R+.025),p(y+.075,c,R+.025),p(y+.075,a,R+.025)])
+  # A leather drying rack near the shop wall, behind the crate. The
+  # irregular flared silhouettes make the trade recognizable at game scale.
+  ry=1.55;X0=-12.86;X1=-9.51
+  for X in (X0,X1):
+   board(X-.13,ry-.16,X+.13,ry+.16,Z,4.67)
+   board(X-.23,ry-.48,X+.23,ry+.48,Z,.52)
+  board(X0-.18,ry-.17,X1+.18,ry+.18,4.36,4.65)
+  for cx,kind,scale in [(-12.05,'leatherLight',.94),(-10.45,'leather',.82)]:
+   # A stylized whole hide, curved with little 3D depth; tanned colour
+   # rather than fur, and deliberately asymmetrical feet and shoulder.
+   coords=[(-.34,4.33),(-.66,3.94),(-.38,3.57),(-.67,2.99),(-.54,2.25),(-.71,1.52),(-.28,1.72),(0,1.40),(.32,1.82),(.72,1.58),(.50,2.39),(.66,3.05),(.36,3.52),(.66,3.95),(.28,4.33)]
+   pts=[(cx+a*scale,ry+.25+.08*math.cos(a*3),4.33-(4.33-z)*scale) for a,z in coords]
+   center=(cx,ry+.39,2.92)
+   for a,c in zip(pts,pts[1:]+pts[:1]):triangle([center,a,c],kind)
+   contour(pts,.055,True)
+   for X in (cx-.20,cx+.20):
+    inkline((X,ry+.18,4.52),(X,ry+.32,4.21),.052)
+   # Simple inked fold/crease line, not a repeated square texture.
+   inkline((cx-.22,ry+.401,3.76),(cx-.12,ry+.401,3.22),.034)
+   inkline((cx+.15,ry+.401,3.13),(cx+.25,ry+.401,2.54),.034)
+  # The existing real crate stays on its own patch in between these props.
   # No icon plaque. Native display characters are appended later, after
   # every original room object, leaving all published IDs unchanged.
   # Remap the new wood triangles into the same original smith wood tile,
@@ -1200,7 +1284,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    p=np.array(b.v[a],float)/256;q=np.array(b.v[c],float)/256;axis=(q-p)/L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.85 else np.array([1.,0.,0.]);U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U);r=.112;ring=[U*r,V*r,-U*r,-V*r]
    for j in range(4):
     k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
-  assert (x,y)==(38,-51) and all(24.5<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
+  assert (x,y)==(38,-51) and all(23.8<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
   print('Armour guild native outlines',min(len(strokes),160))
   shop_centers[2]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
