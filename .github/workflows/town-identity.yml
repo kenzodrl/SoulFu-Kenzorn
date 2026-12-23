@@ -20,7 +20,9 @@ jobs:
           python-version: '3.12'
       - name: Prepare validated native game tools
         working-directory: npc-tool/tools/asset-pipeline
-        run: bash setup.sh engine
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy==1.15.3'
       - name: Build real game with town-only gate visual and private shop driver
         run: |
           python lote-69-town-identity/qa_shop.py npc-tool/tools/asset-pipeline/native/npc_play.h
@@ -28,6 +30,7 @@ jobs:
           python tools/asset-pipeline/native/build.py ../town-refine-build
       - name: Apply map-tool revision and check exact objects, roads and collision
         run: |
+          set -e -o pipefail
           mkdir -p town-refine-results
           CLI=npc-tool/tools/asset-pipeline/sfassets.py
           base=../town-refine-build/source-tree/datafile.sdf
@@ -40,6 +43,7 @@ jobs:
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify.py "$base" ../town-refine-stage/datafile.sdf | tee town-refine-results/geometry.log
       - name: Generate moderate roof geometry with welded wall joins
         run: |
+          set -e -o pipefail
           CLI=npc-tool/tools/asset-pipeline/sfassets.py
           base=../town-refine-build/source-tree/datafile.sdf
           prior=../town-refine-stage/datafile.sdf
