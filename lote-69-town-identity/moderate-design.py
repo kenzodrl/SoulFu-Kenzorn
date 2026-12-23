@@ -2701,7 +2701,10 @@ def farm_leaf(X,Y,Z,a,R,H,w):
  tip=(X+vx*R,Y+vy*R,Z+H*.38)
  for pts in ((p,q,tip),(p,tip,r)):
   uv=[(.12,.91),(.50,.16),(.88,.66)]
-  b.tri(28,pts,uv);b.tri(28,pts[::-1],uv[::-1])
+  # Camera is always above the ground; omit invisible leaf underside
+  # while keeping the exact same upper silhouette, ink and foliage texture.
+  if area([p[:2] for p in pts])<0:pts=pts[::-1];uv=uv[::-1]
+  b.tri(28,pts,uv)
 # Four substantial crop rows, a fifth left fallow for visibly worked soil.
 # Spacing is wide enough to walk between them, crops stay purely decorative.
 for k,X in enumerate((49.1,53.5,57.8,62.1)):
