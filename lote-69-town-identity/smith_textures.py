@@ -1,8 +1,10 @@
 """Four new unique texture tiles for the smith residence; originals untouched."""
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFilter
+from sfpipe import sdf,textures
 import random, math, sys
 P=Path(sys.argv[1]);P.mkdir(exist_ok=True);N=256
+source=sdf.open_source(sys.argv[2])
 def clamp(a):return max(0,min(255,int(a)))
 def color(rgb,d=0):return tuple(clamp(c+d) for c in rgb)
 def grain(im,amount,seed):
@@ -44,19 +46,16 @@ def roof():
    d.line([(x+6,y+20),(x+31,y+20)],fill=color(c,5),width=1)
  grain(im,3,351);im.save(P/'KZSMROOF.JPG',quality=96,subsampling=0)
 def timber():
- # One continuous oak beam texture, not a collection of small planks.
- rng=random.Random(473);im=Image.new('RGB',(N,N),(79,58,43));d=ImageDraw.Draw(im)
- for x in range(N):
-  c=color((80,59,43),int(6*math.sin(x*.042)+3*math.sin(x*.15)))
-  d.line([(x,0),(x,255)],fill=c)
- for k in range(30):
-  x=rng.randint(3,253);phase=rng.random()*6.28
-  c=color((80,59,43),rng.randint(-13,12));w=1 if k%4 else 2
-  d.line([(x+int(2.2*math.sin(y*.022+phase)+1.2*math.sin(y*.05+phase)),y) for y in range(0,N,3)],fill=c,width=w)
- # One subtle knot and its broad longitudinal grain, no plank joints.
- for r in (5,9,12):
-  d.ellipse((176-r//2,128-r,176+r//2,128+r),outline=(66,47,35),width=1)
- grain(im,2,474);ImageDraw.Draw(im).rectangle((0,0,8,8),fill=(7,9,9))
+ # Copy the actual isolated, one-piece timber from original HOUSE00's native
+ # hand-painted atlas. Original file stays untouched, new asset restricted to smith.
+ orig=Image.fromarray(textures.decode(source.read('MPHSMD00.JPG'),'MPHSMD00.JPG').rgb)
+ # The left upright is a complete beam with tonal edge lines/rivets. Keep the grain
+ # and the original brush style, with colour slightly muted vs destructible crates.
+ beam=orig.crop((76,46,91,138)).resize((N,N),Image.Resampling.BICUBIC)
+ import numpy as np
+ arr=np.array(beam,float);l=arr.mean(axis=2,keepdims=True);arr=arr*.83+l*.17
+ arr=np.uint8(np.clip(arr*.93,0,255));im=Image.fromarray(arr)
+ ImageDraw.Draw(im).rectangle((0,0,8,8),fill=(7,9,9))
  im.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)
 masonry('KZSMBASE',(105,109,100),201)
 masonry('KZSMFORG',(91,75,64),218,True)

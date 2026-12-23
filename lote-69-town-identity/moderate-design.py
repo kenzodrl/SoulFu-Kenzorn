@@ -152,10 +152,21 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   mid=(dx0+dx1)/2;zbase=.32;lower=7.0;upper=14.6
   ink=(3.5/256,3.5/256)
   def inkface(pts):b.quad(3,*[t(*q) for q in pts],[ink]*4)
-  # Existing patio retained exactly, preventing changes to shop approach.
-  boxloc(-w/2-3,-d/2-2,w/2+3,d/2+8,0,.32,4,7)
-  # Deliberate stock strip on the side, users may walk freely around it.
+  # A distinct approach, workshop deck, foundation skirt and side stock pad.
+  # Existing true terrain remains beneath every decorative platform.
+  boxloc(-15.8,-11.85,3.2,11.95,0,.32,11,7)
+  boxloc(3.2,-10.9,15.35,10.75,0,.32,11,26)
   boxloc(15.7,-12.0,19.2,7.5,0,.32,11,7)
+  # Uneven edged entrance paving, aligned with door and actual exterior counter.
+  path=[(-10.15,11.65),(-2.5,11.65),(-1.55,14.35),(3.6,14.8),(10.8,14.25),(13.2,17.2),(11.75,19.25),(3.0,19.25),(-3.65,17.7),(-9.85,15.9)]
+  b.prism([t(*q,0)[:2] for q in path],0,.30,11,7)
+  # Short, visible flagstone step at the original black door, not an entrance to the interior.
+  boxloc(mid-3.15,dy1+.28,mid+3.15,dy1+2.35,.30,.45,11,7)
+  # A few small flat stones and dirt joints form a purposeful walk-up path.
+  for sx,sy,sw,sd in [(-7.6,14.0,2.3,1.4),(-4.9,14.8,2.5,1.25),(-2.0,16.1,2.45,1.25),(.9,17.35,2.5,1.35),(3.8,17.7,2.4,1.3),(7.2,17.5,2.3,1.35)]:
+   # exactly at walkable grade; tiny bevel gives depth but no obstacle
+   fp=[(sx-sw/2+.2,sy-sd/2),(sx+sw/2-.19,sy-sd/2+.09),(sx+sw/2,sy+.31),(sx+sw/2-.26,sy+sd/2),(sx-sw/2+.12,sy+sd/2)]
+   b.prism([t(*q,0)[:2] for q in fp],.30,.37,11,7)
   # Stone foundation lower storey, open toward a deliberately black sealed door.
   door0=mid-2.55;door1=mid+2.55
   for a,c in [((dx0,dy0),(dx1,dy0)),((dx0,dy1),(dx0,dy0)),((dx1,dy0),(dx1,dy1)),((dx1,dy1),(door1,dy1)),((door0,dy1),(dx0,dy1))]:
@@ -171,6 +182,13 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   for n in range(1,len(ring)-1):
    pts=[(q[0],q[1]-.5,q[2]) for q in (ring[0],ring[n+1],ring[n])]
    b.tri(9,[t(*pt) for pt in pts],[door_uv]*3)
+  # Continuous black backing behind the shaped arch covers every side gap,
+  # including the upper corners. The old unenterable door cannot show sky/grass.
+  backx0=door0-.12;backx1=door1+.12;backy0=dy1-.92;backy1=dy1-.67
+  sq=[(backx0,backy0),(backx1,backy0),(backx1,backy1),(backx0,backy1)]
+  for j in range(4):
+   p=sq[j];q=sq[(j+1)%4];b.quad(9,t(*p,zbase),t(*q,zbase),t(*q,lower),t(*p,lower),[door_uv]*4)
+  b.quad(9,*[t(*p,lower) for p in sq],[door_uv]*4)
   # Stone voussoirs around arched top and doorway jambs in the original dark masonry.
   def arch(cx,cy,r,zbase,width):
    for j in range(8):
@@ -185,7 +203,11 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   ux0,ux1=dx0-1.14,dx1+.75;uy0,uy1=dy0-.65,dy1+.78
   boxloc(ux0,uy0,ux1,uy1,lower-.46,lower+.33,3,3)
   for a,c in [((ux0,uy0),(ux1,uy0)),((ux0,uy1),(ux0,uy0)),((ux1,uy0),(ux1,uy1)),((ux1,uy1),(ux0,uy1))]:
-   quad(18,(*a,lower+.33),(*c,lower+.33),(*c,upper),(*a,upper))
+   # Original house atlas white plaster, as requested. Only this smith
+   # face uses the sample; no texture from another model is replaced.
+   # The timber on top frames the original painted shading.
+   qs=[(*a,lower+.33),(*c,lower+.33),(*c,upper),(*a,upper)]
+   b.quad(9,*[t(*q) for q in qs],[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
   # Corner posts, eaves and horizontal sill band; not flat painted lines.
   for xx in (ux0,ux1):
    for yy in (uy0,uy1):
@@ -217,8 +239,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    beamplane((a,z),(c,hz),lambda u,v,depth:(xx+depth,u,v),side,width)
   # Both walls use the same sparse timber grammar: a continuous sill,
   # eave beam, corner and centre posts, and one long brace in each outer bay.
-  def framework(draw,lo,hi,midpoint,windowcenters,side):
-   low=lower+.42;high=upper-.40;sill=9.0;lintel=12.63
+  def framework(draw,lo,hi,midpoint,windowcenters,side,sill=9.0,lintel=12.63):
+   low=lower+.42;high=upper-.40
    L=lo+.42;R=hi-.42
    edges=[windowcenters[0]-1.90,windowcenters[0]+1.90,windowcenters[1]-1.90,windowcenters[1]+1.90]
    for X in [L,midpoint,R]:draw(X,low,X,high,side,.78)
@@ -244,10 +266,14 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   for side in (-1,1):
    xx=ux1+.10 if side==1 else ux0-.10
    windows=(-5.7,4.7)
+   # East facade overlooks the covered forge. Lift the sill above the
+   # canopy ridge (max 12.1) so every pane is visible and physically clear.
+   sill=12.37 if side==1 else 9.0
+   lintel=14.09 if side==1 else 12.63
    for wy in windows:
-    q=[(xx,wy-1.68,9.05),(xx,wy+1.68,9.05),(xx,wy+1.68,12.60),(xx,wy-1.68,12.60)]
+    q=[(xx,wy-1.68,sill+.06),(xx,wy+1.68,sill+.06),(xx,wy+1.68,lintel-.05),(xx,wy-1.68,lintel-.05)]
     quad(17,*q);quad(17,*q[::-1])
-   framework(sidebrace,uy0,uy1,(uy0+uy1)/2,windows,side)
+   framework(sidebrace,uy0,uy1,(uy0+uy1)/2,windows,side,sill,lintel)
   # Jettied upper floor rests on real projecting curved knee brackets.
   # The bottom ends are embedded in the stone wall, not hanging in front of it.
   for xx in (dx0+.75,dx1-.75):
@@ -342,8 +368,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Low rear stone wall under the canopy; front and right remain open.
   boxloc(wx0,wy0,wx1,wy0+.80,.32,7.7,11,11)
   for xx in (wx0+.32,wx1-.32):
-   for yy in (wy0+.35,wy1-.35):boxloc(xx-.36,yy-.36,xx+.36,yy+.36,.32,eave,3,3)
-  boxloc(wx0-.28,wy1-.33,wx1+.28,wy1+.33,eave-.38,eave+.15,3,3)
+   for yy in (wy0+.35,wy1-.35):boxloc(xx-.36,yy-.36,xx+.36,yy+.36,.32,eave-.55,3,3)
+  boxloc(wx0-.28,wy1-.33,wx1+.28,wy1+.33,eave-1.0,eave-.48,3,3)
   boxloc(wx0-.28,wy0-.33,wx1+.28,wy0+.33,eave-.38,eave+.15,3,3)
   # Canopy ridge runs parallel to front; close roof shell, place visible fascia.
   canopyY=[wy0-1.1,wy0+1.8,(wy0+wy1)/2,wy1-2,wy1+1.05]
@@ -356,7 +382,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     quad(3,*[(u,v,z-.13) for u,v,z in pts[::-1]])
   # Bent oak knee braces supporting the porch; curved profile rather than pure rectangles.
   for xx,sg in ((wx0+.32,1),(wx1-.32,-1)):
-   path=[(xx,eave-3.0),(xx+sg*.55,eave-1.55),(xx+sg*1.6,eave-.55),(xx+sg*2.5,eave-.3)]
+   path=[(xx,eave-3.2),(xx+sg*.55,eave-1.9),(xx+sg*1.6,eave-1.05),(xx+sg*2.5,eave-.68)]
    for (u,z),(v,k) in zip(path,path[1:]):
     quad(3,(u,wy1-.40,z),(v,wy1-.40,k),(v,wy1-.40,k-.44),(u,wy1-.40,z-.44))
     quad(3,(v,wy1-.12,k),(u,wy1-.12,z),(u,wy1-.12,z-.44),(v,wy1-.12,k-.44))
