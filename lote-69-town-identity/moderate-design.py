@@ -1629,7 +1629,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    b.quad(9,*[t(*q) for q in pts[::-1]],[door_uv]*4)
   def plasterface(pts):
    b.quad(9,*[t(*q) for q in pts],[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
-  def woodface(pts):
+  def woodface(pts,two=True):
    # Existing exclusive smith timber quadrant, hand-painted grain. The
    # face is inked with a real narrow perimeter and no floating overlays.
    p=[np.array(q,float) for q in pts]
@@ -1638,19 +1638,22 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    def at(a,c):return tuple((1-a)*(1-c)*p[0]+a*(1-c)*p[1]+a*c*p[2]+(1-a)*c*p[3])
    inner=[at(fu,fv),at(1-fu,fv),at(1-fu,1-fv),at(fu,1-fv)]
    for k in range(4):
-    n=(k+1)%4;ink([tuple(p[k]),tuple(p[n]),inner[n],inner[k]])
+    n=(k+1)%4;edge=[tuple(p[k]),tuple(p[n]),inner[n],inner[k]]
+    if two:ink(edge)
+    else:b.quad(9,*[t(*v) for v in edge],[door_uv]*4)
    # Orient the long-axis grain along the longest face dimension.
    uv=[(.04,.04),(.48,.04),(.48,.48),(.04,.48)]
    if U>V:uv=[(.04,.04),(.04,.48),(.48,.48),(.48,.04)]
-   b.quad(3,*[t(*q) for q in inner],uv);b.quad(3,*[t(*q) for q in inner[::-1]],uv[::-1])
+   b.quad(3,*[t(*q) for q in inner],uv)
+   if two:b.quad(3,*[t(*q) for q in inner[::-1]],uv[::-1])
   def woodbox(x0,y0,x1,y1,z0,z1):
    # Native collision body plus a separately inked opaque skin.
    boxloc(x0,y0,x1,y1,z0,z1,16,16)
    e=.025
    p=[(x0-e,y0-e),(x1+e,y0-e),(x1+e,y1+e),(x0-e,y1+e)]
    for j in range(4):
-    a,c=p[j],p[(j+1)%4];woodface([(*a,z0),(*c,z0),(*c,z1+e),(*a,z1+e)])
-   woodface([(*a,z1+e) for a in p])
+    a,c=p[j],p[(j+1)%4];woodface([(*a,z0),(*c,z0),(*c,z1+e),(*a,z1+e)],False)
+   woodface([(*a,z1+e) for a in p],False)
   def post(X,Y,z0,z1,r=.34):
    woodbox(X-r,Y-r,X+r,Y+r,z0,z1)
   def rim(a,c,Y,z0,z1):
@@ -2552,7 +2555,7 @@ for group in room.groups:
  # Recruitment marker is ground-level, original item/menu proximity route.
  # Native pet shop uses its standard elevated collision trigger.
  for typ,X,Z in [(14,-1.4,.94),(15,-12.6,9.24)]:
-  group.append(srf.Thing(b'PSHOP.RUN'.ljust(13,b'\0'),0xf0|typ,2,128,(round(X*256),round(45.8*256),round(Z*256))))
+  group.append(srf.Thing(b'PSHOP.RUN'.ljust(13,b'\0'),0xf0|typ,2,128,(round(X*256),round(44.6*256),round(Z*256))))
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.
 # New links avoid lake and buildings; door 03/07 still at same offsets.
