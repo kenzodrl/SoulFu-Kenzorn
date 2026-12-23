@@ -1,4 +1,7 @@
-.PHONY: data
+.PHONY: data languages
+
+# LAN assets are intentionally checked in; regenerate only explicitly.
+languages: $(LANFILES)
 
 SDP = sdp/sdp
 SLC = slc/slc
@@ -13,13 +16,13 @@ LANFILES = $(patsubst language/%.txt,$(DATADIR)/%.LAN, $(LANTXT))
 SCRIPTSRC = $(wildcard $(DATADIR)/*.SRC)
 SCRIPTRUN = $(SCRIPTSRC:.SRC=.RUN)
 
-DATAEXT = DAT DDD JPG MUS OGG PCX SRC SRF TXT
-DATADEP = $(foreach ext,$(DATAEXT),$(wildcard $(DATADIR)/*.$(ext))) $(LANFILES) $(SCRIPTRUN)
+DATAEXT = DAT DDD JPG MUS OGG PCX SRC SRF TXT LAN
+DATADEP = $(foreach ext,$(DATAEXT),$(wildcard $(DATADIR)/*.$(ext))) $(SCRIPTRUN)
 
 data: $(DATAFILE)
 
 clean:
-	rm -rf $(TARGET) $(TARGET).exe $(DATAFILE) $(LANFILES) $(SCRIPTRUN) resource.res
+	rm -rf $(TARGET) $(TARGET).exe $(DATAFILE) $(SCRIPTRUN) resource.res
 
 # TBD: ssc should compile only things that changed since last build
 $(DATAFILE): $(DATADEP) | $(SDP)

@@ -3,59 +3,8 @@ name: Windows 64-bit build
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - lote-28-collector-guardian
-      - lote-29-quick-refill
-      - lote-30-class-baseline
-      - 'lote-30-fast-*'
-      - lote-30-targeted-classes
-      - lote-30-gnome-candidate
-      # The verified branch runs full QA before publishing the portable download.
-      - lote-30-gnome-verified
-      - lote-31-inventory-economy
-      - lote-31-armor-compare
-      - qa-armor-readability
-      - qa-weapon-comparison
-      - qa-gnome-bazooka-crates
-      - qa-item-tooltip-layout
-      - qa-recruit-board
-      - qa-v0315-unified
-      - qa-priest-v0319
-      - qa-priest-loadout
-      - qa-priest-paladin-hud
-      - lote-35-elf-bow-dex
-      - lote-36-gnome-bands-collector
-      - fix/elf-tame-dex
-      - lote-37-druid-foundation
-      - lote-38-wildshape-pilot
-      - lote-39-wildshape-motion
-      - lote-40-wildshape-wheel
-      - lote-41-wildshape-bear
-      - fix/druid-landing-swipe
-      - lote-42-druid-retro-bear
-      - lote-43-druid-polish
-      - lote-44-druid-complete
-      - lote-45-strength-ranged
-      - lote-46-item-id-expansion
-      - lote-48-menu-inventory-navigation
-      - integration/v0.37.1
-      - lote-51-sniper-tuning
-      - lote-55-bear-visual
-      - lote-57-druid-ornaments
-      - integration/v0.37.9
-      - integration/v0.38.1-stable
-      - fix/death-preserve-level
-      - integration/v0.38.5-hunger
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-
-  pull_request:
-    branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    branches: [migration/consolidated-v0.38.5]
+    paths-ignore: ['docs/**', '**/*.md']
 
 permissions:
   contents: read
@@ -75,208 +24,22 @@ jobs:
       - name: Checkout project configuration
         uses: actions/checkout@v4
 
-      - name: Checkout original SoulFu source and tools
-        run: |
-          git clone https://github.com/soulfu-dev/soulfu.git source-tree
-          cd source-tree
-          git checkout ac6840327d61d279305f12a135e84678626677c8
-          git submodule update --init --depth 1 ssc sdp slc s3mc sbca mus2xm
+      - name: Stage checked-in canonical game sources
+        run: python3 build/stage.py source-tree
 
       - name: Install cross-compilation dependencies
-        timeout-minutes: 28
+        timeout-minutes: 35
         run: |
           set -euo pipefail
-          packages=(gcc-mingw-w64-x86-64 cmake imagemagick wget zip autoconf libtool make)
-          # Retry downloads only. Never interrupt dpkg to start another installer.
-          fetch_packages() {
-            local attempt
-            for attempt in 1 2; do
-              if sudo timeout -k 10s 360s apt-get -o Acquire::Retries=1 \
-                -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 "$@"; then
-                return 0
-              fi
-              echo "::warning::Package download failed on attempt $attempt"
-            done
-            return 1
-          }
-          fetch_packages update
-          fetch_packages -y --download-only --no-install-recommends install "${packages[@]}"
-          sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l \
-            apt-get -y --no-download --no-install-recommends install "${packages[@]}"
-
-      - name: Apply SoulFu Kenzorn gameplay improvements
-        run: |
-          set -euo pipefail
-          base64 -d patches/kenzorn-gameplay.patch.gz.b64 | gzip -dc > /tmp/kenzorn-gameplay.patch
-          git -C source-tree apply --check /tmp/kenzorn-gameplay.patch
-          git -C source-tree apply /tmp/kenzorn-gameplay.patch
-          git -C source-tree apply --unidiff-zero --check ../patches/kenzorn-helpers.patch
-          git -C source-tree apply --unidiff-zero ../patches/kenzorn-helpers.patch
-          echo 'Kenzorn gameplay and helper-command patches applied successfully.'
-
-      - name: Apply SoulFu Kenzorn Lote 3 gameplay refinements
-        run: |
-          set -euo pipefail
-          git -C source-tree apply --unidiff-zero --check ../patches/kenzorn-lote3.patch
-          git -C source-tree apply --unidiff-zero ../patches/kenzorn-lote3.patch
-          echo 'Kenzorn Lote 3 patch applied successfully.'
-
-      - name: Apply SoulFu Kenzorn Lote 4 AI combat fix
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-
-          path = Path("source-tree/datadir/CSQUIRE.SRC")
-          text = path.read_text()
-
-          anchor = "// Do not rush without a shield..."
-          if text.count(anchor) != 1:
-              raise SystemExit(f"Lote 4 aborted: expected one shield-rule anchor, found {text.count(anchor)}.")
-
-          start = text.index(anchor)
-          end = text.find("\n", start)
-          if end < 0:
-              end = len(text)
-          block_end = text.find("\n\n", start)
-          if block_end < 0:
-              block_end = min(len(text), start + 500)
-          block = text[start:block_end]
-
-          candidates = [line for line in block.splitlines()
-                        if "self.aistate" in line and "STANDARD_AISTATE_ATTACK_FOLLOW" in line]
-          if len(candidates) != 1:
-              raise SystemExit("Lote 4 aborted: expected exactly one Apprentice state line below shield rule; found " + str(len(candidates)) + ". Block: " + repr(block))
-
-          old_line = candidates[0]
-          if "self.aistate = STANDARD_AISTATE_ATTACK_FOLLOW" in old_line:
-              print("Lote 4 Apprentice shield-rule assignment already correct; no edit needed.")
-          elif "self.aistate == STANDARD_AISTATE_ATTACK_FOLLOW" in old_line:
-              new_line = old_line.replace("==", "=", 1)
-              text = text.replace(old_line, new_line, 1)
-              if text.count(new_line) != 1:
-                  raise SystemExit("Lote 4 verification failed: corrected assignment is not unique.")
-              path.write_text(text)
-              print("Lote 4 Apprentice shield-rule state assignment applied and verified.")
-          else:
-              raise SystemExit("Lote 4 aborted: unexpected Apprentice state line: " + repr(old_line))
-          PY
-
-      - name: Apply SoulFu Kenzorn Lote 5 stability fix
-        run: |
-          set -euo pipefail
-          git -C source-tree apply --check ../patches/kenzorn-lote5.patch
-          git -C source-tree apply ../patches/kenzorn-lote5.patch
-          grep -nF 'main_window_data[i]+j' source-tree/source/object.c
-          echo 'Kenzorn Lote 5 window-memory initialization fix applied and verified against both window data loops.'
-
-      - name: Apply and test Lote 6 stabilization
-        run: |
-          set -euo pipefail
-          python3 lote-6/stabilize.py source-tree/datadir
-          python3 lote-6/tests.py source-tree/datadir
-          grep -F 'SoulFu: Kenzorn v0.6.2' source-tree/datadir/WMAIN.SRC
-
-      - name: Test native persistence and wire it into the engine
-        run: |
-          set -euo pipefail
-          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined native-save/test_store.c -o "$RUNNER_TEMP/storage"
-          (cd "$RUNNER_TEMP" && ./storage)
-          python3 native-save/apply.py source-tree
-          python3 lote-15-camera/defaults.py source-tree/datadir
-          python3 lote-8/companions.py source-tree/datadir
-          python3 lote-8/tests.py source-tree/datadir
-          python3 lote-9/special.py source-tree/datadir
-          python3 lote-10/controls.py source-tree
-          python3 lote-15-camera/preset.py source-tree/datadir
-          python3 lote-11/pilot.py source-tree
-          python3 lote-12/creatures.py source-tree/datadir
-          python3 lote-12/tests.py source-tree/datadir
-          python3 lote-13/map.py source-tree
-          python3 lote-13/test.py source-tree
-          python3 lote-14/books.py source-tree/datadir
-          python3 lote-15/trade.py source-tree/datadir
-          python3 lote-15/tests.py source-tree/datadir
-          python3 lote-15-balance/apply.py source-tree
-          python3 lote-15-balance/check.py source-tree/datadir
-          python3 lote-15-town/apply.py source-tree/datadir
-          python3 lote-16/mix.py source-tree
-          python3 lote-16/scores.py source-tree/datadir
-          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-28/test_collect.c -lm -o "$RUNNER_TEMP/collector"
-          "$RUNNER_TEMP/collector"
-          python3 lote-18/apply.py source-tree
-          python3 lote-19/progress.py source-tree
-          python3 lote-19/models.py source-tree
-          g++ -std=c++17 -O2 -Wall -Wextra -Werror lote-21/icons.cpp -o "$RUNNER_TEMP/forge-icons"
-          "$RUNNER_TEMP/forge-icons" source-tree/datadir
-          python3 lote-21/fit.py source-tree
-          bash lote-21/bounds.sh source-tree
-          g++ -std=c++17 -O2 -Wall -Wextra -Werror lote-22/art.cpp -o "$RUNNER_TEMP/dial"
-          "$RUNNER_TEMP/dial" source-tree/datadir
-          python3 lote-22/apply.py source-tree
-          python3 lote-23/apply.py source-tree
-          python3 lote-25/defense.py source-tree
-          python3 lote-30/tune_gnome.py source-tree
-          python3 lote-31/inventory.py source-tree/datadir
-          python3 lote-35-elf/bows.py source-tree
-          python3 lote-35-elf/wildwood.py source-tree
-          python3 lote-35-elf/wildwood_art.py source-tree
-          python3 lote-35-elf/wildwood_loot_test.py source-tree
-          python3 lote-31/compare.py source-tree/datadir
-          python3 lote-32-recruit/apply.py source-tree/datadir
-          python3 lote-33-mana/apply.py source-tree/datadir
-          python3 lote-34-priest/apply.py source-tree
-          python3 lote-26/apply.py source-tree
-          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-26/graph_test.c -o "$RUNNER_TEMP/keys"
-          "$RUNNER_TEMP/keys"
-          python3 lote-27/apply.py source-tree
-          python3 lote-34-wheel/apply.py source-tree
-          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-34-wheel/gesture_test.c -lm -o "$RUNNER_TEMP/priest-wheel"
-          "$RUNNER_TEMP/priest-wheel"
-          python3 lote-34-support/apply.py source-tree
-          python3 lote-35-tame/apply.py source-tree
-          python3 lote-37-druid/apply.py source-tree
-          python3 lote-38-wildshape/apply.py source-tree
-          python3 lote-45-strength-ranged/apply.py source-tree
-          python3 lote-46-item-ids/limit_before.py source-tree
-          python3 lote-46-item-ids/apply.py source-tree
-          python3 lote-46-item-ids/audit.py source-tree
-          python3 lote-47-throw-feedback/apply.py source-tree
-          python3 lote-49-targeting/apply.py source-tree
-          python3 lote-51-sniper/apply.py source-tree
-          python3 lote-48-menu-navigation/apply.py source-tree
-          python3 lote-59-highscore-bounds/apply.py source-tree
-
-          python3 lote-54-split-screen/apply.py source-tree
-          python3 lote-70-split-minimap/apply.py source-tree
-          gcc -std=c11 -O2 -Wall -Wextra -Werror lote-70-split-minimap/minimap_test.c -lm -o "$RUNNER_TEMP/split-minimap"
-          "$RUNNER_TEMP/split-minimap"
-          python3 lote-71-death/apply.py source-tree
-          python3 lote-72-xp/apply.py source-tree
-          python3 lote-73-hunger/apply.py source-tree
-          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -I source-tree/source lote-71-death/test.c -o "$RUNNER_TEMP/death-xp"
-          "$RUNNER_TEMP/death-xp"
-          python3 lote-65-druid-shadow/apply.py source-tree
-          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-54-split-screen/split_test.c -o "$RUNNER_TEMP/split-screen"
-          "$RUNNER_TEMP/split-screen"
-          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-48-menu-navigation/nav_test.c -lm -o "$RUNNER_TEMP/menu-nav"
-          "$RUNNER_TEMP/menu-nav"
-          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-46-item-ids/items_test.c -o "$RUNNER_TEMP/item-ids"
-          "$RUNNER_TEMP/item-ids"
-          gcc -std=c11 -O2 -Wall -Wextra -Werror lote-38-wildshape/form_test.c -o "$RUNNER_TEMP/wildshape"
-          "$RUNNER_TEMP/wildshape"
-          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-34-support/buffs_test.c -o "$RUNNER_TEMP/priest-buffs"
-          "$RUNNER_TEMP/priest-buffs"
-          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-35-tame/rules_test.c -o "$RUNNER_TEMP/elf-tame-rules"
-          "$RUNNER_TEMP/elf-tame-rules"
-          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-27/light_test.c -o "$RUNNER_TEMP/regions"
-          "$RUNNER_TEMP/regions"
-          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=undefined lote-22/test.c -lm -o "$RUNNER_TEMP/test-wheel"
-          "$RUNNER_TEMP/test-wheel"
-          python3 lote-19/test.py source-tree
-          gcc -Wall -Wextra -Werror lote-11/test_light.c -o "$RUNNER_TEMP/light"
-          "$RUNNER_TEMP/light"
-          python3 lote-6/tests.py source-tree/datadir
+          packages=(gcc-mingw-w64-x86-64-posix)
+          for entry in 'cmake:cmake' 'convert:imagemagick' 'wget:wget' 'zip:zip' 'autoconf:autoconf' 'libtoolize:libtool' 'make:make'; do
+            tool=${entry%%:*}; package=${entry#*:}
+            if ! command -v "$tool" >/dev/null; then packages+=("$package"); fi
+          done
+          sudo sed -i -E 's@https?://azure.archive.ubuntu.com/ubuntu@https://archive.ubuntu.com/ubuntu@g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list 2>/dev/null || true
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 update
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=90 -o Acquire::https::Timeout=90 -y --download-only --no-install-recommends install "${packages[@]}"
+          sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get -y --no-download --no-install-recommends install "${packages[@]}"
 
       - name: Cache pinned Windows build dependencies
         id: sdk
@@ -292,21 +55,6 @@ jobs:
         working-directory: source-tree
         run: bash packaging/setup_win64_sysroot.sh
 
-      - name: Make script compilation a single grouped target
-        working-directory: source-tree
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('common.mk')
-          s = p.read_text()
-          old = '$(SCRIPTRUN): $(SCRIPTSRC) | $(SSC)'
-          new = '$(SCRIPTRUN) &: $(SCRIPTSRC) | $(SSC)'
-          if old not in s:
-              raise SystemExit('Expected script rule not found in common.mk')
-          p.write_text(s.replace(old, new, 1))
-          PY
-
       - name: Build Windows executable and game data
         working-directory: source-tree
         run: |
@@ -320,8 +68,8 @@ jobs:
             test -s "datadir/$name.RUN"
           done
 
-      - name: Rebuild native menu and test packaged scripts
-        run: bash qa/menu.sh
+      - name: Validate directly compiled canonical data against stable reference
+        run: bash build/validate.sh source-tree
 
       - name: Assemble portable package
         working-directory: source-tree
@@ -486,14 +234,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE' }}
-          path: source-tree/SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE' }}
+          path: source-tree/SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -520,13 +268,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
           if ((Get-Content game/VERSION -Raw).Trim() -ne '0.38.5') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
@@ -680,11 +428,11 @@ jobs:
             endgame/VERSION
           if-no-files-found: warn
       - name: Verify items above ID 255 through inventory, shop, loot and saves
-        if: ${{ (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'integration/v0.38.5-hunger')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning') }}
+        if: ${{ (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -ItemFocusOnly
       - name: Retain high item evidence
-        if: ${{ always() && ((github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'integration/v0.38.5-hunger')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
+        if: ${{ always() && ((github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
         uses: actions/upload-artifact@v4
         with:
           name: item-ids
@@ -694,7 +442,7 @@ jobs:
             item-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Verify ninth class creation and reload
-        if: ${{ ((github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'integration/v0.38.5-hunger')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
+        if: ${{ ((github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -DruidFocusOnly
       - name: Run integrated gameplay, saves, camera, text and mixer checks
@@ -719,13 +467,13 @@ jobs:
   windows-navigation:
     name: Drive menus and inventory without a mouse
     needs: windows-portable
-    if: ${{ (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'integration/v0.38.5-hunger')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    if: ${{ (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE' }}
           path: package
       - uses: actions/checkout@v4
         with:
@@ -738,7 +486,7 @@ jobs:
       - name: Unpack game and test driver
         shell: pwsh
         run: |
-          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip -DestinationPath game
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run every navigation script
         shell: pwsh
@@ -759,13 +507,13 @@ jobs:
   windows-split-screen:
     name: Split Screen for two, three and four players
     needs: windows-portable
-    if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'integration/v0.38.5-hunger')) || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable') || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable') || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE' }}
           path: package
       - uses: actions/checkout@v4
         with:
@@ -778,7 +526,7 @@ jobs:
       - name: Unpack game and test driver
         shell: pwsh
         run: |
-          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip -DestinationPath game
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run the Split Screen scripts and compare the simulations
         shell: pwsh

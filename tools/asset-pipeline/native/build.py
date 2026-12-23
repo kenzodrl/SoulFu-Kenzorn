@@ -4,8 +4,7 @@
     python3 native/build.py OUT [--original] [--upstream FOLDER]
 
 OUT/source-tree gets the patched game: datadir, datafile.sdf, soulfu,
-sfpreview, and sfplay, the game with the test driver of qa/nav.h (see play.py). The patch steps are read from .github/workflows/windows-build.yml,
-so this never becomes a second list of patches to maintain. Nothing is written
+sfpreview, and sfplay, the game with the test driver of qa/nav.h (see play.py). Canonical engine and data source are staged directly from the repository. Nothing is written
 outside OUT, except the temporary file that one of those steps puts in /tmp.
 """
 import argparse
@@ -151,37 +150,23 @@ def main():
     if REPO == out or (out.exists() and any(out.iterdir())):
         sys.exit(f'{out}: choose a new or empty folder')
     out.mkdir(parents=True, exist_ok=True)
-    found = steps(REPO / '.github/workflows/windows-build.yml')
-    names = [s['name'] for s in found]
-    for name in (FETCH, FIRST, GROUPED, MENU):
-        if name not in names:
-            sys.exit(f'windows-build.yml has no step "{name}" any more')
-
     subprocess.run(f'git -C "{REPO}" ls-files -z | '
                    f'tar -C "{REPO}" --null -T - -c | tar -C "{out}" -x',
                    shell=True, check=True)
-    fetch = found[names.index(FETCH)]
-    if args.upstream:
-        pin = re.search(r'git checkout ([0-9a-f]{40})', fetch['run'])[1]
-        subprocess.run(['cp', '-a', args.upstream, tree], check=True)
-        sh(f'git reset -q --hard {pin}; git clean -qfdx', tree, log)
-    else:
-        sh(fetch['run'], out, log)
-    temp = out / 'temp'
-    temp.mkdir()
-    todo = found[names.index(FIRST):names.index(GROUPED)]
     if args.original:
-        todo = []
-    for step in todo + [found[names.index(GROUPED)]]:
-        if step['run'] and step['name'] not in SKIP:
-            print(step['name'], flush=True)
-            sh(step['run'], out / step['cwd'], log, RUNNER_TEMP=str(temp))
-    print('Compile', flush=True)
-    sh('make soulfu data', tree, log)
-    if not args.original:
-        print(MENU, flush=True)
-        step = found[names.index(MENU)]
-        sh(step['run'], out / step['cwd'], log, RUNNER_TEMP=str(temp))
+        # Original benchmark is separate, never a Kenzorn build prerequisite.
+        pin='ac6840327d61d279305f12a135e84678626677c8'
+        if args.upstream:
+            subprocess.run(['cp','-a',args.upstream,tree],check=True)
+            sh(f'git reset -q --hard {pin}; git clean -qfdx',tree,log)
+        else:
+            sh('git clone https://github.com/soulfu-dev/soulfu.git source-tree; '
+               f'cd source-tree; git checkout {pin}; '
+               'git submodule update --init --depth 1 ssc sdp slc s3mc sbca mus2xm',out,log)
+    else:
+        subprocess.run([sys.executable,str(REPO/'build/stage.py'),str(tree)],check=True)
+    print('Compile canonical game source',flush=True)
+    sh('make soulfu data',tree,log)
     add_preview(tree, log)
     if not args.original:
         add_play(tree, log)

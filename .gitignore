@@ -1,0 +1,17 @@
+# Build outputs, never the canonical source or game assets
+/source-tree/
+/soulfu
+/soulfu.exe
+/datafile.sdf
+/resource.res
+/datadir/*.RUN
+/ssc/ssc
+/sdp/sdp
+/slc/slc
+/s3mc/s3mc
+/sbca/sbca
+*.o
+*.obj
+*.pyc
+__pycache__/
+*.zip

@@ -1,43 +1,16 @@
 # SoulFu: Kenzorn
 
-Projeto pessoal independente de preservação, correção e aprimoramento do jogo SoulFu.
+Projeto independente de preservação e aprimoramento do SoulFu original, dirigido por Kenzo Luckmann. SoulFu original criado por Aaron Bishop; base comunitária SoulFu: Back From The Dead.
 
-## Objetivos
-- Preservar a identidade visual e a jogabilidade clássica.
-- Corrigir problemas identificados no código e nos scripts.
-- Recuperar e concluir conteúdos previstos no TODO original, quando tecnicamente viável.
-- Preparar uma compilação nativa para Windows 11, distribuída em pacote portátil.
+## Desenvolvimento direto
+O motor está em `source/`; scripts e recursos reais do jogo em `datadir/`. Edite esses arquivos diretamente, não crie um novo script de substituição para cada mudança. Os compiladores e empacotadores originais são mantidos em diretórios próprios (`ssc/`, `sdp/`, etc.), com suas licenças. Kenzorn Studio e o pipeline de assets permanecem em `tools/`; os testes estão em `qa/`.
 
-## Créditos
-- **Direção de SoulFu: Kenzorn:** Kenzo Luckmann.
-- **Criação do SoulFu original:** Aaron Bishop.
-- **Base comunitária:** colaboradores de SoulFu: Back From The Dead.
+- Linux (dependências SDL2, SDL2_net, Ogg, Vorbis, JPEG e OpenGL): `make all`.
+- Windows x64 via MinGW, após preparar as bibliotecas: `bash packaging/setup_win64_sysroot.sh`, `make -f Makefile.mingw64`.
+- A CI cria um checkout de compilação isolado a partir dos arquivos reais, sem clonar o motor para aplicar patches.
+- Bytecode `*.RUN`, datafile.sdf e executáveis são gerados, não são fontes.
 
-## Relação com o projeto original
-Este repositório é independente. O repositório original de SoulFu é tratado apenas como fonte de referência; nenhuma alteração será publicada nele.
+### Migração da v0.38.5
+O manifesto `docs/CONSOLIDATED-V0385-BASELINE.sha256` registra cada arquivo da versão estável já validada. A compilação canônica é submetida aos mesmos testes antes de ser considerada equivalente. `migration/` contém somente a materialização histórica da base, não faz parte da compilação normal. Os lotes antigos são mantidos para referência e compatibilidade dos testes até a limpeza validada. A nova cidade permanece em sua branch, fora desta consolidação.
 
-## Estado atual
-- **Base de desenvolvimento: `main`**, SoulFu: Kenzorn v0.36.1.
-- Consolidação dos lotes já desenvolvidos, incluindo Priest, Elf, Druid (nona classe), quatro armas de força à distância e expansão dos IDs de itens (0–4095).
-- A expansão foi aprovada na [regressão Windows](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51084783517) e nos testes in-game de Kenzo. Consulte [estado de desenvolvimento](docs/DEVELOPMENT-STATE.md) e [documentação de IDs](docs/ITEM-ID-EXPANSION.md).
-- Ainda não é uma declaração de lançamento 1.0. O recurso de transportar personagens individuais entre campanhas solo e cooperativas permanece adiado.
-
-## Diretrizes
-- Manter cópias de segurança e registrar as alterações.
-- Não substituir recursos originais sem preservar os arquivos de origem.
-- Validar aplicação dos patches, compilação dos scripts e integridade do pacote antes de declarar uma versão pronta para testes.
-- Não declarar comportamento de gameplay como validado apenas com base na compilação.
-- Preservar o motor, os sistemas e os recursos originais sempre que funcionarem; corrigir somente os componentes problemáticos.
-- Não portar ou reimplementar sistemas existentes antes de comprovar que a extensão localizada no código nativo é inviável.
-- Toda melhoria deve incluir verificação de regressão das funções não relacionadas.
-- Novos lotes partem de `main` em branches dedicadas, com PR e testes antes do merge.
-- Uso pessoal; verificar licenças e permissões antes de qualquer redistribuição pública.
-
-
-## Base de código do Lote 4
-A compilação do Lote 4 utiliza o projeto comunitário [SoulFu: Back From The Dead](https://github.com/soulfu-dev/soulfu), fixado no commit `ac6840327d61d279305f12a135e84678626677c8`. Essa base preserva as melhorias comunitárias, incluindo o sistema de salvamento e correções de perda de progresso documentadas no projeto upstream.
-
-
-## Diretriz para a interface de criação de personagem
-O preview deve reutilizar a montagem e o renderizador 3D nativos do SoulFu. A tela original `WSPAWN.SRC` já chama `CPLAYER.ModelSetup()` e desenha o esqueleto, as partes e as animações com `Window3DModel()`. Não substituir esse fluxo por um parser parcial de DDD. Ver [investigação técnica do preview](docs/CHARACTER-PREVIEW-RESEARCH.md).
-
+Os avisos de autoria e licenças originais permanecem aplicáveis; ver `packaging/license.txt`, `qa/NOTICES.txt` e documentos upstream.
