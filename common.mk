@@ -1,7 +1,8 @@
 .PHONY: data languages
 
 # LAN assets are intentionally checked in; regenerate only explicitly.
-languages: $(LANFILES)
+languages: | $(SLC)
+	@for f in $(LANTXT); do $(SLC) --to-lan "$f" -o "$(DATADIR)/$(basename "$f" .txt).LAN" || exit $?; done
 
 SDP = sdp/sdp
 SLC = slc/slc
@@ -21,15 +22,15 @@ DATADEP = $(foreach ext,$(DATAEXT),$(wildcard $(DATADIR)/*.$(ext))) $(SCRIPTRUN)
 
 data: $(DATAFILE)
 
+languages: | $(SLC)
+	@for f in $(LANTXT); do $(SLC) --to-lan "$f" -o "$(DATADIR)/$(basename "$f" .txt).LAN" || exit $?; done
+
 clean:
 	rm -rf $(TARGET) $(TARGET).exe $(DATAFILE) $(SCRIPTRUN) resource.res
 
 # TBD: ssc should compile only things that changed since last build
 $(DATAFILE): $(DATADEP) | $(SDP)
 	$(SDP) -p -n -i $(DATADIR) -o $(DATAFILE)
-
-$(DATADIR)/%.LAN: language/%.txt | $(SLC)
-	$(SLC) --to-lan $< -o $@
 
 $(SCRIPTRUN) &: $(SCRIPTSRC) | $(SSC)
 	$(SSC) -c -i $(DATADIR)

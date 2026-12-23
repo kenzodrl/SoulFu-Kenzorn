@@ -1,0 +1,24 @@
+name: Canonical native build verification
+on:
+  push:
+    branches: [migration/consolidated-v0.38.5]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Linux build dependencies
+        run: bash tools/asset-pipeline/setup.sh engine
+      - name: Build canonical engine and test drivers
+        run: python3 tools/asset-pipeline/native/build.py "$RUNNER_TEMP/canonical-native"
+      - name: Validate data parity
+        run: bash build/validate.sh "$RUNNER_TEMP/canonical-native/source-tree"
+      - name: List active workflows and legacy directories for cleanup
+        run: |
+          git ls-files .github/workflows
+          git ls-files | cut -d/ -f1 | sort | uniq -c
