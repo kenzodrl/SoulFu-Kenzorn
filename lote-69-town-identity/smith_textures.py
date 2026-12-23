@@ -170,29 +170,23 @@ def armour():
   for y in range(64):
    v=int(16*math.sin(y/63*math.pi)-9*y/63);g.line((0,y,63,y),fill=color(c,v))
   return p
- leather=tile((126,79,40));d=ImageDraw.Draw(leather)
- for x in (9,31,52):
-  d.line([(x,1),(x+2,23),(x-1,39),(x+1,63)],fill=(76,46,26),width=2)
-  for y in range(7,60,10):d.line((x+2,y,x+5,y+3),fill=(180,131,73),width=1)
- im.paste(leather,(128,0));im.paste(tile((181,130,77)),(192,0))
- chain=Image.new('RGB',(64,64),(56,67,72));d=ImageDraw.Draw(chain)
- for j in range(8):
-  for i in range(-1,9):
-   x=i*8+(4 if j%2 else 0);y=j*8
-   d.ellipse((x,y,x+9,y+7),outline=(28,34,39),width=2)
-   d.arc((x+1,y+1,x+8,y+6),185,350,fill=(171,183,187),width=2)
- im.paste(chain,(128,64));im.paste(tile((185,195,198)),(192,64))
- sign=Image.new('RGB',(256,128),(102,64,37));d=ImageDraw.Draw(sign)
- d.rounded_rectangle((3,3,252,124),radius=14,fill=(75,45,26),outline=(26,18,13),width=7)
- d.rounded_rectangle((10,10,245,117),radius=9,fill=(141,94,49),outline=(219,171,90),width=3)
+ # Source textures used by CPLAYER.ModelSetup for these exact DDD
+ # pieces. Keep native lighting/material appearance, no invented skin.
+ def native(name,size=(64,64)):
+  return Image.fromarray(textures.decode(source.read(name),name).rgb).convert('RGB').resize(size,Image.Resampling.LANCZOS)
+ im.paste(native('DYELLOW.PCX'),(128,0))
+ im.paste(native('NYELLOW.JPG'),(192,0))
+ # Keep a native steel material available in both mail/metal regions.
+ im.paste(native('STEEL.JPG'),(128,64));im.paste(native('STEEL.JPG'),(192,64))
+ # Actual native armour atlas, with its magenta color-key composited against
+ # a neutral steel substrate for the opaque static shop window representation.
  import numpy as np
- for i,name in enumerate(('=IHELM1.PCX','=IHELM2.PCX')):
-  p=Image.fromarray(textures.decode(source.read(name),name).rgb).convert('RGB').crop((2,2,62,62)).resize((95,95),Image.Resampling.NEAREST)
-  rgb=np.asarray(p);mask=Image.fromarray(np.uint8(~((rgb[:,:,0]>200)&(rgb[:,:,1]<70)&(rgb[:,:,2]>180)))*255)
-  sign.paste(p,(24+i*112,16),mask)
- im.paste(sign.resize((128,128),Image.Resampling.LANCZOS),(0,128))
- blue=tile((39,112,153));d=ImageDraw.Draw(blue);d.line((3,0,3,63),fill=(22,58,84),width=3);d.line((61,0,61,63),fill=(104,182,196),width=2)
- im.paste(blue,(128,128));im.paste(tile((221,171,44)),(192,128));im.paste(Image.new('RGB',(64,64),(9,12,14)),(128,192))
+ ar=np.array(native('=ARMOR.PCX'),dtype=np.uint8);key=(ar[:,:,0]>190)&(ar[:,:,1]<75)&(ar[:,:,2]>145)
+ ar[key]=[96,107,114]
+ im.paste(Image.fromarray(ar),(0,128))
+ im.paste(native('DBLUE.PCX'),(128,128));im.paste(native('GOLD.JPG'),(192,128))
+ im.paste(native('DBLACK.JPG'),(128,192))
+ im.paste(Image.new('RGB',(64,64),(175,212,221)),(192,192))
  im.save(P/'KZARMART.JPG',quality=97,subsampling=0)
 armour()
 # Three independent quadrants of an opaque room-exclusive 512x512 atlas.

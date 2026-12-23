@@ -1041,14 +1041,25 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Paved approach remains linked to original merchant marker. Keep every
   # existing container/merchant and door index exact.
   boxloc(ax0-.65,ay0-.80,ax1+.75,ay1+.60,0,.30,11,7)
+  boxloc(-16.25,3.0,-12.92,10.25,0,.28,11,7)
   paving=[(ax0-.45,ay1+.56),(ax1+.62,ay1+.56),(ax1+.29,18.4),(3.6,19.2),(-4.9,19.2),(ax0-.12,17.5)]
   b.prism([t(*p,0)[:2] for p in paving],0,.24,11,7)
   dl=-2.55;dr=2.55;Zspring=5.5;Ztop=7.05;Y=ay1
   # Heavy stone lower volume with closed side/back walls, and genuine black
   # arched entrance (not traversable; same external shop mechanic).
-  for a,c in [((ax0,ay0),(ax1,ay0)),((ax0,ay1),(ax0,ay0)),((ax1,ay0),(ax1,ay1)),((ax1,ay1),(dr,ay1)),((dl,ay1),(ax0,ay1))]:
+  for a,c in [((ax0,ay0),(ax1,ay0)),((ax0,ay1),(ax0,ay0)),((ax1,ay0),(ax1,ay1))]:
    quad(11,(*a,step),(*c,step),(*c,stonez),(*a,stonez))
    plaster([(*a,stonez),(*c,stonez),(*c,h),(*a,h)])
+  # Actual glazed display alcoves are openings cut into the lower wall.
+  # Keep only piers and lintel/sill where there is a vitrined display.
+  windows=[(-7.65,2.67),(5.36,1.72)]
+  for l,r in [(ax0,-10.32),(-4.98,dl),(dr,3.64),(7.08,ax1)]:
+   quad(11,(l,Y,step),(r,Y,step),(r,Y,stonez),(l,Y,stonez))
+  for cx,half in windows:
+   L=cx-half;R=cx+half
+   quad(11,(L,Y,step),(R,Y,step),(R,Y,.98),(L,Y,.98))
+   quad(11,(L,Y,6.65),(R,Y,6.65),(R,Y,stonez),(L,Y,stonez))
+  plaster([(ax0,Y,stonez),(ax1,Y,stonez),(ax1,Y,h),(ax0,Y,h)])
   backing=[(dl-.16,Y-.78),(dr+.16,Y-.78),(dr+.16,Y-.06),(dl-.16,Y-.06)]
   for j in range(4):
    p=backing[j];q=backing[(j+1)%4];paint(9,[(*p,step),(*q,step),(*q,Ztop),(*p,Ztop)],[door_uv]*4)
@@ -1115,85 +1126,85 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   for k in (0,len(ys)-1):
    for u,v in zip(xs,xs[1:]):
     p=rp(u,k);q=rp(v,k);wood([p,q,(q[0],q[1],q[2]-.32),(p[0],p[1],p[2]-.32)]);inkline(p,q,.11)
-  # Two physically projecting display alcoves, walls are dark behind the
-  # complete armor stands. Stone plinth and stout timber-framed alcove.
-  def niche(cx,Y0,half):
-   # Display is on the street side of wall; no fake enterable opening.
-   dark([(cx-half,Y0+.08,1.02),(cx+half,Y0+.08,1.02),(cx+half,Y0+.08,6.87),(cx-half,Y0+.08,6.87)])
-   boxloc(cx-half-.18,Y0-.09,cx+half+.18,Y0+2.10,.30,.86,11,11)
-   for X in (cx-half,cx+half):
-    timberbox(X-.23,Y0-.08,X+.23,Y0+.39,.88,6.98)
-   timberbox(cx-half-.20,Y0-.12,cx+half+.20,Y0+.54,6.7,7.08)
-   inkline((cx-half,Y0+.13,1.0),(cx-half,Y0+.13,6.93),.12)
-   inkline((cx+half,Y0+.13,1.0),(cx+half,Y0+.13,6.93),.12)
-  # Use broad left and compact right bays, enough room for plated armor silhouettes.
-  niche(-7.65,ay1,2.75);niche(4.95,ay1,2.28)
-  def body(cx,cy,levels,mat,n=8,aspect=.60):
-   rings=[[(cx+rx*math.cos(k*math.tau/n),cy+rx*aspect*math.sin(k*math.tau/n),z) for k in range(n)] for z,rx in levels]
-   for aa,bb in zip(rings,rings[1:]):
-    for j in range(n):
-     k=(j+1)%n;material([aa[j],aa[k],bb[k],bb[j]],mat)
-   for j in range(1,n-1):triangle([rings[-1][0],rings[-1][j],rings[-1][j+1]],mat)
-   return rings
-  def ringink(r,radius=.078):contour(r,radius,True)
-  # Both sets are real 3D decorative display mannequins, based on the
-  # original leather hood/cuirass/pants and chain helm/shirt/lowers icons.
-  def mannequin(cx,cy,chain):
-   mat='chain' if chain else 'leather';accent='blue' if chain else 'leatherLight'
-   timberbox(cx-.72,cy-.43,cx+.72,cy+.43,.88,1.15)
-   # Two separate leg pieces with boots/hem, broad stylized proportions.
-   for X in (cx-.42,cx+.42):
-    leg=body(X,cy,[(1.15,.37),(1.46,.39),(2.18,.39),(2.84,.45)],mat,8,.8)
-    ringink(leg[0]);ringink(leg[-1]);contour([leg[j][2] for j in range(len(leg))],.061)
-    if chain:
-     facing=[(X-.28,cy+.34,1.44),(X+.27,cy+.34,1.44),(X+.32,cy+.40,2.72),(X-.32,cy+.40,2.72)]
-     material(facing,'blue');contour(facing,.075,True)
-    else:inkline((X-.06,cy+.34,1.53),(X-.06,cy+.36,2.62),.066)
-   # shaped cuirass/shirt, waist narrower, broad shoulders.
-   torso=body(cx,cy,[(2.6,.77),(2.95,.77),(3.12,.75),(4.1,1.10),(4.38,1.03),(4.48,.52)],mat,10,.56)
-   for T in (torso[0],torso[2],torso[4],torso[-1]):ringink(T,.091)
-   for k in (0,5):contour([rr[k] for rr in torso],.075)
-   # Short shoulder sleeves, thicker outline and actual trim colors.
-   for sg in (-1,1):
-    X=cx+sg*1.10; sleeve=body(X,cy,[(3.53,.36),(3.80,.43),(4.19,.42)],mat,8,.80)
-    ringink(sleeve[0]);ringink(sleeve[-1])
-   # The front iconic straps/collar visible on each set.
-   U=cy+.635
-   if chain:
-    q=[(cx-.67,U,4.17),(cx+.67,U,4.17),(cx+.42,U,3.58),(cx-.42,U,3.58)]
-    material(q,'blue');contour(q,.080,True)
-    q=[(cx-.77,U-.12,2.95),(cx+.77,U-.12,2.95),(cx+.72,U-.12,3.11),(cx-.72,U-.12,3.11)]
-    material(q,'gold');contour(q,.063,True)
-   else:
-    for sg in (-1,1):
-     q=[(cx+sg*.68,U,4.14),(cx+sg*.45,U,4.22),(cx+sg*.14,U,3.16),(cx+sg*.34,U,3.10)]
-     material(q,'leatherLight');contour(q,.070,True)
-    q=[(cx-.75,U-.05,2.97),(cx+.75,U-.05,2.97),(cx+.74,U-.05,3.17),(cx-.74,U-.05,3.17)]
-    material(q,'leatherLight');contour(q,.075,True)
-   # Head/hood model; deliberately large readable profile, empty dark face.
-   hm=body(cx,cy,[(4.49,.70),(4.73,.77),(5.44,.72),(5.81,.55),(5.99,.25),(6.02,.08)],'steel' if chain else 'leather',10,.80)
-   for r in (hm[0],hm[1],hm[3]):ringink(r,.085)
-   faceY=cy+.64
-   face=[(cx-.48,faceY,4.86),(cx+.48,faceY,4.86),(cx+.47,faceY,5.38),(cx,faceY,5.58),(cx-.47,faceY,5.38)]
-   for j in range(1,len(face)-1):triangle([face[0],face[j],face[j+1]],'dark')
-   contour(face,.10,True)
-   if chain:
-    # Gold brim and a short silver neck guard, blue lining matches actual icon.
-    band=[(cx-.58,faceY+.02,5.39),(cx+.58,faceY+.02,5.39),(cx+.58,faceY+.02,5.53),(cx-.58,faceY+.02,5.53)]
-    material(band,'gold');contour(band,.057,True)
-    q=[(cx-.56,faceY-.04,4.60),(cx+.56,faceY-.04,4.60),(cx+.60,faceY-.04,4.82),(cx-.60,faceY-.04,4.82)]
-    material(q,'chain');contour(q,.070,True)
-   else:
-    # Hood opening rim and leather nose-shaped cap, no human face.
-    contour([(cx-.52,faceY,4.78),(cx-.56,faceY,5.40),(cx,faceY,5.68),(cx+.56,faceY,5.40),(cx+.52,faceY,4.78)],.105)
-  mannequin(-7.65,ay1+1.13,False);mannequin(4.95,ay1+1.13,True)
-  # Display sign: the two original helm icons on a large recognizable oak
-  # plaque, mounted just over the sole entrance, no shield merchandise.
-  sc=0.;Y=ay1+.62;z0=8.40;z1=11.10
-  timberbox(sc-2.65,Y-.18,sc+2.65,Y+.03,z0,z1)
-  material([(sc-2.53,Y+.08,z0+.08),(sc+2.53,Y+.08,z0+.08),(sc+2.53,Y+.08,z1-.08),(sc-2.53,Y+.08,z1-.08)],'sign')
-  contour([(sc-2.63,Y+.035,z0),(sc+2.63,Y+.035,z0),(sc+2.63,Y+.035,z1),(sc-2.63,Y+.035,z1)],.13,True)
-  for X in (-1.75,1.75):inkline((X,ay1+.16,z1+.62),(X,Y,z1),.085)
+  # Real recessed display windows: pale plaster back, wooden floor,
+  # stone jambs, broad window frame and reflective glass edge strokes.
+  # The merchandise is mounted INSIDE the building's external facade.
+  for cx,half in windows:
+   L=cx-half;R=cx+half;Y0=ay1;back=Y0-3.55;z0=.98;z1=6.65
+   plaster([(L,back,z0),(R,back,z0),(R,back,z1),(L,back,z1)])
+   for X in (L,R):
+    plaster([(X,back,z0),(X,Y0,z0),(X,Y0,z1),(X,back,z1)])
+    timberbox(X-.14,Y0-.13,X+.14,Y0+.21,z0,z1)
+   timberbox(L-.14,back,R+.14,Y0+.31,.64,z0)
+   timberbox(L-.14,Y0-.15,R+.14,Y0+.29,z1-.12,z1+.14)
+   # A narrow inset display shelf provides a believable warm neutral stage.
+   timberbox(cx-.86,back+.47,cx+.86,Y0-.60,z0,z0+.22)
+   # Invisible solid window plane uses an existing hidden collision slot;
+   # a transparent impression is formed by restrained pale reflection marks.
+   boxloc(L+.02,Y0-.055,R-.02,Y0+.015,z0,z1,1,1)
+   contour([(L,Y0+.23,z0),(R,Y0+.23,z0),(R,Y0+.23,z1),(L,Y0+.23,z1)],.095,True)
+   # Slim light-blue diagonal glints are confined to upper outside corners,
+   # rather than painting a flat tint over the original armour assets.
+   material([(L+.19,Y0+.24,z1-.39),(L+.40,Y0+.24,z1-.39),(L+1.00,Y0+.24,z1-1.49),(L+.81,Y0+.24,z1-1.49)],'glassGlint')
+   material([(R-.55,Y0+.24,z0+.18),(R-.36,Y0+.24,z0+.18),(R-.18,Y0+.24,z0+.52),(R-.18,Y0+.24,z0+.88)],'glassGlint')
+  # REAL native equipment: CPLAYER.ModelSetup assigns item families 1 and
+  # 2 to model suffixes 0 and 1, respectively. Pose the original DDD meshes
+  # in the game's original PLAYER stand skeleton; no redesigned mannequin.
+  from sfpipe import ddd,rig
+  base=ddd.decode(source.read('PLAYER.DDD'),'PLAYER.DDD')
+  stand=next(f for f in base.frames if f.action==1)
+  bodyshape=base.shapes[stand.base]
+  # Each model's mapped materials follow CPLAYER.SRC's exact layer
+  # assignments; exposed flesh is intentionally omitted on a shop stand.
+  # Actual native environment textures are copied into the private atlas.
+  sets=[
+   (windows[0][0],[
+    ('PLRHELM0', [None,'leather','dark',None]),
+    ('PLRBODY0', [None,'leatherLight','leather',None]),
+    ('PLRLEGS0', ['dark','leather','leatherLight',None]),
+    ('PLRARMS0', [None,'leather','leatherLight',None])]),
+   (windows[1][0],[
+    ('PLRHELM1',[None,'steel','dark',None]),
+    ('PLRBODY1',['blue','steel','chainOverlay',None]),
+    ('PLRLEGS1',['chainOverlay','steel','blue',None]),
+    ('PLRARMS1',[None,'steel','blue',None]),
+    ('PLRFEET0',['chainOverlay','steel','dark',None])])]
+  for cx,models in sets:
+   cy=ay1-1.72;zbase=1.19;factor=1.00
+   # A simple rear support joins the separate genuine wearable mesh pieces.
+   timberbox(cx-.12,cy-.42,cx+.12,cy-.20,zbase,zbase+3.15)
+   for name,materials in models:
+    model=ddd.decode(source.read(name+'.DDD'),name)
+    bind=model.frames[0];shape=model.shapes[bind.base]
+    assert len(shape.verts) and model.unit==base.unit
+    p=rig.pose(shape,bind,stand,bodyshape)*base.unit*factor
+    p[:,0]+=cx;p[:,1]+=cy;p[:,2]+=zbase
+    edges=defaultdict(list)
+    for li,(layer,mat) in enumerate(zip(shape.layers,materials)):
+     if mat is None or not layer.mode or not len(layer.tris):continue
+     for tri in layer.tris:
+      ids=[int(i) for i in tri[:,0]];pp=[tuple(p[k]) for k in ids]
+      normal=np.cross(p[ids[1]]-p[ids[0]],p[ids[2]]-p[ids[0]])
+      length=np.linalg.norm(normal)
+      if length<1e-7:continue
+      normal/=length
+      if layer.flags&ddd.ENVIRO:
+       u=.50+.36*normal[0];v=.50-.36*normal[2]
+       # Static env sample of native texture in the familiar standing pose.
+       uv=[(u,v)]*3
+      else:uv=[tuple(shape.uvs[int(i)]/256) for i in tri[:,1]]
+      triangle(pp,mat,uv)
+      # Preserve silhouettes and physical creases, avoiding every internal
+      # triangles' edge; user requested bold, classic black game lines.
+      for j in range(3):
+       k=(j+1)%3;edges[tuple(sorted((ids[j],ids[k])))].append(normal)
+    for (u,v),ns in edges.items():
+     P=tuple(p[u]);Q=tuple(p[v]);L=np.linalg.norm(p[u]-p[v])
+     if L<.16:continue
+     if len(ns)>1 and all(abs(np.dot(ns[0],n))>.81 for n in ns[1:]):continue
+     inkline(P,Q,.048 if L<.6 else .064)
+    print('Armour display native exact mesh',name,'vertices',len(p),'layer triangles',sum(len(l.tris) for l,m in zip(shape.layers,materials) if m))
+  # No printed icon plaque on entrance: the actual objects identify shop.
   # Remap the new wood triangles into the same original smith wood tile,
   # and new shop artwork into a third quadrant. Explicit ink texel is kept.
   for i in range(start3,len(b.t[3])):
@@ -1203,7 +1214,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    b.t[3][i]=[(v,b.ui(tuple(.008+.482*(q[j]-mn[j])/scales[j] for j in (0,1)))) for (v,old),q in zip(tri,uv)]
   tiles={'roof':((0.,0.),(.5,.5)),'leather':((.5,0.),(.25,.25)),'leatherLight':((.75,0.),(.25,.25)),
          'chain':((.5,.25),(.25,.25)),'steel':((.75,.25),(.25,.25)),'sign':((0.,.5),(.5,.5)),
-         'blue':((.5,.5),(.25,.25)),'gold':((.75,.5),(.25,.25)),'dark':((.5,.75),(.25,.25))}
+         'blue':((.5,.5),(.25,.25)),'gold':((.75,.5),(.25,.25)),'dark':((.5,.75),(.25,.25)),
+         'chainOverlay':((0.,.5),(.25,.25)),'glassGlint':((.75,.75),(.25,.25))}
   for i in range(start0,len(b.t[0])):
    tri=b.t[0][i];off,sz=tiles[mt[i]]
    uv=[np.array(b.uv[u],float)/256 for v,u in tri];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];scale=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
@@ -1233,7 +1245,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    p=np.array(b.v[a],float)/256;q=np.array(b.v[c],float)/256;axis=(q-p)/L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.85 else np.array([1.,0.,0.]);U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U);r=.112;ring=[U*r,V*r,-U*r,-V*r]
    for j in range(4):
     k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
-  assert (x,y)==(38,-51) and all(23<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
+  assert (x,y)==(38,-51) and all(21.5<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
   print('Armour guild native outlines',min(len(strokes),160))
   shop_centers[2]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
@@ -1697,7 +1709,7 @@ finalsrc=source
 finalroom=srf.decode(finalsrc.read('TOWN000.SRF'),'TOWN000.SRF')
 room.groups=[list(g) for g in finalroom.groups]
 stock={( -61*256,-20*256):(-40.5,-46),( -53*256,-20*256):(-40.5,-41.5),( -45*256,-20*256):(-40.5,-37),( -43*256,-20*256):(-40.5,-32.5),
-       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5)}
+       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(23.7,-44.1)}
 moved=set()
 for idx,obj in enumerate(room.groups[0]):
  key=tuple(obj.place[:2])
