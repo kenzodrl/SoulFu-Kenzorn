@@ -6,13 +6,17 @@ from PIL import Image
 from sfpipe import sdf,ddd,textures
 P=Path(__file__).parent
 src=sdf.open_source(P/'smoke/datafile.sdf')
-out=P/'rev3-art';out.mkdir(exist_ok=True)
+out=P/'rev4-art';out.mkdir(exist_ok=True)
 p=json.loads((P/'payload-rev2.json').read_text())
 if 'art' not in p: raise RuntimeError('expected complete payload')
 palette=[(43,44,45),(85,48,43),(130,65,49),(170,103,70),(122,92,54),(187,141,87),(225,196,141),(68,54,43),(93,74,53),(150,113,74),(75,94,67),(109,130,85),(146,155,103),(61,81,93),(87,120,141),(126,151,162),(100,81,94),(148,101,113),(183,140,141),(84,84,86),(147,153,155),(200,200,187),(225,222,202),(54,44,36),(72,43,36),(111,75,54),(159,129,99),(202,176,135),(54,66,54),(68,75,69),(93,108,96),(183,167,114)]
-pal=np.zeros((256,3),np.uint8);pal[:len(palette)]=palette
+pal=np.zeros((256,3),np.uint8)
 ix=np.zeros((64,64),np.uint8)
-for i in range(32):ix[(i//8)*16:(i//8+1)*16,(i%8)*8:(i%8+1)*8]=i
+for i,col in enumerate(palette):
+ for j in range(8):
+  pal[i*8+j]=np.clip(np.asarray(col)*(.78+.065*j),0,255).astype(np.uint8)
+ for y in range(16):
+  ix[(i//8)*16+y,(i%8)*8:(i%8+1)*8]=i*8+min(7,(15-y)//2)
 atlas='KZTOWN.PCX';(out/atlas).write_bytes(textures.encode_pcx(ix,pal))
 uvs=np.array([((i%8)*32+16,(i//8)*64+32) for i in range(32)],np.int16)
 class Mesh:
@@ -33,8 +37,21 @@ class Mesh:
   for i in range(1,len(ids)-1):self.tri(ids[0],ids[i],ids[i+1],col)
  def save(self,name,bone=0):
   m=ddd.decode(src.read('PLRTUNI0.DDD'));s=m.shapes[0];s.verts=np.rint(np.asarray(self.v)/m.unit).astype(np.int16)
-  s.binds=np.full((len(self.v),2),bone,np.uint8);s.weights=np.full(len(self.v),127,np.uint8);s.uvs=uvs.copy()
-  s.layers=[ddd.Layer(1,52,255,np.array(self.t,np.uint16)),ddd.Layer(),ddd.Layer(),ddd.Layer()]
+  s.binds=np.full((len(self.v),2),bone,np.uint8);s.weights=np.full(len(self.v),127,np.uint8)
+  # Real fixed UVs, not the animated eye flag. Each triangle interpolates its
+  # texture colour swatch, adding soft top-light to the low-poly material.
+  verts=np.asarray(self.v); lo=verts[:,2].min(); span=max(.001,np.ptp(verts[:,2]))
+  uvlist=[];tris=[]
+  for tri in self.t:
+   ids=[]
+   for v,col in tri:
+    z=(verts[v,2]-lo)/span
+    x=(col%8)*32+8+int((.5+.5*math.sin(verts[v,0]*3))*16)
+    y=(col//8)*64+8+int((1-z)*48)
+    ids.append((v,len(uvlist)));uvlist.append((x,y))
+   tris.append(ids)
+  s.uvs=np.asarray(uvlist,np.int16)
+  s.layers=[ddd.Layer(1,4,255,np.array(tris,np.uint16)),ddd.Layer(),ddd.Layer(),ddd.Layer()]
   ddd.check(m,name);raw=ddd.encode(m);assert ddd.encode(ddd.decode(raw,name))==raw;(out/name).write_bytes(raw)
 # Each tunic is a complete original torso piece, with varied shoulders, waist, hems,
 # belts, collars and visible geometry instead of original selectable player armour.
@@ -73,19 +90,29 @@ def hood(name,col,edge,wide=1):
  m=Mesh()
  # open sector +/- 62 degrees at the face. Place rear shell outside stock hair.
  a=math.radians(62); angles=np.linspace(a,2*math.pi-a,9)
- specs=[(5.62,.88*wide,1.03,-.05),(6.24,.91*wide,1.07,-.07),(6.87,.92*wide,1.06,-.08),(7.30,.71*wide,.78,-.12),(7.51,.16,.18,-.18)]
+ specs=[(5.62,.83*wide,.90,-.09),(6.24,.91*wide,1.02,-.08),(6.87,.90*wide,1.02,-.08),(7.23,.67*wide,.79,-.12),(7.40,.25,.28,-.18)]
  rs=[]
  for z,x,y,dy in specs:rs.append([m.vert((x*math.sin(t),dy+y*math.cos(t),z)) for t in angles])
  for i in range(len(rs)-1):m.link(rs[i],rs[i+1],[col,edge,col,col,col,col,col,edge],closed=False)
  # roof above eyes, close only top
  m.quad(rs[3][0],rs[3][-1],rs[4][-1],rs[4][0],edge)
+ # Narrow turned-back edge around hood opening, dark inside, visible light seam.
+ for end in (0,-1):
+  innen=[]
+  for rr in rs:
+   x,y,z=m.v[rr[end]]
+   innen.append(m.vert((x*.90,y+.025,z-.045)))
+  for i in range(len(innen)-1):
+   m.quad(rs[i][end],innen[i],innen[i+1],rs[i+1][end],23)
+ # Close the opening at the very top but keep face clear.
+ m.quad(rs[-1][0],rs[-1][-1],innen[-1],m.vert((0,.12,7.31)),23)
  m.save(name+'.DDD',bone=1)
 hood('KZELDHD',29,21,.98);hood('KZWANDHD',13,14,1.08);hood('KZMARKHD',16,22,1.08)
 # Medieval kettle hat with distinctive wide brim and iron cone rather than hero's helm.
 m=Mesh()
-rs=[m.ring(6.68,1.20,1.16,-.14),m.ring(6.79,1.22,1.19,-.14),m.ring(6.86,.83,.83,-.14),m.ring(7.22,.78,.72,-.14),m.ring(7.52,.52,.49,-.15),m.ring(7.70,.11,.11,-.15)]
-for i,c in enumerate([19,20,1,20,21]):m.link(rs[i],rs[i+1],c)
-m.cap(rs[-1],7.70,21);m.save('KZGUARDH.DDD',bone=1)
+rs=[m.ring(6.68,1.17,1.09,-.14),m.ring(6.78,1.19,1.11,-.14),m.ring(6.85,.85,.78,-.14),m.ring(7.12,.81,.70,-.14),m.ring(7.41,.54,.48,-.15),m.ring(7.60,.11,.11,-.15)]
+for i,c in enumerate([0,19,20,20,21]):m.link(rs[i],rs[i+1],c)
+m.cap(rs[-1],7.60,21); m.cap(rs[0],6.68,0);m.save('KZGUARDH.DDD',bone=1)
 # Original face topology becomes genuine role-specific geometry. Transform each
 # part together to maintain eye and ear alignment, then vary eye size subtly.
 roles=json.loads((P/'native-evidence/verify.json').read_text())
@@ -109,6 +136,6 @@ for role in (1,2,3,4,5,6):
 # Assure no original bytes changed, and namespace references safely.
 for f in out.iterdir():
  raw=f.read_bytes();p['art'][f.name]={'sha256':hashlib.sha256(raw).hexdigest(),'zlib':base64.b64encode(zlib.compress(raw,9)).decode()}
-(P/'payload-rev3.json').write_text(json.dumps(p,indent=2)+'\n')
+(P/'payload-rev4.json').write_text(json.dumps(p,indent=2)+'\n')
 (P/'role-models.json').write_text(json.dumps(maps,indent=2))
 print('New',len(list(out.glob('*.DDD'))),'models',len(list(out.iterdir())),'assets; bytes',sum(f.stat().st_size for f in out.iterdir()))
