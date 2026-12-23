@@ -42,7 +42,18 @@ jobs:
           export SFPIPE_PREVIEW="$(realpath ../town-rebuild-build/source-tree/sfpreview)"
           CLI=map-tool/tools/asset-pipeline/sfassets.py
           before=../town-rebuild-build/source-tree/datafile.sdf
-          python "$CLI" preview TOWN000 town-results/rooms --source ../town-rebuild-stage/datafile.sdf --before "$before" --campaigns --size 1100 > town-results/preview.json
+          rc=0
+          python "$CLI" preview TOWN000 town-results/rooms --source ../town-rebuild-stage/datafile.sdf --before "$before" --campaigns --size 1100 > town-results/preview.json || rc=$?
+          test "$rc" -eq 1
+          python - <<'PY'
+          import json
+          p=json.load(open('town-results/preview.json'))
+          assert p['plays_the_same'] is False and p['collision_cells_changed'] > 0
+          assert len(p['engine_pictures']) == 4
+          c=p['campaigns']
+          assert all(c[k].startswith('PASS 32 generated maps') and 'full reachability and seed replay' in c[k] for k in ('before','after'))
+          print('PASS intended map difference; 32 before and 32 after campaigns validated')
+          PY
           python "$CLI" preview TOWN000 town-results/details --source ../town-rebuild-stage/datafile.sdf --size 960 --camera plaza=-10,-28,35,-10,3,3 --camera lake=-40,22,36,-40,66,0 --camera castle=43,20,35,61,57,14 > town-results/detail.json
       - name: Retain native proof
         if: always()

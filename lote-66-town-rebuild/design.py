@@ -80,15 +80,15 @@ def tex(slot,name,flags=None):
  if flags is not None:room.flags[slot]=flags
 F=srf.FLAGS
 room.flags[1]|=F['NODRAW'];room.flags[2]|=F['NODRAW']
-tex(4,'MPWL05A',0);tex(5,'MPCP05A',0);tex(6,'MPWL03A',0)
+tex(4,'MPWL05A',0);tex(5,'KZCAP',0);tex(6,'MPWL03A',0)
 tex(7,'MPFL07A',F['FLOORTEX']|F['NOLINE']);tex(8,'LAWN',F['FLOORTEX']|F['NOLINE']|F['SMOOTH'])
-tex(10,'MPFL05A',F['FLOORTEX']|F['NOLINE']);tex(12,'WOOD',F['FLOORTEX']|F['NOLINE'])
+tex(10,'KZPATH',F['FLOORTEX']|F['NOLINE']);tex(12,'WOOD',F['FLOORTEX']|F['NOLINE'])
 tex(14,'LAWN',F['NOHEIGHT']|F['NOLINE']|F['SMOOTH']|F['FLOORTEX']|F['NOSHADOW'])
 tex(15,'KZTREE',F['NOHEIGHT']|F['NOLINE']);tex(16,'MPBR05A',0)
-tex(17,'KZWINDOW',F['NOHEIGHT']|F['NOLINE']);tex(18,'MPHSMD00',0)
-tex(19,'MPROOF00',F['NOHEIGHT']);tex(20,'KZROOF2',F['NOHEIGHT'])
-tex(21,'MPWL03A',F['NOHEIGHT']|F['NOLINE']);tex(23,'MPFL09A',F['NOSHADOW'])
-tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL03A',F['NOHEIGHT']|F['NOSHADOW'])
+tex(17,'KZWINDOW',F['NOHEIGHT']|F['NOLINE']);tex(18,'KZPLAST',0)
+tex(19,'KZROOF1',F['NOHEIGHT']);tex(20,'KZROOF2',F['NOHEIGHT'])
+tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(23,'MPFL09A',F['NOSHADOW'])
+tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL05A',F['NOHEIGHT']|F['NOSHADOW'])
 tex(26,'PILLAR00',0);tex(27,'KZPOND',F['NOHEIGHT']|F['NOLINE']);tex(29,'KZTRUNK',F['NOHEIGHT']|F['NOLINE'])
 # Site plan: polygon, streets and a sculpted lake in the north-west.
 plaza=np.array([-10.,3.]);lake=np.array([-40.,66.]);lr=np.array([22.,15.])
@@ -135,16 +135,21 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
  for z in (3.6,h-.35):
   boxloc(x0,y1-.12,x1,y1+.28,z,z+.5,29,29)
  for wx in (-w*.32,w*.32):
-  quad(17,(wx-2.4,y1+.35,6),(wx+2.4,y1+.35,6),(wx+2.4,y1+.35,9.4),(wx-2.4,y1+.35,9.4))
+  quad(17,(wx+2.4,y1+.35,6),(wx-2.4,y1+.35,6),(wx-2.4,y1+.35,9.4),(wx+2.4,y1+.35,9.4))
   boxloc(wx-2.6,y1+.2,wx+2.6,y1+.8,5.65,6.05,16,16)
   for dx in (-2.5,0,2.5):boxloc(wx+dx-.13,y1+.25,wx+dx+.13,y1+.45,6,9.6,16,16)
  # gabled roof with overhang, ridge follows Y or X via rotated building.
  xr=w/2+1.9;yr=d/2+1.8
  roof=20 if alternate else 19
- quad(roof,(-xr,-yr,h),(-xr,yr,h),(0,yr,h+rise),(0,-yr,h+rise))
- quad(roof,(0,-yr,h+rise),(0,yr,h+rise),(xr,yr,h),(xr,-yr,h))
- poly(21,[(-w/2,d/2,h),(w/2,d/2,h),(0,d/2,h+rise)])
- poly(21,[(w/2,-d/2,h),(-w/2,-d/2,h),(0,-d/2,h+rise)])
+ quad(roof,(-xr,yr,h),(-xr,-yr,h),(0,-yr,h+rise),(0,yr,h+rise))
+ quad(roof,(0,yr,h+rise),(0,-yr,h+rise),(xr,-yr,h),(xr,yr,h))
+ poly(21,[(w/2,d/2,h),(-w/2,d/2,h),(0,d/2,h+rise)])
+ poly(21,[(-w/2,-d/2,h),(w/2,-d/2,h),(0,-d/2,h+rise)])
+ # gable ridge/edge has real timber trim, with front braces and side window variants.
+ for xx in (-w/2+.4,w/2-.4):
+  boxloc(xx-.25,y1-.1,xx+.25,y1+.35,3.6,h,29,29)
+ for xx in (-w/2+.7,w/2-.7):
+  boxloc(xx-.2,-d/2-.22,xx+.2,-d/2+.2,3.6,h,29,29)
  # chimney visually distinguishes roof; no gameplay dependence.
  if shop in (0,1,2):
   boxloc(x0+3,-d/4,x0+6,-d/4+3,h,h+rise+2,6,5)
@@ -195,7 +200,8 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
  outward=np.array([t[1],-t[0]])
  tower(a-t*(r*.55)+outward*1.0,r,high);tower(c+t*(r*.55)+outward*1.0,r,high)
  # Bridge-like cap joining both towers at a height above jumping/door triggers.
- b.beam(a,c,4.8,12.5,high-3,21,21)
+ b.beam(a,c,4.8,12.5,high-3,25,25)
+ b.beam(a,c,5.4,high-3,high-2.2,25,25)
  # Recessed arch voussoirs, high enough for unobstructed traversal.
  centre=(a+c)/2.0; half=np.linalg.norm(c-a)/2-1.0
  for k in range(10):
@@ -203,7 +209,7 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
   p0=centre+t*math.cos(q0)*half;p1=centre+t*math.cos(q1)*half
   z0=9.0+math.sin(q0)*4.0;z1=9.0+math.sin(q1)*4.0
   d=outward*2.4
-  b.quad(21,(* (p0+d),z0),(*(p1+d),z1),(*(p1+d),z1+1.1),(*(p0+d),z0+1.1))
+  b.quad(25,(* (p0+d),z0),(*(p1+d),z1),(*(p1+d),z1+1.1),(*(p0+d),z0+1.1))
  # road approach inside portal and outside visible (outside floor is decorative)
 # Trees on the lawn/exterior, with trunks, layered foliage and variable sizes.
 def tree(x,y,scale=1):
@@ -243,12 +249,20 @@ points=[]
 for i,a in enumerate(boundary):
  c=np.array(boundary[(i+1)%len(boundary)]);a=np.array(a)
  for j in range(max(1,int(np.linalg.norm(c-a)/5))):points.append(tuple(a+(c-a)*j/max(1,int(np.linalg.norm(c-a)/5))))
-for x in range(-95,101,8):
- for y in range(-88,107,8):
+for x in range(-95,101,4):
+ for y in range(-88,107,4):
   if inside((x,y),boundary):points.append((x,y))
 for r in (.7,.92,1.18):
  for k in range(28):
   a=k*2*math.pi/28;points.append(tuple(lake+lr*r*np.array([math.cos(a),math.sin(a)])))
+for k in range(56):
+ a=k*2*math.pi/56;points.append(tuple(plaza+27*np.array([math.cos(a),math.sin(a)])))
+for a,c in paths:
+ v=c-a;L=np.linalg.norm(v);n=np.array([-v[1],v[0]])/L
+ for i in range(max(1,int(L/3))+1):
+  for side in (-1,1):
+   q=a+v*i/max(1,int(L/3))+n*5.5*side
+   if inside(q,boundary):points.append(tuple(q))
 points=np.unique(np.round(points,4),axis=0)
 tri=Delaunay(points)
 def permitted(p):
@@ -328,8 +342,24 @@ tile('KZTREE',(50,82,39),(123,157,79));tile('KZTRUNK',(78,53,33),(149,106,56))
 tile('KZWINDOW',(25,44,51),(96,139,139));tile('KZPOND',(52,110,124),(117,185,178))
 # Recolor original tile pattern (not just a different texture on the same building):
 # new varied slate roof, preserving iconic curved shingle details.
+tile('KZPLAST',(178,155,120),(218,202,172))
+tile('KZCAP',(112,103,91),(162,148,128))
+tile('KZPATH',(138,117,85),(174,151,117))
+# Hand-painted staggered slate/tile courses, no stretched billboard texture.
+def shingles(name,col):
+ im=Image.new('RGB',(128,128));d=ImageDraw.Draw(im)
+ for j in range(8):
+  for i in range(-1,9):
+   x=i*16+(8 if j%2 else 0);y=j*16
+   m=((i*17+j*31)%7)-3;cc=tuple(max(0,min(255,c+m*4)) for c in col)
+   d.rectangle((x,y,x+15,y+15),fill=tuple(max(0,c-24) for c in cc))
+   d.rounded_rectangle((x+1,y+1,x+14,y+13),radius=2,fill=cc)
+   d.line((x+3,y+2,x+12,y+2),fill=tuple(min(255,c+19) for c in cc))
+ im.save(A/(name+'.png'))
+shingles('KZROOF1',(148,76,52));shingles('KZROOF2',(81,102,112))
+# old source no longer used
 roof=textures.decode(source.read('MPROOF00.JPG'),'MPROOF00.JPG').rgb.astype(float)
-lum=roof.mean(2);t=(lum-lum.min())/max(1.,lum.max()-lum.min());rgb=np.array([39,49,59])*(1-t[:,:,None])+np.array([115,141,151])*t[:,:,None];Image.fromarray(np.uint8(rgb)).save(A/'KZROOF2.png')
+lum=roof.mean(2);t=(lum-lum.min())/max(1.,lum.max()-lum.min());rgb=np.array([39,49,59])*(1-t[:,:,None])+np.array([115,141,151])*t[:,:,None];pass
 (P/'town-new.SRF').write_bytes(new)
 print('Room geometry:',len(b.v),len(b.uv),'triangles',sum(map(len,b.t)),'original area',abs(area([tuple(before.verts[v,:2]/256) for v,_ in before.walls])),'new outline',area(boundary),'objects',len(objects),'minimap',len(room.minimap))
 print('Shops',shop_centers,'NPCs',npcpos)
