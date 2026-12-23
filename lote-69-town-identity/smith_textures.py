@@ -46,15 +46,34 @@ def roof():
    d.line([(x+6,y+20),(x+31,y+20)],fill=color(c,5),width=1)
  grain(im,3,351);im.save(P/'KZSMROOF.JPG',quality=96,subsampling=0)
 def timber():
- # Copy the actual isolated, one-piece timber from original HOUSE00's native
- # hand-painted atlas. Original file stays untouched, new asset restricted to smith.
- orig=Image.fromarray(textures.decode(source.read('MPHSMD00.JPG'),'MPHSMD00.JPG').rgb)
- # The left upright is a complete beam with tonal edge lines/rivets. Keep the grain
- # and the original brush style, with colour slightly muted vs destructible crates.
- beam=orig.crop((76,46,91,138)).resize((N,N),Image.Resampling.BICUBIC)
+ # Smith-exclusive 2x2 material atlas; directly reuse native source paint,
+ # then add deliberately hand-drawn tonal accents. No original texture edits.
  import numpy as np
- arr=np.array(beam,float);l=arr.mean(axis=2,keepdims=True);arr=arr*.83+l*.17
- arr=np.uint8(np.clip(arr*.93,0,255));im=Image.fromarray(arr)
+ orig=Image.fromarray(textures.decode(source.read('MPHSMD00.JPG'),'MPHSMD00.JPG').rgb)
+ wood=orig.crop((76,46,91,138)).resize((128,128),Image.Resampling.BICUBIC)
+ arr=np.array(wood,float);l=arr.mean(axis=2,keepdims=True);arr=np.uint8(np.clip((arr*.91+l*.09)*1.03,0,255));wood=Image.fromarray(arr)
+ d=ImageDraw.Draw(wood)
+ for k,x in enumerate((17,32,49,73,97,111)):
+  pts=[(x+int(2.8*math.sin(y*.034+k*.9)+1.2*math.sin(y*.10+k)),y) for y in range(5,125,2)]
+  d.line(pts,fill=(73,46,27),width=1 if k%3 else 2)
+ for y in (13,113):
+  d.ellipse((7,y-2,13,y+4),fill=(76,48,31),outline=(55,35,24),width=1)
+  d.ellipse((8,y-1,10,y+1),fill=(155,118,74))
+ # Exact original wooden floor visible in TOWNST0 castle stair hall (MPFL05A).
+ floor=Image.fromarray(textures.decode(source.read('MPFL05A.JPG'),'MPFL05A.JPG').rgb).resize((128,128),Image.Resampling.LANCZOS)
+ # Original furniture wood from MPTABLE0, cropped to the painted boards;
+ # slightly less vivid than the destructible yellow crates for visual distinction.
+ tab=Image.fromarray(textures.decode(source.read('MPTABLE0.JPG'),'MPTABLE0.JPG').rgb)
+ tab=tab.crop((1,1,45,45)).resize((128,128),Image.Resampling.BICUBIC)
+ ar=np.array(tab,float);L=ar.mean(axis=2,keepdims=True);tab=Image.fromarray(np.uint8(np.clip((ar*.68+L*.32)*.83,0,255)))
+ # The native steel defines the original gray value range. Create an opaque,
+ # non-reflective hand-painted anvil tile rather than using the sphere highlight.
+ native=np.asarray(textures.decode(source.read('STEEL.JPG'),'STEEL.JPG').rgb,float)
+ gray=round(float(np.percentile(native,45)));metal=Image.new('RGB',(128,128),(gray-12,gray-8,gray-3));md=ImageDraw.Draw(metal)
+ for y in range(128):
+  g=round(gray*.80+23*math.sin(math.pi*y/128));md.line((0,y,127,y),fill=(clamp(g-4),clamp(g),clamp(g+6)))
+ for x in range(8,120,20):md.line((x,5,x+10,121),fill=(clamp(gray+3),clamp(gray+7),clamp(gray+12)),width=1)
+ im=Image.new('RGB',(N,N));im.paste(wood,(0,0));im.paste(floor,(128,0));im.paste(tab,(0,128));im.paste(metal,(128,128))
  ImageDraw.Draw(im).rectangle((0,0,8,8),fill=(7,9,9))
  im.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)
 masonry('KZSMBASE',(105,109,100),201)

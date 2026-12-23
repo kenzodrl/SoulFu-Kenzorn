@@ -140,7 +140,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
  # masonry-and-timber house on the left, covered working forge to the right.
  # This is deliberately a one-building art pass, all other houses unchanged.
  if shop==1:
-  smith_start=[len(g) for g in b.t]
+  smith_start=[len(g) for g in b.t];atlas_tags={}
   # Material IDs exclusive to this building: never overwrite a source texture.
   tex(11,'KZSMBASE',0);tex(24,'KZSMFORG',0)
   tex(23,'KZSMROOF',F['NOHEIGHT']);tex(3,'KZSMWOOD',F['NOHEIGHT']|F['NOLINE'])
@@ -155,13 +155,15 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # A distinct approach, workshop deck, foundation skirt and side stock pad.
   # Existing true terrain remains beneath every decorative platform.
   boxloc(-15.8,-11.85,3.2,11.95,0,.32,11,7)
-  # Solid walkable plane under exclusive dark original-oak planks. No
-  # bright gold floor, and individual long boards align with the workshop.
+  # Original wooden floor TOWNST0 uses MPFL05A. Copy its exact source
+  # texture into the dedicated smith atlas, repeat evenly on a flat deck.
   boxloc(3.2,-10.9,15.35,10.75,0,.32,11,7)
-  for j in range(11):
-   xa=3.22+j*1.10;xb=min(xa+1.065,15.33)
-   pts=[(xa,-10.88,.337),(xb,-10.88,.337),(xb,10.73,.337),(xa,10.73,.337)]
-   b.quad(3,*[t(*pt) for pt in pts],[(.15,.025),(.85,.025),(.85,.975),(.15,.975)])
+  fstart=len(b.t[3])
+  for xa,xb in [(3.22,9.27),(9.27,15.33)]:
+   for ya,yb in [(-10.88,-3.67),(-3.67,3.55),(3.55,10.73)]:
+    pts=[(xa,ya,.337),(xb,ya,.337),(xb,yb,.337),(xa,yb,.337)]
+    b.quad(3,*[t(*pt) for pt in pts],[(.025,.025),(.975,.025),(.975,.975),(.025,.975)])
+  for idx in range(fstart,len(b.t[3])):atlas_tags[idx]='floor'
   # Landing extends from the covered workshop to the stone pedestrian path.
   land=[(5.5,10.65),(12.25,10.65),(12.8,12.8),(11.9,14.6),(6.05,14.55),(5.2,12.75)]
   b.prism([t(*q,0)[:2] for q in land],0,.32,11,7)
@@ -194,7 +196,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    b.tri(9,[t(*pt) for pt in pts],[door_uv]*3)
   # Continuous black backing behind the shaped arch covers every side gap,
   # including the upper corners. The old unenterable door cannot show sky/grass.
-  backx0=dx0+.12;backx1=dx1-.12;backy0=dy1-1.72;backy1=dy1-1.55
+  backx0=door0-.30;backx1=door1+.30;backy0=dy1-.66;backy1=dy1-.014
   sq=[(backx0,backy0),(backx1,backy0),(backx1,backy1),(backx0,backy1)]
   for j in range(4):
    p=sq[j];q=sq[(j+1)%4];b.quad(9,t(*p,zbase),t(*q,zbase),t(*q,lower),t(*p,lower),[door_uv]*4)
@@ -296,13 +298,17 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   A=(ux1-ux0)/2;C=(ux1+ux0)/2;H=9.0
   xx=[ux0-1.15,ux0,ux0+A*.27,ux0+A*.60,C+.38,ux1-A*.59,ux1-A*.27,ux1,ux1+1.10]
   zz=[upper-.42,upper,upper+H*.13,upper+H*.42,upper+H,upper+H*.57,upper+H*.16,upper,upper-.40]
+  ddx0=C+2.12;ddx1=C+5.90;ddy0=1.65;ddy1=7.1
+  srcx=xx[:];srcz=zz[:]
+  xx=sorted(set(xx+[ddx0,ddx1]));zz=list(np.interp(xx,srcx,srcz))
   def roofpt(i,y):
    end=(y-(uy0+uy1)/2)/((uy1-uy0)/2)
    weight=max(0,1-abs((xx[i]-C)/A))
-   return (xx[i]+.24*end*weight,y,zz[i]+(.57*end*end+.17*end)*weight)
-  ys=[uy0-.88,uy0,0,uy1,uy1+.88]
+   return (xx[i],y,zz[i]+(.57*end*end+.17*end)*weight)
+  ys=sorted(set([uy0-.88,uy0,0,uy1,uy1+.88,ddy0,ddy1]))
   for i in range(len(xx)-1):
    for y0,y1r in zip(ys,ys[1:]):
+    if xx[i]>=ddx0 and xx[i+1]<=ddx1 and y0>=ddy0 and y1r<=ddy1:continue
     q=[roofpt(i,y0),roofpt(i+1,y0),roofpt(i+1,y1r),roofpt(i,y1r)]
     uv=[((xx[i]-ux0)/8,(y0-uy0)/10),((xx[i+1]-ux0)/8,(y0-uy0)/10),((xx[i+1]-ux0)/8,(y1r-uy0)/10),((xx[i]-ux0)/8,(y1r-uy0)/10)]
     b.quad(23,*[t(*pt) for pt in q],uv)
@@ -355,23 +361,42 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    quad(23,*q);quad(3,*[(u,v,z-.12) for u,v,z in q[::-1]])
    a=(dc+sg*dw,dY1+.025,6.75);c=(dc,dY1+.025,8.28)
    p=[a,c,(c[0],c[1],c[2]-.23),(a[0],a[1],a[2]-.23)];inkface(p);inkface(p[::-1])
-  # True ridge cap and individual clay corner tiles silhouette, restrained irregularity.
-  for j in range(11):
-   Y=uy0-.70+j*(uy1-uy0+1.4)/11;Y1=Y+(uy1-uy0+1.4)/11-.04
-   for sig in (-1,1):
-    quad(23,(C+.38,Y,upper+H+.34),(C+.38+sig*.68,Y,upper+H-.04),(C+.23+sig*.68,Y1,upper+H-.04),(C+.38,Y1,upper+H+.34))
-  # A visible small gabled dormer breaks the long planar roof, linked into
-  # the right slope with enclosed cheeks and a steep slate roof.
-  ddx0=C+2.3;ddx1=C+5.9;ddy0=2.0;ddy1=6.7;dh0=upper+H*.38;dh1=upper+H*.69
-  cy=(ddy0+ddy1)/2;px=ddx1;zz0=dh0+0.25
-  quad(3,(px,ddy0,zz0),(px,ddy1,zz0),(px,ddy1,dh1),(px,ddy0,dh1))
-  quad(3,(ddx0,ddy0,dh1),(px,ddy0,dh1),(px,ddy0,zz0),(ddx0,ddy0,dh0+2.0))
-  quad(3,(px,ddy1,dh1),(ddx0,ddy1,dh1),(ddx0,ddy1,dh0+2.0),(px,ddy1,zz0))
-  poly(3,[(px,ddy0,dh1),(px,ddy1,dh1),(px,cy,dh1+2.5)])
-  quad(17,(px+.05,cy-1.00,zz0+.25),(px+.05,cy+1.00,zz0+.25),(px+.05,cy+.95,dh1-.35),(px+.05,cy-.95,dh1-.35))
-  for Y in (cy-1.12,cy,cy+1.12):boxloc(px-.06,Y-.12,px+.17,Y+.12,zz0+.12,dh1-.16,3,3)
-  for Y0,Y1,Z0,Z1 in [(ddy0-.45,cy,dh1-.18,dh1+2.5),(cy,ddy1+.45,dh1+2.5,dh1-.18)]:
-   quad(23,(ddx0-.45,Y0,Z0),(px+.44,Y0,Z0),(px+.44,Y1,Z1),(ddx0-.45,Y1,Z1))
+  # A single coherent slate roof (no floating ridge tiles). The dormer is
+  # built into an actual rectangular hole in the main roof, with the rear
+  # profile sharing native roof vertices and enclosed side cheeks.
+  cy=(ddy0+ddy1)/2;px=ddx1
+  i0=xx.index(ddx0);i1=xx.index(ddx1)
+  FRONT=[roofpt(i1,Y) for Y in (ddy0,cy,ddy1)];BACK=[roofpt(i0,Y) for Y in (ddy0,cy,ddy1)]
+  floorZ=max(FRONT[0][2],FRONT[2][2])+.02
+  eaveZ=floorZ+3.65;peakZ=eaveZ+2.36
+  top=[(px,ddy0,eaveZ),(px,cy,peakZ),(px,ddy1,eaveZ)]
+  # Face and actual opening wall cheeks, all boundaries exact.
+  quad(3,FRONT[2],FRONT[0],top[0],top[2])
+  poly(3,[top[2],top[0],top[1]])
+  for k in (0,2):
+   q=[FRONT[k],BACK[k],top[k],top[k]]
+   poly(3,[FRONT[k],BACK[k],top[k]]);poly(3,[top[k],BACK[k],FRONT[k]])
+  for k in (0,1):
+   q=[BACK[k],top[k],top[k+1],BACK[k+1]]
+   b.quad(23,*[t(*p) for p in q],[(0,0),(1,0),(1,1),(0,1)])
+   quad(23,*q[::-1])
+  # Arched cartoon window sits in the front face and has a thick native ink
+  # surround, a beveled wooden frame, clear mullion and deep blue glass.
+  wz0=floorZ+.50;wz1=floorZ+2.68;R=1.12
+  def archpoints(X,rr,z0,z1):
+   return [(X,cy-rr,z0),(X,cy+rr,z0),(X,cy+rr,z1-.70),
+           (X,cy+rr*.68,z1-.22),(X,cy,z1+.13),(X,cy-rr*.68,z1-.22),(X,cy-rr,z1-.70)]
+  def fillpoly(pts,slot,uv=None):
+   for j in range(1,len(pts)-1):
+    pp=[t(*pts[k]) for k in (0,j,j+1)]
+    if uv is None:b.tri(slot,pp);b.tri(slot,pp[::-1])
+    else:b.tri(slot,pp,[uv]*3);b.tri(slot,pp[::-1],[uv]*3)
+  fillpoly(archpoints(px+.12,R+.18,wz0-.14,wz1+.12),3,ink)
+  fillpoly(archpoints(px+.16,R,wz0,wz1),3)
+  fillpoly(archpoints(px+.19,R-.28,wz0+.27,wz1-.28),17)
+  boxloc(px+.1,cy-.13,px+.24,cy+.13,wz0+.23,wz1-.20,3,3)
+  boxloc(px+.1,cy-R+.22,px+.24,cy+R-.22,wz0+1.24,wz0+1.44,3,3)
+  boxloc(px-.12,cy-R-.20,px+.34,cy+R+.20,wz0-.19,wz0+.03,3,3)
   # Exterior smithing wing under a LOWER attached canopy. Visible forge,
   # timber posts, work table, anvil, sword rack and black coal aperture.
   wx0=ux1-.35;wx1=14.4;wy0=-9.8;wy1=9.5;eave=8.8;ridge=11.7
@@ -413,13 +438,44 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    u=fx-1.0+j
    pts=[(u-.48,Ffront+.09,z+.05),(u+.48,Ffront+.09,z+.05),(u+.06,Ffront+.09,z+1.5+.45*(j%2))]
    poly(22,pts[::-1]);poly(22,pts)
-  # Benches and anvil, scaled to the small native characters. Stay within workshop,
-  # do not overlap external crates or the merchant's actual interaction marker.
+  # Native-style props in the smith's working bay (NOT interactive or destructible).
+  # Furniture uses a muted crop of original MPTABLE0, anvil uses a painted
+  # steel tile derived from original STEEL. No original file is altered.
   bx=11.4;by=5.0
-  boxloc(bx-2.2,by-1.0,bx+2.2,by+1.0,.32,1.7,3,3)
-  boxloc(bx-1.4,by-.65,bx+1.4,by+.65,1.7,2.65,6,5)
-  b.tri(6,[t(bx+1.4,by-.65,2.35),t(bx+2.4,by,2.65),t(bx+1.4,by+.65,2.35)])
-  boxloc(wx0+.4,wy1-2.6,wx0+3.5,wy1-1.2,.32,2.1,3,3)
+  def tag(start,mat):
+   for idx in range(start,len(b.t[3])):atlas_tags[idx]=mat
+  def bench(x0,y0,x1,y1,z=2.3):
+   start=len(b.t[3])
+   # Four solid taper legs; visible cross rails and separate thick top.
+   for px in (x0+.38,x1-.38):
+    for py in (y0+.30,y1-.30):
+     boxloc(px-.24,py-.24,px+.24,py+.24,.337,z-.30,3,3)
+   boxloc(x0+.14,y0+.16,x1-.14,y0+.40,.98,1.29,3,3)
+   boxloc(x0+.14,y1-.40,x1-.14,y1-.16,.98,1.29,3,3)
+   boxloc(x0-.1,y0-.13,x1+.1,y1+.13,z-.39,z,3,3)
+   # Rounded visible plank rim and corner rivets from the native furniture palette.
+   for X in (x0+.30,x1-.30):
+    boxloc(X-.12,y1+.12,X+.12,y1+.17,z-.32,z-.11,3,3)
+   tag(start,'bench')
+  bench(bx-2.3,by-1.05,bx+2.3,by+1.05,1.83)
+  bench(wx0+.34,wy1-2.85,wx0+3.75,wy1-1.15,2.24)
+  # Heavy cartoon anvil: flared base, tapered waist, large flat face,
+  # long pyramidal horn and squared heel. Convex beveled native silhouette.
+  start=len(b.t[3])
+  def ring(cx,cy,rx,ry,z,bevel=.17):
+   return [(cx-rx+bevel,cy-ry,z),(cx+rx-bevel,cy-ry,z),(cx+rx,cy-ry+bevel,z),(cx+rx,cy+ry-bevel,z),(cx+rx-bevel,cy+ry,z),(cx-rx+bevel,cy+ry,z),(cx-rx,cy+ry-bevel,z),(cx-rx,cy-ry+bevel,z)]
+  rings=[ring(bx,by,1.25,.74,1.83),ring(bx,by,1.35,.78,2.14),ring(bx,by,.68,.49,2.55,.12),ring(bx,by,.91,.62,2.86),ring(bx,by,1.52,.77,3.14),ring(bx,by,1.52,.77,3.62)]
+  for ro,ri in zip(rings,rings[1:]):
+   for j in range(8):quad(3,ro[j],ro[(j+1)%8],ri[(j+1)%8],ri[j])
+  for j in range(1,7):poly(3,[rings[-1][0],rings[-1][j],rings[-1][j+1]])
+  # Long conical faceted horn widening from the waist and tapering to a point.
+  profiles=[(bx+1.36,.72,3.16,3.64),(bx+2.06,.49,3.25,3.60),(bx+2.72,.23,3.43,3.55),(bx+2.98,.04,3.53,3.55)]
+  for (x0,r0,z0,z1),(x1,r1,z2,z3) in zip(profiles,profiles[1:]):
+   aa=[(x0,by-r0,z0),(x0,by+r0,z0),(x0,by+r0,z1),(x0,by-r0,z1)]
+   bb=[(x1,by-r1,z2),(x1,by+r1,z2),(x1,by+r1,z3),(x1,by-r1,z3)]
+   for j in range(4):quad(3,aa[j],aa[(j+1)%4],bb[(j+1)%4],bb[j])
+  boxloc(bx-2.05,by-.67,bx-1.30,by+.67,3.02,3.62,3,3)
+  tag(start,'metal')
   # Wall-mounted weapon rack: wooden rail, three broad decorative steel blades.
   for j in range(3):
    xx=wx0+1.2+j*.95;Y=wy0+.95
@@ -431,6 +487,18 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   boxloc(wx0+2.1,Y-.16,wx0+6.2,Y+.16,6.7,8.3,3,3)
   sign=[(wx0+2.55,Y+.2,7.9),(wx0+5.8,Y+.2,7.9),(wx0+5.25,Y+.2,7.4),(wx0+4.75,Y+.2,7.4),(wx0+4.55,Y+.2,7.15),(wx0+3.1,Y+.2,7.15),(wx0+3.25,Y+.2,7.45)]
   for j in range(1,len(sign)-1):poly(5,[sign[0],sign[j+1],sign[j]])
+  # Smith-only material atlas: timber upper-left, castle floor upper-right,
+  # native furniture lower-left, steel lower-right. All shared source assets
+  # remain byte-identical. Ink coordinates stay in the reserved black texel.
+  for idx in range(smith_start[3],len(b.t[3])):
+   tri=b.t[3][idx]
+   if all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
+   mat=atlas_tags.get(idx,'wood')
+   off={'wood':(0.,0.),'floor':(.5,0.),'bench':(0.,.5),'metal':(.5,.5)}[mat]
+   uv=[np.array(b.uv[u],float)/256 for v,u in tri]
+   umin=min(0.,min(v[0] for v in uv));vmin=min(0.,min(v[1] for v in uv))
+   us=max(1.,max(v[0] for v in uv)-umin);vs=max(1.,max(v[1] for v in uv)-vmin)
+   b.t[3][idx]=[(v,b.ui((off[0]+.018+.464*(u[0]-umin)/us,off[1]+.018+.464*(u[1]-vmin)/vs))) for (v,old),u in zip(tri,uv)]
   # SoulFu-style ink around the three-dimensional structure, on ALL sides.
   # Derive the actual outer/crease edges, never the internal triangulation.
   # Duplicated front/back faces are collapsed by face identity; ink rays
