@@ -2458,27 +2458,28 @@ for h in houses:
  lakeclear=min(lake_radius(q) for q in footprint)
  print("Site clearance",h[-1],"wall centerline",round(clear,2),"lake radius",round(lakeclear,2))
 
-# Open civic square, no fountain or arbitrary medallion. Seating grouped
-# in two shaded garden pockets, facing one another rather than the streets.
-for xx,yy in [(-15,-13),(15,13)]:
- b.cyl(xx,yy,2.05,0,.54,4,5,8)
- b.cyl(xx,yy,1.72,.54,.67,29,29,8)
- for qx,qy in [(-.6,0),(.6,0),(0,.62)]:b.cone(xx+qx,yy+qy,.69,.67,2.1,15,6)
- for dx in (-4.0,4.0):
-  X=xx+dx
-  for Y in (yy-1.8,yy+1.8):b.box(X-.38,Y-.38,X+.38,Y+.38,.05,.83,4,5)
-  b.box(X-.8,yy-2.4,X+.8,yy+2.4,.83,1.22,16,16)
-  Bx=X+math.copysign(.68,dx)
-  b.box(Bx-.17,yy-2.4,Bx+.17,yy+2.4,1.22,2.34,29,29)
+# Civic square: clear central spawn and circulation, four deliberate
+# raised flower islands with paired seats along the quiet edges.
+for xx,yy in [(-17,-12),(17,12),(-17,12),(17,-12)]:
+ b.cyl(xx,yy,2.20,0,.54,4,5,8)
+ b.cyl(xx,yy,1.84,.54,.67,29,29,8)
+ for qx,qy in [(-.74,0),(.74,0),(0,.70),(0,-.60)]:
+  b.cone(xx+qx,yy+qy,.72,.67,2.05,28,6)
+ # one bench keyed to each planting, facing the middle of the square
+ X=xx;Y=yy+math.copysign(3.20,yy)
+ for dx in (-1.75,1.75):b.box(X+dx-.31,Y-.38,X+dx+.31,Y+.38,.05,.80,4,5)
+ b.box(X-2.25,Y-.68,X+2.25,Y+.68,.80,1.20,16,16)
+ B_y=Y+math.copysign(.48,yy)
+ b.box(X-2.25,B_y-.16,X+2.25,B_y+.16,1.20,2.24,29,29)
 # Stone perimeter depth plus parapet and regular merlons; no billboard fences.
 def battlement(a,c,h,width):
  a=np.array(a,float);c=np.array(c,float);t=c-a;L=np.linalg.norm(t);t=t/L
  b.beam(a,c,width,0,h,4,5)
  b.beam(a,c,width+.8,h,h+.75,5,5)
- for j in range(int(L/5.8)+1):
-  st=j*5.8
-  if st+3.0>L:break
-  b.beam(a+t*st,a+t*(st+3.0),width+.2,h+.75,h+3.0,4,5)
+ for j in range(int(L/8.3)+1):
+  st=j*8.3
+  if st+4.0>L:break
+  b.beam(a+t*st,a+t*(st+4.0),width+.2,h+.75,h+3.0,4,5)
 def tower(pt,r=6.0,h=24.0,roof=False):
  x,y=pt;b.cyl(x,y,r,0,h,4,5,12);b.cyl(x,y,r+.8,h-1,h+.5,5,5,12)
  if roof:
@@ -2670,6 +2671,20 @@ bx,by=-35,43;zz=zground(bx,by)
 for dy in (-1.65,1.65):b.box(bx-.42,by+dy-.32,bx+.42,by+dy+.32,zz,zz+.76,4,5)
 b.box(bx-.80,by-2.2,bx+.80,by+2.2,zz+.76,zz+1.06,16,16)
 b.box(bx+.53,by-2.2,bx+.82,by+2.2,zz+1.06,zz+2.0,16,16)
+# Inn-side quiet nook: a garden bench and two raised flower beds,
+# set back from the dock approach and the recruitment signposts.
+def garden_box(x,y,w,d):
+ z=zground(x,y)
+ b.box(x-w/2,y-d/2,x+w/2,y+d/2,z-.06,z+.50,4,5)
+ b.box(x-w/2-.10,y-d/2-.10,x+w/2+.10,y+d/2+.10,z+.50,z+.72,4,5)
+ for dx in (-w*.23,w*.23):
+  crown(x+dx,y,z+.80,d*.39,d*.58,x+y+dx,28,.06,n=6,cap=False)
+garden_box(-32,38,4.4,2.25)
+garden_box(-37,40,3.2,2.20)
+# Retail garden at the side of the general store/armor block, aligned
+# with the commercial walkway rather than scattered along it.
+garden_box(1,-40,4.6,2.0)
+garden_box(6,-40,3.5,2.0)
 # Productive garden in the empty eastern quadrant between the two gates.
 # Three aligned raised beds, a perimeter path and short timber fence.
 for k in range(3):
@@ -2686,6 +2701,12 @@ for X in (47.6,53.0,58.4,62.0):
  b.box(X-.18,9.7,X+.18,10.05,0,1.40,16,16)
 b.beam((47.6,9.87),(62.0,9.87),.22,.32,.54,16,16)
 b.beam((47.6,9.87),(62.0,9.87),.22,.96,1.16,16,16)
+# Farm work area: timber trough with a dark earthen inset and a compact
+# stool/bench, outside the crop beds and accessible from the open side.
+b.box(63.0,-2.8,66.0,-.9,0,.9,16,16)
+b.box(63.14,-2.66,65.86,-1.04,.9,1.15,29,29)
+b.box(63.02,-2.8,66.0,-2.58,.9,1.38,16,16)
+b.box(63.02,-1.13,66.0,-.91,.9,1.38,16,16)
 # Native castle plank artwork, individual irregular boards and dark seams.
 # Solid platform collision and attached drawn planks using smith atlas.
 b.box(-51,47,-45,60,-.55,.36,16,26)
@@ -2877,13 +2898,13 @@ stock={( -61*256,-20*256):(-28.5,-39),( -53*256,-20*256):(-28.5,-34.5),( -45*256
        (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(18.8,-40.1),(11228,-10098):(44.8,-30.5)}
 moved=set()
 # Relocate known original records with their buildings and garden.
-actor_moves={'CNKSMTH.RUN':(-46,-10),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(45,17)}
+actor_moves={'CNKSMTH.RUN':(-52,-8),'CNKMARK.RUN':(-15,-41),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(51,48),'CNKGRDS.RUN':(50,-18),'CNKELF.RUN':(-28,35),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(6,38)}
 for idx,obj in enumerate(room.groups[0]):
  key=tuple(obj.place[:2])
  if obj.name=='PSHOP.RUN' and obj.detail&15 in (1,2):
   x,y,z=shop_centers[obj.detail&15];room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,tuple(round(k*256) for k in (x,y,z)))
  elif obj.name in actor_moves:
-  x,y=actor_moves[obj.name];room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,(round(x*256),round(y*256),obj.place[2]))
+  x,y=actor_moves[obj.name];room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,(round(x*256),round(y*256),obj.place[2]));print('Strategic resident',obj.name,x,y)
  elif key in stock:
   assert obj.name=='PFLUFF.RUN' if key==(11228,-10098) else obj.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN')
   u,v=stock[key];newplace=(round(u*256),round(v*256),obj.place[2])

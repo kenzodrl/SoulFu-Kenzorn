@@ -298,14 +298,22 @@ for j in range(-1,5):
   d.polygon(pts,fill=tone);d.line(pts[:3],fill=color(tone,31),width=3);d.line(pts[2:6],fill=color(tone,-34),width=3)
   if rng.random()<.6:d.line([(x+16,y+25),(x+24,y+22),(x+31,y+24)],fill=color(tone,-21),width=2)
 grain(im,2,204);im.save(P/"KZPAVING.JPG",quality=96,subsampling=0)
-# Rectangular civic square with framed stone paving, the same ash-tan
-# colours and inked joints as the axial streets. No giant compass or mosaic.
+# Civic stone carpet: darker outer frame, sandstone interior and a subtle
+# diamond inlay composed entirely of individual inked paving stones.
 M=768;im=Image.new("RGB",(M,M),(63,59,54));d=ImageDraw.Draw(im);rng=random.Random(321)
 for j in range(16):
  for i in range(16):
   x=i*48;y=j*48
   edge=min(i,j,15-i,15-j)
-  base=(111,110,104) if edge in (0,2) else (142,137,128)
+  dist=abs(i-7.5)+abs(j-7.5)
+  # Warm limestone, alternating slate and ochre inlay rings; never a
+  # painted emblem over the stone joints. The spawn remains level.
+  if edge==0:base=(94,96,94)
+  elif edge==1:base=(169,148,111)
+  elif dist in (4.,7.):base=(105,110,108)
+  elif dist<4:base=(160,143,111)
+  elif (i in (3,12) and j in (3,12)):base=(166,130,94)
+  else:base=(149,142,128)
   tone=color(base,rng.randint(-13,15))
   pts=[(x+6,y+2),(x+42,y+2),(x+46,y+6),(x+46,y+42),(x+42,y+46),(x+6,y+45),(x+2,y+42),(x+2,y+6)]
   d.polygon(pts,fill=tone);d.line(pts[:3],fill=color(tone,26),width=3);d.line(pts[2:6],fill=color(tone,-31),width=3)
