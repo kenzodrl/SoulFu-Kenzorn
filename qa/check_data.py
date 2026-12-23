@@ -147,6 +147,8 @@ for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
     assert all(x in loot[(tier-1)*32:tier*32-4] for x in items)
 
 
-# Exclude all experimental city content: exact pre-population room preserved.
-assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='7cf02aa5fcd90faa949f34b7db908d99c7b3e419d0aa7fb06fbf846baed96183'
-assert 'CVILLAGE' not in src and not (data/'KZAPRON.DDD').exists()
+# Only in this preview branch: verify the exact tested room and authored residents.
+assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='202656d9d53b0cae605708d04c82e7088509945f619d2a1973e7b5bfe2c12aca'
+for name in ('CNKGRDN','CNKSMTH','CNKMARK','CNKELF','CNKELDR','CNKFARM','CNKTRAV','CNKGRDS','CNKMANL','CNKMANC','KZTALK'):
+    assert (data/(name+'.SRC')).is_file() and (data/(name+'.RUN')).is_file(),name
+print('PASS exact town preview and compiled resident scripts')
