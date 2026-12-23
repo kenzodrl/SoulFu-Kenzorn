@@ -1301,7 +1301,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    def panel(m,d):return [coord(a+nx*m,z+nz*m,d),coord(c+nx*m,k+nz*m,d),coord(c-nx*m,k-nz*m,d),coord(a-nx*m,z-nz*m,d)]
    dark(panel(1.30,0));wood(panel(1.,.10))
   def plaster(pts):paint(9,pts,[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
-  X0,X1=-7.0,12.1;Y0,Y1=-8.7,11.1;Z=.32;H=12.6;D=2.85
+  X0,X1=-7.0,12.1;Y0,Y1=-8.7,12.5;Z=.32;H=12.6;D=2.85
   # Separate threshold stone paving and side stock pads. Keep the
   # original shop marker, centered entrance, and all interactive records.
   boxloc(X0-.5,Y0-.55,X1+.5,Y1+.35,0,Z,11,7)
@@ -1317,7 +1317,14 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   arc=[(D*math.cos(k*math.pi/14),Y1,spring+2.4*math.sin(k*math.pi/14)) for k in range(15)]
   for a,c in zip(arc,arc[1:]):
    plaster([a,c,(c[0],Y1,H),(a[0],Y1,H)])
-  mat([(-D,Y1-.14,Z),(D,Y1-.14,Z),(D,Y1-.14,spring),(-D,Y1-.14,spring)],'dark')
+  # Physically closed native black doorway; collision and visual backing
+  # agree at the original front-door coordinate. The top is solid.
+  plug=[(-D-.04,Y1-.84),(D+.04,Y1-.84),(D+.04,Y1-.06),(-D-.04,Y1-.06)]
+  for k in range(4):
+   a,c=plug[k],plug[(k+1)%4];paint(9,[(*a,Z),(*c,Z),(*c,spring),(*a,spring)],[door_uv]*4)
+  paint(9,[(*a,spring) for a in plug],[door_uv]*4)
+  # Upper arched black aperture stays inside the visible stone rim.
+
   for a,c in zip(arc,arc[1:]):tri([(0,Y1-.14,spring),(a[0],Y1-.14,a[2]),(c[0],Y1-.14,c[2])],'dark')
   for X in (-D-.27,D+.27):boxloc(X-.32,Y1-.03,X+.32,Y1+.42,Z,spring,11,11)
   for k in range(14):
@@ -1421,12 +1428,12 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    timber(a,u,c,v,z0,z1)
    for q in (u,v):contour([(a,q,z0),(c,q,z0),(c,q,z1),(a,q,z1)],.07)
   for A in (5.05,10.35):
-   for U in (12.0,14.3):board(A-.20,U-.18,A+.20,U+.18,Z,2.7)
-  board(4.65,11.45,10.76,14.85,2.60,3.0)
-  board(4.87,11.72,10.55,14.58,2.31,2.63)
-  boxloc(4.82,11.72,10.61,14.57,Z,3.0,1,1)
+   for U in (13.4,15.7):board(A-.20,U-.18,A+.20,U+.18,Z,2.7)
+  board(4.65,12.85,10.76,16.25,2.60,3.0)
+  board(4.87,13.12,10.55,15.98,2.31,2.63)
+  boxloc(4.82,13.12,10.61,15.97,Z,3.0,1,1)
   for k in range(3):
-   A=5.06+k*.11;U=12.05+k*.07;z=3.0+k*.25
+   A=5.06+k*.11;U=13.45+k*.07;z=3.0+k*.25
    board(A,U,A+1.68,U+1.02,z,z+.23)
    mat([(A+.12,U+.05,z+.06),(A+1.58,U+.05,z+.06),(A+1.58,U+.05,z+.18),(A+.12,U+.05,z+.18)],'paper')
   def gem(A,U,z,r,h,kind):
@@ -1434,9 +1441,9 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    top=(A+.12,U,z+h);low=(A,U,z)
    for k in range(N):
     p=ring0[k];q=ring0[(k+1)%N];tri([low,p,q],kind);tri([p,q,top],kind);line(p,top,.045);line(low,p,.04)
-  gem(8.84,13.63,3.02,.58,1.93,'violet');gem(9.80,13.75,3.02,.41,1.23,'blue')
+  gem(8.84,15.03,3.02,.58,1.93,'violet');gem(9.80,15.15,3.02,.41,1.23,'blue')
   # Native shaped 3D orb, faceted and with a painted highlight.
-  A=7.78;U=12.28;ZC=4.27
+  A=7.78;U=13.68;ZC=4.27
   board(A-.48,U-.48,A+.48,U+.48,3.00,3.19)
   board(A-.16,U-.16,A+.16,U+.16,3.15,3.70)
   nr=10
