@@ -38,6 +38,11 @@ config 103 1
 window 1280 720
 wait 8
 expect split = 2
+# Keep both heroes in the open plaza, away from new town exit triggers.
+spot 0 -3 0
+spot 1 3 0
+wait 8
+let testroom room
 mouse 100 150
 wait 3
 expect mouseview = 0
@@ -70,6 +75,7 @@ expect moved:1 > 50
 expect moved:0 < 50
 axis 0 0 0
 pass pad movement concurrent with other player's mouse inventory
+expect room = $testroom
 # Now open the other player's inventory *using the mouse* as well.
 at 1 66.6 295
 wait 3
@@ -88,6 +94,12 @@ pass a drag inside one view
 # A moving pad player cannot steal the mouse. The real item stays in the
 # origin until release, is drawn globally across the divider, and then
 # appears exactly once in the selected destination slot.
+spot 0 -3 0
+spot 1 3 0
+wait 8
+expect room = $testroom
+expect win:WSTATUS:0+14 = 1
+expect win:WSTATUS:1+14 = 1
 set bag:0 0
 set bag:1 0
 set item:0+224 34
@@ -98,6 +110,9 @@ axis 0 0 24000
 dragprobe 75 181 342 181 34
 wait 8
 axis 0 0 0
+expect room = $testroom
+expect win:WSTATUS:0+14 = 1
+expect win:WSTATUS:1+14 = 1
 expect item:0+224 = 64
 expect item:1+224 = 34
 expect dragicon = 0

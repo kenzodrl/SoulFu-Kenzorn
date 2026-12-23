@@ -5,6 +5,14 @@ config 103 0
 spot 0 -14 -6
 spot 1 14 -6
 spot 2 6 14
+# The test compares camera traces, not whether three low-level heroes can survive.
+# Protect the fixed-seed party from being killed before the door assertion.
+set hero:0+80 200
+set hero:0+82 200
+set hero:1+80 200
+set hero:1+82 200
+set hero:2+80 200
+set hero:2+82 200
 foe CPORC 0 0
 foe CZOMBI 10 8
 foe CEYEBAT -10 8

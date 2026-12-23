@@ -2,10 +2,11 @@
 # Split Screen: Draco and Bat in the air, and an enchantment chosen with the pad in the smallest view.
 window 1280 720
 config 103 1
-spot 0 -14 -6
-spot 1 14 -6
-spot 2 6 14
-spot 3 -8 -14
+spot 0 -6 -3
+spot 1 6 -3
+spot 2 0 4
+spot 3 -6 4
+let testroom room
 set hero:2+204 8
 set hero:2+80 200
 set hero:2+82 200
@@ -45,6 +46,10 @@ shot split-magic-draco
 pass Draco flies by its own camera
 tap 2 X
 wait 120
+# Re-anchor on clear ground before testing the second form.
+expect room = $testroom
+spot 2 0 4
+wait 8
 down 2 Y
 until ring:2 = 3
 wait 10
@@ -59,6 +64,7 @@ wait 200
 expect hero:2+218 = 4
 tap 2 X
 wait 90
+expect room = $testroom
 expect zof:2 > 20
 expect split = 4
 shot split-magic-bat

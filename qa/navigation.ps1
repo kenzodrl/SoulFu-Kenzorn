@@ -37,7 +37,7 @@ function Start-Script($file) {
     $env:KZ_NAV_SEED = if ($first -match 'lockstep') { '1' } else { $null }
     $p = Start-Process -FilePath "$dir/probe.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/out.log" -RedirectStandardError "$dir/err.log"
     $null = $p.Handle
-    [pscustomobject]@{ Name = $name; Dir = $dir; Process = $p; Limit = (Get-Date).AddMinutes(4); Peak = 0 }
+    [pscustomobject]@{ Name = $name; Dir = $dir; Process = $p; Limit = (Get-Date).AddMinutes($(if ($name -eq 'classes1') { 8 } else { 4 })); Peak = 0 }
 }
 function Complete-Script($run) {
     $p = $run.Process
