@@ -14,7 +14,7 @@ def check_stock(old,new,allow):
   assert len(hh)==len(gg)+(6 if allow else 0)
   if allow:
    expected=[('CNKMANL.RUN',0xf8,0,0,32.2,-40.82,1.2),('CNKMANC.RUN',0xf8,0,0,43.8,-40.82,1.2),
-     ('TABLE00.DDD',0x44,0x44,128,3.9,43.45,.94),('TABLE00.DDD',0x44,0x44,128,-17.9,43.45,.94),
+     ('KZINTABL.DDD',0x44,0x44,128,3.9,43.45,.94),('KZINTABL.DDD',0x44,0x44,128,-17.9,43.45,.94),
      ('PSHOP.RUN',0xfe,2,128,-2.4,43.0,.94),('PSHOP.RUN',0xff,2,128,-11.6,43.0,9.24)]
    for obj,(n,detail,team,facing,X,Y,Z) in zip(additions,expected):
     assert obj.name==n and obj.detail==detail and obj.team==team and obj.facing==facing and tuple(obj.place)==(round(X*256),round(Y*256),round(Z*256)),(obj.name,obj.place)
@@ -33,11 +33,22 @@ def check_stock(old,new,allow):
 check_stock(old,cur,True)
 assert [(tuple(old.verts[v]),f) for v,f in old.walls]==[(tuple(cur.verts[v]),f) for v,f in cur.walls]
 assert old.head==cur.head
-from sfpipe import textures
-assets={n+'.JPG':(Path(new).parent/'smith-textures'/(n+'.JPG')).read_bytes() for n in ('KZSMBASE','KZSMFORG','KZSMROOF','KZSMWOOD','LITEKZGL')}
+from sfpipe import textures,ddd
+import numpy as np
+assets={n+'.JPG':(Path(new).parent/'smith-textures'/(n+'.JPG')).read_bytes() for n in ('KZSMBASE','KZSMFORG','KZSMROOF','KZSMWOOD','LITEKZGL','KZINNSGN')}
 for n,v in assets.items():
  assert n not in a and n not in b
  textures.decode(v,n)
+# The original tavern table has a large footprint. Clone and resize just
+# its native model for the two inn placements. Keep the original untouched.
+table=ddd.decode(b.read('TABLE00.DDD'),'TABLE00.DDD')
+original=ddd.decode(b.read('TABLE00.DDD'),'TABLE00.DDD')
+table.scale=max(1,round(table.scale*.56))
+for shape in table.shapes:
+ shape.joint_sizes=np.rint(shape.joint_sizes.astype(float)*.56).astype(np.uint8)
+ddd.check(table,'KZINTABL.DDD',known=original)
+assets['KZINTABL.DDD']=ddd.encode(table)
+assert 'KZINTABL.DDD' not in a and 'KZINTABL.DDD' not in b
 ov=patch.Overlay(b,{name:raw,**assets})
 p=patch.make(b,ov,[name,*assets],'Gentle unified roofs with exact wall-top welds');patch.check(p,b,allow=p['needs']);patch.check(p,ov,True)
 Path(out,'moderate.patch.json').write_text(patch.to_text(p))

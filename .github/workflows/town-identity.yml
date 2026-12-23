@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        inn: [A, B]
+        inn: [B]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -54,6 +54,7 @@ jobs:
           prior=../town-refine-stage/datafile.sdf
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/moderate-design.py "$prior" "${{ matrix.inn }}"
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/smith_textures.py lote-69-town-identity/smith-textures "$prior"
+          python lote-69-town-identity/inn_signs.py lote-69-town-identity/smith-textures
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/moderate-patch.py "$base" "$prior" lote-69-town-identity/town-new.SRF town-refine-results
           python "$CLI" stage new ../town-refine-moderate "$prior"
           python "$CLI" patch apply town-refine-results/moderate.patch.json ../town-refine-moderate --allow collision --allow objects

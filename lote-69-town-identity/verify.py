@@ -16,7 +16,7 @@ def check_stock(old,new,allow):
   assert len(hh)==len(gg)+(6 if allow else 0)
   if allow:
    expected=[('CNKMANL.RUN',0xf8,0,0,32.2,-40.82,1.2),('CNKMANC.RUN',0xf8,0,0,43.8,-40.82,1.2),
-     ('TABLE00.DDD',0x44,0x44,128,3.9,43.45,.94),('TABLE00.DDD',0x44,0x44,128,-17.9,43.45,.94),
+     ('KZINTABL.DDD',0x44,0x44,128,3.9,43.45,.94),('KZINTABL.DDD',0x44,0x44,128,-17.9,43.45,.94),
      ('PSHOP.RUN',0xfe,2,128,-2.4,43.0,.94),('PSHOP.RUN',0xff,2,128,-11.6,43.0,9.24)]
    for obj,(n,detail,team,facing,X,Y,Z) in zip(additions,expected):
     assert obj.name==n and obj.detail==detail and obj.team==team and obj.facing==facing and tuple(obj.place)==(round(X*256),round(Y*256),round(Z*256)),(obj.name,obj.place)
@@ -39,7 +39,7 @@ counts=Counter(t.name for g in a.groups for t in g)
 assert counts['PSHOP.RUN']==(6 if '--smith-stock' in sys.argv else 4) and counts['CCRATE.RUN']==6 and counts['CBARREL.RUN']==4 and counts['CCHEST.RUN']==1
 assert sum(n for k,n in counts.items() if k.startswith('CNK') and k not in ('CNKMANL.RUN','CNKMANC.RUN'))==8
 if '--smith-stock' in sys.argv:
- assert counts['CNKMANL.RUN']==counts['CNKMANC.RUN']==1 and counts['TABLE00.DDD']==2
+ assert counts['CNKMANL.RUN']==counts['CNKMANC.RUN']==1 and counts['KZINTABL.DDD']==2
  from sfpipe import assembly
  w=assembly.open_world(after)
  for n,expected in [('CNKMANL',('PLRHELM0.DDD','PLRBODY0.DDD','PLRLEGS0.DDD')),('CNKMANC',('PLRHELM1.DDD','PLRBODY1.DDD','PLRLEGS1.DDD'))]:
