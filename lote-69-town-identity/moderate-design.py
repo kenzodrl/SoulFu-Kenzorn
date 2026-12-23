@@ -829,8 +829,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     center=(cx,Y+sg*.235,zc)
     start=len(b.t[3]);pp=[p2,q2,center];uv=[((p[0]-cx+R)/(2*R),(zc+R-p[2])/(2*R)) for p in pp];b.tri(3,[t(*p) for p in pp],uv);b.tri(3,[t(*p) for p in pp[::-1]],uv[::-1])
     for j in range(start,len(b.t[3])):mats[3,j]='glass'
-   brace(cx,wallz+.16,cx,zc-R+.04,sg,.60);brace(cx,zc+R-.04,cx,roof_z[4]-.15,sg,.60)
-   brace(ax0+1.6,wallz+.16,cx-R+.10,zc-.54,sg,.51);brace(ax1-1.15,wallz+.16,cx+R-.1,zc-.54,sg,.51)
+   brace(cx,wallz-.72,cx,zc-R+.04,sg,.60);brace(cx,zc+R-.04,cx,roof_z[4]-.15,sg,.60)
+   brace(ax0+1.6,wallz-.72,cx-R+.10,zc-.54,sg,.51);brace(ax1-1.15,wallz-.72,cx+R-.1,zc-.54,sg,.51)
    brace(cx-R*.76,zc,cx+R*.76,zc,sg,.16)
   # Low enclosed storehouse to the right attached to tall structure, a
   # single sloping roof pitched outwards (not another identical house).
@@ -860,9 +860,9 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     mat='canvasGreen' if k%2==0 else 'canvasCream'
     for ya,yb,za,zb in [(Y0-.03,Y0+.62,Z+.58,Z+.36),(Y0+.62,Y0+1.29,Z+.36,Z-.01),(Y0+1.29,Y0+1.94,Z-.01,Z-.30)]:
      art([(a,ya,za),(c,ya,za),(c,yb,zb),(a,yb,zb)],mat)
-    mid=(a+c)/2;y=Y0+1.94
-    art([(a,y,Z-.30),(mid,y,Z-.30),(mid,y,Z-.83),(a,y,Z-.56)],mat)
-    art([(mid,y,Z-.30),(c,y,Z-.30),(c,y,Z-.56),(mid,y,Z-.83)],mat)
+    mid=(a+c)/2;valance_y=Y0+1.94
+    art([(a,valance_y,Z-.30),(mid,valance_y,Z-.30),(mid,valance_y,Z-.83),(a,valance_y,Z-.56)],mat)
+    art([(mid,valance_y,Z-.30),(c,valance_y,Z-.30),(c,valance_y,Z-.56),(mid,valance_y,Z-.83)],mat)
   # Display the actual six catalog items from original PSHOP: Healing
   # and Mana potions (red/blue), fish, tripe, gold bar and gold 1-Up cup.
   # Real low-poly geometry uses colors sampled from the original inventory icons.
@@ -937,6 +937,10 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    rad=.105 if L>1.5 else .070;ring=[U*rad,V*rad,-U*rad,-V*rad]
    for j in range(4):
     k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
+  # Every general-store vertex must remain on its original building site.
+  # This catches accidental coordinate shadowing by local prop loops.
+  assert (x,y)==(-8,-61),(x,y)
+  assert all(-29.0<=b.v[i][0]/256<=11.0 and -75.0<=b.v[i][1]/256<=-40.0 for i in range(first_vertex,len(b.v))), 'general store geometry escaped its site'
   print('General store bold crease strokes',min(650,len(edges)))
   shop_centers[0]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
