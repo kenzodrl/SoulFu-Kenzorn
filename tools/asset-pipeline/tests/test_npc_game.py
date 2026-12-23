@@ -346,6 +346,12 @@ quit
 
 FOUR = (npc_view.QA / 'four.txt').read_text().split('shot four-town')[0]
 KEYS = (npc_view.QA / 'mixed.txt').read_text().split('# the pad walks')[0]
+# Two players on one keyboard. The game gives the second one no keys, so T, G,
+# F and H to walk and R for the Talk item are bound here, as a person does in
+# the controls window.
+BOTH = KEYS.replace('seek 0 DOWN pick 2', 'seek 0 DOWN pick 1').replace(
+    'expect type:1 = 2\nexpect bind:1:0 = 1\n', 'expect type:1 = 1\n'
+    'bind 1 3 21\nbind 1 5 23\nbind 1 6 10\nbind 1 7 9\nbind 1 8 11\n')
 KINDS = {
     # Four conversations with one resident at once.
     'four': FOUR + '''
@@ -401,6 +407,43 @@ wait 10
 expect talk:0+14 != 1
 expect talk:1+14 = 1
 pass keyboard and pad have their own conversation
+quit
+''',
+    # The first player has Enter and Backspace, the second one the four keys.
+    # Talk is given to that one: an Elf starts with another ability there.
+    'board': BOTH + '''
+set item:1+245 2
+hop 0 CNFISHER 30 -15
+hop 1 CNFISHER 30 15
+wait 14
+key PageDown
+wait 14
+expect talk:0+14 = 1
+expect talk:1+14 = 0
+shot board-ask
+key R
+wait 14
+expect talk:1+14 = 1
+key G
+wait 5
+expect talk:0+17 = 0
+expect talk:1+17 = 1
+key T
+wait 5
+expect talk:1+17 = 0
+shot board
+key H
+wait 14
+expect talk:1+20 = 2
+expect talk:0+14 = 1
+key F
+wait 10
+expect talk:1+14 != 1
+expect talk:0+14 = 1
+key Backspace
+wait 10
+expect talk:0+14 != 1
+pass two players on one keyboard
 quit
 ''',
     # An animal that walks, one that follows, and three that can be hurt.
@@ -591,6 +634,9 @@ class Played(unittest.TestCase):
 
     def test_keyboard_and_pad(self):
         self.good('keys', 'keyboard and pad have their own conversation')
+
+    def test_one_keyboard(self):
+        self.good('board', 'two players on one keyboard')
 
     def test_other_kinds(self):
         self.good('kinds', 'follows without being a companion',

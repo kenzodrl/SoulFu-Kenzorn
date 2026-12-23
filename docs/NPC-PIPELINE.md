@@ -231,7 +231,7 @@ Referência de arquivos: `source/dcodesrc.c`, `runsrc.c`, `charact.c`, `object.c
 - **Rotas**: linha reta, sem desvio. Se algo atrapalha, ele desiste e passa ao próximo passo.
 - **Quem luta** usa a inteligência nativa e não tem rotina.
 - **Não há voz, tradução nem retrato.** O jogo continua em inglês.
-- **Segundo jogador no teclado**: não foi testado no motor. Teclado com controle, e até quatro controles, foram.
+- **Segundo jogador no mesmo teclado**: abre a conversa com o item *Talk* e usa as próprias teclas de direção (direita confirma, esquerda sai), porque Enter e Backspace são do primeiro. Elfo, Sacerdote e Druida começam sem o *Talk* na segunda habilidade e precisam equipá-lo. O jogo não dá teclas a ele; é preciso escolhê-las na janela de controles, como já era.
 - **Blender** mostra o personagem sem contorno preto. Julgue pelas fotos do motor.
 - **A ferramenta não diz se a conversa é boa**, nem se o lugar combina. Olhe as fotos.
 
@@ -244,7 +244,7 @@ Referência de arquivos: `source/dcodesrc.c`, `runsrc.c`, `charact.c`, `object.c
 | Missão | aceita, desiste, aceita de novo, entrega; um peixe dá uma recompensa. Voltar à sala ou carregar o jogo não paga outra vez |
 | Dois jogadores entregando no mesmo instante | uma recompensa, e só um peixe sai |
 | Dois e quatro jogadores conversando | cada um na sua página e escolha; fechar uma não fecha a outra |
-| Teclado e controle juntos | conversas separadas |
+| Teclado com controle, e dois jogadores no mesmo teclado | conversas separadas |
 | Bolsa cheia | nada é tirado nem dado |
 | Bicho, seguidor, neutro ferido, luta entre lados | como na ficha; só o inimigo dá XP, e só com permissão |
 | Salvamento de antes do patch | carrega; os novos não aparecem na sala já visitada |
@@ -256,7 +256,7 @@ Referência de arquivos: `source/dcodesrc.c`, `runsrc.c`, `charact.c`, `object.c
 
 ![Conversa por aproximação e objeto](npc-pipeline/conversas.jpg)
 
-Testes: `tests/test_npcs.py` (30, sem o jogo, também no Windows) e `tests/test_npc_game.py` (13, no motor real, cada um com perfil próprio e vazio). A demonstração do Lote 52 anda por tempo e pode falhar em uma máquina muito ocupada; rode sozinha.
+Testes: `tests/test_npcs.py` (30, sem o jogo, também no Windows) e `tests/test_npc_game.py` (14, no motor real, cada um com perfil próprio e vazio). A demonstração do Lote 52 anda por tempo e pode falhar em uma máquina muito ocupada; rode sozinha.
 
 ## Integração
 

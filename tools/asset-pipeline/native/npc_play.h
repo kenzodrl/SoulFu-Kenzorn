@@ -6,6 +6,7 @@
 //   poke SCRIPT[:n]+OFF VALUE      write one byte of a resident
 //   hurt SCRIPT[:n] P              hero P hits it: 40 points, fire
 //   talk P 1 | 0                   hero P starts or ends the Talk action
+//   bind P N KEY                   key N of player P, as a scan code
 //   enter P ROOM                   hero P goes through the door to a map room
 // Terms:
 //   npcs:SCRIPT                how many are alive
@@ -135,6 +136,12 @@ static int sf_npc_word(const char *word, const char *rest) {
         unsigned char *c=sf_npc_find(name);
         if(!c) qa_nav_fail("nobody to hurt",rest);
         damage_character((unsigned short)((c-main_character_data[0])/CHARACTER_SIZE),DAMAGE_FIRE,40,10,TEAM_GOOD);
+        return 1;
+    }
+    if(!strcmp(word,"bind")) {
+        int n=0, key=0;
+        if(sscanf(rest,"%d %d %d",&p,&n,&key)!=3 || p<0 || p>=MAX_LOCAL_PLAYER || n<0 || n>=MAX_PLAYER_DEVICE_BUTTON) qa_nav_fail("bad bind",rest);
+        player_device_button[p][n]=key;
         return 1;
     }
     if(!strcmp(word,"enter")) {

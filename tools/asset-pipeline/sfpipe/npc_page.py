@@ -185,7 +185,8 @@ class Desk:
             'things': [[t.name[:-4], t.place[0] / 256, t.place[1] / 256]
                        for t in room.groups[0] if t.name[-4:] == '.RUN'
                        and t.name != npc_game.FLAG
-                       and (t.name[:1] != 'P' or t.name == 'PSHOP.RUN')] if room.groups else []}
+                       and (t.name[:1] != 'P' or t.name == 'PSHOP.RUN')]
+            if room.groups else []}
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -100,6 +100,19 @@ int SecondKeyboard(int self)
     i++
   return FALSE
 
+// The Talk item, by its action or by the button: the action can be over before
+// this window looks...
+int Talks(int self, int hero)
+  if(hero.action == ACTION_SPECIAL_4 || hero.daction == ACTION_SPECIAL_4)
+    return TRUE
+  if(hero.eqspec1 == ITEM_TALK)
+    if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL1))
+      return TRUE
+  if(hero.eqspec2 == ITEM_TALK)
+    if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL2))
+      return TRUE
+  return FALSE
+
 int NumPlayers()
   int i, n
   i = 0
@@ -207,7 +220,7 @@ int Refresh()
   second = SecondKeyboard(self)
 
   if(state == STATE_ASK)
-    go = (hero.daction == ACTION_SPECIAL_4)
+    go = Talks(self, hero)
     StringClear(String(LINE_HELP))
     StringAppend(String(LINE_HELP), "Talk", 64)
     if(second)
