@@ -63,7 +63,8 @@ expect zof:2 > 20
 expect split = 4
 shot split-magic-bat
 pass and so does the Bat
-# an enchantment
+# an enchantment, by a Wizard: Priest and Druid do not cast from an orb, in Shared either
+set hero:3+204 1
 set bag:3 0
 tap 3 LB
 until state:3 = 1
