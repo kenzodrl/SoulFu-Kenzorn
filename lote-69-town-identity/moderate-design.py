@@ -322,7 +322,9 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     a=roofpt(i,yv);c=roofpt(i+1,yv)
     q=[(a[0],yv,upper),(c[0],yv,upper),c,a]
     if yv==uy1:q.reverse()
-    quad(3,*q)
+    # Same original plaster sample as the lower framed facade, continuous across the gable.
+    uvs=[(.113+.274*max(0,min(1,(x-ux0)/(ux1-ux0))),.98-.276*max(0,min(1,(z-upper)/H))) for x,y,z in q]
+    b.quad(9,*[t(*v) for v in q],uvs)
    for i in range(len(xx)-1):
     a,c=roofpt(i,Y),roofpt(i+1,Y);q=[a,c,(c[0],c[1],c[2]-.42),(a[0],a[1],a[2]-.42)]
     quad(3,*q);quad(3,*q[::-1])
@@ -352,15 +354,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     b.tri(3,[t(*points[0]),t(*points[j]),t(*points[j+1])],[ink]*3)
     b.tri(3,[t(*points[0]),t(*points[j+1]),t(*points[j])],[ink]*3)
    for P0,P1 in zip(points,points[1:]+points[:1]):gablebeam(P0[0],P0[2],P1[0],P1[2],.23)
-  # Extra small angled entrance canopy adds an independent pitched roof
-  # segment without hiding the original black non-enterable doorway.
-  dY0=dy1-.05;dY1=dy1+1.65;dc=mid;dw=3.15
-  for sg in (-1,1):
-   q=[(dc,dY0,8.55),(dc+sg*dw,dY0,6.92),(dc+sg*dw,dY1,6.75),(dc,dY1,8.28)]
-   if sg>0:q.reverse()
-   quad(23,*q);quad(3,*[(u,v,z-.12) for u,v,z in q[::-1]])
-   a=(dc+sg*dw,dY1+.025,6.75);c=(dc,dY1+.025,8.28)
-   p=[a,c,(c[0],c[1],c[2]-.23),(a[0],a[1],a[2]-.23)];inkface(p);inkface(p[::-1])
+  # Entrance intentionally has no secondary projecting canopy.
   # Rebuilt miniature dormer: a proper small half-timbered gabled
   # roof, solid plaster cheeks, roof-aligned base and a hand-framed window.
   # The opening is cut in the main roof grid; no overlapping tile panels.
@@ -537,11 +531,46 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    quad(5,(xx-.24,Y,3.5),(xx+.24,Y,3.5),(xx+.22,Y,6.1),(xx-.16,Y,6.1))
    poly(5,[(xx-.16,Y,6.1),(xx+.22,Y,6.1),(xx+.05,Y,6.65)])
    boxloc(xx-.42,Y-.12,xx+.42,Y+.12,3.15,3.45,3,3)
-  # Exterior sign hung on front beam: a simple anvil-shaped heraldic symbol.
-  Y=wy1+.53
-  boxloc(wx0+2.1,Y-.16,wx0+6.2,Y+.16,6.7,8.3,3,3)
-  sign=[(wx0+2.55,Y+.2,7.9),(wx0+5.8,Y+.2,7.9),(wx0+5.25,Y+.2,7.4),(wx0+4.75,Y+.2,7.4),(wx0+4.55,Y+.2,7.15),(wx0+3.1,Y+.2,7.15),(wx0+3.25,Y+.2,7.45)]
-  for j in range(1,len(sign)-1):poly(5,[sign[0],sign[j+1],sign[j]])
+  # Readable exterior insignia: a dedicated anvil and hammer on black-edged
+  # oak signboard. Suspended beneath the entrance beam, away from roof tiles.
+  sc=wx0+3.65;Y=wy1+.98;zlo=5.0;zhi=7.55
+  # Dark backing and wooden board, with clipped medieval corners.
+  board=[(sc-2.58,Y,zlo+.27),(sc-2.22,Y,zlo),(sc+2.22,Y,zlo),(sc+2.58,Y,zlo+.27),(sc+2.58,Y,zhi-.27),(sc+2.22,Y,zhi),(sc-2.22,Y,zhi),(sc-2.58,Y,zhi-.27)]
+  def flat_sign(shape,slot,uv=None):
+   for k in range(1,len(shape)-1):
+    p=[t(*shape[x]) for x in (0,k,k+1)]
+    if uv is None:b.tri(slot,p);b.tri(slot,p[::-1])
+    else:b.tri(slot,p,[uv]*3);b.tri(slot,p[::-1],[uv]*3)
+  flat_sign(board,3,ink)
+  face=[(sc+(x-sc)*.91,y+.045,(zlo+zhi)/2+(z-(zlo+zhi)/2)*.89) for x,y,z in board]
+  flat_sign(face,3)
+  # Two rigid dark iron hangers actually attach to the front timber.
+  for X in (sc-1.62,sc+1.62):
+   q=[(X-.07,wy1+.17,eave-.80),(X+.07,wy1+.17,eave-.80),(X+.07,Y,zhi),(X-.07,Y,zhi)]
+   inkface(q);inkface(q[::-1])
+  # Exterior icon: bright steel relief, wide anvil top + horn and narrow stem.
+  # Contrasting silhouette, sized for normal gameplay camera.
+  iy=Y+.10
+  outline=[(-1.84,.90),(.88,.90),(1.48,1.03),(1.77,.73),(.88,.52),(.35,.37),(.30,-.22),(.87,-.36),(.87,-.53),(-1.20,-.53),(-1.20,-.36),(-.67,-.22),(-.62,.38),(-1.43,.47)]
+  zc=zlo+.85
+  black=[(sc+x*1.09,iy,zc+z*1.09) for x,z in outline];flat_sign(black,3,ink)
+  start=len(b.t[3])
+  shiny=[(sc+x,iy+.038,zc+z) for x,z in outline]
+  # Fan is safe for this mildly concave profile when centered in body:
+  # use separate convex parts for horn/head, waist and base.
+  for pp in [
+    [(-1.82,.86),(.86,.86),(1.48,1.00),(1.73,.74),(.88,.50),(-1.43,.50)],
+    [(-.62,.51),(.35,.51),(.30,-.22),(-.67,-.22)],
+    [(-1.18,-.33),(.85,-.33),(.85,-.52),(-1.18,-.52)] ]:
+   p=[(sc+x,iy+.04,zc+z) for x,z in pp];flat_sign(p,3)
+  tag(start,'metal')
+  # Compact hammer silhouette above face, angled handle and broad head.
+  zH=zlo+2.18
+  hd=[(-.90,.03),(-.25,.40),(.24,.11),(-.37,-.23)]
+  hp=[(sc+x,iy+.03,zH+z) for x,z in hd];flat_sign(hp,3,ink)
+  start=len(b.t[3]);flat_sign([(sc+x*.78,iy+.07,zH+z*.78) for x,z in hd],3);tag(start,'metal')
+  beam=[(sc-.11,iy+.02,zH-.34),(sc+.05,iy+.02,zH-.45),(sc+.66,iy+.02,zH+.22),(sc+.50,iy+.02,zH+.35)]
+  flat_sign(beam,3,ink)
   # Smith-only material atlas: timber upper-left, castle floor upper-right,
   # native furniture lower-left, steel lower-right. All shared source assets
   # remain byte-identical. Ink coordinates stay in the reserved black texel.
