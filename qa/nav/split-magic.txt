@@ -1,0 +1,107 @@
+# four players
+# Split Screen: Draco and Bat in the air, and an enchantment chosen with the pad in the smallest view.
+window 1280 720
+config 103 1
+spot 0 -14 -6
+spot 1 14 -6
+spot 2 6 14
+spot 3 -8 -14
+set hero:2+204 8
+set hero:2+80 200
+set hero:2+82 200
+set hero:2+86 50
+set hero:2+88 50
+wait 20
+face 2 16384
+face 3 32768
+expect split = 4
+let layout layouts
+let ground zof:2
+down 2 Y
+until ring:2 = 3
+wait 10
+axis 2 0 30000
+axis 2 1 30000
+wait 8
+up 2 Y
+wait 4
+axis 2 0 0
+axis 2 1 0
+wait 100
+expect hero:2+218 = 5
+tap 2 X
+wait 90
+print zof:2
+expect zof:2 > 30
+expect off:2 < 600
+mark
+axis 2 1 -32000
+wait 50
+axis 2 1 0
+expect head:2 < 25
+expect head:0 = 999
+expect layouts = $layout
+shot split-magic-draco
+pass Draco flies by its own camera
+tap 2 X
+wait 120
+down 2 Y
+until ring:2 = 3
+wait 10
+axis 2 0 -30000
+axis 2 1 30000
+wait 8
+up 2 Y
+wait 4
+axis 2 0 0
+axis 2 1 0
+wait 200
+expect hero:2+218 = 4
+tap 2 X
+wait 90
+expect zof:2 > 20
+expect split = 4
+shot split-magic-bat
+pass and so does the Bat
+# an enchantment, by a Wizard: Priest and Druid do not cast from an orb, in Shared either
+set hero:3+204 1
+set bag:3 0
+tap 3 LB
+until state:3 = 1
+wait 10
+set hero:3+83 60
+set hero:3+85 60
+set hero:3+88 50
+set item:3+224 241
+set item:3+225 144
+wait 3
+tap 3 A
+wait 5
+shot split-magic-orb
+tap 3 A
+wait 8
+expect aim = 1
+shot split-magic-aim
+tap 3 B
+wait 6
+expect aim = 0
+expect item:3+224 = 241
+expect win:WSTATUS:3+43 = 1
+pass Back cancels the spell and keeps the orb
+tap 3 A
+wait 5
+tap 3 A
+wait 8
+expect aim = 1
+tap 3 RIGHT
+wait 3
+expect win:WSTATUS:3+45 = 1
+tap 3 A
+wait 15
+shot split-magic-cast
+expect aim = 0
+expect item:3+225 != 144
+expect bag:3:241 = 1
+expect hero:3+85 < 60
+pass enchanted the chosen sword
+quit

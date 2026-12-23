@@ -1,0 +1,70 @@
+# four players
+# Split Screen: a Druid changes and flies, and a pad goes away and comes back.
+window 1280 720
+config 103 1
+spot 0 -14 -6
+spot 1 14 -6
+spot 2 6 14
+spot 3 -8 -14
+set hero:2+204 8
+set hero:2+80 200
+set hero:2+82 200
+set hero:2+86 100
+set hero:2+88 50
+wait 20
+face 2 16384
+expect split = 4
+let layout layouts
+expect hero:2+218 = 0
+# the wheel is chosen with the stick, up and then let go
+down 2 Y
+until ring:2 = 3
+wait 10
+axis 2 1 -32000
+wait 8
+shot split-forms-wheel
+up 2 Y
+wait 4
+axis 2 1 0
+wait 90
+expect hero:2+218 != 0
+expect split = 4
+expect layouts = $layout
+expect off:2 < 600
+expect hero:0+218 = 0
+expect hero:3+218 = 0
+shot split-forms-shape
+pass one hero changes, the four views stay
+# the changed hero walks up on its own screen
+mark
+axis 2 1 -32000
+wait 50
+axis 2 1 0
+expect head:2 < 25
+pass the new form moves by its own camera
+# the pad of player 4 goes away with the inventory open, and comes back
+tap 3 LB
+until state:3 = 1
+wait 8
+let bag item:3+224
+detach 3
+wait 20
+expect split = 4
+expect view:3 = 1
+expect layouts = $layout
+expect win:WSTATUS:3+43 = 0
+expect item:3+224 = $bag
+attach 1
+wait 30
+expect type:3 = 5
+expect state:3 = 0
+face 3 32768
+mark
+axis 3 1 -32000
+wait 50
+axis 3 1 0
+expect head:3 < 25
+expect head:0 = 999
+expect head:1 = 999
+pass the same pad moves the same hero again
+quit

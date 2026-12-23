@@ -1,0 +1,49 @@
+# four players
+# Split Screen: targets of the Priest and the Elf, each aimed on the screen of its hero.
+window 1280 720
+config 103 1
+spot 0 -16 10
+spot 1 16 12
+spot 2 16 -10
+spot 3 -12 -14
+set hero:0+204 2
+set hero:0+73 8
+set hero:0+88 50
+set hero:0+84 20
+set hero:0+85 20
+set item:0+243 5
+set hero:1+204 4
+set item:1+243 135
+set hero:1+88 50
+face 0 0
+face 1 16384
+face 2 32768
+face 3 49152
+foe CWUFF 8 12
+wait 30
+down 1 B
+wait 12
+expect aimed:1 != 65535
+expect aimed:1 != -1
+shot split-aim-tame
+pass the ring of the Elf
+down 0 B
+wait 20
+axis 0 1 -32000
+wait 10
+shot split-aim-rite
+up 0 B
+wait 3
+axis 0 1 0
+wait 5
+expect ring:0 = 0
+expect aimed:0 != -1
+axis 0 1 -32000
+wait 1
+expect aimhead:0 < 10
+axis 0 1 0
+wait 3
+wait 3
+shot split-aim-target
+pass the ring moves by the camera of its hero
+quit

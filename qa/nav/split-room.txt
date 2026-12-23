@@ -1,0 +1,85 @@
+# four players
+# Split Screen: another room, a mount, defeat and the way back to town.
+window 1280 720
+config 103 1
+wait 10
+spot 0 -16 10
+spot 1 16 12
+spot 2 16 -10
+spot 3 -12 -14
+wait 60
+let n zoom:1
+ride 0 CKART
+until rideof:0 = 1
+wait 80
+expect rideof:0 = 1
+expect zoom:0 > $n
+expect zoom:1 < 420
+shot split-room-ride
+pass riding pulls back one camera only
+let before room
+let made layouts
+door 1
+until room != $before
+wait 40
+expect split = 4
+expect off:0 < 100
+expect off:1 < 100
+expect off:2 < 100
+expect off:3 < 100
+expect layouts = $made
+shot split-room-new
+pass every camera arrives with its hero
+# one defeat keeps the view, the defeat of all goes back to the last town
+kill 1
+wait 200
+expect split = 4
+expect layouts = $made
+expect view:1 = 1
+shot split-room-one-down
+expect alive:1 = 0
+expect alive:0 = 1
+kill 0
+kill 2
+kill 3
+wait 30
+expect split = 4
+until room = $before
+wait 120
+tap 0 A
+wait 5
+tap 1 A
+wait 5
+tap 2 A
+wait 5
+tap 3 A
+until alive:0 = 1
+until alive:3 = 1
+shot split-room-back
+wait 60
+expect split = 4
+expect alive:3 = 1
+expect off:0 < 100
+expect off:3 < 100
+expect layouts = $made
+shot split-room-town
+pass defeat, and the town again
+# save here, for the next script
+tap 0 START
+until modal = 1
+wait 6
+tap 0 DOWN 4
+tap 0 A
+until win:WSAVE = 1
+wait 10
+shot split-room-save
+tap 0 DOWN
+wait 3
+tap 0 A
+wait 14
+tap 0 B
+wait 8
+tap 0 B
+wait 8
+expect modal = 0
+leave

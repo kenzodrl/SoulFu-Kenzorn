@@ -1,0 +1,30 @@
+# four players, lockstep
+# Four cameras in the same place must draw the same picture: nothing is left over from one view to the next.
+# small enough for the desktop of the build machine: what is outside of it has no defined pixels
+window 960 544
+config 103 1
+spot 0 0 14
+spot 1 0 14
+spot 2 0 14
+spot 3 0 14
+wait 5
+twins
+wait 1
+same
+pass the four views are the same picture
+door 0
+wait 60
+twins
+wait 1
+same
+shot split-pixels
+pass and in another room
+# negative control: four cameras of their own must not pass for one
+face 0 0
+face 1 16384
+face 2 32768
+face 3 49152
+wait 5
+differ
+pass different cameras give different pictures
+quit

@@ -19,12 +19,21 @@ probe = r'''        if(kz_qa_vm_trace && kz_qa_vm_budget > 0) {
         }
 '''
 probe=probe.replace('\\\\n','\\n')
-Path('source/runsrc-priest-probe.c').write_text('static FILE *kz_qa_vm_trace;\nstatic unsigned int kz_qa_vm_budget;\n'+s[:i]+probe+s[i:])
+s = s[:i]+probe+s[i:]
+# Counts the sounds that scripts start (trace.log of split.h).
+assert s.count('play_sound(0, call_address,') == 2
+import re
+s = re.sub(r'(?m)^( +)(play_sound\(0, call_address, .*\);)', r'\1{ qa_heard(j,opcode,i); \2 }', s)
+Path('source/runsrc-priest-probe.c').write_text('static void qa_heard(unsigned volume, unsigned pan, unsigned pitch);\nstatic FILE *kz_qa_vm_trace;\nstatic unsigned int kz_qa_vm_budget;\n'+s)
 PY
 sed -e 's/^#include "runsrc.c"/#include "runsrc-priest-probe.c"/' -e '/^#include "runsrc-priest-probe.c"/a #include "../../qa/probe.h"' \
     -e '/^      character_draw_all_prime();/a\      if(qa_portrait_anchor>=0) character_draw_on_pass[qa_portrait_anchor]=255;' \
+    -e '/^    kz_split_begin_frame();/i\    qa_frame();' \
+    -e 's/^#include "gameseed.c"/#define time(x) (getenv("KZ_NAV_SEED") ? (time_t)atoi(getenv("KZ_NAV_SEED")) : time(x))\n#include "gameseed.c"\n#undef time/' \
     -e '/^    input_read();/a\    qa_tick();' source/soulfu.c > source/probe.c
 test "$(grep -c 'qa_tick();' source/probe.c)" = 1
+test "$(grep -c 'qa_frame();' source/probe.c)" = 1
+test "$(grep -c 'KZ_NAV_SEED' source/probe.c)" = 1
 test "$(grep -c 'character_draw_on_pass\[qa_portrait_anchor\]' source/probe.c)" = 1
 make -f Makefile.mingw64 TARGET=probe.exe SRC=source/probe.c probe.exe
 if grep -aq KZ_TEST_PROFILE soulfu.exe; then exit 1; fi

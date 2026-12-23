@@ -239,6 +239,9 @@ jobs:
           python3 lote-49-targeting/apply.py source-tree
           python3 lote-51-sniper/apply.py source-tree
           python3 lote-48-menu-navigation/apply.py source-tree
+          python3 lote-54-split-screen/apply.py source-tree
+          gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-54-split-screen/split_test.c -o "$RUNNER_TEMP/split-screen"
+          "$RUNNER_TEMP/split-screen"
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-48-menu-navigation/nav_test.c -lm -o "$RUNNER_TEMP/menu-nav"
           "$RUNNER_TEMP/menu-nav"
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-46-item-ids/items_test.c -o "$RUNNER_TEMP/item-ids"
@@ -717,7 +720,7 @@ jobs:
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run every navigation script
         shell: pwsh
-        run: ./project/qa/navigation.ps1
+        run: ./project/qa/navigation.ps1 -Except split-*
       - name: Retain navigation evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -728,5 +731,52 @@ jobs:
             nav/*/LOGFILE.TXT
             nav/*/err.log
             nav/*/*.bmp
+            nav/*/BUILD-COMMIT.txt
+          if-no-files-found: warn
+  windows-split-screen:
+    name: Split Screen for two, three and four players
+    needs: windows-portable
+    if: ${{ github.ref_name == 'main' || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.37.6-Windows-x64-PORTABLE' }}
+          path: package
+      - uses: actions/checkout@v4
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: regression-tools
+          path: tools
+      - name: Unpack game and test driver
+        shell: pwsh
+        run: |
+          Expand-Archive package/SoulFu-Kenzorn-v0.37.6-Windows-x64-PORTABLE.zip -DestinationPath game
+          Copy-Item tools/probe.exe, tools/qa-items.sdf game
+      - name: Run the Split Screen scripts and compare the simulations
+        shell: pwsh
+        run: ./project/qa/navigation.ps1 -Only split-* -Except split-bench*
+      - name: Measure frame times, one game at a time
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          ./project/qa/navigation.ps1 -Only split-bench* -Together 1
+          Get-Content nav/split-bench*/bench.log
+      - name: Retain Split Screen evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: split-screen
+          path: |
+            nav/*/probe.log
+            nav/*/LOGFILE.TXT
+            nav/*/err.log
+            nav/*/*.bmp
+            nav/*/trace.log
+            nav/*/bench.log
             nav/*/BUILD-COMMIT.txt
           if-no-files-found: warn

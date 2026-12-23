@@ -1,0 +1,30 @@
+# two players
+# Pictures of the shared camera and of 2 views, in two sizes.
+spot 0 -14 -6
+spot 1 14 -6
+window 1280 720
+config 103 0
+wait 40
+expect split = 0
+shot show2-shared-720
+config 103 1
+wait 10
+expect split = 2
+face 0 0
+face 1 16000
+wait 40
+shot show2-split-720
+window 1920 1080
+config 103 0
+wait 40
+expect split = 0
+shot show2-shared-1080
+config 103 1
+wait 10
+expect split = 2
+face 0 0
+face 1 16000
+wait 40
+shot show2-split-1080
+pass pictures
+quit

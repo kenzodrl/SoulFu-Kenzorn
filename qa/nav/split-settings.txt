@@ -1,0 +1,50 @@
+# from boot
+# Co-op Camera in Settings: Shared at first, changed with the pad, kept in CONFIG.DAT.
+until win:KZINTRO = 1
+window 1280 720
+wait 5
+attach 1
+expect config:103 = 0
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 DOWN 3
+tap 0 A
+until win:WSETTING = 1
+wait 14
+seek 0 DOWN focus 13
+wait 3
+shot split-settings-shared
+tap 0 A
+wait 4
+tap 0 DOWN
+wait 3
+shot split-settings-list
+tap 0 A
+wait 5
+shot split-settings-split
+# cancel throws it away
+tap 0 B
+until win:WMAIN = 1
+wait 14
+expect config:103 = 0
+pass Cancel keeps Shared
+tap 0 A
+until win:WSETTING = 1
+wait 14
+seek 0 DOWN focus 13
+tap 0 A
+wait 4
+tap 0 DOWN
+wait 3
+tap 0 A
+wait 5
+seek 0 DOWN focus 1
+tap 0 LEFT
+wait 3
+tap 0 A
+until win:WMAIN = 1
+wait 14
+expect config:103 = 1
+pass Save keeps Split Screen
+leave

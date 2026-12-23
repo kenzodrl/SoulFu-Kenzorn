@@ -1,0 +1,84 @@
+# from boot
+# Split Screen: keyboard and mouse on the left, a pad on the right. The mouse stays with its player.
+until win:KZINTRO = 1
+wait 5
+attach 1
+key Return
+until win:WMAIN = 1
+wait 10
+key Down 4
+key Return
+until win:WCONTROL = 1
+wait 14
+key PageDown
+wait 4
+key Return
+wait 4
+seek 0 DOWN pick 2
+key Return
+wait 14
+expect type:0 = 1
+expect type:1 = 2
+expect bind:1:0 = 1
+key PageUp 2
+wait 4
+key Return
+until win:WMAIN = 1
+wait 14
+key Up 4
+key Return
+until win:WSPAWN:1 = 1
+wait 14
+hit WLEAVE 1
+until play = 1
+until state:0 = 0
+until state:1 = 0
+wait 60
+config 103 1
+window 1280 720
+wait 8
+expect split = 2
+mouse 100 150
+wait 3
+expect mouseview = 0
+mouse 400 150
+wait 3
+expect mouseview = -1
+pass the cursor does nothing on the view of the pad
+# a click over there opens nothing
+at 1 66.6 295
+wait 3
+mousedown
+wait 3
+mouseup
+wait 8
+expect win:WSTATUS:1+14 = 0
+at 0 66.6 295
+wait 3
+mousedown
+wait 3
+mouseup
+wait 8
+expect win:WSTATUS:0+14 = 1
+pass and works on its own
+# moved with the mouse from one slot to the next. The left view has the units of the window
+set bag:0 0
+set item:0+224 34
+wait 3
+drag 75 181 98 181
+wait 8
+expect item:0+224 = 0
+expect item:0+225 = 34
+shot split-mixed-drag
+pass a drag inside one view
+# camera keys turn the view of the keyboard
+let a turn:0
+let b turn:1
+keydown Keypad_7
+wait 20
+keyup Keypad_7
+wait 10
+expect turn:0 != $a
+expect turn:1 = $b
+pass camera keys
+quit
