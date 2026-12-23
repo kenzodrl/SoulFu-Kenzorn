@@ -144,7 +144,7 @@ def zground(x,y):
  flat=min(1.,max(0.,(np.linalg.norm(p-plaza)-28.)/10.))
  # Keep the five approved houses and merchant aprons level; modest hills
  # appear between buildings and near the perimeter, not under their walls.
- for cx,cy,rx,ry in [(-46,-30,23,22),(-8,-61,23,25),(30,-47,20,22),(-63,15,24,22),(-7,59,20,25),(55,3,10,9)]:
+ for cx,cy,rx,ry in [(-46,-30,23,22),(-8,-61,23,25),(30,-47,20,22),(-63,15,24,22),(-7,59,20,25),(59,10,16,21)]:
   v=max(abs(x-cx)/rx,abs(y-cy)/ry)
   flat=min(flat,max(0.,min(1.,(v-1.)/.35)))
  for px,py in [(59,40),(-50,-20),(-8,-41),(-45,15),(-24,20),(-35,-32),(38,12),(49,-26)]:
@@ -2655,7 +2655,7 @@ def broadleaf(x,y,scale):
  stylized_trunk(x,y,z,scale,lean)
  for ox,oy,h,r,hh in [(-1.7,.3,5.5,3.15,3.4),(1.6,.8,6.3,3.25,3.7),(lean,-.8,8.0,3.7,4.1)]:
   crown(x+ox*scale,y+oy*scale,z+h*scale,r*scale,hh*scale,seed+ox,28,lean*.4*scale)
-for x,y,s in [(-75,50,1.1),(-72,70,.8),(-18,80,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(70,22,1),(70,14,1.2),(34,80,.9),(-80,14,.85),(-35,81,.8),(-30,40,.85),(-69,45,.85),(-78,-48,1.0),(98,57,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
+for x,y,s in [(-75,50,1.1),(-72,70,.8),(-18,80,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(73,31,1),(73,-9,1.05),(34,80,.9),(-80,14,.85),(-35,81,.8),(-30,40,.85),(-69,45,.85),(-78,-48,1.0),(98,57,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
 # Designed green pockets: low scalloped hedges and clustered shrubs mark
 # quiet areas away from merchant entrances and the central movement aisle.
 # Each patch has one clear edge towards the neighboring street; no props
@@ -2668,7 +2668,7 @@ def park_shrub(x,y,size,seed):
 for x,y,sz in [(-58,-3,1.65),(-61,1,1.45),(-65,4,1.72),
                (-26,73,1.5),(-22,77,1.32),
                (8,-68,1.42),(12,-71,1.35),
-               (67,11,1.45),(69,6,1.3)]:
+               (71,34,1.45),(74,36,1.3)]:
  park_shrub(x,y,sz,x*.15+y*.21)
 # A short garden rest area near the lake, with a native wooden bench:
 # placed beside, not across, the footpath.
@@ -2690,64 +2690,103 @@ garden_box(-37,40,3.2,2.20)
 # with the commercial walkway rather than scattered along it.
 garden_box(1,-40,4.6,2.0)
 garden_box(6,-40,3.5,2.0)
-# Productive kitchen garden: recognisable crops, dark painted furrows,
-# tidy low wood fence and a proper working area, all outside through routes.
-soil_start=len(b.t[12])
-for k in range(3):
- x=48+k*4.6
- # All raised beds are on level terrain, with distinct dark soil inset.
- b.box(x,-3,x+3.7,9,0,.38,16,16)
- b.quad(12,(x+.18,-2.82,.405),(x+3.52,-2.82,.405),(x+3.52,8.82,.405),(x+.18,8.82,.405),[(.525,.04),(.97,.04),(.97,.96),(.525,.96)])
- for X in (x+.13,x+3.57):b.box(X-.16,-3,X+.16,9,.38,.60,16,16)
- for Y in (-2.86,8.86):b.box(x,Y-.15,x+3.7,Y+.15,.38,.60,16,16)
- # Leaf blades with folded central spine, double-sided and Native ink.
- def blade(X,Y,Z,a,R,H,w):
-  vx,vy=math.cos(a),math.sin(a);nx,ny=-vy,vx
-  p=(X,Y,Z);q=(X+vx*R*.53+nx*w,Y+vy*R*.53+ny*w,Z+H*.80)
-  c=(X+vx*R*.61,Y+vy*R*.61,Z+H);r=(X+vx*R*.53-nx*w,Y+vy*R*.53-ny*w,Z+H*.80)
-  tip=(X+vx*R,Y+vy*R,Z+H*.42)
-  for pts in ((p,q,c),(p,c,r),(q,tip,c),(c,tip,r)):
-   uv=[(.12,.91),(.50,.16),(.88,.66)]
-   b.tri(28,pts,uv);b.tri(28,pts[::-1],uv[::-1])
- for j,yy in enumerate((-1.2,1.7,4.6,7.45)):
-  X=x+1.85;Z=.43
-  if k==0:
-   # Broad rosettes of cabbage, each with five overlapping folded leaves.
-   crown(X,yy,Z+.2,.60,1.22,j*.8,28,.05,n=6,cap=False)
-   for m in range(5):blade(X,yy,Z,m*math.tau/5+j*.41,1.42,.88,.43)
+# A real small farm: direct soil in the ground mesh, a rustic storehouse
+# at the back, a working handcart and tools. No raised flowerbed boxes.
+farmland=[(47,-10),(49,-12),(67,-12),(70,-9),(70,11),(68,13),(48,13),(46,10),(46,-8)]
+soil_ids=set()
+def farm_leaf(X,Y,Z,a,R,H,w):
+ vx,vy=math.cos(a),math.sin(a);nx,ny=-vy,vx
+ p=(X,Y,Z);q=(X+vx*R*.52+nx*w,Y+vy*R*.52+ny*w,Z+H*.76)
+ c=(X+vx*R*.60,Y+vy*R*.60,Z+H);r=(X+vx*R*.52-nx*w,Y+vy*R*.52-ny*w,Z+H*.76)
+ tip=(X+vx*R,Y+vy*R,Z+H*.38)
+ for pts in ((p,q,c),(p,c,r),(q,tip,c),(c,tip,r)):
+  uv=[(.12,.91),(.50,.16),(.88,.66)]
+  b.tri(28,pts,uv);b.tri(28,pts[::-1],uv[::-1])
+# Four substantial crop rows, a fifth left fallow for visibly worked soil.
+# Spacing is wide enough to walk between them, crops stay purely decorative.
+for k,X in enumerate((49.1,53.5,57.8,62.1)):
+ for j,Y in enumerate((-8.2,-4.4,-.6,3.2,7.0,10.7)):
+  Z=zground(X,Y)+.05
+  if k in (0,2):
+   crown(X,Y,Z+.09,.69,1.14,j*.8+k,28,.05,n=5,cap=False)
+   for m in range(3):farm_leaf(X,Y,Z,m*math.tau/3+j*.27,1.40,.84,.48)
   elif k==1:
-   # Rows of tall climbing beans on rough timber stakes.
-   b.cyl(X,yy,.095,Z,3.25,29,29,5)
-   for m,a in enumerate((.2,2.4,4.6)):
-    blade(X,yy,1.00+m*.67,a+j*.22,.92,.72,.24)
+   b.cyl(X,Y,.10,Z,2.65,29,29,5)
+   for m,a in enumerate((.2,2.45,4.6)):farm_leaf(X,Y,.62+m*.52,a+j*.22,.96,.72,.23)
   else:
-   # Lower spiky herbs, alternating leaf directions and heights.
-   for m in range(4):blade(X,yy,Z,m*math.pi/2+j*.55,.82,1.40-.13*(m%2),.21)
-# Soil tiles occupy right half of new room-exclusive sand/soil atlas.
-# Underlying bed cap is fully hidden by the inset, so avoid remapping
-# it independently: explicit soil UV for every flat bed top.
-soil_end=len(b.t[12])
+   for m in range(3):farm_leaf(X,Y,Z,m*math.tau/3+j*.4,.93,1.28-.11*(m%2),.27)
+# Simple, intentional split-rail enclosure, open along the street and at
+# the workyard entrance. No fence crosses public roads or the gates.
 def farm_rail(a,c):
- for h in (.42,1.13):b.beam(a,c,.18,h-.14,h+.14,16,16)
+ for h in (.48,1.20):b.beam(a,c,.20,h-.15,h+.15,16,16)
 def farm_post(X,Y):
- b.box(X-.20,Y-.20,X+.20,Y+.20,0,1.65,16,16)
- b.cone(X,Y,.33,1.65,1.90,29,4)
-# The north/east fence defines a real garden enclosure; leave a clear gate
-# by the farmer and an unobstructed walking route to the beds.
-for X,Y in ((46.7,10.7),(53.0,10.7),(57.5,10.7),(65.8,10.7),(65.8,3.8),(65.8,-4.2),(46.7,4.0)):
+ b.box(X-.23,Y-.23,X+.23,Y+.23,0,1.75,16,16)
+ b.cone(X,Y,.34,1.75,2.02,29,4)
+for X,Y in ((47,-12.6),(54,-12.6),(62,-12.6),(70.6,-10),(70.6,0),(70.6,10.5),(47,13.6),(53,13.6),(63,13.6),(70.6,13.6)):
  farm_post(X,Y)
-for a,c in [((46.7,10.7),(53.0,10.7)),((57.5,10.7),(65.8,10.7)),((65.8,10.7),(65.8,3.8)),((65.8,3.8),(65.8,-4.2)),((46.7,4.0),(46.7,10.7))]:
+for a,c in [((47,-12.6),(54,-12.6)),((54,-12.6),(62,-12.6)),((62,-12.6),(70.6,-10)),((70.6,-10),(70.6,0)),((70.6,0),(70.6,10.5)),((70.6,10.5),(70.6,13.6)),((47,13.6),(53,13.6)),((63,13.6),(70.6,13.6))]:
  farm_rail(a,c)
-# Real timber planting table / open trough with rim, visible inset instead
-# of a closed cube. The working side faces the garden entry.
-b.box(62.0,-2.8,64.9,-.9,.30,.78,16,16)
-for X in (62.32,64.58):
- for Y in (-2.47,-1.22):b.box(X-.17,Y-.17,X+.17,Y+.17,0,.34,16,16)
-for Y in (-2.69,-1.0):b.box(62.0,Y-.11,64.9,Y+.11,.78,1.18,16,16)
-for X in (62.10,64.80):b.box(X-.10,-2.58,X+.10,-1.12,.78,1.18,16,16)
-# Earthen trough lining uses the same dark painted soil as the beds.
-b.quad(12,(62.24,-2.48,.81),(64.66,-2.48,.81),(64.66,-1.22,.81),(62.24,-1.22,.81),[(.54,.1),(.94,.1),(.94,.9),(.54,.9)])
-soil_end=len(b.t[12])
+# Farm storehouse. Wooden plank walls, substantial stone footings and one
+# slightly uneven gable; its closed door faces the working yard and avenue.
+X0,X1,Y0,Y1=61.5,70.1,17.0,28.0;H=6.8;R=(Y0+Y1)*.5+.40
+b.box(X0-.40,Y0-.40,X1+.40,Y1+.40,0,.46,4,5)
+b.box(X0,Y0,X1,Y1,.46,H,16,16)
+for X in (X0-.15,X1-.10):
+ for Y in (Y0-.12,Y1-.15):b.box(X-.13,Y-.13,X+.16,Y+.15,.46,H+.12,29,29)
+# West and east gables connect directly to both roof slopes.
+for X in (X0,X1):
+ q=[(X,Y0,H),(X,Y1,H),(X,R,H+3.0)]
+ b.tri(16,q,[(0,.99),(1,.99),(.5,.05)]);b.tri(16,q[::-1],[(.5,.05),(1,.99),(0,.99)])
+for xlow,xhigh in ((X0-.65,X1+.65),):
+ b.quad(19,(xlow,Y0-.63,H-.14),(xhigh,Y0-.63,H-.14),(xhigh,R,H+3.16),(xlow,R,H+3.16),[(0,0),(1,0),(1,1),(0,1)])
+ b.quad(19,(xlow,R,H+3.16),(xhigh,R,H+3.16),(xhigh,Y1+.66,H-.14),(xlow,Y1+.66,H-.14),[(0,0),(1,0),(1,1),(0,1)])
+# Broad timber door with frame and diagonal brace; no fake enterable hole.
+D=22.1
+b.quad(29,(X0-.04,D-1.52,.46),(X0-.04,D-1.52,4.25),(X0-.04,D+1.52,4.25),(X0-.04,D+1.52,.46),[(0,1),(0,0),(1,0),(1,1)])
+for Y in (D-1.60,D+1.60):b.box(X0-.21,Y-.14,X0+.10,Y+.14,.44,4.43,16,16)
+for Z in (.55,2.0,4.22):b.box(X0-.24,D-1.65,X0-.09,D+1.65,Z,Z+.19,16,16)
+b.quad(16,(X0-.255,D-1.40,.68),(X0-.255,D-1.40,1.06),(X0-.255,D+1.40,3.90),(X0-.255,D+1.40,3.52))
+b.box(X0-.38,D+.94,X0-.19,D+1.22,2.03,2.36,4,5)
+# A real small shaded window in the side wall; separate thick timber frame.
+b.quad(17,(64.0,Y0-.05,3.06),(67.0,Y0-.05,3.06),(67.0,Y0-.05,4.87),(64.0,Y0-.05,4.87))
+for X in (63.8,67.2):b.box(X-.14,Y0-.20,X+.14,Y0+.06,2.9,5.02,29,29)
+for Z in (2.88,4.86):b.box(63.66,Y0-.20,67.34,Y0+.06,Z,Z+.17,29,29)
+# Farm cart, box with planked walls, two visible solid spoked wheels,
+# axle and handles, muted wood distinct from breakable golden crates.
+cx,cy=53.5,18.5
+b.box(cx-1.37,cy-2.2,cx+1.37,cy+1.8,1.06,1.34,16,26)
+for X in (cx-1.37,cx+1.13):b.box(X,cy-2.20,X+.24,cy+1.80,1.34,2.45,16,16)
+for Y in (cy-2.2,cy+1.57):b.box(cx-1.13,Y,cx+1.13,Y+.23,1.34,2.45,16,16)
+for X in (cx-.72,cx+.72):b.box(X-.13,cy-3.8,X+.13,cy-2.12,.79,1.08,16,16)
+b.box(cx-1.58,cy-.16,cx+1.58,cy+.16,.94,1.18,29,29)
+for sg in (-1,1):
+ X=cx+sg*1.52;Z=1.02
+ def wheel(r,a,dx=0):return (X+dx,cy+r*math.cos(a),Z+r*math.sin(a))
+ for j in range(10):
+  a=j*math.tau/10;c=(j+1)*math.tau/10
+  b.quad(29,wheel(1.08,a,sg*.13),wheel(1.08,c,sg*.13),wheel(.77,c,sg*.13),wheel(.77,a,sg*.13))
+  b.quad(29,wheel(1.08,a,sg*.13),wheel(1.08,a,-sg*.13),wheel(1.08,c,-sg*.13),wheel(1.08,c,sg*.13))
+  b.quad(29,wheel(.77,a,-sg*.13),wheel(.77,c,-sg*.13),wheel(1.08,c,-sg*.13),wheel(1.08,a,-sg*.13))
+ for j in range(4):
+  a=j*math.tau/4;d=.12
+  b.quad(16,wheel(.10,a-d,sg*.14),wheel(.83,a-d,sg*.14),wheel(.83,a+d,sg*.14),wheel(.10,a+d,sg*.14))
+ b.box(X-.20,cy-.18,X+.20,cy+.18,Z-.18,Z+.18,16,16)
+# Spade, hoe and rake leaning against a rack on the near side of the shed.
+# Handle is a true 3D hexagonal timber rod; tool heads have thick contours.
+def farm_rod(A,C,r,s=29):
+ A=np.array(A,float);C=np.array(C,float);v=C-A;v/=np.linalg.norm(v)
+ v1=np.cross(v,[0.,1.,0.]);v1/=np.linalg.norm(v1);v2=np.cross(v,v1)
+ for j in range(6):
+  a=j*math.tau/6;c=(j+1)*math.tau/6
+  e=r*(v1*math.cos(a)+v2*math.sin(a));f=r*(v1*math.cos(c)+v2*math.sin(c))
+  b.quad(s,tuple(A+e),tuple(A+f),tuple(C+f),tuple(C+e))
+for j,Y in enumerate((18.4,19.55,20.7)):
+ farm_rod((60.15,Y,.65),(61.3,Y,3.9),.115)
+ # metal tool heads use a muted grey native stone sample, with geometry
+ # that reads as separate spade, hoe and rake silhouettes in the engine.
+ b.box(59.93,Y-(.36 if j!=1 else .49),60.26,Y+(.36 if j!=1 else .49),.22,.88 if j==0 else .48,4,5)
+ if j==2:
+  for q in (-.29,0,.29):b.box(59.78,Y+q-.055,59.97,Y+q+.055,.05,.34,4,5)
 # Native castle plank artwork, individual irregular boards and dark seams.
 # Solid platform collision and attached drawn planks using smith atlas.
 b.box(-51,47,-45,60,-.55,.36,16,26)
@@ -2812,6 +2851,7 @@ def groundslot(p):
  # The lake path is intentionally half the width of major streets.
  if any(distseg(p,a,c)<pathwidth(k) for k,(a,c) in enumerate(paths)):return 10
  if any(distseg(p,a,c)<pathwidth(k)+.70 for k,(a,c) in enumerate(paths)):return 7
+ if inside(p,farmland):return 12
  if lake_radius(p)<1.23:return 12
  return 8
 points=[]
@@ -2836,6 +2876,12 @@ for k,(a,c) in enumerate(paths):
    for width in (pathwidth(k),pathwidth(k)+.70):
     q=a+v*i/max(1,int(L/3))+n*width*side
     if inside(q,boundary) and lake_radius(q)>=1.23:points.append(tuple(q))
+# Weld farm boundary into the actual terrain triangulation; no raised
+# overlay or separate rectangular boxes. Every small patch shares vertices.
+for i,A in enumerate(farmland):
+ C=np.array(farmland[(i+1)%len(farmland)],float);A=np.array(A,float)
+ n=max(1,int(np.linalg.norm(C-A)/2.0))
+ for j in range(n+1):points.append(tuple(A+(C-A)*j/n))
 points=np.unique(np.round(points,4),axis=0)
 tri=Delaunay(points)
 def permitted(p):
@@ -2852,6 +2898,9 @@ for ids in tri.simplices:
  elif slot==10:
   k=min(range(len(paths)),key=lambda i:distseg(mid,*paths[i]));A,C=paths[k];v=C-A;v=v/np.linalg.norm(v);n=np.array([-v[1],v[0]])
   b.tri(slot,pts,[(float((np.array([x,y])-A)@v)/12,float((np.array([x,y])-A)@n)/12) for x,y,z in pts])
+ elif slot==12 and inside(mid,farmland):
+  soil_ids.add(len(b.t[12]))
+  b.tri(12,pts,[(.525+.445*np.clip((x-46)/24,0,1),.04+.92*np.clip((y+12)/25,0,1)) for x,y,z in pts])
  else:b.tri(slot,pts)
 # Clean curb edging follows each straight street, clipped near junctions,
 # plaza and shoreline. Low visible band only; height change is negligible.
@@ -2887,7 +2936,7 @@ for k in range(40):
 # Slot 12 texture atlas: left half keeps the existing exact sand/beach
 # painting, right half is reserved for explicit soil faces authored above.
 for i,tri0 in enumerate(b.t[12]):
- if soil_start<=i<soil_end:continue
+ if i in soil_ids:continue
  b.t[12][i]=[(v,b.ui((b.uv[u][0]/512,b.uv[u][1]/256))) for v,u in tri0]
 # Lake water native plane. Actual bowl geometry below the playable shoreline.
 wp=[tuple(lake_xy(1.04,i*2*math.pi/40)) for i in range(40)]
@@ -2944,7 +2993,7 @@ stock={( -61*256,-20*256):(-28.5,-39),( -53*256,-20*256):(-28.5,-34.5),( -45*256
        (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(18.8,-40.1),(11228,-10098):(44.8,-30.5)}
 moved=set()
 # Relocate known original records with their buildings and garden.
-actor_moves={'CNKSMTH.RUN':(-49,-14),'CNKMARK.RUN':(-12,-43),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-44,19.5),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39)}
+actor_moves={'CNKSMTH.RUN':(-49,-14),'CNKMARK.RUN':(-12,-43),'CNKFARM.RUN':(58,15),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-44,19.5),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39)}
 for idx,obj in enumerate(room.groups[0]):
  key=tuple(obj.place[:2])
  if obj.name=='PSHOP.RUN' and obj.detail&15 in (1,2):
