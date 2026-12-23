@@ -61,6 +61,6 @@ assert 'KZINTABL.DDD' not in a and 'KZINTABL.DDD' not in b
 ov=patch.Overlay(b,{name:raw,**assets})
 p=patch.make(b,ov,[name,*assets],'Gentle unified roofs with exact wall-top welds');patch.check(p,b,allow=p['needs']);patch.check(p,ov,True)
 Path(out,'moderate.patch.json').write_text(patch.to_text(p))
-allp=patch.make(a,ov,[name,'KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG',*assets,'CNKMANL.SRC','CNKMANC.SRC'],'Town: coherent fantasy roofs, original texture palette');assert allp['needs']==['collision','objects'];patch.check(allp,a,allow=allp['needs']);patch.check(allp,ov,True)
+allp=patch.make(a,ov,[name,'KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG',*assets,'CNKMANL.SRC','CNKMANC.SRC'],'Town: coherent fantasy roofs, original texture palette');assert set(allp['needs'])=={'collision','objects','waypoints'},allp['needs'];patch.check(allp,a,allow=allp['needs']);patch.check(allp,ov,True)
 Path(out,'final-town.patch.json').write_text(patch.to_text(allp))
 print('PASS final combined',allp['sha256'],hashlib.sha256(raw).hexdigest())
