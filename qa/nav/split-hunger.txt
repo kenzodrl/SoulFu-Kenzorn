@@ -1,0 +1,11 @@
+# two players
+config 103 1
+window 1280 720
+wait 8
+expect split = 2
+set herow:0+180 36000
+set herow:1+180 36000
+hungerclock 2
+expect pause = 0
+pass two simultaneous players use same simulation clock independent of cameras
+quit

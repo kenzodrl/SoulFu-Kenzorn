@@ -269,6 +269,33 @@ static void qa_nav(void) {
         n=sscanf(rest,"%31s %31s %d",a,b,&x);
         have=0;
         if(!word[0]) continue;
+        if(!strcmp(word,"hungerclock")) {
+            static unsigned start;
+            static int initial[MAX_LOCAL_PLAYER];
+            int count=atoi(a);
+            if(count<1 || count>MAX_LOCAL_PLAYER || pause_active)
+                qa_nav_fail("bad hunger clock test",line);
+            if(!phase) {
+                start=main_game_frame;
+                for(int p=0;p<count;p++) {
+                    unsigned char *h=qa_nav_hero(p);
+                    if(!h) qa_nav_fail("missing hunger hero",line);
+                    initial[p]=qa_nav_term(p==0?"herow:0+180":p==1?"herow:1+180":p==2?"herow:2+180":"herow:3+180");
+                    if(initial[p]<1000) qa_nav_fail("hunger clock needs food",line);
+                }
+                phase=1;
+            }
+            if(main_game_frame-start<120u) { have=1; return; }
+            const unsigned loss=(main_game_frame+1u)/2u-(start+1u)/2u;
+            for(int p=0;p<count;p++) {
+                unsigned short food=0;
+                memcpy(&food,qa_nav_hero(p)+180,2);
+                fprintf(qa_nav_log,"HUNGERCLOCK p=%d ticks=%u expected=%u initial=%d actual=%u\n",p,main_game_frame-start,loss,initial[p],food);
+                if((int)food!=initial[p]-(int)loss) qa_nav_fail("hunger is not half-speed",line);
+            }
+            fprintf(qa_nav_log,"PASS half-speed hunger over actual simulation ticks, each viewport independent\n");
+            continue;
+        }
         if(!strcmp(word,"until")) {
             if(qa_nav_test(rest)) continue;
             if(SDL_GetTicks()-since>40000) qa_nav_fail("timed out",line);

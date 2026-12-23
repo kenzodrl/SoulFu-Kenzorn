@@ -1,0 +1,144 @@
+# One player: hunger clock and actual food consumption through native inventory.
+set bag:0 0
+set item:0+242 0
+set item:0+243 136
+set item:0+244 0
+set item:0+245 0
+set herow:0+180 36000
+hungerclock 1
+set bag:0 0
+set item:0+224 124
+set herow:0+40 0
+set herow:0+180 1000
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+tap 0 A
+wait 4
+tap 0 A
+wait 8
+expect bag:0:124 = 0
+expect herow:0+180 > 35920
+expect herow:0+180 <= 36000
+expect herow:0+40 = 0
+print herow:0+180
+pass food 124 recovery and poison state
+tap 0 B
+wait 8
+until state:0 = 0
+set bag:0 0
+set item:0+224 129
+set herow:0+40 0
+set herow:0+180 1000
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+tap 0 A
+wait 4
+tap 0 A
+wait 8
+expect bag:0:129 = 0
+expect herow:0+180 > 35920
+expect herow:0+180 <= 36000
+expect herow:0+40 = 0
+print herow:0+180
+pass food 129 recovery and poison state
+tap 0 B
+wait 8
+until state:0 = 0
+set bag:0 0
+set item:0+224 127
+set herow:0+40 0
+set herow:0+180 1000
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+tap 0 A
+wait 4
+tap 0 A
+wait 8
+expect bag:0:127 = 0
+expect herow:0+180 > 35920
+expect herow:0+180 <= 36000
+expect herow:0+40 = 0
+print herow:0+180
+pass food 127 recovery and poison state
+tap 0 B
+wait 8
+until state:0 = 0
+set bag:0 0
+set item:0+224 125
+set herow:0+40 0
+set herow:0+180 1000
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+tap 0 A
+wait 4
+tap 0 A
+wait 8
+expect bag:0:125 = 0
+expect herow:0+180 > 18920
+expect herow:0+180 <= 19000
+expect herow:0+40 = 0
+print herow:0+180
+pass food 125 recovery and poison state
+tap 0 B
+wait 8
+until state:0 = 0
+set bag:0 0
+set item:0+224 126
+set herow:0+40 0
+set herow:0+180 1000
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+tap 0 A
+wait 4
+tap 0 A
+wait 8
+expect bag:0:126 = 0
+expect herow:0+180 > 18920
+expect herow:0+180 <= 19000
+expect herow:0+40 > 0
+print herow:0+180
+pass food 126 recovery and poison state
+tap 0 B
+wait 8
+until state:0 = 0
+set bag:0 0
+set item:0+224 128
+set herow:0+40 0
+set herow:0+180 1000
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+tap 0 A
+wait 4
+tap 0 A
+wait 8
+expect bag:0:128 = 0
+expect herow:0+180 > 35920
+expect herow:0+180 <= 36000
+expect herow:0+40 > 0
+print herow:0+180
+pass food 128 recovery and poison state
+tap 0 B
+wait 8
+until state:0 = 0
+set herow:0+40 0
+set hero:0+80 20
+set hero:0+82 20
+set herow:0+180 2
+wait 12
+expect hero:0+82 = 19
+expect herow:0+180 > 1760
+expect herow:0+180 <= 1800
+pass hunger damage once and original starvation cooldown in simulation seconds
+quit

@@ -1,7 +1,7 @@
 name: Native integrated co-op regression
 on:
   push:
-    branches: [integration/v0.38.4-progression]
+    branches: [integration/v0.38.5-hunger]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,11 @@ jobs:
             cat qa/nav/_$word.txt qa/nav/split-minimap$n.txt > minimap-proof/scripts/$n.txt
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$n minimap-proof/scripts/$n.txt
           done
+          cat qa/nav/_play.txt qa/nav/hunger.txt > minimap-proof/scripts/hunger.txt
+          cat qa/nav/_two.txt qa/nav/split-hunger.txt > minimap-proof/scripts/split-hunger.txt
+          for script in hunger split-hunger; do
+            python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$script minimap-proof/scripts/$script.txt
+          done
           for script in split-mixed split-equip-hints; do
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$script qa/nav/$script.txt
           done
@@ -42,7 +47,7 @@ jobs:
           from pathlib import Path
           from PIL import Image
           out=Path("minimap-evidence")
-          for n in (2,3,4,'split-mixed','split-equip-hints'):
+          for n in (2,3,4,'split-mixed','split-equip-hints','hunger','split-hunger'):
             root=Path("minimap-proof")/str(n)/"new"
             for p in root.glob("*.bmp"):
               Image.open(p).convert("RGB").save(out/f"{n}-{p.stem}.png")

@@ -1,0 +1,3 @@
+# Hunger balance 0.38.5
+
+Full hunger remains 36,000 saved points; ordinary depletion occurs every second 16 ms simulation tick, about 19m12s. Fish, food rations, Porc meat fill the counter (including rotten Porc; poison remains). Monster meat adds 18,000, capped to full, including rotten monster meat. Normal starvation still takes one hit every 3,600 simulation ticks after the first hit. The 16-bit save field and zero/no-hunger sentinel are unchanged. Unholy weapon costs, virtue, companions, poisoning and healing are unchanged. Existing saves retain their current hunger amount; only the rate changes. Native tests cover actual food use, poison, timer and split-screen.
