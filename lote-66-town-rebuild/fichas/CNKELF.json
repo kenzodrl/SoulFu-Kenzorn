@@ -1,0 +1,99 @@
+{
+  "schema": "sfpipe-npc",
+  "version": 1,
+  "id": "CNKELF",
+  "name": "Villager",
+  "type": "resident",
+  "look": {
+    "class": "elf",
+    "face": 0,
+    "parts": {
+      "legs": {
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "DGREEN.PCX",
+          "SHADLEG0.JPG"
+        ],
+        "colour": "#ffff00"
+      },
+      "chest": {
+        "model": "KZELFT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "BLACK.PCX",
+          "FLESH.PCX",
+          "SHADTUN0.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "arms": {
+        "model": "PLRARMS0.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "DORANGE.PCX",
+          "DBLACK.JPG",
+          "=ARMOR.PCX"
+        ],
+        "colour": "#084d7c"
+      },
+      "pads": null,
+      "feet": null,
+      "head": {
+        "model": "KZV3FACE.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "HAIR1.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": "#774e0f"
+      },
+      "hair": null,
+      "eyes": {
+        "model": "KZV3EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "mouth": {
+        "model": "KZV3EAR.DDD",
+        "textures": [
+          "FLESH.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "rider": null,
+      "left": null,
+      "right": null,
+      "left2": null,
+      "right2": null
+    }
+  },
+  "routine": [
+    {
+      "do": "look-around",
+      "times": 1
+    },
+    {
+      "wait": 5
+    }
+  ],
+  "talk": "Draw near the magic shop if you seek old knowledge.",
+  "place": {
+    "room": "TOWN000",
+    "at": [
+      -45,
+      15
+    ],
+    "facing": "east"
+  }
+}

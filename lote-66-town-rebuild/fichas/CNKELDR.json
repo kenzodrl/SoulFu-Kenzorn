@@ -1,0 +1,123 @@
+{
+  "schema": "sfpipe-npc",
+  "version": 1,
+  "id": "CNKELDR",
+  "name": "Town Elder",
+  "type": "resident",
+  "look": {
+    "class": "soldier",
+    "face": 0,
+    "parts": {
+      "legs": {
+        "model": "PLRLEGS0.DDD",
+        "textures": [
+          "DBLACK.JPG",
+          "DBLACK.JPG",
+          "DSTEEL.JPG",
+          "SHADLEG0.JPG"
+        ],
+        "colour": "#084d7c"
+      },
+      "chest": {
+        "model": "KZELDERT.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "DFLESH.PCX",
+          "=ARMOR.PCX",
+          "SHADTUN2.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "arms": {
+        "model": "PLRARMS6.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "=ARMOR.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "pads": null,
+      "feet": null,
+      "head": {
+        "model": "KZV4FACE.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR0.JPG",
+          "DBLACK.JPG",
+          "HAIRSHIN.JPG"
+        ],
+        "colour": "#ffffff"
+      },
+      "hair": {
+        "model": "KZELDHD.DDD",
+        "textures": [
+          "KZTOWN.PCX",
+          "GBLACK.JPG",
+          "SHADMUMM.JPG",
+          "=GEM.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "eyes": {
+        "model": "KZV4EYE.DDD",
+        "textures": [
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "WHITE.PCX",
+          "=EYE0.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "mouth": {
+        "model": "KZV4EAR.DDD",
+        "textures": [
+          "DFLESH.PCX",
+          "HAIR0.JPG",
+          "DBLACK.JPG",
+          "WHITE.PCX"
+        ],
+        "colour": "#ffffff"
+      },
+      "rider": null,
+      "left": null,
+      "right": null,
+      "left2": null,
+      "right2": null
+    }
+  },
+  "routine": [
+    {
+      "walk": {
+        "room": [
+          -24,
+          12
+        ]
+      }
+    },
+    {
+      "wait": 8
+    },
+    {
+      "walk": {
+        "room": [
+          -24,
+          20
+        ]
+      }
+    },
+    {
+      "wait": 8
+    }
+  ],
+  "talk": "The town has grown, but the fountain is still our meeting place.",
+  "place": {
+    "room": "TOWN000",
+    "at": [
+      -24,
+      20
+    ],
+    "facing": "south"
+  }
+}

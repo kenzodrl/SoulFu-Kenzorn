@@ -13,13 +13,13 @@ assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
 assert len(list(data.glob('*.DDD'))) == 321
-assert len(list(data.glob('KZ*.JPG'))) == 20
+assert len(list(data.glob('KZ*.JPG'))) == 31
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 277 script pairs, 20 menu tiles, 146 rooms, 321 models')
+print(f'Kenzorn {version}: 277 script pairs, 20 menu tiles, 11 town textures, 146 rooms, 321 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -146,9 +146,17 @@ loot=(data/"RANDITEM.DAT").read_bytes()
 for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
     assert all(x in loot[(tier-1)*32:tier*32-4] for x in items)
 
-# Population: exactly eight append-only records and unchanged room geometry.
+# Population and deliberately rebuilt room: exact map-tool asset hashes.
 pop=json.loads((Path(__file__).resolve().parent.parent/'lote-60-town-npcs/payload.json').read_text())
-assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()==pop['after']
+import base64,gzip
+patchdir=Path(__file__).resolve().parent.parent/'lote-66-town-rebuild'
+city=json.loads(gzip.decompress(base64.b64decode(''.join(p.read_text() for p in sorted(patchdir.glob('patch.b64.*'))),validate=True)))
+assert city['sha256']==hashlib.sha256(json.dumps({k:v for k,v in city.items() if k!='sha256'},sort_keys=True).encode()).hexdigest()
+assert len(city['files'])==12 and set(city['needs'])=={'collision','objects','walls','waypoints'}
+assert [f['before']['sha256'] for f in city['files'] if f['name']=='TOWN000.SRF']==[pop['after']]
+for f in city['files']:
+    raw=(data/f['name']).read_bytes()
+    assert len(raw)==f['after']['bytes'] and hashlib.sha256(raw).hexdigest()==f['after']['sha256'],f['name']
 for name,meta in pop['art'].items():
     assert hashlib.sha256((data/name).read_bytes()).hexdigest()==meta['sha256'],name
     token=name[:-3]+('RDY' if name.endswith('.DDD') else 'RGB')
