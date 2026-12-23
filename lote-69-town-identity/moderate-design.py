@@ -1317,12 +1317,13 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # outside. Arch voussoirs and solid black interior, not a floating decal.
   # Four shallow ascending stone steps and a landing, centered on the
   # real black non-enterable shop portal. External trigger stays at grade.
-  Zd=1.78
-  for U,V,hstep in [(17.0,18.0,.48),(16.0,17.0,.80),(15.0,16.0,1.12),(14.0,15.0,1.45),(12.44,14.0,Zd)]:
-   boxloc(-3.80,U,3.80,V,.23,hstep,11,7)
-   line((-3.80,V,hstep),(3.80,V,hstep),.085)
-   for X in (-3.80,3.80):line((X,U,hstep),(X,V,hstep),.084)
-  spring=6.15;top=8.55
+  Zd=2.56
+  for U,V,hstep in [(18.0,19.0,.54),(17.0,18.0,.94),(16.0,17.0,1.34),(15.0,16.0,1.75),(14.0,15.0,2.15),(12.44,14.0,Zd)]:
+   # Grey stone steps and treads, visually distinct from the cobble plaza.
+   boxloc(-3.70,U,3.70,V,.23,hstep,11,11)
+   line((-3.70,V,hstep),(3.70,V,hstep),.085)
+   for X in (-3.70,3.70):line((X,U,hstep),(X,V,hstep),.084)
+  spring=6.85;top=9.25
   arc=[(D*math.cos(k*math.pi/14),Y1,spring+2.4*math.sin(k*math.pi/14)) for k in range(15)]
   def overdoor(pts):
    mat(pts,'whitePlaster',[(.04+.92*((a+D)/(2*D)),.96-.92*((z-spring)/(H-spring))) for a,u,z in pts])
@@ -1368,7 +1369,41 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for a,c in zip(pts,pts[1:]+pts[:1]):tri([center,a,c],'glass',[winuv(center),winuv(a),winuv(c)])
    contour(pts,.19);line((A,U+.04*sg,Z0),(A,U+.04*sg,Z1),.11)
    line((A-W,U+.04*sg,(Z0+sp)/2),(A+W,U+.04*sg,(Z0+sp)/2),.10)
-  for A in (-6.75,6.75):framed_window(A,Y1+.29,4.15,10.65,2.16)
+  # Two genuine chamfered, projecting bays flank the recessed entrance.
+  # They have their own wall volumes, foundations, supporting timbers
+  # and low hipped rooflets; the center retains the original black door.
+  for sg in (-1,1):
+   P=[(sg*3.65,Y1),(sg*4.48,Y1+1.55),(sg*9.55,Y1+1.55),(sg*10.4,Y1)]
+   def cap(u):return 12.08-.72*(u-Y1)/1.55
+   for k in range(3):
+    a,c=P[k],P[k+1];za,zc=cap(a[1]),cap(c[1])
+    base=[(*a,Z),(*c,Z),(*c,3.4),(*a,3.4)];quad(11,*base);quad(11,*base[::-1])
+    plaster([(*a,3.4),(*c,3.4),(*c,zc),(*a,za)])
+    # Full-height masonry-plaster joins with real projected timber piers.
+    dx,dy=c[0]-a[0],c[1]-a[1];L=math.hypot(dx,dy)
+    nx,ny=-dy/L,dx/L
+    # Choose outward normal pointing away from original facade.
+    if ny<0:nx=-nx;ny=-ny
+    A0=(a[0]+nx*.10,a[1]+ny*.10);A1=(c[0]+nx*.10,c[1]+ny*.10)
+    wood([(*A0,3.40),(*A1,3.40),(*A1,3.78),(*A0,3.78)])
+    wood([(*A0,za-.45),(*A1,zc-.45),(*A1,zc),(*A0,za)])
+    line((*A0,3.40),(*A1,3.40),.085);line((*A0,za-.45),(*A1,zc-.45),.085)
+   for A,U in P:
+    timber(A-.24,U-.24,A+.24,U+.24,3.38,cap(U)-.14)
+    line((A,U+.27,3.38),(A,U+.27,cap(U)-.16),.105)
+   # The sill and window sit on the outward face rather than floating over
+   # the original wall. Frame and glazing follow the real front volume.
+   framed_window(sg*7.02,Y1+1.84,4.36,10.44,1.94)
+   qa=(sg*3.48,Y1-.17,12.12);qb=(sg*4.36,Y1+1.86,11.14)
+   qc=(sg*9.68,Y1+1.86,11.14);qd=(sg*10.56,Y1-.17,12.12)
+   M=(sg*7.02,Y1-.17,12.12);N=(sg*7.02,Y1+1.86,11.14)
+   for pts in ([qa,qb,N,M],[M,N,qc,qd]):
+    mat(pts,'roof',[(.02,.02),(.98,.02),(.98,.98),(.02,.98)])
+    wood([(a,u,z-.15) for a,u,z in pts])
+   for a,c in ((qa,qb),(qb,qc),(qc,qd)):
+    P0=[a,c,(c[0],c[1],c[2]-.28),(a[0],a[1],a[2]-.28)]
+    wood(P0);line(a,c,.105)
+
   # Broad curved gable roof with a slightly skewed crown and native-scale
   # violet slate tiles. End-wall joins are welded, fascia follows edges.
   xs=[X0-.86,X0,-7.0,-3.20,0.,3.20,7.0,X1,X1+.86]
@@ -1505,14 +1540,14 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for Q in (u,v):contour([(a,Q,z0),(c,Q,z0),(c,Q,z1),(a,Q,z1)],.105)
    for X in (a,c):contour([(X,u,z0),(X,v,z0),(X,v,z1),(X,u,z1)],.09)
   for A in (5.05,10.35):
-   for U in (13.4,15.7):board(A-.20,U-.18,A+.20,U+.18,Z,2.7)
-  board(4.65,12.85,10.76,16.25,2.60,3.0)
-  board(4.87,13.12,10.55,15.98,2.31,2.63)
-  boxloc(4.82,13.12,10.61,15.97,Z,3.0,1,1)
+   for U in (15.0,17.3):board(A-.20,U-.18,A+.20,U+.18,Z,2.7)
+  board(4.65,14.45,10.76,17.85,2.60,3.0)
+  board(4.87,14.72,10.55,17.58,2.31,2.63)
+  boxloc(4.82,14.72,10.61,17.57,Z,3.0,1,1)
   # Organic drape: a continuous 3D fabric ring extends to a few inches
   # above the paving. All four corners are welded, and irregular folds
   # create a soft wavy hem rather than four rigid square panels.
-  L,R=4.57,10.84;F0,F1=12.78,16.32;T=3.025
+  L,R=4.57,10.84;F0,F1=14.38,17.92;T=3.025
   mat([(L,F0,T),(R,F0,T),(R,F1,T),(L,F1,T)],'cloth')
   path=[];sizes=[12,6,12,6]
   corners=[(L,F0),(R,F0),(R,F1),(L,F1)]
@@ -1540,7 +1575,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     if j%4==1:line(a0,d0,.050)
   contour(rings[0],.072)
   for k in range(3):
-   A=5.06+k*.11;U=13.45+k*.07;z=3.0+k*.25
+   A=5.06+k*.11;U=15.05+k*.07;z=3.0+k*.25
    # Real lit page blocks and differently colored book covers, visible
    # on the street-facing side, with the same heavy black lines as chests.
    C=A+1.68;V=U+1.02
@@ -1557,9 +1592,9 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    top=(A+.12,U,z+h);low=(A,U,z)
    for k in range(N):
     p=ring0[k];q=ring0[(k+1)%N];tri([low,p,q],kind);tri([p,q,top],kind);line(p,top,.082);line(low,p,.075);line(p,q,.065)
-  gem(8.84,15.03,3.02,.58,1.93,'violet');gem(9.80,15.15,3.02,.41,1.23,'blue')
+  gem(8.84,16.63,3.02,.58,1.93,'violet');gem(9.80,16.75,3.02,.41,1.23,'blue')
   # Native shaped 3D orb, faceted and with a painted highlight.
-  A=7.78;U=13.68;ZC=4.27
+  A=7.78;U=15.28;ZC=4.27
   board(A-.48,U-.48,A+.48,U+.48,3.00,3.19)
   board(A-.16,U-.16,A+.16,U+.16,3.15,3.70)
   nr=10
