@@ -1790,7 +1790,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for index,X in enumerate((-5.60,5.60)):
     # Slim solid wooden sign, a single central support and true painted
     # approved art. No black glyphs cut through a plaster billboard.
-    Y=14.10 if inn_variant=='B' else back+.90
+    Y=18.60 if inn_variant=='B' else back+.90
     X=math.copysign(12.10,X)
     post(X,Y-.22,deck,deck+3.75,.25)
     woodbox(X-2.35,Y-.22,X+2.35,Y+.10,deck+1.75,deck+4.05)
