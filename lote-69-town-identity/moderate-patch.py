@@ -4,8 +4,8 @@ import sys,hashlib
 base,prior,new,out=sys.argv[1:]
 a=sdf.open_source(base);b=sdf.open_source(prior);name='TOWN000.SRF';raw=Path(new).read_bytes()
 old=srf.decode(b.read(name),name);cur=srf.decode(raw,name)
-stock={(-61*256,-20*256):(-40.5,-46),(-53*256,-20*256):(-40.5,-41.5),(-45*256,-20*256):(-40.5,-37),(-43*256,-20*256):(-40.5,-32.5),
-       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(26.8,-44.1),(11228,-10098):(44.8,-30.5)}
+stock={(-61*256,-20*256):(-28.5,-39),(-53*256,-20*256):(-28.5,-34.5),(-45*256,-20*256):(-28.5,-30),(-43*256,-20*256):(-28.5,-25.5),
+       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(18.8,-40.1),(11228,-10098):(44.8,-30.5)}
 def check_stock(old,new,allow):
  assert len(old.groups)==len(new.groups)
  found=set()
@@ -13,9 +13,9 @@ def check_stock(old,new,allow):
   additions=hh[len(gg):]
   assert len(hh)==len(gg)+(7 if allow else 0)
   if allow:
-   expected=[('CNKMANL.RUN',0xf8,0,0,32.2,-40.82,1.2),('CNKMANC.RUN',0xf8,0,0,43.8,-40.82,1.2),
+   expected=[('CNKMANL.RUN',0xf8,0,0,24.2,-36.82,1.2),('CNKMANC.RUN',0xf8,0,0,35.8,-36.82,1.2),
      ('KZINTABL.DDD',0x44,0x44,128,3.5,57.20,.94),('KZINTABL.DDD',0x44,0x44,128,-17.5,57.20,.94),
-     ('CROWBOAT.RUN',0xf0,2,0,-46.,63.,-.98),
+     ('CROWBOAT.RUN',0xf0,2,0,-48.,64.,-.98),
      ('PSHOP.RUN',0xfe,2,128,5.1,43.0,.94),('PSHOP.RUN',0xff,2,128,-19.1,43.0,9.24)]
    for obj,(n,detail,team,facing,X,Y,Z) in zip(additions,expected):
     assert obj.name==n and obj.detail==detail and obj.team==team and obj.facing==facing and tuple(obj.place)==(round(X*256),round(Y*256),round(Z*256)),(obj.name,obj.place)
@@ -27,6 +27,14 @@ def check_stock(old,new,allow):
     assert t.raw==u.raw and t.detail==u.detail and t.team==u.team and t.facing==u.facing
     assert tuple(u.place)==(round(x*256),round(y*256),t.place[2]),(t.place,u.place)
     found.add(k)
+   elif allow and t.name=='PSHOP.RUN' and t.detail&15 in (1,2):
+    dx,dy=(12,7) if t.detail&15==1 else (-8,4)
+    assert t.raw==u.raw and t.detail==u.detail and t.team==u.team and t.facing==u.facing
+    assert tuple(u.place)==(t.place[0]+dx*256,t.place[1]+dy*256,t.place[2]),(t.place,u.place)
+   elif allow and t.name in ('CNKSMTH.RUN','CNKFARM.RUN','CNKGRDN.RUN'):
+    x,y={'CNKSMTH.RUN':(-46,-10),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(45,17)}[t.name]
+    assert t.raw==u.raw and t.detail==u.detail and t.team==u.team and t.facing==u.facing
+    assert tuple(u.place)==(x*256,y*256,t.place[2]),(t.place,u.place)
    else:assert t.pack()==u.pack(),(t.name,t.place,u.place)
  assert found==(set(stock) if allow else set()),found
  print('PASS exact stock relocation',len(found),'all other object bytes identical')

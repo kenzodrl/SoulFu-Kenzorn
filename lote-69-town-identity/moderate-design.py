@@ -108,12 +108,17 @@ tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(22,'KZBANNER',F['NOHEIGHT']|F['N
 tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL03A',F['NOHEIGHT']|F['NOSHADOW'])
 tex(26,'MPBR05A',F['FLOORTEX']|F['NOLINE']);tex(27,'KZPOND',F['NOHEIGHT']|F['NOLINE']);tex(29,'KZTRUNK',F['NOHEIGHT']|F['NOLINE'])
 # Site plan: polygon, streets and a sculpted lake in the north-west.
-plaza=np.array([0.,0.]);fountain=np.array([-14.,9.]);lake=np.array([-42.,67.]);lr=np.array([22.,17.])
+plaza=np.array([0.,0.]);lake=np.array([-48.,66.]);lr=np.array([17.,14.5])
+# Rounded natural pond, gently asymmetric shoreline, clear of inn and wall.
+def shore(a):return 1+.11*math.sin(3*a+.5)+.055*math.cos(2*a-.4)
+def lake_radius(p):
+ q=(np.asarray(p)-lake)/lr;a=math.atan2(q[1],q[0]);return np.linalg.norm(q)/shore(a)
+def lake_xy(r,a):return lake+lr*r*shore(a)*np.array([math.cos(a),math.sin(a)])
 houses=[
  # x,y, width, depth, wall height, ridge height, orientation, alternate roof, shop type
- (-58,-37,29,22,10.5,5.8,0,True,1), # Smith, faces north
+ (-46,-30,29,22,10.5,5.8,0,True,1), # Smith, faces north
  ( -8,-61,32,23,13,6.8,0,False,0), # General
- ( 38,-51,27,23,16,5.5,0,False,2), # Armour
+ ( 30,-47,27,23,16,5.5,0,False,2), # Armour
  (-63,15,27,25,12,6,90,True,3), # Magic, faces east
  (-7,59,25,20,17,8,180,True,None), # Lodge
  # Former placeholder cottage omitted: keep east civic approach for gates.
@@ -122,7 +127,7 @@ houses=[
 shop_centers={};fronts=[]
 def zground(x,y):
  p=np.array([x,y],float)
- r=np.linalg.norm((p-lake)/lr)
+ r=lake_radius(p)
  # Native water basin: gentle shoreline into deep swimming bowl.
  if r<=.62:return -6.25
  if r<1.04:return -6.25+(r-.62)/.42*5.23
@@ -131,7 +136,7 @@ def zground(x,y):
  flat=min(1.,max(0.,(np.linalg.norm(p-plaza)-28.)/10.))
  # Keep the five approved houses and merchant aprons level; modest hills
  # appear between buildings and near the perimeter, not under their walls.
- for cx,cy,rx,ry in [(-58,-37,24,24),(-8,-61,23,25),(38,-51,21,23),(-63,15,24,22),(-7,59,20,25)]:
+ for cx,cy,rx,ry in [(-46,-30,23,22),(-8,-61,23,25),(30,-47,20,22),(-63,15,24,22),(-7,59,20,25)]:
   v=max(abs(x-cx)/rx,abs(y-cy)/ry)
   flat=min(flat,max(0.,min(1.,(v-1.)/.35)))
  for px,py in [(59,40),(-50,-20),(-8,-41),(-45,15),(-24,20),(-35,-32),(38,12),(49,-26)]:
@@ -2438,38 +2443,18 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   q=t(0,y1+6.6,8.65);shop_centers[shop]=q
  f=t(0,y1+10,0);fronts.append(np.array(f[:2]))
 for h in houses:house(*h)
-# Central plaza on actual respawn (0,0): off-axis fountain, open medallion
-# and clear radial circulation for all four heroes.
-b.cyl(*fountain,6.7,0,.55,4,5,n=14);b.cyl(*fountain,5.9,.55,1.43,4,5,n=14)
-b.cyl(*fountain,4.85,1.43,1.59,27,27,n=16)
-b.cyl(*fountain,1.72,1.59,2.10,4,5,n=10);b.cyl(*fountain,.95,2.10,4.65,4,5,n=10)
-b.cyl(*fountain,2.45,4.48,4.90,4,5,n=12);b.cyl(*fountain,2.08,4.90,4.98,27,27,n=12)
-b.cyl(*fountain,.63,4.95,6.1,5,5,n=8);b.cyl(*fountain,.78,6.05,6.32,27,27,n=8)
-for k in range(4):
- a=k*math.pi/2;v=np.array([math.cos(a),math.sin(a)]);n=np.array([-v[1],v[0]])*.13
- for j in range(5):
-  t0=j/5;t1=(j+1)/5;p0=fountain+v*(.73+3.8*t0);p1=fountain+v*(.73+3.8*t1)
-  z0=6.22+1.5*math.sin(math.pi*t0)-4.65*t0;z1=6.22+1.5*math.sin(math.pi*t1)-4.65*t1
-  b.quad(27,(*(p0-n),z0),(*(p1-n),z1),(*(p1+n),z1),(*(p0+n),z0))
-for k in range(16):
- a=math.tau*k/16;c=math.tau*(k+1)/16
- v=np.array([math.cos(a),math.sin(a)]);w=np.array([math.cos(c),math.sin(c)])
- b.quad(25,(*(plaza+v*6.8),.035),(*(plaza+v*7.45),.035),(*(plaza+w*7.45),.035),(*(plaza+w*6.8),.035))
- if k%2==0:
-  n=np.array([-v[1],v[0]])
-  b.tri(25,[(*(plaza+v*1.25+n*.55),.035),(*(plaza+v*5.7),.035),(*(plaza+v*1.25-n*.55),.035)])
-b.cyl(0,0,1.38,.005,.043,25,25,n=12)
-for xx,yy,axis in [(-20,-13,0),(-20,19,0),(19,-23,1),(15,21,1)]:
- if axis:
-  for dx in (-2.25,2.25):b.box(xx+dx-.35,yy-.55,xx+dx+.35,yy+.55,.1,.9,4,5)
-  b.box(xx-3,yy-.9,xx+3,yy+.9,.85,1.3,16,16);b.box(xx-3,yy+.62,xx+3,yy+.9,1.3,2.65,29,29)
- else:
-  for dy in (-2.25,2.25):b.box(xx-.55,yy+dy-.35,xx+.55,yy+dy+.35,.1,.9,4,5)
-  b.box(xx-.9,yy-3,xx+.9,yy+3,.85,1.3,16,16);b.box(xx+.62,yy-3,xx+.9,yy+3,1.3,2.65,29,29)
-for xx,yy in [(-27,-11),(-25,23),(18,22),(24,-20)]:
- b.cyl(xx,yy,2.15,0,.60,4,5,8)
- b.cyl(xx,yy,1.72,.60,.73,29,29,8)
- for qx,qy in [(-.6,0),(.6,0),(0,.62)]:b.cone(xx+qx,yy+qy,.69,.73,2.27,15,6)
+# Open civic square, no fountain or arbitrary medallion. Seating grouped
+# in two shaded garden pockets, facing one another rather than the streets.
+for xx,yy in [(-20,18),(20,-18)]:
+ b.cyl(xx,yy,2.05,0,.54,4,5,8)
+ b.cyl(xx,yy,1.72,.54,.67,29,29,8)
+ for qx,qy in [(-.6,0),(.6,0),(0,.62)]:b.cone(xx+qx,yy+qy,.69,.67,2.1,15,6)
+ for dx in (-4.0,4.0):
+  X=xx+dx
+  for Y in (yy-1.8,yy+1.8):b.box(X-.38,Y-.38,X+.38,Y+.38,.05,.83,4,5)
+  b.box(X-.8,yy-2.4,X+.8,yy+2.4,.83,1.22,16,16)
+  Bx=X+math.copysign(.68,dx)
+  b.box(Bx-.17,yy-2.4,Bx+.17,yy+2.4,1.22,2.34,29,29)
 # Stone perimeter depth plus parapet and regular merlons; no billboard fences.
 def battlement(a,c,h,width):
  a=np.array(a,float);c=np.array(c,float);t=c-a;L=np.linalg.norm(t);t=t/L
@@ -2488,7 +2473,7 @@ for i,pt in enumerate(boundary):
  if i not in (3,7):battlement(boundary[i-1],pt,16.5,3.4)
 for i in (0,4,8,10,12,14):tower(boundary[i],5.6,22)
 # Gatehouses flank the genuine existing passages; arch opening is unobstructed.
-for i,high,r in [(3,21,4.3),(7,29,6.2)]:
+for i,high,r in [(3,21,4.3),(7,22,5.1)]:
  a=np.array(boundary[i-1]);c=np.array(boundary[i]);t=(c-a)/np.linalg.norm(c-a)
  outward=np.array([t[1],-t[0]])
  tower(a-t*(r*.55)+outward*1.0,r,high);tower(c+t*(r*.55)+outward*1.0,r,high)
@@ -2532,27 +2517,29 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
  if i==7:
   # Castle behind the gate: central keep, wings, tall roofed turrets,
   # battlements and dark openings. Entire building is real 3D architecture.
-  mass(-16,20,16,36,0,31)
-  mass(-10,27,10,42,0,42)
-  mass(-10,19.6,10,21,28,32)
-  for X in (-16.,16.):vtower(X,29,5.7,38)
-  for X in (-7.4,7.4):vtower(X,38,4.6,44)
-  for X in np.linspace(-13,13,6):mass(X-1.15,19.8,X+1.15,23,31,34)
+  mass(-16,24,16,39,0,31)
+  mass(-10,31,10,45,0,42)
+  mass(-10,23.6,10,25,28,32)
+  for X in (-16.,16.):vtower(X,33,5.7,38)
+  for X in (-7.4,7.4):vtower(X,41,4.6,44)
+  for X in np.linspace(-13,13,6):mass(X-1.15,23.8,X+1.15,27,31,34)
   # Gate face has a grounded black arched opening, not a floating image.
   for A,C in zip(np.linspace(0,math.pi,11),np.linspace(0,math.pi,11)[1:]):
    x0=4.8*math.cos(A);x1=4.8*math.cos(C)
    z0=8.5+4.2*math.sin(A);z1=8.5+4.2*math.sin(C)
-   b.quad(9,local(x0,19.55,1.2),local(x1,19.55,1.2),local(x1,19.55,z1),local(x0,19.55,z0),[door_uv]*4)
+   pts=[local(x0,23.55,1.2),local(x1,23.55,1.2),local(x1,23.55,z1),local(x0,23.55,z0)]
+    b.quad(9,*pts,[door_uv]*4);b.quad(9,*pts[::-1],[door_uv]*4)
+    mass(x0-.35,23.4,x0+.35,24.1,z0,z0+.75,25)
   # Deep lancet windows over the solid castle walls.
   for X in (-11,-5,5,11):
    for H in (15.5,24.):
-    pts=[local(X-.62,19.93,H),local(X+.62,19.93,H),local(X+.62,19.93,H+2.7),local(X,19.93,H+3.6),local(X-.62,19.93,H+2.7)]
+    pts=[local(X-.62,23.93,H),local(X+.62,23.93,H),local(X+.62,23.93,H+2.7),local(X,23.93,H+3.6),local(X-.62,23.93,H+2.7)]
     for j in range(1,4):
      v=[pts[k] for k in (0,j,j+1)];b.tri(9,v,[door_uv]*3);b.tri(9,v[::-1],[door_uv]*3)
   # Real flags visible above gatehouse and keep.
   for X in (-8,8):
-   mass(X-.20,21,X+.20,21.4,33,42)
-   b.quad(22,local(X,20.8,40),local(X+4,20.8,39),local(X+4,20.8,35),local(X,20.8,36))
+   mass(X-.20,25,X+.20,25.4,33,42)
+   b.quad(22,local(X,24.8,40),local(X+4,24.8,39),local(X+4,24.8,35),local(X,24.8,36))
  else:
   # Arena portal: stone stadium behind it, open arcade silhouette and
   # a readable front-facing emblem above the original real entry.
@@ -2597,19 +2584,30 @@ def broadleaf(x,y,scale):
    a=k*2*math.pi/10;c=(k+1)*2*math.pi/10
    p=(xx+rs*math.cos(a),yy+rs*math.sin(a),zc);q=(xx+rs*math.cos(c),yy+rs*math.sin(c),zc)
    b.tri(28,[p,q,(xx,yy,zc+rs*.72)]);b.tri(28,[q,p,(xx,yy,zc-rs*.55)])
-for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-28,-38,.8),(23,-26,.8),(78,22,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-25,41,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
-# A small community garden, water-side pier, market stalls/benches.
+for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(78,22,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-30,40,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
+# Productive garden in the empty eastern quadrant between the two gates.
+# Three aligned raised beds, a perimeter path and short timber fence.
 for k in range(3):
- x=-40+k*4.4
- b.box(x,-28,x+3.7,-20,0,.65,16,5)
- for yy in (-26.3,-23.0):b.cone(x+1.8,yy,.95,.65,2.3,15,6)
-# pier is a real flat platform at shoreline, separate from future function
-b.box(-44,48,-40,61,-1.5,.35,16,26)
-for x in (-44,-40):
- for y in (50,58):b.cyl(x,y,.35,-4,.4,16,16,6)
+ x=48+k*4.6
+ b.box(x,-3,x+3.7,9,0,.38,16,5)
+ for yy in (0.,3.5,7.):
+  b.cone(x+1.8,yy,.95,.38,2.0,15,6)
+# Native castle plank artwork, individual irregular boards and dark seams.
+# Solid platform collision and attached drawn planks using smith atlas.
+b.box(-51,47,-45,60,-.55,.36,16,26)
+for j in range(12):
+ Y=47+j*1.08
+ xa=-51+.13*math.sin(j*2.1);xb=-45+.13*math.cos(j*1.7)
+ pts=[(xa,Y,.40),(xb,Y+.035,.40),(xb,Y+1.025,.40),(xa,Y+1.04,.40)]
+ b.quad(3,*pts,[(.52,.02),(.98,.02),(.98,.11),(.52,.11)])
+ for X in (xa+.23,xb-.23):
+  b.quad(3,(X-.075,Y+.18,.411),(X+.075,Y+.18,.411),(X+.075,Y+.33,.411),(X-.075,Y+.33,.411),[(.014,.014)]*4)
+for X in (-51,-45):
+ for Y in (48,53,58):
+  b.cyl(X,Y,.41,-4,.92,16,16,6)
 # Reed clusters and low rounded stones at the water's edge, no collision.
 for k in (2,5,8,12,15,18,22,26,30,34,38):
- a=k*2*math.pi/40;x,y=lake+lr*1.04*np.array([math.cos(a),math.sin(a)])
+ a=k*2*math.pi/40;x,y=lake_xy(1.04,a)
  z=zground(x,y)
  for j in range(3):
   b.cone(x+(j-1)*.58,y+.34*(j%2),.31,z,z+1.7+.45*(j%2),28,5)
@@ -2626,20 +2624,18 @@ def distseg(p,a,c):
 paths=[]
 for k,f in enumerate(fronts):
  f=np.asarray(f)
- if k==3: # western route curves around fountain instead of cutting through
-  paths.extend([(plaza,np.array([-17.,-3.])),(np.array([-17.,-3.]),np.array([-34.,8.])),(np.array([-34.,8.]),f)])
- else:paths.append((plaza,f))
+ paths.append((plaza,f))
 for i in (3,7):
  a,c=np.array(boundary[i-1]),np.array(boundary[i]);t=(c-a)/np.linalg.norm(c-a);normal=np.array([t[1],-t[0]])
  mid=(a+c)/2;approach=mid-normal*14
  paths.extend([(plaza,approach),(approach,mid)])
-paths.extend([(plaza,np.array([-27,30.])),(np.array([-27,30.]),np.array([-42,48.]))])
+paths.extend([(plaza,np.array([-27,30.])),(np.array([-27,30.]),np.array([-48,47.]))])
 def groundslot(p):
  if np.linalg.norm(p-plaza)<28:return 7
  d=min(distseg(p,a,c) for a,c in paths)
  if d<5.0:return 10
  if d<6.7:return 7
- if np.linalg.norm((p-lake)/lr)<1.22:return 7
+ if lake_radius(p)<1.22:return 7
  return 8
 points=[]
 # boundary subdivided (with exact gate points), triangulation grid and lake rings
@@ -2648,10 +2644,10 @@ for i,a in enumerate(boundary):
  for j in range(max(1,int(np.linalg.norm(c-a)/5))):points.append(tuple(a+(c-a)*j/max(1,int(np.linalg.norm(c-a)/5))))
 for x in range(-95,101,6):
  for y in range(-88,107,6):
-  if inside((x,y),boundary) and np.linalg.norm((np.array([x,y])-lake)/lr)>=1.12:points.append((x,y))
+  if inside((x,y),boundary) and lake_radius((x,y))>=1.12:points.append((x,y))
 for r in (1.12,1.25):
  for k in range(40):
-  a=k*2*math.pi/40;points.append(tuple(lake+lr*r*np.array([math.cos(a),math.sin(a)])))
+  a=k*2*math.pi/40;points.append(tuple(lake_xy(r,a)))
 for k in range(56):
  a=k*2*math.pi/56;points.append(tuple(plaza+28*np.array([math.cos(a),math.sin(a)])))
 for a,c in paths:
@@ -2660,7 +2656,7 @@ for a,c in paths:
   for side in (-1,1):
    for width in (5.0,6.7):
     q=a+v*i/max(1,int(L/3))+n*width*side
-    if inside(q,boundary) and np.linalg.norm((q-lake)/lr)>=1.12:points.append(tuple(q))
+    if inside(q,boundary) and lake_radius(q)>=1.12:points.append(tuple(q))
 points=np.unique(np.round(points,4),axis=0)
 tri=Delaunay(points)
 def permitted(p):
@@ -2669,13 +2665,13 @@ def permitted(p):
 for ids in tri.simplices:
  p=points[ids];mid=p.mean(0)
  if not permitted(mid) or not all(permitted((p[i]+p[(i+1)%3])/2) for i in range(3)):continue
- if np.linalg.norm((mid-lake)/lr)<1.12:continue
+ if lake_radius(mid)<1.12:continue
  if area(p)<0:p=p[::-1]
  b.tri(groundslot(mid),[(float(x),float(y),zground(x,y)) for x,y in p])
 # Lake bowl is built from concentric matching shore profiles, rather
 # than irregular ground triangulation cutting across the waterline.
 def lakept(r,k):
- A=k*math.tau/40;X,Y=lake+lr*r*np.array([math.cos(A),math.sin(A)])
+ A=k*math.tau/40;X,Y=lake_xy(r,A)
  return (X,Y,zground(X,Y))
 for k in range(40):
  b.tri(7,[(lake[0],lake[1],-6.25),lakept(.62,k),lakept(.62,k+1)])
@@ -2683,7 +2679,7 @@ for k in range(40):
   q=[lakept(a,k),lakept(c,k),lakept(c,k+1),lakept(a,k+1)]
   b.quad(7,*q)
 # Lake water native plane. Actual bowl geometry below the playable shoreline.
-wp=[tuple(lake+lr*1.04*np.array([math.cos(i*2*math.pi/40),math.sin(i*2*math.pi/40)])) for i in range(40)]
+wp=[tuple(lake_xy(1.04,i*2*math.pi/40)) for i in range(40)]
 for i,(x,y) in enumerate(wp):
  x1,y1=wp[(i+1)%len(wp)]
  b.tri(31,[(lake[0],lake[1],-.98),(x,y,-.98),(x1,y1,-.98)])
@@ -2733,12 +2729,18 @@ for i,thing in enumerate(before.groups[0]):
 finalsrc=source
 finalroom=srf.decode(finalsrc.read('TOWN000.SRF'),'TOWN000.SRF')
 room.groups=[list(g) for g in finalroom.groups]
-stock={( -61*256,-20*256):(-40.5,-46),( -53*256,-20*256):(-40.5,-41.5),( -45*256,-20*256):(-40.5,-37),( -43*256,-20*256):(-40.5,-32.5),
-       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(26.8,-44.1),(11228,-10098):(44.8,-30.5)}
+stock={( -61*256,-20*256):(-28.5,-39),( -53*256,-20*256):(-28.5,-34.5),( -45*256,-20*256):(-28.5,-30),( -43*256,-20*256):(-28.5,-25.5),
+       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(18.8,-40.1),(11228,-10098):(44.8,-30.5)}
 moved=set()
+# Relocate known original records with their buildings and garden.
+actor_moves={'CNKSMTH.RUN':(-46,-10),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(45,17)}
 for idx,obj in enumerate(room.groups[0]):
  key=tuple(obj.place[:2])
- if key in stock:
+ if obj.name=='PSHOP.RUN' and obj.detail&15 in (1,2):
+  x,y,z=shop_centers[obj.detail&15];room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,tuple(round(k*256) for k in (x,y,z)))
+ elif obj.name in actor_moves:
+  x,y=actor_moves[obj.name];room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,(round(x*256),round(y*256),obj.place[2]))
+ elif key in stock:
   assert obj.name=='PFLUFF.RUN' if key==(11228,-10098) else obj.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN')
   u,v=stock[key];newplace=(round(u*256),round(v*256),obj.place[2])
   room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,newplace)
@@ -2783,20 +2785,16 @@ for index,face in inn_sign_faces:
 for face in arena_sign_faces:
  uv=[(.503,.247),(.997,.247),(.997,.003),(.503,.003)]
  b.quad(sign_slot,*face,uv);b.quad(sign_slot,*face[::-1],uv[::-1])
-# A hand-painted plaza mosaic, fully flat over collision terrain.
-for k in range(48):
- A=k*math.tau/48;C=(k+1)*math.tau/48
- pts=[(0.,0.,.075),(22.2*math.cos(A),22.2*math.sin(A),.075),(22.2*math.cos(C),22.2*math.sin(C),.075)]
- uv=[(.75+.242*X/22.2,.75+.242*Y/22.2) for X,Y,Z in pts]
- b.tri(sign_slot,pts,uv);b.tri(sign_slot,pts[::-1],uv[::-1])
-print('Native standalone inn/arena signs and plaza mosaic',sign_slot)
+# Native original stone-paving texture is visible as the entire square;
+# no decorative flat overlay.
+print('Native standalone inn/arena signs',sign_slot)
 # Add two pure display characters at the end, stable existing indices.
 # Explicit raised shelf at 1.20 feet and same orientation, not NPC routes.
 for group in room.groups:
- for n,X in [('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]:
+ for n,X in [('CNKMANL.RUN',24.2),('CNKMANC.RUN',35.8)]:
   assert n in source and n[:-4]+'.SRC' in source
   assert not any(obj.name==n for obj in group)
-  group.append(srf.Thing(n.encode().ljust(13,b'\0'),0xF8,0,0,(round(X*256),round(-40.82*256),round(1.20*256))))
+  group.append(srf.Thing(n.encode().ljust(13,b'\0'),0xF8,0,0,(round(X*256),round(-36.82*256),round(1.20*256))))
 # Stable service records appended after the two existing armor mannequins.
 # Original four shops, NPCs, crates and all earlier object indexes remain exact.
 petroom=srf.decode(source.read('CELLR008.SRF'),'CELLR008.SRF')
@@ -2806,7 +2804,7 @@ for group in room.groups:
  for X in (3.5,-17.5):
   group.append(srf.Thing(b'KZINTABL.DDD'.ljust(13,b'\0'),0x44,0x44,128,(round(X*256),round(57.20*256),round(.94*256))))
  # Original real mount actor, at a native-water spawn near the pier.
- group.append(srf.Thing(b'CROWBOAT.RUN'.ljust(13,b'\0'),0xf0,2,0,(round(-46*256),round(63.0*256),round(-.98*256))))
+ group.append(srf.Thing(b'CROWBOAT.RUN'.ljust(13,b'\0'),0xf0,2,0,(round(-48*256),round(64.0*256),round(-.98*256))))
  # Recruitment marker is ground-level, original item/menu proximity route.
  # Native pet shop uses its standard elevated collision trigger.
  for typ,X,Z in [(14,5.1,.94),(15,-19.1,9.24)]:
@@ -2814,7 +2812,7 @@ for group in room.groups:
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.
 # New links avoid lake and buildings; door 03/07 still at same offsets.
-ways=[(45,38),(43,13),(-39,-15),(-40,17),(-10,35),(14,15),(17,-26),(-16,-31),(-40,47),(46,-24),(51,48)]
+ways=[(45,38),(43,13),(-39,-15),(-40,17),(-10,35),(14,15),(17,-26),(-16,-31),(-48,46),(46,-24),(51,48)]
 room.waypoints=np.rint(np.array(ways)*256).astype(np.int16)
 room.links=[(0,1),(1,5),(2,3),(2,7),(3,4),(3,8),(4,5),(4,8),(5,6),(6,7),(6,9),(9,1),(0,10),(1,10)]
 room.routes=srf.build_routes(room.waypoints,room.links)
