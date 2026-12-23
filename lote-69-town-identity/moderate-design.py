@@ -2795,13 +2795,13 @@ for ids in tri.simplices:
 # plaza and shoreline. Low visible band only; height change is negligible.
 for k,(A,C) in enumerate(paths):
  v=C-A;L=np.linalg.norm(v);v=v/L;n=np.array([-v[1],v[0]])
- steps=max(1,int(L/4))
+ steps=max(1,int(L/5))
  for z0 in range(steps):
   for side in (-1,1):
-   P=A+v*(L*(z0+.5)/steps)+n*side*(pathwidth(k)+.20)
-   if abs(P[0])<22.6 and abs(P[1])<17.6:continue
-   if lake_radius(P)<1.27 or not inside(P,boundary):continue
-   if any(j!=k and distseg(P,a,c)<pathwidth(j)+.45 for j,(a,c) in enumerate(paths)):continue
+   curb_mid=A+v*(L*(z0+.5)/steps)+n*side*(pathwidth(k)+.20)
+   if abs(curb_mid[0])<22.6 and abs(curb_mid[1])<17.6:continue
+   if lake_radius(curb_mid)<1.27 or not inside(curb_mid,boundary):continue
+   if any(j!=k and distseg(curb_mid,a,c)<pathwidth(j)+.45 for j,(a,c) in enumerate(paths)):continue
    q=[]
    for frac,w in [(z0/steps,pathwidth(k)-.05),((z0+1)/steps,pathwidth(k)-.05),((z0+1)/steps,pathwidth(k)+.48),(z0/steps,pathwidth(k)+.48)]:
     x,y=A+v*(L*frac)+n*side*w;q.append((x,y,zground(x,y)+.045))
