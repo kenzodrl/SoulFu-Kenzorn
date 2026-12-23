@@ -1618,6 +1618,159 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   assert (x,y)==(-63,15) and all(-80<=b.v[i][0]/256<=-42 and 1<=b.v[i][1]/256<=35 for i in range(first_vertex,len(b.v)))
   shop_centers[3]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
+ # FIFTH authored residence: the town's inn, not a new shop.
+ # A welcoming coaching inn with a tall central timber hall and low side wings.
+ # No new commerce, map doors, NPC records or campaign logic.
+ if shop is None and h>15:
+  def ink(pts):
+   b.quad(9,*[t(*q) for q in pts],[door_uv]*4)
+   b.quad(9,*[t(*q) for q in pts[::-1]],[door_uv]*4)
+  def plasterface(pts):
+   b.quad(9,*[t(*q) for q in pts],[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
+  def post(X,Y,z0,z1,r=.34):
+   boxloc(X-r,Y-r,X+r,Y+r,z0,z1,16,16)
+  def rim(a,c,Y,z0,z1):
+   # thick native painted black rim behind the actual oak edge.
+   ink([(c+.14,Y,z0-.12),(a-.14,Y,z0-.12),(a-.14,Y,z1+.12),(c+.14,Y,z1+.12)])
+   boxloc(a,Y+.035,c,Y+.23,z0,z1,16,16)
+  def window(cx,Y,z0,ww,hh):
+   # inset rounded-top blue glass, dark surround and chunky mullions.
+   ar=[(-ww/2,0),(ww/2,0),(ww/2,hh*.68),(ww*.36,hh*.9),(0,hh),(-ww*.36,hh*.9),(-ww/2,hh*.68)]
+   def fan(slot,pts,depth,uv=None):
+    for j in range(1,len(pts)-1):
+     v=[(cx+pts[k][0],Y+depth,z0+pts[k][1]) for k in (0,j+1,j)]
+     b.tri(slot,[t(*q) for q in v], [door_uv]*3 if slot==9 else [(0,0),(0,1),(1,1)])
+   fan(9,[(X*1.17,(Z-hh/2)*1.13+hh/2) for X,Z in ar],.06)
+   fan(17,[(X*.87,(Z-hh/2)*.90+hh/2) for X,Z in ar],.12)
+   rim(cx-ww*.56,cx+ww*.56,Y+.18,z0-.37,z0-.04)
+   boxloc(cx-.13,Y+.15,cx+.13,Y+.37,z0+.10,z0+hh*.87,16,16)
+   boxloc(cx-ww*.42,Y+.15,cx+ww*.42,Y+.37,z0+hh*.48,z0+hh*.53,16,16)
+  def brace(a,z0,c,z1,Y,width=.60):
+   dx=c-a;dz=z1-z0;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
+   def face(m,depth):
+    return [(c+nx*m,Y+depth,z1+nz*m),(a+nx*m,Y+depth,z0+nz*m),(a-nx*m,Y+depth,z0-nz*m),(c-nx*m,Y+depth,z1-nz*m)]
+   ink(face(1.38,.0));quad(16,*face(1.,.06))
+  def walls(x0,x1,y0,y1,zbase,top,base=3.6):
+   for a,c in [((x0,y0),(x1,y0)),((x0,y1),(x0,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1))]:
+    quad(11,(*a,zbase),(*c,zbase),(*c,base),(*a,base))
+    plasterface([(*a,base),(*c,base),(*c,top),(*a,top)])
+   for X in (x0,x1):
+    for Y in (y0,y1):post(X,Y,base,top-.25,.31)
+  def gabled(x0,x1,y0,y1,base,H):
+   # Closed hand-sculpted stepped curvature; all gable wall/roof joins share edges.
+   mid=(x0+x1)/2;half=(x1-x0)/2
+   us=[-1,-.70,-.34,0,.34,.70,1];zs=[0,.34,.71,1,.72,.34,0]
+   def r(i,Y):return (mid+us[i]*half+.32*(1-abs(us[i])),Y,base+H*zs[i])
+   for Y0,Y1 in zip([y0-.72,y0,(y0+y1)/2,y1],[y0,(y0+y1)/2,y1,y1+.72]):
+    for j in range(6):
+     pts=[r(j,Y0),r(j+1,Y0),r(j+1,Y1),r(j,Y1)]
+     quad(19,*pts)
+     if Y0<y0 or Y1>y1:
+      p=[(X,Y,Z-.20) for X,Y,Z in pts];quad(16,*p[::-1])
+   for Y,side in ((y0,-1),(y1,1)):
+    for j in range(6):
+     a=r(j,Y);c=r(j+1,Y)
+     pts=[(a[0],Y,base),(c[0],Y,base),c,a]
+     plasterface(pts[::-1] if side>0 else pts)
+     aa=r(j,Y+side*.74);cc=r(j+1,Y+side*.74)
+     edge=[aa,cc,(cc[0],cc[1],cc[2]-.52),(aa[0],aa[1],aa[2]-.52)]
+     quad(16,*edge if side>0 else edge[::-1]);quad(16,*edge[::-1] if side>0 else edge)
+   for X in (x0,x1):
+    boxloc(X-.36,y0-.72,X+.36,y1+.72,base-.36,base+.04,16,16)
+  # Approach delineated from street and two quiet seating areas, all level.
+  boxloc(-14,-11,14,17,0,.28,11,7)
+  # Tall central hall with jettied white upper story and two single-storey lodging wings.
+  walls(-8.45,8.45,-9.65,8.35,.28,8.5)
+  walls(-9.08,9.08,-10.05,9.0,8.5,16.0,8.51)
+  # continuous sill at the jetty, supporting the exposed timbers.
+  boxloc(-9.13,-10.05,9.13,9.18,8.31,8.92,16,16)
+  for sg in (-1,1):
+   a,c=sorted((sg*8.43,sg*12.7))
+   walls(a,c,-8.6,9.0,.28,6.55)
+   # low outward-slope roof, joined to the central volume below the jetty.
+   inner=sg*8.65;outer=sg*13.18
+   p=[(inner,-9.16,8.25),(outer,-9.16,6.95),(outer,9.58,6.95),(inner,9.58,8.25)]
+   if sg<0:p.reverse()
+   quad(19,*p);quad(16,*[(X,Y,Z-.18) for X,Y,Z in p[::-1]])
+   for Y in (-9.16,9.58):
+    v=[(inner,Y,8.25),(outer,Y,6.95),(outer,Y,6.57),(inner,Y,7.87)]
+    quad(16,*v);quad(16,*v[::-1])
+   # Close the slope at both actual wall lines and the outside eave.
+   for Y in (-8.6,9.0):
+    q=[(inner,Y,6.55),(outer,Y,6.55),(outer,Y,6.95),(inner,Y,8.25)]
+    plasterface(q);plasterface(q[::-1])
+   X=sg*12.7;z=6.95+(8.25-6.95)*(13.18-12.7)/(13.18-8.65)
+   q=[(X,-8.6,6.55),(X,9.0,6.55),(X,9.0,z),(X,-8.6,z)]
+   plasterface(q);plasterface(q[::-1])
+   # End cap and eaves, no gap at wing wall.
+   boxloc(outer-.22,-9.16,outer+.22,9.58,6.57,6.98,16,16)
+  gabled(-9.08,9.08,-10.05,9.0,16.0,8.1)
+  # Native black door visibly non-enterable, with solid stone backing.
+  # Place it in front of closed wall; only this building's facade changes.
+  arch=[(-2.8,0),(2.8,0),(2.8,4.5),(2.04,5.85),(0,6.5),(-2.04,5.85),(-2.8,4.5)]
+  for j in range(1,len(arch)-1):
+   b.tri(9,[t(arch[k][0],8.58,.30+arch[k][1]) for k in (0,j+1,j)],[door_uv]*3)
+  for X in (-3.08,3.08):post(X,8.6,.28,5.0,.35)
+  for j in range(6):
+   a,c=arch[j],arch[(j+1)%len(arch)]
+   if j in (1,2,3,4,5):
+    quad(16,(c[0],8.67,c[1]+.30),(a[0],8.67,a[1]+.30),(a[0]*1.17,8.67,.30+a[1]*1.10),(c[0]*1.17,8.67,.30+c[1]*1.10))
+  # Three long timber bays, never cross windows; bold horizontal rails.
+  for X in (-8.72,-2.1,2.1,8.72):rim(X-.29,X+.29,9.01,8.89,15.72)
+  for zz in (8.89,15.25):rim(-8.85,8.85,9.01,zz,zz+.49)
+  for X in (-5.38,0,5.38):window(X,9.04,10.22,3.1,3.8)
+  for sg in (-1,1):
+   brace(sg*8.50,9.43,sg*7.20,10.16,9.03,.45)
+   brace(sg*8.50,15.21,sg*7.20,14.17,9.03,.45)
+   window(sg*10.72,9.05,2.70,2.70,3.2)
+  window(.10,9.03,17.08,3.8,3.8)
+  # A real open porch, broad curved tiled canopy on wooden columns.
+  # Clear center approach; no fake interior or merchant marker.
+  for X in (-7.45,7.45):post(X,12.0,.28,8.05,.43)
+  boxloc(-7.85,11.75,7.85,12.24,7.63,8.08,16,16)
+  for q0,q1,z0,z1 in [(8.65,10.55,9.1,8.52),(10.55,12.52,8.52,8.02)]:
+   quad(19,(-7.84,q0,z0),(7.84,q0,z0),(7.84,q1,z1),(-7.84,q1,z1))
+   quad(16,(-7.84,q1,z1-.20),(7.84,q1,z1-.20),(7.84,q0,z0-.20),(-7.84,q0,z0-.20))
+  boxloc(-7.87,12.43,7.87,12.65,7.75,8.03,16,16)
+  # Seating beside the building rather than on the road.
+  for sg in (-1,1):
+   X=sg*10.55
+   boxloc(X-1.90,11.35,X+1.90,12.52,1.26,1.72,16,16)
+   for xx in (X-1.5,X+1.5):post(xx,11.95,.28,1.27,.24)
+   boxloc(X-1.90,11.23,X+1.90,11.55,2.06,2.91,16,16)
+  # Large readable three-dimensional hanging tankard sign: no icon billboard.
+  sx=-6.4;sy=12.75
+  post(sx,12.22,7.6,10.65,.25)
+  boxloc(sx-.30,12.16,sx+.30,13.25,10.27,10.70,16,16)
+  body=[(-1.40,0),(1.10,0),(1.43,2.95),(-1.62,2.95)]
+  def signface(slot,pp,Y):
+   vs=[(sx+X,Y,5.0+Z) for X,Z in pp]
+   if slot==9:ink(vs)
+   else:quad(slot,*vs);quad(slot,*vs[::-1])
+  # The tankard has a thick solid sculpted body behind the inked front.
+  back=[(sx+X,sy-.32,5.0+Z) for X,Z in body];fore=[(sx+X,sy+.07,5.0+Z) for X,Z in body]
+  quad(16,*back)
+  for j in range(4):quad(16,back[j],back[(j+1)%4],fore[(j+1)%4],fore[j])
+  signface(9,[(-1.58,-.18),(1.28,-.18),(1.64,3.12),(-1.84,3.12)],sy)
+  signface(16,body,sy+.09)
+  for Z in (.47,2.40):signface(11,[(-1.34,Z),(1.27,Z),(1.34,Z+.33),(-1.41,Z+.33)],sy+.15)
+  # exaggerated foamy upper lip, sand-white native plaster.
+  plasterface([(sx-1.64,sy+.17,8.02),(sx+1.44,sy+.17,8.02),(sx+1.34,sy+.17,8.55),(sx-1.73,sy+.17,8.55)][::-1])
+  # Wooden handle loop, black outline around the carved relief; no floating gap.
+  for a,c in zip([(1.12,.55),(2.03,.60),(2.42,1.20),(2.28,2.12)],[(2.03,.60),(2.42,1.20),(2.28,2.12),(1.29,2.45)]):
+   dx=c[0]-a[0];dz=c[1]-a[1];L=math.hypot(dx,dz);nx=-dz/L*.37;nz=dx/L*.37
+   pp=[(a[0]+nx,a[1]+nz),(c[0]+nx,c[1]+nz),(c[0]-nx,c[1]-nz),(a[0]-nx,a[1]-nz)]
+   signface(9,pp,sy+.04)
+   pp=[(a[0]+nx*.70,a[1]+nz*.70),(c[0]+nx*.70,c[1]+nz*.70),(c[0]-nx*.70,c[1]-nz*.70),(a[0]-nx*.70,a[1]-nz*.70)]
+   signface(16,pp,sy+.14)
+  # Chimney on the rear shoulder with stone cap and recessed dark top.
+  boxloc(4.8,-8.5,7.35,-5.85,15.5,23.0,11,11)
+  boxloc(4.47,-8.8,7.68,-5.55,22.80,23.40,11,11)
+  ink([(4.91,-8.32,23.41),(7.24,-8.32,23.41),(7.24,-6.02,23.41),(4.91,-6.02,23.41)])
+  assert (x,y)==(-7,59)
+  fronts.append(np.array(t(0,20,0)[:2]))
+  print('Inn authored with native plaster, timber, tankard sign, porch and two benches')
+  return
  # paved entrance forecourt set at grade (floor texture), decorative step
  boxloc(-w/2-3,-d/2-2,w/2+3,d/2+8,0,.32,4,7)
  # rear, sides and front walls; stone base dado + timber/plaster top.
