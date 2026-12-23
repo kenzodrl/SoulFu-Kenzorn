@@ -222,6 +222,24 @@ def magic():
  im.paste(pap,(64,128))
  for off,col,light in [((128,128),(115,63,168),(213,165,247)),((192,128),(45,122,173),(122,215,238)),((0,192),(51,128,141),(193,240,219))]:
   g=tile(col,25);d=ImageDraw.Draw(g);d.polygon([(6,7),(24,7),(6,26)],fill=light);d.line((3,2,61,2),fill=light,width=2);im.paste(g,off)
+ # Sign-sized orb: smooth stylized violet/blue sphere texture with
+ # hand-painted curved cyan currents and a distinct white reflection.
+ # Longitudes wrap seamlessly. Native JPG/atlas, no other tile changes.
+ orb=Image.new('RGB',(64,64));d=ImageDraw.Draw(orb)
+ for y in range(64):
+  for x in range(64):
+   a=math.tau*x/63;z=y/63
+   wave=.5+.5*math.sin(2*a+4.7*z+.45*math.sin(a*3-8*z))
+   glow=max(0.,math.sin(math.pi*z))**.72
+   col=(int(35+42*glow+34*wave),int(32+56*glow+37*(1-wave)),int(80+91*glow+40*wave))
+   orb.putpixel((x,y),col)
+ for k in range(3):
+  pts=[(x,int(27+k*11+5*math.sin(x*math.tau/63+k*.9))) for x in range(64)]
+  d.line(pts,fill=(122,202,238) if k==0 else (109,139,221),width=2)
+ # Broad comic highlight and a tiny secondary highlight on the street face.
+ d.ellipse((10,12,22,19),fill=(220,245,251))
+ d.ellipse((24,20,28,23),fill=(161,221,245))
+ im.paste(orb,(64,192))
  return im
 both.paste(magic(),(256,256))
 both.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)

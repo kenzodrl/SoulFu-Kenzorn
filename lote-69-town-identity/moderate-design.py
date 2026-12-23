@@ -1380,6 +1380,57 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     a=rp(k,E);c=rp(k+1,E);wood([a,c,(c[0],c[1],c[2]-.34),(a[0],a[1],a[2]-.34)]);line(a,c,.11)
    for k in (0,len(xs)-1):
     for U0,V in zip(ys,ys[1:]):line(rp(k,U0),rp(k,V),.085)
+  # Oversized sculpted arcane orb on the main roof, like a merchant's
+  # physical landmark rather than an icon pasted to the wall. A pedestal
+  # follows the slope of the roof and the gold cradle supports its weight.
+  ox,oy,oz=3.0,8.45,21.88;OR=2.45;Norb=16
+  def pedestal(R,z):
+   return [(ox+R*math.cos(k*math.tau/Norb),oy+R*math.sin(k*math.tau/Norb),z) for k in range(Norb)]
+  foot=pedestal(1.54,17.4)
+  foot=[(a,u,float(np.interp(a,xs,zs))+.19) for a,u,z in foot]
+  pl=[foot,pedestal(1.57,18.73),pedestal(1.27,19.23),pedestal(1.71,19.55)]
+  for j in range(len(pl)-1):
+   for k in range(Norb):
+    l=(k+1)%Norb;P=[pl[j][k],pl[j][l],pl[j+1][l],pl[j+1][k]]
+    mat(P,'stone' if j==0 else 'gold')
+    if j in (0,2):line(P[2],P[3],.075)
+  for k in range(Norb):
+   l=(k+1)%Norb;tri([(ox,oy,19.55),pl[-1][k],pl[-1][l]],'dark')
+  # Orb surface itself uses a single coherent hand-painted spherical UV.
+  # Its magical swirl and bright highlights continue across neighboring
+  # faces, rather than repeating a square graphic on every polygon.
+  lat=np.linspace(-math.pi/2,math.pi/2,11)
+  def op(j,k,r=OR):
+   a=lat[j];c=k*math.tau/Norb
+   return (ox+r*math.cos(a)*math.cos(c),oy+r*math.cos(a)*math.sin(c),oz+r*math.sin(a))
+  for j in range(len(lat)-1):
+   for k in range(Norb):
+    P=[op(j,k),op(j,k+1),op(j+1,k+1),op(j+1,k)]
+    uv=[(k/Norb,1-j/10),((k+1)/Norb,1-j/10),((k+1)/Norb,1-(j+1)/10),(k/Norb,1-(j+1)/10)]
+    mat(P,'roofOrb',uv)
+  # One wide brass orbit ring, inclined through the orb; black edge on
+  # both sides reads clearly at gameplay zoom.
+  def orbit(k,r,zoff):
+   a=k*math.tau/Norb
+   return (ox+r*math.cos(a),oy+r*math.sin(a)*math.cos(.40),oz+r*math.sin(a)*math.sin(.40)+zoff)
+  for k in range(Norb):
+   l=(k+1)%Norb
+   P=[orbit(k,2.71,.10),orbit(l,2.71,.10),orbit(l,2.90,.10),orbit(k,2.90,.10)]
+   mat(P,'gold')
+   mat([orbit(k,2.90,.10),orbit(l,2.90,.10),orbit(l,2.90,-.10),orbit(k,2.90,-.10)],'gold')
+   mat([orbit(k,2.71,-.10),orbit(l,2.71,-.10),orbit(l,2.90,-.10),orbit(k,2.90,-.10)],'gold')
+   mat([orbit(k,2.71,.10),orbit(l,2.71,.10),orbit(l,2.71,-.10),orbit(k,2.71,-.10)],'gold')
+   line(orbit(k,2.90,.12),orbit(l,2.90,.12),.075)
+   line(orbit(k,2.71,-.12),orbit(l,2.71,-.12),.066)
+  # Three short claw supports lock into the pedestal collar.
+  for k in (0,5,11):
+   a=k*math.tau/Norb;v=np.array([math.cos(a),math.sin(a)]);n0=np.array([-v[1],v[0]])*.13
+   def cl(r,z,sg):
+    p=np.array([ox,oy])+v*r+n0*sg;return (p[0],p[1],z)
+   pts=[(1.38,19.17),(1.83,19.63),(2.19,20.36),(2.31,20.87)]
+   for (r0,z0),(r1,z1) in zip(pts,pts[1:]):
+    P=[cl(r0,z0,-1),cl(r0,z0,1),cl(r1,z1,1),cl(r1,z1,-1)]
+    mat(P,'gold');line(P[0],P[3],.085);line(P[1],P[2],.085)
   # Moon medallion on the front gable: faceted metal disk, curved crescent
   # and star cut in 3D. No pasted inventory icon or unreadable text label.
   U=Y1+.23;A=2.8;B=15.15;R=1.40
@@ -1475,7 +1526,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    if all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in T):continue
    uv=[np.array(b.uv[u],float)/256 for v,u in T];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];sc=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
    b.t[3][i]=[(v,b.ui(tuple(.008+.482*(q[j]-mn[j])/sc[j] for j in (0,1)))) for (v,old),q in zip(T,uv)]
-  tiles={'roof':((0.,0.),(.5,.5)),'plaster':((.5,0.),(.25,.25)),'stone':((.75,0.),(.25,.25)),'glass':((.5,.25),(.25,.25)),'gold':((.75,.25),(.25,.25)),'dark':((0.,.5),(.25,.25)),'paper':((.25,.5),(.25,.25)),'violet':((.5,.5),(.25,.25)),'blue':((.75,.5),(.25,.25)),'orb':((0.,.75),(.25,.25))}
+  tiles={'roof':((0.,0.),(.5,.5)),'plaster':((.5,0.),(.25,.25)),'stone':((.75,0.),(.25,.25)),'glass':((.5,.25),(.25,.25)),'gold':((.75,.25),(.25,.25)),'dark':((0.,.5),(.25,.25)),'paper':((.25,.5),(.25,.25)),'violet':((.5,.5),(.25,.25)),'blue':((.75,.5),(.25,.25)),'orb':((0.,.75),(.25,.25)),'roofOrb':((.25,.75),(.25,.25))}
   for i in range(start30,len(b.t[30])):
    T=b.t[30][i];off,sz=tiles[mats[i]];uv=[np.array(b.uv[u],float)/256 for v,u in T]
    mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];sc=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
