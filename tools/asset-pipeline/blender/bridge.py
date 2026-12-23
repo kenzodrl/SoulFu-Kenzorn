@@ -65,6 +65,8 @@ def save_glb(source, target):
             data.action = None
         if data:
             data.use_tweak_mode = False
+    # A room has no skeleton, so modifiers can be carried out for it.
+    rigged = any(o.type == 'ARMATURE' for o in scene.objects)
     operator = bpy.ops.export_scene.gltf
     operator(filepath=target, **known(operator, {
         'export_format': 'GLB', 'export_extras': True,
@@ -73,7 +75,7 @@ def save_glb(source, target):
         'export_force_sampling': True, 'export_frame_step': 1,
         'export_optimize_animation_size': False,
         'export_rest_position_armature': True, 'export_def_bones': False,
-        'export_all_influences': True, 'export_apply': False,
+        'export_all_influences': True, 'export_apply': not rigged,
         'export_skins': True, 'export_image_format': 'AUTO',
         'export_yup': True, 'export_cameras': False,
         'export_lights': False}))
@@ -167,7 +169,8 @@ def render(blend, folder, frame='0', shape=None):
     scene.frame_set(int(frame))
     os.makedirs(folder, exist_ok=True)
     shown = [o for o in scene.objects if o.type == 'MESH' and (
-        shape is None or o.name.startswith(f's{shape}.'))]
+        shape is None or o.name.startswith(f's{shape}.'))
+        and not o.name.startswith('ref.sky')]
     for o in scene.objects:
         o.hide_render = o not in shown
     corners = [o.matrix_world @ v.co for o in shown for v in o.data.vertices]

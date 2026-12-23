@@ -16,6 +16,14 @@
 //   aim YAW PITCH ZOOM               look at the points kept; yaw 0 is the front
 //   shot FILE                        FILE.raw: RGBA at half the drawn size
 //   dump FILE                        slots and posed vertices as text
+// Rooms (.SRF) go through room_uncompress and MAPGEN.TextureSet of the game:
+//   room SRF WALLSET TURN GROUP SEED FLAGS AREA LEVEL DOORS   load; DOORS is
+//                                    "all" or five wall numbers, 255 is none
+//   tick N                           let N steps of the game pass
+//   eye X Y Z X Y Z                  camera and target, turned with the room
+//   view FILE                        FILE.raw: the room as the game shows it
+//   state FILE                       doors, objects, routes and water as text
+//   heights FILE                     the collision map, 1024x1024 int16
 static unsigned char sf_object[CHARACTER_SIZE];
 static int sf_frames[5];
 static float *sf_points;
@@ -195,6 +203,188 @@ static void sf_aim(float yaw,float pitch,float zoom) {
     for(int k=0;k<3;k++) sf_camera[k]=sf_target[k]+back[k]*far;
 }
 
+// ---- rooms
+
+static float sf_turn;
+static float sf_eye[3],sf_eye_target[3];
+
+static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags,int area,int level,char *doors) {
+    unsigned char *srf=sf_find(name,SDF_FILE_IS_SRF);
+    unsigned char *mapgen=sf_find("MAPGEN",SDF_FILE_IS_RUN);
+    unsigned char *list=NULL;
+    unsigned char *room=map_room_data[0];
+    next_random=1;
+    map_clear();
+    map_current_room=0;
+    if(!map_add_room(srf,0,0,(unsigned short)turn,(unsigned char)seed,!strcmp(walls,"WALLSET1"),
+                     (unsigned char)level,(unsigned char)flags,0,(unsigned char)area,65535,FALSE) && num_map_room!=1)
+        sf_fail("the map refuses the room",name);
+    if(strcmp(doors,"all")) {
+        int d[5];
+        if(sscanf(doors,"%d,%d,%d,%d,%d",d,d+1,d+2,d+3,d+4)!=5) sf_fail("five walls are needed:",doors);
+        for(int i=0;i<5;i++) room[24+i]=(unsigned char)d[i];
+        list=room+24;
+    }
+    for(int i=0;i<MAX_CHARACTER;i++) main_character_on[i]=FALSE;
+    for(int i=0;i<MAX_PARTICLE;i++) main_particle_on[i]=FALSE;
+    if(!room_uncompress(srf,roombuffer,sf_find(walls,SDF_FILE_IS_DDD),(unsigned short)turn,list,room+32,0,
+                        (unsigned short)seed,(unsigned short)group)) sf_fail("room_uncompress refused",name);
+    int entry=src_find_function_entry(mapgen,"TEXTURESET");
+    if(!entry) sf_fail("no TextureSet function in","MAPGEN");
+    intptr_t words[3]={(intptr_t)srf,room[11],FALSE};
+    current_object_data=sf_object;
+    run_script(mapgen+sdf_read_unsigned_short(mapgen+entry),mapgen,3,words,0,NULL);
+    global_room_changed=TRUE;
+    sf_turn=turn*(2.0f*PI/65536.0f);
+    pause_active=FALSE;
+    play_game_active=TRUE;
+    character_bone_frame_all();
+}
+
+static void sf_tick(int count) {
+    while(count-->0) {
+        character_update_all();
+        character_collide_all();
+        particle_update_all();
+        character_bone_frame_all();
+        character_refresh_items_all();
+        main_game_frame++;
+        main_frame_skip=1;
+    }
+}
+
+// The new size only counts once the driver draws into the far corner too.
+static void sf_resize(int w,int h) {
+    unsigned char far_corner[4]={0,0,0,0};
+    SDL_SetWindowFullscreen(main_window,0);
+    SDL_SetWindowSize(main_window,w,h);
+    for(int i=0;i<200;i++) {
+        SDL_PumpEvents();
+        SDL_GL_SwapWindow(main_window);
+        display_handle_resize(w,h);
+        glDisable(GL_SCISSOR_TEST);
+        glClearColor(1,0,1,1);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glPixelStorei(GL_PACK_ALIGNMENT,1);
+        glReadPixels(w-1,h-1,1,1,GL_RGB,GL_UNSIGNED_BYTE,far_corner);
+        if(far_corner[0]==255 && far_corner[1]==0 && far_corner[2]==255) {
+            glGetError();
+            return;
+        }
+        SDL_Delay(10);
+    }
+    sf_fail("the window did not take the size","of the picture");
+}
+
+static void sf_with_room(const float *in,float *out) {
+    float s=sinf(sf_turn),c=cosf(sf_turn);
+    out[0]=c*in[0]-s*in[1]; out[1]=s*in[0]+c*in[1]; out[2]=in[2];
+}
+
+// The same order as the main loop in soulfu.c.
+static void sf_view(const char *stem) {
+    char path[1200];
+    int w=(int)screen_x,h=(int)screen_y,outside=map_room_data[0][13]&4;
+    sf_with_room(sf_eye,camera_xyz);
+    sf_with_room(sf_eye_target,target_xyz);
+    float d[3]; for(int k=0;k<3;k++) d[k]=target_xyz[k]-camera_xyz[k];
+    camera_distance=vector_length(d);
+    color_temp[0]=color_temp[1]=outside?64:0; color_temp[2]=outside?255:0;
+    glDepthMask(GL_TRUE);
+    display_viewport(0,0,screen_x,screen_y);
+    display_clear_buffers();
+    display_zbuffer_on();
+    display_depth_scene();
+    display_blend_off();
+    display_cull_on();
+    display_texture_on();
+    color_temp[0]=color_temp[1]=color_temp[2]=255;
+    display_color(color_temp);
+    display_look_at(camera_xyz,target_xyz);
+    if(outside) {
+        LoadSkyBoxTextures(g_skyTexID,g_skyTexIDs[1]);
+        DrawSkyBox(g_skyTexID);
+    }
+    drawing_world=TRUE;
+#ifdef SF_KENZORN
+    char name[16]; unsigned char kind;
+    sdf_get_filename(sdf_find_index_by_data(model_slot_get_ptr(map_room_data[0])),name,&kind);
+    kz_region=kz_room_region(map_room_data[0],4);
+    kz_town_light=!strcmp(name,"TOWN000");
+#endif
+    room_draw(roombuffer);
+    character_shadow_draw_all();
+    character_draw_all_prime();
+    character_draw_all(FALSE,FALSE);
+    if(room_water_type==WATER_TYPE_WATER) particle_draw_below_water();
+    water_draw_room(roombuffer);
+    character_draw_all(TRUE,FALSE);
+    if(room_water_type!=WATER_TYPE_WATER) particle_draw_below_water();
+    particle_draw_above_water();
+    character_draw_all(FALSE,TRUE);
+    drawing_world=FALSE;
+    unsigned char *pixels=sf_pixels();
+    snprintf(path,sizeof path,"%s.raw",stem);
+    FILE *out=fopen(path,"wb");
+    if(!out) sf_fail("cannot write",path);
+    fprintf(out,"SFRGBA %d %d\n",w/2,h/2);
+    for(int y=h/2-1;y>=0;y--) for(int x=0;x<w/2;x++) {
+        for(int k=0;k<3;k++) {
+            unsigned char *p=pixels+3*(2*y*w+2*x)+k;
+            putc((p[0]+p[3]+p[3*w]+p[3*w+3]+2)/4,out);
+        }
+        putc(255,out);
+    }
+    free(pixels);
+    if(fclose(out)) sf_fail("cannot write",path);
+}
+
+static const char *sf_script_name(unsigned char *script) {
+    static char name[16]; unsigned char kind;
+    unsigned char *entry=script?sdf_find_index_by_data(script):NULL;
+    if(!entry) return "?";
+    sdf_get_filename(entry,name,&kind);
+    return name;
+}
+
+static void sf_heights(const char *path) {
+    FILE *out=fopen(path,"wb");
+    if(!out) sf_fail("cannot write",path);
+    fwrite(roombuffer+*(unsigned int*)(roombuffer+SRF_HEIGHTMAP_OFFSET),2,ROOM_HEIGHTMAP_SIZE*ROOM_HEIGHTMAP_SIZE,out);
+    if(fclose(out)) sf_fail("cannot write",path);
+}
+
+static void sf_state(const char *path) {
+    FILE *out=fopen(path,"w");
+    if(!out) sf_fail("cannot write",path);
+    unsigned char *way=roombuffer+*(unsigned int*)(roombuffer+SRF_WAYPOINT_OFFSET);
+    unsigned long long hash=1469598103934665603ULL;
+    unsigned char *map=roombuffer+*(unsigned int*)(roombuffer+SRF_HEIGHTMAP_OFFSET);
+    for(int i=0;i<ROOM_HEIGHTMAP_SIZE*ROOM_HEIGHTMAP_SIZE*2;i++) hash=(hash^map[i])*1099511628211ULL;
+    fprintf(out,"collision %016llx\n",hash);
+    fprintf(out,"water %d %.4f\nbox %d\n",room_water_type,room_water_level,(int)room_metal_box_item);
+    fprintf(out,"monsters %d %d %d %d\n",roombuffer[36],roombuffer[37],roombuffer[38],roombuffer[39]);
+    int count=way[0];
+    for(int i=0;i<count;i++) {
+        float *at=(float*)(way+2+8*i);
+        fprintf(out,"waypoint %d %.4f %.4f to",i,at[0],at[1]);
+        for(int j=0;j<count;j++) fprintf(out," %d",way[2+8*count+i*count+j]);
+        fprintf(out,"\n");
+    }
+    for(int i=0;i<MAX_CHARACTER;i++) if(main_character_on[i]) {
+        unsigned char *c=main_character_data[i];
+        float *at=(float*)c;
+        fprintf(out,"character %s at %.4f %.4f %.4f facing %u team %d subtype %d number %d\n",
+                sf_script_name(main_character_script_start[i]),at[0],at[1],at[2],
+                *(unsigned short*)(c+56),c[78],c[240],c[249]);
+    }
+    for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i]) {
+        float *at=(float*)main_particle_data[i];
+        fprintf(out,"particle %s at %.4f %.4f %.4f\n",sf_script_name(main_particle_script_start[i]),at[0],at[1],at[2]);
+    }
+    if(fclose(out)) sf_fail("cannot write",path);
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -207,12 +397,9 @@ static void sf_preview(void) {
     run_script(items+sdf_read_unsigned_short(items+setup),items,0,NULL,0,NULL);
     char line[1200],word[6][1024];
     while(fgets(line,sizeof line,in)) {
-        int a,b,c,d,e; float yaw,pitch,zoom; unsigned colour;
+        int a,b,c,d,e,f; float yaw,pitch,zoom; unsigned colour;
         if(sscanf(line,"size %d %d",&a,&b)==2) {
-            SDL_SetWindowSize(main_window,a,b);
-            SDL_PumpEvents();
-            SDL_GL_SwapWindow(main_window);
-            display_handle_resize(a,b);
+            sf_resize(a,b);
         } else if(!strncmp(line,"clear",5)) {
             memset(sf_object,0,sizeof sf_object);
             memset(sf_frames,0,sizeof sf_frames);
@@ -259,6 +446,17 @@ static void sf_preview(void) {
             if(!out) sf_fail("cannot write",word[0]);
             sf_scene(0); sf_draw(out,0);
             fclose(out);
+        } else if(sscanf(line,"room %15s %15s %d %d %d %d %d %d %63s",word[0],word[1],&a,&b,&c,&d,&e,&f,word[2])==9) {
+            sf_room(word[0],word[1],a,b,c,d,e,f,word[2]);
+        } else if(sscanf(line,"tick %d",&a)==1) {
+            sf_tick(a);
+        } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"view %1023s",word[0])==1) {
+            sf_view(word[0]);
+        } else if(sscanf(line,"state %1023s",word[0])==1) {
+            sf_state(word[0]);
+        } else if(sscanf(line,"heights %1023s",word[0])==1) {
+            sf_heights(word[0]);
         } else if(line[0]!='\n' && line[0]!='#') sf_fail("order not understood:",line);
     }
     fclose(in);

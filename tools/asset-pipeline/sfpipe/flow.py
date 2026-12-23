@@ -9,8 +9,8 @@ import numpy as np
 from PIL import Image
 
 from . import (assembly, blender, character_glb, convert, ddd, glb_export,
-               glb_import, inventory, native, obj_export, preview, sdf,
-               staging, textures)
+               glb_import, inventory, native, obj_export, preview,
+               room_export, room_import, sdf, srf, staging, textures)
 from .errors import AssetError
 from .sdf import sha256
 
@@ -24,7 +24,7 @@ def write_json(path, data):
     return str(path)
 
 
-def full_name(source, name, kinds=('DDD', *TEXTURES)):
+def full_name(source, name, kinds=('DDD', *TEXTURES, 'SRF')):
     """LBOW, lbow.ddd or LBOW.DDD to the name in the source."""
     name = name.upper()
     if name in source:
@@ -90,10 +90,11 @@ def names_of(source, categories):
             raise AssetError('E_MISSING', f'{c}: no such category; there are '
                              + ', '.join(sorted(known)))
     return [a['name'] for a in assets if a['category'] in categories
-            and a['name'].endswith(('.DDD', *TEXTURES))]
+            and a['name'].endswith(('.DDD', '.SRF', *TEXTURES))]
 
 
-def export(source, folder, names, choice=0, blend=False, obj=False):
+def export(source, folder, names, choice=0, blend=False, obj=False,
+           sky=False):
     folder = out_folder(folder, source)
     names = [full_name(source, n) for n in names]
     bindings, reports = None, []
@@ -106,6 +107,13 @@ def export(source, folder, names, choice=0, blend=False, obj=False):
             (folder / f'{name}.tmp').unlink()
             reports.append({'name': name, 'edit': str(
                 folder / 'textures' / f'{stem}.png')})
+            continue
+        if kind == 'SRF':
+            report = room_export.export(source, name, folder / stem, sky)
+            report['edit'] = report.pop('glb')
+            if blend:
+                report['blend'] = _blend(report['edit'])
+            reports.append(report)
             continue
         if bindings is None:
             world = assembly.open_world(source)
@@ -120,12 +128,15 @@ def export(source, folder, names, choice=0, blend=False, obj=False):
                 ddd.decode(source.read(name), name),
                 folder / stem / f'{stem}.obj', stem, picked))
         if blend:
-            target = folder / stem / f'{stem}.blend'
-            blender.bridge('open', Path(report['edit']).resolve(),
-                           target.resolve())
-            report['blend'] = str(target)
+            report['blend'] = _blend(report['edit'])
         reports.append(report)
     return {'exported': reports}
+
+
+def _blend(glb):
+    target = Path(glb).with_suffix('.blend')
+    blender.bridge('open', Path(glb).resolve(), target.resolve())
+    return str(target)
 
 
 def _raw_file(source, name, folder):
@@ -165,7 +176,7 @@ def character(source, folder, script, words=(), name=None):
 # ---- edits
 
 def import_file(path, options=None, name=None, source=None, resize=False,
-                keep_bytes=False, sidecar=None):
+                keep_bytes=False, sidecar=None, allow=()):
     """An edited .glb, .blend or .png to (native name, bytes, report, native
     original or None)."""
     path = Path(path)
@@ -175,6 +186,8 @@ def import_file(path, options=None, name=None, source=None, resize=False,
     if kind == '.png':
         return _import_png(path, name, source, resize, keep_bytes)
     folder = Path(sidecar) if sidecar else path.parent
+    if kind in ('.glb', '.blend') and _is_room(path, folder):
+        return _import_room(path, folder, source, allow, name)
     side = [p.name[:-11] for p in folder.glob('*.model.json')]
     stem = path.stem if path.stem in side else side[0] if len(side) == 1 \
         else path.stem
@@ -196,6 +209,33 @@ def import_file(path, options=None, name=None, source=None, resize=False,
         if not name.upper().endswith('.DDD'):
             raise AssetError('E_NAME', f'{name}: a model ends in .DDD')
     return (name or old).upper(), raw, report, original if not name else None
+
+
+def _room_stem(path, folder):
+    side = [p.name[:-10] for p in folder.glob('*.room.json')]
+    return path.stem if path.stem in side else side[0] if len(side) == 1 \
+        else None
+
+
+def _is_room(path, folder):
+    if (folder / f'{path.stem}.model.json').is_file():
+        return False
+    return _room_stem(path, folder) is not None and (
+        (folder / f'{path.stem}.room.json').is_file()
+        or not list(folder.glob('*.model.json')))
+
+
+def _import_room(path, folder, source, allow, name):
+    if name:
+        raise AssetError('E_UNSUPPORTED', 'a room keeps its name: the '
+                         'campaign script and saved games point to it')
+    stem = _room_stem(path, folder)
+    if path.suffix.lower() == '.glb':
+        return room_import.import_glb(path, folder, stem, allow, source)
+    with tempfile.TemporaryDirectory(prefix='sfpipe-') as temp:
+        glb = Path(temp) / f'{stem}.glb'
+        blender.bridge('save', path.resolve(), glb)
+        return room_import.import_glb(glb, folder, stem, allow, source)
 
 
 def _import_png(path, name, source, resize, keep_bytes):
@@ -315,7 +355,7 @@ def verify_source(source, names=()):
         try:
             raw = source.read(name)
             # Faults of the original game are accepted as they are.
-            staging.check_asset(name, raw, raw)
+            staging.check_asset(name, raw, raw, source)
         except AssetError as e:
             bad[name] = str(e)
     return {'checked': count, 'problems': bad}
@@ -350,7 +390,8 @@ def _share(work):
 
 def _round_trip(source, names):
     out = {'models': 0, 'models_same_bytes': 0, 'textures': 0,
-           'textures_same_bytes': 0, 'same_content': 0, 'different': {},
+           'textures_same_bytes': 0, 'rooms': 0, 'rooms_same_bytes': 0,
+           'same_content': 0, 'different': {},
            'jpeg_mean_error': {}}
     with tempfile.TemporaryDirectory(prefix='sfpipe-') as temp:
         for name in names:
@@ -363,6 +404,14 @@ def _round_trip(source, names):
                     glb_export.export(source, name, folder)
                     _, got, report = glb_import.import_glb(
                         folder / f'{name[:-4]}.glb')
+                    same = report['difference']['same']
+                    shutil.rmtree(folder)
+                elif kind == 'SRF':
+                    out['rooms'] += 1
+                    folder = Path(temp) / name[:-4]
+                    room_export.export(source, name, folder)
+                    _, got, report, _ = room_import.import_glb(
+                        folder / f'{name[:-4]}.glb', source=source)
                     same = report['difference']['same']
                     shutil.rmtree(folder)
                 else:
@@ -379,13 +428,13 @@ def _round_trip(source, names):
                 out['different'][name] = str(e)
                 continue
             if got == raw:
-                out['models_same_bytes' if kind == 'DDD' else
-                    'textures_same_bytes'] += 1
+                out[{'DDD': 'models', 'SRF': 'rooms'}.get(kind, 'textures')
+                    + '_same_bytes'] += 1
             elif same:
                 out['same_content'] += 1
             else:
                 out['different'][name] = report['difference'] \
-                    if kind == 'DDD' else 'pixels changed'
+                    if kind in ('DDD', 'SRF') else 'pixels changed'
     return out
 
 

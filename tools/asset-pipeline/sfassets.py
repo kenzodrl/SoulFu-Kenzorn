@@ -4,7 +4,7 @@
 SOURCE is a datafile.sdf or a datadir folder and is never written. Results are
 JSON on the standard output. Exit code: 0 done, 1 a check found a problem,
 2 refused, with "[E_CODE] reason" on the error output. See
-docs/ASSET-PIPELINE.md.
+docs/ASSET-PIPELINE.md, and docs/MAP-PIPELINE.md for rooms.
 """
 import argparse
 import atexit
@@ -15,7 +15,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from sfpipe import errors, flow, inventory, sdf, staging
+from sfpipe import (errors, flow, inventory, patch, room_import, sdf, srf,
+                    staging)
 from sfpipe.errors import AssetError
 from sfpipe.glb_import import Options
 
@@ -83,12 +84,17 @@ def do_export(args):
     names = args.names + flow.names_of(source, args.category)
     if not names:
         raise AssetError('E_MISSING', 'give names or --category')
-    show(flow.export(source, args.out, names, args.set, args.blend, args.obj))
+    show(flow.export(source, args.out, names, args.set, args.blend, args.obj,
+                     args.sky))
 
 
 def do_character(args):
     show(flow.character(source_of(args.source), args.out, args.script,
                         args.values, args.name))
+
+
+def allowed(args):
+    return [w for text in args.allow for w in text.split(',') if w]
 
 
 def do_import(args):
@@ -100,7 +106,11 @@ def do_import(args):
         'reduce_weights')})
     name, raw, report, original = flow.import_file(
         args.file, options, args.name, source, args.allow_resize,
-        args.keep_original_bytes, args.sidecar)
+        args.keep_original_bytes, args.sidecar, allowed(args))
+    if args.dry_run:
+        report['dry_run'] = 'nothing was written'
+        show(report)
+        return
     folder = flow.out_folder(args.out or Path(args.file).parent / 'result',
                              source if not stage else None)
     if source is not None and name in source:
@@ -109,6 +119,15 @@ def do_import(args):
         if len(users) > 1:
             report['warnings'].append(f'{name} is shared by {len(users)} '
                                       'places, all of them will change')
+        if name.endswith('.DDD') and original and any(
+                u.endswith('.SRF') for u in users):
+            touched = room_import.model_effect(source, patch.Overlay(
+                source, {name: raw}), name)
+            if touched:
+                report['collision_changed_in'] = touched
+                report['warnings'].append(
+                    f'{name} stands in rooms, and what stops characters '
+                    'there changes: ' + ', '.join(touched))
     if name.endswith(flow.TEXTURES):
         report['before_after'] = flow.texture_sheet(
             original, raw, name, folder / f'{name}.before-after.png')
@@ -183,8 +202,13 @@ def do_stage(args):
         for path in map(Path, args.words):
             if not path.is_file():
                 raise AssetError('E_MISSING', f'{path}: no such file')
-            done.append(stage.apply(path.name.upper(), path.read_bytes(),
-                                    'apply'))
+            name, raw = path.name.upper(), path.read_bytes()
+            there = stage.source()
+            if name.endswith('.SRF') and name in there:
+                room_import.guard(srf.decode(there.read(name), name),
+                                  srf.decode(raw, name), allowed(args), there,
+                                  name)
+            done.append(stage.apply(name, raw, 'apply'))
         show({'applied': done})
     elif args.action == 'status':
         problems = stage.verify()
@@ -198,6 +222,46 @@ def do_stage(args):
         show({'archive': str(target), 'sha256': sdf.sha256(
             target.read_bytes())})
     return 0
+
+
+def do_patch(args):
+    words, back = args.words, args.action == 'revert' or args.reverse
+    if args.action == 'make':
+        if len(words) < 2:
+            raise AssetError('E_UNSUPPORTED', 'patch make PATCH BEFORE AFTER '
+                             '[NAMES]')
+        data = patch.make(source_of(words[0]), source_of(words[1]), words[2:],
+                          args.title)
+        path = Path(args.patch)
+        flow.staging.refuse_original(path, *map(source_of, words[:2]))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(patch.to_text(data), encoding='utf-8')
+        show({'patch': str(path), 'sha256': data['sha256'],
+              'changes_gameplay': data['needs'],
+              'files': [f['name'] for f in data['files']]})
+        return
+    data = patch.load(args.patch)
+    if args.action == 'show':
+        show({k: v for k, v in data.items() if k != 'files'} | {
+            'files': [{k: v if k != 'edits' else len(v) for k, v in f.items()
+                       if k != 'new_file'} for f in data['files']]})
+        return
+    if len(words) != 1:
+        raise AssetError('E_UNSUPPORTED', f'patch {args.action} PATCH TARGET')
+    target = Path(words[0])
+    if args.action == 'check':
+        report, _ = patch.check(data, source_of(target), back)
+        show({**report, 'dry_run': 'nothing was written'})
+    elif args.in_place:
+        show({**patch.in_place(data, target, back, allowed(args)),
+              'written_to': str(target)})
+    elif (target / 'manifest.json').is_file():
+        show({**patch.to_stage(data, staging.Stage(target), back,
+                               allowed(args)), 'test_tree': str(target)})
+    else:
+        raise AssetError('E_PROTECTED', f'{target}: is not a test tree; make '
+                         'one with "stage new", or say --in-place to write '
+                         'into this datadir')
 
 
 def do_preview(args):
@@ -218,8 +282,18 @@ def do_preview(args):
         sources['before'] = archive_of(args.before)
     flow.out_folder(args.out, source_of(args.source))
     sources['after' if args.before else 'game'] = archive_of(args.source)
+    last = list(sources.values())[-1]
+    room = args.target.upper().removesuffix('.SRF') + '.SRF'
+    if room in last and not any(args.target.upper().removesuffix(f'.{k}')
+                                + f'.{k}' in last for k in ('SRC', 'DDD')):
+        from sfpipe import room_preview
+        report = room_preview.take(
+            preview_program(args), sources, args.out, room, args.camera,
+            args.size or 640, args.group, args.ticks)
+        show(report)
+        return 0 if report.get('plays_the_same', True) else 1
     show(flow.engine_preview(preview_program(args), sources, args.out,
-                             args.target, args.values, args.size,
+                             args.target, args.values, args.size or 256,
                              args.motion, args.texture, args.colour))
 
 
@@ -290,6 +364,8 @@ def arguments():
                    'set to show, see texture_sets in the .model.json')
     p.add_argument('--blend', action='store_true', help='also a .blend')
     p.add_argument('--obj', action='store_true', help='also a plain OBJ')
+    p.add_argument('--sky', action='store_true', help='for a room under the '
+                   'open sky: also show the sky box')
     p = add('character', do_character, 'One GLB with body, equipment and '
             'animations')
     p.add_argument('source')
@@ -305,6 +381,11 @@ def arguments():
     p.add_argument('--source', help='the game, to list who shares the asset')
     p.add_argument('--sidecar', help='folder of the .model.json')
     p.add_argument('--name', help='save as a new asset')
+    p.add_argument('--allow', action='append', default=[], metavar='WHAT',
+                   help='for rooms: accept a change of '
+                   + ', '.join(room_import.ALLOW))
+    p.add_argument('--dry-run', action='store_true', help='only check and '
+                   'tell, write nothing')
     p.add_argument('--allow-resize', action='store_true')
     p.add_argument('--keep-original-bytes', action='store_true',
                    help='return the old texture file if no pixel changed')
@@ -349,6 +430,23 @@ def arguments():
                                       'package'))
     p.add_argument('stage')
     p.add_argument('words', nargs='*')
+    p.add_argument('--allow', action='append', default=[], metavar='WHAT',
+                   help='for rooms: accept a change of '
+                   + ', '.join(room_import.ALLOW))
+    p = add('patch', do_patch, 'One file with an edit: make, show, check, '
+            'apply, revert')
+    p.add_argument('action', choices=('make', 'show', 'check', 'apply',
+                                      'revert'))
+    p.add_argument('patch', help='the .json file')
+    p.add_argument('words', nargs='*', help='make: BEFORE AFTER [NAMES]; '
+                   'others: a test tree')
+    p.add_argument('--title', default='')
+    p.add_argument('--reverse', action='store_true', help='check the way back')
+    p.add_argument('--in-place', action='store_true', help='write into a '
+                   'plain datadir instead of a test tree')
+    p.add_argument('--allow', action='append', default=[], metavar='WHAT',
+                   help='for rooms: accept a change of '
+                   + ', '.join(room_import.ALLOW))
     p = add('preview', do_preview, 'Pictures from the game, or from a .blend')
     p.add_argument('target', help='model, character script or .blend file')
     p.add_argument('out')
@@ -357,7 +455,14 @@ def arguments():
     p.add_argument('--before', help='another one, to compare')
     p.add_argument('--motion', action='append', default=[],
                    help='idle, walk, attack, jump, hurt, fall or an action')
-    p.add_argument('--size', type=int, default=256)
+    p.add_argument('--size', type=int, help='width in pixels, 256; rooms 640')
+    p.add_argument('--camera', action='append', default=[],
+                   metavar='NAME=X,Y,Z,X,Y,Z', help='for a room: eye and '
+                   'target in feet; may be given more than once')
+    p.add_argument('--group', type=int, default=0, help='for a room: object '
+                   'group')
+    p.add_argument('--ticks', type=int, default=30, help='for a room: steps '
+                   'of the game before the picture')
     p.add_argument('--texture', action='append', default=[], help='for a '
                    'model that no script uses yet, once per layer')
     p.add_argument('--colour', type=lambda t: int(t.lstrip('#'), 16),

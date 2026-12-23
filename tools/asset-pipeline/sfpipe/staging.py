@@ -12,12 +12,12 @@ import re
 import shutil
 from pathlib import Path
 
-from . import ddd, sdf, textures
+from . import ddd, sdf, srf, textures
 from .errors import AssetError
 from .sdf import sha256
 
 SCHEMA, VERSION = 'sfpipe-stage', 1
-EDITABLE = ('DDD', 'PCX', 'JPG')
+EDITABLE = ('DDD', 'PCX', 'JPG', 'SRF')
 HASH = re.compile('[0-9a-f]{64}')
 
 
@@ -93,7 +93,7 @@ class Stage:
                 out.append(f'{name}: was changed outside this tool')
                 continue
             try:
-                check_asset(name, source.read(name), before.get(name))
+                check_asset(name, source.read(name), before.get(name), source)
             except AssetError as e:
                 out.append(str(e))
         started = self.data['files']
@@ -113,11 +113,11 @@ class Stage:
         """Put a native file into the tree. Returns the manifest entry."""
         sdf.check_name(name)
         if name.rsplit('.', 1)[1] not in EDITABLE:
-            raise AssetError('E_UNSUPPORTED', f'{name}: only models and '
-                             'textures can be applied')
+            raise AssetError('E_UNSUPPORTED', f'{name}: only models, '
+                             'textures and rooms can be applied')
         source = self.source()
         new = name not in source
-        check_asset(name, raw, None if new else source.read(name))
+        check_asset(name, raw, None if new else source.read(name), source)
         check_twins(source, name)
         if replace is True and new:
             raise AssetError('E_MISSING', f'{name}: nothing to replace')
@@ -143,26 +143,30 @@ class Stage:
             raise AssetError('E_MISSING', f'{name}: no change to undo')
         done = []
         for change in reversed(todo):
-            target = self.tree / change['name']
-            if not target.is_file() or \
-                    sha256(target.read_bytes()) != change['after']:
-                raise AssetError('E_MANIFEST', f'{change["name"]}: was '
-                                 'changed outside this tool, not undone')
-            if change['before'] is None:
-                target.unlink()
-            else:
-                kept = self._backup(change)
-                old = kept.read_bytes() if kept.is_file() else b''
-                if sha256(old) != change['before']:
-                    raise AssetError('E_MANIFEST', f'{kept}: the backup is '
-                                     'gone or changed')
-                self._write(change['name'], old)
-            self.changes.remove(change)
-            self._save()
-            if change['before'] is not None:
-                self._backup(change).unlink()
+            self.undo(change)
             done.append(change['name'])
         return done
+
+    def undo(self, change):
+        """Take back one change; it has to be the last one of its asset."""
+        target = self.tree / change['name']
+        if not target.is_file() or \
+                sha256(target.read_bytes()) != change['after']:
+            raise AssetError('E_MANIFEST', f'{change["name"]}: was '
+                             'changed outside this tool, not undone')
+        if change['before'] is None:
+            target.unlink()
+        else:
+            kept = self._backup(change)
+            old = kept.read_bytes() if kept.is_file() else b''
+            if sha256(old) != change['before']:
+                raise AssetError('E_MANIFEST', f'{kept}: the backup is '
+                                 'gone or changed')
+            self._write(change['name'], old)
+        self.changes.remove(change)
+        self._save()
+        if change['before'] is not None:
+            self._backup(change).unlink()
 
     def package(self, path=None):
         """Pack the tree as a data file for a test copy of the game."""
@@ -222,14 +226,23 @@ def new(path, source):
     return Stage(path)
 
 
-def check_asset(name, raw, known=None):
-    """Decode a native file as strictly as the engine needs it."""
+def check_asset(name, raw, known=None, source=None):
+    """Decode a native file as strictly as the engine needs it. With a source,
+    also what a room takes from other files."""
     kind = name.rsplit('.', 1)[1]
     if kind == 'DDD':
         old = ddd.decode(known, name) if known else None
         ddd.check(ddd.decode(raw, name), name, old)
     elif kind in ('PCX', 'JPG'):
         textures.decode(raw, name)
+    elif kind == 'SRF':
+        from . import room_import, roomworld
+        old = srf.decode(known, name) if known else None
+        room = srf.decode(raw, name)
+        srf.check(room, name, old)
+        if source is not None:
+            room_import.check_references(source, room, name, old)
+            roomworld.check_loaded(source, room, name, old)
 
 
 def check_twins(source, name):

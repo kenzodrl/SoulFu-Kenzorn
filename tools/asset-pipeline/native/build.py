@@ -77,7 +77,9 @@ def add_preview(tree, log):
             sys.exit(f'source/soulfu.c changed: {old.strip()!r} not found once')
         source = source.replace(old, new)
     (tree / 'source/sfpipe-main.c').write_text(source)
-    shutil.copy(HERE / 'preview.c', tree / 'source/sfpipe-preview.c')
+    (tree / 'source/sfpipe-preview.c').write_text(
+        '#define SF_KENZORN\n' * ('kz_town_light' in source)
+        + (HERE / 'preview.c').read_text())
     sh('make TARGET=sfpreview SRC=source/sfpipe-main.c FLAGS=-O1 sfpreview',
        tree, log)
 

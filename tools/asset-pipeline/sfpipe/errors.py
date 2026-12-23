@@ -51,5 +51,8 @@ CODES = {
     'E_FILE': 'the system could not read or write a file',
     'E_TOOL': 'a program that this command needs is not there',
     'E_NATIVE': 'the game itself refused the asset in the native preview',
+    'E_GAMEPLAY': 'a room edit changes collision, objects, walls, waypoints or '
+    'the header, and that was not allowed',
+    'E_PATCH': 'the patch file is damaged or was made for another version',
     'E_MANIFEST': 'the staging manifest is not valid or was changed by hand',
 }
