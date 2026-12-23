@@ -79,7 +79,7 @@ jobs:
       - name: Checkout exact validated city authoring source
         uses: actions/checkout@v4
         with:
-          ref: 54dde26b5bebbb12f6e860208a93420ac98cc451
+          ref: 68bc30af110ddad2d962448ed68c9e71ae9786bc
           path: city-authoring
           persist-credentials: false
 
@@ -87,15 +87,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: town-whimsy-views-B
-          run-id: '51447036834'
+          run-id: '51451833567'
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: town-proof
 
       - name: Verify authoring revision and final patch hash
         run: |
           set -euo pipefail
-          test "$(cat town-proof/COMMIT.txt)" = 54dde26b5bebbb12f6e860208a93420ac98cc451
-          echo '08c48b336f0585a6099c04d9f702874e8b006e67fdc5d4689b4d0d52877eec39  town-proof/final-town.patch.json' | sha256sum -c -
+          test "$(cat town-proof/COMMIT.txt)" = 68bc30af110ddad2d962448ed68c9e71ae9786bc
+          echo 'aa4f741f345ff1498641229163e5aadb34c1988125ebe0509a66056ad6124798  town-proof/final-town.patch.json' | sha256sum -c -
 
       - name: Checkout original SoulFu source and tools
         run: |
@@ -275,6 +275,18 @@ jobs:
           python3 town-preview/apply.py source-tree town-proof/final-town.patch.json
           python3 lote-54-split-screen/apply.py source-tree
           python3 city-authoring/lote-68-town-dialogue/split_dialogue.py engine source-tree
+          # UI_SPLIT=21 in the older town branch collides with KZ_GET_BINDING_NAME
+          # on stable v0.38.5. Reserve a distinct value in both VM and SSC.
+          python3 - <<'PY'
+          from pathlib import Path
+          for p, old, new in [
+              (Path('source-tree/source/kz_nav.h'), 'KZ_GET_HEIGHT, KZ_GET_SPLIT };', 'KZ_GET_HEIGHT, KZ_GET_SPLIT = 50 };'),
+              (Path('source-tree/datadir/DEFINE.TXT'), '#define UI_SPLIT                   21', '#define UI_SPLIT                   50'),
+          ]:
+              s=p.read_bytes()
+              assert s.count(old.encode())==1,(p,old)
+              p.write_bytes(s.replace(old.encode(),new.encode()))
+          PY
           python3 lote-70-split-minimap/apply.py source-tree
           gcc -std=c11 -O2 -Wall -Wextra -Werror lote-70-split-minimap/minimap_test.c -lm -o "$RUNNER_TEMP/split-minimap"
           "$RUNNER_TEMP/split-minimap"

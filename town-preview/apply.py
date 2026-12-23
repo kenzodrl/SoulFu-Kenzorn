@@ -4,10 +4,10 @@ import base64, hashlib, json, sys
 root=Path(sys.argv[1])
 patch_path=Path(sys.argv[2])
 def facts(raw):return None if raw is None else {'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)}
-assert hashlib.sha256(patch_path.read_bytes()).hexdigest()=='08c48b336f0585a6099c04d9f702874e8b006e67fdc5d4689b4d0d52877eec39'
+assert hashlib.sha256(patch_path.read_bytes()).hexdigest()=='aa4f741f345ff1498641229163e5aadb34c1988125ebe0509a66056ad6124798'
 p=json.loads(patch_path.read_text())
 assert p['schema']=='sfpipe-patch' and p['version']==1
-assert p['sha256']=='8fa56a04a8ef91c56d682430276670101c621590615eb2097b56647491d60e7f'==hashlib.sha256(json.dumps({k:v for k,v in p.items() if k!='sha256'},sort_keys=True).encode()).hexdigest()
+assert p['sha256']=='3728632767a0a4159e796632f4c32d92f7f6e28e44a10d00ea2fe2e686d1034d'==hashlib.sha256(json.dumps({k:v for k,v in p.items() if k!='sha256'},sort_keys=True).encode()).hexdigest()
 assert set(p['needs'])=={'collision','objects','walls','waypoints'}
 expected=set('KZBARK2.JPG KZINNSGN.JPG KZLEAF2.JPG KZPAVING.JPG KZPLAST.JPG KZPLAZA0.JPG KZROOF1.JPG KZROOF2.JPG KZSAND00.JPG KZSMBASE.JPG KZSMFORG.JPG KZSMROOF.JPG KZSMWOOD.JPG KZTREE2.JPG KZTRUNK.JPG KZWALL02.JPG LITEKZGL.JPG KZINTABL.DDD CNKMANC.SRC CNKMANL.SRC TOWN000.SRF'.split())
 assert set(f['name'] for f in p['files'])==expected

@@ -148,7 +148,7 @@ for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
 
 
 # Only in this preview branch: verify the exact tested room and authored residents.
-assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='202656d9d53b0cae605708d04c82e7088509945f619d2a1973e7b5bfe2c12aca'
+assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='c9b19376d3a31d4324bda4bf992c75019b2ea57ab7f27b6de529ae1662cfaaf0'
 for name in ('CNKGRDN','CNKSMTH','CNKMARK','CNKELF','CNKELDR','CNKFARM','CNKTRAV','CNKGRDS','CNKMANL','CNKMANC','KZTALK'):
     assert (data/(name+'.SRC')).is_file() and (data/(name+'.RUN')).is_file(),name
 print('PASS exact town preview and compiled resident scripts')
