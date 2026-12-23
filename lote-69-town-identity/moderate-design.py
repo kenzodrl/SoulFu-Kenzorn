@@ -846,6 +846,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # SoulFu-style bold ink strokes, real 3D volumes so the lines survive
   # perspective/lighting and cannot disappear when the camera rotates.
   def inkstroke(P,Q,r=.065):
+   r*=1.85 # strong readable cartoon contour, comparable to native crates
    p=np.array(t(*P),float);q=np.array(t(*Q),float);axis=q-p;L=np.linalg.norm(axis)
    if L<.015:return
    axis/=L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.88 else np.array([1.,0.,0.])
