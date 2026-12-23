@@ -19,7 +19,12 @@ for role,_,_,_,label in info['roles']:
  assert c['name']==label,(role,c['name'])
  assert c['pieces'] and c['pieces'][0]['part']=='base'
  if role==1:assert any(x['model']=='KZAPRON.DDD' for x in c['pieces'])
- if role==5:assert any(x['model']=='KZSTRAWH.DDD' for x in c['pieces'])
+ if role==5:assert any(x['model']=='KZV5HAT.DDD' for x in c['pieces'])
+ expected=['KZGUARDT','KZSMITHT','KZMARKT','KZELFT','KZELDERT','KZFARMT','KZWANDT','KZGUARDT'][role]+'.DDD'
+ assert any(x['part']=='chest' and x['model']==expected for x in c['pieces']),(role,c['pieces'])
+ if role not in (0,7):
+  assert any(x['part']=='head' and x['model']==f'KZV{role}FACE.DDD' for x in c['pieces'])
+  assert any(x['part']=='eyes' and x['model']==f'KZV{role}EYE.DDD' for x in c['pieces'])
  report[role]=c
 Path(sys.argv[2]).write_text(json.dumps(report,indent=2))
 print("PASS append-only native town and eight visual assemblies")
