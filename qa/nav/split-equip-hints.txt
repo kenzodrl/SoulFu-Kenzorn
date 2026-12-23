@@ -1,0 +1,79 @@
+# from boot
+# Split Screen: keyboard and mouse on the left, a pad on the right. The mouse stays with its player.
+until win:KZINTRO = 1
+wait 5
+attach 1
+key Return
+until win:WMAIN = 1
+wait 10
+key Down 4
+key Return
+until win:WCONTROL = 1
+wait 14
+key PageDown
+wait 4
+key Return
+wait 4
+seek 0 DOWN pick 2
+key Return
+wait 14
+expect type:0 = 1
+expect type:1 = 2
+expect bind:1:0 = 1
+key PageUp 2
+wait 4
+key Return
+until win:WMAIN = 1
+wait 14
+key Up 4
+key Return
+until win:WSPAWN:1 = 1
+wait 14
+hit WLEAVE 1
+until play = 1
+until state:0 = 0
+until state:1 = 0
+wait 60
+config 103 1
+window 1280 720
+wait 8
+expect split = 2
+# P1 uses keyboard, P2 uses another device. Make the two sets unmistakably
+# different, including a long key, an unset action and analog trigger codes.
+set bind:0:0 4
+set bind:0:1 5
+set bind:0:2 225
+set bind:0:3 0
+set bind:1:0 6
+set bind:1:1 29
+set bind:1:2 26
+set bind:1:3 4
+key O
+until state:0 = 1
+tap 0 LB
+until state:1 = 1
+wait 8
+expect win:WSTATUS:0+14 = 1
+expect win:WSTATUS:1+14 = 1
+expect equip-label:0:0 = 74899
+expect equip-label:0:1 = 80666
+expect equip-label:0:2 = 567411687
+expect equip-label:0:3 = 1262030347
+expect equip-label:1:0 = 2322462
+expect equip-label:1:1 = 2501226
+expect equip-label:1:2 = 2232921
+expect equip-label:1:3 = 2246783
+shot equip-hints-mixed-720
+pass four visible action bindings for each player's own device
+window 1920 1080
+wait 10
+shot equip-hints-mixed-1080
+# Remap one action while the windows are open: the next frame must draw a
+# new name only for that player's slot, not the fixed Confirm button.
+set bind:1:0 3
+wait 4
+expect equip-label:1:0 = 74922
+expect equip-label:0:0 = 74899
+pass binding changes are reflected without reopening the inventory
+shot equip-hints-remap
+quit

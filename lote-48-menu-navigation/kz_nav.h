@@ -18,10 +18,14 @@
 // SYS_UINAV commands. Keep in step with DEFINE.TXT.
 enum { KZ_SET_MODAL=1, KZ_SET_HOLD, KZ_SET_SKIP, KZ_SET_PREFER, KZ_SET_MEMORY, KZ_SET_LISTEN,
        KZ_SET_CONFIG, KZ_SET_WAITPAD, KZ_SET_MANUAL, KZ_SET_PROMPT, KZ_SET_RESET,
-       KZ_SET_DEFAULTS, KZ_SET_NOTE, KZ_SET_MARK, KZ_SET_HELP, KZ_SET_POPUP, KZ_SET_UNCAST, KZ_SET_NAMING };
+       KZ_SET_DEFAULTS, KZ_SET_NOTE, KZ_SET_MARK, KZ_SET_HELP, KZ_SET_POPUP, KZ_SET_UNCAST, KZ_SET_NAMING, KZ_SET_EQUIP_LABEL };
 enum { KZ_GET_TAKE=1, KZ_GET_PLAYER, KZ_GET_DEVICE, KZ_GET_NAME, KZ_GET_MEMORY, KZ_GET_ANYKEY,
        KZ_GET_PADNAME, KZ_GET_OWNER, KZ_GET_MENUKEY, KZ_GET_UNUSEDPAD,
        KZ_GET_CANCEL, KZ_GET_AXIS, KZ_GET_NOTE, KZ_GET_USABLE, KZ_GET_CASTER, KZ_GET_ONLINE, KZ_GET_HELD, KZ_GET_ARRIVED };
+
+// The Split Screen lote uses GET 19 and 20. Gameplay binding names are
+// independent of the menu-navigation button names.
+#define KZ_GET_BINDING_NAME 21
 
 enum { KZ_NAV_FOCUS=1, KZ_NAV_CONFIRM=2, KZ_NAV_OFF=4 };
 
@@ -124,6 +128,8 @@ static struct {
 
     struct { unsigned char on, player, shift, op, x, y, cap; KzNavBox box; char before[128], text[128]; } key;
 } kz_nav={.driver=-2,.owner=KZ_NAV_ANYONE};
+
+static int kz_nav_equip_drawn[MAX_LOCAL_PLAYER][4]; // Last rendered label for each equipped slot
 
 // Three or four heroes share the screen: their windows shrink until each inventory fits
 // its own column. One or two heroes keep the size chosen in Settings.
@@ -411,6 +417,7 @@ static void kz_nav_keyboard_step(unsigned hit);
 
 extern unsigned short map_current_room;
 static void kz_nav_begin(void) {
+    memset(kz_nav_equip_drawn,0,sizeof kz_nav_equip_drawn);
     // True for one frame after the party enters another room.
     static int room=-1;
     const int now_in=play_game_active ? map_current_room : -1;
@@ -666,10 +673,73 @@ static const char *kz_nav_action_name(int source, int action) {
     snprintf(plain[turn],sizeof plain[turn],"Btn %d",button);
     return plain[turn];
 }
+// The four real gameplay commands, NOT the menu's fixed confirm/back
+// actions. Read the player's currently configured bindings every time.
+static const char *kz_nav_binding_name(int player, int button) {
+    static char compact[16];
+    if(player<0 || player>=MAX_LOCAL_PLAYER || button<0 || button>3) return "None";
+    const int raw=player_device_button[player][button], source=kz_nav_source(player);
+    if(source<0) return "None";
+    if(!raw) return "Unbound";
+    if(source>0) {
+        const char *name=kz_nav_pad_name(source-1,raw);
+        if(*name) return name;
+        // Raw SDL pad index, as shown by Controls; analog and D-pad
+        // pseudo-buttons have their own names rather than Btn26, etc.
+        static const char *extra[]={"DPad U","DPad D","DPad L","DPad R",
+            "RStick L","RStick U","LT","RStick R","RStick D","RT"};
+        if(raw>=20 && raw<=29) return extra[raw-20];
+        snprintf(compact,sizeof compact,"Btn%d",raw);
+        return compact;
+    }
+    const char *name=raw<MAX_KEY ? SDL_GetScancodeName((SDL_Scancode)raw) : "";
+    if(*name && strlen(name)<=8) return name;
+    if(!strncmp(name,"Keypad ",7) && strlen(name+7)<=5) {
+        snprintf(compact,sizeof compact,"KP %s",name+7);
+        return compact;
+    }
+    if((!strncmp(name,"Left ",5) || !strncmp(name,"Right ",6))) {
+        const int left=name[0]=='L';
+        const char *part=name+(left?5:6);
+        if(strlen(part)<=7) {
+            snprintf(compact,sizeof compact,"%c%s",left?'L':'R',part);
+            return compact;
+        }
+    }
+    if(!strcmp(name,"PrintScreen")) return "PrtScr";
+    if(!strcmp(name,"ScrollLock")) return "ScrLock";
+    if(!strcmp(name,"CapsLock")) return "CapsLock";
+    snprintf(compact,sizeof compact,"Key%d",raw);
+    return compact;
+}
 // Native SoulFu window art and a small contrasting label shadow.
 static void kz_nav_label(const char *text,float x,float y,float size) {
     kz_nav_print(text,x+.35f,y+.45f,size,0x1a0b05);
     kz_nav_print(text,x,y,size,0xffffff);
+}
+// Current WSTATUS equipment-border origin, in that player's own view.
+// Four labels replace the two generic titles. No extra window, no cursor
+// target and no changes to focus, drag or input. Keep names legible by
+// fitting each actual binding over its own icon.
+static int kz_nav_equip_hash(const char *s) {
+    unsigned v=0;
+    while(*s) v=(v*31u+(unsigned char)*s++)&0x7fffffffu;
+    return (int)v;
+}
+static void kz_nav_equip_label(int player,int row) {
+    if(player<0 || player>=MAX_LOCAL_PLAYER || row<0 || row>1) return;
+    static const char *prefix[]={"L:","R:","I:","II:"};
+    for(int slot=0;slot<2;slot++) {
+        const int button=row*2+slot;
+        char text[20];
+        snprintf(text,sizeof text,"%s%s",prefix[button],kz_nav_binding_name(player,button));
+        const float n=(float)strlen(text), u=script_window_scale;
+        const float size=fminf(u*.86f,2.96f*u/n);
+        const float x=script_window_x+(2.f+3.f*slot)*u-size*n*.5f;
+        const float y=script_window_y+4.f*row*u+(u-size)*.5f;
+        kz_nav_label(text,x,y,size);
+        kz_nav_equip_drawn[player][button]=kz_nav_equip_hash(text);
+    }
 }
 static void kz_nav_help_frame(float x,float y,float w,float h) {
     const float scale=2.8f;
@@ -982,6 +1052,7 @@ static int kz_nav_axis_held(int vertical) {
 static int kz_nav_usable(int id);       // In kz_items.h, which is read later
 static void kz_nav_set(int command, int key, int value) {
     switch(command) {
+        case KZ_SET_EQUIP_LABEL: kz_nav_equip_label(key,value); break;
         case KZ_SET_MODAL:
             if(kz_nav.claim!=kz_nav.running) kz_nav.count=0;
             kz_nav.claim=kz_nav.running;
@@ -1020,6 +1091,7 @@ static intptr_t kz_nav_get(int command, int key) {
         case KZ_GET_PLAYER: return kz_nav_take_player(player,action);
         case KZ_GET_DEVICE: return kz_nav.driver==KZ_NAV_MOUSE ? 0 : kz_nav.driver>0 ? 2 : 1;
         case KZ_GET_NAME: return (intptr_t) kz_nav_action_name(key>=0 ? kz_nav_source(player) : kz_nav.driver,action);
+        case KZ_GET_BINDING_NAME: return (intptr_t) kz_nav_binding_name(player,action);
         case KZ_GET_MEMORY: return key>=0 && key<8 ? kz_nav.value[key] : 0;
         case KZ_GET_ANYKEY:
             if(mouse_pressed[0]) return 1;
