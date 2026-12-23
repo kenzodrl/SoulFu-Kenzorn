@@ -1,0 +1,60 @@
+{
+ "schema": "sfpipe-patch",
+ "version": 1,
+ "title": "Town: paved paths and a smooth lawn (test)",
+ "needs": [],
+ "files": [
+  {
+   "name": "TOWN000.SRF",
+   "before": {
+    "sha256": "7cf02aa5fcd90faa949f34b7db908d99c7b3e419d0aa7fb06fbf846baed96183",
+    "bytes": 37030
+   },
+   "after": {
+    "sha256": "7d595faa7d4400eb185ac0a6101bd5eaa73a3c8dcd6131e00552e45c4f196475",
+    "bytes": 37030
+   },
+   "edits": [
+    {
+     "at": 35838,
+     "old": "BQ==",
+     "new": "hQ=="
+    },
+    {
+     "at": 35942,
+     "old": "Q0FWRQA=",
+     "new": "RkxPT1I="
+    }
+   ],
+   "room": {
+    "visual": {
+     "slot 8": {
+      "flags": [
+       [
+        "NOLINE",
+        "FLOORTEX"
+       ],
+       [
+        "NOLINE",
+        "FLOORTEX",
+        "SMOOTH"
+       ]
+      ]
+     },
+     "slot 10": {
+      "texture": [
+       "CAVE",
+       "FLOOR"
+      ]
+     }
+    },
+    "gameplay": {},
+    "collision_map": [
+     "69bd2fddcf4394783df47c7bc1bb27509f7317c870eb40957e0d5062790633cc",
+     "69bd2fddcf4394783df47c7bc1bb27509f7317c870eb40957e0d5062790633cc"
+    ]
+   }
+  }
+ ],
+ "sha256": "a7500e1ae576f5861eafaebcfb4f25f57175908e55f3d771c554006b2a80198f"
+}

@@ -58,6 +58,8 @@ class Game(unittest.TestCase):
             self.assertEqual(report['different'], {})
             self.assertGreater(report['models'], 250)
             self.assertEqual(report['models_same_bytes'], report['models'])
+            self.assertEqual(report['rooms'], 146)
+            self.assertEqual(report['rooms_same_bytes'], 146)
             self.assertLess(report['jpeg_encoded_again']
                             ['largest_mean_error'], textures.JPEG_MEAN_ERROR)
 

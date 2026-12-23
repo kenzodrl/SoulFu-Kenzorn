@@ -22,6 +22,12 @@ FETCH = 'Checkout original SoulFu source and tools'
 FIRST = 'Apply SoulFu Kenzorn gameplay improvements'
 GROUPED = 'Make script compilation a single grouped target'
 MENU = 'Rebuild native menu and test packaged scripts'
+# Checks of generated campaigns, the ones that the Windows test runs.
+CAMPAIGN = '''#define SF_KENZORN
+#include "../../qa/world.h"
+#include "../../lote-26/keyroute.h"
+#include "../../qa/maps.h"
+'''
 SKIP = {'Prepare Windows libraries', 'Build Windows executable and game data'}
 
 
@@ -77,9 +83,9 @@ def add_preview(tree, log):
             sys.exit(f'source/soulfu.c changed: {old.strip()!r} not found once')
         source = source.replace(old, new)
     (tree / 'source/sfpipe-main.c').write_text(source)
+    extra = CAMPAIGN if 'kz_town_light' in source else ''
     (tree / 'source/sfpipe-preview.c').write_text(
-        '#define SF_KENZORN\n' * ('kz_town_light' in source)
-        + (HERE / 'preview.c').read_text())
+        extra + (HERE / 'preview.c').read_text())
     sh('make TARGET=sfpreview SRC=source/sfpipe-main.c FLAGS=-O1 sfpreview',
        tree, log)
 

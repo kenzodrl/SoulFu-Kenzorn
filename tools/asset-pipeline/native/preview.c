@@ -23,6 +23,7 @@
 //   eye X Y Z X Y Z                  camera and target, turned with the room
 //   view FILE                        FILE.raw: the room as the game shows it
 //   state FILE                       doors, objects, routes and water as text
+//   worlds FILE                      32 campaigns of qa/maps.h, checked
 //   heights FILE                     the collision map, 1024x1024 int16
 static unsigned char sf_object[CHARACTER_SIZE];
 static int sf_frames[5];
@@ -455,6 +456,14 @@ static void sf_preview(void) {
             sf_view(word[0]);
         } else if(sscanf(line,"state %1023s",word[0])==1) {
             sf_state(word[0]);
+#ifdef SF_KENZORN
+        } else if(sscanf(line,"worlds %1023s",word[0])==1) {
+            // Links both ways, reachable rooms, and door walls of every room.
+            FILE *trace=fopen(word[0],"w");
+            if(!trace) sf_fail("cannot write",word[0]);
+            qa_worlds(trace);
+            fclose(trace);
+#endif
         } else if(sscanf(line,"heights %1023s",word[0])==1) {
             sf_heights(word[0]);
         } else if(line[0]!='\n' && line[0]!='#') sf_fail("order not understood:",line);

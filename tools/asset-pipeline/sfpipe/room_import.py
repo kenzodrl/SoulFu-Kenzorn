@@ -67,7 +67,10 @@ class _Marks:
             n: m[0] for n, m in scene.world({}, 1).items()}
         self.objects, self.walls, self.ways, self.meshes = [], [], [], []
         self.root, self.lost, hidden = None, [], set()
+        there = self._shown(glb.doc)
         for n in scene.order:
+            if n not in there:
+                continue
             node = self.nodes[n]
             name, extra = node.get('name', ''), node.get('extras') or {}
             if scene.parent[n] in hidden or name.startswith('ref.') or \
@@ -90,6 +93,20 @@ class _Marks:
                 hidden.add(n)
             elif 'mesh' in node:
                 self.meshes.append(n)
+
+    @staticmethod
+    def _shown(doc):
+        """Nodes of the scene; files may keep others that nobody sees."""
+        if not doc.get('scenes'):
+            return set(range(len(doc['nodes'])))
+        out, todo = set(), list(doc['scenes'][doc.get('scene', 0)].get(
+            'nodes', ()))
+        while todo:
+            n = todo.pop()
+            if n not in out:
+                out.add(n)
+                todo += doc['nodes'][n].get('children', ())
+        return out
 
     def label(self, n):
         return self.nodes[n].get('name', f'node {n}')

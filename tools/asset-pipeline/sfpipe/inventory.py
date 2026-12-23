@@ -27,8 +27,8 @@ SUPPORT = {
     'DDD': 'extract, export, import, verify', 'PCX': 'extract, export, '
     'import, verify', 'JPG': 'extract, export, import (lossy), verify',
     'SRC': 'extract, read for references', 'TXT': 'extract', 'RUN': 'extract '
-    '(compiled from .SRC)', 'SRF': 'extract, read textures and models of the '
-    'room', 'DAT': 'extract', 'LAN': 'extract', 'OGG': 'extract',
+    '(compiled from .SRC)', 'SRF': 'extract, export, import, '
+    'verify', 'DAT': 'extract', 'LAN': 'extract', 'OGG': 'extract',
     'MUS': 'extract', 'RAW': 'extract'}
 LITERAL = re.compile(r'"FILE:([^".]{1,8})\.(\w{3})"', re.I)
 SKYBOX = re.compile(r'SKYBOX\d\d$')

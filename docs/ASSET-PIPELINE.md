@@ -1,6 +1,6 @@
 # Pipeline de assets (Lote 52)
 
-Ferramenta para as IAs tirarem um asset do jogo, editarem e colocarem de volta, sem abrir programas à mão. Fica em `tools/asset-pipeline/`. Não muda o jogo, os workflows existentes nem os saves.
+Ferramenta para as IAs tirarem um asset do jogo, editarem e colocarem de volta, sem abrir programas à mão. Fica em `tools/asset-pipeline/`. Não muda o jogo, os workflows existentes nem os saves. Para salas e cenários (`.SRF`), veja [MAP-PIPELINE.md](MAP-PIPELINE.md).
 
 ![Partida real, antes e depois](asset-pipeline/partida-antes-depois.jpg)
 
@@ -50,6 +50,7 @@ Editar no Blender sem janela: `blender -b --factory-startup --python blender/bri
 | `verify ALVO [--round-trip]` | Confere um jogo, uma árvore de teste ou um arquivo. `--round-trip` exporta e importa tudo sem editar |
 | `stage new / apply / status / revert / package` | Árvore de teste com histórico e cópia de segurança |
 | `preview ALVO PASTA --source J [--before J2] [--motion walk]` | Imagens tiradas pelo próprio motor. Com um `.blend`, imagens do Blender, rotuladas como tal |
+| `patch make / show / check / apply / revert` | Um arquivo JSON com a edição, conferido por hash e reversível. Veja [MAP-PIPELINE.md](MAP-PIPELINE.md) |
 | `gallery JOGO PASTA [--only TEXTO] [--blender MODELO]` | Página HTML local com tudo, filtros e capturas do motor |
 | `codes` | Lista os códigos de erro |
 
@@ -97,7 +98,7 @@ Base: SoulFu `ac6840327d61d279305f12a135e84678626677c8` mais os passos do `windo
 | JPG | 308 | 328 | 20 | sim, com perda de JPEG |
 | SRC | 256 | 276 | 20 | extrai; lido para achar relações |
 | RUN | 256 | 276 | 20 | extrai |
-| SRF | 146 | 146 | 0 | extrai; lê texturas e objetos da sala |
+| SRF | 146 | 146 | 0 | tudo (Lote 58, [MAP-PIPELINE.md](MAP-PIPELINE.md)) |
 | OGG, MUS, DAT, LAN, TXT | 251 | 251 | 0 | extrai |
 | **Total** | **1840** | **2016** | **176** | |
 
@@ -152,7 +153,7 @@ Rodar: `python3 -m unittest discover -t . -s tests`. Com `SFPIPE_GAME`, `SFPIPE_
 - **`convert`** não traz as camadas extras do modelo base, como o rastro do golpe.
 - **Limites do motor**: 16.384 vértices, UVs e triângulos por forma, 255 ossos, dois ossos por vértice, 4 camadas.
 - Modelos cujos quadros ficam em outro arquivo são recusados (`E_LINK`). Nenhum dos 283 é assim.
-- Sons, músicas, salas, idiomas e scripts são só extraídos.
+- Sons, músicas, idiomas e scripts são só extraídos.
 
 ## Códigos de erro
 
@@ -182,6 +183,8 @@ Rodar: `python3 -m unittest discover -t . -s tests`. Com `SFPIPE_GAME`, `SFPIPE_
 | `E_FILE` | o sistema não leu ou não gravou o arquivo |
 | `E_TOOL` | falta um programa, como o Blender ou o sfpreview |
 | `E_NATIVE` | o próprio motor recusou o asset |
+| `E_GAMEPLAY` | a edição da sala muda colisão, objetos, paredes, rotas ou cabeçalho sem permissão |
+| `E_PATCH` | patch danificado ou feito para outra versão do arquivo |
 | `E_MANIFEST` | manifesto da árvore de teste danificado ou alterado à mão |
 
 ## Integração

@@ -78,10 +78,27 @@ def compare_states(a, b):
         [f'+ {x}' for x in b if x not in a]
 
 
+def campaigns(program, sources, folder):
+    """32 campaigns per version, made by the game: links in both directions,
+    every room reachable, a real door behind every link."""
+    out, texts = {}, []
+    for label, source in sources.items():
+        path = (Path(folder) / f'campaigns-{label}.txt').resolve()
+        native.run(program, source.path, [f'worlds {path}'], (64, 48))
+        texts.append(path.read_text())
+        if 'PASS 32 generated maps' not in texts[-1]:
+            raise AssetError('E_NATIVE', f'{path}: the campaigns are broken')
+        out[label] = texts[-1].strip().split('\n')[-1]
+    if len(texts) == 2:
+        out['the_same'] = texts[0] == texts[1]
+    return out
+
+
 def take(program, sources, folder, name, custom=(), size=640, group=0,
          ticks=TICKS):
     """sources: {label: archive}. Returns a report with the files."""
     folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
     size = max(size, 64) // 4 * 4
     first = next(iter(sources.values()))
     if name not in first:

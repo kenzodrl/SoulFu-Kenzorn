@@ -4,7 +4,7 @@ name: Asset pipeline
 
 on:
   push:
-    branches: ['lote-52-**']
+    branches: ['lote-52-**', 'lote-58-**']
     paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
   pull_request:
     paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
@@ -71,6 +71,10 @@ jobs:
         run: |
           mkdir -p "$RESULTS"
           bash examples/demo.sh ../../../game "$RESULTS/demo"
+      - name: Edit the town, look at it, make a patch and undo it
+        run: |
+          bash examples/room_demo.sh ../../../game "$RESULTS/room"
+          cmp "$RESULTS/room/pilot.patch.json" examples/town/pilot.patch.json
       - name: Inventory and gallery
         run: |
           python sfassets.py inventory "$SFPIPE_GAME" "$RESULTS/inventory" \
@@ -84,6 +88,7 @@ jobs:
           git rev-parse HEAD > "$RESULTS/COMMIT.txt"
           cp ../../../game/build.log "$RESULTS/build.log" || true
           rm -rf "$RESULTS"/demo/stage/{tree,datafile.sdf}
+          rm -rf "$RESULTS"/room/{stage,other}/{tree,datafile.sdf}
           mv "$RESULTS" "$GITHUB_WORKSPACE/results"
       - uses: actions/upload-artifact@v4
         if: always()

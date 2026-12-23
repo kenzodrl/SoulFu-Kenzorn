@@ -460,8 +460,8 @@ def export(source, name, folder, sky=False):
     pieces, grid = write_glb(room, name, folder / f'{stem}.glb', source,
                              files, context, sky)
     side = manifest(source, room, raw, name, context, files, pieces, grid)
-    (folder / f'{stem}.room.json').write_text(
-        json.dumps(side, indent=1) + '\n', encoding='utf-8')
+    (folder / f'{stem}.room.json').write_bytes(
+        (json.dumps(side, indent=1) + '\n').encode())
     (folder / f'{stem}.native.SRF').write_bytes(raw)
     wanted = sorted({f for f in files if f} | set(side.get('sky', ())))
     for file in wanted:

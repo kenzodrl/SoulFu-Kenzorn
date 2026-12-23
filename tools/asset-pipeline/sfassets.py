@@ -235,7 +235,7 @@ def do_patch(args):
         path = Path(args.patch)
         flow.staging.refuse_original(path, *map(source_of, words[:2]))
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(patch.to_text(data), encoding='utf-8')
+        path.write_bytes(patch.to_text(data).encode())
         show({'patch': str(path), 'sha256': data['sha256'],
               'changes_gameplay': data['needs'],
               'files': [f['name'] for f in data['files']]})
@@ -290,6 +290,9 @@ def do_preview(args):
         report = room_preview.take(
             preview_program(args), sources, args.out, room, args.camera,
             args.size or 640, args.group, args.ticks)
+        if args.campaigns:
+            report['campaigns'] = room_preview.campaigns(
+                preview_program(args), sources, args.out)
         show(report)
         return 0 if report.get('plays_the_same', True) else 1
     show(flow.engine_preview(preview_program(args), sources, args.out,
@@ -461,6 +464,8 @@ def arguments():
                    'target in feet; may be given more than once')
     p.add_argument('--group', type=int, default=0, help='for a room: object '
                    'group')
+    p.add_argument('--campaigns', action='store_true', help='for a room: '
+                   'also make and check 32 campaigns')
     p.add_argument('--ticks', type=int, default=30, help='for a room: steps '
                    'of the game before the picture')
     p.add_argument('--texture', action='append', default=[], help='for a '

@@ -1,0 +1,72 @@
+# A new game: out of the town through a door, on, and back again. Works with
+# every data file; "door" lets the hero touch an open door like a player does.
+until win:KZINTRO = 1
+wait 14
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 10
+tap 0 DOWN 4
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+tap 0 DOWN
+tap 0 A
+wait 14
+expect type:0 = 2
+tap 0 LB
+wait 14
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 UP 4
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 5
+seek 0 DOWN pick 4
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 4
+set win:WSPAWN+38 0
+set win:WSPAWN+39 0
+wait 5
+tap 0 RB
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 60
+let town room
+shot town
+mark
+axis 0 0 20000
+axis 0 1 14000
+wait 40
+axis 0 0 0
+axis 0 1 0
+wait 10
+expect moved:0 > 5
+pass the hero walks in the town
+door 0
+wait 60
+expect room != $town
+let second room
+shot second
+pass through a door of the town
+door 0
+wait 60
+expect room != $second
+let third room
+shot third
+pass out of the second room
+door 0
+wait 60
+expect room != $third
+shot fourth
+pass and through one more door
+quit
