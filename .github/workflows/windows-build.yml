@@ -105,26 +105,23 @@ jobs:
           git submodule update --init --depth 1 ssc sdp slc s3mc sbca mus2xm
 
       - name: Install cross-compilation dependencies
-        timeout-minutes: 28
+        timeout-minutes: 35
         run: |
           set -euo pipefail
-          packages=(gcc-mingw-w64-x86-64 cmake imagemagick wget zip autoconf libtool make)
-          # Retry downloads only. Never interrupt dpkg to start another installer.
-          fetch_packages() {
-            local attempt
-            for attempt in 1 2; do
-              if sudo timeout -k 10s 360s apt-get -o Acquire::Retries=1 \
-                -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 "$@"; then
-                return 0
-              fi
-              echo "::warning::Package download failed on attempt $attempt"
-            done
-            return 1
-          }
-          fetch_packages update
-          fetch_packages -y --download-only --no-install-recommends install "${packages[@]}"
-          sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l \
-            apt-get -y --no-download --no-install-recommends install "${packages[@]}"
+          # Only install the needed POSIX compiler, not both MXE runtimes.
+          # Hosted runners already have cmake, wget, zip and autotools.
+          packages=(gcc-mingw-w64-x86-64-posix)
+          for entry in 'cmake:cmake' 'convert:imagemagick' 'wget:wget' 'zip:zip' 'autoconf:autoconf' 'libtoolize:libtool' 'make:make'; do
+            tool=${entry%%:*}; package=${entry#*:}
+            if ! command -v "$tool" >/dev/null; then packages+=("$package"); fi
+          done
+          # Avoid the slow Azure archive mirror on this preview branch.
+          sudo sed -i -E 's@https?://azure.archive.ubuntu.com/ubuntu@https://archive.ubuntu.com/ubuntu@g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list 2>/dev/null || true
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 update
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=90 -o Acquire::https::Timeout=90 -y --download-only --no-install-recommends install "${packages[@]}"
+          sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get -y --no-download --no-install-recommends install "${packages[@]}"
+          x86_64-w64-mingw32-gcc --version
+          command -v cmake convert zip make autoconf libtoolize
 
       - name: Apply SoulFu Kenzorn gameplay improvements
         run: |
