@@ -1,0 +1,46 @@
+name: Town residents native preview
+on:
+  push:
+    branches: ['lote-60-town-npcs']
+    paths: ['lote-60-town-npcs/**','qa/**','.github/workflows/town-npcs-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: tools/asset-pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native preview dependencies
+        run: bash setup.sh engine
+      - name: Build game and native preview
+        run: python native/build.py ../../../town-npc-build
+      - name: Validate changes and visual assemblies
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/town-npc-results"
+          PYTHONPATH=. python ../../lote-60-town-npcs/verify.py ../../../town-npc-build/source-tree/datafile.sdf "$GITHUB_WORKSPACE/town-npc-results/verify.json"
+      - name: Render all eight residents in actual SoulFu engine
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../../../town-npc-build/source-tree/sfpreview)"
+          for role in 0 1 2 3 4 5 6 7; do
+            python sfassets.py preview CVILLAGE "$GITHUB_WORKSPACE/town-npc-results/role-$role" eqcol01=$((role*32)) team=0 --source ../../../town-npc-build/source-tree/datafile.sdf --size 400 --motion walk --motion attack
+          done
+      - name: Retain native evidence
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/town-npc-results"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/town-npc-results/COMMIT.txt"
+          cp ../../../town-npc-build/build.log "$GITHUB_WORKSPACE/town-npc-results/build.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: town-npc-native-evidence
+          path: town-npc-results
+          retention-days: 30

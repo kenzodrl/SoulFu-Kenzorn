@@ -6,20 +6,20 @@ data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
 src = {p.stem for p in data.glob('*.SRC')}
 run = {p.stem for p in data.glob('*.RUN') if p.stat().st_size}
-assert src == run and len(run) == 276, (len(src), len(run), src ^ run)
-assert {'KZBAG','KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB','KZDFIRE','KZDAIR','KZDBEARF','KZDSHIFT'} <= run
+assert src == run and len(run) == 277, (len(src), len(run), src ^ run)
+assert {'CVILLAGE','KZBAG','KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB','KZDFIRE','KZDAIR','KZDBEARF','KZDSHIFT'} <= run
 assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX','=KPFRAME.PCX','=KPFOCUS.PCX','=KPWGLO.PCX','=KPBGLO.PCX'} <= {p.name for p in data.glob('*.PCX')}
 assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
-assert len(list(data.glob('*.DDD'))) == 289
+assert len(list(data.glob('*.DDD'))) == 291
 assert len(list(data.glob('KZ*.JPG'))) == 20
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 276 script pairs, 20 menu tiles, 146 rooms, 289 models')
+print(f'Kenzorn {version}: 277 script pairs, 20 menu tiles, 146 rooms, 291 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -143,3 +143,11 @@ for name in ("=KAFIRE1","=KAFIRE2","=KSFIRE1","=KSFIRE2"):
 loot=(data/"RANDITEM.DAT").read_bytes()
 for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
     assert all(x in loot[(tier-1)*32:tier*32-4] for x in items)
+
+# Population: exactly eight append-only records and unchanged room geometry.
+pop=json.loads((Path(__file__).resolve().parent.parent/'lote-60-town-npcs/payload.json').read_text())
+assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()==pop['after']
+for name,meta in pop['art'].items():
+    assert hashlib.sha256((data/name).read_bytes()).hexdigest()==meta['sha256'],name
+    token=name[:-3]+('RDY' if name.endswith('.DDD') else 'RGB')
+    assert token.encode() in (data/'CVILLAGE.RUN').read_bytes(),name

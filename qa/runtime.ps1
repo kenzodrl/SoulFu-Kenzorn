@@ -191,6 +191,7 @@ function Assert-GameEvidence([string]$phase, [string]$pattern, [int]$count = 1) 
 }
 Assert-GameEvidence new '^PASS verified previous save in backup'
 Assert-GameEvidence new '^PASS highscore all 100 insert/delete positions, duplicate ranking, invalid indices, short config and untouched guards'
+Assert-GameEvidence new '^PASS eight town residents, neutral and protected, bounded motion [2-8]'
 Assert-GameEvidence reload '^PASS 5 books'
 Assert-GameEvidence reload '^PASS rendered (GUIDE|SPELLS) late chapter' 2
 Assert-GameEvidence travel '^PASS 40 Gonne reload'

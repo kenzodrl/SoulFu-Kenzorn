@@ -1,0 +1,234 @@
+// Kenzorn town residents: ambient only. Eight deterministic costume variants.
+// Native player meshes and idle/locomotion animation; no quests, items or XP.
+int ModelSetup()
+  int self, role
+  self = FindSelf()
+  role = self.eqcol01>>5
+  self.eqleft = ITEM_NONE
+  self.eqright = ITEM_NONE
+  self.eqspec1 = ITEM_NONE
+  self.eqspec2 = ITEM_NONE
+  self.eqhelm = ITEM_NONE
+  self.eqbody = ITEM_NONE
+  self.eqlegs = ITEM_NONE
+  if(role == 0 || role == 7)
+    self.class = CLASS_SOLDIER
+    self.eqcol01 = (role<<5) | 5
+    self.eqcol23 = 132
+    self.eqhelm = ITEM_HELM_1
+    self.eqbody = ITEM_BODY_2
+    self.eqleft = ITEM_SHIELD
+    self.eqright = ITEM_SHORT_SWORD
+  if(role == 1)
+    self.class = CLASS_DWARF
+    self.eqcol01 = (role<<5) | 8
+    self.eqcol23 = 65
+    self.eqright = ITEM_HAMMER
+  if(role == 2)
+    self.class = CLASS_HEALER
+    self.eqcol01 = (role<<5) | 3
+    self.eqcol23 = 185
+  if(role == 3)
+    self.class = CLASS_ELF
+    self.eqcol01 = (role<<5) | 10
+    self.eqcol23 = 213
+  if(role == 4)
+    self.class = CLASS_MYSTIC
+    self.eqcol01 = (role<<5) | 15
+    self.eqcol23 = 69
+  if(role == 5)
+    self.class = CLASS_SOLDIER
+    self.eqcol01 = (role<<5) | 7
+    self.eqcol23 = 209
+  if(role == 6)
+    self.class = CLASS_MYSTIC
+    self.eqcol01 = (role<<5) | 6
+    self.eqcol23 = 193
+  CPLAYER.ModelSetup()
+  if(role == 1)
+    ModelAssign(self+MODEL_PADS_FILE, "FILE:KZAPRON.RDY")
+    ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZAPRON.RGB")
+    ModelAssign(self+MODEL_PADS_COLOR, WHITE)
+  if(role == 4)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS1.RDY")
+    ModelAssign(self+MODEL_MOUTH_TEX0, "FILE:DFLESH.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX1, "FILE:HAIR0.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:DBLACK.RGB")
+    ModelAssign(self+MODEL_MOUTH_COLOR, WHITE)
+  if(role == 5)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD6.RDY")
+    ModelAssign(self+MODEL_HEAD_TEX0, "FILE:DFLESH.RGB")
+    ModelAssign(self+MODEL_HEAD_TEX1, "FILE:HAIR0.RGB")
+    ModelAssign(self+MODEL_HEAD_TEX2, "FILE:DBLACK.RGB")
+    ModelAssign(self+MODEL_HEAD_TEX3, "FILE:HAIRSHIN.RGB")
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZSTRAWH.RDY")
+    ModelAssign(self+MODEL_HAIR_TEX0, "FILE:KZSTRAW.RGB")
+    ModelAssign(self+MODEL_HAIR_TEX1, "FILE:DORANGE.RGB")
+    ModelAssign(self+MODEL_HAIR_TEX2, "FILE:=ARMOR.RGB")
+    ModelAssign(self+MODEL_HAIR_TEX3, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_HAIR_COLOR, 10764614)
+  return TRUE
+
+// Independent home coordinates in this script's private bytes 218..222.
+// Stored in world coordinates after map rotation, at 1/16 foot resolution.
+int Spawn()
+  int self, role, hx, hy
+  self = FindSelf()
+  role = self.eqcol01>>5
+  self.team = TEAM_NEUTRAL
+  self.flags = CHAR_GRAVITY_ON | CHAR_NO_COLLISION | CHAR_NO_BACKSTAB
+  self.sflags = SCRIPT_NO_KNOCK_OUT | SCRIPT_NO_PETRIFY | SCRIPT_NO_POISON
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.vflags = VIRTUE_FLAG_NO_DROWN
+  self.boxsize = 0.8
+  self.height = 5
+  if(role == 1)
+    self.height = 4
+  self.level = 1
+  self.hitsmax = 30
+  self.hits = self.hitsmax
+  self.hitstap = 0
+  self.str = 1
+  self.dex = 4
+  self.int = 1
+  self.manamax = 0
+  self.mana = 0
+  self.expgive = 0
+  self.money = 0
+  self.keys = 0
+  self.intimer = 1000
+  self.nctimer = 1000
+  self.owner = 65535
+  self.target = 65535
+  self.vspin = 768
+  self.aitimer = 1
+  self.timer = 1
+  self.aimode = 0
+  self.aistate = 0
+  self.gotox = self.x
+  self.gotoy = self.y
+  hx = (self.x*16.0)+2048.0
+  hy = (self.y*16.0)+2048.0
+  FileWriteByte(self, 218, hx>>8)
+  FileWriteByte(self, 219, hx&255)
+  FileWriteByte(self, 220, hy>>8)
+  FileWriteByte(self, 221, hy&255)
+  ModelSetup()
+  return TRUE
+
+// Each resident alternates a short patrol/errand with an idle pause.
+// The blacksmith stays at his post, periodically moving his hammer.
+// Movement is bounded and checks terrain; no combat or follower AI.
+int AIScript()
+  int self, role, phase
+  float hx, hy, angle, tx, ty, dx, dy, dist, radius, h
+  self = FindSelf()
+  role = self.eqcol01>>5
+  if(self.aimode == 0)
+    FileWriteByte(self, 222, self.spin>>8)
+    self.aimode = 1
+  hx = (((FileReadByte(self,218)<<8)|FileReadByte(self,219))-2048)/16.0
+  hy = (((FileReadByte(self,220)<<8)|FileReadByte(self,221))-2048)/16.0
+  self.aitimer = 50 + (role*7)
+  self.target = 65535
+  self.owner = 65535
+  self.bflags = 0
+  self.daction = ACTION_STAND
+  if(role == 1)
+    self.gotox = self.x
+    self.gotoy = self.y
+    self.aitimer = 110
+    if(self.action == ACTION_STAND)
+      self.action = ACTION_BASH_RIGHT
+    return TRUE
+  phase = self.aistate & 3
+  radius = 2.5
+  if(role == 0 || role == 7)
+    radius = 4.0
+  angle = FileReadByte(self,222)*360.0/256.0
+  tx = hx
+  ty = hy
+  if(phase == 1)
+    tx = hx + (sin(angle+90.0)*radius)
+    ty = hy + (sin(angle)*radius)
+  if(phase == 3)
+    tx = hx - (sin(angle+90.0)*radius)
+    ty = hy - (sin(angle)*radius)
+  h = RoomHeightXY(tx, ty)
+  if(h > self.floorz+0.75 || h < self.floorz-0.75)
+    tx = hx
+    ty = hy
+  dx = tx-self.x
+  dy = ty-self.y
+  dist = dx*dx+dy*dy
+  if(dist < 0.8)
+    self.aistate = (phase+1)&3
+    self.gotox = self.x
+    self.gotoy = self.y
+    self.aitimer = 75+(role*9)
+    if(role == 2 || role == 3 || role == 4)
+      if(self.action == ACTION_STAND)
+        self.action = ACTION_SPECIAL_4
+    return TRUE
+  self.gotox = tx
+  self.gotoy = ty
+  return TRUE
+
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 120+(self.eqcol01>>5)*13
+  self.eaction = 1
+  self.intimer = 1000
+  self.nctimer = 1000
+  self.hits = self.hitsmax
+  self.hitstap = 0
+  self.expgive = 0
+  self.bflags = 0
+  return TRUE
+
+// No damage/loot/attack events. The hammer swing is only a visual animation.
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_DAMAGED)
+    self.hits = self.hitsmax
+    self.hitstap = 0
+    self.intimer = 1000
+    self.dmtimer = 0
+    self.daction = ACTION_STAND
+    return TRUE
+  if(self.event == EVENT_HIT_WALL)
+    self.aistate = (self.aistate+1)&3
+    self.gotox = self.x
+    self.gotoy = self.y
+    self.aitimer = 10
+  return TRUE
+
+int FrameEvent()
+  return TRUE
+
+int ButtonEvent()
+  ButtonHandled()
+  return TRUE
+
+int GetName()
+  int self, role
+  self = FindSelf()
+  role = self.eqcol01>>5
+  StringClear(NAME_STRING)
+  if(role == 0 || role == 7)
+    StringAppend(NAME_STRING, "Town Guard", 256)
+  if(role == 1)
+    StringAppend(NAME_STRING, "Blacksmith", 256)
+  if(role == 2)
+    StringAppend(NAME_STRING, "Market Worker", 256)
+  if(role == 3)
+    StringAppend(NAME_STRING, "Villager", 256)
+  if(role == 4)
+    StringAppend(NAME_STRING, "Town Elder", 256)
+  if(role == 5)
+    StringAppend(NAME_STRING, "Farmer", 256)
+  if(role == 6)
+    StringAppend(NAME_STRING, "Traveler", 256)
+  return TRUE

@@ -1,0 +1,85 @@
+{
+  "name": "TOWN000.SRF",
+  "before": "7cf02aa5fcd90faa949f34b7db908d99c7b3e419d0aa7fb06fbf846baed96183",
+  "after": "6b03aa9328d18065c3de49013dad40bbcebe135d5f6802e51b20ac6bea7b5c82",
+  "append_hex": "4356494c4c4147452e52554e00f800001b001e0000004356494c4c4147452e52554e00f90040f900ee0000004356494c4c4147452e52554e00fa00400800f10000004356494c4c4147452e52554e00fb0000f4000d0000004356494c4c4147452e52554e00fc0020f300f80000004356494c4c4147452e52554e00fd00800e00030000004356494c4c4147452e52554e00fe00c01200120000004356494c4c4147452e52554e00ff00802200f2000000",
+  "object_offset": 36322,
+  "count_before": 32,
+  "count_after": 40,
+  "roles": [
+    [
+      0,
+      27,
+      30,
+      0,
+      "Town Guard"
+    ],
+    [
+      1,
+      -7,
+      -18,
+      64,
+      "Blacksmith"
+    ],
+    [
+      2,
+      8,
+      -15,
+      64,
+      "Market Worker"
+    ],
+    [
+      3,
+      -12,
+      13,
+      0,
+      "Villager"
+    ],
+    [
+      4,
+      -13,
+      -8,
+      32,
+      "Town Elder"
+    ],
+    [
+      5,
+      14,
+      3,
+      128,
+      "Farmer"
+    ],
+    [
+      6,
+      18,
+      18,
+      192,
+      "Traveler"
+    ],
+    [
+      7,
+      34,
+      -14,
+      128,
+      "Town Guard"
+    ]
+  ],
+  "art": {
+    "KZAPRON.DDD": {
+      "sha256": "471b8db163299425bc0901bdb74d165a4af145ce0d4c46951e0fc4c2cce8ed86",
+      "zlib": "eNq9lEtIVGEUx//3Xh/jOKONr1HTssz3I5+Z9kDUiqgWBoGLICqyWkVGSBtnMghamRCE0MI24kJsFeSiopRoo4so1KTMzLLBokYLHJ35Ov87M2hEmxbNPed3/9855zv3ft98M7A9VtDk4scGA7uwLzCsLTmaAZe2JyyWtNW4PhEBW0j4K/Vk60ER+mhYtOg19rdM9YdEYE4/YLsgAp/XCftAKGUKFMJtXi/h1qoULOaLGOJayKl1864jWjx8UUeZdw0R4lEhp44Ut0guVjwm5NRWs5NSQQ8TQZpjtRZdC64fbUQG4MAGIBObILYZYlnAFmyFWDbEtgFxsptiViAedojFApUSRZUEgkvSuLYIeWkxWXekLEUsBnAiEUhBApCKJCANyUC63AROIoVIZcLJulTCyeI0wsmElCRxWjJbJbJVAlttRw7E8iBWAJQhF2L5ECtktpSxUsaKWVcEGZiQYRHKiRLIoIIzKqhK2EoSBUQ5hyVMVAT7lbFLKRvksq6IDYo5LV/DDuw0UIdaHdWoCW+v4Vo0Lsm5MPf8T1paXQ+AkcsXjwC9T45d/Xsl7roCYa7F1U93u3UcCdcezjTDSq2+mlpzRwaalCIB94mYgSDVeHdbvUuNdOnD77C7SxueQYFE3Ozn1sJdf3tuKE4GI/4ed3RY62ddy+sr/heDT1+v/4XzcniyVpxT5OwNMqOdnMtRQ46o9Cly1lDHbY8y/OTMR3RHv96UTnq/K9+nRns86R1Vvg+37JWkt0P5pr/YO0k+p+wFmT22Oqn1Lt0x8sjVSf/7pUEjj/RnajeXa/RZ0p8ZqKMm5bv1rVaTNtlt9cpxmn329pANteR+L3lYfiPf2hpPAQvnGuWfzNPUcF1WNlQ/5j/vmbBH67fJlTeeCcvTiGzSd88zEdEa2UwGnjGi1ZEyVyLqB+sD9z0TjjPaIdLfIvGTej/p7TAWp+ftneTzQTm/2TVHSeq4PuogF0EuXOEb/gI3IUxj"
+    },
+    "KZAPRON.PCX": {
+      "sha256": "14d18108f54951b7acd6c0167d1c0ece4c49704ba06bfa15399f9b24ba756f4b",
+      "zlib": "eNrjYmXkYAACeyD0AEKSAaMDAyMD+eAqwzXGq0yj5ECRPCV+2hNTTA5N8GUYBaNg5AEAWPal6g=="
+    },
+    "KZSTRAW.PCX": {
+      "sha256": "fd628c9842304cb172d38e229404cf64e62a9e11fa962b672956f290e31d49e1",
+      "zlib": "eNrtkr9rVEEQx2eyu7dv39vMm/kbLK2s7NTCItgIFoKNIAQsRAsRCxFJpaCFhYWFiJ22WioIYYNGhHv3O3eXXM7YWPk/6OxdYaFFtJTMvuIzs7P7Zr6zpcMC1E7rWtP114ZnAOHf7YfIYb6ZfOKZTCVxvZriVpkiJZ7KWAMxePsRV1xREY9lRzh6g58hoQvEIxkKUzDYAXQVD2WQ93EANtBA+uo4HAF66ktv4YzVqXvqkMcpmMBd6QoH3AMbuSMdTTIzwFa9YI/7YEpupMnxucaXHPCL5mes/QFgyW1pC6/ag5yx4IhfwdW/kBZYKtr4R6Tfjq0ssRFyeq/njFzon0215CpXQY0WSm6eMzJqbft6cUfbIqedFJyRK7urClE3yxC0c+22q/qoCmOwJfdUOPJmCKhOX0Wtg8Wenog8kJEW0zLY1s2CVGOdQV22bMJtQGN95B2Z5EGVreS2bHJeJzWRvTxMyoOsE+/KIR9C/N5+9G37/nxzY/LubvP61oeX19+/uPr22fqbJ5dfPbz4fOP80zvnHt88++DaqXtXTt6+dOLGhePra8fgyI7sv7Cf1KOwlw=="
+    },
+    "KZSTRAWH.DDD": {
+      "sha256": "e4611d3884cdca18de722a490bb5fe476ee02ec003a6c38a3ab17dacb27242df",
+      "zlib": "eNq9VWtsVEUUnnvvbne77XbZvlvodtul7T7u7WPLuwQrFCMJaCTRxMSAQkBJTJQSUgwJu4IxkcQgifwgYoKA/CACisRIiKgUgyKiNmgbBWsFFBskWAh07+7d6/lmT2XV+Mcftj3ffOcxZ87MnLkVxR/aQqFf/MwVPtElFtoD2dvGNkW5R5uR/sFQiWSWMbEHxk/r64motda4sUKS1Gl9DxFrA1usDWzJDqYOGX4i4goTezDzutFPRFlpnjDOImYeE1F+e2N4gIh7XbY59pm0OLbqNpHxg9ZYrJeI82BqUeQBSdTP9Y1EzKPqvfo+kLXscp1Pd0ePoPhWR41+lUjqUdGqV6KwkjtfhRGszbvjjRQh+GmxI+dq1w7ngmen90YXK0pC+FKPRJcRcfZaF2O/op5CZdgIYi3TOqOvQZ4L5oHoZUmUIv0FHFSfOChrzvSYB2IhzPJpa/RFqLk3ezm2WFrM5REEm0fYol1QK/QySdJHo4Vy+p+EXcJnXdADOMPhzFn9uCRKn3E/Eccua49eQiT9uLVDf1m6Ug9G30FCv9iqvymJ+V6sBwkHxCy5i8w+smzGXTxrHza2ICaeuWG4kPDt7Gs6YtQRZZWcLnxU6hKQbuqTs6JMnCb5hPgZkpPEP6LxS5JviX9Ncp74UuEQm6S0EW9Tqm2a3kQOnWQySYQEeiVJM+u1JFHWK0haWK8hibFeTRJmfQrng15F4uN8TcybeK1Szh1hHuG4El6nmXkzx/l5zSjzKMd5ef0W5i0cV861xJjHOG4S1xVmHua4Mq5LZ65zHOZO5ZhyzjGV5wY5ZhL7gzw3xLnK2B/ivdfzHn3sr+e9N/IeS9nfyHsP8B5L2B/gvTfwHv3sb+C913F9XvbXca3BvPpCeTXV59XRmLd2IG+9hrw16v6WF2t5SApJipi7WQcvZh0+fNIcJAUkap7PRaLxHIxO5m7WVebFzF2sC7Z5mBewrvB8J/Mi1gVzB3NPTscjqKavbO7C0Zxd3BQ68xjrXdxcMeZR1ru4SaPMI6x3cT7orSRtJJ3MMbYzxziNOcY4c4wzmGPsYI5xOvPpnNfgC6ljHmTd4IsOMq9n3eCLrmceYN3giw4wr8vpimpTj7fTeXbSHTjoXiAK4YStTZ53gRT4OuVdecjupiILpRTIu/PIEXoHzYUgI2wYZxC6aD44fNA18mKM0xqajNSk7iQWp/zTKJdTWj1SR12wtct/pA7pg27bQsoECptbgXT7rvWuMV+bjAfkx0uvw+kEcHT1ONcGHFwjTjWEIy9BExaju3x4hl70WCce8DT56nEsCvoaW6Y/t5Dl0V8hnmUZ3mApHlY5XloFnmENoApQCaiGowpx1YAqBNcAquCoxEeqAi+2DJ+fUnxTytEjTWjGFnRsBC3XjB4No7Gj8LbC1gqbjrgYukuCjn7vABh4EXHMiIMZSNWB7u5ASxrolziaVuZrR5ZWJGhGXAwJdEwL40pnaWKOmK1SE8ycOF4tcVNbJ0RCnvk/0b068b4Qp9avXSLE7o8ffv7fI8UbiewE3rXbt5N9nkFRuuWDkYeEB9y+LrmSdGZ7bBsoRHJ54Vs5tAe393Yn7FPb1P4fxdxtSv+IiJAliXxJZSLrX9ZlOzBnsXYmXRNcfTKRyo/4vzC3ej7/L3iVTj2YrnoXeOkl4JQ+4JUm+5i/oPZ74CXNfqz4xBQLOPKz2O76LlALHPvdNn9Z4PUBx76wzcuvejuBY5tsc/g372Yg1mkfAIbOWYqy+9Yu1QZaivXTrUOqDbQWKq+kZqrHgdbC7BxwIN2tmZkOLKbTtr/xr0SeeTuB82cD7xsDLqY3cqN3wQohrj21YL8Qoz3zX6SdHes+Z20fHfK61GeAGefokPuklgaag6NDjtXOCDB7HRalFEhzyQL0urIXR4f8q5QQ0EqS/QlV4tgm7ebwVe9m4KeHqH9DM5cCwUv2g+fwpgBeew4V/gFLDg+c"
+    }
+  }
+}
