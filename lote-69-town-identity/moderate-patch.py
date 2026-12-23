@@ -28,9 +28,9 @@ def check_stock(old,new,allow):
     assert tuple(u.place)==(round(x*256),round(y*256),t.place[2]),(t.place,u.place)
     found.add(k)
    elif allow and t.name=='PSHOP.RUN' and t.detail&15 in (1,2):
-    dx,dy=(12,7) if t.detail&15==1 else (-8,4)
+    target=(-11550,-3180,2214) if t.detail&15==1 else (7680,-7398,2214)
     assert t.raw==u.raw and t.detail==u.detail and t.team==u.team and t.facing==u.facing
-    assert tuple(u.place)==(t.place[0]+dx*256,t.place[1]+dy*256,t.place[2]),(t.place,u.place)
+    assert tuple(u.place)==target,(t.place,u.place,target)
    elif allow and t.name in ('CNKSMTH.RUN','CNKFARM.RUN','CNKGRDN.RUN'):
     x,y={'CNKSMTH.RUN':(-46,-10),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(45,17)}[t.name]
     assert t.raw==u.raw and t.detail==u.detail and t.team==u.team and t.facing==u.facing
