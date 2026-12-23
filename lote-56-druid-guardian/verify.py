@@ -23,6 +23,15 @@ for name,e in payload.items():
     if name.endswith('.PCX'):
         textures.decode(raw,name);continue
     m=ddd.decode(raw,name)
+    jewel_base={'KZWLJWL.DDD':'WUFFBODY.DDD','KZSPJWL.DDD':'KZDSPID.DDD','KZBTJWL.DDD':'BAT.DDD','KZDRJWL.DDD':'KZDDRACO.DDD'}
+    if name in jewel_base:
+        old=ddd.decode(orig.read(jewel_base[name]),jewel_base[name])
+        assert len(m.frames)==1 and len(m.shapes[0].verts)==25 and m.shapes[0].triangles==40
+        assert np.array_equal(m.shapes[0].bone_joints,old.shapes[0].bone_joints)
+        assert np.array_equal(m.frames[0].joints,old.frames[0].joints)
+        assert m.shapes[0].layers[0].flags==20
+        report['models'][name]={'triangles':40,'frames':1,'bones':len(m.shapes[0].bone_ids)}
+        continue
     oldname={'KZDWFBOD.DDD':'WUFFBODY.DDD','KZDBTBOD.DDD':'BAT.DDD'}.get(name,name)
     old=ddd.decode(orig.read(oldname),oldname)
     ddd.check(m,name,known=old)

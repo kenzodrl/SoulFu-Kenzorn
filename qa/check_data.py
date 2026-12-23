@@ -12,14 +12,14 @@ assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=
 assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
-assert len(list(data.glob('*.DDD'))) == 285
+assert len(list(data.glob('*.DDD'))) == 289
 assert len(list(data.glob('KZ*.JPG'))) == 20
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 276 script pairs, 20 menu tiles, 146 rooms, 285 models')
+print(f'Kenzorn {version}: 276 script pairs, 20 menu tiles, 146 rooms, 289 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -106,11 +106,15 @@ bear_atlas=(data/"KZBEAR.PCX").read_bytes()
 assert bear_atlas[0]==10 and bear_atlas[8:12]==bytes([127,0,63,0]) and bear_atlas[-769]==12
 assert guardian_payload["KZBEAR.PCX"]["before"]==bear_payload["KZBEAR.PCX"]["after"]
 assert hashlib.sha256(bear_atlas).hexdigest()==guardian_payload["KZBEAR.PCX"]["after"]
-for name in ("KZWLFUR.PCX","KZSPBARK.PCX","KZBTSLAT.PCX","KZDRJADE.PCX"):
+for name in ("KZWLFUR.PCX","KZSPBARK.PCX","KZBTSLAT.PCX","KZDRJADE.PCX","KZJEWEL.PCX"):
     atlas=(data/name).read_bytes()
-    assert atlas[0]==10 and atlas[8:12]==bytes([127,0,63,0]) and atlas[-769]==12, name
+    assert atlas[0]==10 and atlas[8:12]==bytes([63,0,63,0]) and atlas[-769]==12, name
     assert hashlib.sha256(atlas).hexdigest()==guardian_payload[name]["after"],name
 assert not (data/"=KZBEAR.PCX").exists()
+
+for name in ("KZWLJWL","KZSPJWL","KZBTJWL","KZDRJWL"):
+    jewel=(data/(name+".DDD")).read_bytes()
+    assert int.from_bytes(jewel[12:14],"big")==25 and int.from_bytes(jewel[6:8],"big")==1, name
 
 # Wildshape wheel symbols use the same indexed size, keyed transparency and stock focus/lock system.
 for sym in ("=KDWWOLF","=KDWSPID","=KDWBEAR","=KDWBAT","=KDWDRAC"):

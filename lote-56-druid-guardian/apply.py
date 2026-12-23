@@ -35,19 +35,31 @@ def apply(tree, reverse=False):
        '        ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDWOLF.RDY")': [
         '        ModelAssign(self+MODEL_CHEST_FILE, "FILE:KZDWFBOD.RDY")',
         '        ModelAssign(self+MODEL_CHEST_TEX0, "FILE:KZWLFUR.RGB")',
-        '        ModelAssign(self+MODEL_CHEST_TEX1, "FILE:KZWLMANE.RGB")'],
+        '        ModelAssign(self+MODEL_CHEST_TEX1, "FILE:KZWLMANE.RGB")',
+        '        ModelAssign(self+MODEL_PADS_FILE, "FILE:KZWLJWL.RDY")',
+        '        ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZJEWEL.RGB")',
+        '        ModelAssign(self+MODEL_PADS_COLOR, WHITE)'],
        '            ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDSPID.RDY")': [
         '            ModelAssign(self+MODEL_BASE_TEX0, "FILE:KZSPBARK.RGB")',
-        '            ModelAssign(self+MODEL_BASE_TEX1, "FILE:KZSPGOLD.RGB")'],
+        '            ModelAssign(self+MODEL_BASE_TEX1, "FILE:KZSPGOLD.RGB")',
+        '            ModelAssign(self+MODEL_PADS_FILE, "FILE:KZSPJWL.RDY")',
+        '            ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZJEWEL.RGB")',
+        '            ModelAssign(self+MODEL_PADS_COLOR, WHITE)'],
        '              ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDBAT.RDY")': [
         '              ModelAssign(self+MODEL_CHEST_FILE, "FILE:KZDBTBOD.RDY")',
         '              ModelAssign(self+MODEL_CHEST_TEX0, "FILE:KZBTSLAT.RGB")',
         '              ModelAssign(self+MODEL_CHEST_TEX1, "FILE:KZBTGOLD.RGB")',
-        '              ModelAssign(self+MODEL_CHEST_COLOR, 6921034)'],
+        '              ModelAssign(self+MODEL_CHEST_COLOR, 6921034)',
+        '              ModelAssign(self+MODEL_PADS_FILE, "FILE:KZBTJWL.RDY")',
+        '              ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZJEWEL.RGB")',
+        '              ModelAssign(self+MODEL_PADS_COLOR, WHITE)'],
        '              ModelAssign(self+MODEL_BASE_FILE, "FILE:KZDDRACO.RDY")': [
         '              ModelAssign(self+MODEL_BASE_TEX0, "FILE:KZDRJADE.RGB")',
         '              ModelAssign(self+MODEL_BASE_TEX1, "FILE:KZDRIVRY.RGB")',
-        '              ModelAssign(self+MODEL_BASE_COLOR, 12687708)']
+        '              ModelAssign(self+MODEL_BASE_COLOR, 12687708)',
+        '              ModelAssign(self+MODEL_PADS_FILE, "FILE:KZDRJWL.RDY")',
+        '              ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZJEWEL.RGB")',
+        '              ModelAssign(self+MODEL_PADS_COLOR, WHITE)']
     }
     for anchor, lines in edits.items():
         key=anchor.encode('ascii')
