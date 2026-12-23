@@ -1761,7 +1761,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for index,X in enumerate((-5.60,5.60)):
     # Slim solid wooden sign, a single central support and true painted
     # approved art. No black glyphs cut through a plaster billboard.
-    Y=back+.90
+    Y=14.10 if inn_variant=='B' else back+.90
+    X=math.copysign(8.10,X)
     post(X,Y-.22,deck,deck+3.75,.25)
     woodbox(X-2.35,Y-.22,X+2.35,Y+.10,deck+1.75,deck+4.05)
     pts=[(X+2.31,Y+.135,deck+1.79),(X-2.31,Y+.135,deck+1.79),
@@ -1904,6 +1905,9 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    woodbox(RX0-.13,RY0-.20,RX1+.20,RY1+.17,15.24,15.89)
    # Main roof rises front-to-back over the tall projecting bay.
    gabled(LX0,LX1,LY0,LY1,23.20,8.20)
+   # Tall gable kingpost, linked continuously to the ridge and tie beam.
+   for Y in (LY0-.04,LY1+.04):
+    woodbox((LX0+LX1)/2-.05,Y-.11,(LX0+LX1)/2+.49,Y+.11,23.20,31.31)
    # The right wing has side-facing gables: ridge turns 90 degrees. The
    # near end terminates against the tall bay's closed wall. All roof
    # and plaster vertices are generated from the same continuous profile.
@@ -1929,6 +1933,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     for Y in (y0,y1):
      woodbox(x0,Y-.30,x1+.72,Y+.30,base-.35,base+.04)
    transverse_roof(RX0,RX1,RY0,RY1,22.40,5.35)
+   woodbox(RX1-.08,(RY0+RY1)/2-.25,RX1+.12,(RY0+RY1)/2+.25,22.40,27.82)
    # Narrow vertical flashing links both wings at the joint.
    woodbox(-.94,RY0-.12,-.53,RY1+.12,22.15,23.17)
    # Door recessed against the closed plaster wall: classic black opening.
@@ -1966,8 +1971,13 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
      woodface([(xx,y0-.27,zz) for xx,zz in (P+nn,Q+nn,Q-nn,P-nn)])
     # Front has uninterrupted posts between all deliberately asymmetric windows.
     Y=y1+.05
-    for z in (z0,z1-.40):rim(x0+.18,x1-.18,Y,z,z+.40)
-    for xx in (x0+.22,0,x1-.22):rim(xx-.24,xx+.24,Y,z0,z1)
+    if z0<4.: # the lower floor has a real unobstructed doorway
+     rim(x0+.18,-3.05,Y,z0,z0+.40);rim(3.05,x1-.18,Y,z0,z0+.40)
+     rim(x0+.18,x1-.18,Y,z1-.40,z1)
+     for xx in (x0+.22,x1-.22):rim(xx-.24,xx+.24,Y,z0,z1)
+    else:
+     for z in (z0,z1-.40):rim(x0+.18,x1-.18,Y,z,z+.40)
+     for xx in (x0+.22,0,x1-.22):rim(xx-.24,xx+.24,Y,z0,z1)
     for cx,base,ww,hh,warm in front_windows:window(cx,Y,base,ww,hh,warm)
    frame_level(-7.45,7.45,-8.65,7.4,3.0,7.72,[(-5.15,3.48,1.85,2.65,True),(5.15,3.48,1.85,2.65,False)])
    frame_level(-9.30,9.30,-9.95,8.25,8.37,15.25,[(-5.9,10.05,2.65,3.5,False),(5.6,10.05,2.65,3.5,True)])
@@ -1981,19 +1991,25 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
      for ya,yb in ((y0+.35,(y0+y1)/2-.28),((y0+y1)/2+.28,y1-.35)):
       P=np.array([ya,z0+.40]);Q=np.array([yb,z1-.41]);d=Q-P;nn=np.array([-d[1],d[0]])*.23/np.linalg.norm(d)
       woodface([(X,yy,zz) for yy,zz in (P+nn,Q+nn,Q-nn,P-nn)])
-    for Y in (y1+.06,y0-.06):
-     for z in (z0,z1-.38):rim(x0+.22,x1-.22,Y,z,z+.38)
-     for X in (x0+.25,x1-.25):rim(X-.24,X+.24,Y,z0,z1)
+    Y=y1+.06
+    for z in (z0,z1-.38):rim(x0+.22,x1-.22,Y,z,z+.38)
+    for X in (x0+.25,x1-.25):rim(X-.24,X+.24,Y,z0,z1)
+    # Back is opaque inked wood, not the front-facing frame's black back.
+    for z in (z0,z1-.38):woodbox(x0+.22,y0-.28,x1-.22,y0+.04,z,z+.38)
+    for X in (x0+.25,mid,x1-.25):woodbox(X-.24,y0-.28,X+.24,y0+.04,z0,z1)
+    for xa,xb in ((x0+.35,mid-.28),(mid+.28,x1-.35)):
+     P=np.array([xa,z0+.4]);Q=np.array([xb,z1-.4]);d=Q-P;nn=np.array([-d[1],d[0]])*.24/np.linalg.norm(d)
+     woodface([(xx,y0-.30,zz) for xx,zz in (P+nn,Q+nn,Q-nn,P-nn)])
     window(cx,y1+.07,z0+1.05,ww,hh,warm)
     # Short bowed timber between the front window and corner supports.
     for X,sg in ((x0+.40,1),(x1-.40,-1)):
-     brace(X,z0+.46,X+sg*.94,z0+2.0,y1+.07,.40)
+     brace(X,z0+.46,X+sg*2.30,z1-.45,y1+.07,.42)
    upper_frame(LX0,LX1,LY0,LY1,15.98,22.90,-6.1,2.6,3.78,False)
    upper_frame(RX0,RX1,RY0,RY1,15.98,22.10,5.3,4.0,4.2,True)
    # Reference-inspired projecting oriel, a small true volume on the
    # left of the middle storey. Recessed right balcony remains visible.
    boxloc(-8.65,8.23,-3.8,9.72,9.05,13.98,16,16)
-   plasterface([(-8.52,9.75,9.42),(-3.92,9.75,9.42),(-3.92,9.75,13.72),(-8.52,9.75,13.72)])
+   plasterface([(-3.92,9.77,9.42),(-8.52,9.77,9.42),(-8.52,9.77,13.72),(-3.92,9.77,13.72)])
    for X in (-8.49,-3.95):post(X,9.72,9.14,13.82,.24)
    window(-6.25,9.76,10.0,2.48,3.25,False)
    q=[(-8.83,8.16,14.67),(-3.65,8.16,14.67),(-3.65,10.03,13.76),(-8.83,10.03,13.76)]
@@ -2589,7 +2605,7 @@ sign_slot=next(i for i in range(32) if i not in native_slots and i not in (20,gl
 tex(sign_slot,'KZINNSGN',F['NOHEIGHT']|F['NOLINE']|F['NOSHADOW'])
 for index,face in inn_sign_faces:
  lo=index*.5+.006;hi=(index+1)*.5-.006
- uv=[(.006,hi),(.994,hi),(.994,lo),(.006,lo)]
+ uv=[(.994,hi),(.006,hi),(.006,lo),(.994,lo)]
  b.quad(sign_slot,*face,uv);b.quad(sign_slot,*face[::-1],uv[::-1])
 print('Native standalone inn signs',sign_slot)
 # Add two pure display characters at the end, stable existing indices.
