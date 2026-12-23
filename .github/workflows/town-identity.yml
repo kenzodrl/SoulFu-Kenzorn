@@ -57,7 +57,7 @@ jobs:
           python lote-69-town-identity/inn_signs.py lote-69-town-identity/smith-textures
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/moderate-patch.py "$base" "$prior" lote-69-town-identity/town-new.SRF town-refine-results
           python "$CLI" stage new ../town-refine-moderate "$prior"
-          python "$CLI" patch apply town-refine-results/moderate.patch.json ../town-refine-moderate --allow collision --allow objects --allow waypoints
+          python "$CLI" patch apply town-refine-results/moderate.patch.json ../town-refine-moderate --allow collision --allow objects --allow waypoints --allow walls
           python "$CLI" stage package ../town-refine-moderate
           python "$CLI" patch check town-refine-results/final-town.patch.json ../town-refine-moderate/datafile.sdf --reverse > town-refine-results/final-reverse.json
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify.py "$base" ../town-refine-moderate/datafile.sdf --smith-stock | tee town-refine-results/geometry.log

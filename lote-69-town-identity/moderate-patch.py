@@ -40,7 +40,9 @@ def check_stock(old,new,allow):
  print('PASS exact stock relocation',len(found),'all other object bytes identical')
 
 check_stock(old,cur,True)
-assert [(tuple(old.verts[v]),f) for v,f in old.walls]==[(tuple(cur.verts[v]),f) for v,f in cur.walls]
+assert [f for v,f in old.walls]==[f for v,f in cur.walls]
+for i in (2,3,6,7):assert tuple(old.verts[old.walls[i][0]])==tuple(cur.verts[cur.walls[i][0]]),i
+print('PASS exact original gate spans and wall flags; only non-gate boundary reshaped')
 assert old.head==cur.head
 from sfpipe import textures,ddd
 import numpy as np
@@ -61,6 +63,6 @@ assert 'KZINTABL.DDD' not in a and 'KZINTABL.DDD' not in b
 ov=patch.Overlay(b,{name:raw,**assets})
 p=patch.make(b,ov,[name,*assets],'Gentle unified roofs with exact wall-top welds');patch.check(p,b,allow=p['needs']);patch.check(p,ov,True)
 Path(out,'moderate.patch.json').write_text(patch.to_text(p))
-allp=patch.make(a,ov,[name,'KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG',*assets,'CNKMANL.SRC','CNKMANC.SRC'],'Town: coherent fantasy roofs, original texture palette');assert set(allp['needs'])=={'collision','objects','waypoints'},allp['needs'];patch.check(allp,a,allow=allp['needs']);patch.check(allp,ov,True)
+allp=patch.make(a,ov,[name,'KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG',*assets,'CNKMANL.SRC','CNKMANC.SRC'],'Town: coherent fantasy roofs, original texture palette');assert set(allp['needs'])=={'collision','objects','waypoints','walls'},allp['needs'];patch.check(allp,a,allow=allp['needs']);patch.check(allp,ov,True)
 Path(out,'final-town.patch.json').write_text(patch.to_text(allp))
 print('PASS final combined',allp['sha256'],hashlib.sha256(raw).hexdigest())

@@ -42,7 +42,9 @@ def check_stock(old,new,allow):
  print('PASS exact stock relocation',len(found),'all other object bytes identical')
 
 check_stock(b,a,'--smith-stock' in sys.argv)
-assert [(tuple(a.verts[v]),f) for v,f in a.walls]==[(tuple(b.verts[v]),f) for v,f in b.walls]
+assert [f for v,f in a.walls]==[f for v,f in b.walls]
+for i in (2,3,6,7):assert tuple(a.verts[a.walls[i][0]])==tuple(b.verts[b.walls[i][0]]),i
+print('PASS real door wall indices and exact endpoints unchanged')
 assert a.head==b.head
 counts=Counter(t.name for g in a.groups for t in g)
 assert counts['PSHOP.RUN']==(6 if '--smith-stock' in sys.argv else 4) and counts['CCRATE.RUN']==6 and counts['CBARREL.RUN']==4 and counts['CCHEST.RUN']==1

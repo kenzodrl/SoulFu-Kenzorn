@@ -18,7 +18,9 @@ old=source.read('TOWN000.SRF')
 room=srf.decode(old,'TOWN000.SRF');before=srf.decode(old,'TOWN000.SRF')
 # Strategic pre-layout. Two engine door spans deliberately retain their exact indices,
 # endpoints and elevations. Extend the west, north and south perimeter.
-boundary=[(5,-87),(39,-82),(54.8984375,-39.09375),(65.6640625,-28.1171875),(98,1),(99,25),(70.625,47.1640625),(52.41015625,66.9609375),(32,99),(-6,106),(-43,98),(-76,73),(-92,36),(-92,-7),(-75,-43),(-38,-75)]
+# A rectangular town with short chamfered gates at the original immutable
+# exits. The north/west/south edges are straight, laid out as town blocks.
+boundary=[(0,-86),(54.8984375,-86),(54.8984375,-39.09375),(65.6640625,-28.1171875),(90,-28.1171875),(90,47.1640625),(70.625,47.1640625),(52.41015625,66.9609375),(52.41015625,94),(-6,94),(-65,94),(-87,82),(-87,36),(-87,-7),(-87,-69),(-65,-86)]
 area=lambda p:sum(p[i][0]*p[(i+1)%len(p)][1]-p[i][1]*p[(i+1)%len(p)][0] for i in range(len(p)))*.5
 assert area(boundary)>0
 # geometry builder, vertex and UV welding
@@ -2477,14 +2479,20 @@ def battlement(a,c,h,width):
   st=j*5.0
   if st+2.7>L:break
   b.beam(a+t*st,a+t*(st+2.7),width+.2,h+.75,h+3.0,4,5)
-def tower(pt,r=6.0,h=24.0):
+def tower(pt,r=6.0,h=24.0,roof=False):
  x,y=pt;b.cyl(x,y,r,0,h,4,5,12);b.cyl(x,y,r+.8,h-1,h+.5,5,5,12)
+ if roof:
+  # High, steeply roofed gate/watch towers inspired by the reference.
+  b.cyl(x,y,r*.84,h+.5,h+3.15,4,5,10)
+  b.cyl(x,y,r+.30,h+2.9,h+3.48,5,5,10)
+  b.cone(x,y,r+.55,h+3.48,h+12.6,19,12)
+  return
  for j in range(8):
   a=2*math.pi*j/8;xx=x+(r-.3)*math.cos(a);yy=y+(r-.3)*math.sin(a)
   b.box(xx-1.05,yy-1.05,xx+1.05,yy+1.05,h+.5,h+3.6,4,5)
 for i,pt in enumerate(boundary):
  if i not in (3,7):battlement(boundary[i-1],pt,16.5,3.4)
-for i in (0,4,8,10,12,14):tower(boundary[i],5.6,22)
+for i in (0,4,8,10,12,14):tower(boundary[i],5.6,22,roof=i in (4,8,10,14))
 # Gatehouses flank the genuine existing passages; arch opening is unobstructed.
 for i,high,r in [(3,21,4.3),(7,22,5.1)]:
  a=np.array(boundary[i-1]);c=np.array(boundary[i]);t=(c-a)/np.linalg.norm(c-a)
@@ -2640,7 +2648,7 @@ def broadleaf(x,y,scale):
  stylized_trunk(x,y,z,scale,lean)
  for ox,oy,h,r,hh in [(-1.7,.3,5.5,3.15,3.4),(1.6,.8,6.3,3.25,3.7),(lean,-.8,8.0,3.7,4.1)]:
   crown(x+ox*scale,y+oy*scale,z+h*scale,r*scale,hh*scale,seed+ox,28,lean*.4*scale)
-for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(78,22,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-30,40,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
+for x,y,s in [(-75,50,1.1),(-72,70,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(78,22,1),(82,14,1.2),(34,80,.9),(-80,14,.85),(-35,85,.8),(-30,40,.85),(-69,45,.85),(-78,-48,1.0),(98,57,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
 # Productive garden in the empty eastern quadrant between the two gates.
 # Three aligned raised beds, a perimeter path and short timber fence.
 for k in range(3):
@@ -2703,9 +2711,9 @@ path((-8,15),(-43.9,15))
 path((-8,-29),(30,-29))
 # Straight eastern avenues reach original angled gate spans only at the end.
 a,c=np.array(boundary[2]),np.array(boundary[3]);v=(c-a)/np.linalg.norm(c-a);mid=(a+c)/2;normal=np.array([v[1],-v[0]])
-path((18,-9),(43,-9),(43,-23),mid-normal*14,mid)
+path((18,0),(39,0),(39,-23),mid-normal*14,mid)
 a,c=np.array(boundary[6]),np.array(boundary[7]);v=(c-a)/np.linalg.norm(c-a);mid=(a+c)/2;normal=np.array([v[1],-v[0]])
-path((18,12),(36,12),(36,41),mid-normal*14,mid)
+path((39,0),(39,46),mid-normal*14,mid)
 # Quiet narrow garden/lake promenade, not a major arterial road.
 path((-8,29),(-30,29),(-48,47))
 def pathwidth(k):return 2.45 if k>=len(paths)-2 else 5.0
