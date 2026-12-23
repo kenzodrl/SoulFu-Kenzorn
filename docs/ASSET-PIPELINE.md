@@ -1,6 +1,6 @@
 # Pipeline de assets (Lote 52)
 
-Ferramenta para as IAs tirarem um asset do jogo, editarem e colocarem de volta, sem abrir programas à mão. Fica em `tools/asset-pipeline/`. Não muda o jogo, os workflows existentes nem os saves. Para salas e cenários (`.SRF`), veja [MAP-PIPELINE.md](MAP-PIPELINE.md).
+Ferramenta para as IAs tirarem um asset do jogo, editarem e colocarem de volta, sem abrir programas à mão. Fica em `tools/asset-pipeline/`. Não muda o jogo, os workflows existentes nem os saves. Para salas e cenários (`.SRF`), veja [MAP-PIPELINE.md](MAP-PIPELINE.md). Para NPCs, diálogos e objetos, veja [GUIA-NPC.md](GUIA-NPC.md) e [NPC-PIPELINE.md](NPC-PIPELINE.md).
 
 ![Partida real, antes e depois](asset-pipeline/partida-antes-depois.jpg)
 

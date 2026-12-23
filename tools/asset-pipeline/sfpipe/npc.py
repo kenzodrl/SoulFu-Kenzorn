@@ -928,5 +928,7 @@ def start(kind, path):
             'name': path.stem.replace('-', ' ').title()[:24], 'type': kind,
             **EXAMPLE[kind],
             'place': {'room': 'TOWN000', 'at': [6, -14], 'facing': 'south'}}
-    path.write_text(json.dumps(data, indent=1) + '\n', encoding='utf-8')
+    words = re.sub(r'\[\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\]', r'[\1, \2]',
+                   json.dumps(data, indent=1))
+    path.write_text(words + '\n', encoding='utf-8')
     return str(path)

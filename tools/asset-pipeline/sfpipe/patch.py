@@ -49,6 +49,19 @@ class Overlay:
             name in self.source
 
 
+class Lines(Overlay):
+    """The same scripts from a folder and from an archive, which keeps a zero
+    in place of the end of a line."""
+
+    def __init__(self, source):
+        super().__init__(source, {})
+
+    def read(self, name):
+        raw = super().read(name)
+        return raw.replace(b'\0', b'\n') if name.endswith(
+            ('.SRC', '.TXT')) else raw
+
+
 def _text(raw):
     return base64.b64encode(raw).decode('ascii')
 
@@ -97,6 +110,7 @@ def _digest(data):
 
 def make(before, after, names=(), title=''):
     """The patch that turns the assets of one source into the other's."""
+    before, after = Lines(before), Lines(after)
     names = [n.upper() for n in names] or [
         n for n in sorted(set(before.names()) | set(after.names()))
         if n not in before or n not in after
@@ -221,6 +235,7 @@ def _turn(f, raw, back):
 
 def results(data, source, back=False):
     """{name: bytes or None} after the patch. Checks everything first."""
+    source = Lines(source)
     out = {}
     for f in data['files']:
         name = f['name']

@@ -4,7 +4,7 @@ name: Asset pipeline
 
 on:
   push:
-    branches: ['lote-52-**', 'lote-58-**']
+    branches: ['lote-52-**', 'lote-58-**', 'lote-61-**']
     paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
   pull_request:
     paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
@@ -66,6 +66,8 @@ jobs:
           python native/build.py ../../../original --original
           python native/build.py ../../../game
       - name: Test
+        env:
+          SFPIPE_KEEP: ${{ github.workspace }}/../results/npc-tests
         run: python -m unittest discover -v -t . -s tests
       - name: Edit three assets and play with them
         run: |
@@ -75,6 +77,10 @@ jobs:
         run: |
           bash examples/room_demo.sh ../../../game "$RESULTS/room"
           cmp "$RESULTS/room/pilot.patch.json" examples/town/pilot.patch.json
+      - name: Residents, conversations and objects, from file to game and back
+        run: |
+          bash examples/npc_demo.sh ../../../game "$RESULTS/npc"
+          cmp "$RESULTS/npc/npcs.patch.json" examples/npc/patch/npcs.patch.json
       - name: Inventory and gallery
         run: |
           python sfassets.py inventory "$SFPIPE_GAME" "$RESULTS/inventory" \
@@ -89,6 +95,7 @@ jobs:
           cp ../../../game/build.log "$RESULTS/build.log" || true
           rm -rf "$RESULTS"/demo/stage/{tree,datafile.sdf}
           rm -rf "$RESULTS"/room/{stage,other}/{tree,datafile.sdf}
+          rm -rf "$RESULTS"/npc/{stage,other}/{tree,datafile.sdf}
           mv "$RESULTS" "$GITHUB_WORKSPACE/results"
       - uses: actions/upload-artifact@v4
         if: always()

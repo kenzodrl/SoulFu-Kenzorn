@@ -97,7 +97,7 @@ Trocar a imagem do material no Blender não troca a textura no jogo: mude `sf_te
 ### Receitas
 
 - **Decoração nova**: crie a malha com UV e um material com o nome de uma textura do jogo. Sem `sf_slot`, ela ganha um slot livre com `NOHEIGHT`, então nunca bloqueia por acidente. Para bloquear, escreva `sf_flags` sem `NOHEIGHT` e use `--allow collision`.
-- **Morador, guarda, comerciante ou animal**: duplique um marcador (`Shift+D`), mova, gire em Z e mude `sf_name`. Use `--allow objects`. Cópias entram no fim da lista, para não mudar a semente dos outros. O script precisa existir; escrever um novo é outro trabalho. Na cidade, `PSHOP.RUN` é a área que abre a loja, não a figura do comerciante.
+- **Morador, guarda, comerciante ou animal**: duplique um marcador (`Shift+D`), mova, gire em Z e mude `sf_name`. Use `--allow objects`. Cópias entram no fim da lista, para não mudar a semente dos outros. O script precisa existir; para criar um, use a [bancada de NPCs](NPC-PIPELINE.md), que também o coloca na sala. Na cidade, `PSHOP.RUN` é a área que abre a loja, não a figura do comerciante.
 - **Muro no lugar da cerca**: a paliçada alta da cidade são as paredes externas (`WALLSET1.DDD`) com a textura do slot 1, `=MPWL00A`. Trocar `sf_texture` do material `s01` troca o visual sem mexer em nada mais. Para um muro com volume, deixe a parede externa como está e ponha a malha nova na frente ou atrás dela, em `NOHEIGHT`. A cerca baixa entre as casas é o slot 16 e bloqueia.
 - **Parede externa nova entre a 3 e a 4**: duplique o marcador e ponha `sf_wall` = 3.5.
 

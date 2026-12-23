@@ -17,7 +17,8 @@ from .errors import AssetError
 
 NATIVE = Path(__file__).resolve().parents[1] / 'native'
 QA = NATIVE.parents[2] / 'qa/nav'
-FRAMES = 12                     # pictures of a routine
+FRAMES = 12                     # pictures of a routine, at even times
+QUICK = 8                       # and of its first second, when it is work
 LONGEST = 60                    # seconds of it
 TRIAL = {'room': 'TOWN000.SRF', 'at': [6.0, -14.0], 'facing': 0.0, 'look': 0}
 
@@ -44,13 +45,15 @@ def alone(d, archive, program, folder, size=256, in_blender=False):
                                      motions(d) if look['kind'] != 'model'
                                      else ())
         out[f'look{i}'] = report['engine_pictures']
+        for path in place.glob(f'{d["id"]}-look-*.png'):
+            path.unlink()               # the sheets have them all
         if in_blender:
             made = flow.character(archive, place / 'edit', d['id'], words)
-            glb = Path(made['glb'])
+            glb = place / 'edit' / made['glb']
             blend = glb.with_suffix('.blend')
             blender.bridge('open', glb.resolve(), blend.resolve())
             blender.bridge('render', blend.resolve(),
-                           (place / 'blender').resolve(), 0)
+                           (place / 'blender').resolve(), 0, '', 'stand')
             out[f'look{i}'] |= {'blend': str(blend), 'blender': sorted(
                 str(p) for p in (place / 'blender').glob('*.png'))}
     return out
@@ -93,14 +96,16 @@ def film(d, p, archive, program, folder, size=360):
     step = round(length(d) * npc.TICKS / (FRAMES - 1))
     order.append('eye ' + ' '.join(f'{c:.3f}' for c in (
         *eye, x, y, z + 2)))
-    for i in range(FRAMES):
+    waits = [8] * QUICK if d['routine'] and 'do' in d['routine'][0] else []
+    waits += [step] * FRAMES
+    for i, wait in enumerate(waits):
         stem = (folder / f'film{i:02}').resolve()
-        order += [f'view {stem}', f'state {stem}.state', f'tick {step}']
+        order += [f'view {stem}', f'state {stem}.state', f'tick {wait}']
     native.run(program, archive.path, order, (size, size * 3 // 4))
     (folder / 'room.map').unlink(missing_ok=True)
     (folder / 'room.state').unlink(missing_ok=True)
     pictures, track = [], []
-    for i in range(FRAMES):
+    for i in range(len(waits)):
         stem = folder / f'film{i:02}'
         path = stem.with_suffix('.png')
         native.picture(stem).convert('RGB').save(path)
@@ -109,12 +114,13 @@ def film(d, p, archive, program, folder, size=360):
         found = re.findall(rf'^character {d["id"]} at (\S+) (\S+) (\S+) '
                            r'facing (\d+)', state.read_text(), re.M)
         state.unlink()
-        track.append({'seconds': round(i * step / npc.TICKS, 1), 'at': [
+        track.append({'seconds': round(
+            sum(waits[:i]) / npc.TICKS, 1), 'at': [
             [round(float(v), 2) for v in f[:3]] for f in found]})
     if not any(t['at'] for t in track):
         raise AssetError('E_NATIVE', f'{d["id"]}: the game did not put it '
                          f'into {name}')
-    rows = [pictures[i:i + 4] for i in range(0, FRAMES, 4)]
+    rows = [pictures[i:i + 4] for i in range(0, len(pictures), 4)]
     with Image.open(pictures[0]) as im:
         w, h = im.size
     sheet = Image.new('RGB', (w * 4, h * len(rows)))

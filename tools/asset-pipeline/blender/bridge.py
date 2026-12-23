@@ -161,19 +161,28 @@ def run_edit(blend, script):
     bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
 
 
-def render(blend, folder, frame='0', shape=None):
+def render(blend, folder, frame='0', shape=None, clip=None):
     """Four pictures of the edit file, one per side. Shapes of a model stand
-    in the same place; `shape` shows only one of them."""
+    in the same place; `shape` shows only one of them. `clip` is a native
+    action such as stand; without it the skeleton is as it was left."""
     bpy.ops.wm.open_mainfile(filepath=blend)
     scene = bpy.context.scene
+    for o in scene.objects:
+        data = o.animation_data
+        for track in data.nla_tracks if data and clip else ():
+            if track.name.split('_', 1)[-1] == clip:
+                data.action = None
+                track.is_solo = True
     scene.frame_set(int(frame))
     os.makedirs(folder, exist_ok=True)
     shown = [o for o in scene.objects if o.type == 'MESH' and (
-        shape is None or o.name.startswith(f's{shape}.'))
+        shape in (None, '') or o.name.startswith(f's{shape}.'))
         and not o.name.startswith('ref.sky')]
     for o in scene.objects:
         o.hide_render = o not in shown
-    corners = [o.matrix_world @ v.co for o in shown for v in o.data.vertices]
+    posed = bpy.context.evaluated_depsgraph_get() if clip else None
+    corners = [o.matrix_world @ v.co for o in shown for v in (
+        o.evaluated_get(posed) if clip else o).data.vertices]
     if not corners:
         raise SystemExit('E_GLB: nothing to show')
     low = [min(c[i] for c in corners) for i in range(3)]

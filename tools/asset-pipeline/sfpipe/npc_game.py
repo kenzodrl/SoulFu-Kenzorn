@@ -2,7 +2,8 @@
 
 Scripts are compiled by the game's own compiler (ssc). The RUN files only live
 in the test tree: a patch carries the SRC, and the build of the game makes the
-RUN again, as for every other script.
+RUN again, as for every other script. The compiler leaves addresses of its own
+memory in a RUN, so its hash changes every time; the one of the SRC does not.
 """
 import os
 import re
@@ -139,13 +140,14 @@ def build(found, stage, program=None, replace=False):
     source, wanted = stage.source(), npc_script.runtime()
     for d in found:
         name, raw = f'{d["id"]}.SRC', npc_script.write(d)
-        if taken(source, d['id']) and source.read(name) != raw and \
+        if taken(source, d['id']) and \
+                npc_script.plain(source.read(name)) != raw and \
                 not replace:
             raise AssetError('E_COLLISION', f'{d["id"]}: is in the test tree '
                              'already; use --replace for a new version')
         wanted[name] = raw
     files = {n: r for n, r in wanted.items()
-             if n not in source or source.read(n) != r}
+             if n not in source or npc_script.plain(source.read(n)) != r}
     for n in files:
         if n[:-4] in npc.RUNTIME and n in source:
             raise AssetError('E_COLLISION', f'{n}: the game has another '
@@ -287,19 +289,18 @@ class Floor:
 
 
 def _fill(mark, low, shut, r, c, number):
-    front = np.zeros(low.shape, bool)
-    front[r, c] = True
-    done = front.copy()
-    while front.any():
-        grown = np.zeros_like(front)
-        for axis, way in ((0, 1), (0, -1), (1, 1), (1, -1)):
-            moved = np.roll(front, way, axis)
-            from_z = np.roll(np.where(front, low, np.nan), way, axis)
-            with np.errstate(invalid='ignore'):
-                grown |= moved & (np.abs(low - from_z) <= STEP)
-        front = grown & ~done & ~shut
-        done |= front
-    mark[done & (mark == 0)] = number
+    """Everything that can be walked to from one place."""
+    wide = low.shape[1]
+    z, open_ = low.ravel().tolist(), (~shut).ravel().tolist()
+    todo, done = [r * wide + c], {r * wide + c}
+    while todo:
+        i = todo.pop()
+        for k in (i - 1, i + 1, i - wide, i + wide):
+            if 0 <= k < len(z) and open_[k] and k not in done and \
+                    abs(z[k] - z[i]) <= STEP:
+                done.add(k)
+                todo.append(k)
+    mark.ravel()[list(done)] = number
 
 
 def doors(room):
@@ -375,8 +376,12 @@ def check_place(d, p, room, floor, others, bodies):
                 first = body
                 notes.append(f'{where}: walks through {body}')
         before = to
+    gates = [tuple(at + way * 3) for _, at, way in doors(room)]
+    if gates:
+        *open_, here = floor.areas([*gates, (x, y)])
+        if here not in open_:
+            notes.append(f'{where}: no door leads there on foot')
     if b['blocks']:
-        gates = [tuple(at + way * 3) for _, at, way in doors(room)]
         ways = [tuple(w) for w in room.waypoints / srf.UNIT
                 if np.hypot(*(w - [x, y])) > b['radius'] + BODY + .5]
         open_, shut = (floor.areas(gates + ways, w) for w in (
@@ -438,8 +443,8 @@ def room_with(d, source, name, posts, stage=None):
         # the game know an object by its number in the list.
         mine = [i for i, t in enumerate(things) if t.name == me]
         others = [(t.name, np.array(t.place[:2]) / 256) for t in things
-                  if t.kind != 'model' and t.name[:1] == 'C'
-                  and t.name != me]
+                  if t.kind != 'model' and t.name[:1] != 'P'
+                  and t.name not in (me, FLAG)]
         bodies = [x for x in others if x[0] not in (
             'CCRATE.RUN', 'CBARREL.RUN')]
         for p in posts:

@@ -99,6 +99,11 @@ def write(d):
     return ('\n'.join(head) + body).encode('ascii')
 
 
+def plain(raw):
+    """An archive keeps a zero in place of the end of a line."""
+    return raw.replace(b'\0', b'\n').replace(b'\r\n', b'\n')
+
+
 def header(raw):
     """What the header of a made script says, None for any other script."""
     lines = text(raw).replace('\r\n', '\n').split('\n')

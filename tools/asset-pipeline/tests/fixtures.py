@@ -9,7 +9,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from sfpipe import ddd, gltf, srf, textures  # noqa: E402
+from sfpipe import assembly, ddd, gltf, srf, textures  # noqa: E402
 
 
 def worm():
@@ -256,3 +256,65 @@ class RoomGlb(Glb):
                 n['children'].append(len(self.doc['nodes']) - 1)
                 break
         return new
+
+
+DEFINES = '''#define SYS_ITEMREGISTRYSCRIPT 124
+#define SYS_WEAPONGRIP 135
+#define SYS_WEAPONMODELSETUP 136
+#define NULL 0
+#define ITEM_NONE 0
+#define ITEM_HAMMER 184
+#define ITEM_FISH 124
+#define ITEM_HEAL 34
+#define ITEM_HELM_1 64
+#define ITEM_BODY_1 96
+#define ITEM_LEGS_1 32
+#proper team B 78
+#proper class B 204
+#proper eqcol01 B 240
+#proper eqcol23 B 241
+#proper eqleft B 242
+#proper eqright B 243
+#proper eqhelm B 246
+#proper eqbody B 247
+#proper eqlegs B 248
+'''
+ITEMREG = '''int Setup()
+  SystemSet(SYS_ITEMREGISTRYSCRIPT, ITEM_HAMMER, 0, "FILE:IHAMMER.RUN")
+  SystemSet(SYS_ITEMREGISTRYSCRIPT, ITEM_FISH, 0, "FILE:IFISH.RUN")
+  SystemSet(SYS_ITEMREGISTRYSCRIPT, ITEM_HEAL, 0, "FILE:IFISH.RUN")
+'''
+PERSON = '''int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE, "FILE:PLAYER.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0, "FILE:SKIN.RGB")
+  if(self.eqright)
+    SystemSet(SYS_WEAPONGRIP, MODEL_RIGHT_FILE, 0, 0)
+    SystemSet(SYS_WEAPONMODELSETUP, 0, 0, 0)
+'''
+HAMMER = '''int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+SystemGet(SYS_WEAPONGRIP, 0, 0), "FILE:WORM.RDY")
+'''
+
+
+def town_folder(path):
+    """The hall, with a player, a creature and three items to write about."""
+    path = room_folder(path)
+    slots = ''.join(
+        f'#define MODEL_{part}_{what} {256 + 24 * i + 4 * k}\n'
+        for i, part in enumerate(assembly.PARTS) for k, what in enumerate(
+            ('FILE', 'TEX0', 'TEX1', 'TEX2', 'TEX3', 'COLOR')))
+    for name, words in {
+            'DEFINE.TXT': DEFINES + slots.upper(), 'ITEMREG.SRC': ITEMREG,
+            'CPLAYER.SRC': PERSON, 'CBEAST.SRC': PERSON + '\n// height\n',
+            'IHAMMER.SRC': HAMMER, 'IFISH.SRC': 'int Refresh()\n  return 0\n',
+            'WSTATUS.SRC': '', 'STANDARD.SRC': '', 'PITEM.SRC': '',
+            'PEXCLAIM.SRC': '', 'CONFIG.DAT': ' ' * 99,
+            'COLLECT.OGG': ' '}.items():
+        (path / name).write_bytes(words.encode())
+    (path / 'PLAYER.DDD').write_bytes(ddd.encode(worm()))
+    (path / 'WHITE.PCX').write_bytes(indexed(False))
+    return path

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Bancada de NPCs</title>
+<style>
+:root{--ink:#22301f;--paper:#f6f2e4;--card:#fffdf5;--line:#cfc6a5;--go:#2f6b3a;--bad:#9c2b1f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+h1{font-size:18px;margin:0 12px 0 0}
+h2{font-size:15px;margin:18px 0 6px}
+h2:first-child{margin-top:0}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr) minmax(320px,1.2fr);gap:16px;padding:16px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+label{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin:5px 0}
+label.tick{display:flex;gap:6px}
+input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;background:#fff;padding:5px 7px;min-width:0;width:100%}
+label.tick input,header *{width:auto}
+textarea{resize:vertical}
+#text{font:13px/1.4 ui-monospace,monospace;height:560px;white-space:pre;overflow:auto}
+button{cursor:pointer}
+button.go{background:var(--go);border-color:var(--go);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--go);outline-offset:1px}
+#say{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;padding:8px 10px;border-radius:5px;background:#eee8d2}
+#say.bad{background:#f7ddd6;color:var(--bad)}
+#say.good{background:#dcebd8}
+#map{position:relative;max-width:100%;background:#141414;line-height:0}
+#map canvas{width:100%;cursor:crosshair}
+.shots img{max-width:100%;display:block;margin:0 0 8px;border-radius:4px}
+small{color:#6a6a55}
+#script{font:12px/1.4 ui-monospace,monospace;max-height:360px;overflow:auto;white-space:pre}
+</style>
+<header>
+<h1>Bancada de NPCs</h1>
+<select id="file" aria-label="Ficha"></select>
+<select id="kind" aria-label="Tipo da ficha nova"></select>
+<input id="name" placeholder="nome-novo" size="14" aria-label="Nome da ficha nova">
+<button id="new">Criar ficha</button>
+<button id="check">Verificar</button>
+<button id="save">Salvar</button>
+<button id="build" class="go">Montar e ver no jogo</button>
+</header>
+<main>
+<section id="form">
+<h2>Quem é</h2>
+<label>Nome<input data-path="name" maxlength="24"></label>
+<label>Id<input data-path="id" maxlength="8"></label>
+<label>Tipo<select data-path="type" data-list="types"></select></label>
+<h2>Aparência</h2>
+<div id="person">
+<label>Classe<select data-path="look.class" data-list="classes"></select></label>
+<label>Rosto<input data-path="look.face" type="number" min="0" max="15"></label>
+<button id="faces" type="button">Ver os 16 rostos</button>
+<label>Cabelo<select data-path="look.hair" data-list="hair"></select></label>
+<label>Roupa<select data-path="look.body_colour" data-list="colours"></select></label>
+<label>Braços e pernas<select data-path="look.limb_colour" data-list="colours"></select></label>
+<label>Capacete<select data-path="look.helmet" data-list="helmet"></select></label>
+<label>Armadura<select data-path="look.armour" data-list="armour"></select></label>
+<label>Calça<select data-path="look.legs" data-list="legs"></select></label>
+<label>Mão direita<select data-path="look.right" data-list="right"></select></label>
+<label>Mão esquerda<select data-path="look.left" data-list="left"></select></label>
+</div>
+<label>Animal<input data-path="look.animal"></label>
+<label>Objeto (modelo)<input data-path="look.model"></label>
+<h2>Rotina</h2>
+<label>Modelo pronto<select id="routine">
+<option value="">(como está na ficha)</option>
+<option value='"stand"'>Ficar no posto</option>
+<option value='{"patrol":[[0,0],[0,6]],"pause":3}'>Patrulhar dois pontos</option>
+<option value='{"work":"hammer","times":4,"pause":3}'>Martelar</option>
+<option value='{"rest":"sit","seconds":60}'>Sentar</option>
+</select></label>
+<h2>Fala</h2>
+<label>Texto simples<textarea id="speech" rows="3"></textarea></label>
+<small id="pages"></small>
+<h2>Permissões</h2>
+<small>Só marque o que for de propósito: muda o jogo.</small>
+<div id="allow"></div>
+</section>
+<section>
+<h2>Ficha completa (JSON)</h2>
+<textarea id="text" spellcheck="false" aria-label="Ficha completa"></textarea>
+</section>
+<section>
+<p id="say" role="status">Escolha uma ficha.</p>
+<h2>Lugar</h2>
+<label>Sala<select data-path="place.room" data-list="rooms"></select></label>
+<label>Olha para<select data-path="place.facing"><option value="north">norte (cima)</option><option value="east">leste (direita)</option><option value="south">sul (baixo)</option><option value="west">oeste (esquerda)</option></select></label>
+<div id="map"><canvas width="10" height="10"></canvas></div>
+<small id="spot">Clique no mapa para mudar o posto.</small>
+<div class="shots" id="shots"></div>
+<details><summary>Script gerado</summary><div id="script"></div></details>
+</section>
+</main>
+<script>
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const key=new URLSearchParams(location.search).get('key')
+let info, map, busy=0, wanted=0
+async function ask(name, data={}){
+  busy++; all('button').forEach(b=>b.disabled=true)
+  try{
+    const r=await fetch(name,{method:'POST',headers:{'Content-Type':'application/json','X-Key':key},body:JSON.stringify(data)})
+    const j=await r.json()
+    if(!r.ok) throw Error(j.error)
+    return j
+  }finally{ if(!--busy) all('button').forEach(b=>b.disabled=false) }
+}
+function say(words,kind=''){ $('#say').textContent=words; $('#say').className=kind }
+const fail=e=>say(e.message,'bad')
+const picture=p=>{ const i=new Image; i.src=p+'&key='+encodeURIComponent(key); return i }
+function data(){ try{ return JSON.parse($('#text').value) }catch{ return null } }
+// The first place counts for the fields and the map.
+const place=d=>Array.isArray(d.place)?d.place[0]:d.place
+function at(d,path){
+  const w=path.split('.')
+  if(w[0]=='place') return place(d)?.[w[1]]
+  return w.reduce((o,k)=>o?.[k],d)
+}
+function put(d,path,value){
+  const w=path.split('.'); let o=d
+  if(w[0]=='place'){ if(!place(d)) d.place={room:'TOWN000',at:[0,0]}; o=place(d) }
+  else if(w[1]) o=d[w[0]]??={}
+  const k=w.at(-1)
+  if(value===''||value==null) delete o[k]; else o[k]=value
+}
+// Small lists stay on one line, as in the examples.
+const words=d=>JSON.stringify(d,null,1).replace(/\[\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\]/g,'[$1, $2]')
+function write(d){ $('#text').value=words(d); fill() }
+function fill(){
+  const d=data(); if(!d) return say('O JSON tem um erro de escrita.','bad')
+  for(const e of all('[data-path]')){
+    const v=at(d,e.dataset.path)??''
+    if(e.tagName=='SELECT'&&v!==''&&![...e.options].some(o=>o.value==v)) e.add(new Option(v,v))
+    e.value=v
+  }
+  $('#person').hidden=!!(d.look?.animal||d.look?.model)
+  for(const k of ['animal','model']) $(`[data-path="look.${k}"]`).parentElement.hidden=!(k in (d.look??{}))
+  const t=d.talk, simple=t===undefined||typeof t=='string'
+  $('#speech').value=simple?t??'':''; $('#speech').disabled=!simple
+  $('#pages').textContent=simple?'':`Conversa com ${Object.keys(t.pages??{}).length} páginas: edite na ficha completa.`
+  $('#routine').value=''
+  show(d)
+}
+async function show(d){
+  const p=place(d); if(!p) return
+  if(map?.room!=p.room){
+    const mine=++wanted
+    try{ const m=await ask('map',{room:p.room}); if(mine!=wanted) return
+      map={room:p.room,...m,image:picture(m.picture)}; await map.image.decode() }
+    catch(e){ return fail(e) }
+  }
+  draw(data())
+}
+const X=x=>(x-map.left)*map.per_foot, Y=y=>(map.top-y)*map.per_foot
+function draw(d){
+  const c=$('#map canvas'), g=c.getContext('2d'), p=place(d)
+  ;[c.width,c.height]=map.size; g.drawImage(map.image,0,0)
+  const dot=(x,y,r,colour)=>{ g.fillStyle=colour; g.beginPath(); g.arc(X(x),Y(y),r,0,7); g.fill() }
+  for(const [x,y] of map.doors) dot(x,y,6,'#e0a030')
+  g.font='11px sans-serif'
+  for(const [n,x,y] of map.things){ dot(x,y,4,n==d.id?'#5a8':'#69c'); g.fillText(n,X(x)+6,Y(y)+4) }
+  if(!p?.at) return
+  const turn={north:0,east:90,south:180,west:270}[p.facing??'south']??+p.facing, a=turn*Math.PI/180
+  const to=(f,r)=>[p.at[0]+f*Math.sin(a)+r*Math.cos(a),p.at[1]+f*Math.cos(a)-r*Math.sin(a)]
+  const r=d.routine, walk=r?.patrol??(Array.isArray(r)?r.filter(s=>s.walk).map(s=>s.walk):[])
+  g.strokeStyle='#f55'; g.lineWidth=2; g.beginPath(); g.moveTo(X(p.at[0]),Y(p.at[1]))
+  for(const w of walk){ const q=Array.isArray(w)?to(...w):w.room; g.lineTo(X(q[0]),Y(q[1])) }
+  g.stroke(); g.beginPath(); g.moveTo(X(p.at[0]),Y(p.at[1])); g.strokeStyle='#fff'
+  const [fx,fy]=to(4,0); g.lineTo(X(fx),Y(fy)); g.stroke(); dot(...p.at,6,'#f55')
+  $('#spot').textContent=`Posto: ${p.at[0]}, ${p.at[1]} pés. Clique no mapa para mudar. Laranja: portas. Azul: quem já está na sala. Vermelho: o posto e a rota.`
+}
+const body=()=>({name:$('#file').value,text:$('#text').value,allow:all('#allow input:checked').map(b=>b.value)})
+async function open(name){
+  $('#text').value=(await ask('read',{name})).text
+  all('#allow input').forEach(b=>b.checked=false); $('#shots').replaceChildren(); $('#script').textContent=''
+  say('Ficha aberta. Mude o que quiser e clique em Verificar.'); fill()
+}
+function files(chosen){ $('#file').replaceChildren(...info.files.map(f=>new Option(f,f))); if(chosen) $('#file').value=chosen }
+function checked(r,words){ $('#script').textContent=r.script??''
+  say(words+(r.needs?.length?`\nPermissões usadas: ${r.needs.join(', ')}`:'')+(r.notes?.length?'\nAviso: '+r.notes.join('\n'):''),'good') }
+$('#file').onchange=()=>open($('#file').value).catch(fail)
+$('#new').onclick=async()=>{ const name=$('#name').value.trim().replace(/\.json$/,'')+'.json'
+  try{ await ask('new',{name,type:$('#kind').value}); info.files=[...info.files,name].sort(); files(name); await open(name) }catch(e){ fail(e) } }
+$('#check').onclick=()=>ask('check',body()).then(r=>checked(r,'Tudo certo.')).catch(fail)
+$('#save').onclick=()=>ask('save',body()).then(r=>checked(r,'Salvo.')).catch(fail)
+$('#build').onclick=async()=>{
+  try{ await ask('save',body()); say('Montando na árvore de teste e fotografando no motor…')
+    const r=await ask('build',body())
+    $('#shots').replaceChildren(...r.pictures.map(p=>{ const i=picture(p); i.alt='Foto do motor'; return i }))
+    map=null; fill(); say('Pronto na árvore de teste. As fotos são do motor do jogo.'+(r.pictures.length?'':'\nSem sfpreview não há fotos.'),'good')
+  }catch(e){ fail(e) } }
+$('#faces').onclick=()=>ask('faces',{class:$('[data-path="look.class"]').value}).then(r=>{ const i=picture(r.picture); i.alt='Os 16 rostos'; $('#shots').replaceChildren(i); say('Rostos de 0 a 7 em cima, de 8 a 15 embaixo.') }).catch(fail)
+$('#text').onchange=fill
+all('[data-path]').forEach(e=>e.onchange=()=>{ const d=data(); if(!d) return fill()
+  put(d,e.dataset.path,e.type=='number'&&e.value!==''?+e.value:e.value); write(d) })
+$('#speech').onchange=()=>{ const d=data(); if(!d) return; put(d,'talk',$('#speech').value.replace(/\s+/g,' ').trim()); write(d) }
+$('#routine').onchange=e=>{ const d=data(); if(d&&e.target.value){ d.routine=JSON.parse(e.target.value); write(d) } }
+$('#map canvas').onclick=e=>{ const d=data(); if(!d||!map) return
+  const b=e.target.getBoundingClientRect(), k=map.size[0]/b.width
+  put(d,'place.at',[(e.clientX-b.left)*k/map.per_foot+map.left,map.top-(e.clientY-b.top)*k/map.per_foot].map(v=>Math.round(v*2)/2)); write(d) }
+ask('info').then(i=>{ info=i
+  const lists={...i.items,types:Object.keys(i.types),classes:i.classes,hair:i.hair,colours:i.colours,rooms:i.rooms}
+  for(const e of all('[data-list]')) e.replaceChildren(new Option('(padrão)',''),...lists[e.dataset.list].map(v=>new Option(v,v)))
+  $('#kind').replaceChildren(...Object.keys(i.types).map(v=>new Option(v,v)))
+  $('#allow').replaceChildren(...Object.entries(i.allow).map(([k,v])=>{ const l=document.createElement('label'); l.className='tick'; l.title=v
+    const b=document.createElement('input'); b.type='checkbox'; b.value=k; l.append(b,k); return l }))
+  files(); if(i.files.length) return open(i.files[0]); say('Crie a primeira ficha.') }).catch(fail)
+</script>
+</html>
