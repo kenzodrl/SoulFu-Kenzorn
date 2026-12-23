@@ -52,7 +52,12 @@ class B:
   for i,(x,y) in enumerate(p):
    x2,y2=p[(i+1)%len(p)]
    self.quad(side,(x,y,z0),(x2,y2,z0),(x2,y2,z1),(x,y,z1))
-  if cap:
+  if cap and len(p)==4 and all((p[(i+1)%4][0]-p[i][0])*(p[(i+2)%4][1]-p[(i+1)%4][1])-(p[(i+1)%4][1]-p[i][1])*(p[(i+2)%4][0]-p[(i+1)%4][0])>0 for i in range(4)):
+   # Convex planar caps need two triangles, not four. Identical surface,
+   # winding and world UV, with more native SRF triangle budget for props.
+   q=[(x,y,z1) for x,y in p]
+   self.tri(top,q[:3]);self.tri(top,[q[0],q[2],q[3]])
+  elif cap:
    xx=sum(x for x,y in p)/len(p);yy=sum(y for x,y in p)/len(p)
    for i,(x,y) in enumerate(p):
     x2,y2=p[(i+1)%len(p)]
@@ -2685,28 +2690,64 @@ garden_box(-37,40,3.2,2.20)
 # with the commercial walkway rather than scattered along it.
 garden_box(1,-40,4.6,2.0)
 garden_box(6,-40,3.5,2.0)
-# Productive garden in the empty eastern quadrant between the two gates.
-# Three aligned raised beds, a perimeter path and short timber fence.
+# Productive kitchen garden: recognisable crops, dark painted furrows,
+# tidy low wood fence and a proper working area, all outside through routes.
+soil_start=len(b.t[12])
 for k in range(3):
  x=48+k*4.6
- b.box(x,-3,x+3.7,9,0,.38,16,12)
- b.quad(12,(x,-3,.39),(x+3.7,-3,.39),(x+3.7,9,.39),(x,9,.39),[(.02,.02),(.98,.02),(.98,.45),(.02,.45)])
+ # All raised beds are on level terrain, with distinct dark soil inset.
+ b.box(x,-3,x+3.7,9,0,.38,16,16)
+ b.quad(12,(x+.18,-2.82,.405),(x+3.52,-2.82,.405),(x+3.52,8.82,.405),(x+.18,8.82,.405),[(.525,.04),(.97,.04),(.97,.96),(.525,.96)])
  for X in (x+.13,x+3.57):b.box(X-.16,-3,X+.16,9,.38,.60,16,16)
  for Y in (-2.86,8.86):b.box(x,Y-.15,x+3.7,Y+.15,.38,.60,16,16)
- for yy in (0.,3.5,7.):
-  b.cone(x+1.8,yy,.95,.38,2.0,15,6)
-# Productive enclosure: short timber fence on the far side of the three
-# tilled plots, with open entrance from the main avenue.
-for X in (47.6,53.0,58.4,62.0):
- b.box(X-.18,9.7,X+.18,10.05,0,1.40,16,16)
-b.beam((47.6,9.87),(62.0,9.87),.22,.32,.54,16,16)
-b.beam((47.6,9.87),(62.0,9.87),.22,.96,1.16,16,16)
-# Farm work area: timber trough with a dark earthen inset and a compact
-# stool/bench, outside the crop beds and accessible from the open side.
-b.box(63.0,-2.8,66.0,-.9,0,.9,16,16)
-b.box(63.14,-2.66,65.86,-1.04,.9,1.15,29,29)
-b.box(63.02,-2.8,66.0,-2.58,.9,1.38,16,16)
-b.box(63.02,-1.13,66.0,-.91,.9,1.38,16,16)
+ # Leaf blades with folded central spine, double-sided and Native ink.
+ def blade(X,Y,Z,a,R,H,w):
+  vx,vy=math.cos(a),math.sin(a);nx,ny=-vy,vx
+  p=(X,Y,Z);q=(X+vx*R*.53+nx*w,Y+vy*R*.53+ny*w,Z+H*.80)
+  c=(X+vx*R*.61,Y+vy*R*.61,Z+H);r=(X+vx*R*.53-nx*w,Y+vy*R*.53-ny*w,Z+H*.80)
+  tip=(X+vx*R,Y+vy*R,Z+H*.42)
+  for pts in ((p,q,c),(p,c,r),(q,tip,c),(c,tip,r)):
+   uv=[(.12,.91),(.50,.16),(.88,.66)]
+   b.tri(28,pts,uv);b.tri(28,pts[::-1],uv[::-1])
+ for j,yy in enumerate((-1.2,1.7,4.6,7.45)):
+  X=x+1.85;Z=.43
+  if k==0:
+   # Broad rosettes of cabbage, each with five overlapping folded leaves.
+   crown(X,yy,Z+.2,.60,1.22,j*.8,28,.05,n=6,cap=False)
+   for m in range(5):blade(X,yy,Z,m*math.tau/5+j*.41,1.42,.88,.43)
+  elif k==1:
+   # Rows of tall climbing beans on rough timber stakes.
+   b.cyl(X,yy,.095,Z,3.25,29,29,5)
+   for m,a in enumerate((.2,2.4,4.6)):
+    blade(X,yy,1.00+m*.67,a+j*.22,.92,.72,.24)
+  else:
+   # Lower spiky herbs, alternating leaf directions and heights.
+   for m in range(4):blade(X,yy,Z,m*math.pi/2+j*.55,.82,1.40-.13*(m%2),.21)
+# Soil tiles occupy right half of new room-exclusive sand/soil atlas.
+# Underlying bed cap is fully hidden by the inset, so avoid remapping
+# it independently: explicit soil UV for every flat bed top.
+soil_end=len(b.t[12])
+def farm_rail(a,c):
+ for h in (.42,1.13):b.beam(a,c,.18,h-.14,h+.14,16,16)
+def farm_post(X,Y):
+ b.box(X-.20,Y-.20,X+.20,Y+.20,0,1.65,16,16)
+ b.cone(X,Y,.33,1.65,1.90,29,4)
+# The north/east fence defines a real garden enclosure; leave a clear gate
+# by the farmer and an unobstructed walking route to the beds.
+for X,Y in ((46.7,10.7),(53.0,10.7),(57.5,10.7),(65.8,10.7),(65.8,3.8),(65.8,-4.2),(46.7,4.0)):
+ farm_post(X,Y)
+for a,c in [((46.7,10.7),(53.0,10.7)),((57.5,10.7),(65.8,10.7)),((65.8,10.7),(65.8,3.8)),((65.8,3.8),(65.8,-4.2)),((46.7,4.0),(46.7,10.7))]:
+ farm_rail(a,c)
+# Real timber planting table / open trough with rim, visible inset instead
+# of a closed cube. The working side faces the garden entry.
+b.box(62.0,-2.8,64.9,-.9,.30,.78,16,16)
+for X in (62.32,64.58):
+ for Y in (-2.47,-1.22):b.box(X-.17,Y-.17,X+.17,Y+.17,0,.34,16,16)
+for Y in (-2.69,-1.0):b.box(62.0,Y-.11,64.9,Y+.11,.78,1.18,16,16)
+for X in (62.10,64.80):b.box(X-.10,-2.58,X+.10,-1.12,.78,1.18,16,16)
+# Earthen trough lining uses the same dark painted soil as the beds.
+b.quad(12,(62.24,-2.48,.81),(64.66,-2.48,.81),(64.66,-1.22,.81),(62.24,-1.22,.81),[(.54,.1),(.94,.1),(.94,.9),(.54,.9)])
+soil_end=len(b.t[12])
 # Native castle plank artwork, individual irregular boards and dark seams.
 # Solid platform collision and attached drawn planks using smith atlas.
 b.box(-51,47,-45,60,-.55,.36,16,26)
@@ -2843,6 +2884,11 @@ for k in range(40):
  # Explicitly welded sand-to-turf band; no random terrain triangles inside it.
  q=[lakept(1.12,k),lakept(1.23,k),lakept(1.23,k+1),lakept(1.12,k+1)]
  b.quad(12,*q,[(.02,.51),(.02,.99),(.98,.99),(.98,.51)])
+# Slot 12 texture atlas: left half keeps the existing exact sand/beach
+# painting, right half is reserved for explicit soil faces authored above.
+for i,tri0 in enumerate(b.t[12]):
+ if soil_start<=i<soil_end:continue
+ b.t[12][i]=[(v,b.ui((b.uv[u][0]/512,b.uv[u][1]/256))) for v,u in tri0]
 # Lake water native plane. Actual bowl geometry below the playable shoreline.
 wp=[tuple(lake_xy(1.04,i*2*math.pi/40)) for i in range(40)]
 for i,(x,y) in enumerate(wp):
@@ -2898,7 +2944,7 @@ stock={( -61*256,-20*256):(-28.5,-39),( -53*256,-20*256):(-28.5,-34.5),( -45*256
        (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(18.8,-40.1),(11228,-10098):(44.8,-30.5)}
 moved=set()
 # Relocate known original records with their buildings and garden.
-actor_moves={'CNKSMTH.RUN':(-52,-8),'CNKMARK.RUN':(-15,-41),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(51,48),'CNKGRDS.RUN':(50,-18),'CNKELF.RUN':(-28,35),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(6,38)}
+actor_moves={'CNKSMTH.RUN':(-49,-14),'CNKMARK.RUN':(-12,-43),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-44,19.5),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39)}
 for idx,obj in enumerate(room.groups[0]):
  key=tuple(obj.place[:2])
  if obj.name=='PSHOP.RUN' and obj.detail&15 in (1,2):

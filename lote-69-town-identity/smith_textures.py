@@ -345,7 +345,21 @@ for y in range(128):
   mix=max(0.,min(1.,(y/127-.16)*1.38+.09*math.sin(x*.11+y*.18)+rng.uniform(-.13,.13)))
   sand=im.getpixel((x,y));grass=lawn.getpixel((x,y))
   out.putpixel((x,128+y),tuple(round(a*(1-mix)+b*mix) for a,b in zip(sand,grass)))
-out.save(P/"KZSAND00.JPG",quality=96,subsampling=0)
+# The original sand/shoreline stays unchanged in the left tile.
+# A second painted tile depicts dark fertile soil with hand-drawn ridges
+# and small clumps, exclusively sampled on the raised kitchen garden beds.
+soil=Image.new('RGB',(256,256),(99,66,43));sd=ImageDraw.Draw(soil);rr=random.Random(120)
+for j in range(8):
+ x=16+j*32
+ pts=[(x+int(3.8*math.sin(y*.045+j*.7)),y) for y in range(0,256,3)]
+ sd.line(pts,fill=(64,43,30),width=6)
+ sd.line([(X+7,Y) for X,Y in pts],fill=(131,91,57),width=9)
+ sd.line([(X+10,Y) for X,Y in pts],fill=(151,108,71),width=2)
+for k in range(350):
+ x=rr.randrange(256);y=rr.randrange(256);r=rr.choice((1,2,3))
+ sd.ellipse((x-r,y-r*.65,x+r,y+r*.65),fill=color((109,77,49),rr.randint(-25,20)))
+atlas=Image.new('RGB',(512,256));atlas.paste(out,(0,0));atlas.paste(soil,(256,0))
+atlas.save(P/"KZSAND00.JPG",quality=96,subsampling=0)
 
 # Cartoony wooded surfaces, unique to new city trees and shrubs.
 # Strong dark ink, warm highlights and different conifer/deciduous detail.

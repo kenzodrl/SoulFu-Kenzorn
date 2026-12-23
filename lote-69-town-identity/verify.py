@@ -33,8 +33,8 @@ def check_stock(old,new,allow):
     target=(-11550,-3180,2214) if t.detail&15==1 else (7680,-7398,2214)
     assert t.raw==u.raw and t.detail==u.detail and t.team==u.team and t.facing==u.facing
     assert tuple(u.place)==target,(t.place,u.place,target)
-   elif allow and t.name in {'CNKSMTH.RUN':(-52,-8),'CNKMARK.RUN':(-15,-41),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(51,48),'CNKGRDS.RUN':(50,-18),'CNKELF.RUN':(-28,35),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(6,38)}:
-    x,y={'CNKSMTH.RUN':(-52,-8),'CNKMARK.RUN':(-15,-41),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(51,48),'CNKGRDS.RUN':(50,-18),'CNKELF.RUN':(-28,35),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(6,38)}[t.name]
+   elif allow and t.name in {'CNKSMTH.RUN':(-49,-14),'CNKMARK.RUN':(-12,-43),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-44,19.5),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39)}:
+    x,y={'CNKSMTH.RUN':(-49,-14),'CNKMARK.RUN':(-12,-43),'CNKFARM.RUN':(55,12),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-44,19.5),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39)}[t.name]
     assert t.raw==u.raw and t.detail==u.detail and t.team==u.team and t.facing==u.facing
     assert tuple(u.place)==(x*256,y*256,t.place[2]),(t.place,u.place)
    else:assert t.pack()==u.pack(),(t.name,t.place,u.place)
