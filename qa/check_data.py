@@ -100,8 +100,16 @@ bear_script=(data/"CPLAYER.RUN").read_bytes()
 assert b"FILE:KZBEAR.RGB" in bear_script
 assert b"=KZBEAR.RGB" not in bear_script and b"-KZBEAR.RGB" not in bear_script
 bear_atlas=(data/"KZBEAR.PCX").read_bytes()
-assert bear_atlas[8:12]==bytes([63,0,63,0]) and bear_atlas[-769]==12
-assert hashlib.sha256(bear_atlas).hexdigest()==bear_payload["KZBEAR.PCX"]["after"]
+# Jewellery expands the former 64x64 atlas to 128x64 without reducing
+# the original texels. Require format, expected dimensions, and exact new
+# approved payload hash, with provenance to the previous bear atlas.
+assert bear_atlas[0]==10 and bear_atlas[8:12]==bytes([127,0,63,0]) and bear_atlas[-769]==12
+assert guardian_payload["KZBEAR.PCX"]["before"]==bear_payload["KZBEAR.PCX"]["after"]
+assert hashlib.sha256(bear_atlas).hexdigest()==guardian_payload["KZBEAR.PCX"]["after"]
+for name in ("KZWLFUR.PCX","KZSPBARK.PCX","KZBTSLAT.PCX","KZDRJADE.PCX"):
+    atlas=(data/name).read_bytes()
+    assert atlas[0]==10 and atlas[8:12]==bytes([127,0,63,0]) and atlas[-769]==12, name
+    assert hashlib.sha256(atlas).hexdigest()==guardian_payload[name]["after"],name
 assert not (data/"=KZBEAR.PCX").exists()
 
 # Wildshape wheel symbols use the same indexed size, keyed transparency and stock focus/lock system.
