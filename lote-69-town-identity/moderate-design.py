@@ -298,7 +298,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   A=(ux1-ux0)/2;C=(ux1+ux0)/2;H=9.0
   xx=[ux0-1.15,ux0,ux0+A*.27,ux0+A*.60,C+.38,ux1-A*.59,ux1-A*.27,ux1,ux1+1.10]
   zz=[upper-.42,upper,upper+H*.13,upper+H*.42,upper+H,upper+H*.57,upper+H*.16,upper,upper-.40]
-  ddx0=C+2.12;ddx1=C+5.90;ddy0=1.65;ddy1=7.1
+  ddx0=C+3.08;ddx1=C+5.48;ddy0=2.25;ddy1=6.25
   srcx=xx[:];srcz=zz[:]
   xx=sorted(set(xx+[ddx0,ddx1]));zz=list(np.interp(xx,srcx,srcz))
   def roofpt(i,y):
@@ -361,46 +361,97 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    quad(23,*q);quad(3,*[(u,v,z-.12) for u,v,z in q[::-1]])
    a=(dc+sg*dw,dY1+.025,6.75);c=(dc,dY1+.025,8.28)
    p=[a,c,(c[0],c[1],c[2]-.23),(a[0],a[1],a[2]-.23)];inkface(p);inkface(p[::-1])
-  # A single coherent slate roof (no floating ridge tiles). The dormer is
-  # built into an actual rectangular hole in the main roof, with the rear
-  # profile sharing native roof vertices and enclosed side cheeks.
-  cy=(ddy0+ddy1)/2;px=ddx1
-  i0=xx.index(ddx0);i1=xx.index(ddx1)
-  FRONT=[roofpt(i1,Y) for Y in (ddy0,cy,ddy1)];BACK=[roofpt(i0,Y) for Y in (ddy0,cy,ddy1)]
-  floorZ=max(FRONT[0][2],FRONT[2][2])+.02
-  eaveZ=floorZ+3.65;peakZ=eaveZ+2.36
-  top=[(px,ddy0,eaveZ),(px,cy,peakZ),(px,ddy1,eaveZ)]
-  # Face and actual opening wall cheeks, all boundaries exact.
-  # +X is the visible outward plane; close both windings to guarantee
-  # that neither an exterior nor interior camera can see through a dormer.
-  quad(3,FRONT[0],FRONT[2],top[2],top[0])
-  quad(3,FRONT[2],FRONT[0],top[0],top[2])
-  poly(3,[top[0],top[2],top[1]])
-  poly(3,[top[2],top[0],top[1]])
+  # Rebuilt miniature dormer: a proper small half-timbered gabled
+  # roof, solid plaster cheeks, roof-aligned base and a hand-framed window.
+  # The opening is cut in the main roof grid; no overlapping tile panels.
+  cy=(ddy0+ddy1)/2;px=ddx1;ix0=xx.index(ddx0);ix1=xx.index(ddx1)
+  FRONT=[roofpt(ix1,Y) for Y in (ddy0,cy,ddy1)]
+  BACK=[roofpt(ix0,Y) for Y in (ddy0,cy,ddy1)]
+  frontfloor=max(pt[2] for pt in FRONT)
+  rearfloor=max(pt[2] for pt in BACK)
+  frontE=frontfloor+3.05;rearE=max(rearfloor+.72,frontE+.12)
+  peakFront=frontE+1.52;peakRear=rearE+1.48
+  FT=[(px,ddy0,frontE),(px,cy,peakFront),(px,ddy1,frontE)]
+  BT=[(ddx0,ddy0,rearE),(ddx0,cy,peakRear),(ddx0,ddy1,rearE)]
+  # White original SoulFu plaster source, sampled inside its original atlas.
+  plasterUV=[(.12,.98),(.38,.98),(.38,.71),(.12,.71)]
+  def plaster(pts):
+   b.quad(9,*[t(*p) for p in pts],plasterUV);b.quad(9,*[t(*p) for p in pts[::-1]],plasterUV[::-1])
+  def plastertri(pts):
+   pp=[t(*p) for p in pts];uv=[(.12,.95),(.38,.95),(.25,.73)]
+   b.tri(9,pp,uv);b.tri(9,pp[::-1],uv[::-1])
+  # Front and rear cheeks, exact top/bottom four vertices plus solid gables.
+  plaster([FRONT[0],FRONT[2],FT[2],FT[0]])
+  plaster([BACK[2],BACK[0],BT[0],BT[2]])
+  plastertri([FT[0],FT[2],FT[1]]);plastertri([BT[2],BT[0],BT[1]])
+  for k in (0,2):plaster([BACK[k],FRONT[k],FT[k],BT[k]])
+  # Compact, slightly bell-curved tiled dormer roof. Real eaves and a
+  # narrow fascia wrap the four edges, so it reads as a miniature roof.
+  half=(ddy1-ddy0)/2;ry=[ddy0-.24,ddy0,cy-half*.43,cy,cy+half*.43,ddy1,ddy1+.24]
+  def dz(y,e,p):
+   d=abs(y-cy)/half
+   if d>1:return e-.12*(d-1)/(.24/half)
+   return e+(p-e)*(1-d)**1.07
+  def dr(x,y):
+   f=(x-ddx0)/(px-ddx0)
+   z=dz(y,rearE,peakRear)*(1-f)+dz(y,frontE,peakFront)*f
+   return (x,y,z)
+  xs=[ddx0-.20,ddx0,px,px+.32]
+  for X0,X1 in zip(xs,xs[1:]):
+   for Y0,Y1 in zip(ry,ry[1:]):
+    q=[dr(X0,Y0),dr(X1,Y0),dr(X1,Y1),dr(X0,Y1)]
+    uv=[((X0-ddx0)/4.5,(Y0-ddy0)/4.5),((X1-ddx0)/4.5,(Y0-ddy0)/4.5),((X1-ddx0)/4.5,(Y1-ddy0)/4.5),((X0-ddx0)/4.5,(Y1-ddy0)/4.5)]
+    b.quad(23,*[t(*p) for p in q],uv)
+    if X0<ddx0 or X1>px or Y0<ddy0 or Y1>ddy1:
+     under=[(u,v,z-.09) for u,v,z in q];quad(3,*under);quad(3,*under[::-1])
+  for X in xs[::3]:
+   for Y0,Y1 in zip(ry,ry[1:]):
+    p,q=dr(X,Y0),dr(X,Y1)
+    face=[p,q,(q[0],q[1],q[2]-.18),(p[0],p[1],p[2]-.18)]
+    inkface(face);inkface(face[::-1])
+  for Y in (ry[0],ry[-1]):
+   for X0,X1 in zip(xs,xs[1:]):
+    p,q=dr(X0,Y),dr(X1,Y);face=[p,q,(q[0],q[1],q[2]-.18),(p[0],p[1],p[2]-.18)]
+    inkface(face);inkface(face[::-1])
+  # Structural oak: corner uprights, bottom and top rails, two diagonal
+  # rafters and side braces. No broad flat wood cladding: wood is structural.
+  def trim3(P,Q,width=.22):
+   p=np.array(P,float);q=np.array(Q,float);axis=q-p;L=np.linalg.norm(axis);axis/=L
+   normal=np.cross(axis,np.array([0.,0.,1.]))
+   if np.linalg.norm(normal)<.01:normal=np.array([1.,0.,0.])
+   else:normal/=np.linalg.norm(normal)
+   v=np.cross(axis,normal);R=width/2
+   ring=[normal*R+v*R,-normal*R+v*R,-normal*R-v*R,normal*R-v*R]
+   for k in range(4):
+    j=(k+1)%4
+    u=[tuple(p+ring[k]),tuple(q+ring[k]),tuple(q+ring[j]),tuple(p+ring[j])]
+    b.quad(3,*[t(*p0) for p0 in u],[(.22,.07),(.22,.96),(.78,.96),(.78,.07)])
+   for u0 in (p,q):
+    u=[tuple(u0+v0) for v0 in ring];quad(3,*u);quad(3,*u[::-1])
+  for V,W in [(FRONT,FT),(BACK,BT)]:
+   for k in (0,2):trim3(V[k],W[k],.29)
+   trim3(V[0],V[2],.28);trim3(W[0],W[2],.28)
+   trim3(W[0],W[1],.31);trim3(W[1],W[2],.31)
   for k in (0,2):
-   q=[FRONT[k],BACK[k],top[k],top[k]]
-   poly(3,[FRONT[k],BACK[k],top[k]]);poly(3,[top[k],BACK[k],FRONT[k]])
-  for k in (0,1):
-   q=[BACK[k],top[k],top[k+1],BACK[k+1]]
-   b.quad(23,*[t(*p) for p in q],[(0,0),(1,0),(1,1),(0,1)])
-   quad(23,*q[::-1])
-  # Arched cartoon window sits in the front face and has a thick native ink
-  # surround, a beveled wooden frame, clear mullion and deep blue glass.
-  wz0=floorZ+.50;wz1=floorZ+2.68;R=1.12
-  def archpoints(X,rr,z0,z1):
-   return [(X,cy-rr,z0),(X,cy+rr,z0),(X,cy+rr,z1-.70),
-           (X,cy+rr*.68,z1-.22),(X,cy,z1+.13),(X,cy-rr*.68,z1-.22),(X,cy-rr,z1-.70)]
-  def fillpoly(pts,slot,uv=None):
+   trim3(BACK[k],FRONT[k],.22);trim3(BT[k],FT[k],.27)
+   trim3(BACK[k],FT[k],.21)
+  # A rounded-arched, dark blue SoulFu window with a chunky inset frame,
+  # visible mullion and a wooden sill. Its ornament stays within plaster.
+  wz0=frontfloor+.49;wz1=frontE-.40;R=1.01
+  def arched(X,rr,z0,z1):
+   spring=z1-.73
+   return [(X,cy-rr,z0),(X,cy+rr,z0),(X,cy+rr,spring)]+[(X,cy+rr*math.cos(k*math.pi/8),spring+.73*math.sin(k*math.pi/8)) for k in range(1,9)]
+  def fill(pts,slot,uv=None):
    for j in range(1,len(pts)-1):
     pp=[t(*pts[k]) for k in (0,j,j+1)]
     if uv is None:b.tri(slot,pp);b.tri(slot,pp[::-1])
     else:b.tri(slot,pp,[uv]*3);b.tri(slot,pp[::-1],[uv]*3)
-  fillpoly(archpoints(px+.12,R+.18,wz0-.14,wz1+.12),3,ink)
-  fillpoly(archpoints(px+.16,R,wz0,wz1),3)
-  fillpoly(archpoints(px+.19,R-.28,wz0+.27,wz1-.28),17)
-  boxloc(px+.1,cy-.13,px+.24,cy+.13,wz0+.23,wz1-.20,3,3)
-  boxloc(px+.1,cy-R+.22,px+.24,cy+R-.22,wz0+1.24,wz0+1.44,3,3)
-  boxloc(px-.12,cy-R-.20,px+.34,cy+R+.20,wz0-.19,wz0+.03,3,3)
+  outer=arched(px+.07,R+.16,wz0-.15,wz1+.14);fill(outer,3,ink)
+  frame=arched(px+.105,R,wz0,wz1);fill(frame,3)
+  glass=arched(px+.144,R-.27,wz0+.24,wz1-.25);fill(glass,17)
+  trim3((px+.18,cy,wz0+.19),(px+.18,cy,wz1-.21),.15)
+  trim3((px+.18,cy-R+.25,wz0+.99),(px+.18,cy+R-.25,wz0+.99),.15)
+  boxloc(px-.12,cy-R-.22,px+.24,cy+R+.22,wz0-.18,wz0+.03,3,3)
   # Exterior smithing wing under a LOWER attached canopy. Visible forge,
   # timber posts, work table, anvil, sword rack and black coal aperture.
   wx0=ux1-.35;wx1=14.4;wy0=-9.8;wy1=9.5;eave=8.8;ridge=11.7
