@@ -88,7 +88,7 @@ def tex(slot,name,flags=None):
  if flags is not None:room.flags[slot]=flags
 F=srf.FLAGS
 room.flags[1]|=F['NODRAW'];room.flags[2]|=F['NODRAW']
-tex(4,'MPWL03A',0);tex(5,'MPWL03A',0);tex(6,'MPWL03A',0)
+tex(4,'KZWALL02',0);tex(5,'KZWALL02',0);tex(6,'MPWL03A',0)
 tex(7,'MPFL07A',F['FLOORTEX']|F['NOLINE']);tex(8,'LAWN',F['FLOORTEX']|F['NOLINE']|F['SMOOTH'])
 tex(10,'KZPAVING',F['FLOORTEX']|F['NOLINE']);tex(12,'KZSAND00',F['FLOORTEX']|F['NOLINE'])
 # The original house texture contains the classic black doorway. Sample its
@@ -107,7 +107,7 @@ tex(15,'KZTREE2',F['NOHEIGHT']);tex(16,'MPBR05A',0)
 tex(17,'KZWINDOW',F['NOHEIGHT']|F['NOLINE']);tex(18,'KZPLAST',0)
 tex(19,'KZROOF1',F['NOHEIGHT']);tex(20,'KZROOF2',F['NOHEIGHT'])
 tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(22,'KZBANNER',F['NOHEIGHT']|F['NOLINE']);tex(28,'KZLEAF2',F['NOHEIGHT']);tex(23,'MPFL09A',F['NOSHADOW'])
-tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL03A',F['NOHEIGHT']|F['NOSHADOW'])
+tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'KZWALL02',F['NOHEIGHT']|F['NOSHADOW'])
 tex(26,'MPBR05A',F['FLOORTEX']|F['NOLINE']);tex(27,'KZPLAZA0',F['FLOORTEX']|F['NOLINE']);tex(29,'KZBARK2',F['NOHEIGHT'])
 # Site plan: polygon, streets and a sculpted lake in the north-west.
 plaza=np.array([0.,0.]);lake=np.array([-48.,66.]);lr=np.array([17.,16.6])
@@ -2527,15 +2527,16 @@ for i,high,r in [(3,21,4.3),(7,22,5.1)]:
  # top upward regardless of gate's reversed local frame, and raise the
  # exterior deck above the decorative terrain ring, never altering exits.
  tex(13,'KZPAVING',F['NOHEIGHT']|F['NOLINE']|F['FLOORTEX']|F['NOSHADOW'])
- for z0,z1,yy0,yy1 in [(1.62,1.68,0,5),(1.68,2.35,5,10),(2.35,2.35,10,24),(2.35,2.35,24,37)]:
+ for z0,z1,yy0,yy1 in [(1.68375,1.68,0,5),(1.68,2.35,5,10),(2.35,2.35,10,24),(2.35,2.35,24,37)]:
   q=[local(-5.8,yy0,z0),local(5.8,yy0,z0),local(5.8,yy1,z1),local(-5.8,yy1,z1)]
   if area([r[:2] for r in q])<0:q.reverse()
   b.quad(13,*q,[(float((np.array(r[:2])-centre)@outward)/12,float((np.array(r[:2])-centre)@t)/12) for r in q])
  # Extend the same oriented paving from the existing inner road over the gate threshold.
  for ya,yb in [(-10,-7),(-7,-4),(-4,-1),(-1,0)]:
   pts=[]
-  for X,Y in [(-5.,ya),(5.,ya),(5.,yb),(-5.,yb)]:
-   px,py,_=local(X,Y,0);pts.append((px,py,zground(px,py)+.09))
+  for sg,Y in [(-1.,ya),(1.,ya),(1.,yb),(-1.,yb)]:
+   X=sg*(5.+.8*max(0.,1.+Y/7.))
+   px,py,_=local(X,Y,0);pts.append((px,py,(1.68375 if Y==0 else zground(px,py)+.09)))
   if area([r[:2] for r in pts])<0:pts.reverse()
   b.quad(13,*pts,[(float((np.array(r[:2])-centre)@outward)/12,float((np.array(r[:2])-centre)@t)/12) for r in pts])
  if i==7:
@@ -2649,6 +2650,26 @@ def broadleaf(x,y,scale):
  for ox,oy,h,r,hh in [(-1.7,.3,5.5,3.15,3.4),(1.6,.8,6.3,3.25,3.7),(lean,-.8,8.0,3.7,4.1)]:
   crown(x+ox*scale,y+oy*scale,z+h*scale,r*scale,hh*scale,seed+ox,28,lean*.4*scale)
 for x,y,s in [(-75,50,1.1),(-72,70,.8),(-18,80,1.1),(-69,-8,.9),(-48,-66,1.2),(-23,-34,.8),(17,-24,.8),(70,22,1),(70,14,1.2),(34,80,.9),(-80,14,.85),(-35,81,.8),(-30,40,.85),(-69,45,.85),(-78,-48,1.0),(98,57,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
+# Designed green pockets: low scalloped hedges and clustered shrubs mark
+# quiet areas away from merchant entrances and the central movement aisle.
+# Each patch has one clear edge towards the neighboring street; no props
+# are scattered arbitrarily down the roads.
+def park_shrub(x,y,size,seed):
+ Z=zground(x,y)
+ crown(x,y,Z+.12,size,1.15*size,seed,28,.17*size)
+# West garden between the retail plots; northern inn-side garden; southern
+# green courtyard against the wall and a grove by the eastern farm.
+for x,y,sz in [(-58,-3,1.65),(-61,1,1.45),(-65,4,1.72),
+               (-26,73,1.5),(-22,77,1.32),
+               (8,-68,1.42),(12,-71,1.35),
+               (67,11,1.45),(69,6,1.3)]:
+ park_shrub(x,y,sz,x*.15+y*.21)
+# A short garden rest area near the lake, with a native wooden bench:
+# placed beside, not across, the footpath.
+bx,by=-35,43;zz=zground(bx,by)
+for dy in (-1.65,1.65):b.box(bx-.42,by+dy-.32,bx+.42,by+dy+.32,zz,zz+.76,4,5)
+b.box(bx-.80,by-2.2,bx+.80,by+2.2,zz+.76,zz+1.06,16,16)
+b.box(bx+.53,by-2.2,bx+.82,by+2.2,zz+1.06,zz+2.0,16,16)
 # Productive garden in the empty eastern quadrant between the two gates.
 # Three aligned raised beds, a perimeter path and short timber fence.
 for k in range(3):
@@ -2659,6 +2680,12 @@ for k in range(3):
  for Y in (-2.86,8.86):b.box(x,Y-.15,x+3.7,Y+.15,.38,.60,16,16)
  for yy in (0.,3.5,7.):
   b.cone(x+1.8,yy,.95,.38,2.0,15,6)
+# Productive enclosure: short timber fence on the far side of the three
+# tilled plots, with open entrance from the main avenue.
+for X in (47.6,53.0,58.4,62.0):
+ b.box(X-.18,9.7,X+.18,10.05,0,1.40,16,16)
+b.beam((47.6,9.87),(62.0,9.87),.22,.32,.54,16,16)
+b.beam((47.6,9.87),(62.0,9.87),.22,.96,1.16,16,16)
 # Native castle plank artwork, individual irregular boards and dark seams.
 # Solid platform collision and attached drawn planks using smith atlas.
 b.box(-51,47,-45,60,-.55,.36,16,26)
@@ -2764,6 +2791,23 @@ for ids in tri.simplices:
   k=min(range(len(paths)),key=lambda i:distseg(mid,*paths[i]));A,C=paths[k];v=C-A;v=v/np.linalg.norm(v);n=np.array([-v[1],v[0]])
   b.tri(slot,pts,[(float((np.array([x,y])-A)@v)/12,float((np.array([x,y])-A)@n)/12) for x,y,z in pts])
  else:b.tri(slot,pts)
+# Clean curb edging follows each straight street, clipped near junctions,
+# plaza and shoreline. Low visible band only; height change is negligible.
+for k,(A,C) in enumerate(paths):
+ v=C-A;L=np.linalg.norm(v);v=v/L;n=np.array([-v[1],v[0]])
+ steps=max(1,int(L/4))
+ for z0 in range(steps):
+  for side in (-1,1):
+   P=A+v*(L*(z0+.5)/steps)+n*side*(pathwidth(k)+.20)
+   if abs(P[0])<22.6 and abs(P[1])<17.6:continue
+   if lake_radius(P)<1.27 or not inside(P,boundary):continue
+   if any(j!=k and distseg(P,a,c)<pathwidth(j)+.45 for j,(a,c) in enumerate(paths)):continue
+   q=[]
+   for frac,w in [(z0/steps,pathwidth(k)-.05),((z0+1)/steps,pathwidth(k)-.05),((z0+1)/steps,pathwidth(k)+.48),(z0/steps,pathwidth(k)+.48)]:
+    x,y=A+v*(L*frac)+n*side*w;q.append((x,y,zground(x,y)+.045))
+   if not all(inside(p[:2],boundary) and lake_radius(p[:2])>1.23 for p in q):continue
+   if area([p[:2] for p in q])<0:q.reverse()
+   b.quad(7,*q,[(p[0]/12,p[1]/12) for p in q])
 # Lake bowl is built from concentric matching shore profiles, rather
 # than irregular ground triangulation cutting across the waterline.
 print('Lake beach wall centreline clearance',min(distseg(lake_xy(1.23,k*math.tau/80),boundary[i-1],p) for i,p in enumerate(boundary) for k in range(80)))

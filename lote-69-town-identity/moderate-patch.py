@@ -46,7 +46,7 @@ print('PASS exact original gate spans and wall flags; only non-gate boundary res
 assert old.head==cur.head
 from sfpipe import textures,ddd
 import numpy as np
-assets={n+'.JPG':(Path(new).parent/'smith-textures'/(n+'.JPG')).read_bytes() for n in ('KZSMBASE','KZSMFORG','KZSMROOF','KZSMWOOD','LITEKZGL','KZINNSGN','KZPAVING','KZPLAZA0','KZSAND00','KZTREE2','KZLEAF2','KZBARK2')}
+assets={n+'.JPG':(Path(new).parent/'smith-textures'/(n+'.JPG')).read_bytes() for n in ('KZSMBASE','KZSMFORG','KZSMROOF','KZSMWOOD','LITEKZGL','KZINNSGN','KZPAVING','KZPLAZA0','KZSAND00','KZTREE2','KZLEAF2','KZBARK2','KZWALL02')}
 for n,v in assets.items():
  assert n not in a and n not in b
  textures.decode(v,n)

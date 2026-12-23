@@ -365,3 +365,13 @@ for x,y in ((57,114),(148,45),(209,188)):
  d.ellipse((x-7,y-12,x+7,y+12),fill=(77,51,32),outline=(41,28,22),width=2)
  d.arc((x-4,y-7,x+4,y+7),0,290,fill=(159,113,62),width=2)
 grain(im,3,402);im.save(P/"KZBARK2.JPG",quality=96,subsampling=0)
+
+# Preserve original stone-brick drawing, but use warm slate/limestone
+# tones exclusive to the starting city; no global texture is replaced.
+raw=textures.decode(source.read("MPWL03A.JPG"),"MPWL03A.JPG").rgb
+import numpy as np
+lum=raw.astype(float)@np.array([.274,.562,.164])
+lo,hi=np.percentile(lum,[3,97]);v=np.clip((lum-lo)/max(1,hi-lo),0,1)**.94
+dark=np.array([55,51,46]);light=np.array([177,166,145])
+stone=np.uint8(np.clip(dark[None,None,:]*(1-v[:,:,None])+light[None,None,:]*v[:,:,None],0,255))
+Image.fromarray(stone).save(P/"KZWALL02.JPG",quality=97,subsampling=0)
