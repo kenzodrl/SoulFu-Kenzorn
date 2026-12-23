@@ -1,6 +1,6 @@
 """Check the extracted file actually shipped to Windows."""
 from pathlib import Path
-import sys
+import sys, json, hashlib
 
 data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
@@ -12,14 +12,14 @@ assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=
 assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
-assert len(list(data.glob('*.DDD'))) == 283
+assert len(list(data.glob('*.DDD'))) == 289
 assert len(list(data.glob('KZ*.JPG'))) == 20
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 276 script pairs, 20 menu tiles, 146 rooms, 283 models')
+print(f'Kenzorn {version}: 276 script pairs, 20 menu tiles, 146 rooms, 289 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -81,15 +81,42 @@ for model in ("KZDWOLF","KZDSPID","KZDBEAR","KZDBAT","KZDDRACO"):
     assert (data/(model+".DDD")).is_file() and (model+".RDY").encode() in (data/"CPLAYER.RUN").read_bytes()
 
 bear=(data/"KZDBEAR.DDD").read_bytes()
-assert int.from_bytes(bear[12:14],"big")>700
+# The former >700 vertex check described the discarded Meshy sculpt.
+# The heroic low-poly Bear has 576 vertices; demand its exact
+# reviewed bytes as well as the native rig/frame identity.
+bear_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-55-bear-polish/payload.json').read_text())
+assert int.from_bytes(bear[12:14],"big")==576
+assert int.from_bytes(bear[6:8],"big")==342 and bear[5]==1
+assert int.from_bytes(bear[16:18],"big")==30 and int.from_bytes(bear[18:20],"big")==22
+guardian_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-56-druid-guardian/payload.json').read_text())
+strike_payload=json.loads((Path(__file__).resolve().parent.parent/'lote-65-bear-strike/payload.json').read_text())
+assert strike_payload['before']==guardian_payload['KZDBEAR.DDD']['after']
+assert hashlib.sha256(bear).hexdigest()==strike_payload['after']
+for asset,meta in guardian_payload.items():
+    assert hashlib.sha256((data/asset).read_bytes()).hexdigest()==(strike_payload['after'] if asset=='KZDBEAR.DDD' else meta['after']),asset
+    token=asset[:-3]+('RDY' if asset.endswith('.DDD') else 'RGB')
+    assert token.encode() in (data/'CPLAYER.RUN').read_bytes(),asset
 # The native renderer treats "=" and "-" textures as color-keyed sprites.
 # Bear fur uses the top-left palette swatch on solid triangles, not as a key.
 bear_script=(data/"CPLAYER.RUN").read_bytes()
 assert b"FILE:KZBEAR.RGB" in bear_script
 assert b"=KZBEAR.RGB" not in bear_script and b"-KZBEAR.RGB" not in bear_script
 bear_atlas=(data/"KZBEAR.PCX").read_bytes()
-assert bear_atlas[8:12]==bytes([63,0,63,0]) and bear_atlas[-769]==12
+# Jewellery expands the former 64x64 atlas to 128x64 without reducing
+# the original texels. Require format, expected dimensions, and exact new
+# approved payload hash, with provenance to the previous bear atlas.
+assert bear_atlas[0]==10 and bear_atlas[8:12]==bytes([127,0,63,0]) and bear_atlas[-769]==12
+assert guardian_payload["KZBEAR.PCX"]["before"]==bear_payload["KZBEAR.PCX"]["after"]
+assert hashlib.sha256(bear_atlas).hexdigest()==guardian_payload["KZBEAR.PCX"]["after"]
+for name in ("KZWLFUR.PCX","KZSPBARK.PCX","KZBTSLAT.PCX","KZDRJADE.PCX","KZJEWEL.PCX"):
+    atlas=(data/name).read_bytes()
+    assert atlas[0]==10 and atlas[8:12]==bytes([63,0,63,0]) and atlas[-769]==12, name
+    assert hashlib.sha256(atlas).hexdigest()==guardian_payload[name]["after"],name
 assert not (data/"=KZBEAR.PCX").exists()
+
+for name in ("KZWLJWL","KZSPJWL","KZBTJWL","KZDRJWL"):
+    jewel=(data/(name+".DDD")).read_bytes()
+    assert int.from_bytes(jewel[12:14],"big")==25 and int.from_bytes(jewel[6:8],"big")==1, name
 
 # Wildshape wheel symbols use the same indexed size, keyed transparency and stock focus/lock system.
 for sym in ("=KDWWOLF","=KDWSPID","=KDWBEAR","=KDWBAT","=KDWDRAC"):
@@ -118,3 +145,8 @@ for name in ("=KAFIRE1","=KAFIRE2","=KSFIRE1","=KSFIRE2"):
 loot=(data/"RANDITEM.DAT").read_bytes()
 for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
     assert all(x in loot[(tier-1)*32:tier*32-4] for x in items)
+
+
+# Exclude all experimental city content: exact pre-population room preserved.
+assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='7cf02aa5fcd90faa949f34b7db908d99c7b3e419d0aa7fb06fbf846baed96183'
+assert 'CVILLAGE' not in src and not (data/'KZAPRON.DDD').exists()

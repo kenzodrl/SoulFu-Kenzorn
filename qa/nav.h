@@ -25,10 +25,12 @@
 //   item:P+SLOT, bag:P:ID (copies held), set bag:P ID (fills the bag),
 //   aim (enchantment cursor), note:P:N (KZBAG notes), hero:P+OFFSET, down:P:B, act:P (action), bind:P:B, type:P, menu:P, config:N (byte), moved:P, hold, state:P, $name
 #include <ctype.h>
+#include "split.h"
 
 static struct { char name[16]; int value; } qa_nav_var[32];
 static int qa_nav_line, qa_nav_vars;
 static float qa_nav_from[MAX_LOCAL_PLAYER][2];
+static float qa_split_from(int p, int axis) { return qa_nav_from[p][axis]; }
 static FILE *qa_nav_log;
 static SDL_JoystickID qa_nav_id[8];
 
@@ -72,6 +74,7 @@ static int qa_nav_term(const char *t) {
     char name[24];
     if(isdigit((unsigned char)*t) || *t=='-') return (int)strtol(t,NULL,0);
     if(*t=='$') { for(int i=0;i<qa_nav_vars;i++) if(!strcmp(qa_nav_var[i].name,t+1)) return qa_nav_var[i].value; qa_nav_fail("unknown name",t); }
+    if(qa_split_term(t,&a)) return a;
     if(!strcmp(t,"play")) return play_game_active;
     if(!strcmp(t,"pause")) return pause_active;
     if(!strcmp(t,"modal")) return kz_nav.modal!=NULL;
@@ -84,6 +87,20 @@ static int qa_nav_term(const char *t) {
     if(!strcmp(t,"pick")) return kz_nav.list_pick;
     if(!strcmp(t,"room")) return map_current_room;
     if(!strcmp(t,"wide")) return (int)virtual_x;
+    if(!strcmp(t,"druid-shadow-assets")) return qa_druid_shadow_assets();
+    if(sscanf(t,"shadow-flight:%d",&a)==1) { unsigned char *h=qa_nav_hero(a); return h && kz_druid_in_flight(h); }
+    if(!strcmp(t,"menu-centered")) {
+        unsigned char *w=qa_nav_window("WMAIN",0);
+        float xy[2]; if(!w) return 0; memcpy(xy,w,sizeof xy);
+        return fabsf(xy[0]*2.0f-virtual_x)<1.f && fabsf(xy[1]*2.0f-virtual_y)<1.f;
+    }
+    if(!strcmp(t,"whole-viewport")) {
+        GLint v[4]; glGetIntegerv(GL_VIEWPORT,v);
+        return v[0]==0 && v[1]==0 && v[2]==screen_x && v[3]==screen_y &&
+               !glIsEnabled(GL_SCISSOR_TEST) &&
+               fabsf(virtual_y-300.f)<.01f &&
+               fabsf(virtual_x-screen_x*300.f/screen_y)<.01f;
+    }
     if(!strcmp(t,"aim")) return enchant_cursor_active;
     if(sscanf(t,"note:%d:%d",&a,&b)==2) return kz_nav.note[a&3][b&15];
     if(sscanf(t,"config:%d",&a)==1) {
@@ -228,7 +245,7 @@ static void qa_nav(void) {
         if(!qa_nav_log || !script) exit(91);
     }
     if(wait>0) { wait--; return; }
-    if((int)(SDL_GetTicks()-rest_until)<0) return;
+    if(!qa_lockstep() && (int)(SDL_GetTicks()-rest_until)<0) return;
     for(int steps=0;steps<200;steps++) {
         if(!have) {
             if(!fgets(line,sizeof line,script)) {
@@ -294,7 +311,20 @@ static void qa_nav(void) {
         }
         if(!strcmp(word,"set")) {
             char name[24]; int p;
-            if(sscanf(a,"hero:%d+%d",&p,&y)==2 && qa_nav_hero(p)) qa_nav_hero(p)[y]=qa_nav_term(b);
+            if(sscanf(a,"shadowfly:%d",&p)==1 && qa_nav_hero(p)) {
+                unsigned id=local_player_character[p&3];
+                unsigned char* h=qa_nav_hero(p);
+                if(!!kz_druid_in_flight(h)!=!!qa_nav_term(b))
+                    if(!kz_druid_button(id,BUTTON_PRESS,2)) qa_nav_fail("flight toggle",line);
+            }
+            else if(sscanf(a,"shadowform:%d",&p)==1 && qa_nav_hero(p)) {
+                unsigned id=local_player_character[p&3];
+                unsigned char* h=qa_nav_hero(p);
+                h[204]=8; h[86]=50;
+                kz_druid_form(id,qa_nav_term(b));
+                if(h[218]!=qa_nav_term(b)) qa_nav_fail("shape transition",line);
+            }
+            else if(sscanf(a,"hero:%d+%d",&p,&y)==2 && qa_nav_hero(p)) qa_nav_hero(p)[y]=qa_nav_term(b);
             else if(sscanf(a,"herow:%d+%d",&p,&y)==2 && qa_nav_hero(p)) { unsigned short v=qa_nav_term(b); memcpy(qa_nav_hero(p)+y,&v,2); }
             else if(sscanf(a,"item:%d+%d",&p,&y)==2 && qa_nav_hero(p)) kz_item_set(qa_nav_hero(p),y,qa_nav_term(b));
             else if(sscanf(a,"bag:%d",&p)==1 && qa_nav_hero(p)) for(int i=224;i<240;i++) kz_item_set(qa_nav_hero(p),i,qa_nav_term(b));
@@ -380,6 +410,7 @@ static void qa_nav(void) {
         // The game must close by itself now, with these two CONFIG.DAT bytes.
         if(!strcmp(word,"ends")) { atexit(qa_nav_ended); qa_nav_end[0]=atoi(a); qa_nav_end[1]=atoi(b); qa_nav_end[2]=SDL_GetTicks(); done=1; return; }
         if(!strcmp(word,"quit")) { fprintf(qa_nav_log,"COMPLETE\n"); fclose(qa_nav_log); quitgame=TRUE; exit(0); }
+        if(qa_split_command(word,rest)) continue;
         qa_nav_fail("unknown command",line);
     }
 }

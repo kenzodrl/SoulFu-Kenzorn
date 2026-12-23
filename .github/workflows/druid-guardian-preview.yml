@@ -1,0 +1,48 @@
+name: Druid guardian native preview
+on:
+  push:
+    branches: ['lote-30-fast-druid-guardian-lote56']
+    paths: ['lote-56-druid-guardian/**','lote-38-wildshape/apply.py','qa/check_data.py','.github/workflows/druid-guardian-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: tools/asset-pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native preview dependencies
+        run: bash setup.sh engine
+      - name: Build scoped preview from the patched source
+        run: python native/build.py ../../../guardian-build
+      - name: Validate all changed native assets and regenerate original baseline
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/guardian-results"
+          PYTHONPATH=. python ../../lote-56-druid-guardian/verify.py ../../../guardian-build/source-tree/datafile.sdf "$RUNNER_TEMP/guardian-audit"
+          cp "$RUNNER_TEMP/guardian-audit/verify.json" "$GITHUB_WORKSPACE/guardian-results/"
+      - name: Render all five Druid forms with matched cameras in actual engine
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../../../guardian-build/source-tree/sfpreview)"
+          for entry in '1 wolf' '2 spider' '3 bear' '4 bat' '5 draco'; do
+            set -- $entry
+            python sfassets.py preview CPLAYER "$GITHUB_WORKSPACE/guardian-results/$2" class_=8 byte_218=$1 --source ../../../guardian-build/source-tree/datafile.sdf --before "$RUNNER_TEMP/guardian-audit/before.sdf" --size 320 --motion walk --motion attack --motion jump
+          done
+      - name: Retain native evidence
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/guardian-results"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/guardian-results/COMMIT.txt"
+          cp ../../../guardian-build/build.log "$GITHUB_WORKSPACE/guardian-results/build.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: druid-guardian-native-evidence
+          path: guardian-results
+          retention-days: 30

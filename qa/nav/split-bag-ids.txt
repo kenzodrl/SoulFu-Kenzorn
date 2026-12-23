@@ -1,0 +1,26 @@
+# four players
+# Split Screen: items above ID 255 in the four inventories.
+window 1280 720
+config 103 1
+set bag:0 0
+set bag:1 0
+set bag:2 0
+set bag:3 0
+set item:0+224 257
+set item:1+224 511
+set item:2+224 4095
+set item:3+224 256
+wait 5
+tap 0 LB
+tap 1 LB
+tap 2 LB
+tap 3 LB
+until state:3 = 1
+wait 20
+shot split-bag-ids
+expect item:0+224 = 257
+expect item:1+224 = 511
+expect item:2+224 = 4095
+expect item:3+224 = 256
+pass high items in four views
+quit

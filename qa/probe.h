@@ -63,6 +63,7 @@ static void qa_key(int scan) {
 #include "priest.h"
 #include "tame.h"
 #include "druid.h"
+#include "druid_shadow.h"
 #include "../lote-26/keyshop.h"
 #include "mixer.h"
 #include "workshop.h"
@@ -72,9 +73,10 @@ static void qa_key(int scan) {
 #include "endgame.h"
 #include "items.h"
 #include "nav.h"
+#include "highscore.h"
 
 static void qa_tick(void) {
-    if(getenv("KZ_NAV_SCRIPT")) { qa_nav(); return; }
+    if(getenv("KZ_NAV_SCRIPT")) { qa_split_tick(); qa_nav(); return; }
     static int stage, frames, loading, recovering, damaged, travel, destination, resume, camera_test, shop_test;
     static int town_return, druid_new, druid_load, items, unknown;
     static int druid_jump_cycle, druid_airborne;
@@ -224,6 +226,8 @@ static void qa_tick(void) {
                 exit(622);
             if(!kz_lookup((const KzByte*)"=IDRUID",SDF_FILE_IS_RGB))exit(624);
             qa_image("druid-town.bmp");
+            if(!qa_druid_shadow_assets()) exit(897);
+            fprintf(trace,"PASS Wildshape jewelry shadows: only four cosmetic models omitted, all body meshes retained\n"); fflush(trace);
             qa_druid_forms(trace,id);
             qa_druid_bear(trace,id);
             qa_druid_late_gates(trace,id);
@@ -245,7 +249,9 @@ static void qa_tick(void) {
         }
         if (ready && main_game_frame-ticks>65 && actor[204]==0) {
             memcpy(start,actor,sizeof start);
+            if(!getenv("KZ_RELOAD") && main_game_frame-ticks<220)break;
             qa_map(trace);
+            if(!getenv("KZ_RELOAD")) { qa_highscore(trace,id); }
             qa_image("town.bmp");
             QA_NEXT(9,"living soldier and HUD");
         }

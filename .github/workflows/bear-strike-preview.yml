@@ -1,0 +1,59 @@
+name: Bear strikes native comparison
+on:
+  push:
+    branches: ['lote-30-fast-bear-swipe']
+    paths: ['lote-65-bear-strike/**','lote-38-wildshape/**','qa/**','.github/workflows/bear-strike-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-bear:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/asset-pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native preview dependencies
+        run: bash setup.sh engine
+      - name: Build scoped preview and actual regression driver
+        run: python native/build.py ../../../bear-strike-build
+      - name: Verify exact geometry, rig and attack poses; reconstruct prior candidate
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/bear-strike-results"
+          PYTHONPATH=. python ../../lote-65-bear-strike/verify.py ../../../bear-strike-build/source-tree/datafile.sdf "$RUNNER_TEMP/bear-strike-audit"
+          cp "$RUNNER_TEMP/bear-strike-audit/verify.json" "$GITHUB_WORKSPACE/bear-strike-results/"
+      - name: Capture native before-after attack clips
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../../../bear-strike-build/source-tree/sfpreview)"
+          python sfassets.py preview KZDBEAR "$GITHUB_WORKSPACE/bear-strike-results/preview" --source ../../../bear-strike-build/source-tree/datafile.sdf --before "$RUNNER_TEMP/bear-strike-audit/before/datafile.sdf" --size 420 --motion bash_left --motion bash_right
+      - name: Run live Druid combat regression
+        run: |
+          cd ../../../bear-strike-build/source-tree
+          mkdir -p "$RUNNER_TEMP/bear-strike-profile"
+          export HOME="$RUNNER_TEMP/bear-strike-profile" KZ_TEST_PROFILE="$RUNNER_TEMP/bear-strike-profile" SDL_AUDIODRIVER=dummy
+          for phase in new-druid load-druid; do
+            KZ_RELOAD="$phase" xvfb-run -a timeout 180 ./sfplay
+            tail -1 probe.log | grep -Fx COMPLETE
+            cp probe.log "$GITHUB_WORKSPACE/bear-strike-results/$phase.log"
+          done
+          grep -F 'PASS Wildshape Bear: 25 STR, no heal, tougher hide, timed ground slam and wider forward swipe once per target' "$GITHUB_WORKSPACE/bear-strike-results/new-druid.log"
+          grep -F 'PASS Wildshape high armor:' "$GITHUB_WORKSPACE/bear-strike-results/new-druid.log"
+      - name: Retain native evidence
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/bear-strike-results"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/bear-strike-results/COMMIT.txt"
+          cp ../../../bear-strike-build/build.log "$GITHUB_WORKSPACE/bear-strike-results/" || true
+          cp ../../../bear-strike-build/source-tree/probe.log "$GITHUB_WORKSPACE/bear-strike-results/final-probe.log" || true
+          cp ../../../bear-strike-build/source-tree/druid-*.bmp "$GITHUB_WORKSPACE/bear-strike-results/" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bear-strike-native-evidence
+          path: bear-strike-results
+          retention-days: 30

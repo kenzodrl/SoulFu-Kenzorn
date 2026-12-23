@@ -4,8 +4,8 @@ name: Asset pipeline
 
 on:
   push:
-    branches: ['lote-52-**', 'lote-58-**', 'lote-61-**']
-    paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
+    branches: ['lote-52-**', 'lote-58-**', 'lote-61-**', 'integration/v0.38.1-stable', 'main']
+    paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml', '.github/workflows/windows-build.yml']
   pull_request:
     paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
   workflow_dispatch:

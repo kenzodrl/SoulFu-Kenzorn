@@ -203,8 +203,11 @@ sub(p,"        memcpy(a->data,main_character_data[i],sizeof a->data);",
         }''')
 sys.argv=[str(here/"bear_art.py"),str(data)]
 bear=runpy.run_path(str(here/"bear_art.py"),run_name="__main__")
+runpy.run_path(str(here.parent/"lote-55-bear-polish"/"apply.py"))["apply"](data)
 runpy.run_path(str(here/"flight_art.py"))["write_forms"](data,bear["motion"]["model_parts"])
 runpy.run_path(str(here/"wheel_art.py"))["write_icons"](data)
+runpy.run_path(str(here.parent/"lote-56-druid-guardian"/"apply.py"))["apply"](data)
+runpy.run_path(str(here.parent/"lote-65-bear-strike"/"apply.py"))["apply"](data)
 print("WILDSHAPE: native Wuff and Tranch rigs, strength gates and stat damage")
 
 

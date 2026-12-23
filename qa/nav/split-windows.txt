@@ -1,0 +1,67 @@
+# four players
+# Split Screen: a book, a companion, a shop and an inventory at the same time.
+window 1280 720
+config 103 1
+spot 0 -16 10
+spot 1 16 12
+spot 2 16 -10
+spot 3 -12 -14
+set bag:0 0
+set item:0+224 40
+set bag:1 0
+set item:1+224 34
+set bag:2 0
+set herow:2+188 900
+pet 1 CKITTEN
+wait 20
+tap 0 LB
+until state:0 = 1
+wait 8
+tap 0 A
+wait 5
+tap 0 A
+until win:WBOOK = 1
+tap 1 LB
+until state:1 = 1
+wait 8
+tap 1 RB 3
+until win:WHELPER = 1
+shop 2 4
+wait 8
+tap 2 START
+until state:2 = 1
+tap 3 LB
+until state:3 = 1
+wait 20
+shot split-windows-4
+pass four windows of four kinds
+tap 1 DOWN 3
+wait 4
+tap 1 A
+wait 5
+shot split-windows-actions
+tap 1 B
+wait 4
+tap 1 UP 2
+wait 4
+# naming with the pad stays in the view of its player
+tap 1 A
+wait 6
+expect kbd = 1
+shot split-windows-name
+tap 1 A
+wait 2
+tap 1 START
+wait 6
+expect kbd = 0
+expect modal = 0
+pass naming in one view
+# buying
+tap 2 A
+wait 5
+tap 2 A
+wait 8
+expect herow:2+188 < 900
+shot split-windows-shop
+pass bought in one view
+quit

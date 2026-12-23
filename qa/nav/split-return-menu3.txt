@@ -1,0 +1,39 @@
+# three players
+# Reproduce returning to main menu from a game with split-screen.
+window 1920 1080
+config 103 1
+wait 15
+expect split = 3
+# Personal windows exist and take their per-view coordinates.
+tap 2 LB
+until state:2 = 1
+wait 8
+tap 2 B
+wait 8
+shot split-return-3-playing
+tap 0 START
+until modal = 1
+wait 8
+seek 0 DOWN focus 5
+tap 0 A
+wait 8
+# confirmation has Stay then Exit
+seek 0 RIGHT focus 1
+tap 0 A
+until win:WMAIN = 1
+until play = 0
+wait 12
+shot split-return-3-menu
+expect split = 0
+expect whole-viewport = 1
+expect menu-centered = 1
+expect config:103 = 1
+pass full viewport, full centre and saved Split preference after exit
+# Change size again; menu stays centered and input works.
+window 960 540
+wait 12
+expect whole-viewport = 1
+expect menu-centered = 1
+shot split-return-3-resized
+pass returned menu layout remains centered on resize
+quit

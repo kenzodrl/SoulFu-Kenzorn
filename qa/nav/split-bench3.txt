@@ -1,0 +1,30 @@
+# three players
+# Frame times of the same place with the shared camera and with 3 views. Results in bench.log.
+window 1280 720
+door 0
+wait 60
+bench warm-up 60
+until bench = 0
+config 103 0
+wait 20
+expect split = 0
+bench shared-1 240
+until bench = 0
+config 103 1
+wait 20
+expect split = 3
+bench split-1 240
+until bench = 0
+config 103 0
+wait 20
+expect split = 0
+bench shared-2 240
+until bench = 0
+config 103 1
+wait 20
+expect split = 3
+bench split-2 240
+until bench = 0
+config 103 0
+pass measured
+quit
