@@ -1,0 +1,58 @@
+name: Rebuilt town native architecture preview
+on:
+  push:
+    branches: [lote-66-town-rebuild]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: d997977b026168f013ed6f0c1be9775cc28efa99
+          path: map-tool
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare validated map pipeline
+        working-directory: map-tool/tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build exact integrated base with native map renderer
+        run: |
+          cp map-tool/tools/asset-pipeline/native/{build.py,preview.c} tools/asset-pipeline/native/
+          python tools/asset-pipeline/native/build.py ../town-rebuild-build
+      - name: Apply and verify intended gameplay-affecting town reconstruction in a staged copy
+        run: |
+          mkdir -p town-results
+          cat lote-66-town-rebuild/patch.b64.* | base64 -d | gzip -dc > town-results/town.patch.json
+          CLI=map-tool/tools/asset-pipeline/sfassets.py
+          before=../town-rebuild-build/source-tree/datafile.sdf
+          python "$CLI" patch check town-results/town.patch.json "$before" > town-results/check.json
+          python "$CLI" stage new ../town-rebuild-stage "$before"
+          python "$CLI" patch apply town-results/town.patch.json ../town-rebuild-stage --allow collision --allow objects --allow walls --allow waypoints
+          python "$CLI" stage package ../town-rebuild-stage
+          python "$CLI" patch check town-results/town.patch.json ../town-rebuild-stage/datafile.sdf --reverse > town-results/reverse.json
+          PYTHONPATH=map-tool/tools/asset-pipeline python lote-66-town-rebuild/verify.py "$before" ../town-rebuild-stage/datafile.sdf | tee town-results/geometry.log
+      - name: Render actual city and validate 32 campaigns
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../town-rebuild-build/source-tree/sfpreview)"
+          CLI=map-tool/tools/asset-pipeline/sfassets.py
+          before=../town-rebuild-build/source-tree/datafile.sdf
+          python "$CLI" preview TOWN000 town-results/rooms --source ../town-rebuild-stage/datafile.sdf --before "$before" --campaigns --size 1100 > town-results/preview.json
+          python "$CLI" preview TOWN000 town-results/details --source ../town-rebuild-stage/datafile.sdf --size 960 --camera plaza=-10,-28,35,-10,3,3 --camera lake=-40,22,36,-40,66,0 --camera castle=43,20,35,61,57,14 > town-results/detail.json
+      - name: Retain native proof
+        if: always()
+        run: |
+          mkdir -p town-results
+          git rev-parse HEAD > town-results/COMMIT.txt
+          cp ../town-rebuild-build/build.log town-results/build.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: town-rebuild-native-comparison
+          path: town-results
+          retention-days: 30
