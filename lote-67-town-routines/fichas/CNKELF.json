@@ -1,67 +1,58 @@
 {
   "schema": "sfpipe-npc",
   "version": 1,
-  "id": "CNKFARM",
-  "name": "Farmer",
-  "type": "worker",
+  "id": "CNKELF",
+  "name": "Villager",
+  "type": "resident",
   "look": {
-    "class": "soldier",
+    "class": "elf",
     "face": 0,
     "parts": {
       "legs": {
         "model": "PLRLEGS0.DDD",
         "textures": [
           "DBLACK.JPG",
-          "DORANGE.PCX",
           "DBLACK.JPG",
+          "DGREEN.PCX",
           "SHADLEG0.JPG"
         ],
-        "colour": "#ffffff"
+        "colour": "#ffff00"
       },
       "chest": {
-        "model": "KZFARMT.DDD",
+        "model": "KZELFT.DDD",
         "textures": [
           "KZTOWN.PCX",
-          "DFLESH.PCX",
-          "SHADTUN1.JPG",
-          "=ARMOR.PCX"
+          "BLACK.PCX",
+          "FLESH.PCX",
+          "SHADTUN0.JPG"
         ],
         "colour": "#ffffff"
       },
       "arms": {
         "model": "PLRARMS0.DDD",
         "textures": [
-          "DFLESH.PCX",
-          "DGREEN.PCX",
-          "BLACK.PCX",
+          "FLESH.PCX",
+          "DORANGE.PCX",
+          "DBLACK.JPG",
           "=ARMOR.PCX"
         ],
-        "colour": "#ffffff"
+        "colour": "#084d7c"
       },
       "pads": null,
       "feet": null,
       "head": {
-        "model": "KZV5FACE.DDD",
+        "model": "KZV3FACE.DDD",
         "textures": [
-          "DFLESH.PCX",
-          "HAIR0.JPG",
+          "FLESH.PCX",
+          "HAIR1.JPG",
           "DBLACK.JPG",
           "HAIRSHIN.JPG"
         ],
         "colour": "#774e0f"
       },
-      "hair": {
-        "model": "KZV5HAT.DDD",
-        "textures": [
-          "KZSTRAW.PCX",
-          "DORANGE.PCX",
-          "=ARMOR.PCX",
-          "WHITE.PCX"
-        ],
-        "colour": "#a44146"
-      },
+      "hair": null,
       "eyes": {
-        "model": "KZV5EYE.DDD",
+        "model": "KZV3EYE.DDD",
         "textures": [
           "WHITE.PCX",
           "WHITE.PCX",
@@ -71,9 +62,9 @@
         "colour": "#ffffff"
       },
       "mouth": {
-        "model": "KZV5EAR.DDD",
+        "model": "KZV3EAR.DDD",
         "textures": [
-          "DFLESH.PCX",
+          "FLESH.PCX",
           "WHITE.PCX",
           "WHITE.PCX",
           "WHITE.PCX"
@@ -89,39 +80,37 @@
   },
   "routine": [
     {
-      "walk": {
-        "room": [
-          -40,
-          -32
-        ]
-      }
-    },
-    {
-      "do": "look-around",
-      "times": 1
+      "turn": 30
     },
     {
       "wait": 4
     },
     {
-      "walk": {
-        "room": [
-          -35,
-          -32
-        ]
-      }
+      "turn": 0
+    },
+    {
+      "wait": 5
+    },
+    {
+      "turn": 330
+    },
+    {
+      "wait": 4
+    },
+    {
+      "turn": 0
     },
     {
       "wait": 5
     }
   ],
-  "talk": "The garden needs tending before the next rain.",
+  "talk": "Draw near the magic shop if you seek old knowledge.",
   "place": {
     "room": "TOWN000",
     "at": [
-      -35,
-      -32
+      -42,
+      5
     ],
-    "facing": "north"
+    "facing": "east"
   }
 }

@@ -247,7 +247,9 @@ jobs:
           python3 lote-59-highscore-bounds/apply.py source-tree
           python3 lote-60-town-npcs/apply.py source-tree
           python3 lote-66-town-rebuild/apply.py source-tree
+          python3 lote-67-town-routines/apply_npcs.py source-tree
           python3 lote-66-town-rebuild/sky_fix.py source-tree
+          python3 lote-68-town-dialogue/split_dialogue.py engine source-tree
           python3 lote-54-split-screen/apply.py source-tree
           python3 lote-65-druid-shadow/apply.py source-tree
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-54-split-screen/split_test.c -o "$RUNNER_TEMP/split-screen"
@@ -368,7 +370,7 @@ jobs:
           Teclado: setas escolhem, Enter confirma, Backspace fecha o
           inventário, PgUp e PgDn trocam de página. O mouse continua igual.
           Cada jogador tem seu próprio inventário e seu próprio foco.
-          Cidade inicial: reconstruida em 3D, muralhas e casas, praca, lago e lojas. Oito NPCs em postos; rotinas finais ainda em validacao.
+          Cidade inicial: reconstruida em 3D, muralhas e casas, praca, lago e lojas. Oito NPCs com rotinas e dialogos proprios, inclusive em Split Screen.
           Camera co-op: Settings > Co-op Camera > Split Screen para ate quatro
           jogadores locais, ou Shared (padrao) para camera compartilhada.
           Com dois ou mais jogadores a opcao tambem aparece no menu de pausa.
