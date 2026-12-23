@@ -4,7 +4,7 @@
     STAGE/tree/             a full copy of the source, the only place written
     STAGE/backup/           the file that each change replaced
 
-Scripts come only from "sfassets.py npc". Their compiled RUN files are made by
+Scripts come only from the tools ("npc", "effect"). Their compiled RUN files are made by
 the compiler of the game and never applied by hand.
 
 The original datadir or archive is only read. Nothing here knows about saves.
@@ -140,7 +140,7 @@ class Stage:
         sdf.check_name(name)
         if name.rsplit('.', 1)[1] not in EDITABLE:
             raise AssetError('E_UNSUPPORTED', f'{name}: only models, '
-                             'textures, rooms, and scripts of "npc" can be '
+                             'textures, rooms, and made scripts can be '
                              'applied')
         source = self.source()
         new = name not in source
@@ -292,18 +292,18 @@ def check_asset(name, raw, known=None, source=None):
             room_import.check_references(source, room, name, old)
             roomworld.check_loaded(source, room, name, old)
     elif kind == 'SRC':
-        from . import npc, npc_game, npc_script
+        from . import made, npc, npc_game
         if known and name[:-4] not in npc.RUNTIME and \
-                npc_script.header(known) is None:
+                made.header(known) is None:
             raise AssetError('E_COLLISION', f'{name}: is a script of the game '
                              'and stays as it is; choose another id')
         npc_game.check_script(name, raw, source)
 
 
 def permissions(name, raw):
-    """What a script made by "npc" was allowed to do."""
-    from . import npc_script
-    return sorted(npc_script.check(name, raw)['allowed'])
+    """What a made script was allowed to do."""
+    from . import made
+    return sorted(made.check(name, raw)['allowed'])
 
 
 def check_twins(source, name):

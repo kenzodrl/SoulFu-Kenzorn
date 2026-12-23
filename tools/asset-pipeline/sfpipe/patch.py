@@ -121,7 +121,7 @@ def make(before, after, names=(), title=''):
     for name in sorted(names, key=lambda n: (ORDER.get(n[-3:], 9), n)):
         if name.rsplit('.', 1)[-1] not in ORDER:
             raise AssetError('E_UNSUPPORTED', f'{name}: a patch holds rooms, '
-                             'models, textures and scripts of "npc"; name '
+                             'models, textures and made scripts; name '
                              'the assets to take')
         old = before.read(name) if name in before else None
         if name not in after:

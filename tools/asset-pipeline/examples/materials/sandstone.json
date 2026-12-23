@@ -1,0 +1,7 @@
+{
+ "schema": "sfpipe-material", "version": 1,
+ "id": "MPKXWALL.JPG", "name": "Sandstone wall",
+ "note": "The wall of the town in other colours. The picture of the game stays as it is for every other room.",
+ "from": "MPWL05A.JPG",
+ "change": {"tint": ["#c8a878", 0.85], "contrast": 1.1, "brightness": 1.12}
+}

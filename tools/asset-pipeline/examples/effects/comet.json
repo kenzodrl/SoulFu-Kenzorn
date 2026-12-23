@@ -1,0 +1,18 @@
+{
+ "schema": "sfpipe-effect", "version": 1,
+ "id": "KXCOMET", "name": "Comet, a trail behind a shot",
+ "note": "Experimental design. It follows any projectile; the shot itself, its speed and its damage stay with the script that made it.",
+ "anchor": "projectile", "seconds": 0,
+ "textures": {
+  "=KXSTAR.PCX": {"draw": "star", "size": 32, "colour": "#ffd21f", "light": "#fff8c0", "line": "#8a5200"},
+  "LITEKXGL.PCX": {"draw": "glow", "size": 32, "colour": "#ffffff"},
+  "=KXBANG.PCX": {"draw": "burst", "size": 64, "colour": "#ffb020", "light": "#fffbe0", "line": "#7a2a08"}
+ },
+ "layers": [
+  {"name": "head", "on": "active", "every": 0.08, "images": "LITEKXGL", "glow": true, "colour": "#ffd878", "seconds": 0.16, "size": [[0, 2.4], [1, 1.4]], "alpha": [[0, 220], [1, 0]], "move": {"with": "anchor"}},
+  {"name": "tail", "on": "active", "every": 0.032, "images": "LITEKXGL", "glow": true, "colour": [[0, "#fff0b0"], [0.5, "#ff9a30"], [1, "#a03010"]], "seconds": 0.45, "size": [[0, 1.5], [1, 0.2]], "alpha": [[0, 200], [1, 0]]},
+  {"name": "stars", "on": "active", "every": 0.1, "images": "=KXSTAR", "seconds": 0.6, "size": [[0, 0.8], [1, 0]], "spin": 300, "angle": "random", "from": {"spread": "random", "radius": 0.3}, "move": {"out": 2, "gravity": 8}},
+  {"name": "bang", "on": "impact", "images": "=KXBANG", "seconds": 0.3, "size": [[0, 1], [0.3, 3.6], [1, 0]], "angle": "random", "from": {"offset": [0, 0, 1]}},
+  {"name": "sparks", "on": "impact", "count": 7, "images": "=STAR", "look": "line", "glow": true, "colour": "#ffd060", "seconds": 0.4, "size": [[0, 0.5], [1, 0.1]], "from": {"spread": "ring", "radius": 0.2}, "move": {"out": 14, "up": 8, "vary": 0.3, "gravity": 30}}
+ ]
+}

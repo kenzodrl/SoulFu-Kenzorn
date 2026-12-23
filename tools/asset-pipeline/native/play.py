@@ -22,7 +22,8 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 
 
-def play(program, archive, out, script, home=None):
+def play(program, archive, out, script, home=None, seed=None):
+    """seed: always the same luck, and one step of the game for a picture."""
     out.mkdir(parents=True)
     if home:
         shutil.copytree(home, out / 'home')
@@ -35,6 +36,8 @@ def play(program, archive, out, script, home=None):
            'KZ_TEST_PROFILE': str(out / 'home'),
            'KZ_NAV_SCRIPT': 'script.txt', 'SDL_AUDIODRIVER': 'dummy',
            'LIBGL_ALWAYS_SOFTWARE': '1'}
+    if seed is not None:
+        env['KZ_NAV_SEED'] = str(seed)
     # As large as the window of a new game: on a larger screen the game asks
     # for all of it, and without a window manager only a part is drawn.
     return subprocess.Popen(

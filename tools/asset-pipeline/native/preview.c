@@ -25,6 +25,23 @@
 //   state FILE                       doors, objects, routes and water as text
 //   worlds FILE                      32 campaigns of qa/maps.h, checked
 //   heights FILE                     the collision map, 1024x1024 int16
+// Effects are tried in a loaded room. A and P count the actors and the shots
+// from 0; X Y Z are feet, turned with the room:
+//   actor SCRIPT X Y FACING TEAM CLASS     a character; FACING in degrees
+//   actorbyte A OFFSET VALUE         a byte of that character
+//   actorsetup A                     run its ModelSetup again
+//   walk A VX VY                     feet per second, whatever is in the way
+//   missile SCRIPT X Y Z VX VY VZ TICKS     a particle that flies that long
+//   call SCRIPT FUNCTION actor A | place X Y Z | shot P
+//   passes N                         draw N times more after every step
+//   trace FILE SCRIPT N              N steps; particles of SCRIPT, all of
+//                                    them, the dice and the characters
+//   hide 0|1                         views leave the particles out
+//   sun X Y Z AMBIENT                light of the room, not turned with it;
+//                                    1 0.5 -1 0.25 is the one of the game
+//   lamp X Y Z RADIUS LIGHT          LIGHT from -255 to 255 at the middle
+//   bench FILE N                     milliseconds for N pictures
+#include <time.h>
 static unsigned char sf_object[CHARACTER_SIZE];
 static int sf_frames[5];
 static float *sf_points;
@@ -208,6 +225,10 @@ static void sf_aim(float yaw,float pitch,float zoom) {
 
 static float sf_turn;
 static float sf_eye[3],sf_eye_target[3];
+#define SF_ACTORS 16
+static struct { unsigned short index; float vx,vy; } sf_actor[SF_ACTORS];
+static struct { unsigned short index; int ticks; unsigned char *script; } sf_missile[SF_ACTORS];
+static int sf_actor_count,sf_shot_count,sf_passes,sf_hidden;
 
 static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags,int area,int level,char *doors) {
     unsigned char *srf=sf_find(name,SDF_FILE_IS_SRF);
@@ -228,6 +249,9 @@ static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags
     }
     for(int i=0;i<MAX_CHARACTER;i++) main_character_on[i]=FALSE;
     for(int i=0;i<MAX_PARTICLE;i++) main_particle_on[i]=FALSE;
+    main_unused_character_count=MAX_CHARACTER;
+    main_unused_particle_count=MAX_PARTICLE;
+    sf_actor_count=sf_shot_count=sf_passes=sf_hidden=0;
     if(!room_uncompress(srf,roombuffer,sf_find(walls,SDF_FILE_IS_DDD),(unsigned short)turn,list,room+32,0,
                         (unsigned short)seed,(unsigned short)group)) sf_fail("room_uncompress refused",name);
     int entry=src_find_function_entry(mapgen,"TEXTURESET");
@@ -242,8 +266,24 @@ static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags
     character_bone_frame_all();
 }
 
+static void sf_step_actors(void) {
+    for(int i=0;i<sf_actor_count;i++) if(main_character_on[sf_actor[i].index]) {
+        float *at=(float*)main_character_data[sf_actor[i].index];
+        at[0]+=sf_actor[i].vx/62.5f; at[1]+=sf_actor[i].vy/62.5f;
+    }
+    for(int i=0;i<sf_shot_count;i++) {
+        unsigned short p=sf_missile[i].index;
+        if(!main_particle_on[p] || main_particle_script_start[p]!=sf_missile[i].script) sf_missile[i].ticks=-1;
+        if(sf_missile[i].ticks>=0 && sf_missile[i].ticks--==0) {
+            main_particle_on[p]=FALSE;
+            main_unused_particle_count++;
+        }
+    }
+}
+
 static void sf_tick(int count) {
     while(count-->0) {
+        sf_step_actors();
         character_update_all();
         character_collide_all();
         particle_update_all();
@@ -283,9 +323,8 @@ static void sf_with_room(const float *in,float *out) {
 }
 
 // The same order as the main loop in soulfu.c.
-static void sf_view(const char *stem) {
-    char path[1200];
-    int w=(int)screen_x,h=(int)screen_y,outside=map_room_data[0][13]&4;
+static void sf_paint(void) {
+    int outside=map_room_data[0][13]&4;
     sf_with_room(sf_eye,camera_xyz);
     sf_with_room(sf_eye_target,target_xyz);
     float d[3]; for(int k=0;k<3;k++) d[k]=target_xyz[k]-camera_xyz[k];
@@ -317,13 +356,19 @@ static void sf_view(const char *stem) {
     character_shadow_draw_all();
     character_draw_all_prime();
     character_draw_all(FALSE,FALSE);
-    if(room_water_type==WATER_TYPE_WATER) particle_draw_below_water();
+    if(!sf_hidden && room_water_type==WATER_TYPE_WATER) particle_draw_below_water();
     water_draw_room(roombuffer);
     character_draw_all(TRUE,FALSE);
-    if(room_water_type!=WATER_TYPE_WATER) particle_draw_below_water();
-    particle_draw_above_water();
+    if(!sf_hidden && room_water_type!=WATER_TYPE_WATER) particle_draw_below_water();
+    if(!sf_hidden) particle_draw_above_water();
     character_draw_all(FALSE,TRUE);
     drawing_world=FALSE;
+}
+
+static void sf_view(const char *stem) {
+    char path[1200];
+    int w=(int)screen_x,h=(int)screen_y;
+    sf_paint();
     unsigned char *pixels=sf_pixels();
     snprintf(path,sizeof path,"%s.raw",stem);
     FILE *out=fopen(path,"wb");
@@ -386,6 +431,126 @@ static void sf_state(const char *path) {
     if(fclose(out)) sf_fail("cannot write",path);
 }
 
+// ---- effects
+
+static void sf_actor_new(char *script,float x,float y,float facing,int team,int kind) {
+    if(sf_actor_count>=SF_ACTORS) sf_fail("too many actors:",script);
+    float in[3]={x,y,0},at[3];
+    sf_with_room(in,at);
+    at[2]=room_heightmap_height_slow(roombuffer,at[0],at[1]);
+    global_spawn_team=(unsigned char)team;
+    global_spawn_class=(unsigned char)kind;
+    unsigned char *data=obj_spawn(CHARACTER,at[0],at[1],at[2],sf_find(script,SDF_FILE_IS_RUN),65535);
+    if(!data) sf_fail("no place for the actor",script);
+    sf_actor[sf_actor_count].index=(unsigned short)((data-main_character_data[0])/CHARACTER_SIZE);
+    sf_actor[sf_actor_count].vx=sf_actor[sf_actor_count].vy=0;
+    sf_actor_count++;
+    *(unsigned short*)(data+56)=(unsigned short)(int)(facing*65536.0f/360.0f);
+    character_bone_frame_all();
+}
+
+static unsigned char *sf_actor_get(int a) {
+    if(a<0 || a>=sf_actor_count) sf_fail("no such actor","");
+    return main_character_data[sf_actor[a].index];
+}
+
+static void sf_shot_new(char *script,const float *in,const float *speed,int ticks) {
+    if(sf_shot_count>=SF_ACTORS) sf_fail("too many shots:",script);
+    float at[3],v[3];
+    sf_with_room(in,at); sf_with_room(speed,v);
+    unsigned char *run=sf_find(script,SDF_FILE_IS_RUN);
+    unsigned char *data=obj_spawn(PARTICLE,at[0],at[1],at[2],run,65535);
+    if(!data) sf_fail("no place for the shot",script);
+    for(int k=0;k<3;k++) ((float*)(data+24))[k]=v[k]/62.5f;
+    sf_missile[sf_shot_count].index=(unsigned short)((data-main_particle_data[0])/PARTICLE_SIZE);
+    sf_missile[sf_shot_count].script=run;
+    sf_missile[sf_shot_count++].ticks=ticks;
+}
+
+static void sf_call(char *script,char *function,char *what,char *rest) {
+    unsigned char *run=sf_find(script,SDF_FILE_IS_RUN);
+    int entry=src_find_function_entry(run,function),a=0;
+    if(!entry) sf_fail("no such function:",function);
+    unsigned char *code=run+sdf_read_unsigned_short(run+entry);
+    current_object_data=sf_object;
+    if(!strcmp(what,"place")) {
+        float in[3],at[3];
+        if(sscanf(rest,"%f %f %f",in,in+1,in+2)!=3) sf_fail("three numbers are needed:",rest);
+        sf_with_room(in,at);
+        run_script(code,run,0,NULL,3,at);
+        return;
+    }
+    if(sscanf(rest,"%d",&a)!=1) sf_fail("a number is needed:",rest);
+    intptr_t who;
+    if(!strcmp(what,"actor")) who=(intptr_t)sf_actor_get(a);
+    else if(a<0 || a>=sf_shot_count) sf_fail("no such shot:",rest),who=0;
+    else who=(intptr_t)main_particle_data[sf_missile[a].index];
+    run_script(code,run,1,&who,0,NULL);
+}
+
+// All bytes of all characters: an effect that touches one shows up here.
+static unsigned long long sf_characters(void) {
+    unsigned long long hash=1469598103934665603ULL;
+    for(int i=0;i<MAX_CHARACTER;i++) if(main_character_on[i])
+        for(int k=0;k<CHARACTER_SIZE;k++) hash=(hash^main_character_data[i][k])*1099511628211ULL;
+    return hash;
+}
+
+static void sf_trace(const char *path,char *script,int count) {
+    unsigned char *run=strcmp(script,"-")?sf_find(script,SDF_FILE_IS_RUN):NULL;
+    FILE *out=fopen(path,"a");
+    if(!out) sf_fail("cannot write",path);
+    for(int t=0;t<count;t++) {
+        sf_tick(1);
+        for(int i=0;i<sf_passes;i++) sf_paint();
+        int mine=0,seen=0,all=0;
+        unsigned long long hash=1469598103934665603ULL;
+        for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i]) {
+            all++;
+            if(run && main_particle_script_start[i]==run) {
+                mine++;
+                if(main_particle_data[i][74]!=255) seen++;
+                for(int k=0;k<PARTICLE_SIZE;k++) if(k<44 || k>47)
+                    hash=(hash^main_particle_data[i][k])*1099511628211ULL;
+            }
+        }
+        fprintf(out,"%u %d %d %d %u %016llx %016llx\n",main_game_frame,mine,seen,all,(unsigned)next_random,sf_characters(),hash);
+    }
+    if(fclose(out)) sf_fail("cannot write",path);
+}
+
+// The light that room_uncompress has worked out is kept in one byte of every
+// vertex. The game does this once, when a room is loaded; a prototype may do
+// it again with another sun, and add lamps that stay where they are.
+static void sf_lamp(const float *in,float radius,float light) {
+    float at[3];
+    sf_with_room(in,at);
+    unsigned char *data=roombuffer+*(unsigned int*)(roombuffer+SRF_VERTEX_OFFSET);
+    int count=*(unsigned short*)data; data+=2;
+    for(int i=0;i<count;i++,data+=26) {
+        float *v=(float*)data,d=0;
+        for(int k=0;k<3;k++) d+=(v[k]-at[k])*(v[k]-at[k]);
+        d=1-sqrtf(d)/radius;
+        if(d<=0) continue;
+        int b=data[25]+(int)(light*d*d*(3-2*d));
+        data[25]=(unsigned char)(b<0?0:b>255?255:b);
+    }
+}
+
+static void sf_bench(const char *path,int count) {
+    FILE *out=fopen(path,"a");
+    if(!out) sf_fail("cannot write",path);
+    struct timespec a,b;
+    sf_paint(); glFinish();
+    for(int i=0;i<count;i++) {
+        clock_gettime(CLOCK_MONOTONIC,&a);
+        sf_paint(); glFinish();
+        clock_gettime(CLOCK_MONOTONIC,&b);
+        fprintf(out,"%.4f\n",(b.tv_sec-a.tv_sec)*1e3+(b.tv_nsec-a.tv_nsec)/1e6);
+    }
+    if(fclose(out)) sf_fail("cannot write",path);
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -398,7 +563,7 @@ static void sf_preview(void) {
     run_script(items+sdf_read_unsigned_short(items+setup),items,0,NULL,0,NULL);
     char line[1200],word[6][1024];
     while(fgets(line,sizeof line,in)) {
-        int a,b,c,d,e,f; float yaw,pitch,zoom; unsigned colour;
+        int a,b,c,d,e,f; float yaw,pitch,zoom,three[6]; unsigned colour;
         if(sscanf(line,"size %d %d",&a,&b)==2) {
             sf_resize(a,b);
         } else if(!strncmp(line,"clear",5)) {
@@ -466,6 +631,35 @@ static void sf_preview(void) {
 #endif
         } else if(sscanf(line,"heights %1023s",word[0])==1) {
             sf_heights(word[0]);
+        } else if(sscanf(line,"actor %15s %f %f %f %d %d",word[0],&yaw,&pitch,&zoom,&a,&b)==6) {
+            sf_actor_new(word[0],yaw,pitch,zoom,a,b);
+        } else if(sscanf(line,"actorbyte %d %d %d",&a,&b,&c)==3) {
+            if(b<0 || b>=CHARACTER_SIZE) sf_fail("no such byte",line);
+            sf_actor_get(a)[b]=(unsigned char)c;
+        } else if(sscanf(line,"actorsetup %d",&a)==1) {
+            unsigned char *data=sf_actor_get(a);
+            fast_run_script(main_character_script_start[sf_actor[a].index],FAST_FUNCTION_MODELSETUP,data);
+        } else if(sscanf(line,"walk %d %f %f",&a,&yaw,&pitch)==3) {
+            float in[3]={yaw,pitch,0},v[3];
+            sf_actor_get(a);
+            sf_with_room(in,v);
+            sf_actor[a].vx=v[0]; sf_actor[a].vy=v[1];
+        } else if(sscanf(line,"missile %15s %f %f %f %f %f %f %d",word[0],three,three+1,three+2,three+3,three+4,three+5,&a)==8) {
+            sf_shot_new(word[0],three,three+3,a);
+        } else if(sscanf(line,"call %15s %31s %15s %1023[^\n]",word[0],word[1],word[2],word[3])==4) {
+            sf_call(word[0],word[1],word[2],word[3]);
+        } else if(sscanf(line,"passes %d",&a)==1) {
+            sf_passes=a;
+        } else if(sscanf(line,"trace %1023s %15s %d",word[0],word[1],&a)==3) {
+            sf_trace(word[0],word[1],a);
+        } else if(sscanf(line,"hide %d",&a)==1) {
+            sf_hidden=a;
+        } else if(sscanf(line,"sun %f %f %f %f",three,three+1,three+2,three+3)==4) {
+            room_setup_lighting(roombuffer,three,three[3]);
+        } else if(sscanf(line,"lamp %f %f %f %f %f",three,three+1,three+2,three+3,three+4)==5) {
+            sf_lamp(three,three[3],three[4]);
+        } else if(sscanf(line,"bench %1023s %d",word[0],&a)==2) {
+            sf_bench(word[0],a);
         } else if(line[0]!='\n' && line[0]!='#') sf_fail("order not understood:",line);
     }
     fclose(in);

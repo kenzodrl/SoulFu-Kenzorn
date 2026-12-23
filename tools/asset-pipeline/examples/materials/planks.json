@@ -1,0 +1,6 @@
+{
+ "schema": "sfpipe-material", "version": 1,
+ "id": "MPKXPLNK.PCX", "name": "Oak planks",
+ "draw": {"draw": "planks", "size": 64, "colour": "#8a5a30", "light": "#b98148", "line": "#3a2412", "thick": 0.1, "seed": 2},
+ "flags": ["NOLINE"]
+}

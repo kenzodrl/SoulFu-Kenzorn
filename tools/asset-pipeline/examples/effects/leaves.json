@@ -1,0 +1,21 @@
+{
+ "schema": "sfpipe-effect", "version": 1,
+ "id": "KXLEAVE", "name": "Leaves and dust in the air",
+ "note": "Experimental design for a square or a wood. A room places PXLEAVE; it stays until the room is left.",
+ "anchor": "place", "seconds": 0, "room_script": "PXLEAVE",
+ "textures": {
+  "=KXLEAF.PCX": {"draw": "leaf", "size": 32, "colour": "#5aa02c", "light": "#c8f07a", "line": "#2a4a12"},
+  "LITEKXGL.PCX": {"draw": "glow", "size": 32, "colour": "#ffffff"}
+ },
+ "layers": [
+  {"name": "green leaves", "every": 0.8, "images": "=KXLEAF", "seconds": 6, "size": [[0, 0], [0.08, 1], [0.92, 1], [1, 0]],
+   "spin": 90, "angle": "random", "from": {"spread": "random", "radius": [2, 14], "offset": [0, 0, 11]},
+   "move": {"with": "orbit", "up": -1.7, "turn": 14, "vary": 0}},
+  {"name": "yellow leaves", "at": 0.4, "every": 1.6, "images": "=KXLEAF", "colour": "#ffc83c", "seconds": 6, "size": [[0, 0], [0.08, 0.9], [0.92, 0.9], [1, 0]],
+   "spin": -120, "angle": "random", "from": {"spread": "random", "radius": [3, 12], "offset": [0, 0, 10]},
+   "move": {"with": "orbit", "up": -1.5, "turn": -20}},
+  {"name": "dust", "every": 0.4, "images": "LITEKXGL", "glow": true, "colour": "#ffe8b0", "seconds": 4,
+   "size": 0.45, "alpha": [[0, 0], [0.3, 130], [0.7, 130], [1, 0]],
+   "from": {"spread": "random", "radius": [1, 12], "offset": [0, 0, 3]}, "move": {"up": 0.4, "out": 0.3}}
+ ]
+}

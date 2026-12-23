@@ -133,8 +133,8 @@ def check(name, raw):
     found = header(raw)
     if found is None:
         raise AssetError('E_SCRIPT', f'{name}: only scripts made by '
-                         '"sfassets.py npc" go through this tool; scripts of '
-                         'the game are changed with git')
+                         '"npc" and "effect" go through this tool; scripts '
+                         'of the game are changed with git')
     if not found['intact']:
         raise AssetError('E_SCRIPT', f'{name}: was changed by hand after it '
                          'was made; change its definition and build again')

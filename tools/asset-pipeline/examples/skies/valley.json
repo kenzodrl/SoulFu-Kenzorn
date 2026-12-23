@@ -1,0 +1,20 @@
+{
+ "schema": "sfpipe-sky", "version": 1,
+ "id": "valley", "name": "Valley with a castle",
+ "note": "Pilot, not the final art. Directions: at 0 is +x of the room, 90 is +y.",
+ "size": 128,
+ "draw": {
+  "zenith": "#4d8ac9", "horizon": "#d6ebe2", "cloud": "#fff9ea", "clouds": 0.55, "seed": 4, "ground": "#78a040",
+  "ridges": [
+   {"height": 17, "rough": 6, "waves": 3, "colour": "#7ea6b8", "light": "#a9c8d0", "band": 6},
+   {"height": 10.5, "rough": 4, "waves": 4, "colour": "#5f9276", "light": "#8dbb8c", "band": 4},
+   {"height": 5.5, "rough": 2, "waves": 5, "colour": "#4f8440", "light": "#8fbb5c", "band": 3, "trees": 3}
+  ],
+  "sights": [
+   {"what": "castle", "at": 100, "size": 24, "foot": 9, "colour": "#b9b2a4", "roof": "#4c6fa8"},
+   {"what": "village", "at": 215, "size": 20, "foot": 6, "colour": "#e6d6b0", "roof": "#b5553a"},
+   {"what": "windmill", "at": 330, "size": 11, "foot": 9, "colour": "#e8dcc0", "roof": "#8a4a34"},
+   {"what": "tower", "at": 30, "size": 12, "foot": 12, "colour": "#a8a296", "roof": "#6a4a74"}
+  ]
+ }
+}

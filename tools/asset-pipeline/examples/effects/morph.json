@@ -1,0 +1,23 @@
+{
+ "schema": "sfpipe-effect", "version": 1,
+ "id": "KXMORPH", "name": "Morph, a change of shape",
+ "note": "Experimental design. Leaves close in for 0.5 seconds, then puffs cover the body from 0.5 to 0.8 seconds: change the model at 0.6. Not the transformation of the Druid.",
+ "anchor": "character", "seconds": 1.6, "while": "present",
+ "preview": {"class": 8, "change": {"at": 0.6, "bytes": {"218": 1}}},
+ "textures": {
+  "=KXMPUF.PCX": {"draw": "puff", "size": 64, "colour": "#9fd070", "light": "#f4ffd8", "line": "#2f5a24", "seed": 5},
+  "=KXLEAF.PCX": {"draw": "leaf", "size": 32, "colour": "#5aa02c", "light": "#c8f07a", "line": "#2a4a12"}
+ },
+ "layers": [
+  {"name": "closing leaves", "count": 10, "images": "=KXLEAF", "seconds": 0.62, "angle": "random", "spin": 500,
+   "size": [[0, 0.3], [0.3, 1.3], [1, 0.9]], "alpha": [[0, 0], [0.2, 255], [0.8, 255], [1, 0]],
+   "from": {"spread": "ring", "radius": 4, "height": [0.05, 1]}, "move": {"with": "orbit", "turn": 420, "reach": [[0, 1], [1, 0.2]]}},
+  {"name": "cover", "on": "active", "at": 0.5, "count": 16, "images": "=KXMPUF", "seconds": 0.75, "angle": "random", "spin": 40,
+   "size": [[0, 1.2], [0.14, 3.4], [0.5, 3.7], [1, 4]], "alpha": [[0, 255], [0.4, 255], [1, 0]],
+   "from": {"spread": "random", "radius": [1.6, 2.6], "height": [0.5, 1.15]}, "move": {"with": "anchor", "out": 2, "up": 0.8, "drag": 0.9}},
+  {"name": "leaves away", "on": "active", "at": 0.65, "count": 12, "images": "=KXLEAF", "seconds": 0.95, "angle": "random", "spin": 380,
+   "size": [[0, 1.2], [0.8, 1], [1, 0]], "from": {"spread": "random", "radius": 0.6, "height": [0.3, 1]},
+   "move": {"out": 9, "up": 8, "vary": 0.4, "gravity": 22, "drag": 0.6}}
+ ],
+ "sounds": [{"file": "-SPELL02", "at": 0.5, "volume": 120}]
+}

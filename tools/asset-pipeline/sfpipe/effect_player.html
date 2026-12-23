@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><title>{{title}}</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#23272f;color:#e8eaee;margin:20px;max-width:760px}
+canvas{width:100%;image-rendering:auto;background:#000;border-radius:6px}
+button,select{font:inherit;padding:6px 12px;margin:0 4px 6px 0}
+input[type=range]{width:100%}
+#now{font-variant-numeric:tabular-nums}
+</style>
+<h1 style="font-size:19px">{{title}}</h1>
+<canvas id="c"></canvas>
+<input type="range" id="at" min="0" value="0" aria-label="Quadro">
+<p>
+<button id="play">Pausar</button><button id="back">&#8592; Quadro</button><button id="next">Quadro &#8594;</button>
+<select id="film" aria-label="Fundo e distância"></select>
+<select id="speed" aria-label="Velocidade"><option value="1">Velocidade real</option><option value="0.5">Metade</option><option value="0.25">Um quarto</option></select>
+<label><input type="checkbox" id="loop" checked> Repetir</label>
+</p>
+<p id="now"></p>
+<p>Imagens do motor do jogo. Teclas: espaço pausa, setas avançam um quadro.</p>
+<script>
+const data={{data}},$=i=>document.getElementById(i),c=$('c').getContext('2d');
+let film,img,i=0,on=true,last=0;
+data.films.forEach((f,k)=>$('film').add(new Option(f.name,k)));
+function pick(){film=data.films[$('film').value];$('c').width=film.w;$('c').height=film.h;$('at').max=film.n-1;
+ if(!film.img){film.img=new Image;film.img.onload=draw;film.img.src=film.src}i=Math.min(i,film.n-1);draw()}
+function draw(){$('at').value=i;c.drawImage(film.img,i%8*film.w,Math.floor(i/8)*film.h,film.w,film.h,0,0,film.w,film.h);
+ const step=Math.round((film.count.length-1)/Math.max(1,film.n-1));
+ $('now').textContent='Quadro '+(i+1)+' de '+film.n+' | '+(i*data.step).toFixed(2)+' s | '+film.count[Math.min(i*step,film.count.length-1)]+' partículas'}
+function run(v){on=v;$('play').textContent=v?'Pausar':'Continuar'}
+function move(n){run(false);i=(i+n+film.n)%film.n;draw()}
+$('play').onclick=()=>run(!on);$('back').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('film').onchange=pick;$('at').oninput=e=>{run(false);i=+e.target.value;draw()};
+onkeydown=e=>{if(e.target.tagName=='SELECT')return;if(e.key==' '){e.preventDefault();run(!on)}
+ if(e.key=='ArrowLeft'){e.preventDefault();move(-1)}if(e.key=='ArrowRight'){e.preventDefault();move(1)}};
+function tick(t){if(on&&t-last>=data.step*1000/$('speed').value){last=t;if(i<film.n-1)i++;else if($('loop').checked)i=0;else run(false);draw()}
+ requestAnimationFrame(tick)}
+pick();requestAnimationFrame(tick);
+</script></html>

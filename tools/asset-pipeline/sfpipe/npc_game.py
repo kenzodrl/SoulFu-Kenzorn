@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import (npc, npc_script, patch, room_import, roomworld, sdf, srf,
+from . import (made, npc, npc_script, patch, room_import, roomworld, sdf, srf,
                staging)
 from .errors import AssetError
 from .scripts import text
@@ -108,7 +108,7 @@ def references(raw):
 
 def check_script(name, raw, source=None):
     """A script as it may enter a test tree or a patch."""
-    found = npc_script.check(name, raw)
+    found = made.check(name, raw)
     if source is None:
         return found
     for names in sorted(references(raw)):
@@ -127,7 +127,7 @@ def check_script(name, raw, source=None):
 def taken(source, name, stage=None):
     """Refuse an id that already belongs to something else."""
     there = [n for n in source.names() if n.rsplit('.', 1)[0] == name]
-    ours = f'{name}.SRC' in there and npc_script.header(
+    ours = f'{name}.SRC' in there and made.header(
         source.read(f'{name}.SRC')) is not None
     if there and not ours:
         raise AssetError('E_COLLISION', f'{name}: the game already has '
@@ -137,15 +137,25 @@ def taken(source, name, stage=None):
 
 def build(found, stage, program=None, replace=False):
     """Put completed definitions into a test tree. Returns their manifests."""
-    source, wanted = stage.source(), npc_script.runtime()
-    for d in found:
-        name, raw = f'{d["id"]}.SRC', npc_script.write(d)
-        if taken(source, d['id']) and \
+    wanted = {f'{d["id"]}.SRC': npc_script.write(d) for d in found}
+    files, runs = install(stage, wanted, 'npc ' + ' '.join(
+        d['id'] for d in found), program, replace, npc_script.runtime())
+    return [manifest(d, wanted[f'{d["id"]}.SRC'], stage.source(),
+                     sorted(files), sorted(runs)) for d in found]
+
+
+def install(stage, made_now, title, program=None, replace=False, shared=(),
+            others=()):
+    """Put made scripts into a test tree in one step, compiled when the tree
+    is that of the game. shared: runtime scripts, others: {name: bytes} of
+    pictures that come along. Returns ({name: bytes}, {name: bytes})."""
+    source, wanted = stage.source(), {**dict(shared), **made_now}
+    for name, raw in made_now.items():
+        if taken(source, name[:-4]) and \
                 npc_script.plain(source.read(name)) != raw and \
                 not replace:
-            raise AssetError('E_COLLISION', f'{d["id"]}: is in the test tree '
-                             'already; use --replace for a new version')
-        wanted[name] = raw
+            raise AssetError('E_COLLISION', f'{name[:-4]}: is in the test '
+                             'tree already; use --replace for a new version')
     files = {n: r for n, r in wanted.items()
              if n not in source or npc_script.plain(source.read(n)) != r}
     for n in files:
@@ -153,17 +163,15 @@ def build(found, stage, program=None, replace=False):
             raise AssetError('E_COLLISION', f'{n}: the game has another '
                              'version of this shared script; use the tool '
                              'that belongs to it')
-    after, runs = patch.Overlay(source, files), {}
+    after, runs = patch.Overlay(source, {**dict(others), **files}), {}
     for n, r in files.items():
         check_script(n, r, after)
     if files and any(n.endswith('.RUN') for n in source.names()):
         runs = compile_scripts(after, sorted(files), compiler(program))
-    title = 'npc ' + ' '.join(d['id'] for d in found)
-    stage.apply_all(files, title)
+    stage.apply_all({**dict(others), **files}, title)
     for n, r in runs.items():
         stage.apply_built(n, r)
-    return [manifest(d, wanted[f'{d["id"]}.SRC'], stage.source(),
-                     sorted(files), sorted(runs)) for d in found]
+    return files, runs
 
 
 def compile_stage(stage, program=None):

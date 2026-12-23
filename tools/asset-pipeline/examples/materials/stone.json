@@ -1,0 +1,7 @@
+{
+ "schema": "sfpipe-material", "version": 1,
+ "id": "MPKXSTON.PCX", "name": "Warm cobbles for a square",
+ "note": "Drawn by the tool. It has its own name, so the rooms that use MPFL07A keep their floor.",
+ "draw": {"draw": "cobbles", "size": 128, "colour": "#a08a68", "light": "#cdb58c", "line": "#5a4a36", "thick": 0.12, "seed": 11},
+ "flags": ["NOLINE"]
+}
