@@ -664,10 +664,10 @@ static void kz_split_note_hover(const unsigned char *win, int slot, int xy) {
 static int kz_split_queue_drop(void) {
     if(!kz_split.active || !mouse_last_object || mouse_down[0]) return 0;
     // The last hit-test, from the visible frame, is the source of truth.
-    const float x=kz_split.was.mouse_x, y=kz_split.was.mouse_y;
-    if(kz_split.last_hover.win!=mouse_last_object ||
-       x<kz_split.last_hover.l || x>=kz_split.last_hover.r ||
-       y<kz_split.last_hover.t || y>=kz_split.last_hover.b) return 0;
+    // Last hover already came from the native per-slot mouseover test in
+    // the visible frame. Do not compare transformed view coordinates a
+    // second time: local script scale and global screen scale can differ.
+    if(kz_split.last_hover.win!=mouse_last_object) return 0;
     memcpy(&kz_split.drop,&kz_split.last_hover,sizeof kz_split.drop);
     kz_split.drop_age=0;
     return 1;

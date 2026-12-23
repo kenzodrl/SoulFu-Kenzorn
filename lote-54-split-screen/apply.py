@@ -264,7 +264,7 @@ edit(data/"WSTATUS.SRC",
   // Swap items...
   if(icon_drop)
     i = SystemGet(SYS_UINAV, UI_SPLIT_DROP_SLOT, icon_index)
-    if((i && i == icon_index) || (!SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0) && mouseover))
+    if((i && i == icon_index) || (mouseover && (icon_from == 65535 || !SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))))
 """),
      ("""      if(c)
         if(RowIcon(icon_drag, x-1.0, y-1.0) == ITEM_NONE)
@@ -290,7 +290,7 @@ edit(data/"WSTATUS.SRC",
      ("""        last_object = SystemGet(SYS_MOUSELASTOBJECT, 0, 0)
         if(last_object != self)
 """, """        last_object = SystemGet(SYS_MOUSELASTOBJECT, 0, 0)
-        if(last_object && SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))
+        if(last_object && last_object != self && SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, 0))
           if(!SystemGet(SYS_UINAV, UI_SPLIT_QUEUE, 0))
             // No highlighted inventory slot at release. Keep the item.
             icon_drop = FALSE
