@@ -160,14 +160,28 @@ assert npcs['sha256']=='07040be879907ecbbadae73b4a8708d5ca8e48e6fec90c68fa7943fd
 assert npcs['needs']==['objects'] and len(npcs['files'])==12
 assert [f['before'] for f in npcs['files'] if f['name']=='TOWN000.SRF']==[f['after'] for f in city['files'] if f['name']=='TOWN000.SRF']
 assert {'CNKGRDN','CNKSMTH','CNKMARK','CNKELF','CNKELDR','CNKFARM','CNKTRAV','CNKGRDS','KZNPC','KZTALK','KZFLAG'} <= run
+refdir=Path(__file__).resolve().parent.parent/'lote-69-town-identity'
+ref=json.loads(gzip.decompress(base64.b64decode(''.join(p.read_text() for p in sorted(refdir.glob('patch.b64.*'))),validate=True)))
+assert ref['sha256']=='f4ddb845f3f047d2928eb638ea41c68c8bb94f0ad3b0c15c5adaf2bc95b6fb5d'==hashlib.sha256(json.dumps({k:v for k,v in ref.items() if k!='sha256'},sort_keys=True).encode()).hexdigest()
+assert ref['needs']==['collision'] and len(ref['files'])==5
+refined={f['name']:f for f in ref['files']}
+assert set(refined)=={'TOWN000.SRF','KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG'}
+for f in ref['files']:
+    predecessor=next(g for g in (npcs if f['name']=='TOWN000.SRF' else city)['files'] if g['name']==f['name'])
+    assert f['before']==predecessor['after'],f['name']
+    raw=(data/f['name']).read_bytes()
+    assert len(raw)==f['after']['bytes'] and hashlib.sha256(raw).hexdigest()==f['after']['sha256'],f['name']
+assert (data/'KZROOF1.JPG').read_bytes()==(data/'MPROOF00.JPG').read_bytes()
+assert b'if((self.eqcol01>>6) == OPEN_DOOR && SystemGet(SYS_MAPROOM, MAPGEN.GetCurrentRoom(), MAP_ROOM_SRF) == "FILE:TOWN000.SRF")' in (data/'CDOOR.SRC').read_bytes()
 for f in npcs['files']:
+    if f['name'] in refined:continue # Exact final replacement and predecessor checked above.
     raw=(data/f['name']).read_bytes()
     if f['name'].endswith('.SRC'):
         raw=raw.replace(b'\0',b'\n').replace(b'\r\n',b'\n')
         assert f['allowed']==[] and f['before'] is None
     assert len(raw)==f['after']['bytes'] and hashlib.sha256(raw).hexdigest()==f['after']['sha256'],f['name']
 for f in city['files']:
-    if f['name']=='TOWN000.SRF':continue # Final SRF checked above against authored NPC patch, exact map predecessor also checked.
+    if f['name'] in refined:continue # Exact final refined bytes and predecessor checked above.
     raw=(data/f['name']).read_bytes()
     assert len(raw)==f['after']['bytes'] and hashlib.sha256(raw).hexdigest()==f['after']['sha256'],f['name']
 for name,meta in pop['art'].items():

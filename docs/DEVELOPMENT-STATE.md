@@ -1,5 +1,11 @@
 # SoulFu: Kenzorn — development state
 
+## Current town integration — 23 December 2026
+
+- Validated portable baseline **v0.39.0**, [integration commit 9397397c](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/9397397cd7ebb8e7c80779e209e39fffecdb0764), all four [Windows jobs](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51252556755) passed. 3D town, eight authored NPCs, optional split screen, Druid shadow and attack fixes. Main and earlier branches preserved.
+- Candidate **v0.39.1** in integration/v0.39.1-city: individual shops, native cartoon textures, gate visual integration and clear town routes. [Native validation](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51308398856) passed actual four-shop purchase checks, room geometry, exact original containers/NPCs and 32 campaign comparisons. Full Windows regression pending; physical-controller and complete manual campaign still pending. Not a 1.0 release.
+
+
 ## Current integration — 22 December 2026
 
 - Validated baseline: **v0.36.1**, OS-ID16 code `2b070fff4348f2c33115127e73a6f7cd47f74ffe`, documentation head `6afd49bafc3937687b445de3afcf4c013edde792`, [PR #11](https://github.com/kenzodrl/SoulFu-Kenzorn/pull/11), [Windows run 51084783517](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51084783517). The tested changes expand item IDs to 0–4095 without changing balance, loot odds, or the existing 146 rooms.
