@@ -210,8 +210,18 @@ def magic():
   for y in range(64):
    c=color(col,int(hi*math.sin(math.pi*y/63)-12*y/63));a.line((0,y,63,y),fill=c)
   return t
- pl=tile((157,145,180),14);d=ImageDraw.Draw(pl)
- d.line([(3,9),(19,11),(46,8),(61,12)],fill=(170,157,194),width=2)
+ # Arcane tower masonry, lavender-grey irregular blocks with SoulFu-like
+ # dark hand-drawn joints and broad beveled highlights, not a blank fill.
+ pl=Image.new('RGB',(64,64),(77,67,102));d=ImageDraw.Draw(pl);rng=random.Random(627)
+ for j in range(-1,4):
+  yy=j*18
+  xx=-11 if j%2 else -4
+  while xx<64:
+   ww=rng.randint(16,27);shade=rng.randint(-10,10);c=color((150,139,170),shade)
+   p=[(xx+2,yy+1),(xx+ww-3,yy+1),(xx+ww-1,yy+4),(xx+ww-1,yy+15),(xx+ww-4,yy+17),(xx+3,yy+17),(xx+1,yy+14),(xx+1,yy+4)]
+   d.polygon(p,fill=c);d.line(p[:3],fill=color(c,18),width=2);d.line(p[3:6],fill=color(c,-25),width=2)
+   if ww>20:d.line([(xx+6,yy+8),(xx+10,yy+6),(xx+14,yy+7)],fill=color(c,-9),width=1)
+   xx+=ww
  im.paste(pl,(128,0))
  stone=Image.fromarray(textures.decode(source.read('MPWL03A.JPG'),'MPWL03A.JPG').rgb).resize((64,64),Image.Resampling.LANCZOS);im.paste(stone,(192,0))
  g=tile((47,101,140),21);d=ImageDraw.Draw(g);d.polygon([(4,5),(16,5),(4,23)],fill=(171,207,221));d.line((5,12,54,45),fill=(102,159,182),width=2);im.paste(g,(128,64))
@@ -240,6 +250,28 @@ def magic():
  d.ellipse((10,12,22,19),fill=(220,245,251))
  d.ellipse((24,20,28,23),fill=(161,221,245))
  im.paste(orb,(64,192))
+ # White wall paint derived from the actual original house wall atlas;
+ # add softened handpainted cracks and weathering only in this new tile.
+ import numpy as np
+ native=Image.fromarray(textures.decode(source.read('MPHSMD00.JPG'),'MPHSMD00.JPG').rgb)
+ W,H=native.size;n=native.crop((int(W*.113),int(H*.704),int(W*.387),int(H*.98))).resize((64,64),Image.Resampling.LANCZOS).convert('RGB')
+ ar=np.array(n,float);lum=ar.mean(axis=2,keepdims=True);ar=np.uint8(np.clip(ar*.64+lum*.22+np.array([29,25,24]),0,255));n=Image.fromarray(ar)
+ d=ImageDraw.Draw(n);d.line([(5,43),(8,40),(7,35),(11,32)],fill=(150,143,136),width=1);d.line([(52,10),(49,14),(51,17),(47,22)],fill=(164,152,145),width=1)
+ for y in (18,51):d.line([(3,y),(17,y+2),(32,y-1),(48,y+1),(60,y)],fill=(193,182,171),width=1)
+ im.paste(n,(128,192))
+ # Purple tablecloth with contrasting gold woven border, teal diamond
+ # ornaments and painted soft folds. One tile, mapped continuously.
+ c=Image.new('RGB',(64,64),(53,31,94));draw=ImageDraw.Draw(c)
+ for x in range(64):
+  shade=int(12*math.sin(x*.32)+5*math.sin(x*.69))
+  draw.line((x,0,x,63),fill=color((79,43,132),shade))
+ for y in (4,7,56,59):
+  draw.line((1,y,62,y),fill=(230,175,76),width=2)
+ draw.line((3,0,3,63),fill=(219,165,75),width=2);draw.line((60,0,60,63),fill=(219,165,75),width=2)
+ for x in (12,32,52):
+  pts=[(x,27),(x+5,32),(x,37),(x-5,32)]
+  draw.polygon(pts,fill=(47,125,141),outline=(238,184,91));draw.point((x,32),fill=(244,225,150))
+ im.paste(c,(192,192))
  return im
 both.paste(magic(),(256,256))
 both.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)

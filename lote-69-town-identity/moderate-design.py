@@ -1300,7 +1300,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    a,z=P;c,k=Q;dx=c-a;dz=k-z;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
    def panel(m,d):return [coord(a+nx*m,z+nz*m,d),coord(c+nx*m,k+nz*m,d),coord(c-nx*m,k-nz*m,d),coord(a-nx*m,z-nz*m,d)]
    dark(panel(1.30,0));wood(panel(1.,.10))
-  def plaster(pts):paint(9,pts,[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
+  def plaster(pts):mat(pts,'whitePlaster')
   X0,X1=-7.0,12.1;Y0,Y1=-8.7,12.5;Z=.32;H=12.6;D=2.85
   # Separate threshold stone paving and side stock pads. Keep the
   # original shop marker, centered entrance, and all interactive records.
@@ -1316,7 +1316,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   spring=5.5;top=7.9
   arc=[(D*math.cos(k*math.pi/14),Y1,spring+2.4*math.sin(k*math.pi/14)) for k in range(15)]
   def overdoor(pts):
-   paint(9,pts,[(.113+.274*((a+D)/(2*D)),.98-.276*((z-spring)/(H-spring))) for a,u,z in pts])
+   mat(pts,'whitePlaster',[(.04+.92*((a+D)/(2*D)),.96-.92*((z-spring)/(H-spring))) for a,u,z in pts])
   for a,c in zip(arc,arc[1:]):
    overdoor([a,c,(c[0],Y1,H),(a[0],Y1,H)])
   # Physically closed native black doorway; collision and visual backing
@@ -1466,7 +1466,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    a=(k+1)*math.tau/n;N0=np.array([math.cos(a),math.sin(a)]);V0=np.array([-N0[1],N0[0]])
    def tw(v,z,depth=0):
     R=6.0+(5.5-6.0)*(z-6.1)/(17.3-6.1) if z<=17.3 else 5.5+(5.25-5.5)*(z-17.3)/(22.8-17.3)
-    mid=np.array([cx,cy])+N0*(R*math.cos(math.pi/8)+.08)
+    mid=np.array([cx,cy])+N0*(R*math.cos(math.pi/8)+.23)
     p=mid+V0*v+N0*depth;return (p[0],p[1],z)
    def towerwin(z0,z1,W):
     shape=[(-W,z0),(W,z0),(W,z1-W),(W*.70,z1-W*.30),(0,z1),(-W*.70,z1-W*.30),(-W,z1-W)]
@@ -1474,7 +1474,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     def uv(q):return (.04+.92*(q[0]+W)/(2*W),.96-.92*(q[1]-z0)/(z1-z0))
     for k0 in range(len(shape)):
      k1=(k0+1)%len(shape);tri([tw(*center,.018),P[k0],P[k1]],'glass',[uv(center),uv(shape[k0]),uv(shape[k1])])
-    contour(P,.145);line(tw(0,z0,.06),tw(0,z1-.10,.06),.09)
+    contour(P,.17);line(tw(0,z0,.07),tw(0,z1-.10,.07),.11)
    towerwin(18.05,21.34,.90)
    # Lower tier has arched lancets on the exposed around-tower facets.
    if k in (2,3,4,5,6):towerwin(10.4,14.55,1.18)
@@ -1494,21 +1494,52 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # and one orb on a stand signal arcane wares, not purchasable props.
   def board(a,u,c,v,z0,z1):
    timber(a,u,c,v,z0,z1)
-   for q in (u,v):contour([(a,q,z0),(c,q,z0),(c,q,z1),(a,q,z1)],.07)
+   for Q in (u,v):contour([(a,Q,z0),(c,Q,z0),(c,Q,z1),(a,Q,z1)],.105)
+   for X in (a,c):contour([(X,u,z0),(X,v,z0),(X,v,z1),(X,u,z1)],.09)
   for A in (5.05,10.35):
    for U in (13.4,15.7):board(A-.20,U-.18,A+.20,U+.18,Z,2.7)
   board(4.65,12.85,10.76,16.25,2.60,3.0)
   board(4.87,13.12,10.55,15.98,2.31,2.63)
   boxloc(4.82,13.12,10.61,15.97,Z,3.0,1,1)
+  # Dyed violet cloth on top of the merchant bench. A continuous gold
+  # pattern wraps the real modeled drape; thick ink marks its silhouette
+  # and folds, and the wooden legs and apron are still readable.
+  L,R=4.57,10.84;F0,F1=12.78,16.32;T=3.025
+  mat([(L,F0,T),(R,F0,T),(R,F1,T),(L,F1,T)],'cloth')
+  contour([(L,F0,T),(R,F0,T),(R,F1,T),(L,F1,T)],.075)
+  for sg in (-1,1):
+   U=F1 if sg>0 else F0
+   Xs=np.linspace(L,R,9)
+   U0=[U+sg*(.07+.11*(k%2)) for k in range(9)]
+   zz=[2.24+.11*(k%2) for k in range(9)]
+   for k in range(8):
+    a=(Xs[k],U,T);b0=(Xs[k+1],U,T);c=(Xs[k+1],U0[k+1],zz[k+1]);d0=(Xs[k],U0[k],zz[k])
+    mat([a,b0,c,d0],'cloth',[(k/8,.05),((k+1)/8,.05),((k+1)/8,.95),(k/8,.95)])
+    line(d0,c,.085)
+    if k in (0,2,4,6,7):line(a,d0,.052)
+  for sg in (-1,1):
+   X=R if sg>0 else L
+   P=[(X,F0,T),(X,F1,T),(X+sg*.045,F1,2.34),(X+sg*.045,F0,2.34)]
+   mat(P,'cloth');contour(P,.067)
+
   for k in range(3):
    A=5.06+k*.11;U=13.45+k*.07;z=3.0+k*.25
-   board(A,U,A+1.68,U+1.02,z,z+.23)
-   mat([(A+.12,U+.05,z+.06),(A+1.58,U+.05,z+.06),(A+1.58,U+.05,z+.18),(A+.12,U+.05,z+.18)],'paper')
+   # Real lit page blocks and differently colored book covers, visible
+   # on the street-facing side, with the same heavy black lines as chests.
+   C=A+1.68;V=U+1.02
+   board(A,U,C,V,z+.035,z+.23)
+   kind=('violet','blue','gold')[k]
+   mat([(A-.045,U-.045,z+.255),(C+.045,U-.045,z+.255),(C+.045,V+.045,z+.255),(A-.045,V+.045,z+.255)],kind)
+   for Q in (U-.045,V+.045):
+    mat([(A+.12,Q,z+.065),(C-.05,Q,z+.065),(C-.05,Q,z+.205),(A+.12,Q,z+.205)],'paper')
+    contour([(A,Q,z+.035),(C,Q,z+.035),(C,Q,z+.255),(A,Q,z+.255)],.05)
+   mat([(A-.045,U,z+.035),(A-.045,V,z+.035),(A-.045,V,z+.255),(A-.045,U,z+.255)],kind)
+   contour([(A-.045,U-.045,z+.255),(C+.045,U-.045,z+.255),(C+.045,V+.045,z+.255),(A-.045,V+.045,z+.255)],.05)
   def gem(A,U,z,r,h,kind):
    N=6;ring0=[(A+r*math.cos(k*math.tau/N),U+r*math.sin(k*math.tau/N),z+h*.33) for k in range(N)]
    top=(A+.12,U,z+h);low=(A,U,z)
    for k in range(N):
-    p=ring0[k];q=ring0[(k+1)%N];tri([low,p,q],kind);tri([p,q,top],kind);line(p,top,.045);line(low,p,.04)
+    p=ring0[k];q=ring0[(k+1)%N];tri([low,p,q],kind);tri([p,q,top],kind);line(p,top,.082);line(low,p,.075);line(p,q,.065)
   gem(8.84,15.03,3.02,.58,1.93,'violet');gem(9.80,15.15,3.02,.41,1.23,'blue')
   # Native shaped 3D orb, faceted and with a painted highlight.
   A=7.78;U=13.68;ZC=4.27
@@ -1517,8 +1548,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   nr=10
   rr=[[(A+.68*math.cos(a)*math.cos(k*math.tau/nr),U+.68*math.cos(a)*math.sin(k*math.tau/nr),ZC+.68*math.sin(a)) for k in range(nr)] for a in np.linspace(-math.pi/2,math.pi/2,7)]
   for j in range(6):
-   for k in range(nr):mat([rr[j][k],rr[j][(k+1)%nr],rr[j+1][(k+1)%nr],rr[j+1][k]],'orb')
-  for k in range(nr):line(rr[3][k],rr[3][(k+1)%nr],.055)
+   for k in range(nr):mat([rr[j][k],rr[j][(k+1)%nr],rr[j+1][(k+1)%nr],rr[j+1][k]],'orb',[(k/nr,1-j/6),((k+1)/nr,1-j/6),((k+1)/nr,1-(j+1)/6),(k/nr,1-(j+1)/6)])
+  for k in range(nr):line(rr[3][k],rr[3][(k+1)%nr],.085)
   # Every new timber triangle UV maps into the same native timber tile
   # used on the other residences. Preserve shared art and solid ink.
   for i in range(start3,len(b.t[3])):
@@ -1526,7 +1557,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    if all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in T):continue
    uv=[np.array(b.uv[u],float)/256 for v,u in T];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];sc=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
    b.t[3][i]=[(v,b.ui(tuple(.008+.482*(q[j]-mn[j])/sc[j] for j in (0,1)))) for (v,old),q in zip(T,uv)]
-  tiles={'roof':((0.,0.),(.5,.5)),'plaster':((.5,0.),(.25,.25)),'stone':((.75,0.),(.25,.25)),'glass':((.5,.25),(.25,.25)),'gold':((.75,.25),(.25,.25)),'dark':((0.,.5),(.25,.25)),'paper':((.25,.5),(.25,.25)),'violet':((.5,.5),(.25,.25)),'blue':((.75,.5),(.25,.25)),'orb':((0.,.75),(.25,.25)),'roofOrb':((.25,.75),(.25,.25))}
+  tiles={'roof':((0.,0.),(.5,.5)),'plaster':((.5,0.),(.25,.25)),'stone':((.75,0.),(.25,.25)),'glass':((.5,.25),(.25,.25)),'gold':((.75,.25),(.25,.25)),'dark':((0.,.5),(.25,.25)),'paper':((.25,.5),(.25,.25)),'violet':((.5,.5),(.25,.25)),'blue':((.75,.5),(.25,.25)),'orb':((0.,.75),(.25,.25)),'roofOrb':((.25,.75),(.25,.25)),'whitePlaster':((.5,.75),(.25,.25)),'cloth':((.75,.75),(.25,.25))}
   for i in range(start30,len(b.t[30])):
    T=b.t[30][i];off,sz=tiles[mats[i]];uv=[np.array(b.uv[u],float)/256 for v,u in T]
    mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];sc=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
