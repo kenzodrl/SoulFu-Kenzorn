@@ -1,0 +1,70 @@
+# two players
+# Open the original map button, switch to Split Screen, inspect the one map,
+# resize, close and reopen it, and return to the same Shared map placement.
+window 960 544
+config 103 0
+wait 30
+expect split = 0
+mapbutton
+wait 4
+mousedown
+wait 2
+mouseup
+wait 12
+expect map:count = 1
+let oldx map:x
+let oldy map:y
+shot minimap2-shared
+config 103 1
+wait 12
+expect split = 2
+expect map:centered = 1
+expect map:count = 1
+shot minimap2-split
+let camx map:camx
+let camy map:camy
+mouse 35 100
+wait 3
+mousedown
+wait 3
+mouse 60 130
+wait 5
+mouseup
+wait 4
+expect map:camx = $camx
+expect map:camy = $camy
+pass clicks outside the compact map cannot pan it
+window 800 600
+wait 16
+expect map:centered = 1
+shot minimap2-resize
+window 960 544
+wait 12
+expect map:centered = 1
+config 103 0
+wait 12
+expect split = 0
+expect map:count = 1
+expect map:x = $oldx
+expect map:y = $oldy
+pass one map returns to the classic location and scale
+window 960 544
+config 103 1
+wait 12
+mapbutton
+wait 4
+mousedown
+wait 2
+mouseup
+wait 12
+expect map:count = 0
+mapbutton
+wait 4
+mousedown
+wait 2
+mouseup
+wait 12
+expect map:count = 1
+expect map:centered = 1
+pass original map control closes and reopens the single shared map
+quit

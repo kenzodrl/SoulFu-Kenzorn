@@ -45,6 +45,7 @@ on:
       - lote-57-druid-ornaments
       - integration/v0.37.9
       - integration/v0.38.1-stable
+      - fix/split-minimap
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -246,6 +247,9 @@ jobs:
           python3 lote-59-highscore-bounds/apply.py source-tree
 
           python3 lote-54-split-screen/apply.py source-tree
+          python3 lote-70-split-minimap/apply.py source-tree
+          gcc -std=c11 -O2 -Wall -Wextra -Werror lote-70-split-minimap/minimap_test.c -lm -o "$RUNNER_TEMP/split-minimap"
+          "$RUNNER_TEMP/split-minimap"
           python3 lote-65-druid-shadow/apply.py source-tree
           gcc -std=gnu11 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined lote-54-split-screen/split_test.c -o "$RUNNER_TEMP/split-screen"
           "$RUNNER_TEMP/split-screen"
@@ -709,7 +713,7 @@ jobs:
   windows-navigation:
     name: Drive menus and inventory without a mouse
     needs: windows-portable
-    if: ${{ github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    if: ${{ github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'fix/split-minimap' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -749,7 +753,7 @@ jobs:
   windows-split-screen:
     name: Split Screen for two, three and four players
     needs: windows-portable
-    if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || github.ref_name == 'main' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable') || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || github.ref_name == 'main' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable') || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'fix/split-minimap' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
