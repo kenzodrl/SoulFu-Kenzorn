@@ -1054,11 +1054,11 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Keep only piers and lintel/sill where there is a vitrined display.
   windows=[(-7.65,2.67),(5.36,1.72)]
   for l,r in [(ax0,-10.32),(-4.98,dl),(dr,3.64),(7.08,ax1)]:
-   quad(11,(l,Y,step),(r,Y,step),(r,Y,stonez),(l,Y,stonez))
+   pts=[(l,Y,step),(r,Y,step),(r,Y,stonez),(l,Y,stonez)];quad(11,*pts);quad(11,*pts[::-1])
   for cx,half in windows:
    L=cx-half;R=cx+half
-   quad(11,(L,Y,step),(R,Y,step),(R,Y,.98),(L,Y,.98))
-   quad(11,(L,Y,6.65),(R,Y,6.65),(R,Y,stonez),(L,Y,stonez))
+   for z0,z1 in [(step,.98),(6.65,stonez)]:
+    pts=[(L,Y,z0),(R,Y,z0),(R,Y,z1),(L,Y,z1)];quad(11,*pts);quad(11,*pts[::-1])
   plaster([(ax0,Y,stonez),(ax1,Y,stonez),(ax1,Y,h),(ax0,Y,h)])
   backing=[(dl-.16,Y-.78),(dr+.16,Y-.78),(dr+.16,Y-.06),(dl-.16,Y-.06)]
   for j in range(4):
@@ -1066,7 +1066,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   paint(9,[(*p,Ztop) for p in backing],[door_uv]*4)
   archpts=[(2.55*math.cos(k*math.pi/12),Y, Zspring+1.55*math.sin(k*math.pi/12)) for k in range(13)]
   for p,q in zip(archpts,archpts[1:]):
-   quad(11,p,q,(q[0],Y,stonez),(p[0],Y,stonez))
+   pts=[p,q,(q[0],Y,stonez),(p[0],Y,stonez)];quad(11,*pts);quad(11,*pts[::-1])
   plaster([(dl,Y,stonez),(dr,Y,stonez),(dr,Y,h),(dl,Y,h)])
   for X in (dl-.38,dr+.38):boxloc(X-.32,Y-.11,X+.32,Y+.56,step,Zspring,11,11)
   for k in range(11):
@@ -1100,7 +1100,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     lo=8.15;hi=11.4;r=1.47
     dark([(cx-r-.12,U,lo-.12),(cx+r+.12,U,lo-.12),(cx+r+.12,U,hi+.12),(cx-r-.12,U,hi+.12)])
     wood([(cx-r,U+sg*.035,lo),(cx+r,U+sg*.035,lo),(cx+r,U+sg*.035,hi),(cx-r,U+sg*.035,hi)])
-    material([(cx-r+.23,U+sg*.075,lo+.23),(cx+r-.23,U+sg*.075,lo+.23),(cx+r-.23,U+sg*.075,hi-.23),(cx-r+.23,U+sg*.075,hi-.23)],'blue')
+    material([(cx-r+.23,U+sg*.075,lo+.23),(cx+r-.23,U+sg*.075,lo+.23),(cx+r-.23,U+sg*.075,hi-.23),(cx-r+.23,U+sg*.075,hi-.23)],'windowBlue')
     inkline((cx,U+sg*.09,lo+.12),(cx,U+sg*.09,hi-.12),.105);inkline((cx-r+.11,U+sg*.09,(lo+hi)/2),(cx+r-.11,U+sg*.09,(lo+hi)/2),.100)
   # Burgundy transverse roof, across the front rather than gable-to-street.
   # Continuous welded curved cross-section, clear under-eaves and solid ends.
@@ -1170,7 +1170,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     ('PLRARMS1',[None,'steel','blue',None]),
     ('PLRFEET0',['chainOverlay','steel','dark',None])])]
   for cx,models in sets:
-   cy=ay1-1.72;zbase=1.19;factor=1.00
+   cy=ay1-.84;zbase=1.12;factor=.96
    # A simple rear support joins the separate genuine wearable mesh pieces.
    timberbox(cx-.12,cy-.42,cx+.12,cy-.20,zbase,zbase+3.15)
    for name,materials in models:
@@ -1215,7 +1215,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   tiles={'roof':((0.,0.),(.5,.5)),'leather':((.5,0.),(.25,.25)),'leatherLight':((.75,0.),(.25,.25)),
          'chain':((.5,.25),(.25,.25)),'steel':((.75,.25),(.25,.25)),'sign':((0.,.5),(.5,.5)),
          'blue':((.5,.5),(.25,.25)),'gold':((.75,.5),(.25,.25)),'dark':((.5,.75),(.25,.25)),
-         'chainOverlay':((0.,.5),(.25,.25)),'glassGlint':((.75,.75),(.25,.25))}
+         'chainOverlay':((0.,.5),(.25,.25)),'windowBlue':((.25,.5),(.25,.25)),'glassGlint':((.75,.75),(.25,.25))}
   for i in range(start0,len(b.t[0])):
    tri=b.t[0][i];off,sz=tiles[mt[i]]
    uv=[np.array(b.uv[u],float)/256 for v,u in tri];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];scale=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
@@ -1709,12 +1709,12 @@ finalsrc=source
 finalroom=srf.decode(finalsrc.read('TOWN000.SRF'),'TOWN000.SRF')
 room.groups=[list(g) for g in finalroom.groups]
 stock={( -61*256,-20*256):(-40.5,-46),( -53*256,-20*256):(-40.5,-41.5),( -45*256,-20*256):(-40.5,-37),( -43*256,-20*256):(-40.5,-32.5),
-       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(23.7,-44.1)}
+       (-16*256,-48*256):(9.2,-68.0),(-18*256,-44*256):(9.2,-63.5),(-3*256,-48*256):(9.2,-59.0),(-2*256,-47*256):(9.2,-54.5),(36*256,-36*256):(23.7,-44.1),(11228,-10098):(44.8,-30.5)}
 moved=set()
 for idx,obj in enumerate(room.groups[0]):
  key=tuple(obj.place[:2])
  if key in stock:
-  assert obj.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN')
+  assert obj.name=='PFLUFF.RUN' if key==(11228,-10098) else obj.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN')
   u,v=stock[key];newplace=(round(u*256),round(v*256),obj.place[2])
   room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,newplace)
   moved.add(key);print('Relocated merchant stock',obj.name,key,newplace)

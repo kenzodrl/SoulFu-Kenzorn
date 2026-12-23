@@ -184,6 +184,7 @@ def armour():
  ar=np.array(native('=ARMOR.PCX'),dtype=np.uint8);key=(ar[:,:,0]>190)&(ar[:,:,1]<75)&(ar[:,:,2]>145)
  ar[key]=[96,107,114]
  im.paste(Image.fromarray(ar),(0,128))
+ window=tile((58,103,131));g=ImageDraw.Draw(window);g.polygon([(3,4),(12,4),(3,24)],fill=(155,202,209));g.line((4,12,57,47),fill=(115,165,183),width=2);im.paste(window,(64,128))
  im.paste(native('DBLUE.PCX'),(128,128));im.paste(native('GOLD.JPG'),(192,128))
  im.paste(native('DBLACK.JPG'),(128,192))
  im.paste(Image.new('RGB',(64,64),(175,212,221)),(192,192))
