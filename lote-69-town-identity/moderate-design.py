@@ -1287,7 +1287,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    p=np.array(b.v[a],float)/256;q=np.array(b.v[c],float)/256;axis=(q-p)/L;ref=np.array([0.,0.,1.]) if abs(axis[2])<.85 else np.array([1.,0.,0.]);U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U);r=.112;ring=[U*r,V*r,-U*r,-V*r]
    for j in range(4):
     k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
-  assert (x,y)==(38,-51) and all(23.8<=b.v[i][0]/256<=48 and -62<=b.v[i][1]/256<=-31 for i in range(first_vertex,len(b.v)))
+  assert (x,y)==(30,-47) and all(x-14.2<=b.v[i][0]/256<=x+10 and y-11<=b.v[i][1]/256<=y+20 for i in range(first_vertex,len(b.v)))
   print('Armour guild native outlines',min(len(strokes),160))
   shop_centers[2]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
@@ -2442,7 +2442,16 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
  if shop is not None:
   q=t(0,y1+6.6,8.65);shop_centers[shop]=q
  f=t(0,y1+10,0);fronts.append(np.array(f[:2]))
-for h in houses:house(*h)
+for h in houses:
+ start=len(b.v);house(*h)
+ footprint=np.array(b.v[start:],dtype=float)[:,:2]/256
+ def edge_d(q,a,c):
+  a,c=np.array(a,float),np.array(c,float);v=c-a;t=np.clip(((q-a)@v)/(v@v),0,1)
+  return np.linalg.norm(q-a-t[:,None]*v,axis=1)
+ clear=min(float(edge_d(footprint,boundary[i-1],p).min()) for i,p in enumerate(boundary))
+ lakeclear=min(lake_radius(q) for q in footprint)
+ print("Site clearance",h[-1],"wall centerline",round(clear,2),"lake radius",round(lakeclear,2))
+
 # Open civic square, no fountain or arbitrary medallion. Seating grouped
 # in two shaded garden pockets, facing one another rather than the streets.
 for xx,yy in [(-20,18),(20,-18)]:
