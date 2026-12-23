@@ -249,7 +249,7 @@ Referência de arquivos: `source/dcodesrc.c`, `runsrc.c`, `charact.c`, `object.c
 | Bicho, seguidor, neutro ferido, luta entre lados | como na ficha; só o inimigo dá XP, e só com permissão |
 | Salvamento de antes do patch | carrega; os novos não aparecem na sala já visitada |
 | Patch | aplica e desfaz com os hashes originais, em árvore de teste e em `datadir` |
-| Cidade do Lote 60 (`c475dc6`) | os cinco exemplos são aceitos junto com os oito moradores, só em cópia, e o patch se desfaz por inteiro |
+| Cidade do Lote 60 (`a69f4e5`) | os cinco exemplos são aceitos junto com os oito moradores, só em cópia, e o patch se desfaz por inteiro |
 | Lotes 52 e 58 | todos os testes e demonstrações continuam passando; o patch piloto da cidade sai igual, byte a byte |
 
 ![Dois e quatro jogadores, teclado com controle, e bichos](npc-pipeline/jogadores.jpg)
