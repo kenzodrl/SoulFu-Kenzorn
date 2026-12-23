@@ -132,7 +132,7 @@ def zground(x,y):
  if r<=.50:return -9.25
  if r<.86:return -9.25+(r-.50)/.36*6.20
  if r<1.04:return -3.05+(r-.86)/.18*2.03
- if r<1.12:return -1.02+(r-1.04)/.08*1.02
+ if r<=1.12+1.e-8:return -1.02+(r-1.04)/.08*1.02
  z=max(-.62,min(1.75,.92*math.sin((x+13)*.041)*math.cos((y+7)*.049)+.66*math.sin((y-9)*.062)*math.cos(x*.039)+.38))
  flat=min(1.,max(0.,(np.linalg.norm(p-plaza)-28.)/10.))
  # Keep the five approved houses and merchant aprons level; modest hills
@@ -143,6 +143,9 @@ def zground(x,y):
  for px,py in [(59,40),(-50,-20),(-8,-41),(-45,15),(-24,20),(-35,-32),(38,12),(49,-26)]:
   flat=min(flat,max(0.,min(1.,(math.hypot(x-px,y-py)-3.)/5.)))
  z*=flat
+ # Low natural embankment at the far side, level at the dock and inn.
+ if 1.12<r<1.70:
+  a=math.atan2((y-lake[1])/lr[1],(x-lake[0])/lr[0]);z+=flat*2.4*max(0.,math.sin(a))*math.sin(math.pi*(r-1.12)/.58)**1.3
  for i in (3,7):
   mid=np.mean(np.array(boundary)[i-1:i+1],0)
   g=max(0.,1.-np.linalg.norm(p-mid)/16.)
@@ -2611,6 +2614,7 @@ for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-
 for k in range(3):
  x=48+k*4.6
  b.box(x,-3,x+3.7,9,0,.38,16,12)
+ b.quad(12,(x,-3,.39),(x+3.7,-3,.39),(x+3.7,9,.39),(x,9,.39),[(.02,.02),(.98,.02),(.98,.45),(.02,.45)])
  for X in (x+.13,x+3.57):b.box(X-.16,-3,X+.16,9,.38,.60,16,16)
  for Y in (-2.86,8.86):b.box(x,Y-.15,x+3.7,Y+.15,.38,.60,16,16)
  for yy in (0.,3.5,7.):
@@ -2634,7 +2638,9 @@ for k in (2,5,8,12,15,18,22,26,30,34,38):
  z=zground(x,y)
  for j in range(3):
   b.cone(x+(j-1)*.58,y+.34*(j%2),.31,z,z+1.7+.45*(j%2),28,5)
- if k%2==0:b.cyl(x+1.1,y,.95,z,z+.5,25,25,6)
+ if k in (2,8,12,15,22,34):
+  b.cyl(x+1.1,y,.92,z,z+.55,7,7,6)
+  if k in (8,12,15):b.cyl(x+2.,y+.6,1.43,z-.15,z+1.05,7,7,7)
 # Connect footpaths with main plaza/paving and gates through a triangulated ground mesh.
 def inside(pt,poly):
  x,y=pt;flag=False
@@ -2659,7 +2665,7 @@ def groundslot(p):
  # Main streets and the narrow footpath use the same hand-painted setts.
  # The lake path is intentionally half the width of major streets.
  if any(distseg(p,a,c)<pathwidth(k) for k,(a,c) in enumerate(paths)):return 10
- if lake_radius(p)<1.20:return 12
+ if lake_radius(p)<1.23:return 12
  return 8
 points=[]
 # boundary subdivided (with exact gate points), triangulation grid and lake rings
@@ -2668,8 +2674,8 @@ for i,a in enumerate(boundary):
  for j in range(max(1,int(np.linalg.norm(c-a)/5))):points.append(tuple(a+(c-a)*j/max(1,int(np.linalg.norm(c-a)/5))))
 for x in range(-95,101,6):
  for y in range(-88,107,6):
-  if inside((x,y),boundary) and lake_radius((x,y))>=1.12:points.append((x,y))
-for r in (1.12,1.22,1.30):
+  if inside((x,y),boundary) and lake_radius((x,y))>=1.23:points.append((x,y))
+for r in (1.23,1.34):
  for k in range(40):
   a=k*2*math.pi/40;points.append(tuple(lake_xy(r,a)))
 for k in range(56):
@@ -2680,7 +2686,7 @@ for k,(a,c) in enumerate(paths):
   for side in (-1,1):
    for width in (pathwidth(k),pathwidth(k)+.55):
     q=a+v*i/max(1,int(L/3))+n*width*side
-    if inside(q,boundary) and lake_radius(q)>=1.12:points.append(tuple(q))
+    if inside(q,boundary) and lake_radius(q)>=1.23:points.append(tuple(q))
 points=np.unique(np.round(points,4),axis=0)
 tri=Delaunay(points)
 def permitted(p):
@@ -2689,7 +2695,7 @@ def permitted(p):
 for ids in tri.simplices:
  p=points[ids];mid=p.mean(0)
  if not permitted(mid) or not all(permitted((p[i]+p[(i+1)%3])/2) for i in range(3)):continue
- if lake_radius(mid)<1.12:continue
+ if lake_radius(mid)<1.23:continue
  if area(p)<0:p=p[::-1]
  slot=groundslot(mid)
  pts=[(float(x),float(y),zground(x,y)) for x,y in p]
@@ -2701,10 +2707,13 @@ def lakept(r,k):
  A=k*math.tau/40;X,Y=lake_xy(r,A)
  return (X,Y,zground(X,Y))
 for k in range(40):
- b.tri(12,[(lake[0],lake[1],-9.25),lakept(.50,k),lakept(.50,k+1)])
+ b.tri(12,[(lake[0],lake[1],-9.25),lakept(.50,k),lakept(.50,k+1)],[(.5,.2),(.02,.02),(.98,.02)])
  for a,c in ((.50,.86),(.86,1.04),(1.04,1.12)):
   q=[lakept(a,k),lakept(c,k),lakept(c,k+1),lakept(a,k+1)]
-  b.quad(12,*q)
+  b.quad(12,*q,[(.02,.06),(.02,.45),(.98,.45),(.98,.06)])
+ # Explicitly welded sand-to-turf band; no random terrain triangles inside it.
+ q=[lakept(1.12,k),lakept(1.23,k),lakept(1.23,k+1),lakept(1.12,k+1)]
+ b.quad(12,*q,[(.02,.51),(.02,.99),(.98,.99),(.98,.51)])
 # Lake water native plane. Actual bowl geometry below the playable shoreline.
 wp=[tuple(lake_xy(1.04,i*2*math.pi/40)) for i in range(40)]
 for i,(x,y) in enumerate(wp):

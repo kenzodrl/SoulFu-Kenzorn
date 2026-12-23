@@ -326,4 +326,15 @@ im=Image.new("RGB",(256,256),(174,151,104));d=ImageDraw.Draw(im);rng=random.Rand
 for k in range(900):
  x=rng.randrange(256);y=rng.randrange(256);r=rng.choice((1,1,2,3))
  shade=rng.choice((-19,-10,8,13,20));d.ellipse((x-r,y-r*.65,x+r,y+r*.65),fill=color((174,151,104),shade))
-grain(im,3,110);im.save(P/"KZSAND00.JPG",quality=96,subsampling=0)
+grain(im,3,110)
+# First half of atlas is dry sand. Second is a dithered organic transition
+# to the original LAWN texture, sampled only by the explicit shoreline ring.
+native_name="LAWN.JPG" if "LAWN.JPG" in source else "LAWN.PCX"
+lawn=Image.fromarray(textures.decode(source.read(native_name),native_name).rgb).resize((256,256),Image.Resampling.BILINEAR).convert("RGB")
+out=Image.new("RGB",(256,256));out.paste(im.resize((256,128)),(0,0))
+for y in range(128):
+ for x in range(256):
+  mix=max(0.,min(1.,(y/127-.16)*1.38+.09*math.sin(x*.11+y*.18)+rng.uniform(-.13,.13)))
+  sand=im.getpixel((x,y));grass=lawn.getpixel((x,y))
+  out.putpixel((x,128+y),tuple(round(a*(1-mix)+b*mix) for a,b in zip(sand,grass)))
+out.save(P/"KZSAND00.JPG",quality=96,subsampling=0)
