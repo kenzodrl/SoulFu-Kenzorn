@@ -2554,8 +2554,8 @@ for group in room.groups:
   group.append(srf.Thing(table.raw,0x44,0x44,128,(round(X*256),round(43.45*256),round(.94*256))))
  # Recruitment marker is ground-level, original item/menu proximity route.
  # Native pet shop uses its standard elevated collision trigger.
- for typ,X,Z in [(14,-1.4,.94),(15,-12.6,9.24)]:
-  group.append(srf.Thing(b'PSHOP.RUN'.ljust(13,b'\0'),0xf0|typ,2,128,(round(X*256),round(44.6*256),round(Z*256))))
+ for typ,X,Z in [(14,-2.4,.94),(15,-11.6,9.24)]:
+  group.append(srf.Thing(b'PSHOP.RUN'.ljust(13,b'\0'),0xf0|typ,2,128,(round(X*256),round(43.0*256),round(Z*256))))
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.
 # New links avoid lake and buildings; door 03/07 still at same offsets.
