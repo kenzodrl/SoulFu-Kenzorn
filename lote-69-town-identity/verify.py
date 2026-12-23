@@ -6,7 +6,24 @@ from collections import Counter
 from sfpipe import sdf,srf,roomworld
 before,after=map(sdf.open_source,sys.argv[1:3]);name='TOWN000.SRF'
 b,a=(srf.decode(x.read(name),name) for x in (before,after))
-assert [[t.pack() for t in g] for g in a.groups]==[[t.pack() for t in g] for g in b.groups]
+stock={(-61*256,-20*256):(-40.5,-46),(-53*256,-20*256):(-40.5,-41.5),(-45*256,-20*256):(-40.5,-37),(-43*256,-20*256):(-40.5,-32.5)}
+def check_stock(old,new,allow):
+ assert len(old.groups)==len(new.groups)
+ found=set()
+ for gg,hh in zip(old.groups,new.groups):
+  assert len(gg)==len(hh)
+  for t,u in zip(gg,hh):
+   k=tuple(t.place[:2])
+   if allow and k in stock and t.name in ('CCRATE.RUN','CBARREL.RUN'):
+    x,y=stock[k]
+    assert t.raw==u.raw and t.detail==u.detail and t.team==u.team and t.facing==u.facing
+    assert tuple(u.place)==(round(x*256),round(y*256),t.place[2]),(t.place,u.place)
+    found.add(k)
+   else:assert t.pack()==u.pack(),(t.name,t.place,u.place)
+ assert found==(set(stock) if allow else set()),found
+ print('PASS exact stock relocation',len(found),'all other object bytes identical')
+
+check_stock(b,a,'--smith-stock' in sys.argv)
 assert [(tuple(a.verts[v]),f) for v,f in a.walls]==[(tuple(b.verts[v]),f) for v,f in b.walls]
 assert a.head==b.head
 counts=Counter(t.name for g in a.groups for t in g)
@@ -38,4 +55,4 @@ for i in (3,7):
  assert min(widths)>=3.0,(i,min(widths))
  print('PASS main road',i,'min clearance',round(min(widths),2),'ft')
 assert before.read('TOWN000.SRF')!=after.read('TOWN000.SRF')
-print('PASS native room route, exact original interactive objects, eight NPCs, four shops, eleven containers')
+print('PASS native room route, preserved interactive records and authorized stock positions, eight NPCs, four shops, eleven containers')

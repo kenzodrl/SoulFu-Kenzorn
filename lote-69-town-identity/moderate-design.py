@@ -149,8 +149,12 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
 
   dx0,dx1=-14.45,2.35;dy0,dy1=-10.65,10.85
   mid=(dx0+dx1)/2;zbase=.32;lower=7.0;upper=14.6
+  ink=(3.5/256,3.5/256)
+  def inkface(pts):b.quad(3,*[t(*q) for q in pts],[ink]*4)
   # Existing patio retained exactly, preventing changes to shop approach.
   boxloc(-w/2-3,-d/2-2,w/2+3,d/2+8,0,.32,4,7)
+  # Deliberate stock strip on the side, users may walk freely around it.
+  boxloc(15.7,-12.0,19.2,7.5,0,.32,11,7)
   # Stone foundation lower storey, open toward a deliberately black sealed door.
   door0=mid-2.55;door1=mid+2.55
   for a,c in [((dx0,dy0),(dx1,dy0)),((dx0,dy1),(dx0,dy0)),((dx1,dy0),(dx1,dy1)),((dx1,dy1),(door1,dy1)),((door0,dy1),(dx0,dy1))]:
@@ -186,30 +190,45 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for yy in (uy0,uy1):
     boxloc(xx-.37,yy-.37,xx+.37,yy+.37,lower-.35,upper+.12,3,3)
   boxloc(ux0-.28,uy0-.25,ux1+.28,uy1+.25,upper-.48,upper+.08,3,3)
-  def facebrace(a,z,c,hz,side=1,width=.66):
-   yy=uy1+.27 if side==1 else uy0-.27
-   dx=c-a;dz=hz-z;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
-   q=[(a+nx,yy,z+nz),(c+nx,yy,hz+nz),(c-nx,yy,hz-nz),(a-nx,yy,z-nz)]
-   if side<0:q.reverse()
-   quad(3,*q); quad(3,*q[::-1])
-  # Asymmetric wood window heads and crossed façade bracing under the eaves.
+  def facebrace(a,z,c,hz,side=1,width=.64):
+   # The black stroke follows the timber geometry itself, with narrow dark
+   # edges behind an actual textured timber strip.
+   yy=uy1+.33 if side==1 else uy0-.33
+   dx=c-a;dz=hz-z;L=math.hypot(dx,dz)
+   def strip(W,Y):
+    nx=-dz/L*W/2;nz=dx/L*W/2
+    return [(a+nx,Y,z+nz),(c+nx,Y,hz+nz),(c-nx,Y,hz-nz),(a-nx,Y,z-nz)]
+   dark=strip(width+.30,yy)
+   inkface(dark);inkface(dark[::-1])
+   q=strip(width,yy+.035*side);quad(3,*q);quad(3,*q[::-1])
+  # Continuous architectural frame. Every diagonal meets a post or band.
   for side in (-1,1):
    Y=uy1+.18 if side==1 else uy0-.18
-   for wx in (mid-4.15,mid+3.6):
+   windows=(mid-4.15,mid+3.6)
+   jambs=[windows[0]-1.95,windows[0]+1.95,windows[1]-1.95,windows[1]+1.95]
+   zlo=lower+.32;zhi=upper-.16;zm=(zlo+zhi)*.5
+   # Full-height continuous posts, connecting the top eaves to the jettied sill.
+   for xj in [ux0+.36,*jambs,mid,ux1-.36]:
+    facebrace(xj,zlo,xj,zhi,side,.60 if xj in jambs else .86)
+   facebrace(ux0+.15,zlo,ux1-.15,zlo,side,.81)
+   facebrace(ux0+.15,zhi,ux1-.15,zhi,side,.81)
+   # Diagonals occupy their own plaster bays and join the real timber nodes.
+   facebrace(ux0+.36,zlo,jambs[0],zhi,side,.72)
+   facebrace(jambs[3],zhi,ux1-.36,zlo,side,.72)
+   facebrace(jambs[1],zlo,mid,zm,side,.71)
+   facebrace(mid,zm,jambs[2],zhi,side,.71)
+   facebrace(jambs[1],zhi,mid,zm,side,.71)
+   facebrace(mid,zm,jambs[2],zlo,side,.71)
+   for wx in windows:
     q=[(wx-1.5,Y,9.2),(wx+1.5,Y,9.2),(wx+1.37,Y,12.45),(wx-1.42,Y,12.6)]
     if side>0:q.reverse()
     quad(17,*q);quad(17,*q[::-1])
-    for xx in (wx-1.66,wx,wx+1.66):
-     boxloc(xx-.16,Y-.14,xx+.16,Y+.15,9.05,12.68,3,3)
-    for z in (9,10.8,12.62):
-     boxloc(wx-1.84,Y-.15,wx+1.84,Y+.18,z,z+.22,3,3)
-   facebrace(ux0+.45,lower+.60,ux0+2.1,8.95,side,.78)
-   facebrace(ux0+2.1,12.8,ux0+.50,upper-.30,side,.78)
-   facebrace(ux1-.45,lower+.60,ux1-2.1,8.95,side,.78)
-   facebrace(ux1-2.1,12.8,ux1-.45,upper-.30,side,.78)
-   facebrace(mid-1.2,lower+.60,mid+.25,9.05,side,.64)
-   facebrace(mid+.25,12.65,mid+1.7,upper-.30,side,.64)
-   facebrace(mid,lower+.25,mid+.18,upper-.2,side,.76)
+    for xx in (wx-1.66,wx,wx+1.66):facebrace(xx,9.05,xx,12.68,side,.24)
+    for z in (9,10.8,12.62):facebrace(wx-1.72,z,wx+1.72,z,side,.24)
+  # Sectioned, continuous diagonal ties below projecting upper floor.
+  for xx in (ux0+.78,ux1-.78):
+   xj=xx+(1.1 if xx<mid else -1.1)
+   facebrace(xj,lower-2.0,xx,lower+.25,1,.82)
   # Side windows and cross braces make lateral viewpoints equally authored.
   for xx in (ux0-.18,ux1+.18):
    for yy in (-5.7,4.7):
@@ -220,7 +239,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # The large red clay roof is slightly off-centre, not an exaggerated crooked roof.
   A=(ux1-ux0)/2;C=(ux1+ux0)/2;H=9.0
   xx=[ux0-1.15,ux0,ux0+A*.27,ux0+A*.60,C+.38,ux1-A*.59,ux1-A*.27,ux1,ux1+1.10]
-  zz=[upper-.42,upper,upper+H*.17,upper+H*.48,upper+H,upper+H*.55,upper+H*.19,upper,upper-.40]
+  zz=[upper-.42,upper,upper+H*.13,upper+H*.42,upper+H,upper+H*.57,upper+H*.16,upper,upper-.40]
   def roofpt(i,y):
    end=(y-(uy0+uy1)/2)/((uy1-uy0)/2)
    weight=max(0,1-abs((xx[i]-C)/A))
@@ -245,6 +264,41 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for i in range(len(xx)-1):
     a,c=roofpt(i,Y),roofpt(i+1,Y);q=[a,c,(c[0],c[1],c[2]-.42),(a[0],a[1],a[2]-.42)]
     quad(3,*q);quad(3,*q[::-1])
+    # A dark fascia stroke, actually on the rim, not suspended from the gable.
+    p=[(a[0],a[1]+(.026 if Y>0 else -.026),a[2]),(c[0],c[1]+(.026 if Y>0 else -.026),c[2]),(c[0],c[1]+(.026 if Y>0 else -.026),c[2]-.22),(a[0],a[1]+(.026 if Y>0 else -.026),a[2]-.22)]
+    inkface(p);inkface(p[::-1])
+  # Continuous wood framing on both front and rear gables, capped by a
+  # steep small dark window to break up the broad planked area.
+  for sign in (-1,1):
+   gy=uy1 if sign==1 else uy0
+   gy+=sign*.12
+   cx=C+.38
+   def gablebeam(x0,z0,x1,z1,wd=.54):
+    dx=x1-x0;dz=z1-z0;le=math.hypot(dx,dz);nx=-dz/le*wd/2;nz=dx/le*wd/2
+    def polyq(scale,Y):return [(x0+nx*scale,Y,z0+nz*scale),(x1+nx*scale,Y,z1+nz*scale),(x1-nx*scale,Y,z1-nz*scale),(x0-nx*scale,Y,z0-nz*scale)]
+    q=polyq(1.48,gy);inkface(q);inkface(q[::-1]);q=polyq(1.,gy+sign*.035);quad(3,*q);quad(3,*q[::-1])
+   for i in range(1,len(xx)-2):
+    p,q=roofpt(i,uy1 if sign==1 else uy0),roofpt(i+1,uy1 if sign==1 else uy0)
+    gablebeam(p[0],p[2]-.31,q[0],q[2]-.31,.58)
+   gablebeam(ux0,upper+.16,ux1,upper+.16,.64)
+   gablebeam(cx,upper+.17,cx,upper+H-.55,.76)
+   gablebeam(ux0+1.18,upper+.28,cx,upper+H*.49,.58)
+   gablebeam(ux1-1.18,upper+.28,cx,upper+H*.49,.58)
+   winz=upper+H*.46;winH=1.95;winR=0.78
+   points=[(cx-winR,gy+sign*.09,winz-.35),(cx+winR,gy+sign*.09,winz-.35),(cx+winR,gy+sign*.09,winz+winH*.45),(cx,gy+sign*.09,winz+winH),(cx-winR,gy+sign*.09,winz+winH*.45)]
+   for j in range(1,len(points)-1):
+    b.tri(3,[t(*points[0]),t(*points[j]),t(*points[j+1])],[ink]*3)
+    b.tri(3,[t(*points[0]),t(*points[j+1]),t(*points[j])],[ink]*3)
+   for P0,P1 in zip(points,points[1:]+points[:1]):gablebeam(P0[0],P0[2],P1[0],P1[2],.23)
+  # Extra small angled entrance canopy adds an independent pitched roof
+  # segment without hiding the original black non-enterable doorway.
+  dY0=dy1-.05;dY1=dy1+1.65;dc=mid;dw=3.15
+  for sg in (-1,1):
+   q=[(dc,dY0,8.55),(dc+sg*dw,dY0,6.92),(dc+sg*dw,dY1,6.75),(dc,dY1,8.28)]
+   if sg>0:q.reverse()
+   quad(23,*q);quad(3,*[(u,v,z-.12) for u,v,z in q[::-1]])
+   a=(dc+sg*dw,dY1+.025,6.75);c=(dc,dY1+.025,8.28)
+   p=[a,c,(c[0],c[1],c[2]-.23),(a[0],a[1],a[2]-.23)];inkface(p);inkface(p[::-1])
   # True ridge cap and individual clay corner tiles silhouette, restrained irregularity.
   for j in range(11):
    Y=uy0-.70+j*(uy1-uy0+1.4)/11;Y1=Y+(uy1-uy0+1.4)/11-.04
@@ -783,6 +837,17 @@ for i,thing in enumerate(before.groups[0]):
 finalsrc=source
 finalroom=srf.decode(finalsrc.read('TOWN000.SRF'),'TOWN000.SRF')
 room.groups=[list(g) for g in finalroom.groups]
+stock={( -61*256,-20*256):(-40.5,-46),( -53*256,-20*256):(-40.5,-41.5),( -45*256,-20*256):(-40.5,-37),( -43*256,-20*256):(-40.5,-32.5)}
+moved=set()
+for idx,obj in enumerate(room.groups[0]):
+ key=tuple(obj.place[:2])
+ if key in stock:
+  assert obj.name in ('CCRATE.RUN','CBARREL.RUN')
+  u,v=stock[key];newplace=(round(u*256),round(v*256),obj.place[2])
+  room.groups[0][idx]=srf.Thing(obj.raw,obj.detail,obj.team,obj.facing,newplace)
+  moved.add(key);print('Relocated smith stock',obj.name,key,newplace)
+assert moved==set(stock),moved
+
 # Preserve all existing interactive objects; guest house relocation does not move merchants.
 # Existing traveler is already standing near new cottage approach.
 
