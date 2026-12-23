@@ -2458,7 +2458,7 @@ for h in houses:
 
 # Open civic square, no fountain or arbitrary medallion. Seating grouped
 # in two shaded garden pockets, facing one another rather than the streets.
-for xx,yy in [(-20,18),(20,-18)]:
+for xx,yy in [(-15,-13),(15,13)]:
  b.cyl(xx,yy,2.05,0,.54,4,5,8)
  b.cyl(xx,yy,1.72,.54,.67,29,29,8)
  for qx,qy in [(-.6,0),(.6,0),(0,.62)]:b.cone(xx+qx,yy+qy,.69,.67,2.1,15,6)
@@ -2688,18 +2688,29 @@ def inside(pt,poly):
  return flag
 def distseg(p,a,c):
  a=np.asarray(a);c=np.asarray(c);v=c-a;t=np.clip(np.dot(p-a,v)/np.dot(v,v),0,1);return np.linalg.norm(p-(a+t*v))
+# Linear alternative: two axial streets and short merchant cross streets.
+# Preserve original shops, spawn and both engine exits; no radial spokes.
 paths=[]
-for k,f in enumerate(fronts):
- f=np.asarray(f)
- paths.append((plaza,f))
-for i in (3,7):
- a,c=np.array(boundary[i-1]),np.array(boundary[i]);t=(c-a)/np.linalg.norm(c-a);normal=np.array([t[1],-t[0]])
- mid=(a+c)/2;approach=mid-normal*14
- paths.extend([(plaza,approach),(approach,mid)])
-paths.extend([(plaza,np.array([-27,30.])),(np.array([-27,30.]),np.array([-48,47.]))])
+def path(*nodes):
+ nodes=list(map(lambda q:np.asarray(q,float),nodes))
+ paths.extend(zip(nodes[:-1],nodes[1:]))
+# Main north/south street links general store and inn, via the civic square.
+path((-8,-42.9),(-8,-29),(-8,0),(-8,21),(-7,39))
+# Retail cross-streets lead to the existing two west-facing forecourts.
+path((-8,-12.4),(-45.1,-12.4))
+path((-8,15),(-43.9,15))
+# South retail street ends at the armour display.
+path((-8,-29),(30,-29))
+# Straight eastern avenues reach original angled gate spans only at the end.
+a,c=np.array(boundary[2]),np.array(boundary[3]);v=(c-a)/np.linalg.norm(c-a);mid=(a+c)/2;normal=np.array([v[1],-v[0]])
+path((18,-9),(43,-9),(43,-23),mid-normal*14,mid)
+a,c=np.array(boundary[6]),np.array(boundary[7]);v=(c-a)/np.linalg.norm(c-a);mid=(a+c)/2;normal=np.array([v[1],-v[0]])
+path((18,12),(36,12),(36,41),mid-normal*14,mid)
+# Quiet narrow garden/lake promenade, not a major arterial road.
+path((-8,29),(-30,29),(-48,47))
 def pathwidth(k):return 2.45 if k>=len(paths)-2 else 5.0
 def groundslot(p):
- if np.linalg.norm(p-plaza)<28:return 27
+ if abs(p[0])<22 and abs(p[1])<17:return 27
  # Main streets and the narrow footpath use the same hand-painted setts.
  # The lake path is intentionally half the width of major streets.
  if any(distseg(p,a,c)<pathwidth(k) for k,(a,c) in enumerate(paths)):return 10
@@ -2717,8 +2728,10 @@ for x in range(-95,101,6):
 for r in (1.23,1.34):
  for k in range(40):
   a=k*2*math.pi/40;points.append(tuple(lake_xy(r,a)))
-for k in range(56):
- a=k*2*math.pi/56;points.append(tuple(plaza+28*np.array([math.cos(a),math.sin(a)])))
+for q in np.linspace(-22,22,23):
+ points.extend([(q,-17),(q,17)])
+for q in np.linspace(-17,17,18):
+ points.extend([(-22,q),(22,q)])
 for k,(a,c) in enumerate(paths):
  v=c-a;L=np.linalg.norm(v);n=np.array([-v[1],v[0]])/L
  for i in range(max(1,int(L/3))+1):
@@ -2738,7 +2751,7 @@ for ids in tri.simplices:
  if area(p)<0:p=p[::-1]
  slot=groundslot(mid)
  pts=[(float(x),float(y),zground(x,y)) for x,y in p]
- if slot==27:b.tri(slot,pts,[((x+28)/56,(y+28)/56) for x,y,z in pts])
+ if slot==27:b.tri(slot,pts,[((x+22)/44,(y+17)/34) for x,y,z in pts])
  elif slot==10:
   k=min(range(len(paths)),key=lambda i:distseg(mid,*paths[i]));A,C=paths[k];v=C-A;v=v/np.linalg.norm(v);n=np.array([-v[1],v[0]])
   b.tri(slot,pts,[(float((np.array([x,y])-A)@v)/12,float((np.array([x,y])-A)@n)/12) for x,y,z in pts])

@@ -1,7 +1,7 @@
 name: Sculpted town architecture and real shop validation
 on:
   push:
-    branches: [lote-74-town-masterplan]
+    branches: [lote-74-town-masterplan, lote-75-town-linear-layout]
   workflow_dispatch:
 permissions:
   contents: read

@@ -298,27 +298,18 @@ for j in range(-1,5):
   d.polygon(pts,fill=tone);d.line(pts[:3],fill=color(tone,31),width=3);d.line(pts[2:6],fill=color(tone,-34),width=3)
   if rng.random()<.6:d.line([(x+16,y+25),(x+24,y+22),(x+31,y+24)],fill=color(tone,-21),width=2)
 grain(im,2,204);im.save(P/"KZPAVING.JPG",quality=96,subsampling=0)
-# Plaza paving is a real hand-laid radial stone pattern (not an icon or a
-# mosaic). Each course uses the same palette and dark joints as the street.
-M=768;mid=M/2;R=M*.49
-im=Image.new("RGB",(M,M),(64,59,54));d=ImageDraw.Draw(im);rng=random.Random(321)
-def polar(r,a):return (mid+r*math.cos(a),mid+r*math.sin(a))
-rings=[0,.12,.25,.39,.53,.67,.81,.92,1.0,1.04]
-for j in range(len(rings)-1):
- r0,r1=rings[j]*R,rings[j+1]*R
- count=max(7,round(2*math.pi*((r0+r1)/2)/43));step=math.tau/count
- for k in range(count):
-  a=(k+(j%2)*.5)*step+.017;c=a+step-.034
-  inner=r0+2.1;outer=r1-2.1
-  if inner>outer:continue
-  pts=[polar(inner,a),polar(outer,a),polar(outer,(a+c)*.5),polar(outer,c),polar(inner,c),polar(inner,(a+c)*.5)]
-  base=(143,138,128) if j not in (2,6,8) else (111,110,104)
-  tone=color(base,rng.randint(-12,16))
-  d.polygon(pts,fill=tone);d.line(pts[:3],fill=color(tone,25),width=3);d.line(pts[3:6],fill=color(tone,-31),width=3)
-  if rng.random()<.45:
-   r=(inner+outer)/2;aa=(a+c)/2
-   d.line([polar(r-3,aa-.014),polar(r+1,aa+.007),polar(r+4,aa+.012)],fill=color(tone,-17),width=2)
-d.ellipse((mid-5,mid-5,mid+5,mid+5),fill=(128,125,117),outline=(70,66,60),width=2)
+# Rectangular civic square with framed stone paving, the same ash-tan
+# colours and inked joints as the axial streets. No giant compass or mosaic.
+M=768;im=Image.new("RGB",(M,M),(63,59,54));d=ImageDraw.Draw(im);rng=random.Random(321)
+for j in range(16):
+ for i in range(16):
+  x=i*48;y=j*48
+  edge=min(i,j,15-i,15-j)
+  base=(111,110,104) if edge in (0,2) else (142,137,128)
+  tone=color(base,rng.randint(-13,15))
+  pts=[(x+6,y+2),(x+42,y+2),(x+46,y+6),(x+46,y+42),(x+42,y+46),(x+6,y+45),(x+2,y+42),(x+2,y+6)]
+  d.polygon(pts,fill=tone);d.line(pts[:3],fill=color(tone,26),width=3);d.line(pts[2:6],fill=color(tone,-31),width=3)
+  if rng.random()<.4:d.line([(x+14,y+21),(x+21,y+18),(x+27,y+21)],fill=color(tone,-14),width=2)
 im.resize((512,512),Image.Resampling.LANCZOS).save(P/"KZPLAZA0.JPG",quality=96,subsampling=0)
 # Warm fine sand, irregular hand-painted grains. Its pale dry margin is
 # intentionally distinct from both cobblestone and the grass.
