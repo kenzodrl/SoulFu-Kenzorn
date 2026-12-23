@@ -35,7 +35,7 @@ static int kz_split_map_window(int id) {
     if(main_window_script_start[id]!=kz_split_script("WAUTOMAP")) return 0;
     unsigned char *win=main_window_data[id];
     float at[2]; memcpy(at,win,sizeof at);
-    if(kz_split.active && play_game_active) {
+    if(kz_split.active && play_game_active && !win[32]) { // from_pause at stat10l
         if(!kz_split.window[id].inside) {
             kz_split.window[id].inside=1;
             kz_split.window[id].x=at[X]; kz_split.window[id].y=at[Y];
@@ -68,7 +68,7 @@ static void kz_split_window_in(int id) {
 edit(src/"kz_nav.h",
     ("    if(kz_split.ui>=0) return kz_split_text_size(script);\n",
      "    if(kz_split.ui>=0) return kz_split_text_size(script);\n"
-     "    if(kz_split.active && script==kz_split_script(\"WAUTOMAP\")) return kz_split_map_layout().scale;\n"),
+     "    if(kz_split.active && script==kz_split_script(\"WAUTOMAP\") && !main_window_data[kz_split.running][32]) return kz_split_map_layout().scale;\n"),
     ("        case KZ_GET_HEIGHT: return kz_split_height(key&(MAX_LOCAL_PLAYER-1));\n",
      "        case KZ_GET_HEIGHT: return kz_split_height(key&(MAX_LOCAL_PLAYER-1));\n"
      "        case 35: return kz_split.active && play_game_active; // UI_MAP_COMPACT\n"))
@@ -77,15 +77,15 @@ edit(data/"DEFINE.TXT",
      "#define UI_HEIGHT                  20\n#define UI_MAP_COMPACT             35\n"))
 edit(data/"WAUTOMAP.SRC",
     ("#define force_update self.stat09h\n",
-     "#define force_update self.stat09h\n#define dragmap self.stat10l\n"),
-    ("  force_update = FALSE\n\n//-----------------------------------------------------------------------\nRefresh()",
-     "  force_update = FALSE\n  dragmap = FALSE\n\n//-----------------------------------------------------------------------\nRefresh()"),
+     "#define force_update self.stat09h\n#define dragmap self.stat11l\n"),
+    ("  from_pause = FALSE\n  button_two = 0\n",
+     "  from_pause = FALSE\n  button_two = 0\n  dragmap = FALSE\n"),
     ("  int curx, cury, curroom, curlevel, flags\n",
      "  int curx, cury, curroom, curlevel, flags\n  int compact, can_drag, buttons, inside_map\n"),
     ("  float frustumx, frustumy\n",
      "  float frustumx, frustumy, mapfrustum\n"),
     ("  self = FindSelf()\n\n\n  // Close from WMESSAGE...",
-     "  self = FindSelf()\n  compact = SystemGet(SYS_UINAV, UI_MAP_COMPACT, 0)\n\n\n  // Close from WMESSAGE..."),
+     "  self = FindSelf()\n  compact = !from_pause && SystemGet(SYS_UINAV, UI_MAP_COMPACT, 0)\n\n\n  // Close from WMESSAGE..."),
     ("  TitleBar(TRUE, 0.0, 1.5, StringLanguage(6))",
      "  TitleBar(!compact, 0.0, 1.5, StringLanguage(6))"),
     ("  if(oldx < 1500 && oldy < 1500)\n",
@@ -125,7 +125,7 @@ within("    display_texture_off();\n", """    // Compact map palette: distinct c
     static unsigned char compact_gold[4]={255,235,144,255};
     static unsigned char compact_blue[4]={143,191,220,255};
     static unsigned char compact_link[4]={185,216,229,255};
-    const int compact=kz_split.active && play_game_active;
+    const int compact=kz_split.active && play_game_active && !pause_active;
     const float icon_size=compact ? 62.f : 50.f;
     display_texture_off();
 """)
