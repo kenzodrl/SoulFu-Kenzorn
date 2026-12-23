@@ -38,12 +38,23 @@ jobs:
           python "$CLI" stage package ../town-refine-stage
           python "$CLI" patch check town-refine-results/refine.patch.json ../town-refine-stage/datafile.sdf --reverse > town-refine-results/reverse.json
           PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify.py "$base" ../town-refine-stage/datafile.sdf | tee town-refine-results/geometry.log
+      - name: Close the sculpted roof shells without changing collision
+        run: |
+          CLI=npc-tool/tools/asset-pipeline/sfassets.py
+          base=../town-refine-build/source-tree/datafile.sdf
+          prior=../town-refine-stage/datafile.sdf
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/soffit.py "$base" "$prior" town-refine-results
+          python "$CLI" stage new ../town-refine-sealed "$prior"
+          python "$CLI" patch apply town-refine-results/soffit.patch.json ../town-refine-sealed
+          python "$CLI" stage package ../town-refine-sealed
+          python "$CLI" patch check town-refine-results/final-town.patch.json ../town-refine-sealed/datafile.sdf --reverse > town-refine-results/final-reverse.json
+          PYTHONPATH=npc-tool/tools/asset-pipeline python lote-69-town-identity/verify.py "$base" ../town-refine-sealed/datafile.sdf | tee town-refine-results/geometry.log
       - name: Native architectural renders and 32 campaign comparisons
         run: |
           export SFPIPE_PREVIEW="$(realpath ../town-refine-build/source-tree/sfpreview)"
           CLI=npc-tool/tools/asset-pipeline/sfassets.py
           base=../town-refine-build/source-tree/datafile.sdf
-          after=../town-refine-stage/datafile.sdf
+          after=../town-refine-sealed/datafile.sdf
           rc=0
           python "$CLI" preview TOWN000 town-refine-results/rooms --source "$after" --before "$base" --campaigns --size 1100 > town-refine-results/preview.json || rc=$?
           test "$rc" -eq 1
@@ -58,7 +69,7 @@ jobs:
         run: |
           python lote-69-town-identity/make_shop_tests.py npc-tool/tools/asset-pipeline/native/play.txt town-refine-results/scripts
           for i in 0 1 2 3; do
-            python npc-tool/tools/asset-pipeline/native/play.py ../town-refine-build/source-tree/sfplay ../town-refine-stage/datafile.sdf "town-refine-results/shop-$i" "town-refine-results/scripts/shop-$i.txt"
+            python npc-tool/tools/asset-pipeline/native/play.py ../town-refine-build/source-tree/sfplay ../town-refine-sealed/datafile.sdf "town-refine-results/shop-$i" "town-refine-results/scripts/shop-$i.txt"
           done
       - name: Retain native proof
         if: always()
@@ -71,7 +82,7 @@ jobs:
         run: |
           mkdir -p town-whimsy-views
           cp town-refine-results/COMMIT.txt town-whimsy-views
-          cp town-refine-results/{details.json,geometry.log} town-whimsy-views || true
+          cp town-refine-results/{details.json,geometry.log,final-town.patch.json} town-whimsy-views || true
           cp town-refine-results/details/TOWN000-game-*.png town-whimsy-views || true
           for i in 0 1 2 3; do
             f=$(find town-refine-results/shop-$i -name 'play.log' -o -name '*.log' | head -1)
