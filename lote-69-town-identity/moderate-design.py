@@ -274,18 +274,14 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     q=[(wx-1.68,Y,9.05),(wx+1.68,Y,9.05),(wx+1.68,Y,12.60),(wx-1.68,Y,12.60)]
     quad(17,*q);quad(17,*q[::-1])
    framework(facebrace,ux0,ux1,mid,windows,side)
-  # Full, specifically framed side elevations as well, no blank plaster side.
+  # Side walls are plastered and timber-framed, with no lateral windows.
+  # Continuous structural posts and diagonal braces join actual horizontal
+  # sill/eave beams; preserve the front/rear and roof dormer windows.
   for side in (-1,1):
-   xx=ux1+.10 if side==1 else ux0-.10
-   windows=(-5.7,4.7)
-   # East facade overlooks the covered forge. Lift the sill above the
-   # canopy ridge (max 12.1) so every pane is visible and physically clear.
-   sill=12.37 if side==1 else 9.0
-   lintel=14.09 if side==1 else 12.63
-   for wy in windows:
-    q=[(xx,wy-1.68,sill+.06),(xx,wy+1.68,sill+.06),(xx,wy+1.68,lintel-.05),(xx,wy-1.68,lintel-.05)]
-    quad(17,*q);quad(17,*q[::-1])
-   framework(sidebrace,uy0,uy1,(uy0+uy1)/2,windows,side,sill,lintel)
+   L=uy0+.42;R=uy1-.42;M=(L+R)/2;low=lower+.42;high=upper-.40
+   for P0 in (L,M,R):sidebrace(P0,low,P0,high,side,.77)
+   sidebrace(L,low,R,low,side,.82);sidebrace(L,high,R,high,side,.82)
+   sidebrace(L,low,M,high,side,.62);sidebrace(M,high,R,low,side,.62)
   # Jettied upper floor rests on real projecting curved knee brackets.
   # The bottom ends are embedded in the stone wall, not hanging in front of it.
   for xx in (dx0+.75,dx1-.75):
