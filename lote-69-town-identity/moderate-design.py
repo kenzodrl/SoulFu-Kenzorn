@@ -371,7 +371,11 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   eaveZ=floorZ+3.65;peakZ=eaveZ+2.36
   top=[(px,ddy0,eaveZ),(px,cy,peakZ),(px,ddy1,eaveZ)]
   # Face and actual opening wall cheeks, all boundaries exact.
+  # +X is the visible outward plane; close both windings to guarantee
+  # that neither an exterior nor interior camera can see through a dormer.
+  quad(3,FRONT[0],FRONT[2],top[2],top[0])
   quad(3,FRONT[2],FRONT[0],top[0],top[2])
+  poly(3,[top[0],top[2],top[1]])
   poly(3,[top[2],top[0],top[1]])
   for k in (0,2):
    q=[FRONT[k],BACK[k],top[k],top[k]]
