@@ -25,7 +25,7 @@ check_stock(old,cur,True)
 assert [(tuple(old.verts[v]),f) for v,f in old.walls]==[(tuple(cur.verts[v]),f) for v,f in cur.walls]
 assert old.head==cur.head
 from sfpipe import textures
-assets={n+'.JPG':(Path(new).parent/'smith-textures'/(n+'.JPG')).read_bytes() for n in ('KZSMBASE','KZSMFORG','KZSMROOF','KZSMWOOD')}
+assets={n+'.JPG':(Path(new).parent/'smith-textures'/(n+'.JPG')).read_bytes() for n in ('KZSMBASE','KZSMFORG','KZSMROOF','KZSMWOOD','KZGENART')}
 for n,v in assets.items():
  assert n not in a and n not in b
  textures.decode(v,n)

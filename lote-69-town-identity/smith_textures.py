@@ -119,3 +119,42 @@ def timber():
 masonry('KZSMBASE',(105,109,100),201)
 masonry('KZSMFORG',(91,75,64),218,True)
 roof();timber()
+
+# General store only: native adjacent hand-painted canvas, sacks and
+# a readable supply-bag/fruit shop sign. Do not change the smith's atlas.
+def general():
+ im=Image.new('RGB',(256,256),(43,32,22))
+ sign=Image.new('RGB',(256,104),(74,44,24));d=ImageDraw.Draw(sign)
+ d.rounded_rectangle((2,2,253,101),radius=12,fill=(104,66,34),outline=(26,16,11),width=6)
+ d.rounded_rectangle((8,8,247,95),radius=8,fill=(150,99,49),outline=(228,182,101),width=3)
+ for y in (30,57,83):
+  d.line([(10,y),(66,y+2),(138,y-1),(220,y+2),(246,y)],fill=(115,72,34),width=3)
+ # Large cartoon leather satchel, exaggerated strap, thick ink and bevel.
+ bag=[(57,27),(83,17),(131,17),(150,28),(158,77),(145,91),(63,91),(51,80)]
+ d.polygon(bag,fill=(39,26,18));d.polygon([(62,32),(84,24),(130,24),(145,33),(151,76),(141,85),(67,85),(58,77)],fill=(190,133,68))
+ d.polygon([(61,34),(84,24),(130,24),(145,34),(138,54),(74,55)],fill=(224,173,91),outline=(78,48,23),width=4)
+ d.rounded_rectangle((96,49,113,70),radius=3,fill=(231,194,101),outline=(46,33,20),width=4)
+ d.arc((83,2,129,36),180,360,fill=(37,23,14),width=8);d.arc((89,7,123,32),180,360,fill=(192,137,76),width=4)
+ # An apple and bottle from general supplies, unmistakable even at distance.
+ d.ellipse((164,44,202,86),fill=(36,22,16));d.ellipse((169,47,197,82),fill=(186,55,33))
+ d.ellipse((174,50,183,61),fill=(247,120,70));d.line((181,49,185,37),fill=(47,30,14),width=5);d.ellipse((184,36,199,44),fill=(90,148,49),outline=(42,64,19),width=2)
+ q=[(215,29),(231,29),(231,42),(241,53),(242,77),(233,85),(214,85),(206,77),(206,54),(215,42)]
+ d.polygon(q,fill=(27,27,19));d.polygon([(219,33),(227,33),(227,44),(236,56),(237,76),(231,81),(216,81),(211,76),(211,55),(219,44)],fill=(73,163,128))
+ d.line((215,58,216,73),fill=(198,231,162),width=3);d.rectangle((215,25,231,32),fill=(215,163,88),outline=(39,29,18),width=2)
+ im.paste(sign.resize((128,128),Image.Resampling.LANCZOS),(0,0))
+ def fabric(c):
+  tex=Image.new('RGB',(64,64));dr=ImageDraw.Draw(tex)
+  for y in range(64):
+   d=int(12*math.sin(math.pi*y/63)-6*(y/63))
+   dr.line((0,y,63,y),fill=color(c,d))
+  dr.line((2,2,61,2),fill=color(c,22),width=2);dr.line((1,61,61,61),fill=color(c,-30),width=3)
+  return tex
+ im.paste(fabric((64,112,72)),(128,0));im.paste(fabric((219,201,141)),(192,0))
+ im.paste(fabric((45,138,106)),(128,64));im.paste(fabric((185,56,35)),(192,64))
+ sac=Image.new('RGB',(128,128),(174,143,92));dr=ImageDraw.Draw(sac)
+ for j in range(0,128,11):
+  dr.line([(j,0),(j+2,42),(j-1,86),(j+1,127)],fill=(151,116,71),width=2)
+ for j in range(4,128,14):dr.line((0,j,127,j),fill=(190,160,107),width=1)
+ dr.line((0,12,127,12),fill=(88,57,33),width=3);dr.line((0,15,127,15),fill=(218,189,129),width=2)
+ im.paste(sac,(0,128));im.save(P/'KZGENART.JPG',quality=97,subsampling=0)
+general()

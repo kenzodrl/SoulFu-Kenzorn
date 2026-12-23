@@ -688,6 +688,232 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   # Main home base and exact external shop point remain in same site positions.
   shop_centers[1]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
   return
+ # SECOND authored residence: general supplies and open roadside market.
+ # Deliberately a compact tall merchant house + low storage wing, not a
+ # recolor of the smith. The original shop anchor and street remain fixed.
+ if shop==0:
+  from collections import defaultdict
+  starts=[len(g) for g in b.t];mats={}
+  tex(30,'KZGENART',F['NOHEIGHT']|F['NOLINE'])
+  assert len(before.tris[30])==0,"general shop material slot is not empty"
+  ps,missing=roomworld.assemble(source,before,'TOWN000.SRF');assert not missing
+  assert not any(slot==30 and len(tri) for piece in ps for slot,tri in piece.tris)
+  ax0,ax1=-13.85,5.25;ay0,ay1=-10.25,10.20;wallz=12.6;step=.32
+  ink=(3.5/256,3.5/256)
+  def painted(slot,pts,uv):
+   b.quad(slot,*[t(*p) for p in pts],uv);b.quad(slot,*[t(*p) for p in pts[::-1]],uv[::-1])
+  def art(pts,kind,uv=None):
+   start=len(b.t[30])
+   if uv is None:uv=[(.04,.96),(.96,.96),(.96,.04),(.04,.04)]
+   painted(30,pts,uv)
+   for j in range(start,len(b.t[30])):mats[30,j]=kind
+  def wood(pts,kind='wood',uv=None):
+   start=len(b.t[3])
+   if uv is None:uv=[(.04,.04),(.04,.96),(.96,.96),(.96,.04)]
+   painted(3,pts,uv)
+   for j in range(start,len(b.t[3])):mats[3,j]=kind
+  def dark(pts):painted(3,pts,[ink]*4)
+  def plaster(pts):
+   painted(9,pts,[(.113,.98),(.387,.98),(.387,.704),(.113,.704)])
+  def boxwood(x0,y0,x1,y1,z0,z1,kind='wood'):
+   start=len(b.t[3]);boxloc(x0,y0,x1,y1,z0,z1,3,3)
+   for j in range(start,len(b.t[3])):mats[3,j]=kind
+  def boxart(x0,y0,x1,y1,z0,z1,kind):
+   start=len(b.t[30]);boxloc(x0,y0,x1,y1,z0,z1,30,30)
+   for j in range(start,len(b.t[30])):mats[30,j]=kind
+  def beam(P,Q,coord,sg,width=.54):
+   a,z=P;c,hz=Q;dx=c-a;dz=hz-z;L=math.hypot(dx,dz)
+   if L<.21:return
+   nx=-dz/L*width/2;nz=dx/L*width/2
+   def strip(m,depth):
+    return [coord(a+nx*m,z+nz*m,depth),coord(c+nx*m,hz+nz*m,depth),coord(c-nx*m,hz-nz*m,depth),coord(a-nx*m,z-nz*m,depth)]
+   black=strip(1.27,0);dark(black)
+   q=strip(1.,.11*sg);wood(q)
+   for k in (0,2):
+    j=(k+1)%4;wood([q[k],q[j],black[j],black[k]])
+  def brace(a,z,c,hz,side=1,width=.54):
+   Y=ay1+.14 if side==1 else ay0-.14
+   beam((a,z),(c,hz),lambda u,v,dep:(u,Y+dep,v),side,width)
+  def sidebrace(a,z,c,hz,side=1,width=.54):
+   X=ax1+.14 if side==1 else ax0-.14
+   beam((a,z),(c,hz),lambda u,v,dep:(X+dep,u,v),side,width)
+  # Ground stone step and clearly connected frontage; existing objects
+  # remain at their prior exterior positions, not buried inside new counters.
+  boxloc(-15.0,-11.0,15.0,11.15,0,step,11,7)
+  fore=[(-14.7,10.8),(14.6,10.8),(14.1,17.4),(5.8,18.6),(-5.3,18.6),(-13.4,17.2)]
+  b.prism([t(*p,0)[:2] for p in fore],0,.24,11,7)
+  # Main shop volume: warm stone base, cream native plaster above, real
+  # dark non-enterable door in front on existing shop's exact approach.
+  doorL=-2.35;doorR=2.35;dado=2.65
+  for a,c in [((ax0,ay0),(ax1,ay0)),((ax0,ay1),(ax0,ay0)),((ax1,ay0),(ax1,ay1)),((ax1,ay1),(doorR,ay1)),((doorL,ay1),(ax0,ay1))]:
+   quad(11,(*a,step),(*c,step),(*c,dado),(*a,dado))
+   plaster([(*a,dado),(*c,dado),(*c,wallz),(*a,wallz)])
+  Y=ay1-.045
+  # Segmented arched head with stone lintel corners. Deep black solid door.
+  q=[(doorL,Y,step),(doorR,Y,step),(doorR,Y,5.3),(1.5,Y,6.22),(0,Y,6.70),(-1.5,Y,6.22),(doorL,Y,5.3)]
+  for j in range(1,len(q)-1):
+   p=[t(*q[k]) for k in (0,j,j+1)];b.tri(9,p,[door_uv]*3);b.tri(9,p[::-1],[door_uv]*3)
+  # Opaque backing and side caps, exactly like other nontraversable doors.
+  for j in range(len(q)):
+   p=q[j];r=q[(j+1)%len(q)];p2=(p[0],p[1]-.5,p[2]);r2=(r[0],r[1]-.5,r[2]);painted(9,[p,r,r2,p2],[door_uv]*4)
+  for j in range(1,len(q)-1):
+   pp=[(p[0],p[1]-.5,p[2]) for p in (q[0],q[j],q[j+1])]
+   b.tri(9,[t(*p) for p in pp],[door_uv]*3);b.tri(9,[t(*p) for p in pp[::-1]],[door_uv]*3)
+  plaster([(doorL,ay1,6.65),(doorR,ay1,6.65),(doorR,ay1,wallz),(doorL,ay1,wallz)])
+  # Close shoulders physically behind a solid black arched entry.
+  for u,v,z0,z1 in [(doorL,doorR,5.28,6.69)]:
+   for a,c in zip(q[2:6],q[3:7]):
+    plaster([(a[0],ay1,a[2]),(c[0],ay1,c[2]),(c[0],ay1,6.71),(a[0],ay1,6.71)])
+  for X in (doorL-.32,doorR+.32):boxloc(X-.30,ay1-.16,X+.30,ay1+.47,step,5.56,11,11)
+  for j in range(9):
+   a=j*math.pi/9;c=(j+1)*math.pi/9;r=2.35;rr=2.95
+   quad(11,(r*math.cos(a),ay1+.22,5.3+1.4*math.sin(a)),(r*math.cos(c),ay1+.22,5.3+1.4*math.sin(c)),(rr*math.cos(c),ay1+.22,5.3+1.92*math.sin(c)),(rr*math.cos(a),ay1+.22,5.3+1.92*math.sin(a)))
+  # Framing: tall vertical posts and broad diagonal braces; window surrounds
+  # use the same continuous timber paint and black frame as the smith.
+  for X in (ax0,ax1):
+   for U in (ay0,ay1):boxwood(X-.29,U-.29,X+.29,U+.29,dado,wallz)
+  for sg in (-1,1):
+   L=ax0+.36;R=ax1-.36;mid=(L+R)/2
+   for z0 in (dado+.16,7.4,wallz-.28):brace(L,z0,R,z0,sg,.65)
+   for X in (L,mid,R):brace(X,7.4,X,wallz-.28,sg,.62)
+   # Two tall glazed windows on upper storey, not on sides.
+   for cx in (L+4.15,R-3.7):
+    lo=9.42;hi=11.67;Y0=ay1+.20 if sg==1 else ay0-.20
+    dark([(cx-1.67,Y0,lo-.16),(cx+1.67,Y0,lo-.16),(cx+1.67,Y0,hi+.16),(cx-1.67,Y0,hi+.16)])
+    wood([(cx-1.52,Y0+sg*.035,lo),(cx+1.52,Y0+sg*.035,lo),(cx+1.52,Y0+sg*.035,hi),(cx-1.52,Y0+sg*.035,hi)])
+    wood([(cx-1.26,Y0+sg*.075,lo+.23),(cx+1.26,Y0+sg*.075,lo+.23),(cx+1.26,Y0+sg*.075,hi-.25),(cx-1.26,Y0+sg*.075,hi-.25)],'glass')
+    for z0 in (lo,hi,(lo+hi)/2):brace(cx-1.54,z0,cx+1.54,z0,sg,.21)
+    brace(cx,lo,cx,hi,sg,.19)
+    brace(cx-1.55,lo,cx-1.55,hi,sg,.23);brace(cx+1.55,lo,cx+1.55,hi,sg,.23)
+   brace(L,7.45,L+2.5,wallz-.28,sg,.55);brace(R,7.45,R-2.15,wallz-.28,sg,.55)
+  for sg in (-1,1):
+   L=ay0+.35;R=ay1-.35;M=(L+R)/2
+   for z0 in (dado+.18,7.4,wallz-.26):sidebrace(L,z0,R,z0,sg,.65)
+   for U in (L,M,R):sidebrace(U,dado+.18,U,wallz-.26,sg,.61)
+   sidebrace(L,7.4,M,wallz-.26,sg,.58);sidebrace(M,wallz-.26,R,7.4,sg,.58)
+  # Distinct red-tiled large bell gable with slightly off-center peak.
+  # Continuous eaves and matching plaster gables; no separate floating cap.
+  roof_x=[ax0-1.03,ax0,ax0+2.2,ax0+6.2,-4.05,1.85,ax1,ax1+.92]
+  roof_z=[wallz-.44,wallz,wallz+1.3,wallz+4.4,wallz+9.0,wallz+3.43,wallz,wallz-.43]
+  def rp(i,y):
+   v=(y-(ay0+ay1)/2)/((ay1-ay0)/2)
+   return (roof_x[i],y,roof_z[i]+.28*v*v*max(0.,1-abs((roof_x[i]+4.05)/9.5)))
+  yy=[ay0-.85,ay0,0,ay1,ay1+.87]
+  for i in range(len(roof_x)-1):
+   for a,c in zip(yy,yy[1:]):
+    pts=[rp(i,a),rp(i+1,a),rp(i+1,c),rp(i,c)]
+    b.quad(19,*[t(*p) for p in pts],[(p[0]/8,p[1]/8) for p in pts])
+    if i in (0,len(roof_x)-2) or a<ay0 or c>ay1:wood([(u,v,z-.12) for u,v,z in pts])
+  for sg in (-1,1):
+   Y=ay1 if sg==1 else ay0;E=Y+sg*.85
+   for i in range(1,len(roof_x)-2):
+    a=rp(i,Y);c=rp(i+1,Y);plaster([(a[0],Y,wallz),(c[0],Y,wallz),c,a])
+   for i in range(len(roof_x)-1):
+    a=rp(i,E);c=rp(i+1,E);wood([a,c,(c[0],c[1],c[2]-.38),(a[0],a[1],a[2]-.38)])
+   cx=-4.05;zc=wallz+3.2;R=1.65
+   # Small round loft window, painted turquoise glass and continuous frame.
+   for k in range(12):
+    a=k*math.tau/12;c=(k+1)*math.tau/12
+    p=(cx+R*math.cos(a),Y+sg*.22,zc+R*math.sin(a));q=(cx+R*math.cos(c),Y+sg*.22,zc+R*math.sin(c))
+    p2=(cx+R*.77*math.cos(a),Y+sg*.23,zc+R*.77*math.sin(a));q2=(cx+R*.77*math.cos(c),Y+sg*.23,zc+R*.77*math.sin(c));wood([p,q,q2,p2])
+    center=(cx,Y+sg*.235,zc)
+    start=len(b.t[3]);pp=[p2,q2,center];uv=[((p[0]-cx+R)/(2*R),(zc+R-p[2])/(2*R)) for p in pp];b.tri(3,[t(*p) for p in pp],uv);b.tri(3,[t(*p) for p in pp[::-1]],uv[::-1])
+    for j in range(start,len(b.t[3])):mats[3,j]='glass'
+   brace(cx,wallz+.16,cx,zc-R+.04,sg,.60);brace(cx,zc+R-.04,cx,roof_z[4]-.15,sg,.60)
+   brace(ax0+1.6,wallz+.16,cx-R+.10,zc-.54,sg,.51);brace(ax1-1.15,wallz+.16,cx+R-.1,zc-.54,sg,.51)
+   brace(cx-R*.76,zc,cx+R*.76,zc,sg,.16)
+  # Low enclosed storehouse to the right attached to tall structure, a
+  # single sloping roof pitched outwards (not another identical house).
+  sx0=ax1; sx1=14.1; sy0=-8.9;sy1=9.0;sz=7.6
+  for a,c in [((sx0,sy0),(sx1,sy0)),((sx1,sy0),(sx1,sy1)),((sx1,sy1),(sx0,sy1))]:
+   quad(11,(*a,step),(*c,step),(*c,dado),(*a,dado));plaster([(*a,dado),(*c,dado),(*c,sz),(*a,sz)])
+  for U in (sy0,sy1):
+   plaster([(sx0,U,sz),(sx1,U,sz),(sx1,U,sz),(sx0,U,10.5)])
+   boxwood(sx1-.3,U-.3,sx1+.3,U+.3,dado,sz)
+  lowroof=[(sx0-.08,sy0-.75,10.5),(sx1+.94,sy0-.75,sz-.34),(sx1+.94,sy1+.75,sz-.34),(sx0-.08,sy1+.75,10.5)]
+  b.quad(19,*[t(*p) for p in lowroof],[(p[0]/6,p[1]/9) for p in lowroof]);wood([(u,v,z-.11) for u,v,z in lowroof])
+  for a,c in zip(lowroof,lowroof[1:]+lowroof[:1]):wood([a,c,(c[0],c[1],c[2]-.30),(a[0],a[1],a[2]-.30)])
+  # Market windows/counter open to the street (never a walk-in store).
+  # Two cloth awnings, each a striped sagging tent of solid geometry.
+  for x0,x1,Y0,Z in [(-13.1,-5.2,ay1,7.0),(6.15,13.55,sy1,6.2)]:
+   # Dark inset merchandising window behind counters.
+   dark([(x0+.38,Y0+.09,2.6),(x1-.38,Y0+.09,2.6),(x1-.38,Y0+.09,5.88),(x0+.38,Y0+.09,5.88)])
+   boxwood(x0-.15,Y0-.12,x0+.20,Y0+.45,step,Z+.12)
+   boxwood(x1-.20,Y0-.12,x1+.15,Y0+.45,step,Z+.12)
+   # Counter shelves recessed close to front, not over breakable crates.
+   boxwood(x0+.23,Y0+.12,x1-.23,Y0+1.25,.36,2.54,'bench')
+   boxwood(x0+.08,Y0+.04,x1-.08,Y0+1.34,2.54,2.86,'bench')
+   boxwood(x0+.35,Y0+.095,x1-.35,Y0+.29,4.03,4.24,'bench')
+   # Shallow striped curved cloth, a short tasseled scalloped edge.
+   xvals=np.linspace(x0-.36,x1+.36,9)
+   for k,(a,c) in enumerate(zip(xvals,xvals[1:])):
+    mat='canvasGreen' if k%2==0 else 'canvasCream'
+    for ya,yb,za,zb in [(Y0-.03,Y0+.62,Z+.58,Z+.36),(Y0+.62,Y0+1.29,Z+.36,Z-.01),(Y0+1.29,Y0+1.94,Z-.01,Z-.30)]:
+     art([(a,ya,za),(c,ya,za),(c,yb,zb),(a,yb,zb)],mat)
+    mid=(a+c)/2;y=Y0+1.94
+    art([(a,y,Z-.30),(mid,y,Z-.30),(mid,y,Z-.83),(a,y,Z-.56)],mat)
+    art([(mid,y,Z-.30),(c,y,Z-.30),(c,y,Z-.56),(mid,y,Z-.83)],mat)
+  # Native-style decorative wares: faceted potion bottles, grain sacks
+  # and red apples, visibly sold on an actual counter, no new gameplay.
+  def solid_ring(cx,cy,levels,material,n=8):
+   start=len(b.t[30]);rings=[[(cx+r*math.cos(k*math.tau/n),cy+r*math.sin(k*math.tau/n),z) for k in range(n)] for z,r in levels]
+   for rr,qq in zip(rings,rings[1:]):
+    for k in range(n):art([rr[k],rr[(k+1)%n],qq[(k+1)%n],qq[k]],material)
+   for k in range(1,n-1):
+    p=[rings[-1][0],rings[-1][k],rings[-1][k+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3)
+    mats[30,len(b.t[30])-1]=material
+  for i,(cx,cy) in enumerate([(-12.15,10.92),(-10.96,10.95),(-9.82,10.92)]):
+   col='bottle' if i!=1 else 'apple'
+   solid_ring(cx,cy,[(2.86,.32),(3.12,.46),(3.58,.43),(3.84,.20),(4.11,.20)],col)
+   solid_ring(cx,cy,[(4.09,.22),(4.27,.23)],'sack',6)
+  for cx,cy in [(7.3,9.75),(9.0,9.75),(10.7,9.75)]:
+   solid_ring(cx,cy,[(2.86,.51),(3.16,.69),(3.70,.64),(4.0,.33),(4.16,.28)],'sack')
+  for cx,cy in [(-7.75,10.98),(-7.04,10.97),(-6.35,10.98)]:
+   solid_ring(cx,cy,[(2.86,.29),(3.05,.41),(3.30,.37),(3.48,.13)],'apple',7)
+  # Hanging hand-painted sign: supply bag and apple; leave the doorway clear.
+  X=-.1;Y=ay1+.64;z0=7.47;z1=9.12
+  boxwood(X-2.72,Y-.16,X+2.72,Y+.05,z0,z1)
+  art([(X-2.65,Y+.095,z0+.10),(X+2.65,Y+.095,z0+.10),(X+2.65,Y+.095,z1-.10),(X-2.65,Y+.095,z1-.10)],'sign',[(.02,.98),(.98,.98),(.98,.02),(.02,.02)])
+  for X0 in (-1.76,1.56):dark([(X0-.08,ay1+.20,z1+.16),(X0+.08,ay1+.20,z1+.16),(X0+.08,Y,z1),(X0-.08,Y,z1)])
+  # Map only our new triangles into both exclusive atlases. Smith already
+  # remapped its own geometry; never remap any previous triangles.
+  M3={'wood':((0.,0.),(.5,.5)),'bench':((0.,.5),(.5,.5)),'glass':((.75,.875),(.25,.125))}
+  M30={'sign':((0.,0.),(.5,.5)),'canvasGreen':((.5,0.),(.25,.25)),'canvasCream':((.75,0.),(.25,.25)),'bottle':((.5,.25),(.25,.25)),
+       'apple':((.75,.25),(.25,.25)),'sack':((0.,.5),(.5,.5))}
+  for slot,table in [(3,M3),(30,M30)]:
+   for idx in range(starts[slot],len(b.t[slot])):
+    tri=b.t[slot][idx]
+    if slot==3 and all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
+    mat=mats.get((slot,idx),'wood' if slot==3 else 'sack');off,sz=table[mat]
+    uv=[np.array(b.uv[u],float)/256 for v,u in tri];mn=[min(0.,min(q[j] for q in uv)) for j in (0,1)];scale=[max(1.,max(q[j] for q in uv)-mn[j]) for j in (0,1)]
+    b.t[slot][idx]=[(v,b.ui(tuple(off[j]+.006+(sz[j]-.012)*(q[j]-mn[j])/scale[j] for j in (0,1)))) for (v,old),q in zip(tri,uv)]
+  # Bold native ink contours on structural and merchandise crease edges.
+  faces=defaultdict(list);seen=set()
+  for slot in (3,11,19,30):
+   for tri in b.t[slot][starts[slot]:]:
+    ids=tuple(int(v) for v,u in tri);key=tuple(sorted(ids))
+    if key in seen:continue
+    seen.add(key)
+    if slot==3 and all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
+    p=np.array([b.v[i] for i in ids],float)/256;n=np.cross(p[1]-p[0],p[2]-p[0]);l=np.linalg.norm(n)
+    if l<1e-6:continue
+    n/=l
+    for k in range(3):faces[tuple(sorted((ids[k],ids[(k+1)%3])))].append(n)
+  edges=[]
+  for (a,c),ns in faces.items():
+   p=np.array(b.v[a],float)/256;q=np.array(b.v[c],float)/256;L=np.linalg.norm(q-p)
+   if L<.38 or max(p[2],q[2])<.53:continue
+   if len(ns)>1 and all(abs(np.dot(ns[0],n))>.88 for n in ns[1:]):continue
+   edges.append((L,a,c))
+  for L,a,c in sorted(edges,reverse=True)[:650]:
+   p=np.array(b.v[a],float)/256;q=np.array(b.v[c],float)/256;axis=(q-p)/L
+   ref=np.array([0.,0.,1.]) if abs(axis[2])<.85 else np.array([1.,0.,0.]);U=np.cross(axis,ref);U/=np.linalg.norm(U);V=np.cross(axis,U)
+   rad=.105 if L>1.5 else .070;ring=[U*rad,V*rad,-U*rad,-V*rad]
+   for j in range(4):
+    k=(j+1)%4;b.quad(3,tuple(p+ring[j]),tuple(q+ring[j]),tuple(q+ring[k]),tuple(p+ring[k]),[ink]*4)
+  print('General store bold crease strokes',min(650,len(edges)))
+  shop_centers[0]=t(0,d/2+6.6,8.65);fronts.append(np.array(t(0,d/2+10,0)[:2]))
+  return
  # paved entrance forecourt set at grade (floor texture), decorative step
  boxloc(-w/2-3,-d/2-2,w/2+3,d/2+8,0,.32,4,7)
  # rear, sides and front walls; stone base dado + timber/plaster top.
