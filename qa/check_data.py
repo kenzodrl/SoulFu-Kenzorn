@@ -162,7 +162,7 @@ assert [f['before'] for f in npcs['files'] if f['name']=='TOWN000.SRF']==[f['aft
 assert {'CNKGRDN','CNKSMTH','CNKMARK','CNKELF','CNKELDR','CNKFARM','CNKTRAV','CNKGRDS','KZNPC','KZTALK','KZFLAG'} <= run
 refdir=Path(__file__).resolve().parent.parent/'lote-69-town-identity'
 ref=json.loads(gzip.decompress(base64.b64decode(''.join(p.read_text() for p in sorted(refdir.glob('patch.b64.*'))),validate=True)))
-assert ref['sha256']=='f4ddb845f3f047d2928eb638ea41c68c8bb94f0ad3b0c15c5adaf2bc95b6fb5d'==hashlib.sha256(json.dumps({k:v for k,v in ref.items() if k!='sha256'},sort_keys=True).encode()).hexdigest()
+assert ref['sha256']=='aef52d824eddfae60ac82686affcc20eb43856c0408dee545795f22af22c3f5f'==hashlib.sha256(json.dumps({k:v for k,v in ref.items() if k!='sha256'},sort_keys=True).encode()).hexdigest()
 assert ref['needs']==['collision'] and len(ref['files'])==5
 refined={f['name']:f for f in ref['files']}
 assert set(refined)=={'TOWN000.SRF','KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG'}

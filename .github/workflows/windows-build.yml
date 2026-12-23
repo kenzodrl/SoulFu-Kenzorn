@@ -45,7 +45,7 @@ on:
       - lote-57-druid-ornaments
       - integration/v0.37.9
       - lote-60-town-npcs
-      - integration/v0.39.1-city
+      - integration/v0.39.2-city
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -325,13 +325,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.39.1'
+          test "$(cat ../qa/VERSION)" = '0.39.2'
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf soulfu.jpg Chest.ico dist/
           python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.39.1 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn v0.39.2 — pacote de teste Windows 64-bit
 
           Direção de SoulFu: Kenzorn: Kenzo Luckmann.
           SoulFu original criado por Aaron Bishop. Veja os créditos completos
@@ -483,14 +483,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE' }}
-          path: source-tree/SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE.zip
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE' }}
+          path: source-tree/SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -517,15 +517,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE' }}
           path: package
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE.zip -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.39.1') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.39.2') { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {
@@ -677,11 +677,11 @@ jobs:
             endgame/VERSION
           if-no-files-found: warn
       - name: Verify items above ID 255 through inventory, shop, loot and saves
-        if: ${{ github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.1-city'))) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning') }}
+        if: ${{ github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.2-city'))) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -ItemFocusOnly
       - name: Retain high item evidence
-        if: ${{ always() && (github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.1-city'))) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
+        if: ${{ always() && (github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.2-city'))) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
         uses: actions/upload-artifact@v4
         with:
           name: item-ids
@@ -691,7 +691,7 @@ jobs:
             item-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Verify ninth class creation and reload
-        if: ${{ (github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.1-city'))) || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
+        if: ${{ (github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.2-city'))) || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -DruidFocusOnly
       - name: Run integrated gameplay, saves, camera, text and mixer checks
@@ -716,13 +716,13 @@ jobs:
   windows-navigation:
     name: Drive menus and inventory without a mouse
     needs: windows-portable
-    if: ${{ github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.1-city'))) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    if: ${{ github.ref_name == 'main' || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.2-city'))) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE' }}
           path: package
       - uses: actions/checkout@v4
         with:
@@ -735,7 +735,7 @@ jobs:
       - name: Unpack game and test driver
         shell: pwsh
         run: |
-          Expand-Archive package/SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE.zip -DestinationPath game
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run every navigation script
         shell: pwsh
@@ -756,13 +756,13 @@ jobs:
   windows-split-screen:
     name: Split Screen for two, three and four players
     needs: windows-portable
-    if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || github.ref_name == 'main' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.1-city')) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
+    if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || github.ref_name == 'main' || (github.ref_name == 'integration/v0.37.9' || (github.ref_name == 'lote-60-town-npcs' || github.ref_name == 'integration/v0.39.2-city')) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE' }}
+          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE' }}
           path: package
       - uses: actions/checkout@v4
         with:
@@ -775,7 +775,7 @@ jobs:
       - name: Unpack game and test driver
         shell: pwsh
         run: |
-          Expand-Archive package/SoulFu-Kenzorn-v0.39.1-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive package/SoulFu-Kenzorn-v0.39.2-Windows-x64-PORTABLE.zip -DestinationPath game
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run the Split Screen scripts and compare the simulations
         shell: pwsh

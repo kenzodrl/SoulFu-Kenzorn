@@ -10,7 +10,7 @@ def load():
     p=json.loads(gzip.decompress(base64.b64decode(''.join(f.read_text() for f in sorted(HERE.glob('patch.b64.*'))),validate=True)))
     assert p['schema']=='sfpipe-patch' and p['version']==1
     assert p['sha256']==hashlib.sha256(json.dumps({k:v for k,v in p.items() if k!='sha256'},sort_keys=True).encode()).hexdigest()
-    assert p['sha256']=='f4ddb845f3f047d2928eb638ea41c68c8bb94f0ad3b0c15c5adaf2bc95b6fb5d'
+    assert p['sha256']=='aef52d824eddfae60ac82686affcc20eb43856c0408dee545795f22af22c3f5f'
     assert p['needs']==['collision']
     assert {f['name'] for f in p['files']}=={'TOWN000.SRF','KZPLAST.JPG','KZROOF1.JPG','KZROOF2.JPG','KZTRUNK.JPG'}
     assert all(f['before'] and f['after'] for f in p['files'])

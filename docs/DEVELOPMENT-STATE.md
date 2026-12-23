@@ -3,7 +3,7 @@
 ## Current town integration — 23 December 2026
 
 - Validated portable baseline **v0.39.0**, [integration commit 9397397c](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/9397397cd7ebb8e7c80779e209e39fffecdb0764), all four [Windows jobs](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51252556755) passed. 3D town, eight authored NPCs, optional split screen, Druid shadow and attack fixes. Main and earlier branches preserved.
-- Candidate **v0.39.1** in integration/v0.39.1-city: individual shops, native cartoon textures, gate visual integration and clear town routes. [Native validation](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51308398856) passed actual four-shop purchase checks, room geometry, exact original containers/NPCs and 32 campaign comparisons. Full Windows regression pending; physical-controller and complete manual campaign still pending. Not a 1.0 release.
+- Candidate **v0.39.2** in integration/v0.39.2-city: individual shops, native cartoon textures, gate visual integration, clear town routes and moderate gently curved roofs with shared roof/wall vertices. [Native validation](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/51318962404) passed actual four-shop purchase checks, room geometry, exact original containers/NPCs and 32 campaign comparisons. Full Windows regression pending; physical-controller and complete manual campaign still pending. Not a 1.0 release.
 
 
 ## Current integration — 22 December 2026
@@ -293,3 +293,4 @@ Branch lote-15.3-town-requests, package v0.15.4. Optional merchant conversations
 
 - The [v0.27.1 wheel](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/e559c927a26f1172a92977895d0594efe2c9d5b5) descends from the integrated v0.27.0 code. [Run 245](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50713306877) passed. The two-player captures show the active wheels in separate corners and the remaining wheel holding its position after another closes. The unit scale is 3.6 instead of 8 at normal single-wheel widths. The reference frame is clear in the center.
 - [Run 246](https://github.com/kenzodrl/SoulFu-Kenzorn/actions/runs/50717444930) passed at [856158a0](https://github.com/kenzodrl/SoulFu-Kenzorn/commit/856158a090f588b8243e9061a74542519e274ccf). That version targets coins and a limited range of dropped ammunition. It still lights the headlamp and still gives the Pilot climb bonus. The new branch starts at that commit to retain both sets of work.
+\n
