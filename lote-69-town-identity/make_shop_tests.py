@@ -24,3 +24,40 @@ quit
 '''
  (out/f'shop-{k}.txt').write_text(script)
 # Native door command uses qa_passage and must transition to real linked room.
+
+# Each helper test uses the real town map trigger and the original purchase
+# routine, with no fabricated merchant or companion.
+for kind,name in [(14,"CSQUIRE"),(15,"CKITTEN")]:
+ for row in (0,1):
+  script=start+f"""set herow:0+188 199
+shopmeet 0 {kind}
+wait 35
+""" + ("expect win:WSTATUS+69 > 0\n" if kind==14 else "expect win:WSTATUS+23 = 1\n") + f"""tap 0 START
+until win:WSTATUS+43 = 1
+expect win:WSTATUS+44 = 8
+{"tap 0 DOWN" if row else "wait 4"}
+wait 8
+expect win:WSTATUS+44 = {8+row}
+tap 0 A
+wait 8
+expect herow:0+188 = 199
+set herow:0+188 200
+tap 0 A
+wait 20
+expect herow:0+188 = 0
+innhelper 0 {name} {row}
+shot inn-purchase
+quit
+"""
+  (out/f"inn-{kind}-{row}.txt").write_text(script)
+# Enter the gently stepped veranda under normal directional input.
+(out/"inn-walk.txt").write_text(start+"""innapproach
+wait 8
+axis 0 1 -28000
+wait 26
+axis 0 1 0
+wait 10
+innwalkcheck
+shot inn-walk
+quit
+""")

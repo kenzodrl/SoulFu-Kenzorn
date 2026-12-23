@@ -13,11 +13,13 @@ def check_stock(old,new,allow):
  found=set()
  for gg,hh in zip(old.groups,new.groups):
   additions=hh[len(gg):]
-  assert len(hh)==len(gg)+(2 if allow else 0)
+  assert len(hh)==len(gg)+(6 if allow else 0)
   if allow:
-   expected=[('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]
-   for obj,(n,X) in zip(additions,expected):
-    assert obj.name==n and obj.detail==0xF8 and obj.team==0 and obj.facing==0 and tuple(obj.place)==(round(X*256),round(-40.82*256),round(1.2*256)),(obj.name,obj.place)
+   expected=[('CNKMANL.RUN',0xf8,0,0,32.2,-40.82,1.2),('CNKMANC.RUN',0xf8,0,0,43.8,-40.82,1.2),
+     ('TABLE00.DDD',0x44,0x44,128,3.9,43.45,.94),('TABLE00.DDD',0x44,0x44,128,-17.9,43.45,.94),
+     ('PSHOP.RUN',0xfe,2,128,-1.4,45.8,.94),('PSHOP.RUN',0xff,2,128,-12.6,45.8,9.24)]
+   for obj,(n,detail,team,facing,X,Y,Z) in zip(additions,expected):
+    assert obj.name==n and obj.detail==detail and obj.team==team and obj.facing==facing and tuple(obj.place)==(round(X*256),round(Y*256),round(Z*256)),(obj.name,obj.place)
   for t,u in zip(gg,hh):
    k=tuple(t.place[:2])
    if allow and k in stock and t.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN','PFLUFF.RUN'):
@@ -34,10 +36,10 @@ check_stock(b,a,'--smith-stock' in sys.argv)
 assert [(tuple(a.verts[v]),f) for v,f in a.walls]==[(tuple(b.verts[v]),f) for v,f in b.walls]
 assert a.head==b.head
 counts=Counter(t.name for g in a.groups for t in g)
-assert counts['PSHOP.RUN']==4 and counts['CCRATE.RUN']==6 and counts['CBARREL.RUN']==4 and counts['CCHEST.RUN']==1
+assert counts['PSHOP.RUN']==(6 if '--smith-stock' in sys.argv else 4) and counts['CCRATE.RUN']==6 and counts['CBARREL.RUN']==4 and counts['CCHEST.RUN']==1
 assert sum(n for k,n in counts.items() if k.startswith('CNK') and k not in ('CNKMANL.RUN','CNKMANC.RUN'))==8
 if '--smith-stock' in sys.argv:
- assert counts['CNKMANL.RUN']==counts['CNKMANC.RUN']==1
+ assert counts['CNKMANL.RUN']==counts['CNKMANC.RUN']==1 and counts['TABLE00.DDD']==2
  from sfpipe import assembly
  w=assembly.open_world(after)
  for n,expected in [('CNKMANL',('PLRHELM0.DDD','PLRBODY0.DDD','PLRLEGS0.DDD')),('CNKMANC',('PLRHELM1.DDD','PLRBODY1.DDD','PLRLEGS1.DDD'))]:
@@ -56,6 +58,17 @@ walk=(grid!=32767)&(grid>=-410)&(grid<=820)
 clear=distance_transform_edt(walk)/4
 cc,num=label(walk&(clear>=1.5));l=cc[416,472];assert l
 yy,xx=np.indices(grid.shape)
+if '--smith-stock' in sys.argv:
+ for X,Y in [(-7,42.35),(-1.4,45.8),(-12.6,45.8)]:
+  row,col=round(Y*4)+512,round(X*4)+512
+  h=float(grid[row,col])/409.6
+  assert .80<=h<=1.10,(X,Y,h)
+  assert cc[row,col]==l,(X,Y,'deck point not connected to street')
+  print('PASS walkable timber deck and service position',X,Y,round(h,2))
+ for Y,z in [(38.75,.30),(39.85,.60),(41.2,.90)]:
+  h=float(grid[round(Y*4)+512,round(-7*4)+512])/409.6
+  assert abs(h-z)<.16,(Y,h,z)
+  print('PASS entrance timber stairs',Y,h)
 for t in a.groups[0]:
  if t.name in ['PSHOP.RUN','CBARREL.RUN','CCRATE.RUN','CCHEST.RUN'] or (t.name.startswith('CNK') and t.name not in ('CNKMANL.RUN','CNKMANC.RUN')):
   x,y,z=np.array(t.place)/256
@@ -76,4 +89,4 @@ for i in (3,7):
  assert min(widths)>=3.0,(i,min(widths))
  print('PASS main road',i,'min clearance',round(min(widths),2),'ft')
 assert before.read('TOWN000.SRF')!=after.read('TOWN000.SRF')
-print('PASS native room route, preserved interactive records and authorized stock positions, eight NPCs, four shops, eleven containers')
+print('PASS native room route, preserved interactive records and authorized stock positions, eight NPCs, four original shops, two inn service points, eleven containers')

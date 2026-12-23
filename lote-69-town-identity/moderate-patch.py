@@ -11,11 +11,13 @@ def check_stock(old,new,allow):
  found=set()
  for gg,hh in zip(old.groups,new.groups):
   additions=hh[len(gg):]
-  assert len(hh)==len(gg)+(2 if allow else 0)
+  assert len(hh)==len(gg)+(6 if allow else 0)
   if allow:
-   expected=[('CNKMANL.RUN',32.2),('CNKMANC.RUN',43.8)]
-   for obj,(n,X) in zip(additions,expected):
-    assert obj.name==n and obj.detail==0xF8 and obj.team==0 and obj.facing==0 and tuple(obj.place)==(round(X*256),round(-40.82*256),round(1.2*256)),(obj.name,obj.place)
+   expected=[('CNKMANL.RUN',0xf8,0,0,32.2,-40.82,1.2),('CNKMANC.RUN',0xf8,0,0,43.8,-40.82,1.2),
+     ('TABLE00.DDD',0x44,0x44,128,3.9,43.45,.94),('TABLE00.DDD',0x44,0x44,128,-17.9,43.45,.94),
+     ('PSHOP.RUN',0xfe,2,128,-1.4,45.8,.94),('PSHOP.RUN',0xff,2,128,-12.6,45.8,9.24)]
+   for obj,(n,detail,team,facing,X,Y,Z) in zip(additions,expected):
+    assert obj.name==n and obj.detail==detail and obj.team==team and obj.facing==facing and tuple(obj.place)==(round(X*256),round(Y*256),round(Z*256)),(obj.name,obj.place)
   for t,u in zip(gg,hh):
    k=tuple(t.place[:2])
    if allow and k in stock and t.name in ('CCRATE.RUN','CBARREL.RUN','CCHEST.RUN','PFLUFF.RUN'):

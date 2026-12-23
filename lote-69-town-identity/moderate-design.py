@@ -12,6 +12,8 @@ P=Path(__file__).parent
 sys.path.insert(0,str(P.parent/'town-pilot/pipeline'))
 from sfpipe import sdf,srf,roomworld,patch,textures
 source=sdf.open_source(sys.argv[1])
+inn_variant=sys.argv[2] if len(sys.argv)>2 else "A"
+assert inn_variant in ("A","B")
 old=source.read('TOWN000.SRF')
 room=srf.decode(old,'TOWN000.SRF');before=srf.decode(old,'TOWN000.SRF')
 # Strategic pre-layout. Two engine door spans deliberately retain their exact indices,
@@ -1655,18 +1657,42 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    # thick native painted black rim behind the actual oak edge.
    ink([(c+.14,Y,z0-.12),(a-.14,Y,z0-.12),(a-.14,Y,z1+.12),(c+.14,Y,z1+.12)])
    woodbox(a,Y+.05,c,Y+.30,z0,z1)
-  def window(cx,Y,z0,ww,hh):
-   # inset rounded-top blue glass, dark surround and chunky mullions.
-   ar=[(-ww/2,0),(ww/2,0),(ww/2,hh*.68),(ww*.36,hh*.9),(0,hh),(-ww*.36,hh*.9),(-ww/2,hh*.68)]
-   def fan(slot,pts,depth,uv=None):
-    for j in range(1,len(pts)-1):
-     v=[(cx+pts[k][0],Y+depth,z0+pts[k][1]) for k in (0,j+1,j)]
-     b.tri(slot,[t(*q) for q in v], [door_uv]*3 if slot==9 else [(0,0),(0,1),(1,1)])
-   fan(9,[(X*1.17,(Z-hh/2)*1.13+hh/2) for X,Z in ar],.06)
-   fan(17,[(X*.87,(Z-hh/2)*.90+hh/2) for X,Z in ar],.12)
-   rim(cx-ww*.56,cx+ww*.56,Y+.18,z0-.37,z0-.04)
-   woodbox(cx-.13,Y+.15,cx+.13,Y+.37,z0+.10,z0+hh*.87)
-   woodbox(cx-ww*.42,Y+.15,cx+ww*.42,Y+.37,z0+hh*.48,z0+hh*.55)
+  def window(cx,Y,z0,ww,hh,warm=False):
+   # Same small rounded, timber-framed window and exact glass tile as forge.
+   # Thin ink outline instead of the previous thick black surround.
+   R=ww/2;spring=hh*.60
+   def arch(r,base,top):
+    return [(-r,base),(r,base),(r,spring)]+[(r*math.cos(k*math.pi/8),spring+(top-spring)*math.sin(k*math.pi/8)) for k in range(1,9)]
+   outer=arch(R+.14,-.14,hh+.13)
+   glass=arch(R-.24,.24,hh-.24)
+   frame=arch(R,0,hh)
+   def fill(points,depth,which):
+    for j in range(1,len(points)-1):
+     P=[points[k] for k in (0,j,j+1)]
+     pp=[t(cx+X,Y+depth,z0+Z) for X,Z in P]
+     if which=="ink":
+      b.tri(9,pp,[door_uv]*3);b.tri(9,pp[::-1],[door_uv]*3)
+     elif which=="glass":
+      uv=[(.759+.232*(X+R)/(2*R),.885+.101*(1-Z/hh)) for X,Z in P]
+      b.tri(3,pp,uv);b.tri(3,pp[::-1],uv[::-1])
+     else:
+      # Warm window uses actual native GOLD texture already in the
+      # magic-shop atlas; append to that quadrant without changing its art.
+      uv=[(.759+.232*(X+R)/(2*R),.259+.232*(1-Z/hh)) for X,Z in P]
+      k=len(b.t[30]);b.tri(30,pp,uv);b.tri(30,pp[::-1],uv[::-1])
+      magic_tris.extend(b.t[30][k:]);del b.t[30][k:]
+   fill(outer,.06,"ink");fill(glass,.13,"warm" if warm else "glass")
+   # Reverse face orientation handled by woodface; four contiguous frame
+   # segments across the arch, ends exactly at sill and window jambs.
+   for k in range(len(frame)):
+    n=(k+1)%len(frame);p=np.array(frame[k]);q=np.array(frame[n]);d=q-p
+    D=np.linalg.norm(d)
+    if D<.01:continue
+    nn=np.array([-d[1],d[0]])*.12/D
+    woodface([(cx+X,Y+.18,z0+Z) for X,Z in [p+nn,q+nn,q-nn,p-nn]])
+   woodbox(cx-R-.23,Y+.08,cx+R+.23,Y+.44,z0-.21,z0+.04)
+   woodbox(cx-.105,Y+.16,cx+.105,Y+.36,z0+.22,z0+hh-.19)
+   woodbox(cx-R+.23,Y+.16,cx+R-.23,Y+.32,z0+hh*.48,z0+hh*.53)
   def brace(a,z0,c,z1,Y,width=.60):
    dx=c-a;dz=z1-z0;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
    def face(m,depth):
@@ -1682,7 +1708,11 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    # Closed hand-sculpted stepped curvature; all gable wall/roof joins share edges.
    mid=(x0+x1)/2;half=(x1-x0)/2
    us=[-1,-.70,-.34,0,.34,.70,1];zs=[0,.24,.64,1,.65,.25,0]
-   def r(i,Y):return (mid+us[i]*half+.32*(1-abs(us[i])),Y,base+H*zs[i])
+   if inn_variant=="B":zs=[0,.10,.38,1,.40,.12,0]
+   def r(i,Y):
+    end=(Y-(y0+y1)/2)/max(1,(y1-y0)/2)
+    lift=(.67*end*end+.08*end)*(1-abs(us[i])) if inn_variant=="B" else 0
+    return (mid+us[i]*half+.25*(1-abs(us[i])),Y,base+H*zs[i]+lift)
    for Y0,Y1 in zip([y0-.72,y0,(y0+y1)/2,y1],[y0,(y0+y1)/2,y1,y1+.72]):
     for j in range(6):
      pts=[r(j,Y0),r(j+1,Y0),r(j+1,Y1),r(j,Y1)]
@@ -1696,133 +1726,312 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
      # Entire gable shares one plaster coordinate system, eliminating
      # repeated vertical strips between the roof's curved segments.
      if side>0:pts.reverse()
-     uv=[(.113+.274*(X-x0)/(x1-x0),.98-.276*(Z-base)/H) for X,Y0,Z in pts]
+     uv=[(.113+.274*max(0,min(1,(X-x0)/(x1-x0))),.98-.276*max(0,min(1,(Z-base)/H))) for X,Y0,Z in pts]
      b.quad(9,*[t(*q) for q in pts],uv)
      aa=r(j,Y+side*.74);cc=r(j+1,Y+side*.74)
      edge=[aa,cc,(cc[0],cc[1],cc[2]-.52),(aa[0],aa[1],aa[2]-.52)]
      woodface(edge)
    for X in (x0,x1):
     woodbox(X-.34,y0-.72,X+.34,y1+.72,base-.35,base+.03)
-  # Approach delineated from street and two quiet seating areas, all level.
-  boxloc(-14,-11,14,17,0,.28,11,7)
-  # Tall central hall with jettied white upper story and two single-storey lodging wings.
-  walls(-8.45,8.45,-9.65,8.35,.28,8.5)
-  walls(-9.08,9.08,-10.05,9.0,8.5,16.0,8.51)
-  # continuous sill at the jetty, supporting the exposed timbers.
-  woodbox(-9.26,-10.24,9.26,9.20,8.31,8.92)
-  for sg in (-1,1):
-   a,c=sorted((sg*8.43,sg*12.7))
-   walls(a,c,-8.6,9.0,.28,6.55)
-   # low outward-slope roof, joined to the central volume below the jetty.
-   inner=sg*8.65;outer=sg*13.18
-   p=[(inner,-9.16,8.25),(outer,-9.16,6.95),(outer,9.58,6.95),(inner,9.58,8.25)]
-   if sg<0:p.reverse()
-   quad(19,*p);quad(16,*[(X,Y,Z-.18) for X,Y,Z in p[::-1]])
-   for Y in (-9.16,9.58):
-    v=[(inner,Y,8.25),(outer,Y,6.95),(outer,Y,6.57),(inner,Y,7.87)]
-    quad(16,*v);quad(16,*v[::-1])
-   # Close the slope at both actual wall lines and the outside eave.
-   for Y in (-8.6,9.0):
-    q=[(inner,Y,6.55),(outer,Y,6.55),(outer,Y,6.95),(inner,Y,8.25)]
+  def functional_veranda(front):
+   deck=.90;back=max(8.9,front);yfront=18.55;aa=-14.75;cc=14.75
+   # Collision-bearing plank floor, with the original castle plank texture
+   # already in the smith atlas. The actual heightmap sees the deck and steps.
+   boxloc(aa,back,cc,yfront,.28,deck,11,26)
+   def decking(x0,y0,x1,y1,z):
+    pts=[(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)]
+    uv=[(.516,.020),(.984,.020),(.984,.480),(.516,.480)]
+    b.quad(3,*[t(*p) for p in pts],uv)
+   for xa,xb in zip(np.linspace(aa,cc,7),np.linspace(aa,cc,7)[1:]):
+    for ya,yb in zip(np.linspace(back,yfront,3),np.linspace(back,yfront,3)[1:]):decking(xa,ya,xb,yb,deck+.028)
+   # Three broad, modest steps on the central street-facing approach.
+   for j,(a,c,h) in enumerate([(18.55,19.65,.60),(19.65,20.75,.30)]):
+    boxloc(-4.25,a,4.25,c,0,h,11,26);decking(-4.25,a,4.25,c,h+.027)
+   for X in (-14.35,14.35):
+    for Y in (back+.2,back+(yfront-back)*.5,yfront-.25):
+     post(X,Y,deck,deck+2.1,.26)
+    woodbox(X-.19,back+.2,X+.19,yfront-.25,deck+1.75,deck+2.05)
+    woodbox(X-.19,back+.2,X+.19,yfront-.25,deck+.48,deck+.69)
+   # Two distinct service boards at the back of the veranda. Open centre
+   # aisle and two real tables from the castle pets room remain reachable.
+   for X in (-5.60,5.60):
+    for xx in (X-1.65,X+1.65):post(xx,back+.64,deck,deck+3.95,.23)
+    woodbox(X-2.0,back+.40,X+2.0,back+.83,deck+1.6,deck+3.85)
+    Y=back+.87
+    plasterface([(X+1.75,Y,deck+1.85),(X-1.75,Y,deck+1.85),(X-1.75,Y,deck+3.60),(X+1.75,Y,deck+3.60)])
+    # Recruitment sign: iconic sword and staff. Adoption sign: clear paw.
+    def signed_poly(pts):
+     pp=[(X+xx,Y+.04,deck+zz) for xx,zz in pts]
+     for k in range(1,len(pp)-1):
+      v=[t(*pp[j]) for j in (0,k,k+1)]
+      b.tri(9,v,[door_uv]*3);b.tri(9,v[::-1],[door_uv]*3)
+    if X<0:
+     signed_poly([(-1.32,2.13),(-.97,2.37),(-.27,3.31),(-.40,3.56),(-.69,3.43),(-1.22,2.62),(-1.45,2.44)])
+     signed_poly([(-1.51,2.40),(-.94,2.04),(-.80,2.21),(-1.36,2.58)])
+     signed_poly([(.43,2.11),(.65,2.14),(1.20,3.19),(1.55,3.39),(1.29,3.61),(.98,3.39),(.25,2.33)])
+    else:
+     # Five chunky, hand-shaped ink forms, not an unreadable tiny icon.
+     def oval(cx,cz,rx,rz,n=12):
+      signed_poly([(cx+rx*math.cos(i*math.tau/n),cz+rz*math.sin(i*math.tau/n)) for i in range(n)])
+     oval(0,2.53,.65,.49)
+     for xx,zz in [(-.91,3.11),(-.35,3.37),(.35,3.37),(.91,3.11)]:
+      oval(xx,zz,.23,.27)
+   print("Inn deck and two service points",inn_variant)
+  if inn_variant=="A":
+   # Approach delineated from street and two quiet seating areas, all level.
+   boxloc(-14,-11,14,18.55,0,.28,11,7)
+   # Tall central hall with jettied white upper story and two single-storey lodging wings.
+   walls(-8.45,8.45,-9.65,8.35,.28,8.5)
+   walls(-9.08,9.08,-10.05,9.0,8.5,16.0,8.51)
+   # continuous sill at the jetty, supporting the exposed timbers.
+   woodbox(-9.26,-10.24,9.26,9.20,8.31,8.92)
+   for sg in (-1,1):
+    a,c=sorted((sg*8.43,sg*12.7))
+    walls(a,c,-8.6,9.0,.28,6.55)
+    # low outward-slope roof, joined to the central volume below the jetty.
+    inner=sg*8.65;outer=sg*13.18
+    p=[(inner,-9.16,8.25),(outer,-9.16,6.95),(outer,9.58,6.95),(inner,9.58,8.25)]
+    if sg<0:p.reverse()
+    quad(19,*p);quad(16,*[(X,Y,Z-.18) for X,Y,Z in p[::-1]])
+    for Y in (-9.16,9.58):
+     v=[(inner,Y,8.25),(outer,Y,6.95),(outer,Y,6.57),(inner,Y,7.87)]
+     quad(16,*v);quad(16,*v[::-1])
+    # Close the slope at both actual wall lines and the outside eave.
+    for Y in (-8.6,9.0):
+     q=[(inner,Y,6.55),(outer,Y,6.55),(outer,Y,6.95),(inner,Y,8.25)]
+     plasterface(q);plasterface(q[::-1])
+    X=sg*12.7;z=6.95+(8.25-6.95)*(13.18-12.7)/(13.18-8.65)
+    q=[(X,-8.6,6.55),(X,9.0,6.55),(X,9.0,z),(X,-8.6,z)]
     plasterface(q);plasterface(q[::-1])
-   X=sg*12.7;z=6.95+(8.25-6.95)*(13.18-12.7)/(13.18-8.65)
-   q=[(X,-8.6,6.55),(X,9.0,6.55),(X,9.0,z),(X,-8.6,z)]
-   plasterface(q);plasterface(q[::-1])
-   # End cap and eaves, no gap at wing wall.
-   boxloc(outer-.22,-9.16,outer+.22,9.58,6.57,6.98,16,16)
-  gabled(-9.08,9.08,-10.05,9.0,16.0,8.1)
-  # Native black door visibly non-enterable, with solid stone backing.
-  # Place it in front of closed wall; only this building's facade changes.
-  arch=[(-2.8,0),(2.8,0),(2.8,4.5),(2.04,5.85),(0,6.5),(-2.04,5.85),(-2.8,4.5)]
-  for j in range(1,len(arch)-1):
-   b.tri(9,[t(arch[k][0],8.58,.30+arch[k][1]) for k in (0,j+1,j)],[door_uv]*3)
-  for X in (-3.08,3.08):post(X,8.6,.28,5.0,.35)
-  for j in range(6):
-   a,c=arch[j],arch[(j+1)%len(arch)]
-   if j in (1,2,3,4,5):
-    quad(16,(c[0],8.67,c[1]+.30),(a[0],8.67,a[1]+.30),(a[0]*1.17,8.67,.30+a[1]*1.10),(c[0]*1.17,8.67,.30+c[1]*1.10))
-  # Three long timber bays, never cross windows; bold horizontal rails.
-  for X in (-8.72,-2.1,2.1,8.72):rim(X-.29,X+.29,9.01,8.89,15.72)
-  for zz in (8.89,15.25):rim(-8.85,8.85,9.01,zz,zz+.49)
-  for X in (-5.38,0,5.38):window(X,9.04,10.22,3.1,3.8)
-  for sg in (-1,1):
-   # Gable braces run from the eave beam to real window jamb joins, never
-   # end as tiny isolated black stumps.
-   brace(sg*7.75,16.1,sg*2.23,19.10,9.025,.65)
-   window(sg*10.72,9.05,2.70,2.70,3.2)
-  window(.10,9.03,17.08,3.8,3.8)
-  # Full uninterrupted timber frames on both sides and rear, no empty
-  # giant plaster planes. Native white infill and no inaccessible side windows.
-  def side_frame(X):
-   for Y in (-9.8,-3.5,3.5,8.75):
-    woodbox(X-.23,Y-.28,X+.23,Y+.28,9.05,15.72)
-   for z in (9.00,15.22):
-    woodbox(X-.25,-9.8,X+.25,8.75,z,z+.48)
-   for ya,yc in ((-9.75,-3.55),(3.55,8.70)):
-    p=np.array([ya,9.48]);q=np.array([yc,15.22]);d=q-p;D=np.linalg.norm(d);n=np.array([-d[1],d[0]])*.30/D
-    v=[tuple(p+n),tuple(q+n),tuple(q-n),tuple(p-n)]
-    woodface([(X,yy,zz) for yy,zz in v])
-  side_frame(-9.15);side_frame(9.15)
-  for X in (-8.8,-2.55,2.55,8.8):
-   woodbox(X-.27,-10.24,X+.27,-10.02,9.03,15.74)
-  for z in (9.03,15.23):woodbox(-8.8,-10.30,8.8,-10.03,z,z+.50)
-  for sg in (-1,1):
-   # full structural diagonals across the broad rear bays.
-   P=np.array([sg*8.6,9.53]);Q=np.array([sg*2.75,15.23]);D=Q-P;n=np.array([-D[1],D[0]])*.30/np.linalg.norm(D)
-   woodface([(xx,-10.32,zz) for xx,zz in [P+n,Q+n,Q-n,P-n]])
-  # Rear gable uses the same continuous frame, with a simple center beam.
-  woodbox(-.27,-10.20,.27,-10.03,16.0,23.05)
-  for sg in (-1,1):
-   P=np.array([sg*7.7,16.25]);Q=np.array([0.,21.5]);D=Q-P;n=np.array([-D[1],D[0]])*.29/np.linalg.norm(D)
-   woodface([(xx,-10.24,zz) for xx,zz in [P+n,Q+n,Q-n,P-n]])
-  # A real open porch, broad curved tiled canopy on wooden columns.
-  # Clear center approach; no fake interior or merchant marker.
-  for X in (-7.45,7.45):post(X,12.0,.28,8.05,.43)
-  woodbox(-7.85,11.75,7.85,12.24,7.63,8.08)
-  for q0,q1,z0,z1 in [(8.65,10.55,9.1,8.52),(10.55,12.52,8.52,8.02)]:
-   quad(19,(-7.84,q0,z0),(7.84,q0,z0),(7.84,q1,z1),(-7.84,q1,z1))
-   quad(16,(-7.84,q1,z1-.20),(7.84,q1,z1-.20),(7.84,q0,z0-.20),(-7.84,q0,z0-.20))
-  woodbox(-7.87,12.43,7.87,12.65,7.75,8.03)
-  # Seating beside the building rather than on the road.
-  for sg in (-1,1):
-   X=sg*10.55
-   woodbox(X-1.90,11.35,X+1.90,12.52,1.26,1.72)
-   for xx in (X-1.5,X+1.5):post(xx,11.95,.28,1.27,.24)
-   woodbox(X-1.90,11.23,X+1.90,11.55,2.06,2.91)
-  # Large readable three-dimensional hanging tankard sign: no icon billboard.
-  sx=-6.4;sy=12.75
-  woodbox(sx-.22,12.16,sx+.22,13.12,7.65,7.93)
-  for X in (sx-.80,sx+.80):woodbox(X-.10,12.79,X+.10,12.98,7.08,7.70)
-  body=[(-1.40,0),(1.10,0),(1.43,2.95),(-1.62,2.95)]
-  def signface(slot,pp,Y):
-   vs=[(sx+X,Y,3.8+Z) for X,Z in pp]
-   if slot==9:ink(vs)
-   elif slot==16:woodface(vs)
-   else:quad(slot,*vs);quad(slot,*vs[::-1])
-  # The tankard has a thick solid sculpted body behind the inked front.
-  back=[(sx+X,sy-.32,3.8+Z) for X,Z in body];fore=[(sx+X,sy+.07,3.8+Z) for X,Z in body]
-  quad(16,*back)
-  for j in range(4):quad(16,back[j],back[(j+1)%4],fore[(j+1)%4],fore[j])
-  signface(9,[(-1.58,-.18),(1.28,-.18),(1.64,3.12),(-1.84,3.12)],sy)
-  signface(16,body,sy+.09)
-  for Z in (.47,2.40):signface(11,[(-1.34,Z),(1.27,Z),(1.34,Z+.33),(-1.41,Z+.33)],sy+.15)
-  # exaggerated foamy upper lip, sand-white native plaster.
-  plasterface([(sx-1.64,sy+.17,6.82),(sx+1.44,sy+.17,6.82),(sx+1.34,sy+.17,7.35),(sx-1.73,sy+.17,7.35)][::-1])
-  # Rounded foam relief, not a straight block.
-  for X,Z,R in [(-1.12,7.25,.43),(-.42,7.45,.58),(.39,7.34,.50),(1.03,7.20,.37)]:
-   pp=[(sx+X+R*math.cos(j*math.tau/10),sy+.19,Z+R*.72*math.sin(j*math.tau/10)) for j in range(10)]
-   for j in range(1,9):b.tri(9,[t(*pp[k]) for k in (0,j+1,j)],[(.22,.83)]*3)
-  # Wooden handle loop, black outline around the carved relief; no floating gap.
-  for a,c in zip([(1.12,.55),(2.03,.60),(2.42,1.20),(2.28,2.12)],[(2.03,.60),(2.42,1.20),(2.28,2.12),(1.29,2.45)]):
-   dx=c[0]-a[0];dz=c[1]-a[1];L=math.hypot(dx,dz);nx=-dz/L*.37;nz=dx/L*.37
-   pp=[(a[0]+nx,a[1]+nz),(c[0]+nx,c[1]+nz),(c[0]-nx,c[1]-nz),(a[0]-nx,a[1]-nz)]
-   signface(9,pp,sy+.04)
-   pp=[(a[0]+nx*.70,a[1]+nz*.70),(c[0]+nx*.70,c[1]+nz*.70),(c[0]-nx*.70,c[1]-nz*.70),(a[0]-nx*.70,a[1]-nz*.70)]
-   signface(16,pp,sy+.14)
-  # Chimney on the rear shoulder with stone cap and recessed dark top.
-  boxloc(4.8,-8.5,7.35,-5.85,15.5,23.0,11,11)
-  boxloc(4.47,-8.8,7.68,-5.55,22.80,23.40,11,11)
-  ink([(4.91,-8.32,23.41),(7.24,-8.32,23.41),(7.24,-6.02,23.41),(4.91,-6.02,23.41)])
+    # End cap and eaves, no gap at wing wall.
+    boxloc(outer-.22,-9.16,outer+.22,9.58,6.57,6.98,16,16)
+   gabled(-9.08,9.08,-10.05,9.0,16.0,8.1)
+   # Native black door visibly non-enterable, with solid stone backing.
+   # Place it in front of closed wall; only this building's facade changes.
+   arch=[(-2.8,0),(2.8,0),(2.8,4.5),(2.04,5.85),(0,6.5),(-2.04,5.85),(-2.8,4.5)]
+   for j in range(1,len(arch)-1):
+    b.tri(9,[t(arch[k][0],8.58,.30+arch[k][1]) for k in (0,j+1,j)],[door_uv]*3)
+   for X in (-3.08,3.08):post(X,8.6,.28,5.0,.35)
+   for j in range(6):
+    a,c=arch[j],arch[(j+1)%len(arch)]
+    if j in (1,2,3,4,5):
+     quad(16,(c[0],8.67,c[1]+.30),(a[0],8.67,a[1]+.30),(a[0]*1.17,8.67,.30+a[1]*1.10),(c[0]*1.17,8.67,.30+c[1]*1.10))
+   # Three long timber bays, never cross windows; bold horizontal rails.
+   for X in (-8.72,-2.1,2.1,8.72):rim(X-.29,X+.29,9.01,8.89,15.72)
+   for zz in (8.89,15.25):rim(-8.85,8.85,9.01,zz,zz+.49)
+   for X in (-5.38,0,5.38):window(X,9.04,10.60,2.65,3.1)
+   for sg in (-1,1):
+    # Gable braces run from the eave beam to real window jamb joins, never
+    # end as tiny isolated black stumps.
+    brace(sg*7.75,16.1,sg*2.23,19.10,9.025,.65)
+    window(sg*10.72,9.05,2.84,2.40,2.72)
+   window(.10,9.03,17.35,3.1,3.3)
+   # Full uninterrupted timber frames on both sides and rear, no empty
+   # giant plaster planes. Native white infill and no inaccessible side windows.
+   def side_frame(X):
+    for Y in (-9.8,-3.5,3.5,8.75):
+     woodbox(X-.23,Y-.28,X+.23,Y+.28,9.05,15.72)
+    for z in (9.00,15.22):
+     woodbox(X-.25,-9.8,X+.25,8.75,z,z+.48)
+    for ya,yc in ((-9.75,-3.55),(3.55,8.70)):
+     p=np.array([ya,9.48]);q=np.array([yc,15.22]);d=q-p;D=np.linalg.norm(d);n=np.array([-d[1],d[0]])*.30/D
+     v=[tuple(p+n),tuple(q+n),tuple(q-n),tuple(p-n)]
+     woodface([(X,yy,zz) for yy,zz in v])
+   side_frame(-9.15);side_frame(9.15)
+   for X in (-8.8,-2.55,2.55,8.8):
+    woodbox(X-.27,-10.24,X+.27,-10.02,9.03,15.74)
+   for z in (9.03,15.23):woodbox(-8.8,-10.30,8.8,-10.03,z,z+.50)
+   for sg in (-1,1):
+    # full structural diagonals across the broad rear bays.
+    P=np.array([sg*8.6,9.53]);Q=np.array([sg*2.75,15.23]);D=Q-P;n=np.array([-D[1],D[0]])*.30/np.linalg.norm(D)
+    woodface([(xx,-10.32,zz) for xx,zz in [P+n,Q+n,Q-n,P-n]])
+   # Rear gable uses the same continuous frame, with a simple center beam.
+   woodbox(-.27,-10.20,.27,-10.03,16.0,23.05)
+   for sg in (-1,1):
+    P=np.array([sg*7.7,16.25]);Q=np.array([0.,21.5]);D=Q-P;n=np.array([-D[1],D[0]])*.29/np.linalg.norm(D)
+    woodface([(xx,-10.24,zz) for xx,zz in [P+n,Q+n,Q-n,P-n]])
+   # A real open porch, broad curved tiled canopy on wooden columns.
+   # Clear center approach; no fake interior or merchant marker.
+   for X in (-7.45,7.45):post(X,12.0,.28,8.05,.43)
+   woodbox(-7.85,11.75,7.85,12.24,7.63,8.08)
+   for q0,q1,z0,z1 in [(8.65,10.55,9.1,8.52),(10.55,12.52,8.52,8.02)]:
+    quad(19,(-7.84,q0,z0),(7.84,q0,z0),(7.84,q1,z1),(-7.84,q1,z1))
+    quad(16,(-7.84,q1,z1-.20),(7.84,q1,z1-.20),(7.84,q0,z0-.20),(-7.84,q0,z0-.20))
+   woodbox(-7.87,12.43,7.87,12.65,7.75,8.03)
+   # Large readable three-dimensional hanging tankard sign: no icon billboard.
+   sx=-6.4;sy=12.75
+   woodbox(sx-.22,12.16,sx+.22,13.12,7.65,7.93)
+   for X in (sx-.80,sx+.80):woodbox(X-.10,12.79,X+.10,12.98,7.08,7.70)
+   body=[(-1.40,0),(1.10,0),(1.43,2.95),(-1.62,2.95)]
+   def signface(slot,pp,Y):
+    vs=[(sx+X,Y,3.8+Z) for X,Z in pp]
+    if slot==9:ink(vs)
+    elif slot==16:woodface(vs)
+    else:quad(slot,*vs);quad(slot,*vs[::-1])
+   # The tankard has a thick solid sculpted body behind the inked front.
+   back=[(sx+X,sy-.32,3.8+Z) for X,Z in body];fore=[(sx+X,sy+.07,3.8+Z) for X,Z in body]
+   quad(16,*back)
+   for j in range(4):quad(16,back[j],back[(j+1)%4],fore[(j+1)%4],fore[j])
+   signface(9,[(-1.58,-.18),(1.28,-.18),(1.64,3.12),(-1.84,3.12)],sy)
+   signface(16,body,sy+.09)
+   for Z in (.47,2.40):signface(11,[(-1.34,Z),(1.27,Z),(1.34,Z+.33),(-1.41,Z+.33)],sy+.15)
+   # exaggerated foamy upper lip, sand-white native plaster.
+   plasterface([(sx-1.64,sy+.17,6.82),(sx+1.44,sy+.17,6.82),(sx+1.34,sy+.17,7.35),(sx-1.73,sy+.17,7.35)][::-1])
+   # Rounded foam relief, not a straight block.
+   for X,Z,R in [(-1.12,7.25,.43),(-.42,7.45,.58),(.39,7.34,.50),(1.03,7.20,.37)]:
+    pp=[(sx+X+R*math.cos(j*math.tau/10),sy+.19,Z+R*.72*math.sin(j*math.tau/10)) for j in range(10)]
+    for j in range(1,9):b.tri(9,[t(*pp[k]) for k in (0,j+1,j)],[(.22,.83)]*3)
+   # Wooden handle loop, black outline around the carved relief; no floating gap.
+   for a,c in zip([(1.12,.55),(2.03,.60),(2.42,1.20),(2.28,2.12)],[(2.03,.60),(2.42,1.20),(2.28,2.12),(1.29,2.45)]):
+    dx=c[0]-a[0];dz=c[1]-a[1];L=math.hypot(dx,dz);nx=-dz/L*.37;nz=dx/L*.37
+    pp=[(a[0]+nx,a[1]+nz),(c[0]+nx,c[1]+nz),(c[0]-nx,c[1]-nz),(a[0]-nx,a[1]-nz)]
+    signface(9,pp,sy+.04)
+    pp=[(a[0]+nx*.70,a[1]+nz*.70),(c[0]+nx*.70,c[1]+nz*.70),(c[0]-nx*.70,c[1]-nz*.70),(a[0]-nx*.70,a[1]-nz*.70)]
+    signface(16,pp,sy+.14)
+   # Chimney on the rear shoulder with stone cap and recessed dark top.
+   boxloc(4.8,-8.5,7.35,-5.85,15.5,23.0,11,11)
+   boxloc(4.47,-8.8,7.68,-5.55,22.80,23.40,11,11)
+   ink([(4.91,-8.32,23.41),(7.24,-8.32,23.41),(7.24,-6.02,23.41),(4.91,-6.02,23.41)])
+   functional_veranda(8.85)
+
+  else:
+   # Reference-inspired three-storey coaching inn. Every jettied volume
+   # is a closed solid; curved steep twin gables share exact wall vertices.
+   boxloc(-14.5,-12.0,14.5,18.55,0,.28,11,7)
+   # Ground-floor house is noticeably narrower than upper living quarters.
+   walls(-7.45,7.45,-8.65,7.4,.28,8.0,2.85)
+   walls(-9.30,9.30,-9.95,8.25,8.0,15.55,8.02)
+   # Narrow recessed last storey band, broad asymmetrical upper gabled bays.
+   walls(-11.35,11.35,-10.45,9.3,15.55,23.15,15.57)
+   woodbox(-9.50,-10.15,9.50,8.42,7.68,8.30)
+   woodbox(-11.55,-10.65,11.55,9.47,15.24,15.89)
+   # Two independent roofs, meeting in a continuous shallow valley rather
+   # than overlapping meshes. Strong concave curves rise at both gable ends.
+   gabled(-11.35,-.55,-10.45,9.3,23.15,9.6)
+   gabled(-.55,11.35,-10.45,9.3,23.15,11.0)
+   # Continuous oak valley physically attached to both gable eaves.
+   woodbox(-.81,-11.16,-.29,10.0,22.84,23.08)
+   # Door recessed against the closed plaster wall: classic black opening.
+   door=[(-2.65,0),(2.65,0),(2.65,3.9),(1.93,5.15),(0,5.73),(-1.93,5.15),(-2.65,3.9)]
+   for j in range(1,len(door)-1):
+    pp=[t(door[k][0],7.49,.9+door[k][1]) for k in (0,j+1,j)]
+    b.tri(9,pp,[door_uv]*3);b.tri(9,pp[::-1],[door_uv]*3)
+   for xx in (-2.89,2.89):post(xx,7.49,.28,5.0,.30)
+   for P,Q in zip(door[2:],door[3:]+door[2:3]):
+    if P[1]<3.8 or Q[1]<3.8:continue
+    brace(P[0],.9+P[1],Q[0],.9+Q[1],7.48,.35)
+   # Full corner posts, horizontal tie beams, and braced jetties
+   # with the reference's restrained organic bowed timber details.
+   def frame_level(x0,x1,y0,y1,z0,z1,front_windows):
+    for side in (-1,1):
+     X=x0-.07 if side<0 else x1+.07
+     for Y in (y0+.30,(y0+y1)*.5,y1-.30):
+      woodbox(X-.24,Y-.26,X+.24,Y+.26,z0,z1)
+     for z in (z0,z1-.38):woodbox(X-.27,y0+.30,X+.27,y1-.30,z,z+.38)
+     for ya,yb in ((y0+.35,(y0+y1)*.5-.28),((y0+y1)*.5+.28,y1-.35)):
+      # long continuous curvature, anchored in top and bottom posts.
+      P0=np.array([ya,z0+.40]);P3=np.array([yb,z1-.42])
+      for j in range(3):
+       u=j/3;v=(j+1)/3
+       p=P0+(P3-P0)*u+np.array([.52*math.sin(u*math.pi),0])
+       q=P0+(P3-P0)*v+np.array([.52*math.sin(v*math.pi),0])
+       d=q-p;nn=np.array([-d[1],d[0]])*.26/np.linalg.norm(d)
+       woodface([(X,yy,zz) for yy,zz in (p+nn,q+nn,q-nn,p-nn)])
+    # Back has the same structural bays rather than blank white planes.
+    for xx in (x0+.27,0,x1-.27):woodbox(xx-.26,y0-.23,xx+.26,y0+.05,z0,z1)
+    for z in (z0,z1-.38):woodbox(x0+.25,y0-.25,x1-.25,y0+.05,z,z+.38)
+    for sg in (-1,1):
+     P=np.array([sg*(x1-.28),z0+.40]);Q=np.array([sg*.28,z1-.40])
+     d=Q-P;nn=np.array([-d[1],d[0]])*.25/np.linalg.norm(d)
+     woodface([(xx,y0-.27,zz) for xx,zz in (P+nn,Q+nn,Q-nn,P-nn)])
+    # Front has uninterrupted posts between all deliberately asymmetric windows.
+    Y=y1+.05
+    for z in (z0,z1-.40):rim(x0+.18,x1-.18,Y,z,z+.40)
+    for xx in (x0+.22,0,x1-.22):rim(xx-.24,xx+.24,Y,z0,z1)
+    for cx,base,ww,hh,warm in front_windows:window(cx,Y,base,ww,hh,warm)
+   frame_level(-7.45,7.45,-8.65,7.4,3.0,7.72,[(-5.15,3.48,1.85,2.65,True),(5.15,3.48,1.85,2.65,False)])
+   frame_level(-9.30,9.30,-9.95,8.25,8.37,15.25,[(-5.9,10.05,2.65,3.5,False),(5.6,10.05,2.65,3.5,True)])
+   frame_level(-11.35,11.35,-10.45,9.3,15.98,22.87,[(-6.1,17.2,2.2,3.5,False),(5.3,16.95,4.0,4.7,True)])
+   # Jettied corner braces: physical angled supports beneath the upper
+   # rooms, with ends embedded in the corresponding base wall and sill.
+   for sg in (-1,1):
+    for Y,z0,z1,x0,x1 in ((6.84,5.45,8.02,6.95,9.05),(7.62,12.64,15.55,8.80,11.12)):
+     p=np.array([sg*x0,z0]);q=np.array([sg*x1,z1]);d=q-p;nn=np.array([-d[1],d[0]])*.36/np.linalg.norm(d)
+     woodface([(xx,Y,zz) for xx,zz in (p+nn,q+nn,q-nn,p-nn)])
+   # Two decorative small upper balconies, characteristic of the reference;
+   # lie behind the ground veranda, no inaccessible fake entrance.
+   for sg in (-1,1):
+    X=sg*6.0;Y=8.4;Z=8.24
+    woodbox(X-2.60,Y-.1,X+2.60,Y+1.26,Z,Z+.36)
+    for xx in np.linspace(X-2.38,X+2.38,5):
+     post(xx,Y+1.1,Z+.36,Z+2.08,.16)
+    woodbox(X-2.56,Y+.94,X+2.56,Y+1.28,Z+1.78,Z+2.11)
+    for xx in (X-2.38,X+2.38):
+     woodbox(xx-.17,Y-.04,xx+.17,Y+1.23,Z+1.78,Z+2.11)
+    # Full flower box in the corner, with stylized native leaf and blossom geometry.
+    bx=X+sg*1.7
+    woodbox(bx-.66,Y+.47,bx+.66,Y+1.23,Z+.35,Z+.83)
+    for j in range(5):
+     x1=bx-.44+j*.21
+     u,v,_=t(x1,Y+.78,Z+1.0);b.cone(u,v,.25,Z+.78,Z+1.28,28,5)
+     b.cone(u,v,.16,Z+1.12,Z+1.38,22,5)
+   # Deep curved red-tile ground awning, echoed by the upper roof; enough
+   # room for a walkable porch without duplicating the reference's blocked patio.
+   for X in (-7.15,7.15):post(X,12.75,.9,7.2,.38)
+   boxloc(-7.55,12.54,7.55,12.96,6.89,7.25,16,16)
+   ya=[7.35,9.35,11.55,13.12];za=[8.1,7.72,7.24,7.0]
+   for y0,y1,z0,z1 in zip(ya,ya[1:],za,za[1:]):
+    q=[(-7.55,y0,z0),(7.55,y0,z0),(7.55,y1,z1),(-7.55,y1,z1)]
+    quad(19,*q);quad(16,*[(x,y,z-.15) for x,y,z in q[::-1]])
+   woodbox(-7.63,12.98,7.63,13.20,6.78,7.05)
+   # Ivy accents restricted to wall margins and real structural posts.
+   for sg in (-1,1):
+    X=sg*9.05;Y=8.51
+    for j in range(16):
+     zz=8.8+j*.39;xx=X+.36*math.sin(j*.70)
+     for side in (-1,1):
+      q=[(xx,Y+.09,zz),(xx+.48*side,Y+.12,zz+.15),(xx+.31*side,Y+.11,zz+.48),(xx,Y+.13,zz+.31)]
+      quad(28,*q);quad(28,*q[::-1])
+    for j in range(10):
+     xx=sg*(8.5-j*.42);zz=15.65+.22*math.sin(j*.8)
+     q=[(xx,Y+.15,zz),(xx+.31*sg,Y+.12,zz+.31),(xx+.52*sg,Y+.16,zz+.20),(xx,Y+.13,zz-.13)]
+     quad(28,*q);quad(28,*q[::-1])
+   # Long chimneystack rising from rear left wing with a hollow, stone rim.
+   boxloc(-8.10,-8.45,-5.95,-6.08,22.8,32.3,11,11)
+   boxloc(-8.43,-8.76,-5.62,-5.77,32.05,32.64,11,11)
+   ink([(-8.01,-8.31,32.65),(-6.04,-8.31,32.65),(-6.04,-6.22,32.65),(-8.01,-6.22,32.65)])
+   # Large readable three-dimensional hanging tankard sign: no icon billboard.
+   sx=-5.95;sy=13.30
+   woodbox(sx-.22,12.85,sx+.22,13.60,6.93,7.23)
+   for X in (sx-.80,sx+.80):woodbox(X-.10,13.34,X+.10,13.52,6.80,7.18)
+   body=[(-1.40,0),(1.10,0),(1.43,2.95),(-1.62,2.95)]
+   def signface(slot,pp,Y):
+    vs=[(sx+X,Y,3.8+Z) for X,Z in pp]
+    if slot==9:ink(vs)
+    elif slot==16:woodface(vs)
+    else:quad(slot,*vs);quad(slot,*vs[::-1])
+   # The tankard has a thick solid sculpted body behind the inked front.
+   back=[(sx+X,sy-.32,3.8+Z) for X,Z in body];fore=[(sx+X,sy+.07,3.8+Z) for X,Z in body]
+   quad(16,*back)
+   for j in range(4):quad(16,back[j],back[(j+1)%4],fore[(j+1)%4],fore[j])
+   signface(9,[(-1.58,-.18),(1.28,-.18),(1.64,3.12),(-1.84,3.12)],sy)
+   signface(16,body,sy+.09)
+   for Z in (.47,2.40):signface(11,[(-1.34,Z),(1.27,Z),(1.34,Z+.33),(-1.41,Z+.33)],sy+.15)
+   # exaggerated foamy upper lip, sand-white native plaster.
+   plasterface([(sx-1.64,sy+.17,6.82),(sx+1.44,sy+.17,6.82),(sx+1.34,sy+.17,7.35),(sx-1.73,sy+.17,7.35)][::-1])
+   # Rounded foam relief, not a straight block.
+   for X,Z,R in [(-1.12,7.25,.43),(-.42,7.45,.58),(.39,7.34,.50),(1.03,7.20,.37)]:
+    pp=[(sx+X+R*math.cos(j*math.tau/10),sy+.19,Z+R*.72*math.sin(j*math.tau/10)) for j in range(10)]
+    for j in range(1,9):b.tri(9,[t(*pp[k]) for k in (0,j+1,j)],[(.22,.83)]*3)
+   # Wooden handle loop, black outline around the carved relief; no floating gap.
+   for a,c in zip([(1.12,.55),(2.03,.60),(2.42,1.20),(2.28,2.12)],[(2.03,.60),(2.42,1.20),(2.28,2.12),(1.29,2.45)]):
+    dx=c[0]-a[0];dz=c[1]-a[1];L=math.hypot(dx,dz);nx=-dz/L*.37;nz=dx/L*.37
+    pp=[(a[0]+nx,a[1]+nz),(c[0]+nx,c[1]+nz),(c[0]-nx,c[1]-nz),(a[0]-nx,a[1]-nz)]
+    signface(9,pp,sy+.04)
+    pp=[(a[0]+nx*.70,a[1]+nz*.70),(c[0]+nx*.70,c[1]+nz*.70),(c[0]-nx*.70,c[1]-nz*.70),(a[0]-nx*.70,a[1]-nz*.70)]
+    signface(16,pp,sy+.14)
+   functional_veranda(9.85)
+
   assert (x,y)==(-7,59)
   fronts.append(np.array(t(0,20,0)[:2]))
   print('Inn authored with native plaster, timber, tankard sign, porch and two benches')
@@ -2309,6 +2518,9 @@ def atlas_quadrant(tri,col,row):
 assert len(b.t[30])>100 and len(b.t[0])>100
 b.t[3]=[atlas_quadrant(tri,0,0) for tri in b.t[3]]+[atlas_quadrant(tri,1,0) for tri in b.t[30]]+[atlas_quadrant(tri,0,1) for tri in b.t[0]]+[atlas_quadrant(tri,1,1) for tri in magic_tris]
 b.t[30]=[];b.t[0]=[]
+# Exact native castle table asset, using native table texture in its own room slot.
+assert not b.t[20], 'table material slot must be unused by existing architecture'
+tex(20,'MPTABLE0',0)
 # Glass gets its own ordinary room material, never changes any existing
 # texture slot used by a wall/placed model/generated geometry.
 native_pieces,missing=roomworld.assemble(source,before,'TOWN000.SRF');assert not missing
@@ -2329,6 +2541,18 @@ for group in room.groups:
   assert n in source and n[:-4]+'.SRC' in source
   assert not any(obj.name==n for obj in group)
   group.append(srf.Thing(n.encode().ljust(13,b'\0'),0xF8,0,0,(round(X*256),round(-40.82*256),round(1.20*256))))
+# Stable service records appended after the two existing armor mannequins.
+# Original four shops, NPCs, crates and all earlier object indexes remain exact.
+petroom=srf.decode(source.read('CELLR008.SRF'),'CELLR008.SRF')
+table=next(t for g in petroom.groups for t in g if t.name=='TABLE00.DDD')
+assert table.kind=='model'
+for group in room.groups:
+ for X in (3.9,-17.9):
+  group.append(srf.Thing(table.raw,0x44,0x44,128,(round(X*256),round(43.45*256),round(.94*256))))
+ # Recruitment marker is ground-level, original item/menu proximity route.
+ # Native pet shop uses its standard elevated collision trigger.
+ for typ,X,Z in [(14,-1.4,.94),(15,-12.6,9.24)]:
+  group.append(srf.Thing(b'PSHOP.RUN'.ljust(13,b'\0'),0xf0|typ,2,128,(round(X*256),round(45.8*256),round(Z*256))))
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.
 # New links avoid lake and buildings; door 03/07 still at same offsets.

@@ -4,14 +4,42 @@ import sys
 p=Path(sys.argv[1]);s=p.read_text()
 a='    if(!strcmp(word,"hop") || !strcmp(word,"meet")) {'
 assert s.count(a)==1
-s=s.replace(a,'''    if(!strcmp(word,"shopmeet")) {
+s=s.replace(a,'''    if(!strcmp(word,"innhelper")) {
+        int row=0, found=0;char name[16]={0};
+        if(sscanf(rest,"%d %15s %d",&p,name,&row)!=3 || !qa_nav_hero(p)) qa_nav_fail("bad inn helper",rest);
+        unsigned char *entry=sdf_find_filetype(name,SDF_FILE_IS_RUN);
+        unsigned char *run=entry?sdf_index_get_data(entry):NULL;
+        unsigned short owner=local_player_character[p];
+        for(int i=0;i<MAX_CHARACTER;i++) if(main_character_on[i] && main_character_script_start[i]==run) {
+            unsigned char *h=main_character_data[i];
+            if(kz_word(h+76)==owner && h[78]==TEAM_GOOD && h[73]==1 && (h[240]>>7)==row) found++;
+        }
+        if(found!=1) qa_nav_fail("wrong helper purchased at inn",rest);
+        fprintf(qa_nav_log,"PASS inn actual helper %s row=%d owner=%d\\n",name,row,owner);
+        return 1;
+    }
+    if(!strcmp(word,"innapproach")) {
+        unsigned char *h=qa_nav_hero(0);float at[3]={-7.f,37.2f,0.f};
+        at[2]=room_heightmap_height_slow(roombuffer,at[0],at[1]);
+        memcpy(h,at,12);memcpy(h+12,at,8);memset(h+24,0,12);
+        camera_rotation_xy[X]=32768;camera_rotation_add_xy[X]=0;
+        return 1;
+    }
+    if(!strcmp(word,"innwalkcheck")) {
+        unsigned char *h=qa_nav_hero(0);float at[3];memcpy(at,h,12);
+        if(fabsf(at[0]+7.f)>3.f || at[1]<40.65f || at[1]>47.f ||
+           at[2]<.78f || at[2]>1.25f) qa_nav_fail("did not actually walk onto deck",rest);
+        fprintf(qa_nav_log,"PASS walked onto real wood deck %.2f %.2f %.2f\\n",at[0],at[1],at[2]);
+        return 1;
+    }
+    if(!strcmp(word,"shopmeet")) {
         int kind=0, found=0;
         if(sscanf(rest,"%d %d",&p,&kind)!=2 || !qa_nav_hero(p)) qa_nav_fail("bad actual shop",rest);
         unsigned char *entry=sdf_find_filetype("PSHOP",SDF_FILE_IS_RUN);
         unsigned char *run=entry?sdf_index_get_data(entry):NULL;
         unsigned char *h=qa_nav_hero(p);
         for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i] && main_particle_script_start[i]==run && main_particle_data[i][75]==kind) {
-            float at[3]; memcpy(at,main_particle_data[i],12);at[2]-=8.3f; // actual shop particle sits 8.65ft above floor
+            float at[3]; memcpy(at,main_particle_data[i],12);if(kind!=14) at[2]-=8.3f; // recruitment is ground-level, others elevated
             memcpy(h,at,12);memcpy(h+12,at,8);memset(h+24,0,12);
             fprintf(qa_nav_log,"ACTUAL SHOP type=%d x=%.2f y=%.2f z=%.2f\\n",kind,at[0],at[1],at[2]);found++;
         }
