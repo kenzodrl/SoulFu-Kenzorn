@@ -1,7 +1,7 @@
 name: Author and validate real town NPC routines
 on:
   push:
-    branches: [lote-67-town-routines]
+    branches: [lote-68-town-dialogue-split]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,8 @@ jobs:
         run: bash setup.sh engine
       - name: Build exact Kenzorn base with native preview and play driver
         run: |
+          python lote-68-town-dialogue/split_dialogue.py runtime npc-tool/tools/asset-pipeline
+          python lote-68-town-dialogue/qa_dialogue.py npc-tool/tools/asset-pipeline/native/npc_play.h
           cp npc-tool/tools/asset-pipeline/native/{build.py,preview.c,npc_play.h} tools/asset-pipeline/native/
           python tools/asset-pipeline/native/build.py ../town-npc-build
       - name: Apply architectural map patch and author all eight NPCs with the tool
@@ -68,6 +70,12 @@ jobs:
             id=$(basename "$f" .json)
             python "$CLI" npc preview "$f" --stage ../town-npc-stage --out "npc-town-results/pictures/$id" > "npc-town-results/pictures/preview-$id.json"
             python "$CLI" npc play "$f" --stage ../town-npc-stage --out "npc-town-results/pictures/play-$id" > "npc-town-results/pictures/play-$id.json"
+          done
+      - name: Test simultaneous conversations in the two, three and four player split views
+        run: |
+          python lote-68-town-dialogue/make_dialogue_qa.py qa/nav npc-town-results/dialogue-scripts
+          for n in 2 3 4; do
+            python npc-tool/tools/asset-pipeline/native/play.py ../town-npc-build/source-tree/sfplay ../town-npc-stage/datafile.sdf "npc-town-results/pictures/split-$n" "npc-town-results/dialogue-scripts/dialogue-$n.txt"
           done
       - name: Retain exact source outputs and validation evidence
         if: always()
