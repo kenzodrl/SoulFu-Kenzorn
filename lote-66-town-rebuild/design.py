@@ -80,14 +80,14 @@ def tex(slot,name,flags=None):
  if flags is not None:room.flags[slot]=flags
 F=srf.FLAGS
 room.flags[1]|=F['NODRAW'];room.flags[2]|=F['NODRAW']
-tex(4,'MPWL05A',0);tex(5,'KZCAP',0);tex(6,'MPWL03A',0)
+tex(4,'MPWL05A',0);tex(5,'KZCAP',0);tex(6,'MPWL05A',0)
 tex(7,'MPFL07A',F['FLOORTEX']|F['NOLINE']);tex(8,'LAWN',F['FLOORTEX']|F['NOLINE']|F['SMOOTH'])
 tex(10,'KZPATH',F['FLOORTEX']|F['NOLINE']);tex(12,'WOOD',F['FLOORTEX']|F['NOLINE'])
 tex(14,'LAWN',F['NOHEIGHT']|F['NOLINE']|F['SMOOTH']|F['FLOORTEX']|F['NOSHADOW'])
 tex(15,'KZTREE',F['NOHEIGHT']|F['NOLINE']);tex(16,'MPBR05A',0)
 tex(17,'KZWINDOW',F['NOHEIGHT']|F['NOLINE']);tex(18,'KZPLAST',0)
 tex(19,'KZROOF1',F['NOHEIGHT']);tex(20,'KZROOF2',F['NOHEIGHT'])
-tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(23,'MPFL09A',F['NOSHADOW'])
+tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(22,'KZBANNER',F['NOHEIGHT']|F['NOLINE']);tex(28,'KZLEAF',F['NOHEIGHT']|F['NOLINE']);tex(23,'MPFL09A',F['NOSHADOW'])
 tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL05A',F['NOHEIGHT']|F['NOSHADOW'])
 tex(26,'PILLAR00',0);tex(27,'KZPOND',F['NOHEIGHT']|F['NOLINE']);tex(29,'KZTRUNK',F['NOHEIGHT']|F['NOLINE'])
 # Site plan: polygon, streets and a sculpted lake in the north-west.
@@ -150,27 +150,65 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   boxloc(xx-.25,y1-.1,xx+.25,y1+.35,3.6,h,29,29)
  for xx in (-w/2+.7,w/2-.7):
   boxloc(xx-.2,-d/2-.22,xx+.2,-d/2+.2,3.6,h,29,29)
+ # Decorative gable framework and tall shutters; different facades by purpose.
+ def trim(a,z0,c,z1,width=.55):
+  dx=c-a;dz=z1-z0;L=math.hypot(dx,dz);nx=-dz/L*width/2;nz=dx/L*width/2
+  quad(29,(c+nx,y1+.43,z1+nz),(a+nx,y1+.43,z0+nz),(a-nx,y1+.43,z0-nz),(c-nx,y1+.43,z1-nz))
+ trim(-w/2+.8,h+.25,0,h+rise-.8);trim(0,h+rise-.8,w/2-.8,h+.25)
+ trim(0,h+.55,0,h+rise-.7,.65)
+ for wx in (-w*.32,w*.32):
+  for side in (-1,1):
+   xx=wx+side*3.25
+   boxloc(xx-.6,y1+.18,xx+.6,y1+.65,6,9.4,29,29)
+ if shop in (0,1,2,3):
+  # Native shop marker faces the street outside the house, clear of roof.
+  # Timber signboard with emblem geometry above the lintel.
+  boxloc(-3.2,y1+.12,3.2,y1+.72,h-2.9,h-.95,29,29)
+  for k in range(3 if shop==0 else 1):
+   xx=(k-1)*1.7 if shop==0 else 0.
+   boxloc(xx-.38,y1+.72,xx+.38,y1+.90,h-2.45,h-1.4,22,22)
+ if shop==3:
+  # The magic shop has a tall spire-like roof ornament instead of a chimney.
+  px,py=t(0,0,0)[:2];b.cyl(px,py,1.5,h+rise-.5,h+rise+2.4,29,5,8);b.cone(px,py,2.25,h+rise+2.4,h+rise+7.8,20)
  # chimney visually distinguishes roof; no gameplay dependence.
  if shop in (0,1,2):
   boxloc(x0+3,-d/4,x0+6,-d/4+3,h,h+rise+2,6,5)
  # covered awning at general/armour doors; smith exterior anvil.
- if shop==0:
-  quad(20,(-6,y1+.4,9.3),(6,y1+.4,9.3),(6,y1+6,7.0),(-6,y1+6,7.0))
+ if shop in (0,2):
+  quad(roof,(-6,y1+.4,9.3),(6,y1+.4,9.3),(6,y1+6,7.0),(-6,y1+6,7.0))
   for xx in (-5.7,5.7):boxloc(xx-.20,y1+5.5,xx+.20,y1+5.9,.32,7.1,16,16)
  if shop==1:
   boxloc(w/2-6,y1+3,w/2-2,y1+6,.32,1.25,4,5)
   boxloc(w/2-5.4,y1+3.45,w/2-2.6,y1+5.55,1.25,3.0,6,6)
  if shop is not None:
-  q=t(0,y1-3,8.65);shop_centers[shop]=q
+  q=t(0,y1+6.6,8.65);shop_centers[shop]=q
  f=t(0,y1+10,0);fronts.append(np.array(f[:2]))
 for h in houses:house(*h)
 # Large plaza ring with stepped fountain and pedestal, seating at four edges.
 b.cyl(*plaza,8,0,.62,4,5,n=12);b.cyl(*plaza,6.9,.62,1.55,4,5,n=12)
 # water surface visual disc and centerpiece. Water is not a path/walkable platform.
-b.cyl(*plaza,5.7,1.55,1.72,27,27,n=12);b.cyl(*plaza,1.7,1.72,4.9,5,5,n=8);b.cyl(*plaza,2.15,4.7,5.2,4,5,n=8)
+b.cyl(*plaza,5.7,1.55,1.72,27,27,n=16)
+b.cyl(*plaza,2.0,1.72,2.25,4,5,n=10);b.cyl(*plaza,1.15,2.25,5.35,4,5,n=10)
+b.cyl(*plaza,2.95,5.15,5.55,4,5,n=12);b.cyl(*plaza,2.5,5.55,5.63,27,27,n=12)
+b.cyl(*plaza,.7,5.6,7.2,5,5,n=8);b.cyl(*plaza,.95,7.1,7.45,27,27,n=8)
+for k in range(4):
+ a=k*math.pi/2;v=np.array([math.cos(a),math.sin(a)]);n=np.array([-v[1],v[0]])*.15
+ for j in range(7):
+  t0=j/7;t1=(j+1)/7;p0=plaza+v*(.85+4.3*t0);p1=plaza+v*(.85+4.3*t1)
+  z0=7.3+2.0*math.sin(math.pi*t0)-5.5*t0;z1=7.3+2.0*math.sin(math.pi*t1)-5.5*t1
+  b.quad(27,(*(p0-n),z0),(*(p1-n),z1),(*(p1+n),z1),(*(p0+n),z0))
+# stone-paved ring with a patterned compass motif, purely decorative (no step).
+for k in range(8):
+ a=k*math.pi/4;v=np.array([math.cos(a),math.sin(a)]);n=np.array([-v[1],v[0]])
+ b.tri(27,[(*(plaza+v*8.6+n*1.6),.035),(*(plaza+v*11.2),.035),(*(plaza+v*8.6-n*1.6),.035)])
+
 for xx,yy,orient0 in [(-28,3,0),(8,3,0),(-10,-16,1),(-10,22,1)]:
- if orient0:b.box(xx-3,yy-.9,xx+3,yy+.9,.25,1.3,16,16)
- else:b.box(xx-.9,yy-3,xx+.9,yy+3,.25,1.3,16,16)
+ if orient0:
+  for dx in (-2.25,2.25):b.box(xx+dx-.35,yy-.55,xx+dx+.35,yy+.55,.1,.9,4,5)
+  b.box(xx-3,yy-.9,xx+3,yy+.9,.85,1.3,16,16);b.box(xx-3,yy+.62,xx+3,yy+.9,1.3,2.65,29,29)
+ else:
+  for dy in (-2.25,2.25):b.box(xx-.55,yy+dy-.35,xx+.55,yy+dy+.35,.1,.9,4,5)
+  b.box(xx-.9,yy-3,xx+.9,yy+3,.85,1.3,16,16);b.box(xx+.62,yy-3,xx+.9,yy+3,1.3,2.65,29,29)
 # Rounded planters with small raised shrubs, framing open paths and fountain.
 for xx,yy in [(-27,-12),(7,-12),(-27,18),(7,18)]:
  b.cyl(xx,yy,2.6,0,.7,4,5,8)
@@ -200,7 +238,26 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
  outward=np.array([t[1],-t[0]])
  tower(a-t*(r*.55)+outward*1.0,r,high);tower(c+t*(r*.55)+outward*1.0,r,high)
  # Bridge-like cap joining both towers at a height above jumping/door triggers.
- b.beam(a,c,4.8,12.5,high-3,25,25)
+ centre=(a+c)/2.0;half=np.linalg.norm(c-a)/2-1.0
+ # Build voussoir blocks as real stone solids over the clear gate opening.
+ for k in range(12):
+  q0=math.pi*k/12;q1=math.pi*(k+1)/12
+  p0=centre+t*math.cos(q0)*half;p1=centre+t*math.cos(q1)*half
+  z0=7.9+math.sin(q0)*5.4;z1=7.9+math.sin(q1)*5.4
+  d=outward*2.5
+  for sign in (-1,1):
+   q=[(*(p0+sign*d),z0),(*(p1+sign*d),z1),(*(p1+sign*d),high-3),(*(p0+sign*d),high-3)]
+   if sign<0:q.reverse()
+   b.quad(25,*q)
+  b.quad(25,(*(p0-d),z0),(*(p1-d),z1),(*(p1+d),z1),(*(p0+d),z0))
+ # One tall colored pennant on either side, not in the doorway.
+ for end,sgn in [(a,-1),(c,1)]:
+  q=end+t*(sgn*2.4)-outward*(r*.78)
+  for j in range(2):
+   p=q+t*j*.6
+   b.quad(22,(*(p-t*1.15),high-7),(*(p+t*1.15),high-7),(*(p+t*1.15),high-2),(*(p-t*1.15),high-2))
+   b.tri(22,[(*(p-t*1.15),high-7),(*(p+t*1.15),high-7),(*p,high-8.25)])
+
  b.beam(a,c,5.4,high-3,high-2.2,25,25)
  # Recessed arch voussoirs, high enough for unobstructed traversal.
  centre=(a+c)/2.0; half=np.linalg.norm(c-a)/2-1.0
@@ -208,8 +265,11 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
   q0=math.pi*k/10;q1=math.pi*(k+1)/10
   p0=centre+t*math.cos(q0)*half;p1=centre+t*math.cos(q1)*half
   z0=9.0+math.sin(q0)*4.0;z1=9.0+math.sin(q1)*4.0
-  d=outward*2.4
-  b.quad(25,(* (p0+d),z0),(*(p1+d),z1),(*(p1+d),z1+1.1),(*(p0+d),z0+1.1))
+  d=outward*2.56
+  for sign in (-1,1):
+   q=[(*(p0+sign*d),z0),(*(p1+sign*d),z1),(*(p1+sign*d),z1+1.1),(*(p0+sign*d),z0+1.1)]
+   if sign<0:q.reverse()
+   b.quad(25,*q)
  # road approach inside portal and outside visible (outside floor is decorative)
 # Trees on the lawn/exterior, with trunks, layered foliage and variable sizes.
 def tree(x,y,scale=1):
@@ -217,7 +277,15 @@ def tree(x,y,scale=1):
  b.cone(x,y,3.2*scale,z+2.5*scale,z+9.5*scale,15)
  b.cone(x,y,2.7*scale,z+5*scale,z+12.5*scale,15)
  b.cone(x,y,1.8*scale,z+8*scale,z+14*scale,15)
-for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-28,-38,.8),(20,-18,.8),(59,15,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-25,45,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:tree(x,y,s)
+def broadleaf(x,y,scale):
+ z=zground(x,y);b.cyl(x,y,.7*scale,z,z+6.5*scale,29,29,7)
+ for ox,oy,h,r in [(-1.8,0,6.7,3.6),(1.6,1.2,7.2,3.6),(0,-1.5,7.5,3.9),(0,0,9.3,4.4)]:
+  xx=x+ox*scale;yy=y+oy*scale;zc=z+h*scale;rs=r*scale
+  for k in range(10):
+   a=k*2*math.pi/10;c=(k+1)*2*math.pi/10
+   p=(xx+rs*math.cos(a),yy+rs*math.sin(a),zc);q=(xx+rs*math.cos(c),yy+rs*math.sin(c),zc)
+   b.tri(28,[p,q,(xx,yy,zc+rs*.72)]);b.tri(28,[q,p,(xx,yy,zc-rs*.55)])
+for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-28,-38,.8),(20,-18,.8),(59,15,1),(87,14,1.2),(34,80,.9),(-87,14,.85),(-35,89,.8),(-25,45,.85),(-69,45,.85),(-82,-48,1.0),(92,48,.9)]:(broadleaf if int(x+y)%3==0 else tree)(x,y,s)
 # A small community garden, water-side pier, market stalls/benches.
 for k in range(3):
  x=-40+k*4.4
@@ -227,6 +295,13 @@ for k in range(3):
 b.box(-42,50,-38,62,-.8,.35,16,12)
 for x in (-42,-38):
  for y in (51,59):b.cyl(x,y,.35,-2,.4,16,16,6)
+# Reed clusters and low rounded stones at the water's edge, no collision.
+for k in (2,5,8,12,15,18,22,26,30,34,38):
+ a=k*2*math.pi/40;x,y=lake+lr*1.04*np.array([math.cos(a),math.sin(a)])
+ z=zground(x,y)
+ for j in range(3):
+  b.cone(x+(j-1)*.58,y+.34*(j%2),.31,z,z+1.7+.45*(j%2),28,5)
+ if k%2==0:b.cyl(x+1.1,y,.95,z,z+.5,25,25,6)
 # Connect footpaths with main plaza/paving and gates through a triangulated ground mesh.
 def inside(pt,poly):
  x,y=pt;flag=False
@@ -342,7 +417,7 @@ tile('KZTREE',(50,82,39),(123,157,79));tile('KZTRUNK',(78,53,33),(149,106,56))
 tile('KZWINDOW',(25,44,51),(96,139,139));tile('KZPOND',(52,110,124),(117,185,178))
 # Recolor original tile pattern (not just a different texture on the same building):
 # new varied slate roof, preserving iconic curved shingle details.
-tile('KZPLAST',(178,155,120),(218,202,172))
+tile('KZPLAST',(178,155,120),(218,202,172));tile('KZBANNER',(139,34,36),(207,90,50));tile('KZLEAF',(56,96,46),(126,158,67))
 tile('KZCAP',(112,103,91),(162,148,128))
 tile('KZPATH',(138,117,85),(174,151,117))
 # Hand-painted staggered slate/tile courses, no stretched billboard texture.
