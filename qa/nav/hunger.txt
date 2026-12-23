@@ -6,6 +6,10 @@ set item:0+244 0
 set item:0+245 0
 set herow:0+180 36000
 hungerclock 1
+set herow:0+180 0
+wait 20
+expect herow:0+180 = 0
+pass zero sentinel still disables hunger
 set bag:0 0
 set item:0+224 124
 set herow:0+40 0
@@ -129,6 +133,25 @@ expect herow:0+180 <= 36000
 expect herow:0+40 > 0
 print herow:0+180
 pass food 128 recovery and poison state
+tap 0 B
+wait 8
+until state:0 = 0
+set bag:0 0
+set item:0+224 125
+set herow:0+40 0
+set herow:0+180 35000
+tap 0 LB
+until win:WSTATUS+43 = 1
+wait 8
+expect win:WSTATUS+44 = 5
+tap 0 A
+wait 4
+tap 0 A
+wait 8
+expect bag:0:125 = 0
+expect herow:0+180 > 35920
+expect herow:0+180 <= 36000
+pass monster meat caps instead of overflowing
 tap 0 B
 wait 8
 until state:0 = 0
