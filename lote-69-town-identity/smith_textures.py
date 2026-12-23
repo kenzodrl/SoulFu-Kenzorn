@@ -151,3 +151,11 @@ def general():
  im.paste(fabric((231,177,38)),(128,128));im.paste(fabric((203,207,208)),(192,128))
  im.save(P/'KZGENART.JPG',quality=97,subsampling=0)
 general()
+
+# Use the proven normal opaque room texture, not the engine-reserved slot 30.
+# Keep the entire smith image and its UVs proportionally unchanged; general
+# art is an independent right half. Native decoder accepts 512px textures.
+left=Image.open(P/'KZSMWOOD.JPG').convert('RGB').resize((256,512),Image.Resampling.NEAREST)
+right=Image.open(P/'KZGENART.JPG').convert('RGB').resize((256,512),Image.Resampling.NEAREST)
+both=Image.new('RGB',(512,512));both.paste(left,(0,0));both.paste(right,(256,0))
+both.save(P/'KZSMWOOD.JPG',quality=98,subsampling=0)

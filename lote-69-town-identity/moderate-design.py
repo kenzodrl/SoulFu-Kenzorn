@@ -694,19 +694,18 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
  if shop==0:
   from collections import defaultdict
   starts=[len(g) for g in b.t];mats={}
-  tex(12,'KZGENART',F['NOHEIGHT']|F['NOLINE'])
-  assert len(b.t[12])==0,"general shop material slot is not empty"
-  ps,missing=roomworld.assemble(source,before,'TOWN000.SRF');assert not missing
-  assert not any(slot==12 and len(tri) for piece in ps for slot,tri in piece.tris)
+  # Slot 30 is temporary staging only: final art is merged into the same
+  # proven visible private texture slot as the smith, below.
+  assert len(b.t[30])==0
   ax0,ax1=-13.85,5.25;ay0,ay1=-10.25,10.20;wallz=12.6;step=.32
   ink=(3.5/256,3.5/256)
   def painted(slot,pts,uv):
    b.quad(slot,*[t(*p) for p in pts],uv);b.quad(slot,*[t(*p) for p in pts[::-1]],uv[::-1])
   def art(pts,kind,uv=None):
-   start=len(b.t[12])
+   start=len(b.t[30])
    if uv is None:uv=[(.04,.96),(.96,.96),(.96,.04),(.04,.04)]
-   painted(12,pts,uv)
-   for j in range(start,len(b.t[12])):mats[12,j]=kind
+   painted(30,pts,uv)
+   for j in range(start,len(b.t[30])):mats[30,j]=kind
   def wood(pts,kind='wood',uv=None):
    start=len(b.t[3])
    if uv is None:uv=[(.04,.04),(.04,.96),(.96,.96),(.96,.04)]
@@ -719,8 +718,8 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    start=len(b.t[3]);boxloc(x0,y0,x1,y1,z0,z1,3,3)
    for j in range(start,len(b.t[3])):mats[3,j]=kind
   def boxart(x0,y0,x1,y1,z0,z1,kind):
-   start=len(b.t[12]);boxloc(x0,y0,x1,y1,z0,z1,12,12)
-   for j in range(start,len(b.t[12])):mats[12,j]=kind
+   start=len(b.t[30]);boxloc(x0,y0,x1,y1,z0,z1,30,30)
+   for j in range(start,len(b.t[30])):mats[30,j]=kind
   def beam(P,Q,coord,sg,width=.54):
    a,z=P;c,hz=Q;dx=c-a;dz=hz-z;L=math.hypot(dx,dz)
    if L<.21:return
@@ -872,7 +871,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    for rr,qq in zip(rings,rings[1:]):
     for k in range(n):art([rr[k],rr[(k+1)%n],qq[(k+1)%n],qq[k]],material)
    for k in range(1,n-1):
-    p=[rings[-1][0],rings[-1][k],rings[-1][k+1]];b.tri(12,[t(*q) for q in p],[(.5,.5)]*3);mats[12,len(b.t[12])-1]=material
+    p=[rings[-1][0],rings[-1][k],rings[-1][k+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3);mats[30,len(b.t[30])-1]=material
   for i,(cx,cy) in enumerate([(-12.25,10.92),(-10.85,10.92),(-9.40,10.92)]):
    col='heal' if i!=1 else 'mana'
    solid_ring(cx,cy,[(2.86,.29),(3.00,.47),(3.39,.48),(3.68,.31),(3.94,.16),(4.2,.16)],col)
@@ -883,7 +882,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
    top=[(cx+(p[0]-cx)*.73,cy+(p[1]-cy)*.70,z+.43) for p in pts]
    for j in range(6):art([pts[j],pts[(j+1)%6],top[(j+1)%6],top[j]],'fish')
    for j in range(1,5):
-    p=[top[0],top[j],top[j+1]];b.tri(12,[t(*q) for q in p],[(.5,.5)]*3);mats[12,len(b.t[12])-1]='fish'
+    p=[top[0],top[j],top[j+1]];b.tri(30,[t(*q) for q in p],[(.5,.5)]*3);mats[30,len(b.t[30])-1]='fish'
    art([(cx-.50,cy,z+.20),(cx-.99,cy-.32,z+.13),(cx-.99,cy+.32,z+.13),(cx-.50,cy,z+.20)],'fish')
   lowfish(-7.45,11.00,2.86);lowfish(-7.31,11.00,3.19)
   # Golden bar and 1-Up goblet on right-hand secure counter; tan tripe
@@ -907,7 +906,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
   M3={'wood':((0.,0.),(.5,.5)),'bench':((0.,.5),(.5,.5)),'glass':((.75,.875),(.25,.125))}
   M30={'sign':((0.,0.),(.5,.5)),'canvasGreen':((.5,0.),(.25,.25)),'canvasCream':((.75,0.),(.25,.25)),'heal':((.5,.25),(.25,.25)), 'mana':((.75,.25),(.25,.25)),
        'fish':((0.,.5),(.25,.25)),'tripe':((.25,.5),(.25,.25)), 'gold':((.5,.5),(.25,.25)), 'silver':((.75,.5),(.25,.25))}
-  for slot,table in [(3,M3),(12,M30)]:
+  for slot,table in [(3,M3),(30,M30)]:
    for idx in range(starts[slot],len(b.t[slot])):
     tri=b.t[slot][idx]
     if slot==3 and all(tuple(b.uv[u])==(round(ink[0]*256),round(ink[1]*256)) for v,u in tri):continue
@@ -916,7 +915,7 @@ def house(x,y,w,d,h,rise,ang,alternate,shop):
     b.t[slot][idx]=[(v,b.ui(tuple(off[j]+.006+(sz[j]-.012)*(q[j]-mn[j])/scale[j] for j in (0,1)))) for (v,old),q in zip(tri,uv)]
   # Bold native ink contours on structural and merchandise crease edges.
   faces=defaultdict(list);seen=set()
-  for slot in (3,11,19,12):
+  for slot in (3,11,19,30):
    for tri in b.t[slot][starts[slot]:]:
     ids=tuple(int(v) for v,u in tri);key=tuple(sorted(ids))
     if key in seen:continue
@@ -1414,6 +1413,14 @@ assert moved==set(stock),moved
 # Preserve all existing interactive objects; guest house relocation does not move merchants.
 # Existing traveler is already standing near new cottage approach.
 
+# The smith and general shop each keep their own 256x256 art, now side
+# by side on a 512x512 room-exclusive atlas. No existing game texture is
+# replaced. Use the already validated visible opaque slot 3 for both.
+def atlas_half(tri,half):
+ return [(v,b.ui((half*.5+b.uv[u][0]/512,b.uv[u][1]/256))) for v,u in tri]
+assert len(b.t[30])>100
+b.t[3]=[atlas_half(tri,0) for tri in b.t[3]]+[atlas_half(tri,1) for tri in b.t[30]]
+b.t[30]=[]
 room.verts=np.array(b.v,np.int16);room.uvs=np.array(b.uv,np.int16);room.tris=[np.array(t,np.uint16).reshape(-1,3,2) for t in b.t]
 # Keep existing waypoints/links but relocate central routes around fountain and widen roads.
 # New links avoid lake and buildings; door 03/07 still at same offsets.
