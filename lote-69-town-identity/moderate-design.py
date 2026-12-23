@@ -136,7 +136,7 @@ def zground(x,y):
  flat=min(1.,max(0.,(np.linalg.norm(p-plaza)-28.)/10.))
  # Keep the five approved houses and merchant aprons level; modest hills
  # appear between buildings and near the perimeter, not under their walls.
- for cx,cy,rx,ry in [(-46,-30,23,22),(-8,-61,23,25),(30,-47,20,22),(-63,15,24,22),(-7,59,20,25)]:
+ for cx,cy,rx,ry in [(-46,-30,23,22),(-8,-61,23,25),(30,-47,20,22),(-63,15,24,22),(-7,59,20,25),(55,3,10,9)]:
   v=max(abs(x-cx)/rx,abs(y-cy)/ry)
   flat=min(flat,max(0.,min(1.,(v-1.)/.35)))
  for px,py in [(59,40),(-50,-20),(-8,-41),(-45,15),(-24,20),(-35,-32),(38,12),(49,-26)]:
