@@ -718,9 +718,9 @@ static void kz_nav_label(const char *text,float x,float y,float size) {
     kz_nav_print(text,x,y,size,0xffffff);
 }
 // Current WSTATUS equipment-border origin, in that player's own view.
-// Four labels replace the two generic titles. No extra window, no cursor
-// target and no changes to focus, drag or input. Keep names legible by
-// fitting each actual binding over its own icon.
+// Four individually framed key badges replace the two generic titles.
+// Each sits above its own icon with a visible gap to the next badge.
+// They are decorative only: no cursor target or changes to focus/input.
 static int kz_nav_equip_hash(const char *s) {
     unsigned v=0;
     while(*s) v=(v*31u+(unsigned char)*s++)&0x7fffffffu;
@@ -734,9 +734,18 @@ static void kz_nav_equip_label(int player,int row) {
         char text[20];
         snprintf(text,sizeof text,"%s%s",prefix[button],kz_nav_binding_name(player,button));
         const float n=(float)strlen(text), u=script_window_scale;
-        const float size=fminf(u*.86f,2.96f*u/n);
-        const float x=script_window_x+(2.f+3.f*slot)*u-size*n*.5f;
-        const float y=script_window_y+4.f*row*u+(u-size)*.5f;
+        const float cx=script_window_x+(2.f+3.f*slot)*u;
+        const float cy=script_window_y+(4.f*row+.5f)*u;
+        // SoulFu's outlined warm wood/gold trim, with a dark key face.
+        // Stay within the existing title row and leave .36u between badges.
+        const float l=cx-1.32f*u, r=cx+1.32f*u;
+        const float t=cy-.48f*u, b=cy+.48f*u;
+        kz_nav_fill(l,t,r,b,0x160b09,255);
+        kz_nav_fill(l+.055f*u,t+.055f*u,r-.055f*u,b-.055f*u,0xb68142,255);
+        kz_nav_fill(l+.115f*u,t+.115f*u,r-.115f*u,b-.115f*u,0x302019,255);
+        const float size=fminf(u*.73f,2.36f*u/n);
+        const float x=cx-size*n*.5f;
+        const float y=cy-size*.5f;
         kz_nav_label(text,x,y,size);
         kz_nav_equip_drawn[player][button]=kz_nav_equip_hash(text);
     }
