@@ -19,15 +19,40 @@ s=s.replace(a,'''    if(!strcmp(word,"innhelper")) {
         return 1;
     }
     if(!strcmp(word,"innapproach")) {
-        unsigned char *h=qa_nav_hero(0);float at[3]={-7.f,37.2f,0.f};
+        // The actual campaign loads TOWN000 rotated -135 degrees.
+        // Locate this rotation from the real recruitment marker rather
+        // than teleporting to the unrotated authoring coordinates.
+        unsigned char *h=qa_nav_hero(0);
+        unsigned char *entry=sdf_find_filetype("PSHOP",SDF_FILE_IS_RUN);
+        unsigned char *run=entry?sdf_index_get_data(entry):NULL;
+        float c=0.f, sn=0.f;
+        for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i] && main_particle_script_start[i]==run && main_particle_data[i][75]==14) {
+            float m[3];memcpy(m,main_particle_data[i],12);
+            const float len=2.4f*2.4f+43.f*43.f;
+            c=(-2.4f*m[0]+43.f*m[1])/len;
+            sn=(-2.4f*m[1]-43.f*m[0])/len;
+        }
+        if(fabsf(c*c+sn*sn-1.f)>.02f) qa_nav_fail("cannot orient inn from real marker",rest);
+        float at[3]={-7.f*c-37.2f*sn,-7.f*sn+37.2f*c,0.f};
         at[2]=room_heightmap_height_slow(roombuffer,at[0],at[1]);
         memcpy(h,at,12);memcpy(h+12,at,8);memset(h+24,0,12);
-        camera_rotation_xy[X]=32768;camera_rotation_add_xy[X]=0;
+        camera_rotation_xy[X]=(unsigned short)(int)(atan2f(sn,-c)*65536.f/(2.f*3.14159265f));
+        camera_rotation_add_xy[X]=0;
+        fprintf(qa_nav_log,"INN APPROACH world %.2f %.2f %.2f camera=%u\\n",at[0],at[1],at[2],camera_rotation_xy[X]);
         return 1;
     }
     if(!strcmp(word,"innwalkcheck")) {
         unsigned char *h=qa_nav_hero(0);float at[3];memcpy(at,h,12);
-        if(fabsf(at[0]+7.f)>3.f || at[1]<40.65f || at[1]>47.f ||
+        unsigned char *entry=sdf_find_filetype("PSHOP",SDF_FILE_IS_RUN);
+        unsigned char *run=entry?sdf_index_get_data(entry):NULL;
+        float c=0.f,sn=0.f;
+        for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i] && main_particle_script_start[i]==run && main_particle_data[i][75]==14) {
+            float m[3];memcpy(m,main_particle_data[i],12);const float len=2.4f*2.4f+43.f*43.f;
+            c=(-2.4f*m[0]+43.f*m[1])/len;sn=(-2.4f*m[1]-43.f*m[0])/len;
+        }
+        float lx=c*at[0]+sn*at[1],ly=-sn*at[0]+c*at[1];
+        fprintf(qa_nav_log,"INN WALK world %.2f %.2f %.2f local %.2f %.2f\\n",at[0],at[1],at[2],lx,ly);
+        if(fabsf(lx+7.f)>3.f || ly<40.65f || ly>47.f ||
            at[2]<.78f || at[2]>1.25f) qa_nav_fail("did not actually walk onto deck",rest);
         fprintf(qa_nav_log,"PASS walked onto real wood deck %.2f %.2f %.2f\\n",at[0],at[1],at[2]);
         return 1;
