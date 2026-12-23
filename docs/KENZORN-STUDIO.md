@@ -197,9 +197,9 @@ A variação entre medições é de uns 6%: não há diferença que se consiga m
 
 | Jogadores | Passos | Tela única = dividida | Personagens iguais aos sem efeitos | Sorte igual | Partículas (com / sem efeitos) | Sobraram |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2 | 1.060 | sim | sim | sim | 110 / 43 | 0 |
-| 3 | 1.060 | sim | sim | sim | 167 / 96 | 0 |
-| 4 | 1.060 | sim | sim | sim | 164 / 85 | 0 |
+| 2 | 1.060 | sim | sim | sim | 114 / 43 | 0 |
+| 3 | 1.060 | sim | sim | sim | 171 / 96 | 0 |
+| 4 | 1.060 | sim | sim | sim | 168 / 85 | 0 |
 
 "Igual" compara, a cada passo, todos os bytes dos personagens, a sorte e, entre tela única e dividida, também partículas e sons.
 
