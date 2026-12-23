@@ -105,7 +105,7 @@ edit(data/"WAUTOMAP.SRC",
 """),
     ("  Window3DPosition(0.4, 0.4, 3000.0, WIN_FRUSTUM)\n",
      "  mapfrustum = 0.4\n"
-     "  if(compact)\n    mapfrustum = 0.26\n"
+     "  if(compact)\n    mapfrustum = 0.23\n"
      "  Window3DPosition(mapfrustum, mapfrustum, 3000.0, WIN_FRUSTUM)\n"))
 
 # Map art is native: retain staircase/town/boss/virtue icons, current room gold,
@@ -160,7 +160,7 @@ edit(data/"WAUTOMAP.SRC",
 # Bias only the drawn camera, not the room selection / stored map center.
 edit(data/"WAUTOMAP.SRC",
     ("  // Draw the map\n  Window3DStart(0.0, 0.0, 15, 15, FALSE)",
-     "  // Draw the map\n  if(compact)\n    cy = cy - 88.0\n  Window3DStart(0.0, 0.0, 15, 15, FALSE)"))
+     "  // Draw the map\n  if(compact)\n    cy = cy - 125.0\n  Window3DStart(0.0, 0.0, 15, 15, FALSE)"))
 # Toggle from Game Menu (the configured Select/Menu key), then resume.
 edit(data/"WFADER.SRC",
     ("""        map = FindWindow(65535, "FILE:WAUTOMAP.RUN")
@@ -276,8 +276,8 @@ block=block.replace(anchor,'''    kz_minimap_door_count=0;
             // The base of the small arrow is exactly the actor position.
             // The outlined tip shows the heading even over classic yellow.
             for(int outline=1;outline>=0;outline--) {
-                const float L=outline?15.f:11.5f,W=outline?7.f:4.8f;
-                const float back=outline?4.f:2.3f;
+                const float L=outline?36.f:30.f,W=outline?15.f:10.5f;
+                const float back=outline?8.f:4.5f;
                 display_color(outline?border:colors[p]);
                 display_start_fan();
                     display_vertex_xy(x+dx*L,y+dy*L);
