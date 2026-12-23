@@ -277,13 +277,13 @@ block=block.replace(anchor,'''    kz_minimap_door_count=0;
             // The outlined tip shows the heading even over classic yellow.
             for(int outline=1;outline>=0;outline--) {
                 const float L=outline?15.f:11.5f,W=outline?7.f:4.8f;
-                const float B=outline?4.f:2.3f;
+                const float back=outline?4.f:2.3f;
                 display_color(outline?border:colors[p]);
                 display_start_fan();
                     display_vertex_xy(x+dx*L,y+dy*L);
-                    display_vertex_xy(x-dx*B+sx*W,y-dy*B+sy*W);
+                    display_vertex_xy(x-dx*back+sx*W,y-dy*back+sy*W);
                     display_vertex_xy(x+dx*1.0f,y+dy*1.0f);
-                    display_vertex_xy(x-dx*B-sx*W,y-dy*B-sy*W);
+                    display_vertex_xy(x-dx*back-sx*W,y-dy*back-sy*W);
                 display_end();
             }
         }
