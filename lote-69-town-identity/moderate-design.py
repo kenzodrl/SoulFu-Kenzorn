@@ -2625,10 +2625,10 @@ def stylized_trunk(x,y,z,S,lean):
   for k in range(6):
    q=[rings[j][k],rings[j][(k+1)%6],rings[j+1][(k+1)%6],rings[j+1][k]]
    b.quad(29,*q,[(k/6,j/2),((k+1)/6,j/2),((k+1)/6,(j+1)/2),(k/6,(j+1)/2)])
-def crown(x,y,z,R,H,seed,slot,lean):
+def crown(x,y,z,R,H,seed,slot,lean,n=8,cap=True):
  # A scalloped lower lip and angular, leaning upper ring. Eight vertices
  # per ring keep all vegetation inexpensive in the original engine.
- n=8;low=[];up=[]
+ low=[];up=[]
  for k in range(n):
   a=k*math.tau/n;f=1+.18*math.sin(k*2.4+seed)+.09*math.cos(k*1.7+seed)
   low.append((x+R*f*math.cos(a),y+R*f*math.sin(a),z+H*.12*math.sin(k*2.1+seed)))
@@ -2638,7 +2638,7 @@ def crown(x,y,z,R,H,seed,slot,lean):
   nxt=(k+1)%n
   b.quad(slot,low[k],low[nxt],up[nxt],up[k],[(k/n,1),(nxt/n if nxt else 1.,1),(nxt/n if nxt else 1.,.44),(k/n,.44)])
   b.tri(slot,[up[k],up[nxt],top],[(k/n,.44),(nxt/n if nxt else 1.,.44),((k+.5)/n,.04)])
-  b.tri(slot,[low[nxt],low[k],(x,y,z-.28)],[(1.,.98),(0.,.98),(.5,.7)])
+  if cap:b.tri(slot,[low[nxt],low[k],(x,y,z-.28)],[(1.,.98),(0.,.98),(.5,.7)])
 def tree(x,y,scale=1):
  z=zground(x,y);seed=x*.41+y*.19;lean=.70*math.sin(seed)
  stylized_trunk(x,y,z,scale,lean)
@@ -2656,7 +2656,7 @@ for x,y,s in [(-75,50,1.1),(-72,70,.8),(-18,80,1.1),(-69,-8,.9),(-48,-66,1.2),(-
 # are scattered arbitrarily down the roads.
 def park_shrub(x,y,size,seed):
  Z=zground(x,y)
- crown(x,y,Z+.12,size,1.15*size,seed,28,.17*size)
+ crown(x,y,Z+.12,size,1.15*size,seed,28,.17*size,n=6,cap=False)
 # West garden between the retail plots; northern inn-side garden; southern
 # green courtyard against the wall and a grove by the eastern farm.
 for x,y,sz in [(-58,-3,1.65),(-61,1,1.45),(-65,4,1.72),
@@ -2704,7 +2704,7 @@ for k in (9,13,18,23,27):
  a=k*math.tau/40;X,Y=lake_xy(1.25,a);Z=zground(X,Y)
  b.cyl(X,Y,1.25,Z-.12,Z+.75,7,7,7)
  b.cyl(X+.9,Y+.5,.75,Z-.08,Z+.54,7,7,6)
- if k in (9,18,27):crown(X-1.3,Y+.5,Z+.20,1.35,1.65,a,28,.1)
+ if k in (9,18,27):crown(X-1.3,Y+.5,Z+.20,1.35,1.65,a,28,.1,n=6,cap=False)
 # Reed clusters and low rounded stones at the water's edge, no collision.
 for k in (2,5,8,12,15,18,22,26,30,34,38):
  a=k*2*math.pi/40;x,y=lake_xy(1.04,a)
