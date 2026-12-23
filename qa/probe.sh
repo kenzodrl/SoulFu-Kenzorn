@@ -40,6 +40,9 @@ sed -e 's/^#include "input.c"/#include "input-qa.c"/' -e 's/^#include "runsrc.c"
     -e '/^    kz_split_begin_frame();/i\    qa_frame();' \
     -e 's/^#include "gameseed.c"/#define time(x) (getenv("KZ_NAV_SEED") ? (time_t)atoi(getenv("KZ_NAV_SEED")) : time(x))\n#include "gameseed.c"\n#undef time/' \
     -e '/^    input_read();/a\    qa_tick();' source/soulfu.c > source/probe.c
+# Packaged game deliberately has no test switch. Only private probe uses
+# the old name in its private sandbox HOME for regression compatibility.
+sed -i 's/\.soulfu-town-preview/.soulfu/g' source/probe.c
 test "$(grep -c 'qa_tick();' source/probe.c)" = 1
 test "$(grep -c 'qa_frame();' source/probe.c)" = 1
 test "$(grep -c 'KZ_NAV_SEED' source/probe.c)" = 1

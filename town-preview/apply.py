@@ -36,7 +36,7 @@ s=path.read_text(encoding='latin1')
 old='    size_t needed = strlen(home) + strlen(filename) + 10;'
 new='''    const char *profile = ".soulfu";
 #ifdef _WIN32
-    if(!getenv("KZ_TEST_PROFILE")) profile=".soulfu-town-preview";
+    profile=".soulfu-town-preview";
 #endif
     size_t needed = strlen(home) + strlen(filename) + strlen(profile) + 3;'''
 assert s.count(old)==1
