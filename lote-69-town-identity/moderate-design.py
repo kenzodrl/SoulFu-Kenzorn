@@ -2565,6 +2565,7 @@ for i,high,r in [(3,21,4.3),(7,29,6.2)]:
    b.cyl(*p0,1.9,0,18,25,25,7)
    # Genuine arches and solid plinth give the stadium a recognizable facade.
    b.beam(p0,p1,2.6,0,4.1,25,25)
+   p0,p1=np.asarray(p0,float),np.asarray(p1,float)
    v=p1-p0;L=np.linalg.norm(v);u=v/L;n=np.array([-u[1],u[0]])*1.12
    for k in range(5):
     t0=k/5;t1=(k+1)/5;za=10.2+4.1*math.sin(math.pi*t0);zb=10.2+4.1*math.sin(math.pi*t1)
