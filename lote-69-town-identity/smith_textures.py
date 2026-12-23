@@ -284,3 +284,46 @@ for y in range(64):
 d.polygon([(5,7),(9,7),(27,26),(23,26)],fill=(30,64,85))
 d.polygon([(7,14),(10,14),(19,24),(16,24)],fill=(34,68,92))
 glass.save(P/'LITEKZGL.JPG',quality=98,subsampling=0)
+
+# Room-exclusive civic stonework, drawn in the same broad ink-and-bevel
+# language as SoulFu's crates and house timbers. No stock asset is modified.
+rng=random.Random(203)
+im=Image.new("RGB",(256,256),(64,59,54));d=ImageDraw.Draw(im)
+for j in range(-1,5):
+ for i in range(-1,5):
+  x=i*64+(32 if j%2 else 0);y=j*64
+  u=rng.randint(3,7);v=rng.randint(3,7)
+  pts=[(x+u,y+3),(x+57,y+3),(x+61,y+v),(x+61,y+56),(x+55,y+61),(x+7,y+60),(x+3,y+54),(x+3,y+8)]
+  tone=color((135,131,122),rng.randint(-16,19))
+  d.polygon(pts,fill=tone);d.line(pts[:3],fill=color(tone,31),width=3);d.line(pts[2:6],fill=color(tone,-34),width=3)
+  if rng.random()<.6:d.line([(x+16,y+25),(x+24,y+22),(x+31,y+24)],fill=color(tone,-21),width=2)
+grain(im,2,204);im.save(P/"KZPAVING.JPG",quality=96,subsampling=0)
+# Plaza paving is a real hand-laid radial stone pattern (not an icon or a
+# mosaic). Each course uses the same palette and dark joints as the street.
+M=768;mid=M/2;R=M*.49
+im=Image.new("RGB",(M,M),(64,59,54));d=ImageDraw.Draw(im);rng=random.Random(321)
+def polar(r,a):return (mid+r*math.cos(a),mid+r*math.sin(a))
+rings=[0,.12,.25,.39,.53,.67,.81,.92,1.0,1.04]
+for j in range(len(rings)-1):
+ r0,r1=rings[j]*R,rings[j+1]*R
+ count=max(7,round(2*math.pi*((r0+r1)/2)/43));step=math.tau/count
+ for k in range(count):
+  a=(k+(j%2)*.5)*step+.017;c=a+step-.034
+  inner=r0+2.1;outer=r1-2.1
+  if inner>outer:continue
+  pts=[polar(inner,a),polar(outer,a),polar(outer,(a+c)*.5),polar(outer,c),polar(inner,c),polar(inner,(a+c)*.5)]
+  base=(143,138,128) if j not in (2,6,8) else (111,110,104)
+  tone=color(base,rng.randint(-12,16))
+  d.polygon(pts,fill=tone);d.line(pts[:3],fill=color(tone,25),width=3);d.line(pts[3:6],fill=color(tone,-31),width=3)
+  if rng.random()<.45:
+   r=(inner+outer)/2;aa=(a+c)/2
+   d.line([polar(r-3,aa-.014),polar(r+1,aa+.007),polar(r+4,aa+.012)],fill=color(tone,-17),width=2)
+d.ellipse((mid-5,mid-5,mid+5,mid+5),fill=(128,125,117),outline=(70,66,60),width=2)
+im.resize((512,512),Image.Resampling.LANCZOS).save(P/"KZPLAZA0.JPG",quality=96,subsampling=0)
+# Warm fine sand, irregular hand-painted grains. Its pale dry margin is
+# intentionally distinct from both cobblestone and the grass.
+im=Image.new("RGB",(256,256),(174,151,104));d=ImageDraw.Draw(im);rng=random.Random(109)
+for k in range(900):
+ x=rng.randrange(256);y=rng.randrange(256);r=rng.choice((1,1,2,3))
+ shade=rng.choice((-19,-10,8,13,20));d.ellipse((x-r,y-r*.65,x+r,y+r*.65),fill=color((174,151,104),shade))
+grain(im,3,110);im.save(P/"KZSAND00.JPG",quality=96,subsampling=0)

@@ -88,7 +88,7 @@ F=srf.FLAGS
 room.flags[1]|=F['NODRAW'];room.flags[2]|=F['NODRAW']
 tex(4,'MPWL03A',0);tex(5,'MPWL03A',0);tex(6,'MPWL03A',0)
 tex(7,'MPFL07A',F['FLOORTEX']|F['NOLINE']);tex(8,'LAWN',F['FLOORTEX']|F['NOLINE']|F['SMOOTH'])
-tex(10,'CAVE',F['FLOORTEX']|F['NOLINE']);tex(12,'CAVE',F['FLOORTEX']|F['NOLINE'])
+tex(10,'KZPAVING',F['FLOORTEX']|F['NOLINE']);tex(12,'KZSAND00',F['FLOORTEX']|F['NOLINE'])
 # The original house texture contains the classic black doorway. Sample its
 # darkest continuous patch, and use a solid shallow doorway plug.
 from scipy.ndimage import uniform_filter
@@ -106,9 +106,9 @@ tex(17,'KZWINDOW',F['NOHEIGHT']|F['NOLINE']);tex(18,'KZPLAST',0)
 tex(19,'KZROOF1',F['NOHEIGHT']);tex(20,'KZROOF2',F['NOHEIGHT'])
 tex(21,'KZPLAST',F['NOHEIGHT']|F['NOLINE']);tex(22,'KZBANNER',F['NOHEIGHT']|F['NOLINE']);tex(28,'KZLEAF',F['NOHEIGHT']|F['NOLINE']);tex(23,'MPFL09A',F['NOSHADOW'])
 tex(24,'MPCP03A',F['NOSHADOW']);tex(25,'MPWL03A',F['NOHEIGHT']|F['NOSHADOW'])
-tex(26,'MPBR05A',F['FLOORTEX']|F['NOLINE']);tex(27,'KZPOND',F['NOHEIGHT']|F['NOLINE']);tex(29,'KZTRUNK',F['NOHEIGHT']|F['NOLINE'])
+tex(26,'MPBR05A',F['FLOORTEX']|F['NOLINE']);tex(27,'KZPLAZA0',F['FLOORTEX']|F['NOLINE']);tex(29,'KZTRUNK',F['NOHEIGHT']|F['NOLINE'])
 # Site plan: polygon, streets and a sculpted lake in the north-west.
-plaza=np.array([0.,0.]);lake=np.array([-48.,66.]);lr=np.array([17.,14.5])
+plaza=np.array([0.,0.]);lake=np.array([-48.,66.]);lr=np.array([17.,16.6])
 # Rounded natural pond, gently asymmetric shoreline, clear of inn and wall.
 def shore(a):return 1+.11*math.sin(3*a+.5)+.055*math.cos(2*a-.4)
 def lake_radius(p):
@@ -129,8 +129,9 @@ def zground(x,y):
  p=np.array([x,y],float)
  r=lake_radius(p)
  # Native water basin: gentle shoreline into deep swimming bowl.
- if r<=.62:return -6.25
- if r<1.04:return -6.25+(r-.62)/.42*5.23
+ if r<=.50:return -9.25
+ if r<.86:return -9.25+(r-.50)/.36*6.20
+ if r<1.04:return -3.05+(r-.86)/.18*2.03
  if r<1.12:return -1.02+(r-1.04)/.08*1.02
  z=max(-.62,min(1.75,.92*math.sin((x+13)*.041)*math.cos((y+7)*.049)+.66*math.sin((y-9)*.062)*math.cos(x*.039)+.38))
  flat=min(1.,max(0.,(np.linalg.norm(p-plaza)-28.)/10.))
@@ -2514,7 +2515,7 @@ for i,high,r in [(3,21,4.3),(7,22,5.1)]:
  # A continuous causeway visible through the genuine doorway. Orient its
  # top upward regardless of gate's reversed local frame, and raise the
  # exterior deck above the decorative terrain ring, never altering exits.
- tex(13,'CAVE',F['NOHEIGHT']|F['NOLINE']|F['FLOORTEX']|F['NOSHADOW'])
+ tex(13,'KZPAVING',F['NOHEIGHT']|F['NOLINE']|F['FLOORTEX']|F['NOSHADOW'])
  for z0,z1,yy0,yy1 in [(1.62,1.68,0,5),(1.68,2.35,5,10),(2.35,2.35,10,24),(2.35,2.35,24,37)]:
   q=[local(-5.8,yy0,z0),local(5.8,yy0,z0),local(5.8,yy1,z1),local(-5.8,yy1,z1)]
   if area([r[:2] for r in q])<0:q.reverse()
@@ -2609,7 +2610,7 @@ for x,y,s in [(-75,50,1.1),(-70,71,.8),(-18,84,1.1),(-69,-8,.9),(-48,-66,1.2),(-
 # Three aligned raised beds, a perimeter path and short timber fence.
 for k in range(3):
  x=48+k*4.6
- b.box(x,-3,x+3.7,9,0,.38,16,10)
+ b.box(x,-3,x+3.7,9,0,.38,16,12)
  for X in (x+.13,x+3.57):b.box(X-.16,-3,X+.16,9,.38,.60,16,16)
  for Y in (-2.86,8.86):b.box(x,Y-.15,x+3.7,Y+.15,.38,.60,16,16)
  for yy in (0.,3.5,7.):
@@ -2652,12 +2653,13 @@ for i in (3,7):
  mid=(a+c)/2;approach=mid-normal*14
  paths.extend([(plaza,approach),(approach,mid)])
 paths.extend([(plaza,np.array([-27,30.])),(np.array([-27,30.]),np.array([-48,47.]))])
+def pathwidth(k):return 2.45 if k>=len(paths)-2 else 5.0
 def groundslot(p):
- if np.linalg.norm(p-plaza)<28:return 7
- d=min(distseg(p,a,c) for a,c in paths)
- if d<5.0:return 10
- if d<6.7:return 7
- if lake_radius(p)<1.22:return 7
+ if np.linalg.norm(p-plaza)<28:return 27
+ # Main streets and the narrow footpath use the same hand-painted setts.
+ # The lake path is intentionally half the width of major streets.
+ if any(distseg(p,a,c)<pathwidth(k) for k,(a,c) in enumerate(paths)):return 10
+ if lake_radius(p)<1.20:return 12
  return 8
 points=[]
 # boundary subdivided (with exact gate points), triangulation grid and lake rings
@@ -2672,11 +2674,11 @@ for r in (1.12,1.22,1.30):
   a=k*2*math.pi/40;points.append(tuple(lake_xy(r,a)))
 for k in range(56):
  a=k*2*math.pi/56;points.append(tuple(plaza+28*np.array([math.cos(a),math.sin(a)])))
-for a,c in paths:
+for k,(a,c) in enumerate(paths):
  v=c-a;L=np.linalg.norm(v);n=np.array([-v[1],v[0]])/L
  for i in range(max(1,int(L/3))+1):
   for side in (-1,1):
-   for width in (5.0,6.7):
+   for width in (pathwidth(k),pathwidth(k)+.55):
     q=a+v*i/max(1,int(L/3))+n*width*side
     if inside(q,boundary) and lake_radius(q)>=1.12:points.append(tuple(q))
 points=np.unique(np.round(points,4),axis=0)
@@ -2689,17 +2691,20 @@ for ids in tri.simplices:
  if not permitted(mid) or not all(permitted((p[i]+p[(i+1)%3])/2) for i in range(3)):continue
  if lake_radius(mid)<1.12:continue
  if area(p)<0:p=p[::-1]
- b.tri(groundslot(mid),[(float(x),float(y),zground(x,y)) for x,y in p])
+ slot=groundslot(mid)
+ pts=[(float(x),float(y),zground(x,y)) for x,y in p]
+ if slot==27:b.tri(slot,pts,[((x+28)/56,(y+28)/56) for x,y,z in pts])
+ else:b.tri(slot,pts)
 # Lake bowl is built from concentric matching shore profiles, rather
 # than irregular ground triangulation cutting across the waterline.
 def lakept(r,k):
  A=k*math.tau/40;X,Y=lake_xy(r,A)
  return (X,Y,zground(X,Y))
 for k in range(40):
- b.tri(7,[(lake[0],lake[1],-6.25),lakept(.62,k),lakept(.62,k+1)])
- for a,c in ((.62,.90),(.90,1.04),(1.04,1.12)):
+ b.tri(12,[(lake[0],lake[1],-9.25),lakept(.50,k),lakept(.50,k+1)])
+ for a,c in ((.50,.86),(.86,1.04),(1.04,1.12)):
   q=[lakept(a,k),lakept(c,k),lakept(c,k+1),lakept(a,k+1)]
-  b.quad(7,*q)
+  b.quad(12,*q)
 # Lake water native plane. Actual bowl geometry below the playable shoreline.
 wp=[tuple(lake_xy(1.04,i*2*math.pi/40)) for i in range(40)]
 for i,(x,y) in enumerate(wp):

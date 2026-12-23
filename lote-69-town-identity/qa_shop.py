@@ -50,7 +50,7 @@ s=s.replace(a,'''    if(!strcmp(word,"innhelper")) {
             c=(5.1f*m[0]+43.f*m[1])/len;sn=(5.1f*m[1]-43.f*m[0])/len;
         }
         if(fabsf(c*c+sn*sn-1.f)>.02f) qa_nav_fail("cannot orient lake from real marker",rest);
-        float at[3]={-54.f*c-49.f*sn,-54.f*sn+49.f*c,0.f};
+        float at[3]={-54.f*c-44.5f*sn,-54.f*sn+44.5f*c,0.f};
         at[2]=room_heightmap_height_slow(roombuffer,at[0],at[1]);
         if(at[2]<room_water_level) qa_nav_fail("lake approach not dry bank",rest);
         memcpy(h,at,12);memcpy(h+12,at,8);memset(h+24,0,12);

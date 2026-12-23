@@ -104,6 +104,7 @@ jobs:
           cp town-refine-results/{details.json,geometry.log,doors.log,final-town.patch.json} town-whimsy-views || true
           cp town-refine-results/details/TOWN000-game-*.png town-whimsy-views || true
           cp town-refine-results/details/TOWN000-game.state town-whimsy-views || true
+          find town-refine-results/town-public-space -name '*lake*.png' -exec cp {} town-whimsy-views/ \; || true
           for i in 0 1 2 3; do
             f=$(find town-refine-results/shop-$i -name 'play.log' -o -name '*.log' | head -1)
             if [ -n "$f" ]; then cp "$f" town-whimsy-views/shop-$i.log; fi
