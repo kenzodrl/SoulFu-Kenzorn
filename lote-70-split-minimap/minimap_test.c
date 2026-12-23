@@ -11,15 +11,19 @@ int main(void) {
             const KzMiniMapLayout r=kz_minimap_layout(w,h,vx,vy,wanted);
             CHECK(r.scale>0 && r.scale<=wanted);
             CHECK(fabsf(r.x*w/vx-(w/2))<.01f);
-            CHECK(fabsf((r.y+8.25f*r.scale)*h/vy-(h/2))<.01f);
-            CHECK(15.f*r.scale<=vx*.24f+.001f);
-            CHECK(16.5f*r.scale<=vy*.22f+.001f);
+            CHECK(fabsf(r.y-vy*.015f)<.01f);
+            CHECK(23.f*r.scale<=vx*.24f+.001f);
+            CHECK(15.f*r.scale<=vy*.24f+.001f);
             CHECK(r.x-7.5f*r.scale>=0 && r.x+7.5f*r.scale<=vx);
-            CHECK(r.y>=0 && r.y+16.5f*r.scale<=vy);
+            CHECK(r.y>=0 && r.y+15.f*r.scale<=vy);
         }
     }
     const KzMiniMapLayout r=kz_minimap_layout(1280,720,533.333333f,300.f,6.f);
-    CHECK(r.scale==4.f && r.x>266.f && r.x<267.f);
+    CHECK(r.scale>4.7f && r.scale<4.9f && r.x>266.f && r.x<267.f);
+    float x,y; kz_minimap_forward(0,&x,&y);CHECK(fabsf(x)<.001f && y>.999f);
+    kz_minimap_forward(16384,&x,&y);CHECK(x<-.999f && fabsf(y)<.001f);
+    kz_minimap_forward(32768,&x,&y);CHECK(fabsf(x)<.001f && y<-.999f);
+    kz_minimap_forward(49152,&x,&y);CHECK(x>.999f && fabsf(y)<.001f);
     puts("compact split minimap geometry: ok");
     return 0;
 }

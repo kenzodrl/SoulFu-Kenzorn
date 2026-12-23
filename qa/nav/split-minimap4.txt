@@ -20,7 +20,19 @@ wait 12
 expect split = 4
 expect map:centered = 1
 expect map:count = 1
+face 0 0
+face 1 16384
+face 2 32768
+face 3 49152
+wait 12
+expect map:dirs = 4
+expect map:doors > 0
+expect map:dir:0 = 0
+expect map:dir:1 = 16384
+expect map:dir:2 = 32768
+expect map:dir:3 = 49152
 shot minimap4-split
+pass real exit markers and independent camera headings
 let camx map:camx
 let camy map:camy
 mouse 35 100
@@ -51,20 +63,29 @@ pass one map returns to the classic location and scale
 window 960 544
 config 103 1
 wait 12
-mapbutton
-wait 4
-mousedown
-wait 2
-mouseup
-wait 12
+tap 1 START
+until modal = 1
+wait 8
+seek 1 DOWN focus 1
+tap 1 A
+wait 14
 expect map:count = 0
-mapbutton
-wait 4
-mousedown
-wait 2
-mouseup
-wait 12
+expect modal = 0
+tap 1 START
+until modal = 1
+wait 8
+seek 1 DOWN focus 1
+tap 1 A
+wait 14
 expect map:count = 1
 expect map:centered = 1
-pass original map control closes and reopens the single shared map
+expect modal = 0
+axis 0 1 -32000
+wait 10
+mark
+wait 12
+expect moved:0 > 5
+axis 0 1 0
+expect map:count = 1
+pass the map toggle in Game Menu persists during actual gameplay
 quit

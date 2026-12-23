@@ -19,6 +19,10 @@ static int qa_minimap_term(const char *t,int *value) {
     if(!strcmp(t,"map:count")) { *value=count; return 1; }
     if(!win) { *value=-1; return 1; }
     float at[2]; memcpy(at,win,sizeof at);
+    if(!strcmp(t,"map:dirs")) { *value=kz_minimap_direction_count;return 1; }
+    if(!strcmp(t,"map:doors")) { *value=kz_minimap_door_count;return 1; }
+    int p;
+    if(sscanf(t,"map:dir:%d",&p)==1 && p>=0 && p<MAX_LOCAL_PLAYER) { *value=kz_minimap_direction[p];return 1; }
     if(!strcmp(t,"map:x")) { *value=(int)(at[0]*100); return 1; }
     if(!strcmp(t,"map:y")) { *value=(int)(at[1]*100); return 1; }
     if(!strcmp(t,"map:camx")||!strcmp(t,"map:camy")) {
@@ -29,8 +33,8 @@ static int qa_minimap_term(const char *t,int *value) {
         const KzMiniMapLayout r=kz_split_map_layout();
         *value=kz_split.active && count==1 &&
             fabsf(at[0]-r.x)<.1f && fabsf(at[1]-r.y)<.1f &&
-            16.5f*r.scale<=virtual_y*.22f+.01f &&
-            15.f*r.scale<=virtual_x*.24f+.01f && r.scale<=script_window_scale;
+            15.f*r.scale<=virtual_y*.24f+.01f && at[1]<virtual_y*.03f &&
+            23.f*r.scale<=virtual_x*.24f+.01f && r.scale<=script_window_scale;
         return 1;
     }
     return 0;

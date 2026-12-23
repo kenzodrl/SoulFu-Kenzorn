@@ -1,23 +1,23 @@
 // Shared automap overlay placement: no GL, independent of hero count or IDs.
 #ifndef KZ_MINIMAP_CORE_H
 #define KZ_MINIMAP_CORE_H
+#include <math.h>
 typedef struct { float x,y,scale; } KzMiniMapLayout;
-
-// The map has a title and a 15x15-unit square body beginning at y+1.5.
-static KzMiniMapLayout kz_minimap_layout(int drawable_w, int drawable_h,
-                                       float full_x, float full_y, float wanted)
-{
-    // 22% of full height including title; narrow windows also limit the width.
-    // This leaves only ~7% of each viewport at the central divider in 16:9.
-    float scale=full_y*.22f/16.5f;
-    const float narrow=full_x*.24f/15.f;
+static KzMiniMapLayout kz_minimap_layout(int drawable_w,int drawable_h,float full_x,float full_y,float wanted) {
+    // Frameless map at top center; allow 24% of full height and leave
+    // separate room for labelled camera arrows at the sides.
+    (void)drawable_h;
+    float scale=full_y*.24f/15.f;
+    const float narrow=full_x*.24f/23.f;
     if(narrow<scale) scale=narrow;
     if(wanted<scale) scale=wanted;
-    KzMiniMapLayout r={
-        (drawable_w/2)*full_x/drawable_w,
-        (drawable_h/2)*full_y/drawable_h-8.25f*scale,
-        scale
-    };
+    KzMiniMapLayout r={(drawable_w/2)*full_x/drawable_w,full_y*.015f,scale};
     return r;
+}
+// Native view rotation is camera BEHIND the player. With north up, forward
+// has world (-sin,-cos); screen Y is inverted.
+static void kz_minimap_forward(unsigned short turn,float *x,float *y) {
+    const float a=turn*6.283185307179586f/65536.f;
+    *x=-sinf(a);*y=cosf(a);
 }
 #endif
