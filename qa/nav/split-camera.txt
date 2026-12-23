@@ -1,0 +1,86 @@
+# four players
+# Split Screen: every hero has a camera of their own, and walks by it.
+window 1280 720
+wait 5
+expect split = 0
+let shared turn:S
+config 103 1
+wait 5
+expect split = 4
+pass four views
+# they begin as the shared camera and keep the hero in the middle
+expect turn:0 = $shared
+expect turn:3 = $shared
+wait 60
+expect off:0 < 60
+expect off:3 < 60
+# four angles at the same time
+face 0 0
+face 1 16384
+face 2 32768
+face 3 49152
+spot 0 -14 -6
+spot 1 14 -6
+spot 2 6 14
+spot 3 -8 -14
+wait 90
+shot split-camera-angles
+expect turn:S = $shared
+pass turning one view leaves the others and the shared camera alone
+# stick up is "away from me" on each screen, whatever the angle
+spot 0 -16 10
+spot 1 16 12
+spot 2 16 -10
+spot 3 -12 -14
+wait 40
+axis 0 1 -32000
+axis 1 1 -32000
+axis 2 1 -32000
+axis 3 1 -32000
+wait 16
+mark
+wait 10
+axis 0 1 0
+axis 1 1 0
+axis 2 1 0
+axis 3 1 0
+expect moved:0 > 100
+expect moved:1 > 100
+expect moved:2 > 100
+expect moved:3 > 100
+expect head:0 < 12
+expect head:1 < 12
+expect head:2 < 12
+expect head:3 < 12
+pass each hero walks by their own camera
+# right stick of player 2 only
+let a turn:0
+let b turn:1
+let c turn:2
+let z zoom:2
+axis 1 2 32000
+wait 30
+axis 1 2 0
+wait 30
+expect turn:0 = $a
+expect turn:1 != $b
+expect turn:2 = $c
+expect turn:S = $shared
+pass the right stick turns one view
+# back to one camera: at the angle of before, with the group in the middle
+config 103 0
+wait 2
+expect split = 0
+expect turn:S = $shared
+expect wide = 533
+shot split-camera-back
+config 103 1
+wait 2
+expect turn:1 = $shared
+pass changing in the middle of the game
+# any other byte in CONFIG.DAT is the classic camera
+config 103 200
+wait 2
+expect split = 0
+pass an invalid value is Shared
+quit

@@ -1,0 +1,50 @@
+# four players
+# Split Screen: window, full screen and back, and the focus lost with a wheel and an inventory open.
+window 1280 720
+config 103 1
+set hero:0+204 3
+set item:0+243 7
+wait 20
+expect split = 4
+expect px:3:0 = 640
+expect px:3:3 = 360
+fullscreen
+wait 30
+expect split = 4
+expect px:3:0 != 640
+let x px:3:0
+expect px:0:2 = $x
+shot split-full
+window 1280 720
+wait 30
+expect split = 4
+expect px:3:0 = 640
+expect px:3:3 = 360
+pass full screen and back
+down 0 B
+until ring:0 = 1
+tap 1 LB
+until state:1 = 1
+focus 0
+wait 40
+focus 1
+wait 40
+expect split = 4
+up 0 B
+wait 30
+expect ring:0 = 0
+expect state:1 = 1
+tap 1 B
+wait 10
+expect state:1 = 0
+expect alive:0 = 1
+expect alive:3 = 1
+face 0 0
+mark
+axis 0 1 -32000
+wait 50
+axis 0 1 0
+expect head:0 < 25
+expect head:3 = 999
+pass the focus comes back and nothing is stuck
+quit

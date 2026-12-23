@@ -25,10 +25,12 @@
 //   item:P+SLOT, bag:P:ID (copies held), set bag:P ID (fills the bag),
 //   aim (enchantment cursor), note:P:N (KZBAG notes), hero:P+OFFSET, down:P:B, act:P (action), bind:P:B, type:P, menu:P, config:N (byte), moved:P, hold, state:P, $name
 #include <ctype.h>
+#include "split.h"
 
 static struct { char name[16]; int value; } qa_nav_var[32];
 static int qa_nav_line, qa_nav_vars;
 static float qa_nav_from[MAX_LOCAL_PLAYER][2];
+static float qa_split_from(int p, int axis) { return qa_nav_from[p][axis]; }
 static FILE *qa_nav_log;
 static SDL_JoystickID qa_nav_id[8];
 
@@ -72,6 +74,7 @@ static int qa_nav_term(const char *t) {
     char name[24];
     if(isdigit((unsigned char)*t) || *t=='-') return (int)strtol(t,NULL,0);
     if(*t=='$') { for(int i=0;i<qa_nav_vars;i++) if(!strcmp(qa_nav_var[i].name,t+1)) return qa_nav_var[i].value; qa_nav_fail("unknown name",t); }
+    if(qa_split_term(t,&a)) return a;
     if(!strcmp(t,"play")) return play_game_active;
     if(!strcmp(t,"pause")) return pause_active;
     if(!strcmp(t,"modal")) return kz_nav.modal!=NULL;
@@ -228,7 +231,7 @@ static void qa_nav(void) {
         if(!qa_nav_log || !script) exit(91);
     }
     if(wait>0) { wait--; return; }
-    if((int)(SDL_GetTicks()-rest_until)<0) return;
+    if(!qa_lockstep() && (int)(SDL_GetTicks()-rest_until)<0) return;
     for(int steps=0;steps<200;steps++) {
         if(!have) {
             if(!fgets(line,sizeof line,script)) {
@@ -380,6 +383,7 @@ static void qa_nav(void) {
         // The game must close by itself now, with these two CONFIG.DAT bytes.
         if(!strcmp(word,"ends")) { atexit(qa_nav_ended); qa_nav_end[0]=atoi(a); qa_nav_end[1]=atoi(b); qa_nav_end[2]=SDL_GetTicks(); done=1; return; }
         if(!strcmp(word,"quit")) { fprintf(qa_nav_log,"COMPLETE\n"); fclose(qa_nav_log); quitgame=TRUE; exit(0); }
+        if(qa_split_command(word,rest)) continue;
         qa_nav_fail("unknown command",line);
     }
 }

@@ -1,0 +1,32 @@
+# from boot, after split-room
+# Split Screen: the saved party in a new process, before any choice is made again.
+until win:KZINTRO = 1
+wait 5
+attach 4
+expect config:103 = 1
+tap 0 A
+until win:WMAIN = 1
+wait 14
+expect split = 0
+tap 0 DOWN
+tap 0 A
+until win:WLOADER = 1
+wait 14
+shot split-reload-menu
+tap 0 DOWN
+wait 2
+seek 0 RIGHT focus 2
+tap 0 A
+until play = 1
+until state:3 = 0
+wait 60
+expect split = 4
+expect off:0 < 100
+expect off:3 < 100
+window 1280 720
+wait 5
+shot split-reload-game
+pass the saved party comes back in four views
+# leaving the game gives the menu the whole window
+expect view:3 = 1
+quit

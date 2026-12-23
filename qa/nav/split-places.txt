@@ -1,0 +1,59 @@
+# four players, lockstep
+# Four views in rooms with water, with lava and in the Abyss.
+window 1280 720
+config 103 1
+door 0
+wait 30
+visit SEWER0
+wait 20
+spot 0 -8 0
+spot 1 8 0
+spot 2 0 8
+spot 3 0 -8
+wait 40
+expect split = 4
+expect off:0 < 600
+expect off:3 < 600
+face 0 0
+face 1 16384
+face 2 32768
+face 3 49152
+wait 30
+shot split-water
+pass water
+config 103 0
+wait 30
+expect split = 0
+shot split-water-shared
+config 103 1
+wait 5
+visit lava
+wait 20
+spot 0 -10 0
+spot 1 10 0
+spot 2 0 10
+spot 3 0 -10
+wait 40
+expect split = 4
+expect off:0 < 600
+expect off:3 < 600
+face 0 0
+face 1 16384
+face 2 32768
+face 3 49152
+wait 30
+shot split-lava
+pass lava
+visit ABYSS0
+wait 30
+expect split = 4
+expect off:0 < 600
+expect off:3 < 600
+face 0 0
+face 1 16384
+face 2 32768
+face 3 49152
+wait 30
+shot split-abyss
+pass abyss
+quit

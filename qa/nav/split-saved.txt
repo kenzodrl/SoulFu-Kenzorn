@@ -1,0 +1,8 @@
+# from boot, after split-settings
+# The choice is still there in the next game, and a single hero does not see it.
+until win:KZINTRO = 1
+wait 5
+expect config:103 = 1
+expect split = 0
+pass the choice survived the restart
+quit

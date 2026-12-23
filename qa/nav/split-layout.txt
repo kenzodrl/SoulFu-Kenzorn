@@ -1,0 +1,61 @@
+# three players
+# Split Screen: places and sizes of the views, resizing and the way back to Shared.
+config 103 1
+window 1280 720
+wait 8
+expect split = 3
+expect px:0:0 = 0
+expect px:0:1 = 0
+expect px:1:0 = 640
+expect px:1:1 = 0
+expect px:2:0 = 0
+expect px:2:1 = 360
+expect px:2:2 = 640
+expect px:2:3 = 360
+expect units:0:1 = 200
+expect view:3 = 0
+shot split-layout-3-720
+window 1921 1081
+wait 8
+expect px:1:0 = 960
+expect px:1:2 = 961
+expect px:2:3 = 541
+shot split-layout-3-odd
+window 1280 800
+wait 8
+expect px:2:1 = 400
+shot split-layout-3-1610
+pass three views and odd sizes
+# death and an unplugged pad are not a new roster
+set hero:1+82 0
+wait 40
+expect split = 3
+expect view:1 = 1
+detach 2
+wait 20
+expect split = 3
+expect view:2 = 1
+pass death and a lost pad keep the layout
+# too small: Shared with a notice, and the choice stays for later
+window 200 150
+wait 8
+expect split = 0
+expect config:103 = 1
+window 1280 720
+wait 8
+expect split = 3
+pass a small window falls back and comes back
+fault
+wait 5
+expect split = 0
+expect config:103 = 1
+shot split-layout-fallback
+wait 10
+expect split = 0
+config 103 0
+wait 3
+config 103 1
+wait 5
+expect split = 3
+pass refused graphics fall back to Shared
+quit
