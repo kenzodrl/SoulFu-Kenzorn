@@ -1,0 +1,113 @@
+// Decorative dwarf inhabitants, native CPLAYER model/equipment only.
+// No attack, item drop, XP, dialogue or mission implementation.
+// Role is packed into the native room subtype (8..15).
+int Spawn()
+  int self, role
+  self = FindSelf()
+  role = self.eqcol01 >> 5
+  self.team = TEAM_NEUTRAL
+  self.flags = CHAR_GRAVITY_ON | CHAR_NO_COLLISION | CHAR_NO_BACKSTAB
+  self.sflags = SCRIPT_NO_KNOCK_OUT | SCRIPT_NO_PETRIFY | SCRIPT_NO_POISON
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.vflags = VIRTUE_FLAG_NO_DROWN
+  self.level = 1
+  self.hitsmax = 255
+  self.hits = 255
+  self.hitstap = 0
+  self.str = 1
+  self.dex = 4
+  self.int = 1
+  self.manamax = 0
+  self.mana = 0
+  self.expgive = 0
+  self.money = 0
+  self.keys = 0
+  self.owner = 65535
+  self.target = 65535
+  self.vspin = 0
+  self.aitimer = 1
+  self.timer = 1
+  self.height = 4
+  self.boxsize = 0.80
+  self.class = CLASS_DWARF
+  self.eqcol01 = 18 + role*17
+  self.eqcol23 = 105
+  self.eqleft = ITEM_NONE
+  self.eqright = ITEM_NONE
+  self.eqhelm = ITEM_NONE
+  self.eqbody = ITEM_NONE
+  self.eqlegs = ITEM_NONE
+  if(role == 0)
+    self.eqcol01 = 35
+    self.eqcol23 = 86
+    self.eqhelm = ITEM_HELM_4
+    self.eqbody = ITEM_BODY_4
+    self.eqlegs = ITEM_LEGS_4
+  if(role == 1)
+    self.eqcol01 = 33
+    self.eqcol23 = 76
+    self.eqright = ITEM_HAMMER
+    self.eqbody = ITEM_BODY_1
+  if(role == 2)
+    self.eqcol01 = 53
+    self.eqcol23 = 149
+    self.eqright = ITEM_PICK_AXE
+  if(role == 3)
+    self.eqcol01 = 79
+    self.eqcol23 = 100
+  if(role == 4)
+    self.eqcol01 = 57
+    self.eqcol23 = 118
+    self.eqbody = ITEM_BODY_4
+    self.eqlegs = ITEM_LEGS_4
+  if(role == 5)
+    self.eqcol01 = 16
+    self.eqcol23 = 109
+    self.eqbody = ITEM_BODY_1
+  if(role == 6)
+    self.eqcol01 = 91
+    self.eqcol23 = 135
+    self.eqright = ITEM_PICK_AXE
+  CPLAYER.ModelSetup()
+  return TRUE
+
+int AIScript()
+  int self
+  self = FindSelf()
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.daction = ACTION_STAND
+  self.aitimer = 20
+  return TRUE
+
+int Refresh()
+  int self
+  self = FindSelf()
+  self.intimer = 1000
+  self.hits = self.hitsmax
+  self.hitstap = 0
+  self.expgive = 0
+  self.bflags = 0
+  self.timer = 1
+  return TRUE
+
+int Event()
+  int self
+  self = FindSelf()
+  self.hits = self.hitsmax
+  self.hitstap = 0
+  self.intimer = 1000
+  self.dmtimer = 0
+  return TRUE
+
+int FrameEvent()
+  return TRUE
+
+int ButtonEvent()
+  ButtonHandled()
+  return TRUE
+
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING, "Dwarf", 64)
+  return TRUE
