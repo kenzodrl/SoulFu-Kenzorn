@@ -387,6 +387,60 @@ static void sf_state(const char *path) {
     if(fclose(out)) sf_fail("cannot write",path);
 }
 
+
+/* Native fixture for forest aliases. QA only: create real actors in a private
+   room, invoke actual damage/event; never edit room assets or player's save. */
+static unsigned char *sf_prop_actor(const char *script,unsigned team,unsigned subtype,float x) {
+    global_spawn_owner=MAX_CHARACTER; global_spawn_subtype=subtype; global_spawn_team=team;
+    unsigned char *c=obj_spawn(CHARACTER,x,0,3,sf_find((char*)script,SDF_FILE_IS_RUN),MAX_CHARACTER);
+    if(!c)sf_fail("forest actor spawn refused",script);
+    c[78]=team;
+    return c;
+}
+static unsigned sf_prop_index(unsigned char *c) {
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_data[i]==c)return i;
+    sf_fail("forest actor missing index","");return MAX_CHARACTER;
+}
+static void sf_prop_check_model(unsigned char *c,int slot,const char *model) {
+    if(model_slot_get_ptr(c+slot)!=sf_find((char*)model,SDF_FILE_IS_RDY))sf_fail("forest actor model mismatch",model);
+}
+static void sf_prop_proof(const char *path) {
+    FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    const char *actors[]={"CELCRATE","CELBARR","CELCLAY","CELURN","CELCHEST"};
+    const char *models[]={"ELCRATE","ELBARREL","ELCLAY","ELURN","ELCHEST"};
+    const char *broken[]={"ELCRATBK","ELBARBK","ELCLAYBK","ELURNBK","ELCHSTBK"};
+    unsigned char *d=sf_prop_actor("CPLAYER",TEAM_GOOD,0,0);
+    unsigned di=sf_prop_index(d);
+    d[204]=KZ_DRUID;d[86]=50;d[82]=99;
+    for(int n=0;n<5;n++) {
+        unsigned char *c=sf_prop_actor(actors[n],TEAM_NEUTRAL,0,2.0f);
+        unsigned ci=sf_prop_index(c);
+        unsigned max=n==4?20:10;
+        if(c[82]!=max || c[80]!=max)sf_fail("forest actor original hitpoints",actors[n]);
+        sf_prop_check_model(c,n==4?MODEL_BASE_FILE+2*24:MODEL_BASE_FILE,models[n]);
+        if(kz_druid_target_kind(di,ci)!=KZ_DRUID_DAMAGE_HIT) {
+            kz_tame_put16(c+166,0);kz_tame_put16(c+170,0);kz_tame_put16(c+164,65535);kz_tame_put16(c+106,65535);
+        }
+        if(kz_druid_target_kind(di,ci)!=KZ_DRUID_DAMAGE_HIT)sf_fail("forest Druid target refused",actors[n]);
+        c[249]=63;
+        if(!kz_druid_damage(di,ci,DAMAGE_EDGE,40))sf_fail("forest damage path refused",actors[n]);
+        if(c[82] || c[249]!=255 || (n==4?!(c[240]&32):(c[240]>>6)!=3))sf_fail("forest actor did not break through native event",actors[n]);
+        sf_prop_check_model(c,MODEL_BASE_FILE,broken[n]);
+        fprintf(out,"PASS %s native spawn HP=%u, Druid damage, map defeated, broken model %s\n",actors[n],max,broken[n]);
+        obj_destroy(c);
+    }
+    unsigned char *special=sf_prop_actor("CELCHEST",TEAM_NEUTRAL,192,2.0f);
+    unsigned ci=sf_prop_index(special);
+    if((special[240]>>6)!=3 || special[82]!=20)sf_fail("forest special spawn","CELCHEST");
+    sf_prop_check_model(special,MODEL_BASE_FILE+2*24,"ELCHSPC");
+    kz_tame_put16(special+166,0);kz_tame_put16(special+170,0);kz_tame_put16(special+164,65535);kz_tame_put16(special+106,65535);
+    special[249]=63;
+    if(!kz_druid_damage(di,ci,DAMAGE_EDGE,40)||special[82]!=20||(special[240]>>6)!=3||special[249]!=63)sf_fail("forest special native indestructibility","CELCHEST");
+    fprintf(out,"PASS special native damage resistance preserves HP=20, subtype3 and map record\n");
+    obj_destroy(special);obj_destroy(d);
+    if(fclose(out))sf_fail("cannot write",path);
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -450,6 +504,8 @@ static void sf_preview(void) {
             fclose(out);
         } else if(sscanf(line,"room %15s %15s %d %d %d %d %d %d %63s",word[0],word[1],&a,&b,&c,&d,&e,&f,word[2])==9) {
             sf_room(word[0],word[1],a,b,c,d,e,f,word[2]);
+        } else if(sscanf(line,"forestprops %1023s",word[0])==1) {
+            sf_prop_proof(word[0]);
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {

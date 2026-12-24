@@ -1,0 +1,34 @@
+name: Native forest breakable actors focused test
+on:
+  push:
+    branches: ['preview/jungle-native-props']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Compile canonical game and private native renderer
+        run: python tools/asset-pipeline/native/build.py ../forest-prop-build --renderer-only
+      - name: Check native registered actors, real damage events and native rubble
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-native-props.py ../forest-prop-build/source-tree prop-results
+      - name: Archive focused QA evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-native-props-validation
+          path: |
+            prop-results/*.png
+            prop-results/*.txt
+          retention-days: 30
