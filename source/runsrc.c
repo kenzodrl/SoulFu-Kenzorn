@@ -2490,6 +2490,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         }
                         arg_address = current_object_data;                      // Backup...
                         j = current_object_item;                                // Backup...
+                        if(m > -1 && m < num_map_room)kz_druid_room_sync();
                         character_update_all();
                         current_object_data = arg_address;
                         current_object_item = j;
@@ -3239,6 +3240,12 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 *((unsigned int*) (arg_address)) = *((unsigned int*) call_address);
                             }
                         }
+                        break;
+                    case SYS_DRUIDFORM:
+                        // Natural projectile impact: j = victim, damage type/amount
+                        // packed like SYS_DAMAGECHARACTER, m = Druid owner.
+                        // The same native target/damage path is used by melee.
+                        kz_druid_damage((unsigned)m,(unsigned)j,(unsigned char)(k>>16),(unsigned)((k>>8)&255));
                         break;
                     case SYS_DAMAGECHARACTER:
                         // j is the index of the character to damage...

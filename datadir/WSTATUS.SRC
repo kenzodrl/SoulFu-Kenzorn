@@ -1955,6 +1955,11 @@ Refresh()
               // a trained character keeps all earned levels/stat points.
               if(binding.hits == 0)
                 ExperienceFunction(self.binding, EXPERIENCE_RESET_PROGRESS, 0, FALSE)
+                // Wildshape survives room travel, not a real death.
+                // Restore the human rig before the ordinary respawn rebuild.
+                if(binding.class == CLASS_DRUID)
+                  FileWriteByte(binding, 218, 0)
+                  FileWriteByte(binding, 219, 0)
               // !!!BAD!!!
               // !!!BAD!!! Position character better...
               // !!!BAD!!!

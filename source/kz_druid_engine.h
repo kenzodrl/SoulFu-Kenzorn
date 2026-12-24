@@ -62,6 +62,31 @@ static void kz_druid_shift_fx(unsigned id){
         obj_spawn(PARTICLE,kz_tame_float(c),kz_tame_float(c+4),kz_tame_float(c+8)+.65f,sdf_index_get_data(file),MAX_PARTICLE);
     }
 }
+// Room travel changes position and clears particles, not a living player's form.
+// Rebind the per-controller transient state immediately after room loading
+// (and on input as a fallback for new actors and controller changes).
+static void kz_druid_sync(unsigned p,unsigned id){
+    KzDruidInput *s=kz_druid_p+p;
+    unsigned char *c=main_character_data[id];
+    const int same=s->actor==id && s->generation==kz_tame_generation[id];
+    if(same && s->room==map_current_room)return;
+    const int dead=same && s->dead;
+    if(c[KZ_FORM_BYTE] && c[82]){
+        const unsigned form=c[KZ_FORM_BYTE];
+        if(dead || !kz_shape_allowed(form,c[86]))kz_druid_form(id,KZ_HUMAN);
+        else if(same && s->room!=map_current_room)kz_druid_form(id,form);
+    }else if(kz_druid_air_form(c[KZ_FORM_BYTE]))kz_druid_land(c);
+    c[219]=0;
+    memset(s,0,sizeof *s);
+    s->actor=id;s->room=map_current_room;s->generation=kz_tame_generation[id];
+    s->dead=!c[82];
+}
+static void kz_druid_room_sync(void){
+    for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++){
+        const unsigned id=local_player_character[p];
+        if(kz_druid_actor(id))kz_druid_sync(p,id);
+    }
+}
 static int kz_druid_choose(unsigned p,unsigned id,int form) {
     if(!kz_druid_actor(id))return 0;
     KzDruidInput *s=kz_druid_p+p;
@@ -118,10 +143,7 @@ static int kz_druid_input(unsigned p,unsigned id) {
     KzDruidInput *s=kz_druid_p+p;
     if(!kz_druid_actor(id)){memset(s,0,sizeof *s);return 0;}
     unsigned char *c=main_character_data[id];
-    if(s->actor!=id || s->generation!=kz_tame_generation[id] || s->room!=map_current_room){
-        if(c[KZ_FORM_BYTE] && s->room!=map_current_room && c[82])kz_druid_form(id,KZ_HUMAN);
-        memset(s,0,sizeof *s);s->actor=id;s->room=map_current_room;s->generation=kz_tame_generation[id];
-    }
+    kz_druid_sync(p,id);
     if(!c[82]){
         // Use the animal's death animation, then restore the human rig on revival.
         s->dead=1;s->active=0;s->pending=0;s->attack=0;s->flight=0; if(kz_druid_air_form(c[KZ_FORM_BYTE]))kz_druid_land(c);c[219]=0;return 0;
@@ -166,7 +188,31 @@ static int kz_druid_input(unsigned p,unsigned id) {
     }
     return open;
 }
+enum { KZ_DRUID_TARGET_QUERY=256, KZ_DRUID_NO_TARGET=0, KZ_DRUID_SAFE_HIT=1, KZ_DRUID_DAMAGE_HIT=2 };
+// Neutral breakables use the regular damage engine. It lowers neutral scenery
+// to half HP; the crate/barrel/chest's own native event handles breaking,
+// loot and map flags. All other friendly/neutral characters get a real
+// zero-damage event, not a bypass of team protection.
+static int kz_druid_target_kind(unsigned id,unsigned target){
+    if(!kz_druid_actor(id) || target>=MAX_CHARACTER || target==id ||
+       !main_character_on[target] || !main_character_data[id][82])return KZ_DRUID_NO_TARGET;
+    const unsigned char *a=main_character_data[id],*c=main_character_data[target];
+    if(!c[82] || (kz_tame_u16(c+60)&CHAR_NO_COLLISION) ||
+       kz_tame_u16(c+164)<MAX_CHARACTER || kz_tame_u16(c+106)==id ||
+       kz_tame_u16(c+166) || kz_tame_u16(c+170))return KZ_DRUID_NO_TARGET;
+    if(c[78]!=a[78] && (c[78]==TEAM_MONSTER || c[78]==TEAM_EVIL))
+        return KZ_DRUID_DAMAGE_HIT;
+    if(c[78]==TEAM_NEUTRAL){
+        const char *script=(const char *)main_character_script_name[target];
+        if(!strncmp(script,"CCRATE",8) || !strncmp(script,"CBARREL",8) ||
+           !strncmp(script,"CCHEST",8) || !strncmp(script,"CCHESTA",8))
+            return KZ_DRUID_DAMAGE_HIT;
+    }
+    return KZ_DRUID_SAFE_HIT;
+}
 static int kz_druid_read(unsigned id,int mode) {
+    if(mode>=KZ_DRUID_TARGET_QUERY && mode<KZ_DRUID_TARGET_QUERY+MAX_CHARACTER)
+        return kz_druid_target_kind(id,(unsigned)(mode-KZ_DRUID_TARGET_QUERY));
     if(!kz_druid_actor(id))return -1;
     if(mode==4)return !kz_item_get(main_character_data[id],KZ_SHAPE_SLOT);
     if(mode==5)return (int)kz_shape_pierce(main_character_data[id][86],127);
@@ -244,11 +290,21 @@ static int kz_druid_can_hit(const unsigned char *a,const unsigned char *b,
     }
     return 1;
 }
-static void kz_druid_damage(unsigned id,unsigned target,unsigned char type,unsigned amount){
+static int kz_druid_damage(unsigned id,unsigned target,unsigned char type,unsigned amount){
+    const int kind=kz_druid_target_kind(id,target);
+    if(!kind || type>=MAX_DAMAGE_TYPE)return 0;
     const unsigned char *a=main_character_data[id], *c=main_character_data[target];
-    const int resistance=(signed char)c[97+type];
-    amount+=kz_shape_pierce(a[86],resistance);
+    if(kind==KZ_DRUID_DAMAGE_HIT){
+        const int resistance=(signed char)c[97+type];
+        amount+=kz_shape_pierce(a[86],resistance);
+    }else amount=0;
+    const unsigned short attacker=global_attacker,spin=global_attack_spin;
+    global_attacker=id;
+    global_attack_spin=(unsigned short)(short)(atan2f(kz_tame_float(c+4)-kz_tame_float(a+4),
+        kz_tame_float(c)-kz_tame_float(a))*(65535.0f/(2.0f*PI)));
     damage_character(target,type,amount,0,a[78]);
+    global_attacker=attacker;global_attack_spin=spin;
+    return 1;
 }
 static void kz_druid_strike(KzDruidInput *s,unsigned id) {
     if(!s->attack)return;
@@ -327,11 +383,9 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
         s->attack=0;
         if(age>contact+4u || !(kz_tame_u16(a+60)&(CHAR_ON_GROUND|CHAR_ON_PLATFORM)))return;
         const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
-        const int previous=global_attacker;
         for(unsigned t=0;t<MAX_CHARACTER;t++){
-            if(!main_character_on[t])continue;
+            if(!kz_druid_target_kind(id,t))continue;
             const unsigned char *c=main_character_data[t];
-            if((c[78]!=TEAM_MONSTER && c[78]!=TEAM_EVIL) || c[78]==a[78] || !c[82])continue;
             const float dx=kz_tame_float(c)-x,dy=kz_tame_float(c+4)-y;
             const float dz=kz_tame_float(c+8)-z;
             if(fabsf(dz)>3.2f)continue;
@@ -345,10 +399,8 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
                 if(room_heightmap_height_slow(roombuffer,x+k*dx,y+k*dy)>z+k*dz+.8f){blocked=1;break;}
             }
             if(blocked)continue;
-            global_attacker=id;
             kz_druid_damage(id,t,swipe?DAMAGE_EDGE:DAMAGE_BASH,kz_shape_damage(form,a[86])+(swipe?KZ_BEAR_SWIPE_BONUS:0u));
         }
-        global_attacker=previous;
         // An impact effect at the contact frame, with no damage script of its own.
         unsigned char *file=swipe?NULL:sdf_find_filetype("KZDBEARF",SDF_FILE_IS_RUN);
         if(file){
@@ -366,15 +418,12 @@ static void kz_druid_strike(KzDruidInput *s,unsigned id) {
         if(!main_character_on[t])continue;
         const unsigned char *c=main_character_data[t];
         float d;
-        if((c[78]!=TEAM_MONSTER && c[78]!=TEAM_EVIL) || c[78]==a[78] || !c[82] || !kz_druid_can_hit(a,c,form,attack,&d) || d>=nearest_sq)continue;
+        if(!kz_druid_target_kind(id,t) || !kz_druid_can_hit(a,c,form,attack,&d) || d>=nearest_sq)continue;
         nearest_sq=d;best=t;
     }
     if(best<MAX_CHARACTER){
-        const int previous=global_attacker;
         s->attack=0; // Each action lands at most once.
-        global_attacker=id;
         kz_druid_damage(id,best,DAMAGE_EDGE,kz_shape_damage(form,a[86])+(attack==2?(form==KZ_WOLF?2u:1u):kz_druid_air_form(form)?2u:0u));
-        global_attacker=previous;
     }
 }
 static int kz_druid_button(unsigned id,int code,unsigned b) {
