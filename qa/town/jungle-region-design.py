@@ -41,6 +41,7 @@ def create_region_room(template,srf,k):
     r.tris=[np.zeros((0,3,2),int)for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
     names=['ELRPATH','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRNAT','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','ELRNAT','','WATER','WATER']
     r.names=[s.encode().ljust(8,b'\0') for s in names];r.flags=[5,43,43,43,1,1,1,5,5,5,1,0,0,34,34,34,35,35,34,5,5,1,0,0,0,35,0,0,0,0,3,7]
+    if style=="grotto":r.names[24]=b'ELRNAT\0\0';r.flags[24]=34 # overhead rock shell is NOHEIGHT, native door stays under it
     B=Edit(r);solid=[];treecounts=[0]*5
     def q(s,p,uv=None,double=False):B.quad(s,p,uv,double)
     def tr(s,p,uv=None):B.tri(s,p,uv or [(0,0),(1,0),(.5,1)])
@@ -241,7 +242,7 @@ def create_region_room(template,srf,k):
             if style=="grotto" and side=="N":
                 boulder(*p,4.5,3.9,10.8,True);boulder(*(p+u*sg*1.8),5.0,4.7,12.6,True)
                 e=tuple(m[:2]+u*sg*2.6-inside*.3)+(12.6,)
-                rod(28,(p[0],p[1],z+8.9),e,2.5,1.9,7)
+                rod(24,(p[0],p[1],z+8.9),e,2.5,1.9,7)
                 continue
             tree(*p,15.2+(j+sg)%3,4.6,1700+k*73+j*11+sg,True,True)
             e=tuple(m[:2]+u*sg*2.4-inside*.3)+(m[2]+13.9,)
@@ -252,7 +253,7 @@ def create_region_room(template,srf,k):
         if style=="grotto" and side=="N":
             # Supported irregular broad crown of the two actual rock jambs, above all player headroom.
             a=tuple(m[:2]-u*3.6-inside*.35)+(m[2]+12.1,);b=tuple(m[:2]+u*3.6-inside*.35)+(m[2]+12.4,)
-            rod(28,a,b,2.12,2.3,7)
+            rod(24,a,b,2.12,2.3,7)
         if style!="grotto" or side!="N":
             canopy(m[0],m[1],m[2]+13.9,5.9,3.8,2.6,2000+k*73+j)
             canopy(m[0]-inside[0]*.63,m[1]-inside[1]*.63,m[2]+10.1,5.9,2.9,2.0,2100+k*70+j)
