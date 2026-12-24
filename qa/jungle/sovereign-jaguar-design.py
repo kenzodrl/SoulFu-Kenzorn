@@ -294,8 +294,8 @@ class Sovereign(Creature):
                 g.ellipse((x-1.6,y-1.6,x+1.6,y+1.6),fill=dark)
         # The foremost rings are already dark nose geometry; only the little
         # central philtrum and short mouth seam remain painted on the skin.
-        g.polygon([(52,81),(56,79),(60,81),(58,87),(54,87)],fill=dark)
-        g.line([(56,84),(56,95)],fill=dark,width=3)
+        
+        g.line([(56,86),(56,94)],fill=(98,65,43),width=1)
         g.line([(42,95),(56,95),(70,95)],fill=(92,61,40),width=1)
         g.line([(42,103),(56,105),(70,103)],fill=(139,102,62),width=2)
         # Fine scar on only one brow, and two very small painted ivory tips.
@@ -416,9 +416,9 @@ def sovereign(variant='B',headstyle='A',wuff_dir=Path('datadir')):
     nose={}
     for i,v in zip(nids,np0):
         t=(v-lo)/(hi-lo)
-        nose[i]=V(((t[0]-.5)*.62,-3.80-t[1]*.28,2.64+t[2]*.24))
+        nose[i]=V(((t[0]-.5)*.59,-3.62-t[1]*.42,2.62+t[2]*.23))
     for k,coords in enumerate(nt):
-        C.tri([nose[int(i)] for i in coords],4,head,(0,-3.92,2.75),False,2 if k==0 else None)
+        C.tri([nose[int(i)] for i in coords],4,head,(0,-3.86,2.73),False,2 if k==0 else None)
     # Two discreet actual upper fangs at the corners of the new oral seam.
     for k in (-1,1):
         C.spike((k*.53,-3.48,2.47),(k*.51,-3.50,2.40),.037,9,head,6)
