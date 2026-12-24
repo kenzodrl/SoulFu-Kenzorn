@@ -103,9 +103,9 @@
       "w": 82,
       "h": 64,
       "description": "deep meandering river, stone bridge, massive steep banks",
-      "sha": "853dd231913e12ac4125fa37214296d97d4132abd456487708654254bfb057f6",
-      "tri": 28297,
-      "vert": 18636,
+      "sha": "baa114721503113300e692ea23652c9fe5448a0e225172509bcec5c3852e94cc",
+      "tri": 28315,
+      "vert": 18667,
       "gate": 3,
       "actors": [
         [
@@ -147,7 +147,7 @@
         0.2578125
       ],
       "edge": "JNGEDG04.DAT",
-      "edge_sha": "0c1cfadd37b66f9bc5c8c09b498c692e08d46792cf89ba1b4f574e255dc129ce",
+      "edge_sha": "f0ddb4d37f60c93ee1a4852046ffe6f4f0c8a51ce16b12ac04e828e2d88c2afc",
       "edge_count": 56,
       "water": 129,
       "relief": [
@@ -181,9 +181,9 @@
       "w": 70,
       "h": 72,
       "description": "ancient drowned court, optional island causeway, genuine lagoon",
-      "sha": "944c73da7db90bdce6b7e555a8786b0929b2325d3304a2b66d10e8bbc013351e",
-      "tri": 25713,
-      "vert": 16920,
+      "sha": "370a607bc33df0a4d36b192282f87729bcda8b1f5e7741c5d73af13088914cf2",
+      "tri": 25725,
+      "vert": 16932,
       "gate": 3,
       "actors": [
         [
@@ -225,7 +225,7 @@
         0.39453125
       ],
       "edge": "JNGEDG05.DAT",
-      "edge_sha": "e07bede07138101a16471e8f111977ca16db4ee8c12bf504c7850d4da87368d7",
+      "edge_sha": "0823ae673c3b5598b654f2aad0b3841e6bb38b542a87f1f4e5391535053e1094",
       "edge_count": 240,
       "water": 186,
       "relief": [
@@ -259,9 +259,9 @@
       "w": 80,
       "h": 58,
       "description": "great fallen trunk as broad walkable bridge over dark ravine",
-      "sha": "b4fe031d6ac825d3f69a86df75a9f91380c5c1cb22d1bad292b61fbfb90f7ba6",
-      "tri": 31313,
-      "vert": 20815,
+      "sha": "6236d73b8ae0ea9fab7a5e305ee6a76b7a933b39d574b0b1e8da5e77ce9f4315",
+      "tri": 31385,
+      "vert": 20887,
       "gate": 2,
       "actors": [
         [
@@ -561,7 +561,7 @@
         "area_after": 5674.554573059082
       },
       "overview": "0,-69,66,0,0,2",
-      "landmark": "-10,-21,18,18,14,5"
+      "landmark": "-6,-17,18,15,10,4"
     },
     {
       "stem": "JUNGLE10",
@@ -571,7 +571,7 @@
       "w": 72,
       "h": 66,
       "description": "asymmetric fallen temple, broad court and raised ruined wings",
-      "sha": "553c4a1c2a23213dfbdcbbd38ebb54ba11d5155ea5752a099823c30212dbee6a",
+      "sha": "97d7e8620f2e1dbb2c28705d6a18dcb787499eb371d53a50a6cd9ec875d58aea",
       "tri": 31408,
       "vert": 21021,
       "gate": 3,
@@ -602,9 +602,9 @@
         ],
         [
           "CSNAKE.RUN",
-          8,
+          3,
           22,
-          0.23828125
+          0.25
         ]
       ],
       "spawns": [
@@ -612,7 +612,7 @@
         0.3203125,
         0.2421875,
         0.37109375,
-        0.23828125
+        0.25
       ],
       "edge": "JNGEDG10.DAT",
       "edge_sha": "580608b45c3699468ff0793e4499bcac771bbb3e458f9612a4fcdd99d7254c59",
@@ -639,7 +639,7 @@
         "area_after": 4998.123481750488
       },
       "overview": "0,-65,61,0,0,2",
-      "landmark": "6,-19,22,17,15,4"
+      "landmark": "1,-15,19,16,16,4"
     },
     {
       "stem": "JUNGLE11",
@@ -649,9 +649,9 @@
       "w": 84,
       "h": 68,
       "description": "two actual branching streams, island and multiple wide crossings",
-      "sha": "07c14e5656c1838d3eacc88d7cd03964c5c8b2d687a11ad30c6a98a2f6334aec",
-      "tri": 28328,
-      "vert": 18483,
+      "sha": "b092f747babb88dcd6a840d3a5dcc2c578034a85f318f5ad566ca806f9bb2b0c",
+      "tri": 28388,
+      "vert": 18543,
       "gate": 3,
       "actors": [
         [
@@ -693,7 +693,7 @@
         0.26171875
       ],
       "edge": "JNGEDG11.DAT",
-      "edge_sha": "f5d26b0d422ea795d39d5130e52ec9066aadbdaeec620491ce9c1eed8d28fbf2",
+      "edge_sha": "f17fa75f0d33fc96af7b9b523af264ef84e1a81714502fc187824a9bf3b4b260",
       "edge_count": 92,
       "water": 170,
       "relief": [
@@ -727,9 +727,9 @@
       "w": 74,
       "h": 76,
       "description": "deep rock cleft with long supported stone traverse",
-      "sha": "71885ea1f04bbcd37a758f1d6b0ed4494fa001c9147a0e6e2d1b4fde994eb107",
-      "tri": 29401,
-      "vert": 19490,
+      "sha": "4af99ec4c6193d9fa51c4245abde9735b49142c9fc8acd93bb5b01b271c044c4",
+      "tri": 29437,
+      "vert": 19526,
       "gate": 3,
       "actors": [
         [
@@ -771,7 +771,7 @@
         0.29296875
       ],
       "edge": "JNGEDG12.DAT",
-      "edge_sha": "0264ee1384834f56a5ec3433a76592a37a19dc8b7749936ca9783bd265ad1055",
+      "edge_sha": "5d4754005924bcc07bd5bf754f309660749146ab450f79a359a5e5be3435993e",
       "edge_count": 60,
       "water": 0,
       "relief": [
@@ -928,9 +928,9 @@
       "w": 66,
       "h": 62,
       "description": "forest narrows organically into rock grotto leading onward",
-      "sha": "77370ea5baa4c6356fc1beb203d69df018e9c9fed158b2ceb421d96bba0dd636",
-      "tri": 25826,
-      "vert": 17272,
+      "sha": "c3c248e89fd93c79fae76f51fd5dcd7cbb43f4352b89713d77ab90ab2f77b1eb",
+      "tri": 25840,
+      "vert": 17286,
       "gate": 2,
       "actors": [],
       "spawns": [],

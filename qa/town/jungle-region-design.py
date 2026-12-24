@@ -7,7 +7,7 @@ import numpy as np
 from jungle_tree_species import paint_tree
 from jungle_architecture_cleanup import clean_architecture
 from jungle_organic_ground import organic_ground
-SPECS=json.loads("[{\"stem\":\"JUNGLE04\",\"title\":\"Jungle Cascade Gorge\",\"w\":82,\"h\":64,\"doors\":{\"W\":[5,9],\"E\":[5,9],\"N\":[2,6]},\"paths\":[[\"W\",[-21,0],[0,0],[21,0],\"E\"],[[-21,0],[-21,16],\"N\"]],\"style\":\"gorge\",\"enemies\":[[-22,-12],[-25,12],[20,-10],[19,14],[-19,24]],\"landmark\":\"deep meandering river, stone bridge, massive steep banks\"},{\"stem\":\"JUNGLE05\",\"title\":\"Jungle Flooded Ruins\",\"w\":70,\"h\":72,\"doors\":{\"S\":[3,7],\"N\":[3,7],\"W\":[5,9]},\"paths\":[[\"S\",[-10,-18],[-10,0],[-12,18],\"N\"],[\"W\",[-22,0],[-10,0]],[[-10,0],[4,0],[15,0]]],\"style\":\"flood\",\"enemies\":[[-20,-17],[-10,-11],[-22,11],[-10,18],[12,-21]],\"landmark\":\"ancient drowned court, optional island causeway, genuine lagoon\"},{\"stem\":\"JUNGLE06\",\"title\":\"Jungle Fallen Giant\",\"w\":80,\"h\":58,\"doors\":{\"W\":[5,9],\"E\":[5,9]},\"paths\":[[\"W\",[-20,-4],[0,-4],[20,-4],\"E\"]],\"style\":\"log\",\"enemies\":[[-23,-13],[-18,3],[-24,16],[22,-13],[21,8]],\"landmark\":\"great fallen trunk as broad walkable bridge over dark ravine\"},{\"stem\":\"JUNGLE07\",\"title\":\"Jungle Rocky Switchbacks\",\"w\":70,\"h\":78,\"doors\":{\"S\":[3,7],\"N\":[7,11],\"E\":[5,9]},\"paths\":[[\"S\",[-17,-20],[-14,-6],[9,1],[17,16],\"N\"],[[9,1],[20,0],\"E\"]],\"style\":\"switch\",\"enemies\":[[-15,-17],[-12,-4],[5,2],[16,13],[24,-7]],\"landmark\":\"winding high trail and steep sculpted rock shoulders\"},{\"stem\":\"JUNGLE08\",\"title\":\"Jungle Sacred Canopy\",\"w\":76,\"h\":68,\"doors\":{\"S\":[5,9],\"N\":[5,9],\"W\":[5,9],\"E\":[5,9]},\"paths\":[[\"S\",[-3,-16],[4,0],[8,17],\"N\"],[\"W\",[-18,0],[4,0],[20,0],\"E\"]],\"style\":\"canopy\",\"enemies\":[[-13,-14],[7,-9],[-19,4],[13,13],[25,-4]],\"landmark\":\"giant buttress-rooted tree and spacious divided clearing\"},{\"stem\":\"JUNGLE09\",\"title\":\"Jungle Root Labyrinth\",\"w\":78,\"h\":70,\"doors\":{\"S\":[5,9],\"N\":[5,9],\"W\":[5,9],\"E\":[5,9]},\"paths\":[[\"S\",[-5,-18],[-12,-6],[0,5],[13,17],\"N\"],[\"W\",[-20,-3],[-12,-6]],[[0,5],[20,5],\"E\"]],\"style\":\"roots\",\"enemies\":[[-11,-17],[-15,-6],[0,4],[17,12],[22,-5]],\"landmark\":\"massive natural root corridors with open combat courts\"},{\"stem\":\"JUNGLE10\",\"title\":\"Jungle Forgotten Court\",\"w\":72,\"h\":66,\"doors\":{\"S\":[5,9],\"N\":[5,9],\"W\":[5,9]},\"paths\":[[\"S\",[0,-16],[0,0],[4,17],\"N\"],[\"W\",[-19,0],[0,0]]],\"style\":\"court\",\"enemies\":[[-13,-14],[6,-12],[-18,5],[8,9],[8,22]],\"landmark\":\"asymmetric fallen temple, broad court and raised ruined wings\"},{\"stem\":\"JUNGLE11\",\"title\":\"Jungle River Fork\",\"w\":84,\"h\":68,\"doors\":{\"W\":[4,8],\"E\":[4,8],\"N\":[5,9]},\"paths\":[[\"W\",[-22,-8],[0,-8],[23,-8],\"E\"],[[23,-8],[22,14],[0,14],[0,23],\"N\"]],\"style\":\"fork\",\"enemies\":[[-24,-13],[-20,13],[24,-11],[22,19],[0,24]],\"landmark\":\"two actual branching streams, island and multiple wide crossings\"},{\"stem\":\"JUNGLE12\",\"title\":\"Jungle Ravine Crossing\",\"w\":74,\"h\":76,\"doors\":{\"S\":[3,7],\"N\":[3,7],\"E\":[5,9]},\"paths\":[[\"S\",[-10,-20],[-10,0],[-10,20],\"N\"],[[-10,-20],[15,-18],[23,0],\"E\"]],\"style\":\"ravine\",\"enemies\":[[-18,-20],[10,-18],[-20,15],[-8,20],[23,-7]],\"landmark\":\"deep rock cleft with long supported stone traverse\"},{\"stem\":\"JUNGBOS0\",\"title\":\"Jungle Withered Root Arena\",\"w\":90,\"h\":84,\"doors\":{\"S\":[5,9],\"N\":[5,9]},\"paths\":[[\"S\",[0,-24],[0,0],[0,23],\"N\"]],\"style\":\"bossroot\",\"enemies\":[],\"landmark\":\"open ancient root arena, giant broken roots and high forest walls\"},{\"stem\":\"JUNGBOS1\",\"title\":\"Jungle Sentinel Courtyard\",\"w\":90,\"h\":82,\"doors\":{\"S\":[5,9],\"N\":[5,9]},\"paths\":[[\"S\",[0,-24],[0,0],[0,24],\"N\"]],\"style\":\"bossstone\",\"enemies\":[],\"landmark\":\"monumental guardian temple and open broad stone arena\"},{\"stem\":\"JUNGSHRN\",\"title\":\"Jungle Compassion Shrine\",\"w\":60,\"h\":56,\"doors\":{\"S\":[5,9],\"N\":[5,9]},\"paths\":[[\"S\",[0,-16],[0,0],[0,17],\"N\"]],\"style\":\"shrine\",\"enemies\":[],\"landmark\":\"peaceful sacred tree, spring, moss shrine and offerings\"},{\"stem\":\"JUNGCAV0\",\"title\":\"Jungle Grotto Passage\",\"w\":66,\"h\":62,\"doors\":{\"S\":[5,9],\"N\":[5,9]},\"paths\":[[\"S\",[-3,-16],[0,0],[3,17],\"N\"]],\"style\":\"grotto\",\"enemies\":[],\"landmark\":\"forest narrows organically into rock grotto leading onward\"}]")
+SPECS=json.loads("[{\"stem\":\"JUNGLE04\",\"title\":\"Jungle Cascade Gorge\",\"w\":82,\"h\":64,\"doors\":{\"W\":[5,9],\"E\":[5,9],\"N\":[2,6]},\"paths\":[[\"W\",[-21,0],[0,0],[21,0],\"E\"],[[-21,0],[-21,16],\"N\"]],\"style\":\"gorge\",\"enemies\":[[-22,-12],[-25,12],[20,-10],[19,14],[-19,24]],\"landmark\":\"deep meandering river, stone bridge, massive steep banks\"},{\"stem\":\"JUNGLE05\",\"title\":\"Jungle Flooded Ruins\",\"w\":70,\"h\":72,\"doors\":{\"S\":[3,7],\"N\":[3,7],\"W\":[5,9]},\"paths\":[[\"S\",[-10,-18],[-10,0],[-12,18],\"N\"],[\"W\",[-22,0],[-10,0]],[[-10,0],[4,0],[15,0]]],\"style\":\"flood\",\"enemies\":[[-20,-17],[-10,-11],[-22,11],[-10,18],[12,-21]],\"landmark\":\"ancient drowned court, optional island causeway, genuine lagoon\"},{\"stem\":\"JUNGLE06\",\"title\":\"Jungle Fallen Giant\",\"w\":80,\"h\":58,\"doors\":{\"W\":[5,9],\"E\":[5,9]},\"paths\":[[\"W\",[-20,-4],[0,-4],[20,-4],\"E\"]],\"style\":\"log\",\"enemies\":[[-23,-13],[-18,3],[-24,16],[22,-13],[21,8]],\"landmark\":\"great fallen trunk as broad walkable bridge over dark ravine\"},{\"stem\":\"JUNGLE07\",\"title\":\"Jungle Rocky Switchbacks\",\"w\":70,\"h\":78,\"doors\":{\"S\":[3,7],\"N\":[7,11],\"E\":[5,9]},\"paths\":[[\"S\",[-17,-20],[-14,-6],[9,1],[17,16],\"N\"],[[9,1],[20,0],\"E\"]],\"style\":\"switch\",\"enemies\":[[-15,-17],[-12,-4],[5,2],[16,13],[24,-7]],\"landmark\":\"winding high trail and steep sculpted rock shoulders\"},{\"stem\":\"JUNGLE08\",\"title\":\"Jungle Sacred Canopy\",\"w\":76,\"h\":68,\"doors\":{\"S\":[5,9],\"N\":[5,9],\"W\":[5,9],\"E\":[5,9]},\"paths\":[[\"S\",[-3,-16],[4,0],[8,17],\"N\"],[\"W\",[-18,0],[4,0],[20,0],\"E\"]],\"style\":\"canopy\",\"enemies\":[[-13,-14],[7,-9],[-19,4],[13,13],[25,-4]],\"landmark\":\"giant buttress-rooted tree and spacious divided clearing\"},{\"stem\":\"JUNGLE09\",\"title\":\"Jungle Root Labyrinth\",\"w\":78,\"h\":70,\"doors\":{\"S\":[5,9],\"N\":[5,9],\"W\":[5,9],\"E\":[5,9]},\"paths\":[[\"S\",[-5,-18],[-12,-6],[0,5],[13,17],\"N\"],[\"W\",[-20,-3],[-12,-6]],[[0,5],[20,5],\"E\"]],\"style\":\"roots\",\"enemies\":[[-11,-17],[-15,-6],[0,4],[17,12],[22,-5]],\"landmark\":\"massive natural root corridors with open combat courts\"},{\"stem\":\"JUNGLE10\",\"title\":\"Jungle Forgotten Court\",\"w\":72,\"h\":66,\"doors\":{\"S\":[5,9],\"N\":[5,9],\"W\":[5,9]},\"paths\":[[\"S\",[0,-16],[0,0],[4,17],\"N\"],[\"W\",[-19,0],[0,0]]],\"style\":\"court\",\"enemies\":[[-13,-14],[6,-12],[-18,5],[8,9],[3,22]],\"landmark\":\"asymmetric fallen temple, broad court and raised ruined wings\"},{\"stem\":\"JUNGLE11\",\"title\":\"Jungle River Fork\",\"w\":84,\"h\":68,\"doors\":{\"W\":[4,8],\"E\":[4,8],\"N\":[5,9]},\"paths\":[[\"W\",[-22,-8],[0,-8],[23,-8],\"E\"],[[23,-8],[22,14],[0,14],[0,23],\"N\"]],\"style\":\"fork\",\"enemies\":[[-24,-13],[-20,13],[24,-11],[22,19],[0,24]],\"landmark\":\"two actual branching streams, island and multiple wide crossings\"},{\"stem\":\"JUNGLE12\",\"title\":\"Jungle Ravine Crossing\",\"w\":74,\"h\":76,\"doors\":{\"S\":[3,7],\"N\":[3,7],\"E\":[5,9]},\"paths\":[[\"S\",[-10,-20],[-10,0],[-10,20],\"N\"],[[-10,-20],[15,-18],[23,0],\"E\"]],\"style\":\"ravine\",\"enemies\":[[-18,-20],[10,-18],[-20,15],[-8,20],[23,-7]],\"landmark\":\"deep rock cleft with long supported stone traverse\"},{\"stem\":\"JUNGBOS0\",\"title\":\"Jungle Withered Root Arena\",\"w\":90,\"h\":84,\"doors\":{\"S\":[5,9],\"N\":[5,9]},\"paths\":[[\"S\",[0,-24],[0,0],[0,23],\"N\"]],\"style\":\"bossroot\",\"enemies\":[],\"landmark\":\"open ancient root arena, giant broken roots and high forest walls\"},{\"stem\":\"JUNGBOS1\",\"title\":\"Jungle Sentinel Courtyard\",\"w\":90,\"h\":82,\"doors\":{\"S\":[5,9],\"N\":[5,9]},\"paths\":[[\"S\",[0,-24],[0,0],[0,24],\"N\"]],\"style\":\"bossstone\",\"enemies\":[],\"landmark\":\"monumental guardian temple and open broad stone arena\"},{\"stem\":\"JUNGSHRN\",\"title\":\"Jungle Compassion Shrine\",\"w\":60,\"h\":56,\"doors\":{\"S\":[5,9],\"N\":[5,9]},\"paths\":[[\"S\",[0,-16],[0,0],[0,17],\"N\"]],\"style\":\"shrine\",\"enemies\":[],\"landmark\":\"peaceful sacred tree, spring, moss shrine and offerings\"},{\"stem\":\"JUNGCAV0\",\"title\":\"Jungle Grotto Passage\",\"w\":66,\"h\":62,\"doors\":{\"S\":[5,9],\"N\":[5,9]},\"paths\":[[\"S\",[-3,-16],[0,0],[3,17],\"N\"]],\"style\":\"grotto\",\"enemies\":[],\"landmark\":\"forest narrows organically into rock grotto leading onward\"}]")
 class Edit:
     def __init__(self,room):
         self.room=room;self.v=list(map(tuple,room.verts));self.uv=list(map(tuple,room.uvs))
@@ -212,20 +212,29 @@ def create_region_room(template,srf,k):
         paint_tree(x,y,g[0]-.06,h,sp,seed,kind,(11,12,13,14,15,16,17),(q,tr,rod,shell,disk,ring),ground,rad,wall,False)
         solid.append((x,y,rad*1.75));return True
     # Full closed forest belt, organically irregular real banks and overlapping canopies.
+    rooted_rim=[];water_rim=[]
     for i,(b,flag,side) in enumerate(chain):
         if flag==5:continue
         a=np.array(chain[i-1][0]);b=np.array(b);d=b[:2]-a[:2];L=np.linalg.norm(d);u=d/L;inside=np.array([-u[1],u[0]]);mid=(a[:2]+b[:2])*.5
         if any(np.linalg.norm(mid-g[0][:2])<8.9 for g in gates):continue
         p=mid+inside*1.15;g=ground(*p)
         if not g or g[0]<-.55:
-            if g and g[0]<water:canopy(mid[0],mid[1],8.6,4.7,4.1,2.5,710+i+k*61)
+            if g and g[0]<water:water_rim.append((mid[0],mid[1],i))
             continue
         if style=="grotto" and p[1]>H*.16:
             boulder(p[0],p[1],3.5+(i%3)*.6,3.2,10.4+(i%4)*.8,True)
             if i%3==0:tree(*p,15.5,4.7,901+i+k*31,True,True)
             continue
-        Ht=13.0+(i*7%6)*.98;tree(p[0],p[1],Ht,4.55+(i%3)*.35,601+i*17+k*63,True,True)
+        Ht=13.0+(i*7%6)*.98
+        if tree(p[0],p[1],Ht,4.55+(i%3)*.35,601+i*17+k*63,True,True):rooted_rim.append((p[0],p[1],g[0],Ht))
         canopy(mid[0]-inside[0]*.4,mid[1]-inside[1]*.4,g[0]+3.7,3.6,3.15,2.4,810+i*19)
+    # Every river-mouth canopy is attached to the nearest actual dry-bank tree; no floating leaf volumes.
+    for x,y,i in water_rim:
+        if not rooted_rim:continue
+        ax,ay,az,ah=min(rooted_rim,key=lambda a:math.hypot(a[0]-x,a[1]-y))
+        if math.hypot(ax-x,ay-y)>14:continue
+        end=(x,y,max(10.0,az+ah*.72));rod(11,(ax,ay,az+ah*.55),end,.49,.13,6)
+        canopy(*end,4.7,4.1,2.5,710+i+k*61)
     for j,(m,u,inside,side) in enumerate(gates):
         for sg in (-1,1):
             p=m[:2]+u*sg*7.6+inside*.85;g=ground(*p);z=g[0] if g else .2
@@ -240,6 +249,10 @@ def create_region_room(template,srf,k):
             c=m[:2]+u*sg*6.6-inside*.55
             canopy(c[0],c[1],m[2]+7.0,2.15,1.75,1.5,1800+k*74+j*11+sg)
             canopy(c[0]+u[0]*sg*.3,c[1]+u[1]*sg*.3,m[2]+4.0,2.0,1.65,1.4,1900+k*71+j*11+sg)
+        if style=="grotto" and side=="N":
+            # Supported irregular broad crown of the two actual rock jambs, above all player headroom.
+            a=tuple(m[:2]-u*3.6-inside*.35)+(m[2]+12.1,);b=tuple(m[:2]+u*3.6-inside*.35)+(m[2]+12.4,)
+            rod(28,a,b,2.12,2.3,7)
         if style!="grotto" or side!="N":
             canopy(m[0],m[1],m[2]+13.9,5.9,3.8,2.6,2000+k*73+j)
             canopy(m[0]-inside[0]*.63,m[1]-inside[1]*.63,m[2]+10.1,5.9,2.9,2.0,2100+k*70+j)
@@ -332,10 +345,7 @@ def create_region_room(template,srf,k):
         for x,y,rx,ry,h in [(-13,19,4.7,3.7,6.4),(15,21,4.5,3.8,7.5),(16,-17,4.4,3.9,6.3),(-24,-16,3.9,3.6,5.6)]:boulder(x,y,rx,ry,h)
         # Rugged source end with falling-stream-like stone ledges around the submerged gorge.
         for x,y in [(-11,26),(10,27),(-10,-25),(11,-25)]:boulder(x,y,4.0,3.0,6.0)
-        # Recessed vertical spring cascade at the cliff shoulder, real water below.
-        at=ground(7,26)
-        if at:
-            zz=max(3.0,at[0]+2);q(20,[(4.5,25.8,water+.06),(8.3,25.8,water+.06),(8.0,27.1,zz),(5,27.1,zz)])
+        # Actual shaded river source; avoid a fictitious static waterfall billboard.
     elif style=="flood":
         # Dry western causeway, separate island ruin across actual lagoon.
         platform(15,0,11,9,1.45,-3.5);bridge((-10,0),(9.5,0),7.4,z_end=1.45)

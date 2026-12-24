@@ -60,12 +60,12 @@ def area_number(source, name):
 
 def orders(source, name, stem, views, group=0, ticks=TICKS, doors='all'):
     use = roomworld.context(source, name)
-    # Intended exterior for the standalone city. It has no campaign link yet.
-    if name in ("ELFTWN0.SRF", "JUNGLE00.SRF", "JUNGLE01.SRF", "JUNGLE02.SRF", "JUNGLE03.SRF"):
+    # Intended exterior for the eighteen standalone native jungle rooms; no campaign links.
+    if name in ("ELFTWN0.SRF", "JUNGLE00.SRF", "JUNGLE01.SRF", "JUNGLE02.SRF", "JUNGLE03.SRF", "JUNGLE04.SRF", "JUNGLE05.SRF", "JUNGLE06.SRF", "JUNGLE07.SRF", "JUNGLE08.SRF", "JUNGLE09.SRF", "JUNGLE10.SRF", "JUNGLE11.SRF", "JUNGLE12.SRF", "JUNGBOS0.SRF", "JUNGBOS1.SRF", "JUNGSHRN.SRF", "JUNGCAV0.SRF"):
         use = dict(use, outside=True)
     area = area_number(source, name)
     flags = FOUND | (OUTSIDE | TOWN if use['outside'] else 0)
-    if name in ('JUNGLE00.SRF','JUNGLE01.SRF','JUNGLE02.SRF','JUNGLE03.SRF'):
+    if name in ("JUNGLE00.SRF", "JUNGLE01.SRF", "JUNGLE02.SRF", "JUNGLE03.SRF", "JUNGLE04.SRF", "JUNGLE05.SRF", "JUNGLE06.SRF", "JUNGLE07.SRF", "JUNGLE08.SRF", "JUNGLE09.SRF", "JUNGLE10.SRF", "JUNGLE11.SRF", "JUNGLE12.SRF", "JUNGBOS0.SRF", "JUNGBOS1.SRF", "JUNGSHRN.SRF", "JUNGCAV0.SRF"):
         flags = FOUND | OUTSIDE  # independent encounter, not a town
     out = [f'room {name[:-4]} {use["wall_set"][:-4]} {use["rotation"]} '
            f'{group} {SEED} {flags} {area} {int(area > 0)} {doors}',
