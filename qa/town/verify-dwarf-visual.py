@@ -5,9 +5,9 @@ from sfpipe import sdf,srf
 
 s=sdf.open_source(sys.argv[1])
 raw=s.read("MINESTN0.SRF")
-assert hashlib.sha256(raw).hexdigest()=="73bf399985e4d1b32ea0655170e48b247de6397ac2b435bebb050fd114e72808"
+assert hashlib.sha256(raw).hexdigest()=="7729798bdabbb360ea107b8f921813c26a865c8f0bf2d330c93f6fa4996d7b66"
 r=srf.decode(raw,"MINESTN0.SRF")
-assert r.triangles()==26964 and len(r.verts)==11867
+assert r.triangles()==27227 and len(r.verts)==12031
 assert r.walls==[(14,0),(15,5),(2,0),(6,0),(11,0),(10,0),(7,0),(3,0),(13,0),(12,5),(0,0),(4,0),(8,0),(9,0),(5,0),(1,0)]
 assert r.head==bytes.fromhex("ff01530002040b0c")
 assert len(r.groups)==1 and len(r.groups[0])==36
@@ -44,5 +44,12 @@ textures['DWFROCK.JPG']='7b6200245fc71c1e649824732c7159ed8ed88d3b4160f48b3a9bedd
 textures['DWFGRND.JPG']='883d849b0afef64ad534151fd3d913b992acec642d689228cdffb9cc8872797c'
 assert r.names[1].rstrip(b'\0')==b"DWFROCK" and r.names[3].rstrip(b'\0')==b"DWFROCK"
 textures['DWFHEWN.JPG']='767ba814f989eb47af284f5746e205a5aae4ceff42738424977c9962db47b550'
+textures['DWFCOUR.JPG']='8b448f30ab49114e21ae4103047070f96b4df59c6b9923105136e20423da45a1'
+assert r.names[10].rstrip(b'\0')==b"DWFCOUR"
+# Paving surfaces rest on native dry city. 146 upper yard triangles
+# and 11 original central dais triangles form one stone field.
+paving=r.verts[r.tris[10][:,:,0]]/256.
+assert len(paving)==157 and abs(float(paving[:146,:,2].max())-(-14.55859375+.285))<.004
+assert len(r.tris[7])==4152
 for name,h in textures.items():assert hashlib.sha256(s.read(name)).hexdigest()==h,name
 print(json.dumps(dict(room="MINESTN0",triangles=r.triangles(),vertices=len(r.verts),original_interactives=8,original_stalagmites=10,original_native_floor_rail_bridge_moat_slots="exact",residents=10,visual_only=True,no_gameplay_or_siege_mission=True),indent=2))

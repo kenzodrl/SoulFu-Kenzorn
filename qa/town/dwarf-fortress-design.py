@@ -48,7 +48,7 @@ def design(room,srf):
     for slot,name in ((1,"DWFROCK"),(2,"MPCP08D"),(3,"DWFROCK")):
         mat(slot,name,old.flags[slot])
     for slot,name,flag in ((STONE,"DWFSTON",0),(CAP,"DWFCAP",0),(DARK,"DWFDARK",0),
-        (TRIM,"DWFTRIM",3),(PAVE,"DWFFLOR",1),(BLACK,"DWFBLCK",3),
+        (TRIM,"DWFTRIM",3),(PAVE,"DWFCOUR",1),(BLACK,"DWFBLCK",3),
         (SIGN,"DWFSIGN",3),(GLOW,"DWFLAMP",3),(BRONZE,"DWFBRNZ",0),(IRON,"DWFIRON",0),
         (21,"DWFSTON",0),(25,"DWFWOOD",2),(26,"DWFIRON",0),(27,"DWFBRNZ",0)):
         mat(slot,name,flag)
@@ -467,11 +467,113 @@ def design(room,srf):
     stair(-24.1,-20.7,-24.,-13.1,7.,18,True,7.)
     world(-26.4,-13.1,-20.7,-11.8,0,14.,STONE,CAP)
     world(-24.1,-25.2,-16.7,-24.95,7.,7.8,DARK,CAP)
-    # Low native courtyard paving collars; avoid changing the rail mesh
-    # or original chest plinth. Floor slot 0 remains byte-identical.
-    for x0,y0,x1,y1 in [(-23,-24,-8,24),(22,-24,28,25),(-7,-31,1.0,-9),(-7,10,0.0,30)]:
-        p=[W.P(x0,y0,.035),W.P(x1,y0,.035),W.P(x1,y1,.035),W.P(x0,y1,.035)]
-        uvquad(PAVE,p,[(x/10,y/10) for x,y,z in p])
+    # One continuous worked-stone courtyard throughout the interior
+    # of the fortress. The native ground and rail collision geometry
+    # are byte-identical below; the visual paving has a slight height
+    # (+0.285 native units), with a shallow stone bevel to the exact
+    # original railway bed (+0.203125). Nothing intrudes on the rails.
+    PAVE_Z=.285
+    RAIL_Z=.203125
+    BORDER=.70
+    def area2(poly):
+        return float(sum(np.cross(np.asarray(a),np.asarray(b)) for a,b in zip(poly,poly[1:]+poly[:1])))
+    def ccw(poly):
+        poly=[np.asarray(p,dtype=float) for p in poly]
+        return poly if area2(poly)>0 else poly[::-1]
+    def clean(poly):
+        result=[]
+        for p in poly:
+            if not result or np.linalg.norm(p-result[-1])>.00001:result.append(p)
+        if len(result)>1 and np.linalg.norm(result[0]-result[-1])<.00001:result.pop()
+        return result if len(result)>=3 and abs(area2(result))>.00002 else []
+    def halfplane(poly,a,b,inside=True):
+        if not poly:return []
+        e=np.asarray(b)-a
+        def sd(p):return float(e[0]*(p[1]-a[1])-e[1]*(p[0]-a[0]))*(1 if inside else -1)
+        out=[]
+        for p,q in zip(poly,poly[1:]+poly[:1]):
+            vp,vq=sd(p),sd(q);pin=vp>=-1.e-7;qin=vq>=-1.e-7
+            if pin:out.append(p)
+            if pin!=qin:
+                t=vp/(vp-vq)
+                out.append(p+(q-p)*t)
+        return clean(out)
+    def intersect(poly,clip):
+        remaining=poly
+        for a,b in zip(clip,clip[1:]+clip[:1]):
+            remaining=halfplane(remaining,a,b,True)
+            if not remaining:break
+        return remaining
+    def difference(poly,clip):
+        # Subtract one convex bed segment by decomposing the
+        # surrounding part into convex fragments; the fragments
+        # meet at identical boundaries and need no overlay patches.
+        remaining=poly;out=[]
+        for a,b in zip(clip,clip[1:]+clip[:1]):
+            q=halfplane(remaining,a,b,False)
+            if q:out.append(q)
+            remaining=halfplane(remaining,a,b,True)
+            if not remaining:break
+        return out
+    # Native rail shoulders, taken directly from room vertices rather
+    # than an approximated path. Both sides widen horizontally by the
+    # same width, following the original curving centre alignment.
+    rails_l=old.verts[np.arange(24,135,10),:2]/256.
+    rails_r=old.verts[np.arange(25,136,10),:2]/256.
+    normal=rails_r-rails_l;normal/=np.linalg.norm(normal,axis=1)[:,None]
+    edge_l=rails_l-normal*BORDER;edge_r=rails_r+normal*BORDER
+    railcorr=[ccw([edge_l[k],edge_r[k],edge_r[k+1],edge_l[k+1]]) for k in range(len(rails_l)-1)]
+    dry_id={int(i) for i in np.arange(195,289,3)}
+    def supported_xy(index):
+        p=old.verts[index,:2]/256.
+        if int(index) in dry_id:
+            delta=center-p
+            return p+delta/np.linalg.norm(delta)*.025
+        return p
+    def paver_uv(p):return (.083*p[0]+.018*p[1],.084*p[1]-.017*p[0])
+    def pave_poly(poly,z,slot=PAVE):
+        if not poly:return
+        p=[(float(q[0]),float(q[1]),float(z(q) if callable(z) else z))for q in poly]
+        for k in range(1,len(p)-1):
+            ids=(0,k,k+1);B.tri(slot,[p[i] for i in ids],[paver_uv(p[i]) for i in ids])
+    # The exact native dry inner mesh (not the external dry ring nor
+    # the lava) provides all support. Hairline seams between original
+    # triangles are avoided because neighbouring vertices coincide.
+    yard=[]
+    for tri in old.tris[0][49:81]:
+        q=ccw([supported_xy(int(j))for j in tri[:,0]]);yard.append(q)
+        parts=[q]
+        for c in railcorr:
+            nxt=[]
+            for p in parts:
+                if not intersect(p,c):nxt.append(p)
+                else:nxt.extend(difference(p,c))
+            parts=nxt
+        for p in parts:pave_poly(p,FLOOR+PAVE_Z)
+    # The rail bed remains fully visible at original elevation.
+    # A continuous stone bevel borders it on both sides; the bevel
+    # connects to the pavement rather than isolated sidewalk strips.
+    for inner,outer in ((rails_l,edge_l),(rails_r,edge_r)):
+        for k in range(len(inner)-1):
+            a,b=inner[k],inner[k+1]
+            aa,bb=outer[k],outer[k+1]
+            q=ccw([a,b,bb,aa]);v=b-a;den=float(np.linalg.norm(v))
+            n=(aa-a+bb-b)*.5
+            def edge_height(p):
+                d=abs(float(v[0]*(p[1]-a[1])-v[1]*(p[0]-a[0])))/den
+                # Small subtle change in level, no vertical step or
+                # added obstacle near the original rail corridor.
+                f=min(1.,max(0.,d/BORDER))
+                return FLOOR+RAIL_Z+(PAVE_Z-RAIL_Z)*f
+            for y in yard:
+                clip=intersect(q,y)
+                if clip:pave_poly(clip,edge_height,CAP)
+    # Continue the same paved stone material across the original
+    # elevated central platform without moving chests or respawn.
+    for tri in old.tris[0][81:]:
+        p=old.verts[tri[:,0]]/256.
+        B.tri(PAVE,[tuple(q+np.array((0,0,.018)))for q in p],
+              [paver_uv(q)for q in p])
     # Workshop props: wide low stone anvil and ingot table, carved ore
     # bins and coal pile. They live off rail and don't masquerade as
     # loot-enabled chests. Original four CCHEST records untouched.
@@ -844,6 +946,7 @@ def materials():
         o.line([(x+16,32),(x+31,17),(x+46,32),(x+31,47),(x+16,32)],fill=(106,83,47),width=3)
         o.rectangle((x+25,26,x+37,38),outline=(223,180,96),width=3)
     t["DWFENGR.JPG"]=jpg(ornament)
+    t["DWFCOUR.JPG"]=tint("MPFL09A.JPG",(26,29,34),(171,167,154),(99,104,105))
     for name,is_ground in (("DWFROCK",False),("DWFGRND",True)):
         im=varied_rock(lambda n:img(n+".JPG"),is_ground)
         buf=io.BytesIO();im.save(buf,"JPEG",quality=94,subsampling=0)
