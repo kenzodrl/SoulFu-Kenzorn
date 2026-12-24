@@ -355,9 +355,9 @@ def make_layout(room,srf):
         v=P(wall_radius(t),t,0.0);angles.append(t);poly.append(v[:2])
         newwalls.append((B.vi(v),flag))
     room.walls=newwalls
-    # Exact existing linked entrance midpoint, not an arbitrary road angle.
+    # Engine room_find_wall_center uses previous wall vertex to current flag vertex.
     dooridx=next(i for i,w in enumerate(before.walls) if w[1]&15>=3)
-    door_mid=(np.asarray(poly[dooridx])+np.asarray(poly[(dooridx+1)%len(poly)]))*.5
+    door_mid=(np.asarray(poly[(dooridx-1)%len(poly)])+np.asarray(poly[dooridx]))*.5
     arrival=math.atan2(door_mid[1],door_mid[0])
     city_delta=arrival+math.pi/2
     secondary=arrival-math.pi/2
@@ -1079,7 +1079,7 @@ def make_layout(room,srf):
     # Visible stone/copper gateway approach at the original linked passage;
     # keep its clear path and all building footprints off the road.
     dooridx=next(i for i,w in enumerate(before.walls) if w[1]&15>=3)
-    a=np.asarray(poly[dooridx]);b=np.asarray(poly[(dooridx+1)%len(poly)])
+    a=np.asarray(poly[(dooridx-1)%len(poly)]);b=np.asarray(poly[dooridx])
     mid=(a+b)/2;t=math.atan2(mid[1],mid[0]);F=frame_at(0,0,math.cos(t),math.sin(t),0)
     rb=road_out(t)+.2;re=np.linalg.norm(mid)-.70
     tiled_rect(F,-3.6,rb,3.6,re,.32,12,step=2.9,z2=.075)
