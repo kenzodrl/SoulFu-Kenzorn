@@ -43,7 +43,7 @@ until state:0 = 0
 wait 60
 gnomestart
 wait 60
-expect npcs:CGNWORK = 5
+expect npcs:CGNWORK = 11
 expect npcs:CKART = 4
 let city room
 expect npc:CGNWORK+204 = 3
@@ -60,7 +60,7 @@ expect room != $city
 enter 0 $city
 wait 60
 expect room = $city
-expect npcs:CGNWORK = 5
+expect npcs:CGNWORK = 11
 expect npcs:CKART = 4
 shot gnome-entry
 pass actual linked Gnome exit and return doors

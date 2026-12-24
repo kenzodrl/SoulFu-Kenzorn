@@ -54,6 +54,12 @@ int ModelSetup()
     hat = "FILE:KZDOWSER.RDY"
   if(role == 4)
     hat = "FILE:KZMONO.RDY"
+  if(role == 5)
+    hat = "FILE:KZSMITH.RDY"
+  if(role == 6)
+    hat = "FILE:KZDOWSER.RDY"
+  if(role == 7)
+    hat = "FILE:KZMONO.RDY"
   ModelAssign(self+MODEL_HAIR_FILE, hat)
   ModelAssign(self+MODEL_HAIR_TEX0, "FILE:DSTEEL.RGB")
   ModelAssign(self+MODEL_HAIR_TEX1, "FILE:GOLD.RGB")
@@ -113,6 +119,12 @@ int GetName()
     StringAppend(NAME_STRING, "Artificer", 64)
   if(role == 4)
     StringAppend(NAME_STRING, "Pit mechanic", 64)
+  if(role == 5)
+    StringAppend(NAME_STRING, "Gearwright", 64)
+  if(role == 6)
+    StringAppend(NAME_STRING, "Pipe fitter", 64)
+  if(role == 7)
+    StringAppend(NAME_STRING, "Machinist", 64)
   return TRUE
 
 int Setup()
@@ -142,5 +154,17 @@ int Setup()
     KZNPC.Page(self, "Pit mechanic")
     KZNPC.Say(self, "The track is clear!")
     KZNPC.Say(self, "Our karts are ready to race.")
+  if(role == 5)
+    KZNPC.Page(self, "Gearwright")
+    KZNPC.Say(self, "A good gear keeps the whole")
+    KZNPC.Say(self, "workshop moving.")
+  if(role == 6)
+    KZNPC.Page(self, "Pipe fitter")
+    KZNPC.Say(self, "The old pipes run between")
+    KZNPC.Say(self, "the workshops and terraces.")
+  if(role == 7)
+    KZNPC.Page(self, "Machinist")
+    KZNPC.Say(self, "Every building has its own")
+    KZNPC.Say(self, "little invention.")
   after = 255
   return TRUE

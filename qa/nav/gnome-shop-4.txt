@@ -43,7 +43,7 @@ until state:0 = 0
 wait 60
 gnomestart
 wait 60
-expect npcs:CGNWORK = 5
+expect npcs:CGNWORK = 11
 expect npcs:CKART = 4
 let city room
 set bag:0 0

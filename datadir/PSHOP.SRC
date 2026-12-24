@@ -242,11 +242,18 @@ SetupShopInventory(int wstatus_data, int shop_type)
      
 //-----------------------------------------------------------------------
 // The rebuilt town has genuine front doors and service signs. Its six
-// ground-level markers only activate the shop near those entrances; rooms
-// elsewhere keep the original elevated shop and roof collision behavior.
+// ground-level markers only activate the shop near those entrances; the
+// connected Gnome borough uses the same door behavior, and all other rooms
+// keep the original elevated shop and roof collision behavior.
 int TownDoorMarker(int kind)
-  if(MAPGEN.GetCurrentRoom() == 0)
+  int room
+  room = MAPGEN.GetCurrentRoom()
+  if(room == 0)
     if(kind < 4 || kind == SHOP_TYPE_SQUIRE || kind == SHOP_TYPE_PET)
+      return TRUE
+  // Only the four real Gnome town counters are ground-level doors.
+  if(kind >= SHOP_TYPE_GNOME_GENERAL && kind <= SHOP_TYPE_GNOME_MAGIC)
+    if(SystemGet(SYS_MAPROOM, room, MAP_ROOM_SRF) == "FILE:CAVESTN0.SRF")
       return TRUE
   return FALSE
 

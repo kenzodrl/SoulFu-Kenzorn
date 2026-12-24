@@ -99,6 +99,11 @@ static int sf_npc_term(const char *t, int *out) {
         *out=!c ? -1 : plus ? c[atoi(plus+1)] : 1;
         return 1;
     }
+    if(!strcmp(t,"gnomez")) {
+        float at[3];unsigned char *h=qa_nav_hero(0);
+        if(!h) {*out=-9999;return 1;}
+        memcpy(at,h,12);*out=(int)(at[2]*100.f);return 1;
+    }
     if(!strcmp(t,"chars")) {
         *out=0;
         for(int i=0;i<MAX_CHARACTER;i++) *out+=main_character_on[i]!=0;
@@ -254,6 +259,58 @@ static int sf_npc_word(const char *word, const char *rest) {
         fprintf(qa_nav_log,"PASS actual generated Gnome town checkpoint room=%d\n",dst);
         return 1;
     }
+    if(!strcmp(word,"gnomegrade") || !strcmp(word,"gnomewalkstart")) {
+        unsigned char *hero=qa_nav_hero(0);if(!hero) qa_nav_fail("missing Gnome visitor",rest);
+        float a=kz_word(map_room_data[map_current_room]+8)*6.2831853f/65536.f;
+        const float c=cosf(a),s=sinf(a);
+        if(!strcmp(word,"gnomewalkstart")) {
+            float at[3]={13.0f*s,-13.0f*c,0.f};
+            at[2]=room_heightmap_height_slow(roombuffer,at[0],at[1]);
+            memcpy(hero,at,12);memcpy(hero+12,at,8);memset(hero+24,0,12);
+            camera_rotation_xy[X]=(unsigned short)(int)((3.14159265f-a)*65536.f/6.2831853f);
+            camera_rotation_add_xy[X]=0;
+            fprintf(qa_nav_log,"Gnome ascent start %.2f %.2f floor %.2f yaw %u\n",at[0],at[1],at[2],camera_rotation_xy[X]);
+            return 1;
+        }
+        for(int j=0;j<19;j++) {
+            float y=-9.f+j,x=0.f;
+            for(int i=-1;i<=1;i++) {
+                x=4.4f*i;
+                float h=room_heightmap_height_slow(roombuffer,c*x-s*y,s*x+c*y);
+                float expect=2.88f+(8.32f-2.88f)*(y+10.f)/20.f;
+                if(fabsf(h-expect)>.40f) qa_nav_fail("native terrace ramp interrupted",rest);
+            }
+        }
+        // Two actual elevations and broad south/main promenade.
+        float samples[][3]={{0,-41,2.8},{0,14,8.3},{-12,18,8.3},{12,18,8.3},{0,84,4.2}};
+        for(int i=0;i<4;i++) {
+            float x=samples[i][0],y=samples[i][1],h=room_heightmap_height_slow(roombuffer,c*x-s*y,s*x+c*y);
+            if(fabsf(h-samples[i][2])>.55f) qa_nav_fail("native civic terrace height mismatch",rest);
+        }
+        fprintf(qa_nav_log,"PASS actual rotated native lower/upper terrace surfaces and 57 ramp floor samples\n");
+        return 1;
+    }
+    if(!strcmp(word,"gnomekartstage")) {
+        unsigned char *hero=qa_nav_hero(0),*kart=sf_npc_find("CKART");
+        if(!hero || !kart) qa_nav_fail("original Gnome kart absent",rest);
+        float at[3],f[2],vel[3]={0.f,0.f,-.08f};
+        memcpy(at,kart,12);memcpy(f,kart+120,8);
+        at[2]+=kart[175]+.17f;memcpy(hero,at,12);memcpy(hero+12,at,8);memcpy(hero+24,vel,12);
+        camera_rotation_xy[X]=(unsigned short)(int)(atan2f(-f[0],-f[1])*65536.f/6.2831853f);
+        camera_rotation_add_xy[X]=0;
+        fprintf(qa_nav_log,"Staged hero above original real kart (native falling collision mounts naturally)\n");
+        return 1;
+    }
+    if(!strcmp(word,"gnomekartcheck")) {
+        unsigned char *hero=qa_nav_hero(0);if(!hero) qa_nav_fail("no kart rider",rest);
+        unsigned short m=kz_word(hero+164);unsigned char *entry=sdf_find_filetype("CKART",SDF_FILE_IS_RUN);
+        if(m>=MAX_CHARACTER || !main_character_on[m] || !entry || main_character_script_start[m]!=sdf_index_get_data(entry))qa_nav_fail("actual native kart mount missing",rest);
+        float at[3];memcpy(at,main_character_data[m],12);
+        const float h=room_heightmap_height_slow(roombuffer,at[0],at[1]);
+        if(fabsf(at[2]-.30f)>1.15f || fabsf(h-.30f)>.23f)qa_nav_fail("kart off native road surface",rest);
+        fprintf(qa_nav_log,"PASS riding actual original kart on continuous native track, floor %.3f cart z %.3f camera %.1f\n",h,at[2],camera_distance);
+        return 1;
+    }
     if(!strcmp(word,"gnomeshop")) {
         int kind=0,found=0;
         if(sscanf(rest,"%d %d",&p,&kind)!=2 || kind<4 || kind>7 || !qa_nav_hero(p))
@@ -265,8 +322,8 @@ static int sf_npc_word(const char *word, const char *rest) {
             float at[3];memcpy(at,main_particle_data[i],12);
             const float marker=at[2];
             at[2]=room_heightmap_height_slow(roombuffer,at[0],at[1]);
-            if(at[2]<room_water_level || marker-at[2]<2.5f || marker-at[2]>9.f)
-                qa_nav_fail("Gnome shop threshold not dry walkable native floor",rest);
+            if(at[2]<room_water_level || fabsf(marker-at[2])>.45f)
+                qa_nav_fail("Gnome ground-level shop doorway not dry walkable native floor",rest);
             memcpy(hero,at,12);memcpy(hero+12,at,8);memset(hero+24,0,12);
             fprintf(qa_nav_log,"PASS Gnome shop %d native doorway marker %.2f %.2f floor=%.2f marker=%.2f\n",kind,at[0],at[1],at[2],marker);
             found++;
