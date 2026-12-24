@@ -1,4 +1,5 @@
 import math,random,copy
+from jungle_tree_species import paint_tree
 import numpy as np
 import copy,math
 import numpy as np
@@ -38,7 +39,7 @@ def encounter(template,srf,k):
     # Native WALLSET0 passage geometry uses first seven slots; all are the approved stone materials.
     names=['ELRPATH','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRROCK','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
     r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,43,43,43,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,35,0,0,0,0,3,7]
-    B=Edit(r);rng=random.Random(721+k*73)
+    B=Edit(r);rng=random.Random(721+k*73);species_counts=[0]*5
     def q(s,p,uv=None,double=False):B.quad(s,p,uv,double)
     def tr(s,p,uv=None):B.tri(s,p,uv or [(0,0),(1,0),(.5,1)])
     def floor(s,p,scale=3.5):
@@ -211,6 +212,12 @@ def encounter(template,srf,k):
         canopy(x+lx,y+ly,z+h*.87,3.3+gen.uniform(0,.9),3.0+gen.uniform(0,.7),2.2+gen.uniform(0,.9),seed+1)
         a1=(x+lx*.3,y+ly*.3,z+h*.63);b1=(x+lx+gen.uniform(-1.4,1.4),y+ly+gen.uniform(-1.2,1.2),z+h*.91)
         rod(11,a1,b1,rad*.32,rad*.10,6)
+    classic_portal_tree=boundary_tree
+    def boundary_tree(x,y,z,h,rad,seed,portal_dir=None):
+        if portal_dir is not None:return classic_portal_tree(x,y,z,h,rad,seed,portal_dir)
+        kind=seed%5;species_counts[kind]+=1
+        # Same physical foot and clearance as original; only species-specific trunk/crown geometry varies.
+        paint_tree(x,y,z,h,3.75+(.16*(seed%4)),seed,kind,(11,12,13,14,15,16,17),(q,tr,rod,shell,disk,ring),ground,rad,True,False)
     # Dense irregular leafbanks and overlapping crowns close every non-gate boundary.
     for i,(end,flag,side) in enumerate(chain):
         if flag==5:continue
@@ -267,6 +274,14 @@ def encounter(template,srf,k):
             mid=((p[2][0]+xx)*.5,(p[2][1]+yy)*.5,zz-h*.13)
             rod(11,p[2],mid,rad*.28,rad*.18,6);rod(11,mid,(xx,yy,zz),rad*.18,rad*.07,6);canopy(xx,yy,zz,spread*.61,spread*.52,spread*.30,seed+i)
         canopy(x+lx,y+ly,z+h*.93,spread*.74,spread*.66,spread*.31,seed+8)
+        return True
+    classic_interior_tree=tree
+    def tree(x,y,h,spread,seed):
+        rad=h*.10
+        if not clear(x,y,rad*2.15):return
+        z=ground(x,y)[0]-.07
+        kind=seed%5;species_counts[kind]+=1
+        paint_tree(x,y,z,h,spread,seed,kind,(11,12,13,14,15,16,17),(q,tr,rod,shell,disk,ring),ground,rad,False,False)
         return True
     def fern(x,y,sc,seed,z=None):
         if z is None:
@@ -552,6 +567,7 @@ def encounter(template,srf,k):
     r=B.finish()
     for s,t in enumerate(r.tris):
         if not len(t) and s>6:r.names[s]=b'\0'*8;r.flags[s]=0
+    r._species_counts=species_counts
     assert 2<=len(gate_indices)<=4 and len(r.walls)<128 and r.triangles()<50000 and len(r.verts)<40000
     return r,gate_indices
 
@@ -559,7 +575,8 @@ if __name__=="__main__":
     import argparse
     from pathlib import Path
     from sfpipe import srf
+    from jungle_stone_edges import masonry_edges,encode_edges
     p=argparse.ArgumentParser();p.add_argument("template",type=Path);p.add_argument("out",type=Path);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     base=srf.decode(a.template.read_bytes(),str(a.template))
     for k,entry in enumerate(ROOMS):
-        room,gate=encounter(base,srf,k);(a.out/(entry[0]+".SRF")).write_bytes(srf.encode(room))
+        room,gate=encounter(base,srf,k);(a.out/(entry[0]+".SRF")).write_bytes(srf.encode(room));(a.out/("ELREDGE"+str(k+1)+".DAT")).write_bytes(encode_edges(masonry_edges(room)))

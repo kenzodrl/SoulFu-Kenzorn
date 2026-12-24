@@ -7062,6 +7062,60 @@ void room_draw_srf(float x, float y, float z, unsigned char* data, unsigned char
 //-----------------------------------------------------------------------------------------------
 #include "kz_light.h"
 #include "kz_stone.h"
+// Native, depth-tested masonry crease accents for the five jungle rooms only.
+// Authored DAT pairs index real SRF vertices; no extra triangles, collisions or per-frame mesh search.
+// The room outline preference remains the single gate to this visual pass.
+static void kz_jungle_masonry_edges(unsigned char *data, unsigned char *vertex_data)
+{
+    const char *name = NULL;
+    unsigned char *index, *edges, *v;
+    unsigned int bytes, count, i, j, id;
+    unsigned short total;
+    float x, y, z, dx, dy, dz, inv;
+    if(memcmp(data, "The Verdant Ruins", sizeof("The Verdant Ruins")) == 0) name="ELREDGE0";
+    else if(memcmp(data, "Jungle Canopy Path", sizeof("Jungle Canopy Path")) == 0) name="ELREDGE1";
+    else if(memcmp(data, "Jungle Broken Terraces", sizeof("Jungle Broken Terraces")) == 0) name="ELREDGE2";
+    else if(memcmp(data, "Jungle River Crossing", sizeof("Jungle River Crossing")) == 0) name="ELREDGE3";
+    else if(memcmp(data, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0) name="ELREDGE4";
+    if(!name) return;
+    index=sdf_find_filetype((char*)name,SDF_FILE_IS_DAT);
+    if(!index) return;
+    bytes=sdf_read_unsigned_int(index+4)&0x00FFFFFF;
+    edges=sdf_index_get_data(index);
+    if(!edges || bytes<2) return;
+    count=sdf_read_unsigned_short(edges);
+    if(count>12000 || bytes!=(2+count*4)) return;
+    total=*((unsigned short*)(vertex_data-2));
+    display_texture_off();
+    display_shade_off();
+    display_blend_off();
+    display_zbuffer_on();
+    display_zbuffer_write_off();
+    display_color(black);
+    // Stroke width is modest and independent of the existing staircase/tree silhouette shell.
+    display_line_size(screen_x>1500 ? 4.6f : 3.2f);
+    display_start_line();
+    for(i=0;i<count;i++)
+    {
+        unsigned int a=sdf_read_unsigned_short(edges+2+i*4);
+        unsigned int b=sdf_read_unsigned_short(edges+4+i*4);
+        if(a>=total || b>=total) continue;
+        for(j=0;j<2;j++)
+        {
+            id=j ? b : a;
+            v=vertex_data+id*26;
+            x=*((float*)v); y=*((float*)(v+4)); z=*((float*)(v+8));
+            // Move a tiny amount toward the eye to avoid coplanar depth flicker; hidden lines stay occluded.
+            dx=camera_xyz[X]-x; dy=camera_xyz[Y]-y; dz=camera_xyz[Z]-z;
+            inv=0.028f/(sqrtf(dx*dx+dy*dy+dz*dz)+0.0001f);
+            display_vertex_xyz(x+dx*inv,y+dy*inv,z+dz*inv);
+        }
+    }
+    display_end();
+    display_line_size(1.0f);
+    display_zbuffer_write_on();
+}
+ 
 void room_draw(unsigned char* data)
 {
     // <ZZ> This function draws an uncompressed room...
@@ -7284,6 +7338,7 @@ void room_draw(unsigned char* data)
             }
         }
         display_cull_on();
+        if(jungle_outline) kz_jungle_masonry_edges(data, vertex_data);
     }
     display_shade_off();
 }

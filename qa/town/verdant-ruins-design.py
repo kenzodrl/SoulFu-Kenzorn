@@ -1,4 +1,5 @@
 import math,random,copy
+from jungle_tree_species import paint_tree
 import numpy as np
 import copy,math
 import numpy as np
@@ -32,7 +33,7 @@ def create_jungle(r,srf):
     r=copy.deepcopy(r);r.title=b'The Verdant Ruins'.ljust(32,b'\0');r.head=bytes([255,0,124,0,0,0,0,0]);r.verts=np.zeros((0,3),int);r.uvs=np.zeros((0,2),int);r.tris=[np.zeros((0,3,2),int) for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
     names=['ELRGRASS','ELRPATH','ELRPAVE','ELRSTONE','ELRMOSS','ELRROCK','ELRCAP','ELRDARK','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRVINE','ELRFLOW','ELRGLYPH','ELRJADE','ELRSAND','ELRPOND','ELRWOOD','ELRGOLD','ELRSOIL','ELRSTAIR','ELRLEAF4','ELRBLACK','ELRBRICK','ELRWALL','ELRSTN2','ELRBLEND','ELRDECK','WATER','WATER']
     r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,5,5,0,0,0,0,0,0,0,34,34,34,35,35,0,34,5,5,0,0,5,0,35,1,0,0,0,5,5,3,7]
-    B=Edit(r);rng=random.Random(273)
+    B=Edit(r);rng=random.Random(273);species_counts=[0]*5
     def q(s,p,uv=None,double=False):B.quad(s,p,uv,double)
     def tr(s,p,uv=None):B.tri(s,p,uv or [(0,0),(1,0),(.5,1)])
     def floor(s,p,scale=3.4):
@@ -479,6 +480,22 @@ def create_jungle(r,srf):
             rod(8,centers[2],mid,rad*.33,rad*.20,6);rod(8,mid,(xx,yy,zz),rad*.20,rad*.075,6)
             canopy(xx,yy,zz,spread*(.58 if form==0 else .64),spread*.49,spread*(.37 if form==2 else .27),seed+i)
         canopy(x+leanx,y+leany,z+h*.93,spread*.76,spread*.68,spread*.31,seed+9)
+    # Keep already-approved compact portal flanking trees, and diversify the rest at the identical rooted centers.
+    classic_portal_tree=jungle_tree
+    classic_palm=palm
+    def jungle_tree(x,y,z,h,spread,seed,forced=False):
+        if forced and seed>=1900:return classic_portal_tree(x,y,z,h,spread,seed,forced)
+        rad=h*.10
+        if not forced:
+            if not clear_grass(x,y,rad*2.0):return
+            z=ground(x,y)[0]-.07
+        kind=0 if seed==1024 else seed%5
+        species_counts[kind]+=1
+        paint_tree(x,y,z,h,spread,seed,kind,(8,9,10,11,12,23,13),(q,tr,rod,shell,disk,ring),ground,rad,False,forced)
+    def palm(x,y,z,h,spread,seed):
+        if not clear_grass(x,y,h*.045*1.8):return
+        z=ground(x,y)[0]-.05;species_counts[1]+=1
+        paint_tree(x,y,z,h,spread,seed,1,(8,9,10,11,12,23,13),(q,tr,rod,shell,disk,ring),ground,h*.10,False,False)
     # The monumental tree has real stone-root contact, trunk and irregular boughs rising from the reclaimed central shrine.
     tx,ty,tz=-7.15,15.4,7.15
     jungle_tree(tx,ty,tz,22.5,9.0,1024,True)
@@ -632,6 +649,7 @@ def create_jungle(r,srf):
     r=B.finish()
     for i,t in enumerate(r.tris):
         if not len(t):r.names[i]=b'\0'*8;r.flags[i]=0
+    r._species_counts=species_counts
     assert len(r.walls)<128 and r.triangles()<63500 and len(r.verts)<63000
     return r
 
@@ -639,5 +657,7 @@ if __name__=="__main__":
     from pathlib import Path
     import argparse
     from sfpipe import srf
+    from jungle_stone_edges import masonry_edges,encode_edges
     p=argparse.ArgumentParser();p.add_argument("template",type=Path);p.add_argument("output",type=Path);a=p.parse_args()
-    assert a.template.resolve()!=a.output.resolve();a.output.write_bytes(srf.encode(create_jungle(srf.decode(a.template.read_bytes(),str(a.template)),srf)))
+    assert a.template.resolve()!=a.output.resolve()
+    room=create_jungle(srf.decode(a.template.read_bytes(),str(a.template)),srf);a.output.write_bytes(srf.encode(room));(a.output.parent/"ELREDGE0.DAT").write_bytes(encode_edges(masonry_edges(room,True)))
