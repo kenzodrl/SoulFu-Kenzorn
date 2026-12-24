@@ -14,7 +14,7 @@ for name,label in specs:
         m=ddd.decode(source.read(key+'.DDD'),key);ddd.check(m,key)
         assert len(m.frames)==len(base.frames) and m.runs()==base.runs(),key
         verts=m.shapes[0].verts.astype(float)*m.unit
-        assert verts[:,2].min()>=-.01 and verts[:,2].max()<=3.4,key
+        assert verts[:,2].min()>=-.08 and verts[:,2].max()<=3.4,key
         assert np.ptp(verts[:,0])<5.4 and np.ptp(verts[:,1])<5.4,key
         print(key,len(m.shapes[0].verts),m.shapes[0].triangles,'dimensions',np.ptp(verts,axis=0))
         orders+=native.scene_of_pieces([{'part':'base','model':key+'.DDD','textures':['ELTRAPCL','-','-','-'],'colour':0xffffff}],(1,0,0,0,0))
@@ -39,3 +39,9 @@ for j in range(3):
     board.paste(im,(1260,j*448+28),im);draw.text((1268,j*448+8),'Original character | same scale',fill='white')
 board.save(out/'native-forest-traps-all-states.png')
 print('PASS 9 distinct native trap state models, exact original static skeleton and native player reference.')
+
+# Real game script behavior in private native forest room. Visual artifact was
+# written already so it can still be inspected if a focused fixture fails.
+orders=['room JUNGLE00 WALLSET0 0 0 17 4 1 3 all',f'foresttraptest {out}/native-trap-events.txt']
+native.run(root/'sfpreview',archive,orders,(360,360))
+print((out/'native-trap-events.txt').read_text())

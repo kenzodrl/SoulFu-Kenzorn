@@ -1,0 +1,257 @@
+// Forest hazards only. SRF exact subtypes 0=root,1=spores,2=thorn flower.
+// Low bits carry visual state 0 idle, 1 anticipation, 2 active, 3 cooldown.
+// Neutral scenery: not an enemy, no loot/XP. Uses native states/poison/projectiles.
+#define ROOT_TRAP 0
+#define SPORE_TRAP 1
+#define THORN_TRAP 2
+#define WARN_FRAMES 36
+#define RESET_FRAMES 180
+#define ROOT_RADIUS 3.5
+#define SPORE_RADIUS 4.0
+#define THORN_RADIUS 6.0
+
+int ModelSetup()
+  int self, kind, state
+  self = FindSelf()
+  kind = self.eqcol01>>6
+  state = self.eqcol01 & 3
+  if(state == 3)
+    state = 0
+  if(kind == ROOT_TRAP)
+    if(state == 0)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELROOT0.RDY")
+    if(state == 1)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELROOT1.RDY")
+    if(state == 2)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELROOT2.RDY")
+  if(kind == SPORE_TRAP)
+    if(state == 0)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELSPORE0.RDY")
+    if(state == 1)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELSPORE1.RDY")
+    if(state == 2)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELSPORE2.RDY")
+  if(kind == THORN_TRAP)
+    if(state == 0)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELTHRN0.RDY")
+    if(state == 1)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELTHRN1.RDY")
+    if(state == 2)
+      ModelAssign(self+MODEL_BASE_FILE,"FILE:ELTHRN2.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:ELTRAPCL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+  self.frame = 1
+
+int GetName()
+  int self,kind
+  self = FindSelf()
+  kind = self.eqcol01>>6
+  StringClear(NAME_STRING)
+  if(kind == ROOT_TRAP)
+    StringAppend(NAME_STRING,"Grasping Roots",256)
+  if(kind == SPORE_TRAP)
+    StringAppend(NAME_STRING,"Spore Cluster",256)
+  if(kind == THORN_TRAP)
+    StringAppend(NAME_STRING,"Thorn Flower",256)
+
+int Eligible(int self,int target,int index,float radius)
+  float dx,dy,dz,step
+  int n
+  if(!target)
+    return FALSE
+  if(target.team != TEAM_GOOD || !target.hits || target.intimer)
+    return FALSE
+  if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,index) != "FILE:CPLAYER.RUN")
+    return FALSE
+  dx = target.x-self.x
+  dy = target.y-self.y
+  dz = target.z-self.z
+  if(dx*dx+dy*dy > radius*radius || dz < -1.5 || dz > 2.5)
+    return FALSE
+  // Match the game's own height-map occlusion check used by area attacks.
+  n = 1
+  while(n < 5)
+    step = n*0.2
+    if(RoomHeightXY(self.x+dx*step,self.y+dy*step) > self.z+dz*step+0.8)
+      return FALSE
+    n++
+  return TRUE
+
+int TriggerFound(int self,int kind)
+  int i,target
+  float radius
+  radius = 4.0
+  if(kind == SPORE_TRAP)
+    radius = 5.0
+  if(kind == THORN_TRAP)
+    radius = THORN_RADIUS
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(Eligible(self,target,i,radius))
+      return TRUE
+    i++
+  return FALSE
+
+int SetState(int self,int state,int frames)
+  self.eqcol01 = (self.eqcol01 & 192) | state
+  self.timer = frames
+  ModelSetup()
+  return TRUE
+
+int Roots(int self)
+  int i,target,count
+  count = 0
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(Eligible(self,target,i,ROOT_RADIUS))
+      if((target.flags & CHAR_ON_GROUND) && target.action != ACTION_RIDE && target.action != ACTION_SWIM && target.action != ACTION_SWIM_FORWARD)
+        if(target.action < ACTION_KNOCK_OUT_BEGIN || target.action > ACTION_KNOCK_OUT_END)
+          // Native finite stun animation then automatic return to normal movement.
+          // Never set a permanent action/immobilize airborne forms or deal damage.
+          target.action = ACTION_STUN_BEGIN
+          target.daction = ACTION_STAND
+          target.vx = 0.0
+          target.vy = 0.0
+          PBACKSTB.Effect("FILE:=TRAP.RGB",DAMAGE_EDGE,target.x,target.y,target.z+target.height)
+          count++
+    i++
+  return count
+
+int Spores(int self)
+  int i,target,count,amount
+  count = 0
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(Eligible(self,target,i,SPORE_RADIUS))
+      // Native poison timer ticks at 60Hz, damage each 256 frames. Good team
+      // gains half the supplied amount; cap this trap's poison to 360 ticks.
+      // One poison HP tick, no direct damage, respects poison immunity.
+      if(target.pstimer < 360 && !(target.sflags & SCRIPT_NO_POISON))
+        amount = (360-target.pstimer)*2
+        STANDARD.PoisonCharacter(i,FindIndex(self),amount)
+        count++
+    i++
+  return count
+
+int Cloud(int self)
+  int k,child,color
+  float angle
+  color = (104<<16)|(156<<8)|55
+  k = 0
+  while(k < 9)
+    angle = k*40.0
+    // Visual only; actual area exposure is checked separately every 8 frames.
+    child = PSMOKE.Effect(self.x,self.y,self.z+0.85,sin(angle)*0.075,sin(angle+90.0)*0.075,0.018,1.10,0.045,FALSE,color,145,44)
+    k++
+  PlaySound("FILE:-PSNBALL.RAW",215,135)
+  return TRUE
+
+int Thorns(int self)
+  int i,child,count
+  float angle,vx,vy
+  i = 0
+  count = 0
+  while(i < 8)
+    // Fixed, visible radial pattern (not aimed at a player).
+    angle = i*45.0
+    vx = sin(angle+90.0)
+    vy = sin(angle)
+    child = Spawn(PARTICLE,self.x+vx*0.5,self.y+vy*0.5,self.z+1.05,"FILE:PELTHRN.RUN")
+    if(child)
+      child.owner = FindIndex(self)
+      child.team = TEAM_EVIL
+      child.vx = vx*0.48
+      child.vy = vy*0.48
+      child.vz = 0.0
+      count++
+    i++
+  PlaySound("FILE:-BOW02.RAW",220,145)
+  return count
+
+int Refresh()
+  int self,kind,state
+  self = FindSelf()
+  kind = self.eqcol01>>6
+  state = self.eqcol01 & 3
+  self.timer = 6
+  if(state == 0)
+    if(TriggerFound(self,kind))
+      PlaySound("FILE:-STRING1.RAW",220,100)
+      PBACKSTB.Effect("FILE:=TRAP.RGB",DAMAGE_EDGE,self.x,self.y,self.z+2.8)
+      SetState(self,1,WARN_FRAMES)
+    return TRUE
+  if(state == 1)
+    if(kind == ROOT_TRAP)
+      Roots(self)
+      SetState(self,2,30)
+      return TRUE
+    if(kind == SPORE_TRAP)
+      Cloud(self)
+      Spores(self)
+      self.eqcol23 = 5
+      SetState(self,2,8)
+      return TRUE
+    if(kind == THORN_TRAP)
+      Thorns(self)
+      SetState(self,2,30)
+      return TRUE
+  if(state == 2)
+    if(kind == SPORE_TRAP && self.eqcol23 > 0)
+      Spores(self)
+      self.eqcol23--
+      self.timer = 8
+      return TRUE
+    SetState(self,3,RESET_FRAMES)
+    return TRUE
+  SetState(self,0,6)
+  return TRUE
+
+int Event()
+  int self
+  self = FindSelf()
+  // This is a neutral environmental hazard, not a destructible enemy.
+  if(self.event == EVENT_DAMAGED)
+    self.hits = self.hitsmax
+  return TRUE
+
+int AIScript()
+  int self
+  self = FindSelf()
+  self.aitimer = 65535
+
+int Spawn()
+  int self,kind
+  self = FindSelf()
+  kind = self.eqcol01>>6
+  if(kind > THORN_TRAP)
+    kind = ROOT_TRAP
+  self.eqcol01 = kind<<6
+  self.eqcol23 = 0
+  self.team = TEAM_NEUTRAL
+  self.z = RoomHeightXY(self.x,self.y)
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.vx = 0.0
+  self.vy = 0.0
+  self.vz = 0.0
+  self.height = 2
+  self.boxsize = 0.1
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.hitsmax = 1
+  self.hits = 1
+  self.intimer = 65535
+  self.nctimer = 65535
+  self.aitimer = 65535
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.vspin = 0
+  self.timer = 6
+  ModelSetup()
