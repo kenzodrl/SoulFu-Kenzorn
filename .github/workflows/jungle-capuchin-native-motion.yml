@@ -1,0 +1,49 @@
+name: Native capuchin animation retarget proof
+on:
+  push:
+    branches: ['preview/jungle-capuchin-native-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce native rig motions from exact original DDDs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/monkey-original jungle-results
+          git show c20ddf31fdd7e2787a9e66b31fec49b10c15379f:datadir/JGMONKEY.DDD > /tmp/monkey-original/JGMONKEY.DDD
+          cp datadir/WUFFANIM.DDD datadir/PORCANIM.DDD datadir/JGMONKT.JPG /tmp/monkey-original/
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/capuchin-native-motion.py --data /tmp/monkey-original --out /tmp/monkey-regenerated
+          cmp /tmp/monkey-regenerated/JGMONKEY.DDD datadir/JGMONKEY.DDD
+          cp /tmp/monkey-regenerated/animation-report.json jungle-results/
+          cp /tmp/monkey-original/JGMONKEY.DDD datadir/JGMONOLD.DDD
+          git add -f datadir/JGMONOLD.DDD
+      - name: Build renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render native stand, locomotion, strikes, reactions and transitions
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/capuchin-native-motion-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive visual motion proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-capuchin-native-motion
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30
