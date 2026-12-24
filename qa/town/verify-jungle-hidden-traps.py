@@ -32,7 +32,7 @@ for stem in ('JUNGLE01','JUNGLE03','JUNGLE04'):
     first[5]='7';first[7]='1';first[8]='3'
     orders=[' '.join(first)]
     for i,label in enumerate(phases):
-        orders += [f'foresthidden {x} {y} {i}',eye,f'view {dest}-{label}']
+        orders += [f'foresthidden {x} {y} {i}',eye,f'foresthiddenview {dest}-{label}']
     native.run(program,source.path,orders,(850,640))
     board=Image.new('RGB',(850*3,670*2+25),(64,70,77));draw=ImageDraw.Draw(board)
     for i,label in enumerate(phases):
