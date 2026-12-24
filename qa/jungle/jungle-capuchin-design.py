@@ -15,7 +15,7 @@ def monkey():
       (232,183,104),(170,103,55),(64,38,30),(38,25,23),
       (248,207,127),(27,20,20),(248,242,204),(143,83,52),
       (218,151,93),(134,76,43),(194,137,83)],style="rooted")
-    C.paintkind="monkey";C.special={15:lib["monkey_head_skin"](),19:lib["fur_bib"]()}
+    C.paintkind="monkey";C.special={15:lib["capuchin_hybrid_skin"](),19:lib["fur_bib"]()}
     r=C.root
     # A low, forward-leaning canopy capuchin: thick rounded haunches,
     # compact chest, longer front arms. Short neck merges head into shoulders.
@@ -58,10 +58,12 @@ def monkey():
     def shape_head(p,q):
         if q[1]<0:
             # Rounded broad primate muzzle carved from the same head mesh.
-            p[1]-=.30*math.exp(-(p[0]/.39)**2-((p[2]-2.68)/.32)**2)*(-q[1])
-            p[1]-=.09*math.exp(-(p[0]/.26)**2-((p[2]-2.81)/.12)**2)*(-q[1])
+            p[1]-=.43*math.exp(-(p[0]/.43)**4-((p[2]-2.67)/.28)**4)*(-q[1])
+            p[1]-=.15*math.exp(-(p[0]/.22)**2-((p[2]-2.81)/.11)**2)*(-q[1])
+            p[1]-=.095*math.exp(-((abs(p[0])-.42)/.15)**2-((p[2]-2.76)/.24)**2)*(-q[1])
+            p[1]-=.068*math.exp(-((abs(p[0])-.28)/.20)**2-((p[2]-3.15)/.10)**2)*(-q[1])
         return p
-    lib["sculpted_head"](C,(0,-.64,2.91),(.735,.65,.70),15,head,shape_head,n=20,bands=10,fallback=1)
+    lib["sculpted_head"](C,(0,-.64,2.91),(.735,.65,.70),15,head,shape_head,n=22,bands=12,fallback=1)
     for k in (-1,1):
         # Large round ears have a defined rim and recessed inner skin.
         ec=V((k*.705,-.68,2.97));n=normal((k*.64,-.77,.03));u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))

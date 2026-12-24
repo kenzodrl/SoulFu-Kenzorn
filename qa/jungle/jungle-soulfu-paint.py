@@ -188,7 +188,7 @@ def sculpted_head(C,c,r,tile,b,distort,n=20,bands=10,fallback=1):
         for i in range(len(rings)-1):face([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],front)
         face([rings[-1][j],rings[-1][k],top],front)
 
-def face_tube(C,points,radii,t,b,n=16):
+def face_tube(C,points,radii,t,b,n=16,shape=None):
     # Continuous armadillo snout, longitudinal UV layout wraps the head.
     pts=[V(p)for p in points];rings=[];u=None
     for i,p in enumerate(pts):
@@ -196,7 +196,11 @@ def face_tube(C,points,radii,t,b,n=16):
         q=V((1,0,0)) if u is None else u
         u=normal(q-axis*np.dot(q,axis));v=normal(np.cross(axis,u))
         rx,ry=radii[i]
-        rings.append([p+rx*math.cos(TAU*j/n)*u+ry*math.sin(TAU*j/n)*v for j in range(n)])
+        ring=[]
+        for j in range(n):
+            theta=TAU*j/n;q=p+rx*math.cos(theta)*u+ry*math.sin(theta)*v
+            ring.append(V(shape(q,i,theta) if shape else q))
+        rings.append(ring)
     C.face(rings[0],0,b,pts[1]);C.face(rings[-1],9,b,pts[-2])
     for i in range(len(rings)-1):
         cen=(pts[i]+pts[i+1])*.5
@@ -261,3 +265,71 @@ def armadillo_head_skin():
     d.line([(0,43),(7,45),(13,44)],fill=(48,32,24),width=2)
     d.line([(37,44),(43,45),(50,43)],fill=(48,32,24),width=2)
     return im.filter(ImageFilter.GaussianBlur(.27))
+
+def capuchin_hybrid_skin():
+    im=gradient((88,48,29),1.18,.75);d=ImageDraw.Draw(im)
+    # Capuchin cream temples and brow transition, with an ochre cheek.
+    d.polygon([(8,18),(17,10),(30,8),(42,14),(54,8),(67,10),(76,18),
+       (77,30),(68,48),(56,55),(42,60),(28,55),(16,48),(7,30)],fill=(195,143,76))
+    d.polygon([(13,18),(23,12),(34,15),(42,19),(50,15),(61,12),(71,18),
+      (69,31),(58,43),(42,48),(26,43),(15,31)],fill=(232,182,105))
+    d.polygon([(18,40),(28,34),(42,35),(56,34),(66,40),(60,51),(42,57),(24,51)],fill=(163,101,57))
+    d.polygon([(23,39),(31,36),(42,38),(53,36),(61,39),(54,46),(42,48),(30,46)],fill=(194,131,71))
+    for k in (-1,1):
+        def xy(x,y):return (42+k*x,y)
+        # Modest black SoulFu outline and sloping brow; white with dark
+        # pupil keeps the monkey inquisitive, not a generic ghost face.
+        d.polygon([xy(7,23),xy(9,17),xy(22,13),xy(27,15),xy(24,20),xy(22,30),xy(15,33),xy(10,30)],fill=(28,21,18))
+        d.ellipse((min(42+k*12,42+k*21),21,max(42+k*12,42+k*21),30),fill=(249,237,186))
+        d.ellipse((min(42+k*14,42+k*18),23,max(42+k*14,42+k*18),29),fill=(41,29,21))
+        d.ellipse((min(42+k*15,42+k*17),23,max(42+k*15,42+k*17),25),fill=(255,246,214))
+        d.polygon([xy(22,37),xy(26,39),xy(30,40),xy(27,44),xy(23,42)],fill=(144,82,41))
+    # A clearly contoured sculpted nose, painted dark silhouette
+    # and one warm reflected highlight on the protruding tip.
+    d.polygon([(31,36),(36,32),(48,32),(53,36),(48,41),(42,43),(36,41)],fill=(16,14,14))
+    d.polygon([(36,35),(41,33),(48,35),(45,39),(39,40)],fill=(105,62,42))
+    d.line([(36,34),(41,34),(45,34)],fill=(159,109,69),width=1)
+    d.polygon([(24,45),(31,43),(42,44),(53,43),(60,45),(54,50),(42,52),(30,50)],fill=(32,20,17))
+    # Subtle two tiny fangs, part of the same painted mouth.
+    d.polygon([(31,45),(36,45),(34,48)],fill=(238,222,178))
+    d.polygon([(48,45),(53,45),(50,48)],fill=(238,222,178))
+    d.line([(28,54),(42,56),(56,54)],fill=(121,72,41),width=1)
+    return im.filter(ImageFilter.GaussianBlur(.27))
+
+def dragonfly_hybrid_skin():
+    im=gradient((42,129,66),1.21,.57);d=ImageDraw.Draw(im)
+    d.polygon([(33,5),(42,0),(51,5),(54,19),(49,33),(42,36),(35,33),(30,19)],fill=(69,157,78))
+    for k in (-1,1):
+        def xy(x,y):return (42+k*x,y)
+        # Colored compound-eye domes, dark lower band and painted pupil.
+        d.polygon([xy(3,16),xy(10,5),xy(25,2),xy(37,9),xy(41,23),xy(37,39),xy(26,48),xy(15,47),xy(5,37)],fill=(22,87,73))
+        d.polygon([xy(6,14),xy(15,6),xy(28,5),xy(35,11),xy(29,15),xy(15,15)],fill=(74,157,117))
+        d.polygon([xy(6,26),xy(14,18),xy(37,15),xy(36,28),xy(27,39),xy(16,42),xy(10,34)],fill=(15,29,23))
+        d.ellipse((min(42+k*15,42+k*24),28,max(42+k*15,42+k*24),36),fill=(249,242,204))
+        # Oversize but rounded yellow jaw faces on the continuous
+        # integrated mouth lobes, with a dark perimeter and warm shading.
+        d.polygon([xy(2,38),xy(10,35),xy(23,39),xy(24,46),xy(18,54),xy(8,53),xy(3,47)],fill=(21,25,19))
+        d.polygon([xy(4,39),xy(11,37),xy(21,41),xy(20,47),xy(17,51),xy(9,50),xy(5,46)],fill=(237,192,42))
+        d.line([xy(8,40),xy(13,39),xy(18,42)],fill=(255,228,105),width=1)
+    d.polygon([(34,33),(42,30),(50,33),(47,38),(42,43),(37,38)],fill=(15,34,20))
+    return im.filter(ImageFilter.GaussianBlur(.30))
+
+def armadillo_hybrid_skin():
+    yy,xx=np.mgrid[0:H,0:W];u=xx/(W-1);v=yy/(H-1)
+    top=np.maximum(0,np.sin(u*2*math.pi));f=.52+.52*top+.08*np.cos(v*math.pi)
+    im=Image.fromarray(np.clip(np.array((177,114,60))[None,None,:]*f[:,:,None],0,255).astype(np.uint8))
+    d=ImageDraw.Draw(im)
+    # A well-defined beige snout bridge above dark umber cheek planes.
+    d.polygon([(12,0),(29,0),(33,12),(28,27),(26,41),(24,52),(19,52),(16,41),(15,27),(10,12)],fill=(202,150,84))
+    for x in (8,34):
+        d.polygon([(x-5,13),(x+5,11),(x+8,15),(x+5,19),(x+4,22),(x+1,25),(x-3,23),(x-5,20)],fill=(34,25,21))
+        d.ellipse((x-1.5,18,x+2.5,22),fill=(247,236,194))
+        d.polygon([(x-7,25),(x-2,29),(x+3,26),(x+4,31),(x,34),(x-6,31)],fill=(98,59,36))
+    # Entire snout tip is molded, a bold dark nose painted around it;
+    # the bridge's central reflected highlight reads like the Wuff nose.
+    d.polygon([(0,50),(10,48),(22,46),(32,48),(42,50),(56,49),(70,50),(83,50),(83,63),(0,63)],fill=(17,17,17))
+    d.polygon([(13,49),(22,47),(31,50),(29,55),(22,57),(15,55)],fill=(48,66,65))
+    d.line([(18,50),(23,49),(27,50)],fill=(119,139,121),width=1)
+    d.line([(0,42),(7,44),(13,43)],fill=(53,32,23),width=2)
+    d.line([(37,43),(43,44),(50,42)],fill=(53,32,23),width=2)
+    return im.filter(ImageFilter.GaussianBlur(.24))

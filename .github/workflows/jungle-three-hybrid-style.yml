@@ -1,0 +1,70 @@
+name: Native jungle hybrid character faces
+on:
+  push:
+    branches: ['preview/jungle-three-hybrid-style']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Verify native revisions and stage prior assets for comparison only
+        run: |
+          set -euo pipefail
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-capuchin-design.py /tmp/revised
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-new-species-design.py /tmp/revised
+          for f in /tmp/revised/*.DDD; do cmp "$f" "datadir/$(basename "$f")"; done
+          python - <<'PY'
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          for f in Path("/tmp/revised").glob("*.JPG"):
+              a=np.asarray(Image.open(f)).astype(int);b=np.asarray(Image.open(Path("datadir")/f.name)).astype(int)
+              assert a.shape==b.shape==(512,512,3) and np.mean(abs(a-b))<1.2, f.name
+          PY
+          old=c20ddf31fdd7e2787a9e66b31fec49b10c15379f
+          painted=8759a55aead15d4136f073df17954652b5823c46
+          git show "$old:datadir/JGMONKEY.DDD" > datadir/JGMONOLD.DDD
+          git show "$old:datadir/JGMONKT.JPG" > datadir/JGMONT0.JPG
+          git show "$old:datadir/JGDRAGON.DDD" > datadir/JGDFLOLD.DDD
+          git show "$old:datadir/JGDRAGT.JPG" > datadir/JGDFLT0.JPG
+          git show "$old:datadir/JGTATU.DDD" > datadir/JGTATOLD.DDD
+          git show "$old:datadir/JGTATUT.JPG" > datadir/JGTATU0.JPG
+          git show "$painted:datadir/JGMONKEY.DDD" > datadir/JGMONFLA.DDD
+          git show "$painted:datadir/JGMONKT.JPG" > datadir/JGMONT2.JPG
+          git show "$painted:datadir/JGDRAGON.DDD" > datadir/JGDFLFLA.DDD
+          git show "$painted:datadir/JGDRAGT.JPG" > datadir/JGDFLT2.JPG
+          git show "$painted:datadir/JGTATU.DDD" > datadir/JGTATFLA.DDD
+          git show "$painted:datadir/JGTATUT.JPG" > datadir/JGTATU2.JPG
+          git add -f datadir/JGMONFLA.DDD datadir/JGMONT2.JPG datadir/JGDFLFLA.DDD datadir/JGDFLT2.JPG datadir/JGTATFLA.DDD datadir/JGTATU2.JPG
+          # Native build stages versioned/indexed paths only; these six
+          # comparison-only aliases exist in the disposable CI worktree.
+          git add -f datadir/JGMONOLD.DDD datadir/JGMONT0.JPG datadir/JGDFLOLD.DDD datadir/JGDFLT0.JPG datadir/JGTATOLD.DDD datadir/JGTATU0.JPG
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render comparison to the original SoulFu mobs
+        run: |
+          set -euo pipefail
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-style-hybrid-comparison.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native designs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-three-hybrid-style
+          path: |
+            jungle-results/*.png
+            jungle-results/*.json
+          retention-days: 30

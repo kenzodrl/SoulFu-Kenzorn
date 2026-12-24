@@ -25,7 +25,7 @@ def dragonfly():
         (29,105,60),(47,151,68),(23,62,48),(113,193,77),(238,193,46),
         (21,33,29),(36,105,75),(43,105,93),(146,225,179),(235,249,197),
         (154,215,212),(204,240,233),(105,183,190),(234,208,117),(26,56,52)],style="rooted")
-    C.paintkind="dragonfly";C.special={15:lib["dragonfly_head_skin"](),16:lib["wing_skin"]()}
+    C.paintkind="dragonfly";C.special={15:lib["dragonfly_hybrid_skin"](),16:lib["wing_skin"]()}
     r=C.root
     # Thorax and long slender cylindrical abdomen: silhouette not a wasp.
     C.ell((0,-.24,1.55),(.48,.65,.46),0,r,12,6)
@@ -46,10 +46,12 @@ def dragonfly():
         if q[1]<0:
             # Broad paired compound-eye lobes sculpted into the one head.
             z=p[2];x=abs(p[0])
-            p[1]-=.14*math.exp(-((x-.38)/.20)**2-((z-1.72)/.24)**2)*(-q[1])
-            p[1]-=.085*math.exp(-((x-.13)/.13)**2-((z-1.41)/.18)**2)*(-q[1])
+            p[1]-=.27*math.exp(-((x-.40)/.21)**2-((z-1.71)/.27)**2)*(-q[1])
+            p[1]+=.115*math.exp(-(x/.16)**2-((z-1.70)/.25)**2)*(-q[1])
+            p[1]-=.19*math.exp(-((x-.16)/.13)**2-((z-1.42)/.17)**2)*(-q[1])
+            p[2]-=.055*math.exp(-((x-.17)/.15)**2-((z-1.41)/.18)**2)*(-q[1])
         return p
-    lib["sculpted_head"](C,(0,-.93,1.61),(.66,.43,.42),15,head,shape_head,n=20,bands=10,fallback=0)
+    lib["sculpted_head"](C,(0,-.93,1.61),(.66,.43,.42),15,head,shape_head,n=24,bands=12,fallback=0)
     # Natural antennae remain physical insect appendages; mouth and
     # compound-eye pigment are part of the single head surface.
     for k in (-1,1):
@@ -94,7 +96,7 @@ def armadillo():
       (119,77,42),(83,51,34),(159,103,55),(193,133,73),
       (79,50,36),(204,164,104),(64,43,33),(225,187,121),(238,223,179),
       (34,27,23),(105,67,47),(147,94,58),(185,128,76),(95,74,51)],style="rooted")
-    C.paintkind="armadillo";C.special={17:lib["shell_skin"](),18:lib["armadillo_head_skin"]()}
+    C.paintkind="armadillo";C.special={17:lib["shell_skin"](),18:lib["armadillo_hybrid_skin"]()}
     r=C.root
     # Low dense animal with shoulder–pelvic shell arch. Skin under the carapace.
     C.ell((0,.10,.81),(.89,1.35,.66),1,r,14,6)
@@ -124,9 +126,15 @@ def armadillo():
             C.ell((k*(P[i][2]*.95),y,P[i][1]-.18),(.15,.18,.20),0,r,8,4,detail=True)
     # Long tapered downward-sniffing muzzle, broad forehead and tiny eyes.
     h=C.bone("head",(0,-1.00,1.04),(0,-1.78,.75),0,(1,0,0),0)
+    def cheek_shape(p,i,theta):
+        # The brow and cheek are part of the head skin, subtly raised.
+        if i in (1,2):
+            p[0]*=1+.075*math.exp(-((math.sin(theta)-.50)/.35)**2)
+            p[2]+=.032*math.exp(-((math.sin(theta)-.60)/.30)**2)
+        return p
     lib["face_tube"](C,[(0,-1.01,1.08),(0,-1.27,1.14),(0,-1.53,1.09),(0,-1.78,.95),
-            (0,-2.00,.83),(0,-2.10,.82)],
-           [(.50,.46),(.53,.48),(.40,.35),(.27,.25),(.18,.16),(.13,.10)],18,h,n=16)
+            (0,-1.99,.85),(0,-2.09,.83),(0,-2.19,.82)],
+           [(.50,.46),(.53,.48),(.42,.36),(.27,.25),(.19,.16),(.165,.13),(.11,.085)],18,h,n=18,shape=cheek_shape)
     # Eyes, dark outlined nose and mouth entirely texture-painted on
     # the continuous head. Only true anatomical ears are separate.
     for k in (-1,1):
