@@ -157,7 +157,7 @@ for name, sha in [('KZSMBONE.DDD','493b276679ba3d46dc18c28db43c0b594f1e69059f60f
     assert hashlib.sha256((data/name).read_bytes()).hexdigest()==sha, name
 
 # Native Gnome city revision and room-local inventor artwork.
-assert hashlib.sha256((data/'CAVESTN0.SRF').read_bytes()).hexdigest()=='118de8ce612be389e6a38beb7cf1f43fadcb595b6a4499703681eb3e6d5ad8e1'
+assert hashlib.sha256((data/'CAVESTN0.SRF').read_bytes()).hexdigest()=='ec45329d3412f26e0e34b1b89ee6c39f8eaa00aa70bb90f9048ce57c3199bb2d'
 assert hashlib.sha256((data/'GNTOOLS.JPG').read_bytes()).hexdigest()=='1f46bd96345da3c929c186fd2750873dd7b18f90105de76b3b90935896024a41'
 assert 'CGNWORK' in src and 'CGNWORK' in run
 assert 'CGNARMR' in src and 'CGNARMR' in run

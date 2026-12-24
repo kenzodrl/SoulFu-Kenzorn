@@ -1,7 +1,7 @@
-name: Gnome corrected kart starting grid native visual only
+name: Gnome aligned arrival and supported foundation native visual only
 on:
   push:
-    branches: ['preview/town-gnome-industrial-grid']
+    branches: ['preview/town-gnome-industrial-arrival']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../industrial-build/source-tree/sfpreview)"
           mkdir -p industrial-results
-          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera gridangle=23,-87,24,0,-66,1 --camera gridfront=25,-66,14,0,-66,1 --camera gridrear=-25,-66,14,0,-66,1 --camera gridoverhead=0,-67,56,0,-66,0.3 --camera trackplan=0,-10,232,0,0,5 --camera overview=0,-195,164,0,0,10 > industrial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera arrivalaxis=-97,-69,23,-20,-14,4 --camera arrivalwalk=-80,-57,11,-11,-8,4 --camera centerlook=2,1,12,-77,-55,3 --camera arrivaloverview=-139,-99,100,0,0,8 --camera arrivalplan=-7,-5,232,0,0,5 --camera foundation=83,59,32,30,21,6 --camera foundationoblique=66,86,39,28,21,7 --camera secondary=-45,63,20,-15,21,4 --camera gridangle=23,-87,24,0,-66,1 > industrial-results/details.json
       - name: Archive native screenshots and state only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gnome-industrial-grid-native
+          name: gnome-industrial-arrival-native
           path: |
             industrial-results/*.png
             industrial-results/*.state
