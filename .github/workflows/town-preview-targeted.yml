@@ -33,9 +33,9 @@ jobs:
           Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
           if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne '639118d76e6943a79d7d174b08f181022791c5d7') { throw 'Wrong preview build' }
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
-      - name: Repeat the five unresolved scenarios
+      - name: Repeat the last unresolved camera-input assertion
         shell: pwsh
-        run: ./project/qa/navigation.ps1 -Only split-mixed,split-magic,split-same3-shared,split-same3-split,classes1 -Together 1
+        run: ./project/qa/navigation.ps1 -Only split-mixed -Together 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
