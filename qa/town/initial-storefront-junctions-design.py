@@ -250,20 +250,20 @@ def make_junctions(room,srf):
     out["supplies"]=patch("supplies",genmask,gen)
     # Magic court: east-facing native pavers joining the exact road,
     # gravel border follows the same direction and terminates at edge.
-    magmask=rect(-43.39,7.,-33.,23.)
+    magmask=rect(-44.94140625,4.75,-33.,25.25)
     roadm=lambda p:(-p[0]/12.-.6667,-p[1]/12.+1.25)
     cuvm=lambda p:(-(p[1]-15.)/6.,-(p[0]+50.19)/6.)
     def medge(p):
-        f=np.clip((p[0]+43.39)/1.24,0,1);l=7.9+1.45*f;r=22.1-1.45*f
+        f=np.clip((p[0]+44.94140625)/2.79140625,0,1);l=5.3515625+(9.35-5.3515625)*f;r=24.6484375+(20.65-24.6484375)*f
         return ((p[0]+50.19)/4.8,(p[1]-l)/.72 if p[1]<15 else (p[1]-(r-.72))/.72)
     mag=[materialpoly(10,rect(-42.15,10.05,-33,19.95),roadm),
-        materialpoly(18,[(-43.39,8.62),(-42.15,10.05),(-42.15,19.95),(-43.39,21.38)],cuvm),
-        materialpoly(21,[(-43.39,7.9),(-42.15,9.35),(-42.15,10.05),(-43.39,8.62)],medge),
-        materialpoly(21,[(-43.39,21.38),(-42.15,19.95),(-42.15,20.65),(-43.39,22.1)],medge),
+        materialpoly(18,[(-44.94140625,6.0703125),(-42.15,10.05),(-42.15,19.95),(-44.94140625,23.9296875)],cuvm),
+        materialpoly(21,[(-44.94140625,5.3515625),(-42.15,9.35),(-42.15,10.05),(-44.94140625,6.0703125)],medge),
+        materialpoly(21,[(-44.94140625,23.9296875),(-42.15,19.95),(-42.15,20.65),(-44.94140625,24.6484375)],medge),
         materialpoly(7,rect(-42.15,9.35,-33,10.05),graveluv),
         materialpoly(7,rect(-42.15,19.95,-33,20.65),graveluv),
-        materialpoly(8,[(-43.39,7),(-33,7),(-33,9.35),(-42.15,9.35),(-43.39,7.9)],graveluv),
-        materialpoly(8,[(-43.39,22.1),(-42.15,20.65),(-33,20.65),(-33,23),(-43.39,23)],graveluv)]
+        materialpoly(8,[(-44.94140625,4.75),(-33,4.75),(-33,9.35),(-42.15,9.35),(-44.94140625,5.3515625)],graveluv),
+        materialpoly(8,[(-44.94140625,24.6484375),(-42.15,20.65),(-33,20.65),(-33,25.25),(-44.94140625,25.25)],graveluv)]
     out["magic"]=patch("magic",magmask,mag)
     # Raised forge patio merges into the broad west-east lane. The
     # old sharp gravel wedge at the outside bend is paved/grass anew.
@@ -355,6 +355,19 @@ def make_junctions(room,srf):
     out["pier"]=patch("pier",pmask,pl+gr+pgrass,pierheight)
     out["pier"]["centerline"]=[r[0].round(3).tolist() for r in rows]
     out["pier"]["road_end"]=[rows[-1][1].tolist(),rows[-1][2].tolist()]
+    # Exact obsolete gravel sliver just north of the forge remesh.
+    # Its source plane is already lawn-level; retile the original
+    # triangle, not an overlay or a new patch.
+    key=sorted([(-11708,-1485,0),(-12032,-1024,0),(-12032,-1485,0)])
+    # Quantized source intersection x is -45.734375 = -11708.
+    rem=[]
+    for i,t in enumerate(B.t[7]):
+        pts=sorted(tuple(B.v[v]) for v,u in t)
+        if pts==key:rem.append(i)
+    assert len(rem)==1,rem
+    idx=rem[0];tri=B.t[7][idx];p=np.asarray([B.v[v] for v,u in tri],float)/256.
+    B.t[7].pop(idx);B.tri(8,p,[(x/12.,y/12.) for x,y,z in p])
+    out["weapons"]["retiled_old_gravel_slivers"]=1
     # The native assembled-room index is 16-bit. Re-tessellate only
     # fully surrounded vertices on exactly flat, affine-textured
     # terrain fans. Their outer silhouette, plane, UVs and collision
