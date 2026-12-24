@@ -1,0 +1,34 @@
+name: Jungle two treasure chest visual concepts native only
+on:
+  push:
+    branches: ['preview/jungle-special-chest-concept']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../two-chests-build --renderer-only
+      - name: Verify both native original chest meshes and render closed/open
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-special-chest.py ../two-chests-build/source-tree chest-results
+      - name: Archive native images and pose data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-special-chest-concept-native
+          path: |
+            chest-results/*.png
+            chest-results/*.txt
+          retention-days: 30
