@@ -5,7 +5,7 @@ from sfpipe import sdf,srf
 
 s=sdf.open_source(sys.argv[1])
 raw=s.read("MINESTN0.SRF")
-assert hashlib.sha256(raw).hexdigest()=="8c6683593fa8ec38e1257d936f19b7ef52e1029508cb95513632770f22e0c264"
+assert hashlib.sha256(raw).hexdigest()=="8e3946067d98cfab1a2dca5f9a239b501ffd0c0b4110b39df78256bf7f7d6194"
 r=srf.decode(raw,"MINESTN0.SRF")
 assert r.triangles()==27035 and len(r.verts)==16713
 assert r.walls==[(14,0),(15,5),(2,0),(6,0),(11,0),(10,0),(7,0),(3,0),(13,0),(12,5),(0,0),(4,0),(8,0),(9,0),(5,0),(1,0)]
@@ -38,7 +38,7 @@ for sl in (18,19,23):
 # Every lamp is either supported inside the citadel or on the outer ring.
 for p in r.verts[np.unique(r.tris[13][:,:,0])]/256.:
     assert inside(p[:2]) or (ring(outer,p[:2]) and not ring(molten,p[:2])),p
-textures['DWFCUT.JPG']='6ac4c37a43fd267bc6449ab57caf169630020601e6393bf9d83cffb3cfef9bbc'
+textures['DWFCUT.JPG']='611aed2983b2ca56e075261de349618f12badcee9ad72c91bb50bb625fd3ba30'
 textures['DWFSCULP.JPG']='f7cf9c5b4fd775e6eb0a0eb289adbee643e6f5637f5b5bf8122a2d6c9dadfecd'
 for name,h in textures.items():assert hashlib.sha256(s.read(name)).hexdigest()==h,name
 print(json.dumps(dict(room="MINESTN0",triangles=r.triangles(),vertices=len(r.verts),original_interactives=8,original_stalagmites=10,original_native_floor_rail_bridge_moat_slots="exact",residents=10,visual_only=True,no_gameplay_or_siege_mission=True),indent=2))

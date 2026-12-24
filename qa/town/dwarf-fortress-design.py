@@ -238,7 +238,7 @@ def design(room,srf):
           'T':["11111","00100","00100","00100","00100","00100","00100"],
           'E':["11111","10000","10000","11110","10000","10000","11111"],
           'S':["01111","10000","10000","01110","00001","00001","11110"]}
-        rows=["0".join(glyphs[c][j] for c in "FORTRESS")for j in range(7)]
+        rows=["0".join(glyphs[c][j] for c in "FORTRESS")[::-1]for j in range(7)]
         dx=.285;dz=.43;L=len(rows[0])*dx;left=-L/2;bottom=13.72
         def stoneface(a,b,c,d,y=0,slot=STONE):
             p=[F.P(a,y,c),F.P(b,y,c),F.P(b,y,d),F.P(a,y,d)]
@@ -596,7 +596,7 @@ def design(room,srf):
         face(F,x,h*.29,w*.77,h*.065,[(-.5,0),(.5,0),(.5,1),(-.5,1)],EXTDARK,p*.90,.15)
         # Distinct dwarven cheeks, helmet, beard and nose facets in
         # many strata of actual connected stone.
-        face(F,x,h*.53,w*.54,h*.24,[(-.43,0),(.43,0),(.5,.68),(.3,1),(-.3,1),(-.5,.68)],EXT,p*.90,.25)
+        face(F,x,h*.53,w*.54,h*.24,[(-.43,0),(.43,0),(.5,.68),(.3,1),(-.3,1),(-.5,.68)],EXTCAP,p*.90,.25)
         beard=[(-.49,1),(.49,1),(.44,.48),(.24,.15),(0,0),(-.24,.15),(-.44,.48)]
         face(F,x,h*.40,w*.55,h*.25,beard,EXTDARK,p*.98,.18)
         for k in (-.27,.0,.27):
@@ -762,7 +762,7 @@ def materials():
     # not resemble individual little brick blocks. Deep incision
     # bottoms contrast against the original stone masonry.
     rng=np.random.default_rng(427)
-    for name,rgb in [('DWFSCULP',(108,121,132)),('DWFCUT',(36,44,53))]:
+    for name,rgb in [('DWFSCULP',(108,121,132)),('DWFCUT',(59,69,82))]:
         noise=rng.normal(0,2.7,(128,128))
         grain=rng.normal(0,1.7,(32,32))
         grain=np.asarray(Image.fromarray(grain.astype('float32')).resize((128,128),Image.Resampling.BICUBIC))
