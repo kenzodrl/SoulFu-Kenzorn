@@ -148,7 +148,7 @@ for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
 
 
 # Exact experimentally approved town geometry; stable main remains separate.
-assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='c9a00b1b4f323aa50ab0728e54effcba178c5192cb5d5c7070b7d481bfaf8528'
+assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='5d4ee3e8f2f306c86a3827a8a42cf24e2dec72c01c023fb7545f887ab570a60e'
 for name in ('CNKGRDN','CNKSMTH','CNKMARK','CNKELF','CNKELDR','CNKFARM','CNKTRAV','CNKGRDS','CNKMANL','CNKMANC','CNKARMOR','KZTALK'):
     assert name in src and name in run, name
 print('PASS exact refined town and compiled resident scripts')

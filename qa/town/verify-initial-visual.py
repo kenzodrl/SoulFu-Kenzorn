@@ -4,9 +4,9 @@ from collections import Counter
 import hashlib,sys
 a=sdf.open_source(sys.argv[1])
 raw=a.read("TOWN000.SRF")
-assert hashlib.sha256(raw).hexdigest()=="c9a00b1b4f323aa50ab0728e54effcba178c5192cb5d5c7070b7d481bfaf8528"
+assert hashlib.sha256(raw).hexdigest()=="5d4ee3e8f2f306c86a3827a8a42cf24e2dec72c01c023fb7545f887ab570a60e"
 r=srf.decode(raw,"TOWN000.SRF")
-assert r.triangles()==65441 and len(r.verts)==45557
+assert r.triangles()==64489 and len(r.verts)==45557
 assert len(r.tris[6])==28 and len(r.tris[13])==152 and len(r.tris[25])==1878 and len(r.tris[26])==16
 assert r.texture(6)=="KZTSIGN" and r.texture(27)=="KZTPLAZ"
 assert not r.blocks(6) and not r.blocks(13) and not r.blocks(25)

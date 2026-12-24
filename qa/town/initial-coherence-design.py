@@ -158,6 +158,22 @@ def polish(room,srf):
     p=np.array([(-48.,y) for y in [44.55,45.,45.7,46.3,47.,48.]])
     z,_=sample(room,p,block)
     assert np.max(abs(np.diff(z)))<.65,(z)
+    # The baseline contains 952 exact repeated triangle records with the
+    # SAME winding and UV indices (not the intentional reverse faces).
+    # The native assembled mesh counter is 16-bit, so keep one copy of
+    # each identical oriented record. Geometry/UV/visible architecture
+    # and all oppositely oriented faces remain unchanged.
+    duplicates=0
+    for slot,ts in enumerate(room.tris):
+        seen=set();keep=[]
+        for tri in ts:
+            t=tuple(tuple(map(int,p)) for p in tri)
+            key=min(t,t[1:]+t[:1],t[2:]+t[:2])
+            if key in seen:duplicates+=1
+            else:seen.add(key);keep.append(tri)
+        room.tris[slot]=np.asarray(keep,dtype=np.int64).reshape(-1,3,2)
+    assert duplicates==952,(duplicates,room.triangles())
+    assert room.triangles()<64600
     return room
 
 from PIL import Image,ImageDraw,ImageOps,ImageEnhance
