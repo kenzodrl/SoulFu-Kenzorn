@@ -544,6 +544,7 @@ static void sf_jag_clear(void){
 static void sf_jag_place(unsigned char *a,float x,float y){
     sf_hazard_pose(a,x,y);
     memcpy(a+12,a,8);
+    kz_tame_put16(a+86,65535);
     kz_tame_put16(a+170,0);
 }
 static void sf_jag_face(unsigned char *a){
@@ -573,15 +574,20 @@ static void sf_jag_setup(int mode){
         if(pass){sf_hazard_origin_x=x;sf_hazard_origin_y=y;found=1;}
     }
     if(!found)sf_fail("no flat court for Jaguar prototype","JUNGBOS0");
+    fprintf(stderr,"jag setup spawn mode %d\n",mode);fflush(stderr);
     sf_jag=sf_hazard_actor("CSOVJAG",TEAM_MONSTER,0,0,0);
+    fprintf(stderr,"jag actor created\n");fflush(stderr);
     sf_jag_place(sf_jag,0,0);sf_jag_face(sf_jag);
+    fprintf(stderr,"jag placed\n");fflush(stderr);
     sf_jhero=sf_jag_hero(mode==1?4.0f:8.0f,0,TEAM_GOOD);
     sf_jother=NULL;sf_jally=NULL;
     if(mode==3){
         sf_jother=sf_jag_hero(8.0f,2.5f,TEAM_GOOD);
         sf_jally=sf_jag_hero(8.0f,-2.5f,TEAM_MONSTER);
     }
+    fprintf(stderr,"jag heroes created, ticking\n");fflush(stderr);
     sf_tick(2);
+    fprintf(stderr,"jag initial ticks done\n");fflush(stderr);
 }
 static void sf_jag_wait(int state,int max){
     while(sf_jag[240]!=state&&max-->0)sf_tick(1);

@@ -13,31 +13,34 @@ arc=out/'neck-old.sdf'
 sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':old}),arc)
 from sfpipe import ddd
 import numpy as np
+# The defect remains exactly black on white texture, proving contour geometry.
+# Probe a local neckline contour isolation without changing skin positions, frames, or UVs.
 m=ddd.decode(old,'approved');s=m.shapes[0];p=s.verts*m.unit
-# Target the dark rear underside of the upper muzzle, not tip/nose/jaw or torso.
-# These flat polygons were painted as black oral roof in the static pose,
-# but rotate into the visible throat during the native howl.
-uv=s.uvs.tolist();fur=[8,184]
-if fur not in uv:uv.append(fur)
-target=uv.index(fur)
-changed=[]
-for i,t in enumerate(s.layers[0].tris):
- if i>=350:break
- ids=t[:,0];c=p[ids].mean(0);u=s.uvs[t[:,1]]
- if 3.85<c[1]<4.65 and c[2]<2.68 and np.all((u[:,0]>=225)&(u[:,0]<=240)&(u[:,1]>=190)&(u[:,1]<=210)):
-  t[:,1]=target;changed.append(i)
-assert len(changed)>=20
-s.uvs=np.array(uv,np.int16);fixed=ddd.encode(m)
-(out/'neck-candidate.DDD').write_bytes(fixed)
+layer=s.layers[0];l1=s.layers[1]
+sel=[]
+for i,t in enumerate(layer.tris):
+ v=p[t[:,0]];c=v.mean(0)
+ if abs(c[0])<1.35 and 1.5<c[1]<4.8 and 1.8<c[2]<3.4:
+  sel.append(i)
+assert len(sel)>20
+selected=layer.tris[sel].copy();mask=np.ones(len(layer.tris),bool);mask[sel]=False
+layer.tris=layer.tris[mask]
+l1.tris=np.concatenate((l1.tris,selected)) if len(l1.tris) else selected
+l1.flags=layer.flags|ddd.NO_LINE;l1.mode=layer.mode if hasattr(layer,'mode') else 1
+fixed=ddd.encode(m);(out/'neck-candidate.DDD').write_bytes(fixed)
 cand=out/'neck-candidate.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':fixed}),cand)
-print('Changed under-skull UVs',changed,hashlib.sha256(fixed).hexdigest(),flush=True)
-for tag,source,texture in [('before',arc,'JSOVJAT'),('after',cand,'JSOVJAT'),('white',arc,'WHITE')]:
+print('Contour faces',len(sel),hashlib.sha256(fixed).hexdigest(),flush=True)
+# Control with no silhouette pass to identify a backface issue.
+m2=ddd.decode(old,'approved');m2.shapes[0].layers[0].flags|=ddd.NO_LINE
+nol=out/'neck-nolines.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':ddd.encode(m2)}),nol)
+for tag,source,texture in [('before',arc,'JSOVJAT'),('after',cand,'JSOVJAT'),('nolines',nol,'JSOVJAT')]:
  orders=[];stems=[]
  for frame in (1,257,272):
   for name,yaw in [('profile',90),('threequarter',35)]:
    stem=out/f'neck-{tag}-{frame}-{name}';stems.append(stem)
    orders+=native.scene_of_pieces([{'part':'base','model':'JSOVJAG.DDD','textures':[texture,texture,'-','-'],'colour':0xffffff}],(frame,0,0,0,0))
    orders+=['measure',f'aim {yaw} 12 1.0',f'shot {stem}']
+   if frame==257 and name=='threequarter':orders+=[f'dump {stem}.txt']
  native.run(root/'sfpreview',source,orders,(640,640))
  for stem in stems:
   im=native.picture(stem);bg=Image.new('RGB',im.size,(60,66,72));bg.paste(im,(0,0),im);bg.save(str(stem)+'.png')
