@@ -1,0 +1,19 @@
+// Forest visual alias. All gameplay remains in CBARREL.SRC.
+
+int Spawn()
+  return CBARREL.Spawn()
+
+int ModelSetup()
+  return CBARREL.ModelSetup()
+
+int Event()
+  return CBARREL.Event()
+
+int AIScript()
+  return CBARREL.AIScript()
+
+int Refresh()
+  return CBARREL.Refresh()
+
+int GetName()
+  return CBARREL.GetName()

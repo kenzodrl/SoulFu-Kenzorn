@@ -86,10 +86,11 @@ int AIScript()
 
 //-----------------------------------------------------------------------
 int ModelSetup()
-  int self, subtype, broken
+  int self, subtype, broken, forest
   self = FindSelf()
   subtype = self.eqcol01 >> 6
   broken = self.eqcol01 & 32
+  forest = SystemGet(SYS_CHARACTERSCRIPTFILE, 0, FindIndex(self)) == "FILE:CELCHEST.RUN"
 
 
   ModelClear()
@@ -109,6 +110,11 @@ int ModelSetup()
     ModelAssign(self+MODEL_BASE_TEX2, "FILE:=MPLOCK.RGB")
     ModelAssign(self+MODEL_BASE_TEX3, "FILE:=MPHINGE.RGB")
     ModelAssign(self+MODEL_BASE_COLOR, WHITE)
+    if(forest)
+      ModelAssign(self+MODEL_BASE_FILE, "FILE:ELCHSTBK.RDY")
+      ModelAssign(self+MODEL_BASE_TEX0, "FILE:ELBRKCOL.RGB")
+      ModelAssign(self+MODEL_BASE_TEX2, "FILE:WHITE.RGB")
+      ModelAssign(self+MODEL_BASE_TEX3, "FILE:WHITE.RGB")
     return TRUE
 
 
@@ -123,6 +129,9 @@ int ModelSetup()
     ModelAssign(self+MODEL_CHEST_COLOR, WHITE)
 
 
+    if(forest)
+      ModelAssign(self+MODEL_CHEST_FILE, "FILE:ELCHEST.RDY")
+      ModelAssign(self+MODEL_CHEST_TEX0, "FILE:ELCHMAT.RGB")
     if(subtype == 1)
       // Mimic's tongue & stuff
       ModelAssign(self+MODEL_HEAD_FILE, "FILE:CHESTMIM.RDY")
@@ -141,6 +150,9 @@ int ModelSetup()
     ModelAssign(self+MODEL_CHEST_TEX2, "FILE:=MPLOCK2.RGB")
     ModelAssign(self+MODEL_CHEST_TEX3, "FILE:WHITE.RGB")
     ModelAssign(self+MODEL_CHEST_COLOR, WHITE)
+    if(forest)
+      ModelAssign(self+MODEL_CHEST_FILE, "FILE:ELCHSPC.RDY")
+      ModelAssign(self+MODEL_CHEST_TEX0, "FILE:ELSPMAT.RGB")
 
 
 //-----------------------------------------------------------------------

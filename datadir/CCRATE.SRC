@@ -4,9 +4,10 @@
 
 //-----------------------------------------------------------------------
 int ModelSetup()
-  int self, subtype
+  int self, subtype, script_file
   self = FindSelf()
   subtype = self.eqcol01 >> 6
+  script_file = SystemGet(SYS_CHARACTERSCRIPTFILE, 0, FindIndex(self))
 
 
   ModelAssign(self+MODEL_BASE_FILE, "FILE:CRATE.RDY")
@@ -21,6 +22,28 @@ int ModelSetup()
     // Broken Crate
     ModelAssign(self+MODEL_BASE_FILE, "FILE:CRATEBK.RDY")
     ModelAssign(self+MODEL_BASE_TEX0, "FILE:=CRATEBK.RGB")
+    ModelAssign(self+MODEL_BASE_TEX1, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_BASE_TEX2, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_BASE_TEX3, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_BASE_COLOR, WHITE)
+
+  // Forest SRF actor aliases share the original spawn, damage, fade, traps and loot.
+  if(script_file == "FILE:CELCRATE.RUN")
+    if(subtype == 3)
+      ModelAssign(self+MODEL_BASE_FILE, "FILE:ELCRATBK.RDY")
+    else
+      ModelAssign(self+MODEL_BASE_FILE, "FILE:ELCRATE.RDY")
+    ModelAssign(self+MODEL_BASE_TEX0, "FILE:ELBRKCOL.RGB")
+    ModelAssign(self+MODEL_BASE_TEX1, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_BASE_TEX2, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_BASE_TEX3, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_BASE_COLOR, WHITE)
+  if(script_file == "FILE:CELCLAY.RUN")
+    if(subtype == 3)
+      ModelAssign(self+MODEL_BASE_FILE, "FILE:ELCLAYBK.RDY")
+    else
+      ModelAssign(self+MODEL_BASE_FILE, "FILE:ELCLAY.RDY")
+    ModelAssign(self+MODEL_BASE_TEX0, "FILE:ELBRKCOL.RGB")
     ModelAssign(self+MODEL_BASE_TEX1, "FILE:WHITE.RGB")
     ModelAssign(self+MODEL_BASE_TEX2, "FILE:WHITE.RGB")
     ModelAssign(self+MODEL_BASE_TEX3, "FILE:WHITE.RGB")
