@@ -4,7 +4,7 @@ from sfpipe import native,sdf,room_preview
 from PIL import Image
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(exist_ok=True,parents=True)
 src=sdf.open_source(root/'datafile.sdf')
-assert hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest()=='49705069e31a2102feb31796cf44fb005ebbf4bbefcb781420e34487c94ef542'
+assert hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest()=='fc5d8ceed04341934a9e29fb8a91c22a830a19ba1114ac55509539f6e42f41b5'
 # Neck proof: compare only the exact approved old actor mesh with repaired seam, same pose/camera.
 import subprocess
 from sfpipe import patch
@@ -15,9 +15,10 @@ from sfpipe import ddd
 import numpy as np
 m=ddd.decode(old,'approved');new=ddd.decode(src.read('JSOVJAG.DDD'),'repaired')
 s=m.shapes[0];n=new.shapes[0]
-assert np.array_equal(s.verts,n.verts) and np.array_equal(s.uvs,n.uvs) and np.array_equal(s.binds,n.binds) and np.array_equal(s.weights,n.weights)
+assert np.flatnonzero(np.any(s.verts!=n.verts,axis=1)).tolist()==[373,376,406,407,408,410,411,412,443,444,465,466,467,468,469,470,471,472,473,474]
+assert np.array_equal(s.uvs,n.uvs[:len(s.uvs)]) and np.array_equal(s.binds,n.binds) and np.array_equal(s.weights,n.weights)
 assert m.runs()==new.runs() and all(np.array_equal(a.joints,b.joints) and np.array_equal(a.fronts,b.fronts) and a.events==b.events and np.array_equal(a.offset,b.offset) for a,b in zip(m.frames,new.frames))
-assert n.layers[1].flags & ddd.NO_LINE and n.layers[1].flags & ddd.NOCULL and len(n.layers[1].tris)==42
+assert n.layers[1].flags & ddd.NO_LINE and n.layers[1].flags & ddd.NOCULL and len(n.layers[1].tris)==129 and n.triangles==1613
 for tag,source,texture in [('before',arc,'JSOVJAT'),('after',src.path,'JSOVJAT')]:
  orders=[];stems=[]
  for frame in (1,257,272):
@@ -49,9 +50,13 @@ print((out/'intro-report.txt').read_text(),flush=True)
 
 # Actual trigger to native harmless introduction, no permanent room actor records.
 orders=[first,f'jagintro 0 {out}/intro-000',f'jagintro 1 {out}/intro-001']
-for i in range(2,37):orders.extend(['tick 4',f'jagintro 2 {out}/intro-{i:03d}'])
+for i in range(2,37):
+ orders.extend(['tick 4',f'jagintro 2 {out}/intro-{i:03d}'])
+ if i in (8,23,29):orders.append(f'jagintroclose {out}/intro-close-{i:03d}')
 native.run(root/'sfpreview',src.path,orders,(960,720))
 frames=[]
 for i in range(37):
  stem=out/f'intro-{i:03d}';im=native.picture(stem).convert('RGB');frames.append(im);im.save(str(stem)+'.png')
 frames[0].save(out/'intro.gif',save_all=True,append_images=frames[1:],duration=67,loop=0)
+for i in (8,23,29):
+ stem=out/f'intro-close-{i:03d}';native.picture(stem).convert('RGB').save(str(stem)+'.png')

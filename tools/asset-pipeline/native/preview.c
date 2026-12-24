@@ -634,7 +634,7 @@ static void sf_jag_scene(int mode,const char *stem){
     if(mode==0||mode==1){sf_jag_setup(mode==0?1:2);sf_jag_wait(mode==0?1:2,100);}
     // Capture real simulation frames from a fixed camera looking along the actual leap.
     float x=sf_hazard_origin_x,y=sf_hazard_origin_y,h=room_heightmap_height(roombuffer,x,y);
-    sf_eye[0]=x+7;sf_eye[1]=y-22;sf_eye[2]=h+15;
+    sf_eye[0]=x+6;sf_eye[1]=y-16;sf_eye[2]=h+11;
     sf_eye_target[0]=x+4;sf_eye_target[1]=y;sf_eye_target[2]=h+1.8f;
     sf_view(stem);
 }
@@ -655,7 +655,7 @@ static void sf_jag_intro_setup(void){
     fprintf(stderr,"intro heroes created\n");fflush(stderr);
     sf_tick(12);
     fprintf(stderr,"gate initial ticks done\n");fflush(stderr);
-    if(sf_jag_count()!=0)sf_fail("boss materialized before gate","intro");
+    if(sf_jag_count()!=0||sf_jgate[79]!=0)sf_fail("boss materialized or gate visible before trigger","intro");
 }
 static void sf_jag_intro_trigger(void){
     fprintf(stderr,"trigger gate\n");fflush(stderr);
@@ -683,6 +683,13 @@ static void sf_jag_intro_scene(int phase,const char *stem){
     sf_view(stem);
 }
 
+static void sf_jag_intro_close(const char *stem){
+    if(sf_jag_count()!=1)sf_fail("intro boss missing","close");
+    float *v=(float*)sf_jag;
+    sf_eye[0]=v[0]+9;sf_eye[1]=v[1]-11;sf_eye[2]=v[2]+9;
+    sf_eye_target[0]=v[0];sf_eye_target[1]=v[1];sf_eye_target[2]=v[2]+2.4f;
+    sf_view(stem);
+}
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -749,6 +756,8 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"jagintroclose %1023s",word[0])==1) {
+            sf_jag_intro_close(word[0]);
         } else if(sscanf(line,"jagintrotest %1023s",word[0])==1) {
             sf_jag_intro_test(word[0]);
         } else if(sscanf(line,"jagintro %d %1023s",&a,word[0])==2) {
