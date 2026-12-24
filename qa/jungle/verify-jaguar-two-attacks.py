@@ -4,21 +4,43 @@ from sfpipe import native,sdf,room_preview
 from PIL import Image
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(exist_ok=True,parents=True)
 src=sdf.open_source(root/'datafile.sdf')
-assert hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest()=='d5a081dbacf45591a6b52caacbf7583bcac598ed19459d12cc29df8adaf04426'
+assert hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest()=='960c373c57f7a72f2cef14ecd15afd3e936c483317b6726fd20b3a8d8843fbc5'
 # Neck proof: compare only the exact approved old actor mesh with repaired seam, same pose/camera.
 import subprocess
 from sfpipe import patch
 old=subprocess.check_output(['git','show','c085c07c7047b281f8c3e5b68f42d926e3366407:datadir/JSOVJAG.DDD'])
 arc=out/'neck-old.sdf'
 sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':old}),arc)
-for tag,source in [('before',arc),('after',src.path)]:
+from sfpipe import ddd
+import numpy as np
+m=ddd.decode(old,'approved');s=m.shapes[0];p=s.verts*m.unit
+# Target the dark rear underside of the upper muzzle, not tip/nose/jaw or torso.
+# These flat polygons were painted as black oral roof in the static pose,
+# but rotate into the visible throat during the native howl.
+uv=s.uvs.tolist();fur=[8,184]
+if fur not in uv:uv.append(fur)
+target=uv.index(fur)
+changed=[]
+for i,t in enumerate(s.layers[0].tris):
+ if i>=350:break
+ ids=t[:,0];c=p[ids].mean(0);u=s.uvs[t[:,1]]
+ if 3.85<c[1]<4.65 and c[2]<2.68 and np.all((u[:,0]>=225)&(u[:,0]<=240)&(u[:,1]>=190)&(u[:,1]<=210)):
+  t[:,1]=target;changed.append(i)
+assert len(changed)>=20
+s.uvs=np.array(uv,np.int16);fixed=ddd.encode(m)
+(out/'neck-candidate.DDD').write_bytes(fixed)
+cand=out/'neck-candidate.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':fixed}),cand)
+print('Changed under-skull UVs',changed,hashlib.sha256(fixed).hexdigest(),flush=True)
+for tag,source,texture in [('before',arc,'JSOVJAT'),('after',cand,'JSOVJAT'),('white',arc,'WHITE')]:
+ orders=[];stems=[]
  for frame in (1,257,272):
   for name,yaw in [('profile',90),('threequarter',35)]:
-   stem=out/f'neck-{tag}-{frame}-{name}'
-   orders=native.scene_of_pieces([{'part':'base','model':'JSOVJAG.DDD','textures':['JSOVJAT','JSOVJAT','-','-'],'colour':0xffffff}],(frame,0,0,0,0))
-   orders += ['measure',f'aim {yaw} 12 1.0',f'shot {stem}']
-   native.run(root/'sfpreview',source,orders,(640,640))
-   im=native.picture(stem);bg=Image.new('RGB',im.size,(60,66,72));bg.paste(im,(0,0),im);bg.save(str(stem)+'.png')
+   stem=out/f'neck-{tag}-{frame}-{name}';stems.append(stem)
+   orders+=native.scene_of_pieces([{'part':'base','model':'JSOVJAG.DDD','textures':[texture,texture,'-','-'],'colour':0xffffff}],(frame,0,0,0,0))
+   orders+=['measure',f'aim {yaw} 12 1.0',f'shot {stem}']
+ native.run(root/'sfpreview',source,orders,(640,640))
+ for stem in stems:
+  im=native.picture(stem);bg=Image.new('RGB',im.size,(60,66,72));bg.paste(im,(0,0),im);bg.save(str(stem)+'.png')
 
 first=room_preview.orders(src,'JUNGBOS0.SRF',out/'room',{},ticks=0)[0]
 native.run(root/'sfpreview',src.path,[first,f'jagtest {out}/combat-report.txt'],(800,600))

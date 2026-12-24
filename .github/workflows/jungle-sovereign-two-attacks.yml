@@ -31,4 +31,5 @@ jobs:
             combat-results/*.gif
             combat-results/*.png
             combat-results/*.txt
+            combat-results/neck-candidate.DDD
           retention-days: 30

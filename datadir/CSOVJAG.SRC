@@ -308,6 +308,7 @@ int Spawn()
   ModelSetup()
   if(intro)
     self.spin = 49152
+    self.intimer = 150
     self.eqcol01 = JAG_INTRO_ROAR
     self.action = ACTION_EXTRA
     self.daction = ACTION_STAND

@@ -589,16 +589,17 @@ static void sf_jag_wait(int state,int max){
 }
 static void sf_jag_test(const char *path){
     FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    fprintf(out,"START bite\n");fflush(out);
     sf_jag_setup(1);sf_jag_wait(1,60);
     if(sf_jhero[82]!=60)sf_fail("damage before bite contact","bite");
     sf_jag_wait(4,10);
-    int hp=sf_jhero[82];fprintf(out,"bite HP %d\n",hp);
+    int hp=sf_jhero[82];fprintf(out,"bite HP %d\n",hp);fflush(out);
     if(hp>=60||hp<53)sf_fail("bite missing or excessive damage","bite");
     sf_tick(20);if(sf_jhero[82]!=hp)sf_fail("repeated bite damage","bite");
     sf_jag_setup(1);sf_jag_wait(1,60);
     sf_jag_place(sf_jhero,12,2);sf_jag_wait(4,10);
     if(sf_jhero[82]!=60)sf_fail("bite hit escaped player","bite");
-    fprintf(out,"PASS bite contact, dodge and no repeat\n");
+    fprintf(out,"PASS bite contact, dodge and no repeat\n");fflush(out);
     sf_jag_setup(3);sf_jag_wait(2,100);
     if(sf_jhero[82]!=60||sf_jother[82]!=60)sf_fail("leap damage before telegraph","leap");
     sf_tick(28);if(sf_jag[240]!=2)sf_fail("crouch was too short","leap");
@@ -612,7 +613,8 @@ static void sf_jag_test(const char *path){
     sf_jag_place(sf_jhero,8,9);
     sf_jag_wait(3,50);sf_jag_wait(4,70);
     if(sf_jhero[82]!=60)sf_fail("leap tracked evading player","leap");
-    fprintf(out,"PASS leap preparation, area hit both heroes once, same-team safe, cooldown and evade\n");
+    fprintf(out,"PASS leap preparation, area hit both heroes once, same-team safe, cooldown and evade\n");fflush(out);
+    fprintf(out,"START lethal interruption\n");fflush(out);
     sf_jag_setup(1);sf_jag_wait(1,60);
     sf_jag[82]=0;sf_jag[67]=EVENT_DAMAGED;
     fast_run_script(main_character_script_start[sf_hazard_index(sf_jag)],FAST_FUNCTION_EVENT,sf_jag);
