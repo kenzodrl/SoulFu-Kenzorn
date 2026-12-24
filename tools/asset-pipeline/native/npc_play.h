@@ -226,6 +226,54 @@ static int sf_npc_word(const char *word, const char *rest) {
         fprintf(qa_nav_log,"PASS walked onto real wood deck %.2f %.2f %.2f\n",at[0],at[1],at[2]);
         return 1;
     }
+    if(!strcmp(word,"gnomestart")) {
+        // Stage a disposable player's checkpoint in the actual generated
+        // Gnome city using CDOOR.ChangeRoom; no campaign graph edits.
+        unsigned char *entry=sdf_find_filetype("CAVESTN0",SDF_FILE_IS_SRF);
+        unsigned char *srf=entry?sdf_index_get_data(entry):NULL;
+        unsigned char *door_entry=sdf_find_filetype("CDOOR",SDF_FILE_IS_RUN);
+        unsigned char *run=door_entry?sdf_index_get_data(door_entry):NULL;
+        unsigned char *door=sf_npc_find("CDOOR");
+        int dst=-1;
+        if(!srf || !run || !door || !qa_nav_hero(0)) qa_nav_fail("Gnome checkpoint unavailable",rest);
+        for(int i=0;i<num_map_room;i++) if(model_slot_get_ptr(map_room_data[i])==srf) {
+            if(dst!=-1) qa_nav_fail("duplicate Gnome town on actual campaign",rest);
+            dst=i;
+        }
+        if(dst<1 || !(map_room_data[dst][13]&MAP_ROOM_FLAG_TOWN))
+            qa_nav_fail("Gnome town missing from generated campaign",rest);
+        int code=src_find_function_entry(run,"CHANGEROOM");
+        if(!code) qa_nav_fail("native room transition absent",rest);
+        intptr_t args[2]={dst,TRUE};
+        current_object_data=door;
+        run_script(run+sdf_read_unsigned_short(run+code),run,2,args,0,NULL);
+        obj_destroy(door);
+        if(map_current_room!=dst || !qa_nav_hero(0)) qa_nav_fail("native Gnome checkpoint load failed",rest);
+        // This fixture loads the actual generated town and native spawn list.
+        // The following test leaves and returns through the real linked door.
+        fprintf(qa_nav_log,"PASS actual generated Gnome town checkpoint room=%d\n",dst);
+        return 1;
+    }
+    if(!strcmp(word,"gnomeshop")) {
+        int kind=0,found=0;
+        if(sscanf(rest,"%d %d",&p,&kind)!=2 || kind<4 || kind>7 || !qa_nav_hero(p))
+            qa_nav_fail("invalid Gnome shop",rest);
+        unsigned char *entry=sdf_find_filetype("PSHOP",SDF_FILE_IS_RUN);
+        unsigned char *run=entry?sdf_index_get_data(entry):NULL;
+        unsigned char *hero=qa_nav_hero(p);
+        for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i] && main_particle_script_start[i]==run && main_particle_data[i][75]==kind) {
+            float at[3];memcpy(at,main_particle_data[i],12);
+            const float marker=at[2];
+            at[2]=room_heightmap_height_slow(roombuffer,at[0],at[1]);
+            if(at[2]<room_water_level || marker-at[2]<2.5f || marker-at[2]>9.f)
+                qa_nav_fail("Gnome shop threshold not dry walkable native floor",rest);
+            memcpy(hero,at,12);memcpy(hero+12,at,8);memset(hero+24,0,12);
+            fprintf(qa_nav_log,"PASS Gnome shop %d native doorway marker %.2f %.2f floor=%.2f marker=%.2f\n",kind,at[0],at[1],at[2],marker);
+            found++;
+        }
+        if(found!=1) qa_nav_fail("expected one original Gnome shop counter",rest);
+        return 1;
+    }
     if(!strcmp(word,"shopmeet")) {
         int kind=0, found=0;
         if(sscanf(rest,"%d %d",&p,&kind)!=2 || !qa_nav_hero(p)) qa_nav_fail("bad actual shop",rest);

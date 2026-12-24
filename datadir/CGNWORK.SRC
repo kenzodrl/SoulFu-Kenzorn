@@ -5,7 +5,7 @@
 #define after self.stat06l
 
 int ModelSetup()
-  int self, role, hat
+  int self, role, hat, fabric
   self = FindSelf()
   role = FileReadByte(self, 223)
   self.class = CLASS_GNOME
@@ -24,8 +24,28 @@ int ModelSetup()
   self.eqhelm = ITEM_NONE
   self.eqbody = ITEM_NONE
   self.eqlegs = ITEM_NONE
+  if(role == 1)
+    self.eqright = ITEM_HAMMER
   CPLAYER.ModelSetup()
-  hat = "FILE:KZMONO.RDY"
+  // Keep the native small Gnome rig, but give the craftspeople coordinated
+  // practical clothes instead of randomly bright player-colour combinations.
+  fabric = "FILE:DBRONZE.RGB"
+  if(role == 3)
+    fabric = "FILE:DBLUE.RGB"
+  if(role == 2)
+    fabric = "FILE:DSTEEL.RGB"
+  ModelAssign(self+MODEL_CHEST_TEX0, fabric)
+  ModelAssign(self+MODEL_CHEST_TEX1, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_CHEST_COLOR, WHITE)
+  ModelAssign(self+MODEL_ARMS_TEX2, fabric)
+  ModelAssign(self+MODEL_ARMS_COLOR, 11315078)
+  ModelAssign(self+MODEL_LEGS_TEX1, "FILE:DBRONZE.RGB")
+  ModelAssign(self+MODEL_LEGS_TEX2, "FILE:DBLACK.RGB")
+  if(role == 1 || role == 4)
+    ModelAssign(self+MODEL_PADS_FILE, "FILE:KZAPRON.RDY")
+    ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZAPRON.RGB")
+    ModelAssign(self+MODEL_PADS_COLOR, WHITE)
+  hat = "FILE:KZMAGNET.RDY"
   if(role == 1)
     hat = "FILE:KZSMITH.RDY"
   if(role == 2)
@@ -33,7 +53,7 @@ int ModelSetup()
   if(role == 3)
     hat = "FILE:KZDOWSER.RDY"
   if(role == 4)
-    hat = "FILE:KZCROWN.RDY"
+    hat = "FILE:KZMONO.RDY"
   ModelAssign(self+MODEL_HAIR_FILE, hat)
   ModelAssign(self+MODEL_HAIR_TEX0, "FILE:DSTEEL.RGB")
   ModelAssign(self+MODEL_HAIR_TEX1, "FILE:GOLD.RGB")

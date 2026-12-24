@@ -76,8 +76,8 @@ def create_atlas():
                 a=j*2*math.pi/32;rr=29 if j%4 in (1,2) else 21;q.append((cx+rr*math.cos(a),cy+rr*math.sin(a)))
             draw.polygon(q,fill=gold,outline=ink,width=3);draw.ellipse((cx-10,cy-10,cx+10,cy+10),fill=color,outline=ink,width=3)
         elif n==2:
-            draw.polygon([(cx-25,cy-22),(cx+25,cy-22),(cx+20,cy+8),(cx,cy+29),(cx-20,cy+8)],fill=(186,196,187),outline=ink,width=4)
-            draw.line((cx,cy-20,cx,cy+22),fill=gold,width=6)
+            draw.polygon([(cx-27,cy-24),(cx-10,cy-25),(cx,cy-15),(cx+10,cy-25),(cx+27,cy-24),(cx+21,cy-5),(cx+14,cy-5),(cx+21,cy+26),(cx-21,cy+26),(cx-14,cy-5),(cx-21,cy-5)],fill=(186,196,187),outline=ink,width=4)
+            draw.line((cx-17,cy+5,cx+17,cy+5),fill=gold,width=5)
         else:
             draw.polygon([(cx,cy-29),(cx+16,cy-8),(cx+10,cy+19),(cx,cy+28),(cx-10,cy+19),(cx-16,cy-8)],fill=(149,222,219),outline=ink,width=4)
             draw.line((cx,cy-29,cx,cy+28),fill=(240,244,213),width=2)
@@ -206,13 +206,13 @@ def make_city(room,srf):
         B.beam(11,F(x-w/2,y,z+h/2),F(x+w/2,y,z+h/2),.075)
     def door_sign(F,z,title):
         # Panel facing open plaza. Native art sign tile, read from front.
-        p=[F(-2.8,2.96,z-.85),F(2.8,2.96,z-.85),F(2.8,2.96,z+.85),F(-2.8,2.96,z+.85)]
+        p=[F(-2.2,2.96,z-.64),F(2.2,2.96,z-.64),F(2.2,2.96,z+.64),F(-2.2,2.96,z+.64)]
         # local +Y is the plaza; front face needs reversed X direction.
         B.quad(22,p[::-1],tile=12+title,sign=True,double=True,
                uv=[(title/4+.008,.758),(title/4+.242,.758),(title/4+.242,.992),(title/4+.008,.992)])
         # Beam border and two hanging brass links.
         for a,b in zip(p,p[1:]+p[:1]):B.beam(11,a,b,.11)
-        for x in (-2.2,2.2):B.beam(22,F(x,2.91,z+.85),F(x,2.91,z+1.52),.07,8)
+        for x in (-1.75,1.75):B.beam(22,F(x,2.91,z+.64),F(x,2.91,z+.81),.07,8)
     def gear(xc,yc,zc,r,depth,F=None,tile=8,axis="y",teeth=10):
         # True extruded toothed rim with a circular bore, not a filled disc.
         F=F or (lambda x,y,z:(x,y,z))
@@ -315,18 +315,51 @@ def make_city(room,srf):
         cx=0;cy=-.45
         rx=w+.67;ry=d+1.0
         eave=6.35 if kind!=3 else 5.95;apex=(Z-z+7.0)
-        octangles=[i*2*math.pi/12+math.pi/12 for i in range(12)]
-        rings=[]
-        for fac,zz in [(1.,eave),(.88,eave+.95),(.53,eave+2.8),(.2,apex-.9),(.055,apex)]:
-            rings.append([F(cx+rx*fac*math.cos(a),cy+ry*fac*math.sin(a),zz) for a in octangles])
-        for a,b in zip(rings,rings[1:]):
-            for i in range(len(a)):
-                j=(i+1)%len(a);B.quad(roofslot,[a[i],a[j],b[j],b[i]],scale=(1,.75))
-        for i,p in enumerate(rings[0]):B.beam(11,p,rings[0][(i+1)%len(rings[0])],.20)
-        for i in range(0,len(octangles),2):
-            B.beam(22,rings[2][i],rings[-1][i],.095,0,4)
-        # Closed little brass knob; different colored crest on each building.
-        B.cylinder(22,0,cy,apex,apex+.36,.45,8,tile=8,frame=F)
+        if kind in (0,2):
+            # Distinct, segmented gabled roofs with timber-framed gable
+            # ends. Supplies has a long ridge; armour has a lower mansard.
+            ys=(-d-.60,.75)
+            if kind==0:
+                profile=[(-rx,eave),(-rx*.62,eave+1.6),(0,apex),(.62*rx,eave+1.6),(rx,eave)]
+            else:
+                profile=[(-rx,eave),(-rx*.72,eave+2.9),(-rx*.36,apex-1.2),(0,apex),(.36*rx,apex-1.2),(.72*rx,eave+2.9),(rx,eave)]
+            for (xx,zz),(xx2,zz2) in zip(profile,profile[1:]):
+                A,B0,C,D=F(xx,ys[0],zz),F(xx2,ys[0],zz2),F(xx2,ys[1],zz2),F(xx,ys[1],zz)
+                B.quad(roofslot,[A,B0,C,D],scale=(.76,1.35))
+                B.beam(11,D,C,.18,n=4);B.beam(11,A,B0,.16,n=4)
+                for yy in (ys[0]+.02,ys[1]-.02):
+                    P=[F(xx,yy,eave-.47),F(xx2,yy,eave-.47),F(xx2,yy,zz),F(xx,yy,zz)]
+                    B.quad(16,P,double=True)
+                # Timber detail on the two gables, independent of roof plates.
+                for yy in (ys[0]-.04,ys[1]+.04):
+                    B.beam(11,F(xx,yy,eave-.37),F(xx,yy,zz),.12,n=4)
+            for xx,zz in (profile[0],profile[-1]):
+                B.beam(11,F(xx,ys[0],zz),F(xx,ys[1],zz),.20,n=4)
+            B.beam(11,F(0,ys[0]-.16,apex+.04),F(0,ys[1]+.16,apex+.04),.18,n=6)
+            for yy in ys:
+                B.beam(11,F(-rx,yy,eave-.35),F(rx,yy,eave-.35),.20,n=4)
+            if kind==2:
+                # Proud black/copper furnace vent and sturdy armoury roof.
+                B.cylinder(22,-w*.71,-d*.67,apex-4.6,apex-1.0,.40,8,2,F)
+                B.cylinder(22,-w*.71,-d*.67,apex-1.0,apex-.70,.55,8,8,F)
+        else:
+            octangles=[i*2*math.pi/12+math.pi/12 for i in range(12)]
+            rings=[]
+            stages=[(1.,eave),(.88,eave+.95),(.53,eave+2.8),(.2,apex-.9),(.055,apex)]
+            if kind==3:stages=[(1.,eave),(.75,eave+1.15),(.45,eave+2.4),(.61,eave+3.1),(.25,apex-.6),(.07,apex)]
+            for fac,zz in stages:
+                rings.append([F(cx+rx*fac*math.cos(a),cy+ry*fac*math.sin(a),zz) for a in octangles])
+            for a,b in zip(rings,rings[1:]):
+                for i in range(len(a)):
+                    j=(i+1)%len(a);B.quad(roofslot,[a[i],a[j],b[j],b[i]],scale=(1,.75))
+            for i,p in enumerate(rings[0]):B.beam(11,p,rings[0][(i+1)%len(rings[0])],.20)
+            for i in range(0,len(octangles),2):
+                B.beam(22,rings[2][i],rings[-1][i],.095,0,4)
+            B.cylinder(22,0,cy,apex,apex+.36,.45,8,tile=8,frame=F)
+            if kind==3:
+                crystals(F,0,cy,apex+.36,.92)
+            else:
+                gear(0,cy,apex+.95,.64,.15,F,8,teeth=8)
         # Front canopies of cloth on real wooden sloped supports.
         for x in (-w+.20,w-.20):
             B.box(10,(x-.18,2.58,x+.18,2.94),(.20,5.60),frame=F)
@@ -337,7 +370,7 @@ def make_city(room,srf):
             B.quad(22,[F(x0,.35,6.0),F(x1,.35,6.0),F(x1,3.,5.45),F(x0,3.,5.45)],tile=[5,11,10,4][kind] if i%2==0 else 4,double=True)
             B.quad(22,[F(x0,3.,5.45),F(x1,3.,5.45),F(x1,3.,5.1),F(x0,3.,5.1)],tile=[5,11,10,4][kind] if i%2==0 else 4,double=True)
         B.beam(11,F(-w,3.0,5.44),F(w,3.0,5.44),.16,n=4)
-        door_sign(F,4.47,kind)
+        door_sign(F,4.66,kind)
         # Shelves and furniture stay on side margins; passage from front to
         # center of the shop is clear. Worker has a separate position.
         table(F,-w+.82,-2.5,w=1.3,d=2.4)
@@ -363,11 +396,17 @@ def make_city(room,srf):
         elif kind==2:
             for side in (-1,1):
                 x=side*(w-.85);y=-2.25
-                # Shield display - actual sale item visual, no weapon use.
-                P=[F(x-.5,y,2.85),F(x+.5,y,2.85),F(x+.45,y,2.2),F(x,y,1.90),F(x-.45,y,2.2)]
-                for k in range(1,len(P)-1):B.tri(22,[P[0],P[k],P[k+1]],B.uv4(22,1 if side==1 else 8)[:3])
-                for a,b in zip(P,P[1:]+P[:1]):B.beam(22,a,b,.055,2)
+                # Torso armor and helmet display, never a shield (which is
+                # sold by the adjacent weapon merchant), above a wooden stand.
+                B.cylinder(10,x,y,1.78,2.1,.15,8,frame=F)
+                points=[(-.57,2.93),(-.25,3.02),(0,2.81),(.25,3.02),(.57,2.93),(.44,2.56),(.31,2.51),(.37,2.05),(-.37,2.05),(-.31,2.51),(-.44,2.56)]
+                P=[F(x+q,y,zv) for q,zv in points]
+                core=F(x,y+.24,2.48)
+                for k in range(len(P)):B.tri(22,[core,P[k],P[(k+1)%len(P)]],B.uv4(22,1 if side==1 else 2)[:3])
+                for a,b in zip(P,P[1:]+P[:1]):B.beam(22,a,b,.055,8)
+                B.beam(22,F(x-.31,y+.24,2.52),F(x+.31,y+.24,2.52),.055,8)
                 B.cylinder(22,x,-3.2,1.76,2.26,.45,8,2,F)
+                B.cylinder(22,x,-3.2,2.23,2.43,.33,8,1,F)
             for x in (-w+.6,w-.6):lantern(F,x,.55,3.1,False)
         else:
             crystals(F,-w+.84,-2.8,1.75,.50)
@@ -377,7 +416,7 @@ def make_city(room,srf):
             for x in (-w+.62,w-.62):lantern(F,x,.62,3.05,False)
         # Keep shop worker at a visibly distinct table, away from the
         # center of the actual open doorway.
-        p=F(w-.92,-.85,.26)
+        p=F(w-1.10,.76,.26)
         resident_specs.append((kind,p,math.atan2(heading[1],heading[0])))
         return F
     for kind in range(4):
@@ -385,6 +424,14 @@ def make_city(room,srf):
         x,y,_=np.asarray(marker.place)/256.
         heading=(-x,-y) if kind!=3 else (0,-1)
         shop(kind,marker,heading)
+        if kind!=3:
+            F=frame_at(x,y,*heading,foot(x,y));stop=math.hypot(x,y)-9.1
+            for y0,y1 in zip(np.linspace(2.81,stop,max(2,math.ceil((stop-2.81)/1.8)+1))[:-1],np.linspace(2.81,stop,max(2,math.ceil((stop-2.81)/1.8)+1))[1:]):
+                for xa,xb in ((-2.0,-1.69),(-1.69,0),(0,1.69),(1.69,2.0)):
+                    P=[F(xa,y0,0),F(xb,y0,0),F(xb,y1,0),F(xa,y1,0)]
+                    zz,mat=sample(original,[v[:2] for v in P]);assert np.all(mat==0) and np.max(abs(zz-4.9375))<.18
+                    Q=[(v[0],v[1],float(z+.055)) for v,z in zip(P,zz)]
+                    B.quad(12,Q,scale=(.35,.55))
     # Gear fountain on the original stone central dais. It stays outside
     # the walkable routes, making an inventor quarter focal point.
     center=np.array([.18,.28]);F=frame_at(*center,0,-1,8.13)
@@ -399,13 +446,28 @@ def make_city(room,srf):
     lantern(F,0,-.20,4.02,False)
     # Native cobblestone ring at central square, only where exact original
     # walkable island floor is level. Original stump and bridge untouched.
-    for k in range(28):
-        a=k*math.tau/28;b=(k+1)*math.tau/28
-        pts=[(r*math.cos(t),r*math.sin(t)) for r,t in [(3.85,a),(7.1,a),(7.1,b),(3.85,b)]]
-        zz,mat=sample(original,pts)
-        if np.all(abs(zz-4.9375)<.18):
-            p=[(x,y,float(z+.035)) for (x,y),z in zip(pts,zz)]
-            B.quad(12,p,scale=(.5,.75))
+    for r0,r1 in ((5.85,7.5),(7.5,9.15)):
+        for k in range(36):
+            a=k*math.tau/36;b=(k+1)*math.tau/36
+            pts=[(r*math.cos(t),r*math.sin(t)) for r,t in [(r0,a),(r1,a),(r1,b),(r0,b)]]
+            zz,mat=sample(original,pts)
+            if np.all(abs(zz-4.9375)<.18):
+                p=[(x,y,float(z+.045)) for (x,y),z in zip(pts,zz)]
+                B.quad(12,p,scale=(.5,.6))
+    # Walkable radial route from the bridge onto the island plaza.
+    F=frame_at(0,0,-28.52,-26.55,4.9375)
+    for y0 in np.arange(9.15,22.,1.5):
+        y1=y0+1.5
+        for xa,xb in ((-2.15,-.1),(.1,2.15)):
+            P=[F(xa,y0,0),F(xb,y0,0),F(xb,y1,0),F(xa,y1,0)]
+            zz,mat=sample(original,[v[:2] for v in P])
+            if np.all(mat==0) and np.max(abs(zz-4.9375))<.18:
+                B.quad(12,[(v[0],v[1],float(z+.045)) for v,z in zip(P,zz)],scale=(.45,.6))
+    # Four robust lantern posts at the plaza edges, on exact native floor
+    # and away from paths, entrances and bridge.
+    for X,Y in [(-12,-1),(-2,-12),(9,-9),(0,11.5)]:
+        F=frame_at(X,Y,1,0,foot(X,Y))
+        if check_dry(F,(-.7,-.7,.7,.7),.3):lantern(F,0,0,0,True)
     # Find a clean garage/pit spot away from the original asphalt and karts.
     # Use actual tile material / sampled heights rather than guesswork.
     # Preserve exact room/door and road collision even under the awning.
@@ -437,11 +499,13 @@ def make_city(room,srf):
         B.beam(11,F(X,1.9,3.25),F(X,.85,4.5),.13,n=4)
     roof=[F(-3.75,-2.35,4.6),F(3.75,-2.35,4.6),F(3.75,2.35,5.25),F(-3.75,2.35,5.25)]
     B.quad(15,roof,double=True);B.beam(11,roof[2],roof[3],.18)
+    B.beam(11,roof[0],roof[1],.18);B.beam(11,roof[1],roof[2],.18);B.beam(11,roof[3],roof[0],.18)
+    for xx in (-2.0,0,2.0):B.beam(11,F(xx,-2.32,4.62),F(xx,2.32,5.27),.12,n=4)
     for X in (-2.2,2.1):table(F,X,-.8,1.75,1.15)
     gear(-2.2,-.8,2.4,.65,.24,F,8,teeth=8)
     crate(F,2.15,-.65,1.76,.55);barrel(F,2.95,.8,.17,.42,.96)
     for X in (-2.9,2.9):lantern(F,X,1.7,3.0,False)
-    resident_specs.append((4,F(0,.85,.20),math.atan2(hy,hx)))
+    resident_specs.append((4,F(1.35,1.1,.20),math.atan2(hy,hx)))
     pit=(x,y,z,hx,hy)
     # Selected workshop lanterns and crystal seams on dry banks only. These
     # low-profile additions never touch the asphalt. Original stalags stay.

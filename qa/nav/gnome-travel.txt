@@ -1,0 +1,67 @@
+# A new game with an Elf who gets a Long Bow and rides a Tranch, using one pad.
+# Commands: see qa/nav.h. The start is the one of qa/nav/_play.txt.
+until win:KZINTRO = 1
+wait 14
+attach 1
+tap 0 A
+until win:WMAIN = 1
+wait 10
+tap 0 DOWN 4
+tap 0 A
+until win:WCONTROL = 1
+wait 14
+tap 0 A
+tap 0 DOWN
+tap 0 A
+wait 14
+expect type:0 = 2
+tap 0 LB
+wait 14
+tap 0 A
+until win:WMAIN = 1
+wait 14
+tap 0 UP 4
+tap 0 A
+until win:WSPAWN = 1
+wait 14
+tap 0 DOWN
+wait 2
+tap 0 A
+wait 5
+seek 0 DOWN pick 4
+tap 0 A
+wait 8
+expect win:WSPAWN+204 = 4
+set win:WSPAWN+38 0
+set win:WSPAWN+39 0
+wait 5
+tap 0 RB
+tap 0 RIGHT
+tap 0 A
+until play = 1
+until state:0 = 0
+wait 60
+gnomestart
+wait 60
+expect npcs:CGNWORK = 5
+expect npcs:CKART = 4
+let city room
+expect npc:CGNWORK+204 = 3
+expect npc:CGNWORK:1+204 = 3
+expect npc:CGNWORK:2+204 = 3
+expect npc:CGNWORK:3+204 = 3
+expect npc:CGNWORK:4+204 = 3
+expect npc:CGNWORK+78 = 0
+expect far:CGNWORK < 35
+shot gnome-checkpoint
+door 0
+wait 60
+expect room != $city
+enter 0 $city
+wait 60
+expect room = $city
+expect npcs:CGNWORK = 5
+expect npcs:CKART = 4
+shot gnome-entry
+pass actual linked Gnome exit and return doors
+quit

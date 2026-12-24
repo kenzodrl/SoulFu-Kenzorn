@@ -76,7 +76,7 @@ jobs:
           PYTHONPATH=tools/asset-pipeline python qa/town/check_layout.py ../minimap-build/source-tree/datafile.sdf
           PYTHONPATH=tools/asset-pipeline python qa/town/verify_doors.py ../minimap-build/source-tree/datafile.sdf
       - name: Native functional tests of shops, recruitment and merchant routines
-        if: ${{ env.KZ_NATIVE_FULL == 'true' || startsWith(github.ref_name, 'preview/town-') }}
+        if: ${{ env.KZ_NATIVE_FULL == 'true' || (startsWith(github.ref_name, 'preview/town-') && github.ref_name != 'preview/town-gnome-city') }}
         run: |
           set -euo pipefail
           mkdir -p town-results/scripts
@@ -96,7 +96,7 @@ jobs:
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf "town-results/dialogue-$n" "town-results/scripts/dialogue-$n.txt"
           done
       - name: Render consolidated city (32 campaigns only for full regression)
-        if: ${{ !cancelled() && (env.KZ_NATIVE_FULL == 'true' || !startsWith(github.ref_name, 'preview/minimap-')) }}
+        if: ${{ !cancelled() && (env.KZ_NATIVE_FULL == 'true' || (!startsWith(github.ref_name, 'preview/minimap-') && github.ref_name != 'preview/town-gnome-city')) }}
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../minimap-build/source-tree/sfpreview)"
@@ -105,13 +105,21 @@ jobs:
             python tools/asset-pipeline/sfassets.py preview TOWN000 town-results/campaigns --source ../minimap-build/source-tree/datafile.sdf --campaigns --size 900 > town-results/campaigns.json
           fi
           python tools/asset-pipeline/sfassets.py preview TOWN000 town-results/details --source ../minimap-build/source-tree/datafile.sdf --size 960 --camera overview=0,-175,94,0,5,6 --camera plaza=3,-35,38,0,0,2 --camera farm=20,-10,39,59,8,4 --camera farmwork=42,6,21,61,21,4 --camera lake=-13,34,32,-48,66,1 --camera castle=25,16,46,82,78,25 --camera castleground=44,41,7,62,57,10 --camera arenaground=46,-19,7,60,-34,10 --camera arena=18,-9,39,74,-46,18 --camera retail=14,-13,29,4,-40,4 --camera inn=-7,3,31,-7,59,15 > town-results/details.json
+      - name: Native Gnome residents, four original shop purchases and linked door
+        if: ${{ github.ref_name == 'preview/town-gnome-city' }}
+        run: |
+          set -euo pipefail
+          mkdir -p gnome-results
+          for script in gnome-shop-4 gnome-shop-5 gnome-shop-6 gnome-shop-7 gnome-travel; do
+            python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf "gnome-results/$script" "qa/nav/$script.txt"
+          done
       - name: Render native Gnome city, workshop doorways and kart staging
         if: ${{ !cancelled() && github.ref_name == 'preview/town-gnome-city' }}
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../minimap-build/source-tree/sfpreview)"
           mkdir -p gnome-results
-          python tools/asset-pipeline/sfassets.py preview CAVESTN0 gnome-results --source ../minimap-build/source-tree/datafile.sdf --size 960 --camera overview=0,-195,142,0,-5,0 --camera plaza=-13,-30,24,0,5,8 --camera supplies=-7,-1,11,-10,10,8 --camera inventors=0,2,12,11,13,8 --camera armor=5,-1,11,19,-1,8 --camera arcana=16,-65,6,15,-52,4 --camera pits=-32,-78,7,-32,-65,3 --camera track=-22,-92,35,-16,-56,0 > gnome-results/details.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 gnome-results --source ../minimap-build/source-tree/datafile.sdf --size 960 --camera overview=0,-145,114,0,-5,0 --camera plaza=-13,-30,24,0,5,8 --camera supplies=-7,-1,11,-10,10,8 --camera inventors=0,2,12,11,13,8 --camera armor=5,-1,11,19,-1,8 --camera arcana=16,-65,6,15,-52,4 --camera pits=-32,-78,7,-32,-65,3 --camera track=-22,-92,35,-16,-56,0 > gnome-results/details.json
       - name: Archive native Gnome city proof
         if: ${{ always() && github.ref_name == 'preview/town-gnome-city' }}
         uses: actions/upload-artifact@v4
