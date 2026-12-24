@@ -331,26 +331,14 @@ class Sovereign(Creature):
         im=Image.fromarray(rgb).quantize(colors=256,method=Image.Quantize.MEDIANCUT)
         out=io.BytesIO();im.save(out,"PCX");return out.getvalue()
 
-def sovereign(variant='B',headstyle='A',wuff_dir=Path('datadir')):
+def sovereign(variant='B',headstyle='A',bodyshape='B',wuff_dir=Path('datadir')):
     C=Sovereign("JSOVJAG",[(176,119,50),(71,49,32),(206,169,103),(225,199,149),
           (39,30,27),(231,184,79),(237,218,166),(129,85,41),(93,67,39),
           (233,215,173),(36,27,25),(111,77,44),(148,93,41),(211,177,121),
           (43,71,43),(81,146,76),(167,201,106),(82,58,29),(145,104,43),(203,163,77)])
     r=C.root
-    # Native units: enormous but still nimble big cat, 9.0 body+tail,
-    # 4.1 high; deep chest, narrower abdominal waist, round muscular haunch.
-    prof=[(2.78,2.54,.13,.18),(2.48,2.70,.86,.82),(1.98,2.86,1.10,1.03),(1.13,2.73,.95,.76),
-          (.24,2.61,.80,.59),(-.53,2.68,1.00,.88),(-1.32,2.83,1.31,1.22),
-          (-1.96,2.80,1.27,1.11),(-2.44,2.70,.94,.84),(-2.83,2.70,.66,.65)]
-    N=22;rows=[]
-    for y,z,w,h in prof:rows.append([V((w*math.sin(TAU*j/N),y,z+h*math.cos(TAU*j/N)))for j in range(N)])
-    C.face(rows[0],1,r,(0,2.25,2.22));C.face(rows[-1],0,r,(0,-2.67,2.7))
-    for i in range(len(rows)-1):
-        ce=(V((0,prof[i][0],prof[i][1]))+V((0,prof[i+1][0],prof[i+1][1])))*.5
-        v0=(2+i/(len(rows)-1)*122)/256;v1=(2+(i+1)/(len(rows)-1)*122)/256
-        for j in range(N):
-            k=(j+1)%N;u0=(2+j/N*140)/256;u1=(2+(j+1)/N*140)/256
-            C.face_uv([rows[i][j],rows[i][k],rows[i+1][k],rows[i+1][j]],[(u0,v0),(u1,v0),(u1,v1),(u0,v1)],r,ce)
+    # The actual original Wuff body skin is transplanted below, after the
+    # Jaguar head bone is allocated; no lofted circular torso.
     # A true feline skull lofted in sagittal cross sections. The rounded
     # forehead, brow/cheekbones, paired muzzle pads and lower jaw are one
     # coherent skin; eyes and expression are painted on the actual surface.
@@ -427,27 +415,101 @@ def sovereign(variant='B',headstyle='A',wuff_dir=Path('datadir')):
         # huge circles. Native dark inset gives each real outer rim.
         C.ell((k*.78,-2.76,3.55),(.30,.25,.30),8,head,12,5)
         C.ell((k*.79,-2.96,3.57),(.185,.064,.18),1,head,10,4)
-        # Slightly staggered sinewy forelimbs; elbow under shoulder, wrist
-        # under paw, flatter toes. No broad separated dark boot.
-        dy=.15*k
-        fore=C.bone(f"foreleg{k}",(k*.79,-1.53+dy,2.65),(k*.79,-1.68+dy,.24),k*1.3,(1,0,0),.055)
-        C.tube_uv([(k*.79,-1.66+dy,2.66),(k*.88,-1.46+dy,2.13),(k*.87,-1.20+dy,1.52),
-                   (k*.80,-1.42+dy,.89),(k*.78,-1.65+dy,.33)],
-               [.52,.44,.32,.23,.24],fore,(2,130,148,44),14)
-        C.ell((k*.78,-1.78+dy,.23),(.32,.47,.22),0,fore,14,6)
+    # AUTHENTIC WUFFBODY native standing geometry, derived from sfpreview's
+    # exact posed vertices and original skin/hair topology. Keep native
+    # shoulder high / rear low / curved belly / actual limb mass connectivity.
+    wb0=ddd.decode((wuff_dir/'WUFFBODY.DDD').read_bytes(),'WUFFBODY')
+    wa0=ddd.decode((wuff_dir/'WUFFANIM.DDD').read_bytes(),'WUFFANIM')
+    original=wb0.shapes[0]
+    posed=json.loads(Path('qa/jungle/wuff-native-pose.json').read_text())
+    assert posed['source_sha256']==hashlib.sha256((wuff_dir/'WUFFBODY.DDD').read_bytes()).hexdigest()
+    P=np.asarray(posed['vertices'],float);assert len(P)==len(original.verts)==285
+    wf=wa0.frames[posed['frame']].joints.astype(float)*wa0.unit
+    # Two body shape studies preserve the same source triangles. B is a
+    # slightly more compact Wuff-like chest, A a longer feline adaptation.
+    X,Y,Z=(1.20,1.48,1.12) if bodyshape=='A' else (1.26,1.42,1.15)
+    def bodymap(v):return V((-v[0]*X,-v[1]*Y,v[2]*Z))
+    # New visual rig maps Wuff's four actual loaded limb chains to a single
+    # corresponding bone each. Shared vertex choice is deterministic.
+    fore_l=C.bone('foreleg-1',bodymap(wf[8]),bodymap(wf[2]),-1,(1,0,0),.03)
+    hind_l=C.bone('hindleg-1',bodymap(wf[14]),bodymap(wf[28]),1,(1,0,0),.03)
+    fore_r=C.bone('foreleg1',bodymap(wf[9]),bodymap(wf[3]),1,(1,0,0),.03)
+    hind_r=C.bone('hindleg1',bodymap(wf[15]),bodymap(wf[29]),-1,(1,0,0),.03)
+    def mapbone(k):
+        if 10<=k<=12:return fore_l
+        if 13<=k<=15:return fore_r
+        if 16<=k<=18:return hind_l
+        if 19<=k<=21:return hind_r
+        return r
+    source_faces=0;clipped_faces=0;cut=[]
+    cutoff=1.82
+    def vertex_bone(i):
+        a,b=map(int,original.binds[i]);A,B=mapbone(a),mapbone(b)
+        if A==B:return A
+        if r in (A,B):return r if P[i][2]>1.8 else max(A,B)
+        return A
+    def addtri(records,layer):
+        q=[bodymap(v[0])for v in records];inds=[C.vi(p,b)for p,(_,b) in zip(q,records)]
+        if len(set(inds))<3:return
+        n=np.cross(q[1]-q[0],q[2]-q[0])
+        if np.linalg.norm(n)<.000004:return
+        if layer==1:
+            col=12 # original connected lighter mane/hair surface, gold shade
+            shade=2 if n[2]>.1 else 1
+            u=[C.ui(col,shade,p)for p in q]
+        else:
+            # Native torso skin uses a symmetric wrap projected into the real
+            # Wuff cross section. No straight stretched rectangular sides.
+            allleg=all(b!=r and b==records[0][1] for _,b in records)
+            u=[]
+            for p,b in records:
+                x,y,z=p
+                if allleg:
+                    centerx=.77 if x>=0 else -.77
+                    theta=math.atan2(abs(x-centerx),max(.08,z)) 
+                    uv=((2+theta/(math.pi/2)*148)/256,(130+min(1.,max(0.,1-z/2.3))*44)/256)
+                else:
+                    mid=1.93+.35*max(0.,min(1.,(y+.8)/1.8))
+                    theta=math.atan2(abs(x),z-mid)
+                    uv=((2+theta/math.pi*69)/256,(2+min(1.,max(0.,(y+2.0)/3.86))*122)/256)
+                v=tuple(int(round(x*256))for x in uv)
+                if v not in C.umap:C.umap[v]=len(C.uvs);C.uvs.append(v)
+                u.append(C.umap[v])
+        C.layers[0].append(tuple(zip(inds,u)))
+    for l in (0,1):
+        for face in original.layers[l].tris[:,:,0]:
+            ids=[int(i)for i in face]
+            # Old tail and mandible are replaced by the Jaguar's own actual
+            # pieces. Keep the complete original Wuff torso and limbs.
+            if any(any(5<=int(k)<=9 for k in original.binds[i])for i in ids):continue
+            if all(P[i][1]>cutoff for i in ids):continue
+            rec=[(P[i],vertex_bone(i)) for i in ids];poly=[]
+            for v,w in zip(rec,rec[1:]+rec[:1]):
+                a,ba=v;b,bb=w;inside=a[1]<=cutoff;inside2=b[1]<=cutoff
+                if inside:poly.append(v)
+                if inside!=inside2:
+                    f=(cutoff-a[1])/(b[1]-a[1]);p=a+(b-a)*f
+                    poly.append((p,r));cut.append(p)
+            if len(poly)<3:continue
+            source_faces+=1
+            if len(poly)!=3 or any(P[i][1]>cutoff for i in ids):clipped_faces+=1
+            for j in range(1,len(poly)-1):addtri([poly[0],poly[j],poly[j+1]],l)
+    # Plane cut only at the upper skull connection. Close the internal
+    # neck boundary (occluded by the new two-piece feline head).
+    unique={tuple(round(float(x),5)for x in v):v for v in cut}
+    pts=list(unique.values());assert len(pts)>=6 and source_faces>180
+    mid=np.mean(pts,axis=0);pts.sort(key=lambda p:math.atan2(p[2]-mid[2],p[0]-mid[0]))
+    C.face([bodymap(p) for p in pts],12,r,bodymap(mid+V((0,-.10,0))))
+    C.source_body_triangles=source_faces;C.source_body_trimmed=clipped_faces
+    # Four tiny painted/native ivory claw tips on the broad original pads,
+    # positioned at the native Wuff paw extremities rather than boots.
+    for bones,bi in [((10,11,12),fore_l),((13,14,15),fore_r),((16,17,18),hind_l),((19,20,21),hind_r)]:
+        paw=[P[i]for i in range(len(P))if any(int(k)in bones for k in original.binds[i])and P[i][2]<.35]
+        if not paw:continue
+        cx=float(np.mean([p[0]for p in paw]));yf=max(float(p[1])for p in paw)
         for j in range(3):
-            C.ell((k*.78+(j-1)*.167,-2.08+dy,.16),(.118,.15,.12),7,fore,9,4)
-            C.spike((k*.78+(j-1)*.167,-2.16+dy,.14),(k*.78+(j-1)*.167,-2.27+dy,.08),.047,9,fore,6)
-        # Hindquarter muscle articulated by curved taper, avoiding sphere
-        # tread/boot shapes. Hock bends rearward and pastern returns forward.
-        hind=C.bone(f"hindleg{k}",(k*.75,1.91-dy,2.62),(k*.78,1.78-dy,.20),-k*1.3,(1,0,0),.055)
-        C.tube_uv([(k*.75,1.99-dy,2.62),(k*.90,1.65-dy,2.05),
-                   (k*.92,1.20-dy,1.42),(k*.92,1.96-dy,.85),(k*.81,1.83-dy,.35)],
-              [.53,.51,.35,.22,.24],hind,(2,130,148,44),14)
-        C.ell((k*.81,1.67-dy,.22),(.30,.45,.21),0,hind,14,6)
-        for j in range(3):
-            C.ell((k*.81+(j-1)*.15,1.38-dy,.15),(.108,.14,.11),7,hind,9,4)
-            C.spike((k*.81+(j-1)*.15,1.29-dy,.125),(k*.81+(j-1)*.15,1.20-dy,.07),.04,9,hind,6)
+            A=bodymap(V((cx+(j-1)*.12,yf-.035,.12)));D=bodymap(V((cx+(j-1)*.12,yf+.08,.065)))
+            C.spike(A,D,.04,9,bi,6)
     # Long smooth tapered cat tail, low S curve and a small upward tip.
     tail=C.bone("tail",(0,2.52,2.51),(0,5.37,1.60),1.5,(0,0,1),.055)
     C.tube_uv([(0,2.60,2.52),(.04,3.00,2.38),(.17,3.42,2.15),(.35,3.83,1.93),
@@ -462,28 +524,8 @@ def sovereign(variant='B',headstyle='A',wuff_dir=Path('datadir')):
     C.tube(collar,[.056]*len(collar),14,r,7)
     C.ell((0,-2.77,1.95),(.18,.09,.17),17,r,9,5)
     C.ell((0,-2.85,1.95),(.12,.055,.12),15,r,9,4)
-    # Broken, natural short nape fur and cheek tufts, not a cylindrical
-    # sleeve. An asymmetric partial shell tapers to the base fur; under-
-    # neck and whisker pad remain unobstructed. Top and sides alone flare.
-    n=18;M=[]
-    rr=[(-3.02,.87,.76,2.77),(-2.78,1.03,.94,2.75),(-2.47,1.05,1.02,2.73),
-        (-2.04,1.27,1.06,2.67),(-1.67,1.24,1.11,2.65),(-1.43,1.12,.95,2.65)]
-    for row,(y,rx,rz,zc) in enumerate(rr):
-        ring=[]
-        for j in range(n+1):
-            t=-1.70+3.40*j/n;up=math.cos(t);side=math.sin(t)
-            taper=math.sin(math.pi*j/n)
-            bump=(.045+.09*max(0,up))*taper*(.7*math.sin(j*2.61+row*.9)+.3*math.cos(j*1.91-row))
-            shift=(.10+.04*row)*taper*math.sin(j*1.8+row*.7)
-            if row in (0,5):bump*=.35;shift*=.35
-            # feathered tips on the nape run backward (never radially out).
-            ring.append(V(((rx+bump)*side,y+shift,zc+(rz+bump)*up)))
-        M.append(ring)
-    for i in range(len(M)-1):
-        for j in range(n):
-            # Coat color shifts locally toward muzzle or ochre back.
-            col=8 if j in (0,1,n-2,n-1) else (7 if i==1 else 12)
-            C.face([M[i][j],M[i][j+1],M[i+1][j+1],M[i+1][j]],col,r,(0,-2.48,2.69))
+    # The original Wuff's connected tuft/hair faces were preserved above.
+    # No second cylindrical ruff is placed over the neck.
     # Wuff's original mandibular geometry is separated with bone9 in its
     # own rig. Use the actual bone axis and geometry extents, then rebuild
     # clean shell cross-sections because the original narrow pointed dog jaw
@@ -543,6 +585,6 @@ def sovereign(variant='B',headstyle='A',wuff_dir=Path('datadir')):
 
 if __name__=="__main__":
     out=Path(__import__('sys').argv[1]);out.mkdir(parents=True,exist_ok=True)
-    variant=__import__("sys").argv[2] if len(__import__("sys").argv)>2 else "B";headstyle=__import__("sys").argv[3] if len(__import__("sys").argv)>3 else "A";c=sovereign(variant,headstyle);m=c.build();raw=ddd.encode(m);tex=c.texture()
+    variant=__import__("sys").argv[2] if len(__import__("sys").argv)>2 else "B";headstyle=__import__("sys").argv[3] if len(__import__("sys").argv)>3 else "A";bodyshape=__import__('sys').argv[4] if len(__import__('sys').argv)>4 else 'B';c=sovereign(variant,headstyle,bodyshape);m=c.build();raw=ddd.encode(m);tex=c.texture()
     (out/"JSOVJAG.DDD").write_bytes(raw);(out/"JSOVJAT.PCX").write_bytes(tex)
-    print(json.dumps(dict(vertices=len(m.shapes[0].verts),triangles=m.shapes[0].triangles,bones=len(m.shapes[0].bone_ids),frames=len(m.frames),bounds=[(m.shapes[0].verts.min(0)*m.unit).tolist(),(m.shapes[0].verts.max(0)*m.unit).tolist()],sha=hashlib.sha256(raw).hexdigest(),texture=hashlib.sha256(tex).hexdigest())))
+    print(json.dumps(dict(native_wuff_body_faces=c.source_body_triangles,trimmed_faces=c.source_body_trimmed,vertices=len(m.shapes[0].verts),triangles=m.shapes[0].triangles,bones=len(m.shapes[0].bone_ids),frames=len(m.frames),bounds=[(m.shapes[0].verts.min(0)*m.unit).tolist(),(m.shapes[0].verts.max(0)*m.unit).tolist()],sha=hashlib.sha256(raw).hexdigest(),texture=hashlib.sha256(tex).hexdigest())))

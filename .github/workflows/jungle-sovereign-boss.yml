@@ -1,7 +1,7 @@
-name: Wuff-derived articulating Jaguar jaws and silhouette visual only
+name: Authentic Wuff body topology adapted Sovereign Jaguar visual only
 on:
   push:
-    branches: ['preview/jungle-sovereign-wuff-architecture']
+    branches: ['preview/jungle-sovereign-wuff-body']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,14 +21,11 @@ jobs:
         run: bash setup.sh engine
       - name: Build only boss assets and load exact prior common comparison
         run: |
-          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets B A
-          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-candidate B B
-          cmp boss-assets/JSOVJAG.DDD datadir/JSOVJAG.DDD
-          cmp boss-assets/JSOVJAT.PCX datadir/JSOVJAT.PCX
-          git fetch origin 55ba1ef25219664fe151e9107005da6a808800fb
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets B A B
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-candidate B A A
           mkdir -p boss-reference/old
-          git show 55ba1ef25219664fe151e9107005da6a808800fb:datadir/JSOVJAG.DDD > boss-reference/old/JSOVJAG.DDD
-          git show 55ba1ef25219664fe151e9107005da6a808800fb:datadir/JSOVJAT.PCX > boss-reference/old/JSOVJAT.PCX
+          git show b5ad99dab8170f27d00f315c3120c6e730453814:datadir/JSOVJAG.DDD > boss-reference/old/JSOVJAG.DDD
+          git show b5ad99dab8170f27d00f315c3120c6e730453814:datadir/JSOVJAT.PCX > boss-reference/old/JSOVJAT.PCX
           git fetch origin dee21d3a6fef0d0b0ee5dead09e90a4dbf75f767
           git show FETCH_HEAD:datadir/JGJAGUAR.DDD > boss-reference/JGJAGUAR.DDD
           git show FETCH_HEAD:datadir/JGJAGUT.JPG > boss-reference/JGJAGUT.JPG
@@ -39,7 +36,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-wuff-architecture-sovereign
+          name: native-authentic-wuff-body-sovereign
           path: |
             boss-assets/*
             boss-candidate/*

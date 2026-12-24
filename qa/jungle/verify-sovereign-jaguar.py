@@ -9,12 +9,13 @@ reference=Path('boss-reference');archive=Path('boss-reference-overlay.sdf').reso
 old_archive=Path('boss-old-overlay.sdf').resolve();sdf.write_archive(patch.Overlay(source0,{p.name:p.read_bytes()for p in (reference/'old').glob('*')}),old_archive)
 old_model=ddd.decode(sdf.open_source(str(old_archive)).read('JSOVJAG.DDD'),'old');new_model=ddd.decode(src.read('JSOVJAG.DDD'),'new')
 old_s,new_s=old_model.shapes[0],new_model.shapes[0]
-# Exact preserved body: 9 profile rings x22 plus the same all-limb/tail
-# vertices. Head and short ruff may change their vertex indices only.
-assert not np.array_equal(old_s.verts[:220],new_s.verts[:220]),'approved shoulder/rump silhouette did not change'
-for bone in range(2,7):
- assert np.array_equal(old_s.verts[old_s.binds[:,0]==bone],new_s.verts[new_s.binds[:,0]==bone]),('limb/tail vertices changed',bone)
-print('PASS torso profile changed; all five limb/tail bones retain exact native vertices')
+# Genuine source Wuff topology replaces torso and limbs: the original
+# Jaguar head and actual jaw bone retain their same exact coordinates.
+for bone in (1,6,7):
+ oldv=old_s.verts[old_s.binds[:,0]==bone];newv=new_s.verts[new_s.binds[:,0]==bone]
+ assert np.array_equal(oldv,newv),('head / tail / jaw modified',bone)
+assert not np.array_equal(old_s.verts[old_s.binds[:,0]==0],new_s.verts[new_s.binds[:,0]==0])
+print('PASS head, tail and independent jaw unchanged; body genuinely replaced with Wuff source topology')
 out=Path(sys.argv[2]).resolve(); out.mkdir(parents=True,exist_ok=True)
 def stand(base):
  m=ddd.decode(src.read(base+'.DDD'),base);ddd.check(m,base)
@@ -80,7 +81,7 @@ native.run(root/'sfpreview',archive,orders,(480,480))
 board=Image.new('RGB',(1440,1020),(57,64,70));d=ImageDraw.Draw(board)
 for i in range(2):
  for j,view in enumerate(('front','threequarter','side')):
-  im=native.picture(out/f'candidate-{i}-{view}');assert im.getchannel('A').getbbox();board.paste(im,(480*j,510*i+24),im);d.text((480*j+8,510*i+6),('A broad skull' if i==0 else 'B fuller brow')+' | '+view,fill='white');im.save(out/f'candidate-{i}-{view}.png')
+  im=native.picture(out/f'candidate-{i}-{view}');assert im.getchannel('A').getbbox();board.paste(im,(480*j,510*i+24),im);d.text((480*j+8,510*i+6),('B compact authentic Wuff' if i==0 else 'A longer feline Wuff')+' | '+view,fill='white');im.save(out/f'candidate-{i}-{view}.png')
 board.save(out/'native-sovereign-silhouette-candidates.png')
 
 # Original game animals as native visual references: each independently
