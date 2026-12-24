@@ -29,8 +29,9 @@ jobs:
         run: |
           mkdir -p proof
           export SFPIPE_PREVIEW="$(realpath ../polish-build/source-tree/sfpreview)"
-          python tools/asset-pipeline/sfassets.py preview TOWN000 proof/details --source ../polish-build/source-tree/datafile.sdf --size 960 --camera castle=25,16,46,82,78,25 --camera castle-approach=44,41,7,61.5,57,10 --camera arena-approach=46,-19,7,60.28,-33.6,10 > proof/details.json
+          python tools/asset-pipeline/sfassets.py preview TOWN000 proof/details --source ../polish-build/source-tree/datafile.sdf --size 960 --camera castle=25,16,46,82,78,25 --camera castleground=44,41,7,62,57,10 --camera arenaground=46,-19,7,60,-34,10 > proof/details.json
       - name: Verify actual conversations 2 and 4 players
+        if: ${{ !cancelled() }}
         run: |
           mkdir -p proof/scripts
           python qa/town/make_dialogue_tests.py proof/scripts
