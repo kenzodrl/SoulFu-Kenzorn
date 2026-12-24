@@ -30,7 +30,7 @@ def sculpt(amount,join=False):
  # now has a rounded contour, so don't paint a black extrusion over it.
  old=ddd.decode(orig,'ref').shapes[0].verts*m.unit
  faces=layer.tris.copy();changed=set(changed)
- sel=set(i for i,t in enumerate(faces) if 600<=i<946 and abs(old[t[:,0]].mean(0)[0])<1.30 and 1.4<old[t[:,0]].mean(0)[1]<3.4 and 2.2<old[t[:,0]].mean(0)[2]<3.75)
+ sel=set(i for i,t in enumerate(faces) if 600<=i<946 and abs(old[t[:,0]].mean(0)[0])<1.30 and 1.4<old[t[:,0]].mean(0)[1]<3.5 and 2.2<old[t[:,0]].mean(0)[2]<4.5)
  sel.update(i for i,t in enumerate(faces) if 600<=i<946 and any(int(v)in changed for v in t[:,0]))
  sel.update(i for i,t in enumerate(faces) if i<96 and old[t[:,0]].mean(0)[2]<3.13 and old[t[:,0]].mean(0)[1]<3.5)
  discard=set()
@@ -66,7 +66,7 @@ def sculpt(amount,join=False):
  ddd.check(m,'natural-throat')
  return ddd.encode(m),sorted(changed)
 paths={'before':src.path,'wuff':src.path};report={}
-for name,join in [('C',False),('D',True)]:
+for name,join in [('E',True)]:
  raw,ids=sculpt(.94,join);f=out/f'JSOVJAG-{name}.DDD';f.write_bytes(raw)
  arc=out/f'{name}.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':raw}),arc);paths[name]=arc
  report[name]={'vertices':ids,'sha256':hashlib.sha256(raw).hexdigest()}
