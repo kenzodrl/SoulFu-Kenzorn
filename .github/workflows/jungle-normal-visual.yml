@@ -1,7 +1,7 @@
-name: Jungle varied native floor plans and natural passage visuals only
+name: Final jungle visual geometry native proof
 on:
   push:
-    branches: ['preview/jungle-varied-plans']
+    branches: ['preview/jungle-visual-final']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -23,7 +25,10 @@ jobs:
         run: bash setup.sh engine
       - name: Build native scene renderer only
         run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
-      - name: Check actual native footprints, all 18 rooms, compact thresholds and materials
+      - name: Verify all approved source meshes and deterministic authored portal frames
+        if: matrix.batch == 'varied-a'
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-final-jungle-frames.py
+      - name: Check actual native footprints, all 18 rooms, detailed closed thresholds and materials
         if: matrix.batch == 'varied-a'
         run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../jungle-build/source-tree/datafile.sdf
       - name: Capture actual native room views and entry closeups
@@ -44,7 +49,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-${{ matrix.batch }}
+          name: jungle-final-${{ matrix.batch }}
           path: |
             jungle-results/**/*.png
             jungle-results/**/*.state
