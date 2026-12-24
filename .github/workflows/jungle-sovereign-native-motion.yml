@@ -1,0 +1,49 @@
+name: Native sovereign jaguar animation proof
+on:
+  push:
+    branches: ['preview/jungle-sovereign-native-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce native rig motions from exact original DDDs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/jaguar-original jungle-results
+          git show 5ed93c07b5ecfdc77ad5354961e69db04ed72a1e:datadir/JSOVJAG.DDD > /tmp/jaguar-original/JSOVJAG.DDD
+          cp datadir/WUFFANIM.DDD datadir/JSOVJAT.PCX /tmp/jaguar-original/
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-native-motion.py --data /tmp/jaguar-original --out /tmp/jaguar-regenerated
+          cmp /tmp/jaguar-regenerated/JSOVJAG.DDD datadir/JSOVJAG.DDD
+          cp /tmp/jaguar-regenerated/animation-report.json jungle-results/
+          cp /tmp/jaguar-original/JSOVJAG.DDD datadir/JSOVOLD.DDD
+          git add -f datadir/JSOVOLD.DDD
+      - name: Build renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render native stand, locomotion, strikes, reactions and transitions
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-native-motion-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive visual motion proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-sovereign-native-motion
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30
