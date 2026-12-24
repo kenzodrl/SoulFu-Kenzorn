@@ -304,48 +304,70 @@ def jaguar():
     return C
 
 def plant():
-    C=Creature("JGPLANT",[(44,137,45),(76,184,56),(24,87,47),(113,203,79),(140,41,91),(204,51,93),(101,19,60),(239,194,88),(242,229,159),(186,121,34),(75,42,28),(62,105,48),(236,111,38)],"rooted")
+    C=Creature("JGPLANT",[
+      (58,111,47),(99,142,58),(32,68,38),(143,158,73),
+      (112,49,76),(150,59,82),(77,36,53),(177,133,79),
+      (217,200,145),(159,116,55),(71,48,29),(77,104,49),
+      (188,99,58),(45,61,31)],"rooted")
     r=C.root
-    C.ell((0,0,.37),(.61,.63,.42),2,r,10,5)
-    for k in range(6):
-        t=TAU*k/6;d=V((math.cos(t),math.sin(t),0))
-        end=d*(1.20+.13*(k%2));C.tube([d*.25+V((0,0,.28)),d*.66+V((0,0,.16)),end+V((0,0,.06))],[.20,.15,.055],10,r,7)
-        tip=d*(1.65+.23*(k%2))+V((0,0,.68+.23*(k%2)))
-        C.leaf(d*.30+V((0,0,.40)),tip,.36+.11*(k%2),1,r,3)
-    stem=C.bone("stem",(0,0,.35),(.05,.03,2.36),0,(0,1,0),.10)
-    C.tube([(0,0,.36),(.13,.10,1.0),(-.10,.10,1.65),(0,.0,2.45)],[.30,.25,.23,.33],0,stem,9,paint=lambda j,k:2 if j%3==0 else 0)
-    for k in (-1,1):
-        C.leaf((0,0,1.10),(k*1.2,.36,1.43),.43,1,stem,3)
-        C.leaf((0,.04,1.68),(k*.97,.63,2.18),.31,0,stem,3)
-    # Two actual concave jaw lobes. The rim and inner bowl are
-    # textured separately by geometry; mouth points toward -Y.
-    for sign in (-1,1):
-        upper=sign==1
-        center=V((0,-.56,2.56+sign*.62))
-        fwd=normal((0,-1,sign*.68))
-        nrm=normal((0,-sign*.38,-sign*1.0))
+    # Uneven thick root collar and swept rooted foliage: organic silhouette
+    # rather than identical flat green spokes on a wooden star.
+    C.ell((0,0,.29),(.52,.61,.30),10,r,10,4)
+    for k,a in enumerate([-.26,.82,2.07,3.47,4.64,5.46]):
+        d=V((math.cos(a),math.sin(a),0));p=V((-d[1],d[0],0))
+        R=[1.16,1.30,1.09,1.43,1.18,1.34][k]
+        C.tube([d*.24+V((0,0,.24)),d*.63+p*.12+V((0,0,.13)),d*R+p*.10+V((0,0,.06))],[.19,.12,.038],10,r,7,
+          paint=lambda j,l:11 if l==1 and j in (0,1) else 10)
+        tip=d*(R+.30)+p*.20+V((0,0,.35+.24*(k%3)))
+        C.leaf(d*.28+V((0,0,.38)),tip,.39+.06*(k%2),1 if k%2 else 0,r,3)
+    # Bend in the thick living stem and small alternate leaf pairs.
+    stem=C.bone("stem",(0,0,.31),(.06,.13,2.42),0,(0,1,0),.08)
+    C.tube([(0,0,.31),(.18,.09,.76),(.13,.16,1.26),(-.08,.10,1.76),(.06,.13,2.30)],
+           [.32,.26,.22,.24,.31],0,stem,9,paint=lambda j,l:2 if j in (3,4,5) else 0)
+    C.leaf((.12,.10,.91),(-.95,.40,1.18),.35,1,stem,3)
+    C.leaf((.01,.14,1.35),(1.12,.23,1.59),.38,0,stem,3)
+    C.leaf((-.03,.12,1.83),(-.68,.67,2.18),.28,1,stem,3)
+    # One actual hinged snap-trap flower: both concave lobes meet at the
+    # same organic hinge. The front gape is readable but not exaggerated.
+    hinge=V((.05,.12,2.35))
+    C.ell(hinge,(.40,.36,.36),2,stem,10,4)
+    for sign in (1,-1):
+        ang=math.radians(36 if sign>0 else 22)
+        fwd=V((0,-math.cos(ang),sign*math.sin(ang)))
+        inward=V((0,-math.sin(ang),-sign*math.cos(ang)))
         axis=V((1,0,0))
-        bone=C.bone("upper_jaw" if upper else "lower_jaw",(0,.04,2.57),(0,-.85,2.57+sign*.83),0,(1,0,0),.12)
-        N=14
-        rim=[center+axis*1.05*math.cos(TAU*j/N)+fwd*.95*math.sin(TAU*j/N)for j in range(N)]
-        inner=[center+axis*.77*math.cos(TAU*j/N)+fwd*.68*math.sin(TAU*j/N)-nrm*.13 for j in range(N)]
-        outer=[center+axis*.85*math.cos(TAU*j/N)+fwd*.75*math.sin(TAU*j/N)-nrm*.35 for j in range(N)]
-        inside_c=center-nrm*.27;outside_c=center-nrm*.52
+        length=.98 if sign>0 else .94
+        center=hinge+fwd*length
+        bone=C.bone("upper_jaw" if sign>0 else "lower_jaw",hinge,hinge+fwd*1.55,0,(1,0,0),.11)
+        N=16;rim=[];outer=[];inner=[]
         for j in range(N):
-            k=(j+1)%N
-            C.face([rim[j],rim[k],outer[k],outer[j]],0,bone,outside_c)
-            C.tri([outer[j],outer[k],outside_c],2,bone,center+nrm*.5)
-            C.face([rim[j],rim[k],inner[k],inner[j]],5,bone,inside_c)
-            C.tri([inner[j],inner[k],inside_c],6,bone,outside_c)
             t=TAU*j/N
-            # Teeth grow from the front and side lip, not behind hinge.
-            if math.sin(t)>-.40:
-                a=rim[j]-nrm*.015
-                b=a+nrm*(.31+(j%3)*.045)-fwd*.06
-                C.spike(a,b,.105,8,bone,6)
-        for k in (-1,1):
-            C.ell(center+axis*k*.68 - nrm*.31 + fwd*.08,(.16,.12,.13),7,bone,7,4)
-    C.ell((0,.17,2.47),(.49,.41,.41),2,stem,10,5)
+            w=(.95+.10*math.cos(t))*math.sin(t)
+            # A softly irregular lobed perimeter, narrow where both halves join.
+            q=center+axis*w+fwd*(length*math.cos(t))
+            rim.append(q)
+            inner.append(center+axis*w*.80+fwd*(length*math.cos(t)*.80)-inward*.095)
+            outer.append(center+axis*w*.78+fwd*(length*math.cos(t)*.79)-inward*.25)
+        ic=center-inward*.22;oc=center-inward*.48
+        for j in range(N):
+            k=(j+1)%N;t=TAU*j/N
+            # Outer surface dark green with painted broad vein variation.
+            C.face([rim[j],rim[k],outer[k],outer[j]],0 if j%3 else 1,bone,center)
+            C.tri([outer[j],outer[k],oc],2 if j%3 else 0,bone,center)
+            # Continuous burgundy inner cup with warm fleshy lip.
+            C.face([rim[j],rim[k],inner[k],inner[j]],5,bone,ic)
+            C.tri([inner[j],inner[k],ic],4 if j%3 else 6,bone,oc)
+            if math.cos(t)>-.50:
+                # Tapered, slightly curved plant cilia, not giant detached fangs.
+                a=rim[j]-inward*.005
+                b=a+inward*(.18+.055*(j%3))-fwd*.035
+                C.tube([a,(a+b)*.5+inward*.015,b],[.047,.030,.007],8,bone,5)
+            if j%4==1 and math.cos(t)>.0:
+                # Small painted olive fleck on the outer leaf, flush with shell.
+                q=(outer[j]+rim[j])*.5-inward*.018
+                C.ell(q,(.075,.034,.065),3,bone,6,3,detail=True)
+        # Carved dark longitudinal lip, native bold cartoon borders around
+        # the real lobe silhouette rather than an extra ring of solid teeth.
     return C
 
 def guardian():
