@@ -5,38 +5,17 @@ import argparse, hashlib, json, runpy
 import numpy as np
 from sfpipe import ddd
 
-lib=runpy.run_path(str(Path(__file__).with_name("jungle-mob-design.py")))
-Creature,V,normal,TAU=lib["Creature"],lib["V"],lib["normal"],lib["TAU"]
+lib=runpy.run_path(str(Path(__file__).with_name("jungle-soulfu-paint.py")))
+PaintedCreature,V,normal,TAU=lib["PaintedCreature"],lib["V"],lib["normal"],lib["TAU"]
 import math
 
-class SmoothCreature(Creature):
-    """Transport the ring frame continuously along bent anatomy."""
-    def tube(self,points,radii,col,b=0,n=7,detail=False,paint=None):
-        pts=[V(p)for p in points];rings=[];u=None
-        for i,p in enumerate(pts):
-            t=normal(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)])
-            if u is None:
-                q=V((1,0,0)) if abs(t[0])<.85 else V((0,1,0))
-                u=normal(q-t*np.dot(q,t))
-            else:
-                u=normal(u-t*np.dot(u,t))
-            v=normal(np.cross(t,u))
-            rad=radii[i];rx,ry=(rad,rad) if np.isscalar(rad)else rad
-            rings.append([p+rx*math.cos(TAU*j/n)*u+ry*math.sin(TAU*j/n)*v for j in range(n)])
-        self.face(rings[0],col,b,pts[1],detail)
-        self.face(rings[-1],col,b,pts[-2],detail)
-        for i in range(len(rings)-1):
-            center=(pts[i]+pts[i+1])*.5
-            for j in range(n):
-                k=(j+1)%n
-                self.face([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],paint(j,i) if paint else col,b,center,detail)
-
 def monkey():
-    C=SmoothCreature("JGMONKEY",[
-      (113,67,38),(81,45,30),(158,105,63),(216,168,101),
-      (235,194,127),(185,129,76),(64,38,30),(38,25,23),
+    C=PaintedCreature("JGMONKEY",[
+      (111,62,35),(69,39,28),(171,107,56),(214,159,84),
+      (232,183,104),(170,103,55),(64,38,30),(38,25,23),
       (248,207,127),(27,20,20),(248,242,204),(143,83,52),
       (218,151,93),(134,76,43),(194,137,83)],style="rooted")
+    C.paintkind="monkey";C.special={15:lib["monkey_face"](),16:lib["muzzle_face"](),19:lib["fur_bib"]()}
     r=C.root
     # A low, forward-leaning canopy capuchin: thick rounded haunches,
     # compact chest, longer front arms. Short neck merges head into shoulders.
@@ -45,7 +24,7 @@ def monkey():
            [(.29,.32),(.68,.61),(.73,.63),(.81,.57),(.66,.47),(.33,.31)],
            0,r,12,paint=lambda j,k: 2 if j in (3,4,5,6) and k in (2,3,4) else 0)
     # A chest bib follows the sloping breast, blending into the shoulder fur.
-    C.ell((0,-.66,1.97),(.46,.24,.57),2,r,12,6,detail=True)
+    C.patch_ell((0,-.66,1.97),(.46,.25,.57),19,r,12,6,detail=True)
     # Hunched legs, heel raised, toe pads planted and splayed outward.
     for k in (-1,1):
         leg=C.bone("haunch"+str(k),(k*.43,.58,1.70),(k*.75,.25,.30),k*.6,(1,0,0),0)
@@ -80,21 +59,14 @@ def monkey():
           paint=lambda j,i:0 if i in (1,2,3) else 1)
     # Facial mask uses one rounded continuous surface from chin through brow.
     # The cap remains visible around the perimeter, with taper at the temples.
-    C.ell((0,-1.02,2.87),(.565,.31,.53),3,head,16,7,
-           paint=lambda j,i:4 if i in (3,4,5,6) else 3,detail=True)
-    # A clearly protruding short monkey muzzle, rather than a human nose.
-    C.ell((0,-1.27,2.62),(.375,.225,.235),5,head,14,6,detail=True)
-    C.ell((0,-1.42,2.67),(.274,.116,.147),12,head,12,5,detail=True)
-    C.ell((0,-1.459,2.80),(.195,.074,.105),6,head,11,5,detail=True)
+    C.patch_ell((0,-1.02,2.88),(.565,.33,.54),15,head,16,7,detail=True)
+    # Rounded primate muzzle with painted lip, two fangs and nostrils.
+    C.patch_ell((0,-1.29,2.61),(.375,.235,.235),16,head,14,6,detail=True)
+    C.ell((0,-1.47,2.76),(.19,.09,.085),6,head,11,5,detail=True)
     for k in (-1,1):
         C.ell((k*.092,-1.523,2.78),(.043,.021,.031),9,head,7,4,detail=True)
-        # Dark eye sockets, primate brow and narrow golden iris under brow.
-        C.ell((k*.255,-1.273,3.055),(.205,.104,.188),6,head,12,5,angle=k*.10,detail=True)
-        C.ell((k*.255,-1.348,3.052),(.149,.059,.126),8,head,12,5,detail=True)
-        C.ell((k*.246,-1.395,3.047),(.065,.029,.088),9,head,10,5,detail=True)
-        C.ell((k*.223,-1.421,3.079),(.022,.014,.027),10,head,7,4,detail=True)
-        C.tube([(k*.065,-1.306,3.176),(k*.234,-1.319,3.216),
-                (k*.39,-1.248,3.224)], [.081,.090,.052],1,head,8,detail=True)
+        # The face's expressive eyes and dark brow are painted on one
+        # continuous UV patch, matching the old SoulFu mob texture logic.
         # Large round ears have a defined rim and recessed inner skin.
         ec=V((k*.705,-.68,2.97));n=normal((k*.64,-.77,.03));u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
         rings=[];N=14
@@ -108,9 +80,7 @@ def monkey():
             C.tri([rings[-1][j],rings[-1][a],ec+n*.003],11,head,ec-n*.15,True)
         # Two small cheek-fur tips add silhouette rather than extra clutter.
         C.spike((k*.49,-.72,2.70),(k*.76,-.76,2.56),.16,0,head,7)
-    # Restrained mouth seam: no grin painted on a square box.
-    mouth=[(-.22,-1.485,2.60),(-.13,-1.532,2.56),(0,-1.545,2.55),(.13,-1.532,2.56),(.22,-1.485,2.60)]
-    C.tube(mouth,[.023,.024,.021,.024,.023],7,head,5,True)
+    # Mouth and fangs are painted into the muzzle, not floating geometry.
     # Small swept cap tuft and continuous curling prehensile tail.
     C.spike((-.18,-.30,3.46),(-.24,-.18,3.71),.16,1,head,7)
     C.spike((.10,-.27,3.48),(.14,-.12,3.64),.14,1,head,7)

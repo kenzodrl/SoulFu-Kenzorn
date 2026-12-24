@@ -1,0 +1,59 @@
+name: Native revised jungle trio: proof and comparison
+on:
+  push:
+    branches: ['preview/jungle-three-soulfu-refined']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Verify native revisions and stage prior assets for comparison only
+        run: |
+          set -euo pipefail
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-capuchin-design.py /tmp/revised
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-new-species-design.py /tmp/revised
+          for f in /tmp/revised/*.DDD; do cmp "$f" "datadir/$(basename "$f")"; done
+          python - <<'PY'
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          for f in Path("/tmp/revised").glob("*.JPG"):
+              a=np.asarray(Image.open(f)).astype(int);b=np.asarray(Image.open(Path("datadir")/f.name)).astype(int)
+              assert a.shape==b.shape==(512,512,3) and np.mean(abs(a-b))<1.2, f.name
+          PY
+          old=c48897a3c5653ca1e2513a4867921eda45280760
+          git show "$old:datadir/JGMONKEY.DDD" > datadir/JGMONOLD.DDD
+          git show "$old:datadir/JGMONKT.JPG" > datadir/JGMONT0.JPG
+          git show "$old:datadir/JGDRAGON.DDD" > datadir/JGDFLOLD.DDD
+          git show "$old:datadir/JGDRAGT.JPG" > datadir/JGDFLT0.JPG
+          git show "$old:datadir/JGTATU.DDD" > datadir/JGTATOLD.DDD
+          git show "$old:datadir/JGTATUT.JPG" > datadir/JGTATU0.JPG
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render comparison to the original SoulFu mobs
+        run: |
+          set -euo pipefail
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-style-refined-comparison.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native designs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-three-soulfu-refined
+          path: |
+            jungle-results/*.png
+            jungle-results/*.json
+          retention-days: 30
