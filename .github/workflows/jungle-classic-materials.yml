@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -53,7 +53,7 @@ jobs:
           new=Path('jungle-results')
           old=Path('old-results')
           dest=new/'comparisons'
-          pairs={"ELRGRASS":"MPFL01A","ELRPATH":"MPFL00A","ELRPAVE":"MPFL09B","ELRSTONE":"MPWL01B","ELRNAT":"MPWL08D","ELRROCK":"MPWL08D","ELRBARK":"MPWL08A","ELRROOT":"MPWL08A"}
+          pairs={"ELRGRASS":"MPFL01A","ELRPATH":"MPFL00A","ELRPAVE":"MPFL07A","ELRSTONE":"MPWL01B","ELRNAT":"MPWL08D","ELRROCK":"MPWL08D","ELRBARK":"MPWL08A","ELRROOT":"MPWL08A"}
           names=['city/ELFTWN0-game-grove.png','city/ELFTWN0-game-market.png','canopy/JUNGLE00-game-valley.png','canopy/JUNGLE00-game-ridges.png','terraces/JUNGLE01-game-ruins.png','river/JUNGLE02-game-bank.png','temple/JUNGLE03-game-court.png']
           for name in names:
               a=Image.open(old/name).convert('RGB')
@@ -71,7 +71,7 @@ jobs:
           board=Image.new('RGB',(6*tile,3*(tile+22)),(25,25,25))
           draw=ImageDraw.Draw(board)
           for i,(local,original) in enumerate(pairs.items()):
-              old_bytes=subprocess.check_output(['git','show','HEAD^:datadir/'+local+'.JPG'])
+              old_bytes=subprocess.check_output(['git','show','0a7e7a50091694cde498d2933ccf0805dd5da0f5:datadir/'+local+'.JPG'])
               src=Image.open(io.BytesIO(old_bytes)).convert('RGB')
               after=Image.open('datadir/'+local+'.JPG').convert('RGB')
               x=(i%3)*2*tile
