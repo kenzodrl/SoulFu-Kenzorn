@@ -362,7 +362,11 @@ int Refresh()
     temp = 255
   if(temp < 64)
     temp = 64
-  self.alpha = temp
+  // Town gatehouses carry their own physical arch; keep the door trigger.
+  if((self.eqcol01>>6) == OPEN_DOOR && SystemGet(SYS_MAPROOM, MAPGEN.GetCurrentRoom(), MAP_ROOM_SRF) == "FILE:TOWN000.SRF")
+    self.alpha = 0
+  else
+    self.alpha = temp
   self.timer = 1
 
 //-----------------------------------------------------------------------

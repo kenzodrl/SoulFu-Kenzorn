@@ -522,6 +522,7 @@
 #define UI_ARRANGE                 19
 #define UI_HEIGHT                  20
 #define UI_MAP_COMPACT             35
+#define UI_SPLIT                   50
 #define UI_SPLIT_ACTIVE            22
 #define UI_SPLIT_DRAGGING          23
 #define UI_SPLIT_QUEUE             24

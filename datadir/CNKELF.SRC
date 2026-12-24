@@ -1,0 +1,171 @@
+// CNKELF - Villager (resident)
+// Made by "sfassets.py npc" from a definition: change that one, not this file.
+// Definition: a992377355d4cdd3e11f4f5ecd6a2f0057bd933a3a5c822b7f46aabfafe9731c
+// Allowed: -
+// Scripts: CPLAYER KZNPC KZTALK
+// States: -
+// Text: 8f7a721078c8ba115f8dfa572458fe5581b927f399ce340fb0168c14dc1f0eea
+// What the window of the conversation (KZTALK) and this script share
+#define page      self.stat01l
+#define order     self.stat03h
+#define picked    self.stat04l
+#define after     self.stat06l
+#define ORDER_PICK   2
+#define PAGE_START   0
+#define PAGE_CLOSE   255
+
+//-----------------------------------------------------------------------
+int ModelSetup()
+  int self
+  self = FindSelf()
+  self.class = CLASS_ELF
+  self.eqcol01 = 2
+  self.eqcol23 = 10
+  self.eqleft = ITEM_NONE
+  self.eqright = ITEM_NONE
+  self.eqhelm = ITEM_NONE
+  self.eqbody = ITEM_NONE
+  self.eqlegs = ITEM_NONE
+  CPLAYER.ModelSetup()
+  ModelAssign(self+MODEL_LEGS_FILE, "FILE:PLRLEGS0.RDY")
+  ModelAssign(self+MODEL_LEGS_TEX0, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_LEGS_TEX1, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_LEGS_TEX2, "FILE:DGREEN.RGB")
+  ModelAssign(self+MODEL_LEGS_TEX3, "FILE:SHADLEG0.RGB")
+  ModelAssign(self+MODEL_LEGS_COLOR, 16776960)
+  ModelAssign(self+MODEL_CHEST_FILE, "FILE:KZELFT.RDY")
+  ModelAssign(self+MODEL_CHEST_TEX0, "FILE:KZTOWN.RGB")
+  ModelAssign(self+MODEL_CHEST_TEX1, "FILE:BLACK.RGB")
+  ModelAssign(self+MODEL_CHEST_TEX2, "FILE:FLESH.RGB")
+  ModelAssign(self+MODEL_CHEST_TEX3, "FILE:SHADTUN0.RGB")
+  ModelAssign(self+MODEL_CHEST_COLOR, 16777215)
+  ModelAssign(self+MODEL_ARMS_FILE, "FILE:PLRARMS0.RDY")
+  ModelAssign(self+MODEL_ARMS_TEX0, "FILE:FLESH.RGB")
+  ModelAssign(self+MODEL_ARMS_TEX1, "FILE:DORANGE.RGB")
+  ModelAssign(self+MODEL_ARMS_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_ARMS_TEX3, "FILE:=ARMOR.RGB")
+  ModelAssign(self+MODEL_ARMS_COLOR, 544124)
+  ModelAssign(self+MODEL_PADS_FILE, NULL)
+  ModelAssign(self+MODEL_FEET_FILE, NULL)
+  ModelAssign(self+MODEL_HEAD_FILE, "FILE:KZV3FACE.RDY")
+  ModelAssign(self+MODEL_HEAD_TEX0, "FILE:FLESH.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX1, "FILE:HAIR1.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX3, "FILE:HAIRSHIN.RGB")
+  ModelAssign(self+MODEL_HEAD_COLOR, 7818767)
+  ModelAssign(self+MODEL_HAIR_FILE, NULL)
+  ModelAssign(self+MODEL_EYES_FILE, "FILE:KZV3EYE.RDY")
+  ModelAssign(self+MODEL_EYES_TEX0, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_EYES_TEX1, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_EYES_TEX2, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_EYES_TEX3, "FILE:=EYE0.RGB")
+  ModelAssign(self+MODEL_EYES_COLOR, 16777215)
+  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:KZV3EAR.RDY")
+  ModelAssign(self+MODEL_MOUTH_TEX0, "FILE:FLESH.RGB")
+  ModelAssign(self+MODEL_MOUTH_TEX1, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_MOUTH_TEX3, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_MOUTH_COLOR, 16777215)
+  ModelAssign(self+MODEL_RIDER_FILE, NULL)
+  ModelAssign(self+MODEL_LEFT_FILE, NULL)
+  ModelAssign(self+MODEL_RIGHT_FILE, NULL)
+  ModelAssign(self+MODEL_LEFT2_FILE, NULL)
+  ModelAssign(self+MODEL_RIGHT2_FILE, NULL)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  // Neutral, no collision, no experience, items or owner...
+  KZNPC.Setup(self)
+  self.boxsize = 0.8
+  self.height = 5
+  ModelSetup()
+  return TRUE
+
+//-----------------------------------------------------------------------
+int AIScript()
+  int self, step
+  self = FindSelf()
+  KZNPC.Home(self)
+  step = self.aistate
+  // Look 30 degrees to the right of the post
+  if(step == 0)
+    KZNPC.Turn(self, 235, 1)
+  // Wait 4 seconds
+  if(step == 1)
+    KZNPC.Wait(self, 250, 2)
+  // Look 0 degrees to the right of the post
+  if(step == 2)
+    KZNPC.Turn(self, 0, 3)
+  // Wait 5 seconds
+  if(step == 3)
+    KZNPC.Wait(self, 312, 4)
+  // Look 330 degrees to the right of the post
+  if(step == 4)
+    KZNPC.Turn(self, 21, 5)
+  // Wait 4 seconds
+  if(step == 5)
+    KZNPC.Wait(self, 250, 6)
+  // Look 0 degrees to the right of the post
+  if(step == 6)
+    KZNPC.Turn(self, 0, 7)
+  // Wait 5 seconds
+  if(step == 7)
+    KZNPC.Wait(self, 312, 0)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  KZNPC.Keep(self)
+  KZNPC.Watch(self, 0, 10)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  // Nobody can hurt it, move it or make it fall...
+  if(self.event == EVENT_DAMAGED)
+    KZNPC.Shrug(self)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int FrameEvent()
+  // The tool in the hand is only to see: no attack comes from it...
+  return TRUE
+
+//-----------------------------------------------------------------------
+int ButtonEvent()
+  ButtonHandled()
+  return TRUE
+
+//-----------------------------------------------------------------------
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING, "Villager", 64)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int Start(int self, int hero)
+  // The page that fits what has happened...
+  return 1
+
+//-----------------------------------------------------------------------
+int Setup()
+  int self, hero
+  self = FindSelf()
+  hero = FindByIndex(self.binding)
+  if(page == PAGE_START)
+    page = Start(self, hero)
+  KZNPC.Page(self, "Villager")
+  // hello
+  if(page == 1)
+    KZNPC.Say(self, "Draw near the magic shop if")
+    KZNPC.Say(self, "you seek old knowledge.")
+    after = PAGE_CLOSE
+  return TRUE

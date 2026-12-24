@@ -1,0 +1,96 @@
+// CNKMANC - Chain display (resident)
+// Made by "sfassets.py npc" from a definition: change that one, not this file.
+// Definition: e3ff3992ca7c20a9e42c2df6ba19af108329578f09b5a291d9033d8007a1d602
+// Allowed: -
+// Scripts: CPLAYER KZNPC
+// States: -
+// Text: 7c99ae240bae9da16af6a4672286b6765cab57dbdf13f24b1295a45ca956743f
+
+//-----------------------------------------------------------------------
+int ModelSetup()
+  int self
+  self = FindSelf()
+  self.class = CLASS_SOLDIER
+  self.eqcol01 = 0
+  self.eqcol23 = 193
+  self.eqleft = ITEM_NONE
+  self.eqright = ITEM_NONE
+  self.eqhelm = ITEM_HELM_2
+  self.eqbody = ITEM_BODY_2
+  self.eqlegs = ITEM_LEGS_2
+  CPLAYER.ModelSetup()
+  ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHELM1.RDY")
+  ModelAssign(self+MODEL_HEAD_TEX0, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX1, "FILE:STEEL.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX3, "FILE:=ARMOR.RGB")
+  ModelAssign(self+MODEL_HEAD_COLOR, 16777215)
+  ModelAssign(self+MODEL_ARMS_FILE, "FILE:PLRARMS1.RDY")
+  ModelAssign(self+MODEL_ARMS_TEX0, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_ARMS_TEX1, "FILE:STEEL.RGB")
+  ModelAssign(self+MODEL_ARMS_TEX2, "FILE:DBLUE.RGB")
+  ModelAssign(self+MODEL_ARMS_TEX3, "FILE:=ARMOR.RGB")
+  ModelAssign(self+MODEL_ARMS_COLOR, 16777215)
+  ModelAssign(self+MODEL_FEET_FILE, "FILE:PLRFEET0.RDY")
+  ModelAssign(self+MODEL_FEET_TEX0, "FILE:=ARMOR.RGB")
+  ModelAssign(self+MODEL_FEET_TEX1, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_FEET_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_FEET_TEX3, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_FEET_COLOR, 16777215)
+  ModelAssign(self+MODEL_HAIR_FILE, NULL)
+  ModelAssign(self+MODEL_EYES_FILE, NULL)
+  ModelAssign(self+MODEL_MOUTH_FILE, NULL)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  // Neutral, no collision, no experience, items or owner...
+  KZNPC.Setup(self)
+  self.boxsize = 0.8
+  self.height = 5
+  ModelSetup()
+  return TRUE
+
+//-----------------------------------------------------------------------
+int AIScript()
+  int self
+  self = FindSelf()
+  KZNPC.Home(self)
+  // Stays at the post...
+  KZNPC.Stand(self)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  KZNPC.Keep(self)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int Event()
+  int self
+  self = FindSelf()
+  // Nobody can hurt it, move it or make it fall...
+  if(self.event == EVENT_DAMAGED)
+    KZNPC.Shrug(self)
+  return TRUE
+
+//-----------------------------------------------------------------------
+int FrameEvent()
+  // The tool in the hand is only to see: no attack comes from it...
+  return TRUE
+
+//-----------------------------------------------------------------------
+int ButtonEvent()
+  ButtonHandled()
+  return TRUE
+
+//-----------------------------------------------------------------------
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING, "Chain display", 64)
+  return TRUE
