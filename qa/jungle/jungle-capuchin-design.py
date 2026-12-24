@@ -15,7 +15,7 @@ def monkey():
       (232,183,104),(170,103,55),(64,38,30),(38,25,23),
       (248,207,127),(27,20,20),(248,242,204),(143,83,52),
       (218,151,93),(134,76,43),(194,137,83)],style="rooted")
-    C.paintkind="monkey";C.special={15:lib["monkey_face"](),16:lib["muzzle_face"](),19:lib["fur_bib"]()}
+    C.paintkind="monkey";C.special={15:lib["monkey_head_skin"](),19:lib["fur_bib"]()}
     r=C.root
     # A low, forward-leaning canopy capuchin: thick rounded haunches,
     # compact chest, longer front arms. Short neck merges head into shoulders.
@@ -55,18 +55,14 @@ def monkey():
                 [.113,.098,.065],5,arm,7,detail=True)
     # Oversize expressive primate head, dark cap and light cheek mask.
     head=C.bone("head",(0,-.43,2.45),(0,-.60,3.23),0,(0,0,1),0)
-    C.ell((0,-.62,2.91),(.72,.61,.70),1,head,15,7,
-          paint=lambda j,i:0 if i in (1,2,3) else 1)
-    # Facial mask uses one rounded continuous surface from chin through brow.
-    # The cap remains visible around the perimeter, with taper at the temples.
-    C.patch_ell((0,-1.02,2.88),(.565,.33,.54),15,head,16,7,detail=True)
-    # Rounded primate muzzle with painted lip, two fangs and nostrils.
-    C.patch_ell((0,-1.29,2.61),(.375,.235,.235),16,head,14,6,detail=True)
-    C.ell((0,-1.47,2.76),(.19,.09,.085),6,head,11,5,detail=True)
+    def shape_head(p,q):
+        if q[1]<0:
+            # Rounded broad primate muzzle carved from the same head mesh.
+            p[1]-=.30*math.exp(-(p[0]/.39)**2-((p[2]-2.68)/.32)**2)*(-q[1])
+            p[1]-=.09*math.exp(-(p[0]/.26)**2-((p[2]-2.81)/.12)**2)*(-q[1])
+        return p
+    lib["sculpted_head"](C,(0,-.64,2.91),(.735,.65,.70),15,head,shape_head,n=20,bands=10,fallback=1)
     for k in (-1,1):
-        C.ell((k*.092,-1.523,2.78),(.043,.021,.031),9,head,7,4,detail=True)
-        # The face's expressive eyes and dark brow are painted on one
-        # continuous UV patch, matching the old SoulFu mob texture logic.
         # Large round ears have a defined rim and recessed inner skin.
         ec=V((k*.705,-.68,2.97));n=normal((k*.64,-.77,.03));u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
         rings=[];N=14
@@ -80,7 +76,7 @@ def monkey():
             C.tri([rings[-1][j],rings[-1][a],ec+n*.003],11,head,ec-n*.15,True)
         # Two small cheek-fur tips add silhouette rather than extra clutter.
         C.spike((k*.49,-.72,2.70),(k*.76,-.76,2.56),.16,0,head,7)
-    # Mouth and fangs are painted into the muzzle, not floating geometry.
+    # Every nose, eye, cheek mark and fang is pigment on the same continuous head mesh.
     # Small swept cap tuft and continuous curling prehensile tail.
     C.spike((-.18,-.30,3.46),(-.24,-.18,3.71),.16,1,head,7)
     C.spike((.10,-.27,3.48),(.14,-.12,3.64),.14,1,head,7)

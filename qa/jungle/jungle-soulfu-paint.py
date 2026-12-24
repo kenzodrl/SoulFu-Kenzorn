@@ -166,3 +166,98 @@ def fur_bib():
         d.polygon([(x-5,y-7),(x+4,y-2),(x+3,y+9),(x,y+3),(x-2,y+8)],fill=(111,63,36))
     d.line([(33,17),(42,21),(49,17)],fill=(219,154,81),width=2)
     return im.filter(ImageFilter.GaussianBlur(.65))
+
+def sculpted_head(C,c,r,tile,b,distort,n=20,bands=10,fallback=1):
+    # One closed head. Nose/mouth/eye areas are shaped in the continuous
+    # skin, not separate facial objects. The whole front is one UV sheet.
+    c=V(c);r=V(r)
+    def point(th,ph):
+        q=V((math.cos(th)*math.cos(ph),math.sin(th)*math.cos(ph),math.sin(ph)))
+        p=c+r*q
+        return V(distort(p,q))
+    rings=[[point(TAU*j/n,ph)for j in range(n)]for ph in np.linspace(-math.pi/2,math.pi/2,bands+1)[1:-1]]
+    bottom=point(0,-math.pi/2);top=point(0,math.pi/2)
+    def face(p,front):
+        if front:
+            uv=[(.5+(q[0]-c[0])/(2*r[0]),.5-(q[2]-c[2])/(2*r[2]))for q in p]
+            C.face_tex(p,tile,uv,b,c)
+        else:C.face(p,fallback,b,c)
+    for j in range(n):
+        k=(j+1)%n;front=j>=n//2
+        face([bottom,rings[0][k],rings[0][j]],front)
+        for i in range(len(rings)-1):face([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],front)
+        face([rings[-1][j],rings[-1][k],top],front)
+
+def face_tube(C,points,radii,t,b,n=16):
+    # Continuous armadillo snout, longitudinal UV layout wraps the head.
+    pts=[V(p)for p in points];rings=[];u=None
+    for i,p in enumerate(pts):
+        axis=normal(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)])
+        q=V((1,0,0)) if u is None else u
+        u=normal(q-axis*np.dot(q,axis));v=normal(np.cross(axis,u))
+        rx,ry=radii[i]
+        rings.append([p+rx*math.cos(TAU*j/n)*u+ry*math.sin(TAU*j/n)*v for j in range(n)])
+    C.face(rings[0],0,b,pts[1]);C.face(rings[-1],9,b,pts[-2])
+    for i in range(len(rings)-1):
+        cen=(pts[i]+pts[i+1])*.5
+        for j in range(n):
+            k=(j+1)%n
+            C.face_tex([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],t,
+             [(j/n,i/(len(rings)-1)),((j+1)/n,i/(len(rings)-1)),
+              ((j+1)/n,(i+1)/(len(rings)-1)),(j/n,(i+1)/(len(rings)-1))],b,cen)
+def monkey_head_skin():
+    im=gradient((87,44,27),1.16,.78);d=ImageDraw.Draw(im)
+    # The skin mask is paint on the furred head, not a second mesh.
+    d.polygon([(11,16),(19,9),(30,8),(42,14),(54,8),(65,9),(73,16),
+       (75,31),(69,47),(58,55),(42,60),(26,55),(15,47),(9,31)],fill=(205,150,79))
+    d.polygon([(14,17),(24,11),(36,15),(42,19),(48,15),(60,11),(70,17),
+      (67,31),(58,42),(42,47),(26,42),(17,31)],fill=(224,171,92))
+    for k in (-1,1):
+        def xy(x,y):return (42+k*x,y)
+        d.polygon([xy(4,24),xy(8,18),xy(21,14),xy(27,15),xy(24,22),xy(22,32),xy(16,36),xy(10,32)],fill=(23,19,18))
+        d.ellipse((min(42+k*12,42+k*19),24,max(42+k*12,42+k*19),31),fill=(250,242,206))
+        d.polygon([xy(23,38),xy(27,41),xy(30,40),xy(29,46),xy(24,44)],fill=(141,78,38))
+    # The triangular dark nose and hard hand-painted black contour
+    # are deliberately reminiscent of the way Wuff reads at game scale.
+    d.polygon([(33,36),(39,33),(46,33),(51,36),(48,40),(42,42),(36,40)],fill=(22,18,18))
+    d.polygon([(37,36),(42,34),(47,36),(44,38),(39,39)],fill=(106,65,42))
+    d.line([(36,35),(39,34),(43,34)],fill=(150,104,68),width=1)
+    d.polygon([(24,47),(32,43),(42,44),(52,43),(60,47),(53,52),(42,54),(31,52)],fill=(27,20,18))
+    d.polygon([(30,46),(35,46),(33,50)],fill=(238,222,176));d.polygon([(49,46),(54,46),(51,50)],fill=(238,222,176))
+    d.line([(29,55),(42,57),(55,55)],fill=(154,92,43),width=1)
+    return im.filter(ImageFilter.GaussianBlur(.34))
+
+def dragonfly_head_skin():
+    im=gradient((43,129,70),1.25,.58);d=ImageDraw.Draw(im)
+    # Compound eye areas are large curved facets in silhouette but their
+    # black eyelids, white eyes and mouth are completely painted.
+    for k in (-1,1):
+        def xy(x,y):return (42+k*x,y)
+        d.polygon([xy(3,14),xy(15,5),xy(30,4),xy(40,15),xy(39,38),xy(28,50),xy(13,49),xy(5,36)],fill=(23,71,55))
+        d.polygon([xy(5,24),xy(13,15),xy(37,11),xy(36,26),xy(28,40),xy(17,43),xy(10,34)],fill=(13,24,20))
+        d.ellipse((min(42+k*14,42+k*23),27,max(42+k*14,42+k*23),37),fill=(248,241,197))
+        d.line([xy(15,9),xy(24,7),xy(31,9)],fill=(79,150,91),width=2)
+        # Yellow lower jaw pigment, dark interior separation.
+        d.polygon([xy(3,47),xy(12,45),xy(19,52),xy(17,59),xy(10,56),xy(4,52)],fill=(228,184,46))
+        d.line([xy(3,47),xy(12,45),xy(19,52)],fill=(27,25,20),width=2)
+    d.polygon([(32,40),(42,37),(52,40),(46,47),(42,50),(38,47)],fill=(15,37,24))
+    return im.filter(ImageFilter.GaussianBlur(.35))
+
+def armadillo_head_skin():
+    yy,xx=np.mgrid[0:H,0:W];u=xx/(W-1);v=yy/(H-1)
+    # Crown is lighter, side cheeks darker, smooth earthy nose.
+    f=.57+.56*np.maximum(0,np.sin(u*2*math.pi))+.07*np.cos(v*math.pi)
+    im=Image.fromarray(np.clip(np.array((177,113,58))[None,None,:]*f[:,:,None],0,255).astype(np.uint8))
+    d=ImageDraw.Draw(im)
+    for x,k in ((8,1),(34,-1)):
+        d.polygon([(x-6,15),(x+5,12),(x+9,17),(x+6,22),(x+4,28),(x-3,27),(x-7,21)],fill=(28,22,19))
+        d.ellipse((x-3,19,x+3,25),fill=(243,238,203))
+        d.line([(x-9,29),(x-4,32),(x+1,30)],fill=(107,68,42),width=1)
+    # Painted nose cap with very dark contour and cool reflected highlight.
+    d.polygon([(0,52),(10,50),(22,48),(32,50),(42,52),(56,50),(70,51),(83,52),(83,63),(0,63)],fill=(22,21,20))
+    d.polygon([(14,53),(22,50),(30,52),(29,56),(22,58),(16,56)],fill=(53,65,58))
+    d.line([(18,53),(24,52),(28,53)],fill=(116,126,101),width=1)
+    # Short, understated animal mouth follows both lower side edges.
+    d.line([(0,43),(7,45),(13,44)],fill=(48,32,24),width=2)
+    d.line([(37,44),(43,45),(50,43)],fill=(48,32,24),width=2)
+    return im.filter(ImageFilter.GaussianBlur(.27))

@@ -25,7 +25,7 @@ def dragonfly():
         (29,105,60),(47,151,68),(23,62,48),(113,193,77),(238,193,46),
         (21,33,29),(36,105,75),(43,105,93),(146,225,179),(235,249,197),
         (154,215,212),(204,240,233),(105,183,190),(234,208,117),(26,56,52)],style="rooted")
-    C.paintkind="dragonfly";C.special={15:lib["bug_eye"](),16:lib["wing_skin"]()}
+    C.paintkind="dragonfly";C.special={15:lib["dragonfly_head_skin"](),16:lib["wing_skin"]()}
     r=C.root
     # Thorax and long slender cylindrical abdomen: silhouette not a wasp.
     C.ell((0,-.24,1.55),(.48,.65,.46),0,r,12,6)
@@ -42,15 +42,19 @@ def dragonfly():
     # Giant contiguous ocular head with distinct compound-eye facet pattern,
     # broad yellow-green forehead and small dark mouth.
     head=C.bone("head",(0,-.63,1.63),(0,-1.0,1.65),0,(0,0,1),0)
-    C.ell((0,-.90,1.60),(.48,.43,.41),0,head,14,6)
+    def shape_head(p,q):
+        if q[1]<0:
+            # Broad paired compound-eye lobes sculpted into the one head.
+            z=p[2];x=abs(p[0])
+            p[1]-=.14*math.exp(-((x-.38)/.20)**2-((z-1.72)/.24)**2)*(-q[1])
+            p[1]-=.085*math.exp(-((x-.13)/.13)**2-((z-1.41)/.18)**2)*(-q[1])
+        return p
+    lib["sculpted_head"](C,(0,-.93,1.61),(.66,.43,.42),15,head,shape_head,n=20,bands=10,fallback=0)
+    # Natural antennae remain physical insect appendages; mouth and
+    # compound-eye pigment are part of the single head surface.
     for k in (-1,1):
-        # Compound eyes retain insect proportions but their black
-        # expressive SoulFu brows and white glints are painted, not spheres.
-        C.patch_ell((k*.34,-1.00,1.72),(.32,.37,.35),15,head,14,7,detail=True,flip=k<0)
-        C.tube([(k*.15,-1.16,1.81),(k*.15,-1.43,1.96),(k*.22,-1.55,1.98)],
+        C.tube([(k*.16,-1.16,1.84),(k*.17,-1.43,1.99),(k*.24,-1.55,2.00)],
                [.038,.03,.014],5,head,6,True)
-        C.tube([(k*.13,-1.23,1.46),(k*.18,-1.43,1.41),(k*.075,-1.56,1.35)],
-               [.082,.067,.030],4,head,7,True)
     # Exactly six articulated legs, each with angular femur, shin, tarsus.
     for k in (-1,1):
         for j in range(3):
@@ -90,7 +94,7 @@ def armadillo():
       (119,77,42),(83,51,34),(159,103,55),(193,133,73),
       (79,50,36),(204,164,104),(64,43,33),(225,187,121),(238,223,179),
       (34,27,23),(105,67,47),(147,94,58),(185,128,76),(95,74,51)],style="rooted")
-    C.paintkind="armadillo";C.special={17:lib["shell_skin"](),18:lib["armadillo_eye"]()}
+    C.paintkind="armadillo";C.special={17:lib["shell_skin"](),18:lib["armadillo_head_skin"]()}
     r=C.root
     # Low dense animal with shoulder–pelvic shell arch. Skin under the carapace.
     C.ell((0,.10,.81),(.89,1.35,.66),1,r,14,6)
@@ -120,15 +124,12 @@ def armadillo():
             C.ell((k*(P[i][2]*.95),y,P[i][1]-.18),(.15,.18,.20),0,r,8,4,detail=True)
     # Long tapered downward-sniffing muzzle, broad forehead and tiny eyes.
     h=C.bone("head",(0,-1.00,1.04),(0,-1.78,.75),0,(1,0,0),0)
-    C.tube([(0,-1.01,1.08),(0,-1.27,1.14),(0,-1.53,1.09),(0,-1.78,.95),
+    lib["face_tube"](C,[(0,-1.01,1.08),(0,-1.27,1.14),(0,-1.53,1.09),(0,-1.78,.95),
             (0,-2.00,.83),(0,-2.10,.82)],
-           [(.50,.46),(.53,.48),(.40,.35),(.27,.25),(.18,.16),(.10,.09)],2,h,12,
-           paint=lambda j,i:1 if j in (5,6,7,8) else (3 if i<2 else 5))
-    C.ell((0,-2.09,.84),(.17,.12,.11),9,h,10,5)
-    C.ell((0,-2.176,.87),(.075,.025,.028),13,h,7,4,detail=True)
+           [(.50,.46),(.53,.48),(.40,.35),(.27,.25),(.18,.16),(.13,.10)],18,h,n=16)
+    # Eyes, dark outlined nose and mouth entirely texture-painted on
+    # the continuous head. Only true anatomical ears are separate.
     for k in (-1,1):
-        C.ell((k*.112,-2.15,.87),(.039,.028,.025),6,h,7,4,detail=True)
-        C.patch_ell((k*.35,-1.58,1.21),(.172,.096,.14),18,h,12,6,detail=True,flip=k<0)
         # Short forward-facing leaf-shaped ears rising above the shell front.
         C.tube([(k*.33,-1.23,1.40),(k*.44,-1.25,1.56),(k*.47,-1.20,1.72),
                 (k*.40,-1.15,1.87)],[(.14,.11),(.17,.10),(.13,.065),(.032,.025)],0,h,10)
