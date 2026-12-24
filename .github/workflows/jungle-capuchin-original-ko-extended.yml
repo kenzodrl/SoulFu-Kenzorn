@@ -1,0 +1,50 @@
+name: Capuchin original death animation with horizontal hind legs
+on:
+  push:
+    branches: ['preview/jungle-capuchin-original-ko-extended']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce targeted actions, verify all other native frames and mesh
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ko jungle-results
+          git show 2a9c5e5b417d72790f9f6765c6d439ccd3db8a58:datadir/JGMONKEY.DDD > /tmp/ko/original.DDD
+          git show c20ddf31fdd7e2787a9e66b31fec49b10c15379f:datadir/JGMONKEY.DDD > /tmp/ko/skin.DDD
+          git show ac0c60f9a106ff844c3d41833f902fe3154b9820:datadir/JGMONKEY.DDD > /tmp/ko/current.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/capuchin-original-ko-extended.py --current /tmp/ko/current.DDD --original /tmp/ko/original.DDD --skin /tmp/ko/skin.DDD --out /tmp/ko/regenerated
+          cmp /tmp/ko/regenerated/JGMONKEY.DDD datadir/JGMONKEY.DDD
+          cp /tmp/ko/regenerated/relaxed-ko-report.json jungle-results/
+          cp /tmp/ko/original.DDD datadir/JGMONOLD.DDD
+          git add -f datadir/JGMONOLD.DDD
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render before and after attacks and side fall
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/capuchin-original-ko-extended-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native motion proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-capuchin-original-ko-extended
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30
