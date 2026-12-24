@@ -7222,12 +7222,19 @@ void room_draw(unsigned char* data)
 
 
 
-    // Check user flag for whether or not we should draw room outline...
-    if(line_mode & 2)
+    // Classic character-outline mode also enables room silhouettes in the five specific jungle rooms.
+    // Keep all other rooms and the explicit outlines-off setting unchanged.
+    const unsigned char jungle_outline =
+        memcmp(data, "The Verdant Ruins", sizeof("The Verdant Ruins")) == 0 ||
+        memcmp(data, "Jungle Canopy Path", sizeof("Jungle Canopy Path")) == 0 ||
+        memcmp(data, "Jungle Broken Terraces", sizeof("Jungle Broken Terraces")) == 0 ||
+        memcmp(data, "Jungle River Crossing", sizeof("Jungle River Crossing")) == 0 ||
+        memcmp(data, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0;
+    if((line_mode & 2) || ((line_mode & 1) && jungle_outline))
     {
         // Now draw the backfaces...
         triangle_data = data + (*((unsigned int*) (data+SRF_TRIANGLE_OFFSET)));
-        cartoon_line_size = (camera_distance+60.0f)*ROOM_LINE_SIZE;
+        cartoon_line_size = (camera_distance+60.0f)*ROOM_LINE_SIZE*(jungle_outline ? 1.25f : 1.0f);
 
 
         // Setup some basic display stuff...

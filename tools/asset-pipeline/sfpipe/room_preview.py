@@ -61,7 +61,7 @@ def area_number(source, name):
 def orders(source, name, stem, views, group=0, ticks=TICKS, doors='all'):
     use = roomworld.context(source, name)
     # Intended exterior for the standalone city. It has no campaign link yet.
-    if name == "ELFTWN0.SRF":
+    if name in ("ELFTWN0.SRF", "JUNGLE00.SRF", "JUNGLE01.SRF", "JUNGLE02.SRF", "JUNGLE03.SRF"):
         use = dict(use, outside=True)
     area = area_number(source, name)
     flags = FOUND | (OUTSIDE | TOWN if use['outside'] else 0)

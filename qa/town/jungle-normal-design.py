@@ -1,0 +1,346 @@
+import math,random,copy
+import numpy as np
+import copy,math
+import numpy as np
+class Edit:
+    def __init__(self,room):
+        self.room=room;self.v=list(map(tuple,room.verts));self.uv=list(map(tuple,room.uvs))
+        self.t=[list(map(tuple,x)) for x in room.tris]
+        self.vm={v:i for i,v in enumerate(self.v)};self.um={v:i for i,v in enumerate(self.uv)}
+    def vi(self,p):
+        q=tuple(round(float(x)*256) for x in p)
+        if q not in self.vm:self.vm[q]=len(self.v);self.v.append(q)
+        return self.vm[q]
+    def ui(self,p):
+        q=tuple(round(float(x)*256) for x in p)
+        if q not in self.um:self.um[q]=len(self.uv);self.uv.append(q)
+        return self.um[q]
+    def tri(self,s,p,uv):
+        if np.linalg.norm(np.cross(np.asarray(p[1])-p[0],np.asarray(p[2])-p[0]))<.0001:return
+        self.t[s].append(tuple((self.vi(x),self.ui(y)) for x,y in zip(p,uv)))
+    def quad(self,s,p,uv=None,double=False):
+        if uv is None:uv=[(0,0),(1,0),(1,1),(0,1)]
+        for k in [(0,1,2),(0,2,3)]:
+            self.tri(s,[p[i] for i in k],[uv[i] for i in k])
+            if double:self.tri(s,[p[i] for i in k[::-1]],[uv[i] for i in k[::-1]])
+    def finish(self):
+        self.room.verts=np.asarray(self.v,np.int64);self.room.uvs=np.asarray(self.uv,np.int64)
+        self.room.tris=[np.asarray(x,np.int64).reshape(-1,3,2) for x in self.t]
+        return self.room
+
+ROOMS=[
+("JUNGLE00","Jungle Canopy Path",74,68,{"S":(4,7),"N":(5,8),"E":(5,8)}),
+("JUNGLE01","Jungle Broken Terraces",72,64,{"S":(3,6),"N":(7,10),"W":(5,8)}),
+("JUNGLE02","Jungle River Crossing",80,60,{"W":(4,7),"E":(4,7)}),
+("JUNGLE03","Jungle Temple Court",58,58,{"S":(4,7),"N":(5,8),"E":(5,8)})]
+def encounter(template,srf,k):
+    stem,title,W,H,doors=ROOMS[k];r=copy.deepcopy(template);r.title=title.encode().ljust(32,b'\0');r.head=bytes([255,0,124 if k==2 else 125,0,0,0,0,0]);r.verts=np.zeros((0,3),int);r.uvs=np.zeros((0,2),int);r.tris=[np.zeros((0,3,2),int) for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
+    # Native WALLSET0 passage geometry uses first seven slots; all are the approved stone materials.
+    names=['ELRPAVE','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRROCK','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
+    r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,0,0,0,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,1,0,0,0,0,3,7]
+    B=Edit(r);rng=random.Random(721+k*73)
+    def q(s,p,uv=None,double=False):B.quad(s,p,uv,double)
+    def tr(s,p,uv=None):B.tri(s,p,uv or [(0,0),(1,0),(.5,1)])
+    def floor(s,p,scale=3.5):
+        if np.cross(np.asarray(p[1])-p[0],np.asarray(p[2])-p[0])[2]<0:p=p[::-1]
+        uv=[(a[0]/scale,a[1]/scale) for a in p]
+        if len(p)==3:tr(s,p,uv)
+        else:q(s,p,uv)
+    def ring(x,y,z,rx,ry,n=9,phase=0,rough=0):
+        return [(x+math.cos(phase+math.tau*i/n)*rx*(1+rough*math.sin(i*2.67)),y+math.sin(phase+math.tau*i/n)*ry*(1+rough*math.sin(i*2.67)),z) for i in range(n)]
+    def shell(s,low,high,uvx=1,uvy=1):
+        for i in range(len(low)):
+            j=(i+1)%len(low);q(s,[low[i],low[j],high[j],high[i]],[(0,0),(uvx,0),(uvx,uvy),(0,uvy)])
+    def disk(s,rr,center,scale=3.2):
+        for i in range(len(rr)):floor(s,[rr[i],rr[(i+1)%len(rr)],center],scale)
+    def rod(s,p1,p2,r1,r2,n=6):
+        a=np.asarray(p1,float);b=np.asarray(p2,float);d=b-a
+        if np.linalg.norm(d)<.035:return
+        d/=np.linalg.norm(d);u=np.cross(d,[0,0,1])
+        if np.linalg.norm(u)<.01:u=np.cross(d,[0,1,0])
+        u/=np.linalg.norm(u);v=np.cross(d,u)
+        low=[tuple(a+r1*(math.cos(i*math.tau/n)*u+math.sin(i*math.tau/n)*v)) for i in range(n)]
+        high=[tuple(b+r2*(math.cos(i*math.tau/n)*u+math.sin(i*math.tau/n)*v)) for i in range(n)]
+        shell(s,low,high,1,max(1,np.linalg.norm(b-a)/3))
+    def box(s,x,y,z,dx,dy,h,top=None):
+        a=(x-dx/2,y-dy/2,z);b=(x+dx/2,y-dy/2,z);c=(x+dx/2,y+dy/2,z);d=(x-dx/2,y+dy/2,z)
+        e,f,g,j=[(p[0],p[1],z+h) for p in [a,b,c,d]]
+        for p in [(a,b,f,e),(b,c,g,f),(c,d,j,g),(d,a,e,j)]:q(s,p,[(0,0),(math.dist(p[0][:2],p[1][:2])/2.8,0),(math.dist(p[0][:2],p[1][:2])/2.8,h/2),(0,h/2)])
+        floor(s if top is None else top,[e,f,g,j],2.8)
+    def boulder(x,y,z,rx,ry,h,slot=6):
+        a=ring(x,y,z,rx*.87,ry*.84,7,.18,.11);b=ring(x+.13,y,z+h*.46,rx,ry,7,.18,.13);c=ring(x-.10,y+.1,z+h,rx*.49,ry*.53,7,.18,.10)
+        shell(slot,a,b);shell(slot,b,c);disk(slot,c,(x,y,z+h+.05),2.2)
+    # Compact irregular native room envelope; selected three-cell stretches are genuine 15–20ft passage wall segments.
+    NX=12 if k!=2 else 14;NY=12
+    xs=np.linspace(-W/2,W/2,NX+1);ys=np.linspace(-H/2,H/2,NY+1)
+    def river(y):return 1.2+3.7*math.sin(y/13)+.8*math.cos(y/6)
+    def river_w(y):return 1+.12*math.sin(y/10)
+    def v(i,j):
+        y=float(ys[j]);x=float(xs[i])
+        if k==2:
+            c=river(y);w=river_w(y);x=[-40,-34,-27,-20,c-10*w,c-6.2*w,c-3.6*w,c,c+3.8*w,c+6.2*w,c+10*w,20,27,34,40][i]
+        # Natural irregular edges but keep every native doorway span straight and level.
+        gate=((j==0 and "S" in doors and doors["S"][0]<=i<=doors["S"][1]) or (j==NY and "N" in doors and doors["N"][0]<=i<=doors["N"][1]) or (i==0 and "W" in doors and doors["W"][0]<=j<=doors["W"][1]) or (i==NX and "E" in doors and doors["E"][0]<=j<=doors["E"][1]))
+        if not gate:
+            if i in (0,NX):x+=(1 if i==NX else -1)*(1.45*math.sin(j*1.37+k)+.75*math.cos(j*.93))
+            if j in (0,NY):y+=(1 if j==NY else -1)*(1.35*math.sin(i*.79+k)+.75*math.cos(i*1.5))
+        z=.15+.24*math.sin(x*.13)*math.cos(y*.11)
+        if k==0:z+=.40*math.sin(y*.10+x*.08)+.18*math.cos(x*.16)
+        if k==1:z+=.26*math.sin((x+y)*.14)
+        if k==3:z=.10+.12*math.sin(x*.16+y*.11)
+        if not gate:
+            edge=max(0,(abs(x)-W*.36)/(W*.14))*1.7+max(0,(abs(y)-H*.37)/(H*.13))*1.7
+            z+=edge
+        if k==2:
+            if i in (6,7,8):z=-2.8-(i==7)*.65+.1*math.sin(y/7)
+            elif i in (5,9):z=-.65+.16*math.sin(y/9)
+            elif i in (4,10):z=.25+.13*math.sin(y/9)
+        if gate:z=.20
+        return (x,y,z)
+    pts=[[v(i,j) for i in range(NX+1)]for j in range(NY+1)]
+    for j in range(NY):
+      for i in range(NX):
+        pp=[pts[j][i],pts[j][i+1],pts[j+1][i+1],pts[j+1][i]];x=sum(a[0] for a in pp)/4;y=sum(a[1] for a in pp)/4
+        if k==0:
+            axis=-3+5*math.sin(y/17);s=8 if abs(x-axis)<4.25 or (x>0 and abs(y-3.3)<4.2) else 7
+        elif k==1:
+            s=9 if (abs(x)<14 and abs(y)<15) or (abs(x+8)<4 and y<-10) or (x<0 and abs(y-3)<4.2) or (x>5 and abs(x-13)<4.5 and y>7) else 7
+        elif k==2:
+            if i in (6,7):s=20
+            elif i in (4,5,8,9):s=19
+            elif abs(y+2.8)<4.1:s=8
+            else:s=7
+        else:
+            s=9 if abs(x)<19 and abs(y)<21 or abs(x)<5 or (x>8 and abs(y-3.0)<4.0) else 7
+        floor(s,pp,4.4 if s==9 else 3.8)
+    # Ground sampler on actual quantized native triangles.
+    gt=[];gs=[]
+    for s in (7,8,9,19,20):
+      for t in B.t[s]:gt.append([[c/256 for c in B.v[v]]for v,u in t]);gs.append(s)
+    gt=np.array(gt,float);gs=np.array(gs,int);ga=gt[:,0];gu=gt[:,1,:2]-ga[:,:2];gv=gt[:,2,:2]-ga[:,:2];gd=gu[:,0]*gv[:,1]-gu[:,1]*gv[:,0]
+    def ground(x,y):
+        a=np.array([x,y])-ga[:,:2]
+        with np.errstate(invalid='ignore',divide='ignore'):
+            b=(a[:,0]*gv[:,1]-a[:,1]*gv[:,0])/gd;c=(gu[:,0]*a[:,1]-gu[:,1]*a[:,0])/gd
+        ok=(b>=-1e-7)&(c>=-1e-7)&(b+c<=1.0000001)&(abs(gd)>1e-9);ix=np.flatnonzero(ok)
+        if not len(ix):return None
+        i=ix[0];return float(ga[i,2]+b[i]*(gt[i,1,2]-ga[i,2])+c[i]*(gt[i,2,2]-ga[i,2])),int(gs[i])
+    def clear(x,y,rad,slots=(7,)):
+        if not all((p:=ground(x+rad*math.cos(i*math.tau/16),y+rad*math.sin(i*math.tau/16))) is not None and p[1] in slots and p[0]>-.45 for i in range(16)):return False
+        p=ground(x,y);return p is not None and p[1] in slots and p[0]>-.45
+    # Boundary path in CCW order, native flag belongs to previous->current.  Combine three cells on each passage.
+    chain=[];gate_indices=[]
+    for side,indices in [("S",[(i,0)for i in range(NX+1)]),("E",[(NX,j)for j in range(1,NY+1)]),("N",[(i,NY)for i in range(NX-1,-1,-1)]),("W",[(0,j)for j in range(NY-1,0,-1)])]:
+        for xidx,yidx in indices:
+            idx=xidx if side in ("S","N") else yidx;spec=doors.get(side)
+            if spec and spec[0]<idx<spec[1]:continue
+            fin=spec and idx==(spec[1] if side in ("S","E") else spec[0])
+            chain.append((pts[yidx][xidx],5 if fin else 2,side))
+            if fin:gate_indices.append(len(chain)-1)
+    r.walls=[(B.vi(p),flag)for p,flag,s in chain]
+    # Preserve all passage mouths. Natural banks and broken rock close the remainder of the room edge.
+    for i,(b,flag,side) in enumerate(chain):
+        a=chain[i-1][0]
+        if flag==5:continue
+        # River ends at north/south edge, let native water disappear into shaded ravine.
+        if k==2 and side in ("N","S") and abs((a[0]+b[0])/2-river((a[1]+b[1])/2))<9:continue
+        ah=(a[0]*1.018,a[1]*1.018,a[2]+1.65+.75*math.sin(i*1.17+k))
+        bh=(b[0]*1.018,b[1]*1.018,b[2]+1.65+.75*math.sin((i+1)*1.17+k))
+        q(6,[b,a,ah,bh])
+    r.minimap=np.array([[B.vi((0,0,.15)),B.vi(chain[i][0]),B.vi(chain[(i+1)%len(chain)][0])]for i in range(len(chain))],int)
+    # Grounded tree trunks, tropical leaf forms and irregular rocks, reusing only the approved region material palette.
+    def canopy(x,y,z,rx,ry,h,seed):
+        n=9;a=ring(x,y,z-h*.32,rx*.56,ry*.57,n,.16,.12);b=ring(x,y,z,rx,ry,n,.16,.13);c=ring(x+rx*.10,y-ry*.1,z+h*.58,rx*.77,ry*.75,n,.16,.10);d=ring(x,y,z+h,rx*.24,ry*.28,n,.16,.08)
+        for ll,uu in [(a,b),(b,c),(c,d)]:
+          for i in range(n):
+            j=(i+1)%n;slot=[13,13,14,14,15,13,14,15][(i+seed)%8];q(slot,[ll[i],ll[j],uu[j],uu[i]],[(0,0),(1,0),(1,1),(0,1)])
+        disk(14,d,(x,y,z+h+.08),2.4)
+    def tree(x,y,h,spread,seed):
+        rad=h*.10
+        if not clear(x,y,rad*2.15):return
+        z=ground(x,y)[0]-.07;gen=random.Random(seed);lx=gen.uniform(-.16,.16)*h;ly=gen.uniform(-.12,.12)*h
+        p=[(x,y,z),(x+lx*.12,y+ly*.12,z+h*.24),(x+lx*.6,y+ly*.6,z+h*.60),(x+lx,y+ly,z+h*.94)]
+        rr=[ring(*a,rad*sz,rad*sz*.93,10,.10+i*.19,.15)for i,(a,sz)in enumerate(zip(p,[1.55,.82,.54,.25]))]
+        for a,b in zip(rr,rr[1:]):shell(11,a,b,1,2)
+        for i in range(5):
+            aa=i*math.tau/5+.16;xx=x+math.cos(aa)*rad*1.95;yy=y+math.sin(aa)*rad*1.95;g=ground(xx,yy)
+            rod(12,(x+math.cos(aa)*rad*.65,y+math.sin(aa)*rad*.65,z+rad*1.3),(xx,yy,g[0]+.02),rad*.43,.045,7)
+        for i in range(4):
+            a=i*math.tau/4+.22;xx=x+lx*.65+math.cos(a)*spread*.70;yy=y+ly*.65+math.sin(a)*spread*.67;zz=z+h*(.74+gen.uniform(-.06,.12))
+            mid=((p[2][0]+xx)*.5,(p[2][1]+yy)*.5,zz-h*.13)
+            rod(11,p[2],mid,rad*.28,rad*.18,6);rod(11,mid,(xx,yy,zz),rad*.18,rad*.07,6);canopy(xx,yy,zz,spread*.61,spread*.52,spread*.30,seed+i)
+        canopy(x+lx,y+ly,z+h*.93,spread*.74,spread*.66,spread*.31,seed+8)
+    def fern(x,y,sc,seed,z=None):
+        if z is None:
+          if not clear(x,y,sc*1.06):return
+          z=ground(x,y)[0]-.02
+        gen=random.Random(seed)
+        for i in range(7):
+            a=i*math.tau/7+gen.uniform(-.1,.1);u=np.array([math.cos(a),math.sin(a),0]);v=np.array([-u[1],u[0],0]);p=np.array([x,y,z]);m=p+u*.53*sc+[0,0,.80*sc];e=p+u*1.05*sc+[0,0,.28*sc]
+            q(16,[tuple(p),tuple(m+v*.26*sc),tuple(e),tuple(m-v*.26*sc)],double=True)
+    def vine(x,y,z,h,seed):
+        n=max(3,int(h/.5));p=(x,y,z)
+        for i in range(1,n+1):
+            v=(x+.22*math.sin(seed+i*.62),y-.05+.065*math.sin(i),z-h*i/n);rod(17,p,v,.044,.032,4)
+            if i%2==0:
+                u=np.array(v);sg=1 if i%4 else -1;q(16,[tuple(u),tuple(u+[sg*.19,-.06,.13]),tuple(u+[sg*.44,-.07,-.07]),tuple(u+[sg*.19,-.06,-.20])],double=True)
+            p=v
+    def rectpoly(x,y,dx,dy,c=.6,skew=0):
+        return [(x-dx/2+c,y-dy/2),(x+dx/2-c,y-dy/2),(x+dx/2,y-dy/2+c),(x+dx/2+skew,y+dy/2-c),(x+dx/2-c+skew,y+dy/2),(x-dx/2+c+skew,y+dy/2),(x-dx/2+skew,y+dy/2-c),(x-dx/2,y-dy/2+c)]
+    def platform(x,y,dx,dy,z0,z1,c=.65,skew=0,slot=1,top=9):
+        poly=rectpoly(x,y,dx,dy,c,skew);lo=[];hi=[]
+        for px,py in poly:
+            g=ground(px,py);lo.append((px,py,min(z0,g[0]-.08) if g else z0));hi.append((px,py,z1))
+        for i in range(len(poly)):
+            j=(i+1)%len(poly);L=math.dist(poly[i],poly[j]);q(slot if i%3 else 4,[lo[i],lo[j],hi[j],hi[i]],[(0,0),(L/2.8,0),(L/2.8,(z1-z0)/1.8),(0,(z1-z0)/1.8)])
+        disk(top,hi,(x,y,z1),3.8)
+    def stair(x,y1,y2,z1,z2,width,n=6):
+        for i in range(n):
+            a=y1+(y2-y1)*i/n;b=y1+(y2-y1)*(i+1)/n;za=z1+(z2-z1)*i/n;zb=z1+(z2-z1)*(i+1)/n
+            lo,hi=sorted([a,b]);floor(10,[(x-width/2,lo,zb),(x+width/2,lo,zb),(x+width/2,hi,zb),(x-width/2,hi,zb)],2.6)
+            q(1,[(x-width/2,a,za),(x+width/2,a,za),(x+width/2,a,zb),(x-width/2,a,zb)],double=True)
+            for sg in [-1,1]:
+                xx=x+sg*width/2;q(4,[(xx,a,z1-.08),(xx,b,z1-.08),(xx,b,zb),(xx,a,zb)],double=True)
+    def side_stair(x1,x2,y,z1,z2,width,n=6):
+        for i in range(n):
+            a=x1+(x2-x1)*i/n;b=x1+(x2-x1)*(i+1)/n;za=z1+(z2-z1)*i/n;zb=z1+(z2-z1)*(i+1)/n
+            lo,hi=sorted([a,b]);floor(10,[(lo,y-width/2,zb),(hi,y-width/2,zb),(hi,y+width/2,zb),(lo,y+width/2,zb)],2.6)
+            q(1,[(a,y-width/2,za),(a,y+width/2,za),(a,y+width/2,zb),(a,y-width/2,zb)],double=True)
+    def pier(x,y,z,h=4.2,w=1.65):
+        box(4,x,y,z,w*1.25,w*1.25,.34,2);box(1,x,y,z+.34,w,w,h-.61,4);box(2,x,y,z+h-.27,w*1.17,w*1.17,.27,2)
+        for i in range(2):box(3,x,y-w*.48,z+h*(.30+i*.28),w*.83,.12,.16,2)
+    def broken(x1,y1,x2,y2,z,heights,w=1.2):
+        a=np.array([x1,y1]);b=np.array([x2,y2]);d=b-a;u=d/np.linalg.norm(d);v=np.array([-u[1],u[0]])*w/2;n=len(heights)
+        for i,h in enumerate(heights):
+            p=a+d*i/n;p2=a+d*(i+1)/n;g=ground(*p);g2=ground(*p2);za=min(z,g[0]-.04 if g else z);zb=min(z,g2[0]-.04 if g2 else z)
+            q(1 if i%3 else 4,[tuple(p-v)+(za,),tuple(p2-v)+(zb,),tuple(p2-v)+(z+h,),tuple(p-v)+(z+h,)])
+            q(4,[tuple(p2+v)+(zb,),tuple(p+v)+(za,),tuple(p+v)+(z+h,),tuple(p2+v)+(z+h,)])
+            floor(2,[tuple(p-v)+(z+h,),tuple(p2-v)+(z+h,),tuple(p2+v)+(z+h,),tuple(p+v)+(z+h,)],2.8)
+            for vv,zz in [(p,za),(p2,zb)]:q(1,[tuple(vv-v)+(zz,),tuple(vv+v)+(zz,),tuple(vv+v)+(z+h,),tuple(vv-v)+(z+h,)],double=True)
+    def archway(x,y,z,width=6.8,h=5.8):
+        for sg in [-1,1]:pier(x+sg*(width/2+.8),y,z,h,1.6)
+        box(1,x,y,z+h,width+3.1,1.8,.75,2);box(4,x,y,z+h+.75,width+1.5,1.6,.31,2)
+    def gem(x,y,z,h=.8):
+        a=ring(x,y,z,.23,.23,5,.1);b=ring(x+.06,y,z+h*.36,.30,.3,5,.1);shell(18,a,b)
+        for i in range(5):tr(18,[b[i],b[(i+1)%5],(x+.14,y+.02,z+h)])
+    # Each encounter layout is unlike the others in footprint, landmark, usable level and passage directions.
+    enemies=[];way=[]
+    if k==0:
+        # Wide shaded meadow with curving trail and scattered, separated rock/root cover.
+        for x,y,rx,ry,h in [(-14,-8,2.3,1.8,1.2),(11,-14,2.1,1.4,1.0),(15,11,2.9,1.8,1.7),(-17,13,2.6,1.9,1.5),(24,-4,1.5,1.2,.9)]:
+            if clear(x,y,rx+.15):boulder(x,y,ground(x,y)[0]-.07,rx,ry,h,6)
+        for i,(x,y,h,sp) in enumerate([(-26,-21,16,5.3),(-24,-1,20,5.7),(-26,20,19,5.5),(-15,27,15,4.8),(10,26,17,5.1),(26,20,18,5.5),(27,-15,17,5.2),(14,-24,19,5.6),(-14,-22,12,4.2),(-16,3,14,4.5),(21,10,14,4.7)]):
+            tree(x,y,h,sp,100+i)
+        for i in range(85):
+            x=rng.uniform(-32,32);y=rng.uniform(-29,29)
+            if math.hypot(x*.9,y*.85)>14:fern(x,y,.85+rng.random()*.45,200+i)
+        enemies=[("CSNAKE",(-8,-13),12),("CGRUBBUG",(8,-6),17),("CTRANCH",(-9,12),69),("CSNAKE",(13,9),76),("CGRUBBUG",(3,18),14)]
+        way=[(-4,-27),(-5,-14),(-1,0),(0,15),(5,28),(15,4),(30,4)]
+    elif k==1:
+        # Broken stone terraces: open lower fight court versus raised northern platform, two broad stair approaches.
+        platform(12.0,14.0,21.5,13.4,.0,2.6,1.2,-.6,1,9)
+        platform(15.0,20.1,15.3,7.4,2.6,3.8,.8,.2,4,2)
+        stair(10.0,2.0,7.45,ground(10,2)[0],2.6,6.8,7)
+        side_stair(-1.0,1.5,15.5,ground(-1,15.5)[0],2.6,5.1,6)
+        # Raised terrace reaches northern exit without mandatory jumping; sloping stair down at rear.
+        stair(15.2,23.8,28.2,3.8,ground(15.2,28.2)[0],5.7,7)
+        archway(13.5,18.2,2.6,6.3,5.4)
+        broken(-19,-12,-19,9,.05,[3.5,2.2,4.4,1.7],1.7)
+        broken(-20,9,-11,19,.12,[3.7,2.2,4.6],1.6)
+        broken(-15,21,-4,23,.5,[2.9,4.1,2.1],1.45)
+        broken(23.4,7.3,26.2,20.3,.8,[2.0,3.6,4.6,2.1],1.5)
+        for x,y,h in [(-13,-7,4.9),(-13,4,3.2),(5,-16,3.6),(21,-10,4.1),(-5,18,4.3)]:
+            z=ground(x,y)[0];pier(x,y,z,h,1.65);vine(x-.55,y-.80,z+h, h*.65,55+int(abs(x)))
+        for x,y,rx,ry,h in [(-22,-15,2.1,1.4,1.2),(21,4,1.4,1.1,.8),(-7,22,1.8,1.25,1.0)]:
+            g=ground(x,y);boulder(x,y,g[0]-.05,rx,ry,h,4)
+        for i,(x,y,h,sp) in enumerate([(-27,-22,19,5.4),(-27,19,17,5.0),(-12,27,18,5.2),(26,23,17,4.8),(30,-14,18,5.2),(15,-24,17,4.7),(26,1,12,3.6)]):
+            tree(x,y,h,sp,310+i)
+        for i in range(55):
+            x=rng.uniform(-30,30);y=rng.uniform(-27,27)
+            if not (1<x<25 and 6<y<24):fern(x,y,1.0+rng.random()*.35,350+i)
+        enemies=[("CTRANCH",(-8,-9),11),("CSNAKE",(9,-12),72),("CGRUBBUG",(-7,8),13),("CTRANCH",(10,12,2.6),73),("CBAT",(19,16,2.6),16)]
+        way=[(-9,-28),(-9,-12),(0,0),(8,6),(11,13),(15,24),(15,29),(-13,4),(-30,4)]
+    elif k==2:
+        # Sinuous river with genuine native water. Dry shore combat pads, safe continuous stone crossing and secondary stepping stones.
+        water=r.water['level']
+        for j in range(NY):
+          for i in range(5,9):
+            p=[pts[j][i],pts[j][i+1],pts[j+1][i+1],pts[j+1][i]]
+            floor(31,[(a[0],a[1],water)for a in p],5.0)
+        yb=-2.8;cx=river(yb);xa=cx-10.8;xb=cx+10.8;n=14;z0=ground(xa,yb)[0];z1=ground(xb,yb)[0];wid=6.2
+        def zz(i):return z0+(z1-z0)*i/n+.26+1.10*math.sin(math.pi*i/n)
+        for i in range(n):
+            a=xa+(xb-xa)*i/n;b=xa+(xb-xa)*(i+1)/n;za,zb=zz(i),zz(i+1)
+            floor(10,[(a,yb-wid/2,za),(b,yb-wid/2,zb),(b,yb+wid/2,zb),(a,yb+wid/2,za)],2.7)
+            for sg in [-1,1]:
+                y=yb+sg*wid/2;q(1,[(a,y,za-.70),(b,y,zb-.70),(b,y,zb),(a,y,za)],double=True)
+                if i%4==0:box(4,a,y-sg*.1,za+.02,.52,.50,.6,2)
+        for yy in [-16,13]:
+            xx=river(yy)
+            for i in range(4):
+                px=xx-4.5+i*3.0
+                boulder(px,yy+.65*math.sin(i*1.4),water-.58,1.28,1.08,.80,1)
+        for j in range(1,NY,2):
+            y=ys[j];c=river(y)
+            if abs(y-yb)<6:continue
+            for sg in [-1,1]:
+                x=c+sg*8.4*river_w(y);g=ground(x,y)
+                if g and g[0]>-.6 and g[1] in (7,19):boulder(x,y,g[0]-.06,1.05,.76,.65,6)
+            g=ground(c,y)
+            if g and g[0]<water-.3:
+                rr=ring(c+.7,y,water+.055,.49,.38,8,.1)
+                for i in range(7):floor(16,[rr[i],rr[i+1],(c+.7,y,water+.065)],1.5)
+        for i,(x,y,h,sp) in enumerate([(-29,-22,18,4.8),(-24,-12,15,4.3),(-29,15,20,5.4),(-22,22,17,4.8),(28,-18,19,5.4),(23,-11,13,4.1),(29,19,17,4.9),(18,22,15,4.5)]):tree(x,y,h,sp,490+i)
+        for i in range(60):
+            x=rng.uniform(-35,35);y=rng.uniform(-26,26)
+            if abs(y-yb)>5:fern(x,y,.88+rng.random()*.38,511+i)
+        enemies=[("CSNAKE",(-21,-9),13),("CGRUBBUG",(-17,10),15),("CBAT",(19,9),20),("CSNAKE",(23,-11),74)]
+        way=[(-34,-2.8),(-19,-2.8),(xa,-2.8),(cx,-2.8),(xb,-2.8),(20,-2.8),(34,-2.8),(-22,13),(23,13)]
+    else:
+        # Compact former temple: close combat court, open partial arches, an elevated off-axis ritual dais.
+        platform(-9.8,14.3,23.6,12.8,.1,2.6,1.1,-.45,1,9)
+        platform(-12.2,18.3,12.2,7.1,2.6,3.6,.8,-.4,4,2)
+        stair(-7.4,3.7,8.4,ground(-7.4,3.7)[0],2.6,6.0,7)
+        stair(-7.4,15.0,16.3,2.6,3.6,4.5,3)
+        side_stair(2.5,6.8,13.4,2.6,ground(6.8,13.4)[0],5.2,6)
+        # Main route passes east/right of altar, no requirement to attack or jump upward.
+        broken(-21,-16,-21,12,.12,[3.1,4.8,2.3,4.1,2.0],1.45)
+        broken(-20,22,-4,24,2.6,[2.5,3.8,2.1,3.1],1.45)
+        broken(14,-18,21,-18,.1,[2.7,3.8,1.5],1.4)
+        broken(20,9,20,19,.15,[3.5,2.0,4.1],1.4)
+        archway(-9.8,12.6,2.6,6.7,5.5)
+        # Central jade altar, off the navigation axis; real stone shape and carved relief, not a functional quest marker.
+        platform(-12.6,18.1,5.2,3.9,3.6,4.05,.58,0,4,2)
+        box(1,-12.6,18.1,4.05,3.1,2.2,1.05,2);box(2,-12.6,18.1,5.10,3.7,2.7,.30,4);gem(-12.6,18.1,5.4,1.05)
+        for xx,yy,h in [(-16,-9,4.7),(-16,1,4.0),(12,-9,4.8),(12,1,3.3),(17,16,4.2)]:
+            z=ground(xx,yy)[0];pier(xx,yy,z,h,1.45);vine(xx-.42,yy-.72,z+h,h*.62,230+int(abs(xx+yy)))
+        # Paired ancient portal leaves and broken overhead lintel remain outside the fighting lanes.
+        for xx,yy in [(-22,-17),(20,18)]:boulder(xx,yy,ground(xx,yy)[0]-.05,1.6,1.3,.9,4)
+        for i,(x,y,h,sp) in enumerate([(-23,-23,16,4.7),(-24,18,18,5.2),(22,-21,17,4.8),(23,19,16,4.4),(4,24,15,4.4)]):tree(x,y,h,sp,650+i)
+        for i in range(45):
+            x=rng.uniform(-25,25);y=rng.uniform(-25,25)
+            if abs(x)>17 or abs(y)>22:fern(x,y,.9+rng.random()*.35,690+i)
+        enemies=[("CTRANCH",(-6,-10),12),("CSNAKE",(8,-8),76),("CGRUBBUG",(-6,3),20),("CTRANCH",(-9,11,2.6),78),("CBAT",(6,14),14)]
+        way=[(-1,-25),(-1,-12),(0,0),(7,7),(7,19),(5,26),(15,4),(24,4),(-7,5),(-8,13)]
+    # Grounded native fixed encounter examples: only existing C*.RUNs, no new scripts, no stock/items or campaign table.
+    # Preview may move them as the actual engine ticks. Exact encounter balance and RANDMON region design explicitly deferred.
+    for i,(name,p,detail) in enumerate(enemies):
+        x,y=p[:2];h=ground(x,y);assert h is not None
+        z=(p[2] if len(p)>2 else h[0])+.045
+        assert name in ("CSNAKE","CGRUBBUG","CTRANCH","CBAT","CROACHIE")
+        r.groups[0].append(srf.Thing((name+".RUN").encode().ljust(13,b'\0'),detail,1,(63+i*51+k*11)%256,tuple(round(c*256)for c in (x,y,z))))
+    r.waypoints=np.array([[round(x*256),round(y*256)]for x,y in way],int);N=len(way);r.routes=np.asarray([[j for j in range(N)]for i in range(N)],int);r.links=[(i,i+1)for i in range(N-1)]
+    r=B.finish()
+    for s,t in enumerate(r.tris):
+        if not len(t) and s>6:r.names[s]=b'\0'*8;r.flags[s]=0
+    assert 2<=len(gate_indices)<=4 and len(r.walls)<128 and r.triangles()<30000 and len(r.verts)<30000
+    return r,gate_indices
+
+if __name__=="__main__":
+    import argparse
+    from pathlib import Path
+    from sfpipe import srf
+    p=argparse.ArgumentParser();p.add_argument("template",type=Path);p.add_argument("out",type=Path);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+    base=srf.decode(a.template.read_bytes(),str(a.template))
+    for k,entry in enumerate(ROOMS):
+        room,gate=encounter(base,srf,k);(a.out/(entry[0]+".SRF")).write_bytes(srf.encode(room))

@@ -233,7 +233,8 @@ void water_draw_room(unsigned char* data)
     float tex_scale, offx, offy, angle;
     float z;
     // Verdant Ruins uses a local rainforest water tint; geometry, alpha and physics are unchanged.
-    const unsigned char verdant_water = (memcmp(data, "The Verdant Ruins", sizeof("The Verdant Ruins")) == 0);
+    const unsigned char verdant_water = (memcmp(data, "The Verdant Ruins", sizeof("The Verdant Ruins")) == 0 ||
+        memcmp(data, "Jungle River Crossing", sizeof("Jungle River Crossing")) == 0);
 
 
     // Error check...
