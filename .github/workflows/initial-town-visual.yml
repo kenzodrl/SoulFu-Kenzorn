@@ -1,7 +1,7 @@
-name: Initial city architectural coherence native visual only
+name: Initial native storefront courts and T deck visual only
 on:
   push:
-    branches: ['preview/town-initial-coherence']
+    branches: ['preview/town-initial-storefront-deck']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../initial-build/source-tree/sfpreview)"
           mkdir -p initial-results
-          python tools/asset-pipeline/sfassets.py preview TOWN000 initial-results --source ../initial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-175,94,0,5,6 --camera plaza=3,-35,38,0,0,2 --camera plazatop=0,-1,55,0,0,0 --camera general=-8,-28,12,-8,-51,5 --camera weapons=-52,-2,12,-52,-19,5 --camera armor=30,-15,12,30,-35,5 --camera magic=-28,15,14,-50,15,8 --camera retail=14,-13,29,4,-40,4 --camera castleground=44,41,7,62,57,10 --camera arenaground=46,-19,7,60,-34,10 --camera lake=-13,34,32,-48,66,1 --camera pier=-48,34,12,-48,49,1 --camera inn=-7,3,31,-7,59,15 --camera farm=20,-10,39,59,8,4 > initial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview TOWN000 initial-results --source ../initial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-175,94,0,5,6 --camera general=-8,-29,18,-8,-47,3 --camera weapons=-52,-2,17,-52,-18,3 --camera forge=-36,-1,22,-47,-19,2 --camera armor=30,-15,19,30,-32,3 --camera magic=-28,15,18,-47,15,3 --camera retail=14,-13,29,4,-40,4 --camera lake=-13,34,32,-48,66,1 --camera pier=-48,34,12,-48,49,1 --camera pierT=-35,35,20,-48,48,1 --camera pierclose=-45,38,8,-48,48,0.5 --camera plazatop=0,-1,55,0,0,0 --camera castleground=44,41,7,62,57,10 > initial-results/details.json
       - name: Archive prints only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: initial-town-coherence-native
+          name: initial-storefront-deck-native
           path: |
             initial-results/*.png
             initial-results/*.state

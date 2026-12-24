@@ -13,7 +13,7 @@ assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
 assert len(list(data.glob('*.DDD'))) == 325
-assert len(list(data.glob('KZ*.JPG'))) == 43
+assert len(list(data.glob('KZ*.JPG'))) == 45
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
@@ -148,7 +148,7 @@ for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
 
 
 # Exact experimentally approved town geometry; stable main remains separate.
-assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='7840655ca5a1290eb466f47039bae3b9c0dff47e90a0f441a681a77e3a35ef9d'
+assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='4c71ad1ee9d6b518d640f1c3928a0d7a4bee11384e96d07bca04e35d802a117c'
 for name in ('CNKGRDN','CNKSMTH','CNKMARK','CNKELF','CNKELDR','CNKFARM','CNKTRAV','CNKGRDS','CNKMANL','CNKMANC','CNKARMOR','KZTALK'):
     assert name in src and name in run, name
 print('PASS exact refined town and compiled resident scripts')
