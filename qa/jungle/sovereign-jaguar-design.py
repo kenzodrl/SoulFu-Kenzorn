@@ -416,12 +416,12 @@ def sovereign(variant='B',headstyle='A',wuff_dir=Path('datadir')):
     nose={}
     for i,v in zip(nids,np0):
         t=(v-lo)/(hi-lo)
-        nose[i]=V(((t[0]-.5)*.57,-3.66-t[1]*.25,2.55+t[2]*.21))
+        nose[i]=V(((t[0]-.5)*.62,-3.80-t[1]*.28,2.64+t[2]*.24))
     for k,coords in enumerate(nt):
-        C.tri([nose[int(i)] for i in coords],4,head,(0,-3.77,2.66),False,2 if k==0 else None)
+        C.tri([nose[int(i)] for i in coords],4,head,(0,-3.92,2.75),False,2 if k==0 else None)
     # Two discreet actual upper fangs at the corners of the new oral seam.
     for k in (-1,1):
-        C.spike((k*.47,-3.52,2.49),(k*.43,-3.55,2.37),.055,9,head,6)
+        C.spike((k*.53,-3.48,2.47),(k*.51,-3.50,2.40),.037,9,head,6)
     for k in (-1,1):
         # Modest rounded cat ears at the rear of the crown, not bear-like
         # huge circles. Native dark inset gives each real outer rim.
@@ -482,48 +482,52 @@ def sovereign(variant='B',headstyle='A',wuff_dir=Path('datadir')):
     for i in range(len(M)-1):
         for j in range(n):
             # Coat color shifts locally toward muzzle or ochre back.
-            col=7 if (i+j)%5==0 else (8 if j in (0,1,n-2,n-1) else 12)
+            col=8 if j in (0,1,n-2,n-1) else (7 if i==1 else 12)
             C.face([M[i][j],M[i][j+1],M[i+1][j+1],M[i+1][j]],col,r,(0,-2.48,2.69))
-    # Broad pointed connected short fur locks, no big crown blades.
-    for j in (2,4,7,11,14,16):
-        u=M[2][j];v=M[3][j+1];w=M[3][j-1];t=-1.70+3.40*j/n
-        tip=M[4][j]+V((.085*math.sin(t),.16,.075*max(0,math.cos(t))))
-        C.tri([u,v,tip],7,r,(0,-2.4,2.7));C.tri([u,tip,w],12,r,(0,-2.4,2.7))
-    # Wuff's lower mandible, genuinely independent bone and mesh piece.
-    # Use original all-bone-9 triangles plus its shared hinge faces, adapting
-    # their original boning-frame positions into a jaguar's shorter, wider jaw.
+    # Wuff's original mandibular geometry is separated with bone9 in its
+    # own rig. Use the actual bone axis and geometry extents, then rebuild
+    # clean shell cross-sections because the original narrow pointed dog jaw
+    # cannot fit a broad feline upper muzzle without intersecting.
     wb=ddd.decode((wuff_dir/'WUFFBODY.DDD').read_bytes(),'WUFFBODY')
     wa=ddd.decode((wuff_dir/'WUFFANIM.DDD').read_bytes(),'WUFFANIM')
     B=wb.shapes[0];assert list(B.bone_joints[9])==[26,27]
-    jaw=C.bone("jaw",(0,-2.98,2.35),(0,-3.65,2.28),0,(1,0,0),0.)
     jids={i for i,b in enumerate(B.binds) if int(b[0])==9 and int(b[1])==9}
     jawfaces=[t for t in B.layers[0].tris[:,:,0] if any(int(i) in jids for i in t)]
-    assert len(jids)==16 and len(jawfaces)==24
+    assert len(jids)==16 and len(jawfaces)==24 and len(wa.frames)>200
     J0=wb.frames[0].joints[26].astype(float)*wb.unit
     J1=wb.frames[0].joints[27].astype(float)*wb.unit
-    assert len(wa.frames)>200 and tuple(wa.shapes[0].bone_joints[9])==(26,27)
-    ax=normal(J1-J0);perp=normal(np.cross(ax,V((1,0,0))))
-    if perp[1]<0:perp=-perp
-    P={}
-    for i in jids:
-        pt=B.verts[i].astype(float)*wb.unit;delta=pt-J0
-        u=float(np.dot(delta,ax));h=float(np.dot(delta,perp))
-        P[i]=V((pt[0]*1.56,-3.02-u*.85,2.26+h*.93))
-        if i>=125:P[i][2]=2.33+min(.135,max(0.,h)*.36)
-    # Original mixed-bound hinge vertices become proximal vertices of the
-    # new lower piece. They do not share any mesh indices with the upper head.
-    P.update({24:V((-.64,-2.95,2.34)),7:V((.64,-2.95,2.34)),
-      28:V((-.68,-3.13,2.38)),13:V((.68,-3.13,2.38)),
-      23:V((-.23,-3.29,2.39)),4:V((.23,-3.29,2.39))})
-    for t in jawfaces:
-        ids=[int(i)for i in t];assert all(i in P for i in ids)
-        center=(0,-3.30,2.27);col=10 if all(P[x][2]>.28+2 for x in ids) else 13
-        C.tri([P[x]for x in ids],col,jaw,center)
-    # Closed rear hinge seam of the separate piece, no invisible gap to the neck.
-    C.face([P[24],P[7],P[13],P[28]],13,jaw,(0,-3.16,2.28))
-    # Original Wuff tooth triangles independently attached to the jaw bone.
-    for t in B.layers[2].tris[:,:,0]:
-        if all(int(i) in jids for i in t):C.tri([P[int(i)] for i in t],9,jaw,(0,-3.41,2.24))
+    ax=normal(J1-J0);original_pts=B.verts[sorted(jids)].astype(float)*wb.unit
+    width=float(np.max(np.abs(original_pts[:,0])));length=float(np.ptp((original_pts-J0)@ax))
+    assert .35<width<.38 and .95<length<1.1
+    # Adapt width factor 2.05 and shorten its fore-aft length to 0.88.
+    # Mandibular axis/pivot remains a completely separate rigid bone.
+    jaw=C.bone("jaw",(0,-2.95,2.33),(0,-3.70,2.34),0,(1,0,0),0.)
+    sections=[(-2.94,width*1.72,2.30,2.12),
+              (-3.15,width*2.07,2.30,2.11),
+              (-3.35,width*1.97,2.35,2.13),
+              (-3.52,width*1.72,2.40,2.18),
+              (-3.67,width*1.37,2.45,2.25),
+              (-3.78,width*.90,2.50,2.33),
+              (-3.82,width*.42,2.53,2.39)]
+    J=[];N=16
+    for y,w,top,bottom in sections:
+        zc=(top+bottom)*.5;h=(top-bottom)*.5;row=[]
+        for j in range(N):
+            t=TAU*j/N;up=math.cos(t)
+            # flat-ish dark oral surface, rounded sturdy chin below.
+            z=zc+h*(up if up<0 else min(1.,up*1.20))
+            row.append(V((w*math.sin(t),y,z)))
+        J.append(row)
+    C.face(J[0],13,jaw,(0,-3.10,2.24));C.face(J[-1][::-1],13,jaw,(0,-3.72,2.44))
+    for i in range(len(J)-1):
+        for j in range(N):
+            k=(j+1)%N;up=math.cos(TAU*(j+.5)/N)
+            col=10 if up>.42 else (3 if up>-.26 else 13)
+            C.face([J[i][j],J[i][k],J[i+1][k],J[i+1][j]],col,jaw,(0,(sections[i][0]+sections[i+1][0])*.5,(sections[i][2]+sections[i][3])*.5))
+    # Two tiny ivory lower tips, seated in the dark mouth and below the
+    # upper surface when closed. No intersecting faces or giant teeth.
+    for k in (-1,1):
+        C.spike((k*.48,-3.51,2.37),(k*.47,-3.50,2.43),.032,9,jaw,6)
     # Increase boss scale ~16%, preserving posture and all bound joints.
     # Candidate B is more low-slung/stalking; same architecture, alternate
     # head/neck/limb proportions judged in game silhouettes before delivery.
