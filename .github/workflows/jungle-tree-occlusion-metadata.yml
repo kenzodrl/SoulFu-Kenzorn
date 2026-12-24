@@ -1,8 +1,8 @@
 name: Derive final jungle tree ownership metadata
 on:
   push:
-    branches: ['preview/jungle-visual-occlusion']
-    paths: ['qa/town/jungle-tree-occlusion-metadata.py','.github/workflows/jungle-tree-occlusion-metadata.yml']
+    branches: ['preview/jungle-themed-placement-final']
+    paths: ['datadir/*.SRF','qa/town/jungle-tree-occlusion-metadata.py','qa/town/verify-jungle-tree-occlusion.py','.github/workflows/jungle-tree-occlusion-metadata.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,20 @@ jobs:
       - name: Match authored tree groups to exact native room meshes
         run: |
           PYTHONPATH=tools/asset-pipeline python qa/town/jungle-tree-occlusion-metadata.py --data datadir --out tree-metadata
+      - name: Verify regenerated ownership files are byte-identical to checked-in native DATs
+        run: |
+          for file in tree-metadata/JNGOCC*.DAT; do cmp "$file" "datadir/$(basename "$file")"; done
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          report=json.loads(Path('tree-metadata/jungle-tree-occlusion.json').read_text())
+          assert len(report)==18 and len({x['metadata'] for x in report})==18
+          for x in report:
+              assert hashlib.sha256(Path('datadir',x['room']+'.SRF').read_bytes()).hexdigest()==x['room_sha256']
+              assert hashlib.sha256(Path('datadir',x['metadata']).read_bytes()).hexdigest()==x['metadata_sha256']
+              assert x['mean_match']==1 and x['partial_faces']==0
+              print(x['room'], x['metadata'], 'identical', x['groups'], 'groups; protected',x['protected_frame_faces'])
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: jungle-final-tree-ownership-metadata

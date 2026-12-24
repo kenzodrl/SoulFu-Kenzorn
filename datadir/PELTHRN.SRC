@@ -1,0 +1,33 @@
+// Forest flower's native short-range spine particle. Unlike stock arrows,
+// this uses its own art and fixed radial directions and never sticks to actors.
+int Spawn()
+  int self
+  self = FindSelf()
+  self.flags = PART_FIT_LENGTH_ON | PART_CHAR_COLLISION_ON | PART_WALL_COLLISION_ON
+  self.image = "FILE:=ELTHRN.RGB"
+  self.width = 0.55
+  self.length = 1.55
+  self.colsize = 0.25
+  self.alpha = 255
+  self.evtimer = 18
+  return TRUE
+
+int Event()
+  int self,target
+  self = FindSelf()
+  if(DEFLECT.Event(80,1.0,TRUE))
+    return TRUE
+  if(self.event == EVENT_HIT_CHARACTER)
+    target = FindTarget()
+    if(target)
+      if(target.team == TEAM_GOOD && target.hits)
+        if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,FindIndex(target)) == "FILE:CPLAYER.RUN")
+          DamageTarget(DAMAGE_EDGE,2,0)
+          PSPARK.Effect(self.lastx,self.lasty,self.lastz,5,0)
+          GoPoof(POOF_SELF)
+          return TRUE
+    return FALSE
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || self.event == EVENT_HIT_WATER || self.event == EVENT_TIMER)
+    GoPoof(POOF_SELF)
+    return TRUE
+  return FALSE

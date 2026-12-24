@@ -387,6 +387,145 @@ static void sf_state(const char *path) {
     if(fclose(out)) sf_fail("cannot write",path);
 }
 
+/* QA-only native forest hazard fixture, no room assets changed. */
+static float sf_hazard_origin_x,sf_hazard_origin_y;
+static unsigned char *sf_hazard_actor(const char *s,unsigned team,unsigned subtype,float x,float y) {
+    global_spawn_owner=MAX_CHARACTER;global_spawn_subtype=subtype;global_spawn_team=team;
+    x+=sf_hazard_origin_x;y+=sf_hazard_origin_y;
+    float z=room_heightmap_height(roombuffer,x,y);
+    unsigned char *a=obj_spawn(CHARACTER,x,y,z,sf_find((char*)s,SDF_FILE_IS_RUN),MAX_CHARACTER);
+    if(!a)sf_fail("native hazard spawn failed",s);
+    return a;
+}
+static unsigned sf_hazard_index(unsigned char *a) {
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_data[i]==a)return i;
+    sf_fail("native hazard actor missing index","");return MAX_CHARACTER;
+}
+static void sf_hazard_pose(unsigned char *a,float x,float y) {
+    x+=sf_hazard_origin_x;y+=sf_hazard_origin_y;
+    float zero=0.f,z=room_heightmap_height(roombuffer,x,y);
+    memcpy(a,&x,4);memcpy(a+4,&y,4);memcpy(a+8,&z,4);
+    memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+    kz_tame_put16(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    kz_tame_put16(a+166,0);kz_tame_put16(a+170,0);kz_tame_put16(a+176,0);
+    a[65]=a[66]=ACTION_STAND;
+}
+static void sf_hazard_refresh(unsigned char *c) {
+    fast_run_script(main_character_script_start[sf_hazard_index(c)],FAST_FUNCTION_REFRESH,c);
+}
+static void sf_hazard_expect(unsigned char *c,unsigned state,unsigned timer,const char *model) {
+    if((c[240]&3)!=state || kz_tame_u16(c+52)!=timer)sf_fail("native hazard state/timer mismatch",model);
+    if(model_slot_get_ptr(c+MODEL_BASE_FILE)!=sf_find((char*)model,SDF_FILE_IS_RDY))sf_fail("native hazard current model mismatch",model);
+}
+static unsigned sf_hazard_particles(const char *name) {
+    unsigned n=0;unsigned char *run=sf_find((char*)name,SDF_FILE_IS_RUN);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i]&&main_particle_script_start[i]==run)n++;
+    return n;
+}
+static void sf_hazard_test(const char *path) {
+    FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    // Isolate the native actors from preexisting room enemies; terrain stays real.
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+    // Find a flat walkable stretch to exercise true terrain occlusion/collision.
+    int found=0;
+    for(int y=-36;y<=36&&!found;y+=3)for(int x=-36;x<=36&&!found;x+=3){
+        float h=room_heightmap_height(roombuffer,(float)x,(float)y);
+        if(h < room_water_level+.3f || h>25.f || h< -20.f)continue;
+        int pass=1;
+        for(int dy=-2;dy<=2&&pass;dy++)for(int dx=-1;dx<=9;dx++)
+            if(fabsf(room_heightmap_height(roombuffer,(float)x+dx,(float)y+dy)-h)>.40f){pass=0;break;}
+        if(pass){sf_hazard_origin_x=x;sf_hazard_origin_y=y;found=1;}
+    }
+    if(!found)sf_fail("flat native room stretch not found","forest");
+    fprintf(out,"Fixture center %.2f %.2f\\n",sf_hazard_origin_x,sf_hazard_origin_y);
+    unsigned char *d=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,1,0);
+    d[78]=TEAM_GOOD;d[80]=d[82]=50;d[97+DAMAGE_EDGE]=0;
+    kz_tame_put16(d+106,65535);kz_tame_put16(d+164,65535);
+    sf_hazard_pose(d,1,0);
+    unsigned char *root=sf_hazard_actor("CELTRAP",TEAM_NEUTRAL,0,0,0);
+    if(root[78]!=TEAM_NEUTRAL || !(kz_tame_u16(root+60)&CHAR_NO_COLLISION) || root[82]!=1)sf_fail("trap blocks passage or counts as a monster","root");
+    sf_hazard_expect(root,0,6,"ELROOT0");
+    sf_hazard_refresh(root);sf_hazard_expect(root,1,36,"ELROOT1");
+    if(d[65]!=ACTION_STAND||d[82]!=50)sf_fail("root hit before warning","root");
+    // Evade by leaving the actual effect radius before the native release.
+    sf_hazard_pose(d,8,0);sf_hazard_refresh(root);sf_hazard_expect(root,2,30,"ELROOT2");
+    if(d[65]!=ACTION_STAND||d[82]!=50)sf_fail("root hits after evasion","root");
+    sf_hazard_refresh(root);sf_hazard_expect(root,3,180,"ELROOT0");
+    sf_hazard_refresh(root);sf_hazard_expect(root,0,6,"ELROOT0");
+    sf_hazard_pose(d,1,0);sf_hazard_refresh(root);sf_hazard_refresh(root);
+    if(d[65]!=ACTION_STUN_BEGIN||d[66]!=ACTION_STAND||d[82]!=50)sf_fail("root did not apply native finite stun without damage","root");
+    fprintf(out,"PASS root warning 36f, escape safe, cooldown 180f, grounded root uses finite native stun with no HP loss\n");
+    sf_tick(60);
+    if(d[65]>=ACTION_STUN_BEGIN&&d[65]<=ACTION_STUN_END)sf_fail("root did not release native stun","root");
+    fprintf(out,"PASS root player returned from the stun naturally within 60 real ticks\n");
+    obj_destroy(root);sf_hazard_pose(d,1,0);d[82]=50;
+    unsigned char *spore=sf_hazard_actor("CELTRAP",TEAM_NEUTRAL,64,0,0);
+    sf_hazard_expect(spore,0,6,"ELSPORE0");
+    kz_tame_put16(d+40,0);d[205]&=~8;
+    sf_hazard_refresh(spore);sf_hazard_expect(spore,1,36,"ELSPORE1");
+    if(kz_tame_u16(d+40))sf_fail("poison before warning","spore");
+    sf_hazard_refresh(spore);sf_hazard_expect(spore,2,8,"ELSPORE2");
+    if(kz_tame_u16(d+40)!=360 || d[82]!=50 || sf_hazard_particles("PSMOKE")<9)sf_fail("native spore cloud or poison failed","spore");
+    sf_hazard_pose(d,8,0);kz_tame_put16(d+40,0);
+    sf_hazard_refresh(spore);if(kz_tame_u16(d+40))sf_fail("spore hits outside radius","spore");
+    sf_hazard_pose(d,1,0);sf_hazard_refresh(spore);if(kz_tame_u16(d+40)!=360)sf_fail("spore active cloud exposure failed","spore");
+    sf_hazard_pose(d,8,0);sf_tick(106);
+    if(d[82]!=49)sf_fail("native poison did not deal exactly one HP tick","spore");
+    fprintf(out,"PASS spore telegraph, smoke cloud, area escape, capped 360 native poison ticks and exactly one actual HP tick\n");
+    obj_destroy(spore);sf_hazard_pose(d,3,0);d[82]=50;kz_tame_put16(d+40,0);
+    unsigned char *flower=sf_hazard_actor("CELTRAP",TEAM_NEUTRAL,128,0,0);
+    sf_hazard_expect(flower,0,6,"ELTHRN0");
+    sf_hazard_refresh(flower);sf_hazard_expect(flower,1,36,"ELTHRN1");
+    if(sf_hazard_particles("PELTHRN"))sf_fail("thorn launched before warning","thorn");
+    sf_hazard_refresh(flower);sf_hazard_expect(flower,2,30,"ELTHRN2");
+    if(sf_hazard_particles("PELTHRN")!=8)sf_fail("thorn burst did not spawn 8 native particles","thorn");
+    // Real projectile simulation and native damage, not fabricated hits.
+    sf_tick(10);
+    if(d[82]>=50||d[82]<48)sf_fail("native thorn collision did not apply its edge damage","thorn");
+    sf_tick(20);
+    if(sf_hazard_particles("PELTHRN")!=0)sf_fail("native thorn lifetime did not expire","thorn");
+    fprintf(out,"PASS thorn warning, 8 actual native projectiles, real collision damage, expiration\n");
+    obj_destroy(flower);obj_destroy(d);
+    if(fclose(out))sf_fail("cannot write",path);
+}
+
+
+/* QA-only: operate an actual CELTRAP actor from the loaded SRF for the native
+   screenshots. The normal native script creates the warning and active effects. */
+static unsigned char *sf_scene_hazard=NULL,*sf_scene_hero=NULL;
+static void sf_scene_hazard_stage(float x,float y,int phase) {
+    unsigned char *run=sf_find("CELTRAP",SDF_FILE_IS_RUN);
+    if(phase==1){
+        sf_scene_hazard=NULL;sf_scene_hero=NULL;
+        for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==run){
+            float *at=(float*)main_character_data[i];if(fabsf(at[0]-x)<.2f&&fabsf(at[1]-y)<.2f){sf_scene_hazard=main_character_data[i];break;}
+        }
+        if(!sf_scene_hazard||(sf_scene_hazard[240]&3)!=0)sf_fail("placed native hazard not idle","foresttrapscene");
+        sf_hazard_origin_x=x;sf_hazard_origin_y=y;
+        float h=room_heightmap_height(roombuffer,x,y),dx=0,dy=0;int found=0;
+        for(int k=0;k<8&&!found;k++){
+            float a=k*6.28318530718f/8.f;float xx=1.25f*cosf(a),yy=1.25f*sinf(a);
+            if(fabsf(room_heightmap_height(roombuffer,x+xx,y+yy)-h)<.4f){dx=xx;dy=yy;found=1;}
+        }
+        if(!found)sf_fail("no ground for local trap inspection hero","foresttrapscene");
+        sf_scene_hero=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,dx,dy);
+        sf_scene_hero[78]=TEAM_GOOD;sf_scene_hero[80]=sf_scene_hero[82]=50;sf_scene_hero[97+DAMAGE_EDGE]=0;
+        kz_tame_put16(sf_scene_hero+106,65535);kz_tame_put16(sf_scene_hero+164,65535);
+        sf_scene_hero[205]&=~8;sf_hazard_pose(sf_scene_hero,dx,dy);
+        sf_hazard_refresh(sf_scene_hazard);
+        if((sf_scene_hazard[240]&3)!=1)sf_fail("native placed hazard did not issue warning","foresttrapscene");
+        return;
+    }
+    if(!sf_scene_hazard||!sf_scene_hero)sf_fail("missing actual hazard inspection scene","foresttrapscene");
+    if(phase==2){
+        sf_hazard_refresh(sf_scene_hazard);
+        if((sf_scene_hazard[240]&3)!=2)sf_fail("native placed hazard did not activate","foresttrapscene");
+        if((sf_scene_hazard[240]>>6)==2 && sf_hazard_particles("PELTHRN")!=8)sf_fail("native placed thorn burst missing its eight projectiles","foresttrapscene");
+        sf_tick(2);return;
+    }
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -453,6 +592,10 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {
+            sf_hazard_test(word[0]);
+        } else if(sscanf(line,"foresttrapscene %f %f %d",&yaw,&pitch,&a)==3) {
+            sf_scene_hazard_stage(yaw,pitch,a);
         } else if(sscanf(line,"treeocclusion %d",&a)==1) {
             kz_jungle_tree_occlusion_enabled=(a!=0);
         } else if(sscanf(line,"treeocclusionstate %1023s",word[0])==1) {

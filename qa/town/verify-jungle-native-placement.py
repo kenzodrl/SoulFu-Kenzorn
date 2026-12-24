@@ -5,7 +5,7 @@ import numpy as np
 from sfpipe import srf,sdf,roomworld
 M=json.loads(Path("qa/town/jungle-region-manifest.json").read_text())
 A=sdf.open_source(Path(__import__('sys').argv[1]))
-count={};normal=[];reserved=[];all_rooms=0
+count={};normal=[];reserved=[];theme_count={};all_rooms=0
 for s in M["rooms"]:
     stem=s["stem"];path="datadir/"+stem+".SRF";before=subprocess.check_output(["git","show",s["placement_base_ref"]+":"+path]);after=Path(path).read_bytes()
     assert hashlib.sha256(before).hexdigest()==s["placement_base_sha"] and hashlib.sha256(after).hexdigest()==s["sha"] and A.read(stem+".SRF")==after,stem
@@ -22,6 +22,9 @@ for s in M["rooms"]:
         assert q["main_path_distance"]>=4.35-.001 or (stem=="JUNGLE05" and q["kind"]=="special" and q["main_path_distance"]>=2.3),stem
         assert q["height_span"]<=.821 and q["pos"][2]>b.water["level"]+.2,stem
         count[o.name]=count.get(o.name,0)+1
+        if o.name=="CELTRAP.RUN":
+            assert q["kind"]=="themed-trap" and q["detail"]=={"vine":244,"spore":245,"thorn":246}[q["theme"]] and q["gate_distance"]>=14.5 and q["main_path_distance"]>=10.5,stem
+            theme_count[q["theme"]]=theme_count.get(q["theme"],0)+1
     for i,q in enumerate(props):
         for p_ in props[i+1:]:
             assert math.dist(q["pos"][:2],p_["pos"][:2])>=3.899,(stem,"overlap")
@@ -43,5 +46,5 @@ breakables=[x for x in normal if x["kind"]=="breakable"];chests=[x for x in norm
 assert len(breakables)==39 and len(chests)==49 and len(special)==1
 assert sum(x["name"] in ("CELCRATE.RUN","CELCLAY.RUN") for x in breakables)==21
 assert abs(sum(map(expect,chests))-43.6875)<1e-9 and abs(sum(map(expect,special))-.40234375)<1e-9
-assert len(reserved)==6 and all_rooms==18
-print("13 normals: 39 native breakables; 49 common chest candidates, expected 43.6875; 1 rare special expected .40234375; six reserved thematic traps, zero old trap actors; all 18 geometry exact.",count)
+assert len(reserved)==0 and all_rooms==18 and theme_count=={'vine':2,'spore':2,'thorn':2},theme_count
+print("13 normals: 39 native breakables; 49 common chest candidates, expected 43.6875; 1 rare special expected .40234375; six actual themed trap actors, zero old trap actors; all 18 geometry exact.",count)

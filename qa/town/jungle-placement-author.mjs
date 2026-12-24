@@ -96,4 +96,6 @@ function appendObjects(a,placements){
  for(let o of placements){if(o.name.length>12)throw Error("actor name");for(let i=0;i<o.name.length;i++)out[p+i]=o.name.charCodeAt(i);out[p+13]=o.detail;out[p+14]=o.team;out[p+15]=o.facing;for(let i=0;i<3;i++)dv.setInt16(p+16+i*2,Math.round(o.pos[i]*256));p+=22;}
  return out;
 }
-let [input,output,stem,manifestPath,planPath]=process.argv.slice(2);if(!input||!output||input===output)throw Error("separate inputs required");let manifest=JSON.parse(readFileSync(manifestPath)),plan=JSON.parse(readFileSync(planPath))[stem],spec=manifest.rooms.find(s=>s.stem===stem);let a=Uint8Array.from(readFileSync(input)),x=placeInRoom(a,spec,plan);writeFileSync(output,appendObjects(a,x.placements));console.log(JSON.stringify({stem,props:x.placements.length,reserved:x.reserved.length}));
+let [input,output,stem,manifestPath,planPath]=process.argv.slice(2);if(!input||!output||input===output)throw Error("separate inputs required");let manifest=JSON.parse(readFileSync(manifestPath)),plan=JSON.parse(readFileSync(planPath))[stem],spec=manifest.rooms.find(s=>s.stem===stem);let a=Uint8Array.from(readFileSync(input)),x=placeInRoom(a,spec,plan);for(let q of spec.placement_adjustments||[]){Object.assign(x.placements[q.index],{pos:q.to,facing:q.facing});}
+ for(let q of spec.themed_traps||[])x.placements.push(q);
+ writeFileSync(output,appendObjects(a,x.placements));console.log(JSON.stringify({stem,props:x.placements.length,reserved:x.reserved.length}));
