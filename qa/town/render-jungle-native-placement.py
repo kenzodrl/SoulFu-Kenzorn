@@ -91,7 +91,8 @@ for s in M["rooms"]:
         o=themed[0];x,y,z=o["pos"];dest=folder/(stem+"-trap");L=math.hypot(x,y)or 1;ux,uy=-x/L,-y/L
         view=(x+ux*10-uy*3,y+uy*10+ux*3,z+11.2,x,y,z+1.1)
         eye="eye "+" ".join(f"{c:.3f}"for c in view)
-        steps=[room_order(picked),eye,f"view {dest}-idle",f"state {dest}-idle.state",f"foresttrapscene {x} {y} 1",eye,f"view {dest}-warning",f"state {dest}-warning.state",f"foresttrapscene {x} {y} 2",eye,f"view {dest}-active",f"state {dest}-active.state",room_order(picked),f"state {dest}-reload.state"]
+        scene_words=room_order(picked).split();scene_words[7]="1";scene_words[8]="3";scene_room=" ".join(scene_words)
+        steps=[scene_room,eye,f"view {dest}-idle",f"state {dest}-idle.state",f"foresttrapscene {x} {y} 1",f"state {dest}-warning.state",eye,f"view {dest}-warning",f"foresttrapscene {x} {y} 2",f"state {dest}-active.state",eye,f"view {dest}-active",scene_room,f"state {dest}-reload.state"]
         native.run(program,source.path,steps,(1024,768))
         for phase,state in (("idle",0),("warning",1),("active",2),("reload",0)):
             c=match(o,read_state(Path(f"{dest}-{phase}.state"))[0])

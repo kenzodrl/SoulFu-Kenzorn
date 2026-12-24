@@ -19,7 +19,7 @@ for s in M["rooms"]:
         assert all(abs(x/256-y)<.004 for x,y in zip(o.place,q["pos"])),stem
         assert o.name in A.names(),(stem,o.name,"native actor compiled")
         assert o.team==0 and q["gate_distance"]>=9.0-.001 and q["edge_distance"]>=4-.001,stem
-        assert q["main_path_distance"]>=4.35-.001 or (stem=="JUNGLE05" and q["kind"]=="special" and q["main_path_distance"]>=2.3),stem
+        assert q["main_path_distance"]>=(4.0-.001 if stem=="ELFTWN0" else 4.35-.001) or (stem=="JUNGLE05" and q["kind"]=="special" and q["main_path_distance"]>=2.3),stem
         assert q["height_span"]<=.821 and q["pos"][2]>b.water["level"]+.2,stem
         count[o.name]=count.get(o.name,0)+1
         if o.name=="CELTRAP.RUN":

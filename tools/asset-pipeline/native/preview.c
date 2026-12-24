@@ -502,6 +502,10 @@ static void sf_scene_hazard_stage(float x,float y,int phase) {
             float *at=(float*)main_character_data[i];if(fabsf(at[0]-x)<.2f&&fabsf(at[1]-y)<.2f){sf_scene_hazard=main_character_data[i];break;}
         }
         if(!sf_scene_hazard||(sf_scene_hazard[240]&3)!=0)sf_fail("placed native hazard not idle","foresttrapscene");
+        // Isolate the new inspection hero from preexisting AI while retaining
+        // the actual placed trap and every native room mesh.
+        for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_data[i]!=sf_scene_hazard)obj_destroy(main_character_data[i]);
+        for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
         sf_hazard_origin_x=x;sf_hazard_origin_y=y;
         float h=room_heightmap_height(roombuffer,x,y),dx=0,dy=0;int found=0;
         for(int k=0;k<8&&!found;k++){
@@ -515,6 +519,10 @@ static void sf_scene_hazard_stage(float x,float y,int phase) {
         sf_scene_hero[205]&=~8;sf_hazard_pose(sf_scene_hero,dx,dy);
         sf_hazard_refresh(sf_scene_hazard);
         if((sf_scene_hazard[240]&3)!=1)sf_fail("native placed hazard did not issue warning","foresttrapscene");
+        // A newly spawned player must have bone/frame and item pointers updated
+        // before the native renderer is asked to draw a camera frame.
+        sf_tick(1);
+        if((sf_scene_hazard[240]&3)!=1)sf_fail("warning did not persist into first real frame","foresttrapscene");
         return;
     }
     if(!sf_scene_hazard||!sf_scene_hero)sf_fail("missing actual hazard inspection scene","foresttrapscene");

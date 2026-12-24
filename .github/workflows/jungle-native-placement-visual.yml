@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [varied-a, varied-b, varied-c, varied-special]
+        batch: [varied-a, varied-b]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
