@@ -349,55 +349,88 @@ def plant():
     return C
 
 def guardian():
-    C=Creature("JGGOLEM",[(102,113,105),(68,81,78),(145,145,122),(47,60,55),(42,175,148),(20,82,79),(196,157,74),(106,138,63),(33,43,38),(167,164,144),(71,108,64),(209,223,164)])
+    C=Creature("JGGOLEM",[
+      (103,112,98),(75,84,73),(144,141,114),(47,59,50),
+      (66,129,105),(37,77,65),(170,144,85),(89,118,61),
+      (38,47,38),(173,162,133),(71,97,58),(201,190,153),
+      (119,117,92),(126,147,91)])
     r=C.root
-    # Monumental squat stone humanoid, connected carved torso
-    # with a massive shoulder silhouette and stylized jade crest.
-    C.block((0,0,2.22),(.85,.54,.50),1,r,.28)
-    C.block((0,-.02,3.10),(1.12,.61,.62),0,r,.30,paint=lambda l,j:2 if l==2 else 0)
-    C.block((0,-.59,2.56),(.68,.15,.18),3,r,.26)
-    C.block((0,-.72,2.57),(.29,.12,.22),6,r,.38)
-    # Tiered carved diamond inset (a fictional temple glyph).
-    for cc,w,h,y in [(5,.48,.48,-.64),(4,.30,.30,-.78),(6,.13,.13,-.88)]:
-        q=[(0,y,3.18-h),(-w,y,3.18),(0,y,3.18+h),(w,y,3.18)]
-        C.face(q,cc,r,(0,0,3.18),True,1)
+    # Carved irregular stone masses. Each octagonal section has varying
+    # edge cuts and tapered shoulders: rock sculpture, not modular armor.
+    def stone(c,radius,bone,seed,col,incline=0,taper=1.0):
+        c=V(c);rx,ry,rz=radius
+        footprint=[(-.72,-1),( .64,-1),(1,-.69),(1,.65),(.69,1),(-.64,1),(-1,.70),(-1,-.65)]
+        levels=[(-1.,.77),(-.70,.95),(.62,1.0),(1.,.74)]
+        rings=[]
+        for l,(z,f) in enumerate(levels):
+            row=[]
+            for j,(x,y) in enumerate(footprint):
+                # Small deterministic chiselled irregularities, not noisy micro-facets.
+                g=1+.055*math.sin(seed*2.4+j*1.7+l*.7)
+                zz=rz*z+(rz*.048*math.sin(seed+j*2.0))*(1 if l in (0,3) else .5)
+                xx=x*rx*f*g*(1+(taper-1)*(z+1)*.5)
+                yy=y*ry*f*(1+.025*math.cos(seed+j))
+                row.append(c+rot((xx,yy,zz),(0,1,0),incline))
+            rings.append(row)
+        C.face(rings[0][::-1],1,bone,c)
+        C.face(rings[-1],2,bone,c)
+        for l in range(3):
+            for j in range(8):
+                k=(j+1)%8
+                cc=2 if l==2 and j in (0,1,2,7) else 1 if l==0 or j in (3,4,5) else col
+                C.face([rings[l][j],rings[l][k],rings[l+1][k],rings[l+1][j]],cc,bone,c)
+        return rings
+    # Single massive carved chest, narrower waist and temple guardian posture.
+    stone((0,0,3.04),(1.01,.60,.77),r,2.2,0,taper=1.18)
+    stone((0,.01,2.13),(.74,.53,.42),r,3.7,1,taper=1.04)
+    # Inlaid worn jade glyph, one emblem, not luminous armor plates.
+    for cc,w,h,y in [(3,.40,.44,-.62),(5,.29,.32,-.645),(4,.18,.20,-.662)]:
+        C.face([(0,y,3.12-h),(-w,y,3.12),(0,y,3.12+h),(w,y,3.12)],cc,r,(0,0,3.12),True,1)
+    # Shallow painted cracks across selected frontal surfaces. Subtle dark
+    # lines are laid on the stone face, not cut-up detached cubes.
+    C.tube([(-.68,-.603,3.52),(-.58,-.617,3.27),(-.73,-.606,3.13),(-.60,-.611,2.94)],[.021,.027,.024,.014],3,r,5,True)
+    C.tube([(.57,-.616,2.99),(.74,-.605,2.85),(.61,-.589,2.70)],[.022,.027,.014],3,r,5,True)
     for k in (-1,1):
-        leg=C.bone(f"leg{k}",(k*.48,0,1.97),(k*.60,0,.23),k*(TAU/4),(1,0,0),.36)
-        C.block((k*.53,.01,1.46),(.42,.47,.56),0,leg,.24)
-        C.block((k*.57,-.01,.77),(.38,.46,.38),1,leg,.25)
-        C.block((k*.57,-.18,.27),(.53,.67,.26),2,leg,.32)
-        C.block((k*.57,-.43,.71),(.28,.12,.18),7,leg,.3)
-        arm=C.bone(f"arm{k}",(k*1.10,0,3.48),(k*1.50,-.04,1.80),-k*(TAU/4),(1,0,0),.43)
-        C.block((k*1.17,.02,3.49),(.64,.66,.46),2,arm,.29)
-        C.block((k*1.45,.04,2.90),(.42,.48,.47),0,arm,.27)
-        C.block((k*1.57,-.02,2.22),(.51,.53,.45),1,arm,.24)
-        C.block((k*1.60,-.10,1.69),(.45,.49,.31),2,arm,.24)
-        C.block((k*1.58,-.53,2.25),(.28,.13,.31),5,arm,.30)
-        C.block((k*1.58,-.64,2.25),(.16,.12,.19),4,arm,.35)
-        # Moss in carved shoulder edge, irregular asym small stones.
-        C.block((k*1.22,.03,3.92),(.47,.42,.15),7,arm,.38,angle=k*.08)
-        for j in range(2):
-            C.block((k*(1.29+.19*j),-.50,3.53+j*.10),(.15,.08,.08),10,arm,.35)
-    head=C.bone("head",(0,0,3.58),(0,0,4.65),0,(0,0,1),.10)
-    C.block((0,-.02,4.00),(.68,.50,.60),0,head,.25)
-    C.block((0,-.52,3.72),(.52,.25,.25),2,head,.26)
-    C.block((0,-.59,4.13),(.22,.27,.35),2,head,.38)
+        leg=C.bone(f"leg{k}",(k*.45,.01,1.96),(k*.59,-.03,.22),k*(TAU/4),(1,0,0),.34)
+        stone((k*.51,.02,1.49),(.38,.45,.57),leg,4.4+k,0,incline=k*.05,taper=.96)
+        stone((k*.57,.01,.78),(.36,.43,.41),leg,5.1+k,1,incline=-k*.05,taper=1.05)
+        stone((k*.57,-.13,.26),(.48,.60,.25),leg,6.2+k,2,incline=0,taper=.88)
+        # Irregular moss painted into frontal ankle surface, not a neon buckle.
+        C.face([(k*.57-.16,-.54,.70),(k*.57+.12,-.55,.72),(k*.57+.20,-.53,.54),
+                (k*.57-.08,-.55,.47)],10,leg,(k*.57,.0,.59),True,1)
+        arm=C.bone(f"arm{k}",(k*1.02,0,3.43),(k*1.49,-.03,1.64),-k*(TAU/4),(1,0,0),.38)
+        # Slightly asymmetrical rock shoulders and two sizable limb stones.
+        stone((k*1.18,.015,3.44),(.55+.045*k,.60,.43),arm,7.2+k,0,incline=k*.10,taper=.92)
+        stone((k*1.43,.04,2.85),(.35,.43,.52),arm,8.8+k,1,incline=-k*.06,taper=.94)
+        stone((k*1.52,-.02,2.13),(.43,.48,.52),arm,9.6+k,0,incline=k*.07,taper=1.15)
+        stone((k*1.54,-.08,1.57),(.39,.43,.32),arm,10.2+k,2,incline=-k*.06,taper=.92)
+        # Large weathered moss fleck lying flat on the shoulder tops.
+        if k<0:
+            C.face([(k*1.18-.35,-.10,3.84),(k*1.18+.21,-.24,3.86),
+                    (k*1.18+.38,.11,3.86),(k*1.18+.07,.40,3.86),
+                    (k*1.18-.31,.28,3.85)],7,arm,(k*1.18,.01,3.44),True,1)
+        else:
+            C.face([(k*1.18-.15,-.07,3.86),(k*1.18+.23,-.04,3.87),
+                    (k*1.18+.26,.25,3.86),(k*1.18-.05,.29,3.86)],10,arm,(k*1.18,.01,3.44),True,1)
+        C.tube([(k*1.50-.16,-.49,2.35),(k*1.50+.05,-.50,2.20),
+                (k*1.50-.03,-.49,1.96)],[.022,.028,.014],3,arm,5,True)
+    head=C.bone("head",(0,0,3.62),(0,-.02,4.62),0,(0,0,1),.10)
+    stone((0,-.01,4.12),(.66,.48,.57),head,12.1,0,incline=.02,taper=.95)
+    # An ancient mask carved in the same stone: heavy brow, angular nose,
+    # narrow recessed eyes and squared mouth. No bright helmet electronics.
+    C.block((0,-.50,4.42),(.59,.15,.13),2,head,.31)
+    C.block((0,-.52,4.11),(.20,.23,.28),2,head,.36)
     for k in (-1,1):
-        C.block((k*.36,-.51,4.16),(.26,.12,.20),8,head,.23)
-        C.block((k*.36,-.63,4.17),(.17,.05,.085),4,head,.24)
-        C.block((k*.39,-.53,4.39),(.33,.20,.12),2,head,.25)
-        C.block((k*.64,-.05,4.04),(.20,.43,.36),1,head,.27)
-        C.block((k*.69,-.24,4.05),(.13,.25,.21),6,head,.30)
-    C.block((0,-.56,3.71),(.38,.14,.075),3,head,.28)
-    # Thick stepped crown reads as a temple sentinel, not a stone
-    # human reused from the Dwarf wall.
-    C.block((0,.0,4.60),(.85,.58,.17),2,head,.22)
-    C.block((0,.0,4.81),(.67,.51,.16),1,head,.24)
-    C.block((0,.0,5.02),(.39,.39,.12),2,head,.35)
-    C.block((0,-.51,4.77),(.28,.15,.25),5,head,.38)
-    C.block((0,-.65,4.77),(.15,.09,.15),4,head,.38)
-    for k in (-1,1):
-        C.block((k*.62,.03,4.79),(.22,.39,.26),7,head,.28)
+        C.block((k*.33,-.46,4.20),(.25,.10,.13),3,head,.30)
+        C.face([(k*.33-.17,-.572,4.22),(k*.33+.17,-.572,4.23),
+                (k*.33+.13,-.578,4.16),(k*.33-.11,-.578,4.16)],4,head,(0,0,4.20),True,1)
+        C.block((k*.48,-.44,3.94),(.18,.16,.17),12,head,.30)
+    C.block((0,-.47,3.83),(.41,.14,.16),2,head,.31)
+    C.tube([(-.30,-.592,3.86),(0,-.61,3.83),(.30,-.592,3.86)],[.029,.032,.029],3,head,5,True)
+    # Single chipped, stepped stone crest with moss accent, no layered crown.
+    stone((0,.015,4.77),(.72,.50,.15),head,13.9,2,incline=.03,taper=.9)
+    C.face([(-.48,-.12,4.918),(-.12,-.22,4.925),(.18,.10,4.928),(-.03,.34,4.925),(-.42,.25,4.92)],7,head,(0,0,4.77),True,1)
+    C.face([(-.23,-.49,4.53),(0,-.527,4.70),(.23,-.49,4.53),(0,-.53,4.45)],3,head,(0,0,4.55),True,1)
     return C
 
 def build_all():
