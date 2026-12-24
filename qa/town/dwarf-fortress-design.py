@@ -92,7 +92,7 @@ def design(room,srf):
     def inset(F,x,y,z,w,h,slot=BLACK,back=.04):
         q=[F.P(x-w/2,y,z),F.P(x+w/2,y,z),F.P(x+w/2,y,z+h),F.P(x-w/2,y,z+h)]
         uvquad(slot,q,[(1,1),(0,1),(0,0),(1,0)],True)
-    def aperture(F,half,vertical,crownz,d,top,w,black=False):
+    def aperture(F,half,vertical,crownz,d,top,w,black=False,lettering=False):
         # Orthogonal stone arch with chamfered upper shoulders. Its
         # tunnel has a true geometrically clear open aperture.
         # x(z) = half up to vertical; taper toward half*0.48 at crown.
@@ -106,12 +106,14 @@ def design(room,srf):
             a=[F.P(x,0,z) for x,z in q];b=[F.P(x,d,z) for x,z in q]
             for i in range(1,len(q)-1):
                 for pp in (a,b):
+                    if lettering and q==head and pp is a:continue
                     u=[(q[j][0]/8,q[j][1]/8) for j in (0,i,i+1)]
                     B.tri(STONE,[pp[j] for j in (0,i,i+1)],u)
                     B.tri(STONE,[pp[j] for j in (i+1,i,0)],u[::-1])
             for i in range(len(q)):
                 j=(i+1)%len(q);uvquad(STONE,[a[i],a[j],b[j],b[i]],double=True)
         for q in (left,right,head):prism(q)
+        if lettering:engraved_header(F,-w/2,w/2,crownz,top)
         if black:
             # Recess is actual inset shadow geometry, never a painted
             # black rectangle pasted over the front wall.
@@ -225,11 +227,46 @@ def design(room,srf):
             B.tri(BRONZE,p,[(q[i][0]+.5,1-q[i][1])for i in (0,j,j+1)])
             B.tri(BRONZE,p[::-1],[(q[i][0]+.5,1-q[i][1])for i in (j+1,j,0)])
         inset(F,x,y-.025,z+.16*h,.23*w,.68*h,DARK)
+    # Negative lettering cut into the gate lintel: the front stone face
+    # is rebuilt around the glyph strokes, with recessed bottoms and
+    # bevelled sidewalls. There is no separate sign or overlay.
+    def engraved_header(F,x0,x1,z0,z1):
+        glyphs={
+          'F':["11111","10000","10000","11110","10000","10000","10000"],
+          'O':["01110","11011","10001","10001","10001","11011","01110"],
+          'R':["11110","10001","10001","11110","10100","10010","10001"],
+          'T':["11111","00100","00100","00100","00100","00100","00100"],
+          'E':["11111","10000","10000","11110","10000","10000","11111"],
+          'S':["01111","10000","10000","01110","00001","00001","11110"]}
+        rows=["0".join(glyphs[c][j] for c in "FORTRESS")for j in range(7)]
+        dx=.285;dz=.43;L=len(rows[0])*dx;left=-L/2;bottom=13.72
+        def stoneface(a,b,c,d,y=0,slot=STONE):
+            p=[F.P(a,y,c),F.P(b,y,c),F.P(b,y,d),F.P(a,y,d)]
+            uvquad(slot,p,[(a/8,c/8),(b/8,c/8),(b/8,d/8),(a/8,d/8)],True)
+        stoneface(x0,x1,z0,bottom)
+        stoneface(x0,x1,bottom+7*dz,z1)
+        stoneface(x0,left,bottom,bottom+7*dz);stoneface(left+L,x1,bottom,bottom+7*dz)
+        for j,row in enumerate(rows):
+            z=bottom+(6-j)*dz
+            for i,c in enumerate(row):
+                a=left+i*dx;b=a+dx
+                if c=='0':stoneface(a,b,z,z+dz);continue
+                stoneface(a,b,z,z+dz,.16,DARK)
+                # Side faces only where stone borders a cut, not hidden
+                # seams between adjoining cells of the same letter.
+                for edge,visible in [
+                  ((a,z,a,z+dz),i==0 or row[i-1]=='0'),
+                  ((b,z,b,z+dz),i==len(row)-1 or row[i+1]=='0'),
+                  ((a,z,b,z),j==6 or rows[j+1][i]=='0'),
+                  ((a,z+dz,b,z+dz),j==0 or rows[j-1][i]=='0')]:
+                    if visible:
+                        u,v,p,q=edge
+                        uvquad(CAP,[F.P(u,0,v),F.P(p,0,q),F.P(p,.16,q),F.P(u,.16,v)],double=True)
     def gate(F,name,high):
         # Epic recessed chamfered vault above native rails, ascending
         # shoulders and huge carved crest. Twin gatehouses rise from
         # the curtain wall; no closed gate is added to existing travel.
-        aperture(F,6.25,8.25,12.0,7.4,19.2,21.0,False)
+        aperture(F,6.25,8.25,12.0,7.4,19.2,21.0,False,True)
         for side in (-1,1):
             x=side*8.9
             box(F,x-2.1,.02,x+2.1,7.5,0,18.7,DARK,CAP)
@@ -248,7 +285,6 @@ def design(room,srf):
         crown(F,-4.15,.88,4.15,6.55,27.7,29.9,.73,DARK,CAP)
         shield(F,0,.83,24.7,3.25,2.25)
         frieze(F,-6.1,6.1,-.06,18.2,.70)
-        plaque(F,0,15.0,7.4,2.10,name,y=-.30)
         rear=Frame(F.P(0,7.4,0)[0],F.P(0,7.4,0)[1],(-F.nx,-F.ny))
         for x in (-8.3,8.3):lamp(rear,x,-.01,6.2,.62)
         frieze(rear,-6.0,6.0,-.05,18.1,.78)
@@ -476,6 +512,177 @@ def design(room,srf):
     for role,x,y,z,face in residents:
         room.groups[0].append(srf.Thing(b"CDWFTOWN.RUN".ljust(13,b"\0"),248+role,2,face,
                     (round(x*256),round(y*256),round((FLOOR+z)*256))))
+
+    # Exterior perimeter: an architectural lining carved out of the
+    # existing cavern boundary, deliberately independent of the city.
+    # All authored outer stone is supported on the native dry ring,
+    # never on the lava or across the original minecart aperture.
+    EXT,EXTCAP,EXTDARK=18,19,23
+    mat(EXT,"DWFSTON",0);mat(EXTCAP,"DWFCAP",0);mat(EXTDARK,"DWFDARK",0)
+    outer=np.asarray([old.verts[i][:2]/256. for i,_ in old.walls])
+    molten=old.verts[np.arange(291,388,3),:2]/256.
+    def inside_polygon(poly,p):
+        x,y=p
+        return sum((a[1]>y)!=(b[1]>y) and x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0] for a,b in zip(poly,np.roll(poly,-1,axis=0)))%2==1
+    def on_ring(p):return inside_polygon(outer,p) and not inside_polygon(molten,p)
+    def clearance(F,l,r):
+        # Entire width of each motif sampled; preserve 1.5 units of
+        # unobstructed dry mineral floor ahead of the projected carving.
+        for depth in (3.0,2.6,2.2,1.8,1.4,1.0,.65,.35):
+            if all(on_ring(F.P(x,-depth-1.35,0)[:2]) for x in np.linspace(l,r,11)):
+                return depth
+        return 0.23
+    def eb(F,x0,y0,x1,y1,z0,z1,wall=EXT,top=EXTCAP):
+        box(F,x0,y0,x1,y1,z0,z1,wall,top)
+    def ec(F,x0,y0,x1,y1,z0,z1,inset=.15,wall=EXTDARK,top=EXTCAP):
+        crown(F,x0,y0,x1,y1,z0,z1,inset,wall,top)
+    def face(F,x,z,w,h,outline,slot=EXTCAP,depth=.7,thick=.10):
+        # Polygon relief, with beveled side facets recessed back into
+        # the same stone wall. A separate freestanding figurine is
+        # never used for the monumental ancestral sculptures.
+        q=list(outline)
+        if sum(u*v2-u2*v for (u,v),(u2,v2) in zip(q,q[1:]+q[:1]))<0:q.reverse()
+        a=[F.P(x+u*w,-depth,z+v*h) for u,v in q]
+        b=[F.P(x+u*w,min(-.022,-depth+max(thick,.07)),z+v*h) for u,v in q]
+        for j in range(1,len(q)-1):
+            ids=(0,j,j+1);B.tri(slot,[a[k] for k in ids],[(q[k][0]+.5,1-q[k][1])for k in ids])
+        for j in range(len(q)):
+            k=(j+1)%len(q);uvquad(slot,[a[k],a[j],b[j],b[k]])
+    rhomb=[(-.5,.5),(0,0),(.5,.5),(0,1)]
+    hexagon=[(-.48,0),(.48,0),(.58,.57),(.29,1),(-.29,1),(-.58,.57)]
+    def facet(F,x,z,w,h,d=.35):
+        face(F,x,z,w,h,rhomb,EXTDARK,d,.18)
+        face(F,x,z+.15*h,.58*w,.70*h,rhomb,EXTCAP,d+.045,.12)
+    def extpillar(F,x,w,d,h):
+        # Base, tapered tall shaft, heavy chiseled capitals, a
+        # vertical lozenge motif. A column is a genuine solid volume.
+        eb(F,x-w*.60,-d,x+w*.60,-.035,0,1.3,EXTDARK)
+        if d>.50:ec(F,x-w*.54,-d*.88,x+w*.54,-.04,1.3,2.6,min(.16,d*.12))
+        eb(F,x-w*.40,-d*.76,x+w*.40,-.04,2.6,h-3.30)
+        eb(F,x-w*.57,-d*.90,x+w*.57,-.026,h-3.30,h-2.05,EXTDARK)
+        eb(F,x-w*.48,-d*.84,x+w*.48,-.025,h-2.05,h-1.1)
+        if d>.5:ec(F,x-w*.64,-d,x+w*.64,-.022,h-1.1,h,min(.16,d*.12))
+        else:eb(F,x-w*.64,-d,x+w*.64,-.022,h-1.1,h,EXTDARK)
+        facet(F,x,h*.56,w*.65,min(3.8,h*.22),d*.80+.04)
+    def emblems(F,x,z,w,d,variant):
+        # Medieval, stone-carved heraldry: raised lozenges, hammer,
+        # mountain crown, triple forging marks, or sun/ore emblem.
+        face(F,x,z,w,3.1,hexagon,EXTDARK,d,.2)
+        if variant%4==0:
+            face(F,x,z+.35,w*.13,2.2,[(-.5,0),(.5,0),(.5,1),(-.5,1)],EXTCAP,d+.045)
+            face(F,x,z+2.00,w*.77,.45,[(-.5,0),(.50,0),(.5,1),(-.5,1)],EXTCAP,d+.045)
+        elif variant%4==1:
+            for k,hh in [(-.25,1.4),(0,2.15),(.25,1.5)]:
+                face(F,x+k*w,z+.42,w*.28,hh,[(-.5,0),(.5,0),(0,1)],EXTCAP,d+.045)
+        elif variant%4==2:
+            for k in (-.26,0,.26):
+                face(F,x+k*w,z+.65,w*.19,1.7,rhomb,EXTCAP,d+.045)
+        else:
+            face(F,x,z+.46,w*.64,2.3,rhomb,EXTCAP,d+.045)
+            face(F,x,z+.95,w*.28,1.3,rhomb,EXTDARK,d+.09)
+    def extancestor(F,x,w,h,d,variant):
+        # Three professions of ancestral Dwarves rendered in
+        # connected monumental stone: smith, guard and king. The
+        # faceted silhouettes share the architecture but are not clones.
+        w=min(w,8.2);h=min(h,19.0);p=d*.84
+        eb(F,x-w*.52,-d,x+w*.52,-.16,0,1.15,EXTDARK)
+        eb(F,x-w*.48,-d*.90,x+w*.48,-.17,1.15,2.0)
+        for k in (-.22,.22):
+            eb(F,x+k*w-w*.19,-p*.78,x+k*w+w*.19,-.20,2.,h*.28,EXTDARK)
+            eb(F,x+k*w-w*.21,-p*.90,x+k*w+w*.21,-.20,2.,h*.15,EXTCAP)
+        face(F,x,h*.22,w,h*.38,[(-.37,0),(.37,0),(.5,.77),(.34,1),(-.34,1),(-.5,.77)],EXTCAP,p*.76,p*.5)
+        for k in (-1,1):
+            face(F,x+k*w*.36,h*.25,w*.30,h*.29,[(-.42,0),(.42,0),(.53,.65),(.34,1),(-.34,1),(-.53,.65)],EXT,p*.86,.3)
+        face(F,x,h*.29,w*.77,h*.065,[(-.5,0),(.5,0),(.5,1),(-.5,1)],EXTDARK,p*.90,.15)
+        # Distinct dwarven cheeks, helmet, beard and nose facets in
+        # many strata of actual connected stone.
+        face(F,x,h*.53,w*.54,h*.24,[(-.43,0),(.43,0),(.5,.68),(.3,1),(-.3,1),(-.5,.68)],EXT,p*.90,.25)
+        beard=[(-.49,1),(.49,1),(.44,.48),(.24,.15),(0,0),(-.24,.15),(-.44,.48)]
+        face(F,x,h*.40,w*.55,h*.25,beard,EXTDARK,p*.98,.18)
+        for k in (-.27,.0,.27):
+            face(F,x+k*w*.55,h*.47,w*.10,h*.12,[(-.5,1),(.5,1),(.32,.17),(0,0),(-.32,.17)],EXTCAP,p*1.02,.1)
+        for k in (-.15,.15):
+            face(F,x+k*w,h*.657,w*.12,h*.033,[(-.5,0),(.5,0),(.5,1),(-.5,1)],EXTDARK,p*1.03,.09)
+        face(F,x,h*.615,w*.11,h*.085,[(-.5,0),(.5,0),(.35,1),(-.35,1)],EXTCAP,p*1.04,.13)
+        if variant%3==0:
+            helmet=[(-.5,0),(.5,0),(.37,.75),(.2,1),(-.2,1),(-.37,.75)]
+            face(F,x,h*.72,w*.65,h*.16,helmet,EXTCAP,p*.99,.23)
+            # Stone hammer badge across chest (architectural relief).
+            emblems(F,x,h*.36,w*.33,p*1.025,0)
+        elif variant%3==1:
+            face(F,x,h*.72,w*.65,h*.17,[(-.5,0),(.5,0),(.45,.62),(0,1),(-.45,.62)],EXTCAP,p*.98,.23)
+            face(F,x-w*.23,h*.24,w*.41,h*.24,hexagon,EXTDARK,p*1.025,.2)
+            face(F,x-w*.23,h*.28,w*.26,h*.14,rhomb,EXTCAP,p*1.045,.15)
+        else:
+            face(F,x,h*.73,w*.69,h*.12,[(-.5,0),(.5,0),(.5,1),(.23,.52),(0,1),(-.23,.52),(-.5,1)],EXTCAP,p*.98,.23)
+            face(F,x,h*.79,w*.19,h*.14,rhomb,EXTCAP,p*1.03,.12)
+            emblems(F,x,h*.34,w*.34,p*1.025,3)
+        # Star incisions high above the full sculpted silhouette.
+        facet(F,x,h*.93,w*.36,1.5,p*.68)
+    def extlamp(F,x,z,d):
+        # Amber recessed torch alcove with stout stone canopy.
+        d=max(.25,d)
+        eb(F,x-.58,-d,x+.58,-.04,z-.20,z+.08,EXTCAP)
+        eb(F,x-.50,-d*.86,x+.50,-.05,z+.08,z+1.7,EXTDARK)
+        inset(F,x,-d*.89,z+.25,.68,1.17,GLOW)
+        eb(F,x-.62,-d,x+.62,-.04,z+1.7,z+1.95,EXTCAP)
+    outerbays=[]
+    for i,a in enumerate(outer):
+        b=outer[(i+1)%len(outer)]
+        length=float(np.linalg.norm(b-a));delta=(b-a)/length;n=np.asarray((-delta[1],delta[0]))
+        middle=(a+b)/2+n*.24;F=Frame(*middle,n)
+        # Split perimeter at the original two rail exits. The native
+        # transition is untouched. No new functional doors are added.
+        ranges=[(-length/2+.52,length/2-.52)]
+        if i in (0,8):
+            railx=7.65 if i==0 else 5.35
+            loc=(railx-middle[0])/F.tx
+            ranges=[(-length/2+.52,loc-7.0),(loc+7.0,length/2-.52)]
+            # The outer portal's high stone lintel starts far above
+            # the native rail; no stone intersects the exit opening.
+            g=Frame(*F.P(loc,0,0)[:2],n)
+            eb(g,-7.1,-.30,7.1,-.025,12.8,18.8)
+            eb(g,-7.3,-.40,7.3,-.03,18.8,19.55,EXTDARK)
+            emblems(g,0,14.1,4.2,.34,2 if i==0 else 1)
+        for xl,xr in ranges:
+            if xr-xl<2.7:continue
+            D=clearance(F,xl,xr);H=22.0+(i%3)*2.2;span=xr-xl
+            # Continuous masonry cladding under the original auto
+            # generated cave wall: low skirting, solid wall face,
+            # recessed horizontal cornice connected per bay.
+            eb(F,xl,-min(D,.24),xr,-.02,0,H,EXT)
+            eb(F,xl,-min(D,.40),xr,-.018,0,1.25,EXTDARK)
+            eb(F,xl,-min(D,.37),xr,-.018,H-2.5,H-1.83,EXTDARK)
+            eb(F,xl,-min(D,.31),xr,-.016,H-.72,H,EXTCAP)
+            # The frieze uses actual chiseled angular lozenges.
+            for x in np.linspace(xl+1.8,xr-1.8,max(2,int(span/6.7))):
+                facet(F,x,H-1.78,1.7,1.05,min(D,.26))
+            cnt=max(1,int(span/13.0))
+            step=span/cnt
+            for k in range(cnt+1):
+                x=xl+.57 if k==0 else xr-.57 if k==cnt else xl+k*step
+                pw=min(1.58,step*.22)
+                d=clearance(F,x-pw*.64,x+pw*.64)
+                extpillar(F,x,pw,min(D,d),H-2.8)
+            for k in range(cnt):
+                x=xl+(k+.5)*step;w=min(step-2.25,7.9)
+                if w<2.0:continue
+                D2=clearance(F,x-w*.52,x+w*.52)
+                # The deepest sculpture has grounded footprints and
+                # lies where there is enough dry ring; shallower bays
+                # carry abstract stone insignia and recessed lanterns.
+                if D2>=1.2 and (i+k)%3==0:
+                    extancestor(F,x,w,H-3.4,min(D2,2.7),(i+k)%3)
+                else:
+                    face(F,x,4.6,w*.82,min(H-9,11.0),hexagon,EXTDARK,min(D2,.25),.09)
+                    emblems(F,x,9.1,w*.67,min(D2,.30),i+k)
+                    facet(F,x,5.5,w*.32,2.2,min(D2,.33))
+                    if D2>=.65:extlamp(F,x,14.2,min(D2,.70))
+            outerbays.append((i,round(xl,2),round(xr,2),round(D,2),cnt))
+    # Exterior supports checked independently of the retained inner
+    # city. Above-ground bridge lintels remain strictly visual.
+    assert len(outerbays)>=16
+
     room=B.finish()
     assert room.head==old.head and room.walls==old.walls
     for i in (0,4,5,14,15,28,31):assert np.array_equal(room.tris[i],old.tris[i])

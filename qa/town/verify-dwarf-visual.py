@@ -5,9 +5,9 @@ from sfpipe import sdf,srf
 
 s=sdf.open_source(sys.argv[1])
 raw=s.read("MINESTN0.SRF")
-assert hashlib.sha256(raw).hexdigest()=="968d5385d3a03d96f37fa5e0dd222125dc97947cc55507e60d035e5ea956683f"
+assert hashlib.sha256(raw).hexdigest()=="273aedaa728a2b512f394bc63f8840332959ca06c277fbe36767aebbf7103308"
 r=srf.decode(raw,"MINESTN0.SRF")
-assert r.triangles()==11167 and len(r.verts)==6820
+assert r.triangles()==27009 and len(r.verts)==16693
 assert r.walls==[(14,0),(15,5),(2,0),(6,0),(11,0),(10,0),(7,0),(3,0),(13,0),(12,5),(0,0),(4,0),(8,0),(9,0),(5,0),(1,0)]
 assert r.head==bytes.fromhex("ff01530002040b0c")
 assert len(r.groups)==1 and len(r.groups[0])==36
@@ -24,7 +24,19 @@ dry=r.verts[np.arange(195,289,3),:2]/256.
 def inside(p):
     x,y=p
     return sum((a[1]>y)!=(b[1]>y) and x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0] for a,b in zip(dry,np.roll(dry,-1,axis=0)))%2==1
-for sl in (6,7,8,9,10,11,12,13,16,17,24):
+for sl in (6,7,8,9,10,11,12,16,17,24):
     assert all(inside(v[:2]) for v in r.verts[np.unique(r.tris[sl][:,:,0])]/256.),sl
+outer=np.array([r.verts[i][:2]/256. for i,_ in r.walls])
+molten=r.verts[np.arange(291,388,3),:2]/256.
+def ring(poly,p):
+    x,y=p
+    return sum((a[1]>y)!=(b[1]>y) and x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0] for a,b in zip(poly,np.roll(poly,-1,axis=0)))%2==1
+for sl in (18,19,23):
+    assert len(r.tris[sl])>0
+    for p in r.verts[np.unique(r.tris[sl][:,:,0])]/256.:
+        assert ring(outer,p[:2]) and not ring(molten,p[:2]),(sl,p)
+# Every lamp is either supported inside the citadel or on the outer ring.
+for p in r.verts[np.unique(r.tris[13][:,:,0])]/256.:
+    assert inside(p[:2]) or (ring(outer,p[:2]) and not ring(molten,p[:2])),p
 for name,h in textures.items():assert hashlib.sha256(s.read(name)).hexdigest()==h,name
 print(json.dumps(dict(room="MINESTN0",triangles=r.triangles(),vertices=len(r.verts),original_interactives=8,original_stalagmites=10,original_native_floor_rail_bridge_moat_slots="exact",residents=10,visual_only=True,no_gameplay_or_siege_mission=True),indent=2))
