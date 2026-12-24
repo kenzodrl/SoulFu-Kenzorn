@@ -260,7 +260,11 @@ class Sovereign(Creature):
                 d.polygon(p2,fill=(164,108,43))
                 d.ellipse((cx-1.5,y-1.5,cx+1.5,y+1.5),fill=(43,34,26))
                 d.polygon([pts[2],p2[2],p2[3],pts[3]],fill=(98,64,34))
-        P.paste(im,(0,0))
+        # Right half is the lighter shoulder/hair texture on the original
+        # Wuff layer-1 faces: same rosettes, brighter ochre brushwork.
+        hair=np.array(im.crop((72,0,144,128)),float)
+        hair=np.clip(hair*V((1.10,1.09,1.08))[None,None,:]+V((4,4,2))[None,None,:],0,255).astype(np.uint8)
+        im.paste(Image.fromarray(hair),(72,0));P.paste(im,(0,0))
         # The front atlas maps the actual x/z (not floating eye or mouth polygons).
         # Coordinates local to the 112x128 face: sweeping black tear stripes,
         # intense amber almond eyes, dark Wuff-style nose and painted muzzle.
@@ -424,6 +428,10 @@ def sovereign(variant='B',headstyle='A',bodyshape='B',wuff_dir=Path('datadir')):
     posed=json.loads(Path('qa/jungle/wuff-native-pose.json').read_text())
     assert posed['source_sha256']==hashlib.sha256((wuff_dir/'WUFFBODY.DDD').read_bytes()).hexdigest()
     P=np.asarray(posed['vertices'],float);assert len(P)==len(original.verts)==285
+    # Collapse the old pointed Wuff ears (not the cernelha/mane) into the
+    # connected neck surface, because feline rounded ears belong to the head.
+    for i in range(249,259):
+        P[i][2]-=.38;P[i][0]*=.88;P[i][1]-=.045
     wf=wa0.frames[posed['frame']].joints.astype(float)*wa0.unit
     # Two body shape studies preserve the same source triangles. B is a
     # slightly more compact Wuff-like chest, A a longer feline adaptation.
@@ -453,25 +461,22 @@ def sovereign(variant='B',headstyle='A',bodyshape='B',wuff_dir=Path('datadir')):
         if len(set(inds))<3:return
         n=np.cross(q[1]-q[0],q[2]-q[0])
         if np.linalg.norm(n)<.000004:return
-        if layer==1:
-            col=12 # original connected lighter mane/hair surface, gold shade
-            shade=2 if n[2]>.1 else 1
-            u=[C.ui(col,shade,p)for p in q]
-        else:
-            # Native torso skin uses a symmetric wrap projected into the real
-            # Wuff cross section. No straight stretched rectangular sides.
+        if True:
+            # Native torso and original lighter shoulder skin both use a
+            # contour-following coat map; distinct right-hand atlas for mane.
             allleg=all(b!=r and b==records[0][1] for _,b in records)
             u=[]
             for p,b in records:
                 x,y,z=p
-                if allleg:
+                if allleg and layer==0:
                     centerx=.77 if x>=0 else -.77
                     theta=math.atan2(abs(x-centerx),max(.08,z)) 
                     uv=((2+theta/(math.pi/2)*148)/256,(130+min(1.,max(0.,1-z/2.3))*44)/256)
                 else:
                     mid=1.93+.35*max(0.,min(1.,(y+.8)/1.8))
                     theta=math.atan2(abs(x),z-mid)
-                    uv=((2+theta/math.pi*69)/256,(2+min(1.,max(0.,(y+2.0)/3.86))*122)/256)
+                    uu=(2+theta/math.pi*69) if layer==0 else (141-theta/math.pi*68)
+                    uv=(uu/256,(2+min(1.,max(0.,(y+2.0)/3.86))*122)/256)
                 v=tuple(int(round(x*256))for x in uv)
                 if v not in C.umap:C.umap[v]=len(C.uvs);C.uvs.append(v)
                 u.append(C.umap[v])
@@ -508,8 +513,8 @@ def sovereign(variant='B',headstyle='A',bodyshape='B',wuff_dir=Path('datadir')):
         if not paw:continue
         cx=float(np.mean([p[0]for p in paw]));yf=max(float(p[1])for p in paw)
         for j in range(3):
-            A=bodymap(V((cx+(j-1)*.12,yf-.035,.12)));D=bodymap(V((cx+(j-1)*.12,yf+.08,.065)))
-            C.spike(A,D,.04,9,bi,6)
+            A=bodymap(V((cx+(j-1)*.115,yf-.18,.10)));D=bodymap(V((cx+(j-1)*.115,yf-.045,.045)))
+            C.spike(A,D,.032,9,bi,6)
     # Long smooth tapered cat tail, low S curve and a small upward tip.
     tail=C.bone("tail",(0,2.52,2.51),(0,5.37,1.60),1.5,(0,0,1),.055)
     C.tube_uv([(0,2.60,2.52),(.04,3.00,2.38),(.17,3.42,2.15),(.35,3.83,1.93),
