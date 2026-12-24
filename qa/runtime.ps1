@@ -9,7 +9,7 @@ if ($EndgameOnly -or $MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $G
 }
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
-$slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
+$slot = "$dir/test-profile/.soulfu-town-preview/KZ1-1.DAT"
 $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','wizard-mana','merchant','elf-tame','priest','gnome','recover','damaged','camera','profile','mixer')
 if ($EndgameOnly) { $phases = @('new','endgame0','endgame1','endgame2','endgame3','endgame4','endgame5') }
 if ($MotionOnly) { $phases = @('new','utility','motion') }
@@ -163,7 +163,7 @@ if ($MotionOnly) {
     Write-Host "PASS movement, company and retaliation"
     return
 }
-$config = [IO.File]::ReadAllBytes("$dir/test-profile/.soulfu/CONFIG.DAT")
+$config = [IO.File]::ReadAllBytes("$dir/test-profile/.soulfu-town-preview/CONFIG.DAT")
 foreach ($player in 0..3) {
     $offset = 280 + 32*$player
     if ($player -gt 0 -and $config[($offset-6)] -ne 0) { throw "Unbound action changed at $player" }
