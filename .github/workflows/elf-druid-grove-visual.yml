@@ -1,0 +1,39 @@
+name: Willowheart Grove native visuals only
+on:
+  push:
+    branches: ['preview/town-elf-druid-grove']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../grove-build --renderer-only
+      - name: Validate the new independent room
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-grove-visual.py ../grove-build/source-tree/datafile.sdf
+      - name: Capture real native grove
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../grove-build/source-tree/sfpreview)"
+          mkdir -p grove-results
+          python tools/asset-pipeline/sfassets.py preview ELFTWN0 grove-results --source ../grove-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-114,87,0,1,6 --camera plan=0,0,116,0,0.1,0 --camera arrival=0,-37,9,0,-5,5 --camera grove=13,-18,12,0,0,6 --camera archery=-7,-17,13,-24,6,6 --camera apothecary=8,-15,13,25,7,6 --camera hall=2,4,15,0,27,8 --camera pond=-9,-14,17,-28,-20,0 --camera sanctuary=9,-15,12,23,-23,2 --camera gallery=18,-4,15,0,17,6 > grove-results/details.json
+      - name: Archive prints only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: willowheart-grove-native
+          path: |
+            grove-results/*.png
+            grove-results/*.state
+            grove-results/*.json
+          retention-days: 30
