@@ -75,8 +75,9 @@ int Clothes(int self, int shirt, int fabric, int accent, int skin, int pants, in
   // Same native clothing UVs, textures and bones, with industrial colorways.
   ModelAssign(self+MODEL_CHEST_FILE, "FILE:PLRTUNI0.RDY")
   if(plump)
-    // A room-local rounded-torso and expanded waist, not a scaled whole
-    // skeleton: head, hands, feet and original animations stay aligned.
+    // Room-local rounded torso and wider waist. Same native skeleton,
+    // frame order and movement; arms are spaced to clear the fuller belly.
+    ModelAssign(self+MODEL_BASE_FILE, "FILE:GNPLUMP.RDY")
     ModelAssign(self+MODEL_CHEST_FILE, "FILE:GNPTUNI.RDY")
   ModelAssign(self+MODEL_CHEST_TEX0, fabric)
   ModelAssign(self+MODEL_CHEST_TEX1, accent)
@@ -254,8 +255,8 @@ int ModelSetup()
     plump = TRUE
     tint = 10775363
     hair = "FILE:HAIR0.RGB"
-    fabric = "FILE:DCYAN.RGB"
-    accent = "FILE:BRONZE.RGB"
+    fabric = "FILE:CYAN.RGB"
+    accent = "FILE:DCYAN.RGB"
   // Upper pipe fitter: dark complexion, copper mustache, magnet cap.
   if(look == 1)
     skin = "FILE:DFLESH.RGB"
@@ -304,8 +305,8 @@ int ModelSetup()
     plump = TRUE
     beard = 1
     hat = 5
-    fabric = "FILE:DBLUE.RGB"
-    accent = "FILE:DSTEEL.RGB"
+    fabric = "FILE:BLUE.RGB"
+    accent = "FILE:DBLUE.RGB"
     light = "FILE:NBLUE.RGB"
     metal = "FILE:STEEL.RGB"
   // Artificer: long dark plum ponytail, deep blue-violet collar, no hat.

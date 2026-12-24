@@ -45,3 +45,23 @@ for old,new,min_width in [('PLRTUNI0','GNPTUNI',1.35),('PLRLEGS0','GNPLEGS',1.30
     assert n.shapes[0].triangles==m.shapes[0].triangles
 assert data.read('CGNWORK.RUN')
 print('PASS two room-local plump clothing meshes: vertex-only, shared native rig/UV/animation unchanged')
+
+# Widened native arm/hand placement only in motion frames; the boning pose,
+# original base rig joints, geometry, bones, shadow quads and timing remain.
+rig=ddd.decode(data.read('PLAYERSM.DDD'),'PLAYERSM')
+wide=ddd.decode(data.read('GNPLUMP.DDD'),'GNPLUMP')
+assert len(rig.frames)==len(wide.frames)==690
+assert np.array_equal(rig.shapes[0].bone_joints,wide.shapes[0].bone_joints)
+assert np.array_equal(rig.shapes[0].bone_ids,wide.shapes[0].bone_ids)
+assert np.array_equal(rig.shapes[0].joint_sizes,wide.shapes[0].joint_sizes)
+joints={0,1,2,3,4,5,6,7,8,9,53,54,55,56}
+for a,b in zip(rig.frames,wide.frames):
+    assert (a.action,a.events,a.base)==(b.action,b.events,b.base)
+    assert np.array_equal(a.offset,b.offset) and np.array_equal(a.fronts,b.fronts)
+    assert np.array_equal(a.joints[:,1:],b.joints[:,1:])
+    diff=set(np.nonzero(a.joints[:,0]!=b.joints[:,0])[0])
+    assert diff==(set() if a.action==0 else joints)
+    assert len(a.shadows)==len(b.shadows)
+    for (alpha,x),(b_alpha,y) in zip(a.shadows,b.shadows):
+        assert alpha==b_alpha and np.array_equal(x,y)
+print('PASS stocky room-local rig: native motion and timing, wider arm clearance only')
