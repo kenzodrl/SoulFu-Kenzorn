@@ -1,8 +1,26 @@
 // Isolated JUNGBOS0 prototype gate. One-shot invisible arena pressure trigger.
 // No damage, projectile, root effect, loot, or hero movement.
+int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:ELROOT0.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:ELTRAPCL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+  self.frame = 1
+
 int GetName()
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING,"Arena Trigger",256)
+  return FALSE
+
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_DAMAGED)
+    self.hits = self.hitsmax
+  return TRUE
 
 int Refresh()
   int self,hero,i,boss
@@ -61,3 +79,9 @@ int Spawn()
   self.timer = 6
   self.gotox = self.x
   self.gotoy = self.y
+  self.alpha = 0
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.nctimer = 65535
+  self.vspin = 0
+  ModelSetup()

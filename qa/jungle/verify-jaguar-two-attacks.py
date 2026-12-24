@@ -33,8 +33,6 @@ for tag,source,texture in [('before',arc,'JSOVJAT'),('after',src.path,'JSOVJAT')
 first=room_preview.orders(src,'JUNGBOS0.SRF',out/'room',{},ticks=0)[0]
 native.run(root/'sfpreview',src.path,[first,f'jagtest {out}/combat-report.txt'],(800,600))
 print((out/'combat-report.txt').read_text(),flush=True)
-native.run(root/'sfpreview',src.path,[first,f'jagintrotest {out}/intro-report.txt'],(800,600))
-print((out/'intro-report.txt').read_text(),flush=True)
 for name,mode,interval,count in [('bite',0,2,20),('pounce',1,4,33)]:
  orders=[first,f'jagscene {mode} {out}/{name}-000']
  for i in range(1,count):
@@ -45,6 +43,9 @@ for name,mode,interval,count in [('bite',0,2,20),('pounce',1,4,33)]:
   stem=out/f'{name}-{i:03d}'
   im=native.picture(stem).convert('RGB');frames.append(im);im.save(str(stem)+'.png')
  frames[0].save(out/f'{name}.gif',save_all=True,append_images=frames[1:],duration=round(interval*1000/60),loop=0)
+
+native.run(root/'sfpreview',src.path,[first,f'jagintrotest {out}/intro-report.txt'],(800,600))
+print((out/'intro-report.txt').read_text(),flush=True)
 
 # Actual trigger to native harmless introduction, no permanent room actor records.
 orders=[first,f'jagintro 0 {out}/intro-000',f'jagintro 1 {out}/intro-001']

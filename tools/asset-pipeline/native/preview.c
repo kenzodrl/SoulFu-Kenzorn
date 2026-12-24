@@ -647,13 +647,18 @@ static unsigned sf_jag_count(void){
 }
 static void sf_jag_intro_setup(void){
     sf_jag_clear();sf_hazard_origin_x=sf_hazard_origin_y=0;
+    fprintf(stderr,"spawn invisible intro gate\n");fflush(stderr);
     sf_jgate=sf_hazard_actor("CJAGGAT",TEAM_NEUTRAL,0,0,-13);
+    fprintf(stderr,"intro gate created\n");fflush(stderr);
     sf_jhero=sf_jag_hero(0,-18,TEAM_GOOD);
     sf_jother=sf_jag_hero(3,-18,TEAM_GOOD);
+    fprintf(stderr,"intro heroes created\n");fflush(stderr);
     sf_tick(12);
+    fprintf(stderr,"gate initial ticks done\n");fflush(stderr);
     if(sf_jag_count()!=0)sf_fail("boss materialized before gate","intro");
 }
 static void sf_jag_intro_trigger(void){
+    fprintf(stderr,"trigger gate\n");fflush(stderr);
     sf_jag_place(sf_jhero,0,-13);sf_jag_place(sf_jother,1.5,-13);
     int ticks=0;while(sf_jag_count()==0&&ticks++<12)sf_tick(1);
     if(sf_jag_count()!=1||sf_jag[240]!=5||sf_jgate[240]!=1)sf_fail("one native boss after gate not found","intro");
