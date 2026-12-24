@@ -85,14 +85,14 @@ def create_grove(r,srf):
             a=vertex(j,i);b=vertex(j+1,i);c=vertex(j+1,i+1);d=vertex(j,i+1)
             # direct entrance, west/east/north path and concentric promenade
             radial=min(min(abs((i+.5)%N-k),N-abs((i+.5)%N-k)) for k in [0,18,36,54])
-            width=3 if j<5 else (2 if j<8 else 1)
+            width=2
             ispond=5<=j<=8 and pondfactor(i+.5)>.12
             if ispond:
                 s=21 if j in [5,8] or pondfactor(i+.5)<.30 else 3
             elif j==0:s=3
             elif j==1:s=11
-            elif j==2:s=2
-            elif j==3:s=17
+            elif j==2:s=2 if i%9 not in (0,1) else 11
+            elif j==3:s=11
             elif j in (6,) or radial<width:s=1
             else:s=0
             if j==0:floor(s,[a,b,c],3)
@@ -104,7 +104,7 @@ def create_grove(r,srf):
       for i in range(54,66):
         if pondfactor(i+.5)>.22:
           ps=[vertex(j,i),vertex(j+1,i),vertex(j+1,i+1),vertex(j,i+1)]
-          floor(30,[(p[0],p[1],water) for p in ps],5)
+          floor(31,[(p[0],p[1],water) for p in ps],5)
     # outer cliff perimeter, gate area south as a scenic closed arch, no campaign transition
     outer=[vertex(len(R)-1,i) for i in range(N)]
     r.walls=[(B.vi(p),2) for p in outer]
@@ -116,8 +116,8 @@ def create_grove(r,srf):
     r.minimap=np.array([[B.vi(vertex(0,0)),B.vi(outer[i]),B.vi(outer[(i+1)%N])] for i in range(N)],int)
     # living trees: organically bent trunk, rooted in solid terrain and lush stylized foliage masses
     def canopy(x,y,z,rx,ry,h,seed):
-        rr=random.Random(seed);n=11
-        a=ring(x,y,z-h*.38,rx*.57,ry*.59,n,.2,.14);b=ring(x,y,z,rx,ry,n,.2,.12);c=ring(x+.18*rx,y-.12*ry,z+h*.62,rx*.77,ry*.75,n,.2,.13);d=ring(x+.1*rx,y,z+h,rx*.25,ry*.25,n,.2,.1)
+        rr=random.Random(seed);n=14
+        a=ring(x,y,z-h*.38,rx*.57,ry*.59,n,.2,.14);b=ring(x,y,z,rx,ry,n,.2,.076);c=ring(x+.18*rx,y-.12*ry,z+h*.62,rx*.77,ry*.75,n,.2,.13);d=ring(x+.1*rx,y,z+h,rx*.25,ry*.25,n,.2,.1)
         for l,u in [(a,b),(b,c),(c,d)]:
             for i in range(n):
                 k=(i+1)%n;s=rr.choice([8,8,9,9,10]);q(s,[l[i],l[k],u[k],u[i]],[(0,0),(1,0),(1,1),(0,1)])
@@ -180,9 +180,21 @@ def create_grove(r,srf):
                     rod(13,f(.5,.38,.12),f(.5,.71,.12),.06,.06,4)
         # distinct swooping roof with integrated leaf rib trim
         roof0=ring(x,y,z+wallh-.13,rx*1.14,ry*1.15,n,phase,.065)
-        roof1=ring(x+kind*.30,y+.3,z+wallh+roofh*.36,rx*.87,ry*.83,n,phase,.10)
-        roof2=ring(x+kind*.7,y+.65,z+wallh+roofh*.83,rx*.40,ry*.34,n,phase,.12)
-        roof3=ring(x+kind*.85,y+.8,z+wallh+roofh,rx*.09,ry*.10,n,phase,.08)
+        # Leaf-vault roof geometry: different axis, ridge and eave form for each architectural role.
+        if kind==-1:
+            ratio=(.69,.88,.22,.65);bend=1.05;axis=1
+        elif kind==2:
+            ratio=(.96,.64,.65,.22);bend=.70;axis=0
+        elif kind==1:
+            ratio=(.83,.83,.38,.38);bend=.80;axis=0
+        else:
+            ratio=(.52,.94,.17,.72);bend=1.10;axis=1
+        roof1=ring(x+kind*.20,y+.25,z+wallh+roofh*.37,rx*ratio[0],ry*ratio[1],n,phase,.065)
+        roof2=ring(x+kind*.55,y+.55,z+wallh+roofh*.78,rx*ratio[2],ry*ratio[3],n,phase,.065)
+        roof3=ring(x+kind*.85,y+.75,z+wallh+roofh,rx*(.30 if axis==0 else .055),ry*(.055 if axis==0 else .30),n,phase,.03)
+        def sweep(rr,amp):
+            return [(p[0],p[1],p[2]+amp*math.cos(2*(phase+math.tau*i/n)+(math.pi if axis else 0))) for i,p in enumerate(rr)]
+        roof0=sweep(roof0,.18*bend);roof1=sweep(roof1,.60*bend);roof2=sweep(roof2,.45*bend);roof3=sweep(roof3,.14*bend)
         for a,b in [(roof0,roof1),(roof1,roof2),(roof2,roof3)]:shell(6 if kind!=2 else 7,a,b,1,1)
         disk(7,roof3,(x+kind*.85,y+.8,z+wallh+roofh+.08))
         for i in range(0,n,2):
@@ -199,8 +211,11 @@ def create_grove(r,srf):
     building(-30,11,.36,4.3,4.7,5.9,4.8,1)
     building(24,6,.35,6.1,5.8,5.4,4.4,2)
     building(29,13,.35,4.3,4.1,6.5,3.6,-1)
-    building(0,27,.32,8.3,6.1,6.7,6.0,1)
-    building(-10,29,.40,5.2,4.6,7.8,4.0,-2)
+    # Solid raised carved podium under the sanctuary; the gallery meets its doorway.
+    for xx,yy,rx,ry in [(0,27,8.5,6.3),(-10,29,5.4,4.8)]:
+        a=ring(xx,yy,.20,rx*1.05,ry*1.05,16,.196,.055);b=ring(xx,yy,2.48,rx,ry,16,.196,.055);shell(11,a,b,1,1.7);disk(11,b,(xx,yy,2.48))
+    building(0,27,2.48,8.3,6.1,7.2,6.8,1)
+    building(-10,29,2.48,5.2,4.6,7.5,4.7,-2)
     # attached elevated walkways with timber deck and rail, supported by trussed columns.
     def bridge(p1,p2,width=3.1,rails=True):
         p1=np.asarray(p1,float);p2=np.asarray(p2,float);d=p2-p1;dxy=d.copy();dxy[2]=0;length=np.linalg.norm(dxy);ax=dxy/length;v=np.array([-ax[1],ax[0],0]);n=max(2,int(length/1.3));W=width/2
@@ -224,6 +239,38 @@ def create_grove(r,srf):
     bridge((9,20,3.15),(15,15,3.15),3.2)
     bridge((15,15,3.15),(18,7,2.7),3.2)
     bridge((18,7,2.7),(17,-3,.32),3.2)
+    # Solid connector landings visually unite the north temple podium with its raised main gallery.
+    bridge((-5.5,20,3.15),(-5.5,22,3.15),4.5,False)
+    bridge((0,20,3.15),(0,22,3.15),4.8,False)
+    bridge((-8,20,3.15),(-10,24,3.15),3.2,False)
+    # shared shaded annex connectors, with simple curved timber arches and roofed leaf-vault shelter.
+    def passage(x,y,z,dx,dy):
+        box(16,x,y,z,dx,dy,.23)
+        for sx in [-1,1]:
+          for sy in [-1,1]:
+            a=(x+sx*dx*.40,y+sy*dy*.40,z+.20);b=(a[0],a[1],z+3.45);rod(5,a,b,.18,.16,7)
+        aa=(x-dx*.55,y-dy*.52,z+3.32);bb=(x+dx*.55,y-dy*.52,z+3.32);cc=(x+dx*.55,y+dy*.52,z+3.32);dd=(x-dx*.55,y+dy*.52,z+3.32)
+        mid1=(x,y-dy*.58,z+4.35);mid2=(x,y+dy*.58,z+4.35)
+        q(7,[aa,mid1,mid2,dd]);q(7,[mid1,bb,cc,mid2])
+        for pa,pb in [(aa,mid1),(mid1,bb),(dd,mid2),(mid2,cc),(mid1,mid2)]:rod(17,pa,pb,.13,.13,5)
+    passage(-27.6,7.9,.25,4.4,3.1)
+    passage(27.7,9.3,.25,3.8,3.0)
+    # Grand tree inhabited on its north side: raised timber observation platform hugging the trunk, open south arrival.
+    # A real narrow half-ring balcony with handrails, and two gentle supported access approaches.
+    def tree_gallery():
+        angles=[math.pi*.12+i*math.pi*.76/16 for i in range(17)]
+        A=[(math.cos(a)*4.8,math.sin(a)*4.8,3.0) for a in angles]
+        C=[(math.cos(a)*7.2,math.sin(a)*7.2,3.0) for a in angles]
+        for i in range(16):
+            q(16,[A[i],C[i],C[i+1],A[i+1]],[(0,0),(1,0),(1,1),(0,1)])
+            for seq in [A,C]:
+                a=np.array(seq[i]);b=np.array(seq[i+1]);rod(17,tuple(a),tuple(b),.14,.14,5);rod(5,tuple(a),tuple(a+[0,0,1.16]),.105,.105,5);rod(17,tuple(a+[0,0,1.16]),tuple(b+[0,0,1.16]),.105,.105,5)
+            if i%4==0:
+                a=np.array(C[i]);rod(5,tuple(a-[0,0,2.75]),tuple(a),.24,.20,7)
+                rod(5,tuple(a+[0,0,-.25]),tuple(np.array(A[i])+[0,0,-1.80]),.20,.14,7)
+        bridge((-15,5,.34),(-6.15,2.65,3),2.8)
+        bridge((15,5,.34),(6.15,2.65,3),2.8)
+    tree_gallery()
     # gallery decks alongside front of north hall, supporting roots and stairs
     # Druid sacred standing stones east of the arrival approach, curved crescent ritual circle.
     for i in range(7):
@@ -246,6 +293,11 @@ def create_grove(r,srf):
         rod(4,(sg*4.0,y,5.4),(sg*2.4,y,7.2),.66,.46,9)
         rod(4,(sg*2.4,y,7.2),(0,y,8.0),.46,.22,9)
         boulder(x,y,.2,1.8,1.5,.65,11)
+    # entrance secondary living ribs and stone-lantern details.
+    for sg in [-1,1]:
+        rod(15,(sg*6.0,-39,.25),(sg*4.8,-39,2.8),.55,.31,7)
+        rod(15,(sg*4.8,-39,2.8),(sg*3.8,-39,5.0),.31,.17,7)
+        crystal(sg*5.7,-38,.55,1.75,.44)
     # Ground trees in perimeter, intentionally outside road radial intersections, avoid building footprints.
     for i in range(0,N,4):
         if min(abs(i-k) for k in [0,18,36,54,72])<4:continue
@@ -260,6 +312,10 @@ def create_grove(r,srf):
         if (x-22)**2+(y+23)**2<42:continue
         fern(x,y,.35,.85+rng.random()*.35,i)
         flowers(x+.6,y-.5,.35,.9,i)
+    # flowering grove understory and distinct natural herb beds, away from central axis.
+    for i,(x,y) in enumerate([(-11,-17),(-14,-19),(-15,-21),(12,-18),(15,-18),(12,-25),(13,-27),(31,-8),(35,-8),(36,0),(-36,0),(-39,5),(36,8),(35,25),(-34,25),(14,39),(-17,39)]):
+        fern(x,y,.32,1.35,i+200);flowers(x+.7,y+.2,.32,1.25,i+400)
+        boulder(x-.65,y+.50,.19,.55,.40,.35,18)
     # Clusters around pond land edge, not in the paths or submerged.
     for x,y in [(-34,-14),(-36,-12),(-35,-25),(-25,-35),(-22,-36),(-12,-34),(-13,-24)]:
         fern(x,y,.30,1.25,int(abs(x+y)));flowers(x+.8,y,.25,1.0,int(abs(x-y)))

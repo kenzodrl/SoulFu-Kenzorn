@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../grove-build/source-tree/sfpreview)"
           mkdir -p grove-results
-          python tools/asset-pipeline/sfassets.py preview ELFTWN0 grove-results --source ../grove-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-114,87,0,1,6 --camera plan=0,0,116,0,0.1,0 --camera arrival=0,-37,9,0,-5,5 --camera grove=13,-18,12,0,0,6 --camera archery=-7,-17,13,-24,6,6 --camera apothecary=8,-15,13,25,7,6 --camera hall=2,4,15,0,27,8 --camera pond=-9,-14,17,-28,-20,0 --camera sanctuary=9,-15,12,23,-23,2 --camera gallery=18,-4,15,0,17,6 > grove-results/details.json
+          python tools/asset-pipeline/sfassets.py preview ELFTWN0 grove-results --source ../grove-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-78,62,0,1,5 --camera plan=0,-0.1,86,0,0.1,0 --camera arrival=0,-38,13,0,-4,5 --camera grove=12,-22,17,0,0,6 --camera archery=-7,-17,13,-24,6,6 --camera apothecary=8,-15,13,25,7,6 --camera hall=2,4,15,0,27,8 --camera pond=-9,-14,17,-28,-20,0 --camera sanctuary=9,-15,12,23,-23,2 --camera gallery=18,-4,15,0,17,6 > grove-results/details.json
       - name: Archive prints only
         if: always()
         uses: actions/upload-artifact@v4

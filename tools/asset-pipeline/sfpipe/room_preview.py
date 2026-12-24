@@ -60,6 +60,10 @@ def area_number(source, name):
 
 def orders(source, name, stem, views, group=0, ticks=TICKS, doors='all'):
     use = roomworld.context(source, name)
+    # Standalone visual-only study; no MAPGEN entry exists yet.
+    # Set intended outdoor native room flags in the renderer, not the campaign.
+    if name == "ELFTWN0.SRF":
+        use = dict(use, outside=True)
     area = area_number(source, name)
     flags = FOUND | (OUTSIDE | TOWN if use['outside'] else 0)
     out = [f'room {name[:-4]} {use["wall_set"][:-4]} {use["rotation"]} '
