@@ -1,0 +1,2 @@
+# Compact natural jungle passages
+The visible black threshold is reduced from approximately 23×18 to 12.7×10.1 native feet, with irregular top under connected lower branches and leafy side returns. Single interior-facing NOHEIGHT black backdrop is behind the clear native passage, not a giant two-sided screen above/behind the crowns. Actual native CDOOR actors, flags, layer0 floors, paths, city interior and original skybox/contours remain. Only portal-local geometry is revised; native renderer and static proof only, no campaign integration.

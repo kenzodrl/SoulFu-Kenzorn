@@ -1,7 +1,7 @@
-name: Jungle native forest transitions and tropical skybox
+name: Compact natural jungle passages visual only
 on:
   push:
-    branches: ['preview/jungle-tropical-skybox']
+    branches: ['preview/jungle-compact-portals']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,25 +19,25 @@ jobs:
         run: bash setup.sh engine
       - name: Build native scene renderer only
         run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
-      - name: Validate exact city and four normal native room templates
+      - name: Validate exact native room templates
         run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-rooms.py ../jungle-build/source-tree/datafile.sdf
-      - name: Capture actual normal rooms and city contour
+      - name: Capture actual compact passage and overview
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
           mkdir -p jungle-results/{city,canopy,terraces,river,temple}
-          python tools/asset-pipeline/sfassets.py preview ELFTWN0 jungle-results/city --source ../jungle-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-100,87,0,4,5 --camera crossing=-5,-31,13,-6,-9,3 --camera grove=3,-6,17,-7,14,9 --camera market=7,-8,17,27,8,7 --camera sanctuary=11,13,20,25,29,11 --camera entry=-6,-42,13,-6,-53,7 --camera onward=20,39,14,13,53,10 > jungle-results/city/details.json
-          python tools/asset-pipeline/sfassets.py preview JUNGLE00 jungle-results/canopy --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-61,55,0,0,1 --camera battle=5,-22,20,1,4,2 --camera plan=0,-0.1,77,0,0.1,0 --camera portal=-3,-17,10,-3,-34,6 > jungle-results/canopy/details.json
-          python tools/asset-pipeline/sfassets.py preview JUNGLE01 jungle-results/terraces --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-61,55,0,0,1 --camera battle=2,-22,18,6,10,2 --camera plan=0,-0.1,77,0,0.1,0 --camera portal=-9,-15,11,-9,-32,6 > jungle-results/terraces/details.json
-          python tools/asset-pipeline/sfassets.py preview JUNGLE02 jungle-results/river --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-62,58,0,0,1 --camera battle=-22,8,13,8,-3,1 --camera plan=0,-0.1,80,0,0.1,0 --camera portal=-24,-2.5,11,-40,-2.5,6 > jungle-results/river/details.json
-          python tools/asset-pipeline/sfassets.py preview JUNGLE03 jungle-results/temple --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-48,46,0,0,1 --camera battle=7,-17,17,-5,11,3 --camera plan=0,-0.1,65,0,0.1,0 --camera portal=12,2.4,11,29,2.4,6 > jungle-results/temple/details.json
+          python tools/asset-pipeline/sfassets.py preview ELFTWN0 jungle-results/city --source ../jungle-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-100,87,0,4,5 --camera entry=-6,-42,13,-6,-53,7 --camera onward=20,39,14,13,53,10 > jungle-results/city/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE00 jungle-results/canopy --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-61,55,0,0,1 --camera portal=-3,-17,10,-3,-34,6 > jungle-results/canopy/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE01 jungle-results/terraces --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-61,55,0,0,1 --camera portal=-9,-15,11,-9,-32,6 > jungle-results/terraces/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE02 jungle-results/river --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-62,58,0,0,1 --camera portal=-24,-2.5,11,-40,-2.5,6 > jungle-results/river/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE03 jungle-results/temple --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-48,46,0,0,1 --camera portal=12,2.4,11,29,2.4,6 > jungle-results/temple/details.json
       - name: Confirm actual native encounter characters spawned
         run: python qa/town/verify-jungle-render-states.py jungle-results
       - name: Archive native prints only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-forest-transitions-native
+          name: jungle-compact-portals-native
           path: |
             jungle-results/**/*.png
             jungle-results/**/*.state

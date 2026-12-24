@@ -601,11 +601,11 @@ def create_jungle(r,srf):
     for j,(cx,cy,sg) in enumerate([(-6.0,-52.6,-1),(13.0,52.2,1)]):
         at=ground(cx,cy);base=at[0] if at else 1.2
         # Pure dark non-height plane behind the open tree gap; does not change collision or campaign linking.
-        yy=cy+sg*2.05
-        P=[(cx-12.1,yy,base-1.15),(cx+12.1,yy,base-1.15),(cx+11.9,yy,base+12.2),(cx+9.6,yy,base+16.6),(cx+1.0,yy,base+17.4),(cx-9.3,yy,base+16.7),(cx-11.9,yy,base+12.2)]
-        center=(cx,yy,base+5.9)
+        yy=cy+sg*1.60
+        P=[(cx-6.45,yy,base-.55),(cx+6.45,yy,base-.55),(cx+6.0,yy,base+6.3),(cx+4.9,yy,base+8.55),(cx+.8,yy,base+9.55),(cx-3.4,yy,base+8.95),(cx-5.9,yy,base+7.2)]
+        center=(cx,yy,base+4.0)
         for k in range(len(P)):
-            a,b=P[k],P[(k+1)%len(P)];tr(28,[center,a,b]);tr(28,[center,b,a])
+            a,b=P[k],P[(k+1)%len(P)];tr(28,[center,b,a] if sg<0 else [center,a,b])
         for side in [-1,1]:
             xx=cx+side*8.0;y=cy-sg*.45;g=ground(xx,y);z=(g[0] if g else base)-.08
             jungle_tree(xx,y,z,15.4+(side>0)*1.2,4.5,1920+j*13+side,True)
@@ -623,6 +623,11 @@ def create_jungle(r,srf):
             canopy(px,py,gz+4.8,3.5,2.8,2.1,2130+j*11+side)
             canopy(px+side*.15,py,gz+10.7,3.6,3.0,2.5,2170+j*13+side)
             canopy(px,py,gz+15.0,3.9,3.1,2.2,2210+j*15+side)
+        # Smaller black silhouette concealed by living low boughs, not a large freestanding panel.
+        for side in [-1,1]:
+            rod(8,(cx+side*7.8,cy-sg*.4,base+8.7),(cx+side*2.0,cy+sg*.4,base+10.55),.52,.18,7)
+            canopy(cx+side*6.7,cy+sg*.5,base+7.2,1.95,1.65,1.3,2360+j*13+side)
+        canopy(cx,cy+sg*.55,base+10.55,4.9,2.9,2.0,2420+j)
     r=B.finish()
     for i,t in enumerate(r.tris):
         if not len(t):r.names[i]=b'\0'*8;r.flags[i]=0

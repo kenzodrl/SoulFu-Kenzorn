@@ -159,11 +159,11 @@ def encounter(template,srf,k):
         a=np.array(chain[i-1][0]);b=np.array(chain[i][0]);delta=b[:2]-a[:2];u=delta/np.linalg.norm(delta);inside=np.array([-u[1],u[0]])
         mid=(a+b)*.5;gates.append((mid,u,inside))
         # Native walkable passage floor remains layer0; black backdrop is entirely NOHEIGHT scenery.
-        def P(x,z):return tuple(mid[:2]+u*x-inside*2.35)+(mid[2]+z,)
-        ringp=[P(-11.4,-1.1),P(11.4,-1.1),P(11.1,12.2),P(8.5,16.2),P(0.4,17.0),P(-8.7,16.0),P(-11.2,12.0)]
-        center=P(0,5.9)
+        def P(x,z):return tuple(mid[:2]+u*x-inside*1.65)+(mid[2]+z,)
+        ringp=[P(-6.35,-.48),P(6.35,-.48),P(6.0,6.4),P(4.8,8.6),P(.55,9.6),P(-3.4,9.0),P(-5.8,7.2)]
+        center=P(0,4.05)
         for j in range(len(ringp)):
-            v,w=ringp[j],ringp[(j+1)%len(ringp)];tr(25,[center,v,w]);tr(25,[center,w,v])
+            v,w=ringp[j],ringp[(j+1)%len(ringp)];tr(25,[center,w,v])  # interior-facing only
     # Grounded tree trunks, tropical leaf forms and irregular rocks
     def canopy(x,y,z,rx,ry,h,seed):
         n=9;a=ring(x,y,z-h*.32,rx*.56,ry*.57,n,.16,.12);b=ring(x,y,z,rx,ry,n,.16,.13);c=ring(x+rx*.10,y-ry*.1,z+h*.58,rx*.77,ry*.75,n,.16,.10);d=ring(x,y,z+h,rx*.24,ry*.28,n,.16,.08)
@@ -221,6 +221,13 @@ def encounter(template,srf,k):
         canopy(mid[0]-inside[0]*.30,mid[1]-inside[1]*.30,mid[2]+14.4,5.7,3.30,2.7,1500+j)
         canopy(mid[0]+u[0]*4.7,mid[1]+u[1]*4.7,mid[2]+12.5,3.3,2.8,1.6,1600+j)
         canopy(mid[0]-u[0]*4.7,mid[1]-u[1]*4.7,mid[2]+12.7,3.3,2.8,1.7,1700+j)
+        # A lower leafy eave defines the actual modest door-sized clearing; the dark mask never reaches the crowns.
+        for sg in [-1,1]:
+            p=mid[:2]+u*sg*7.1+inside*.35;tip=mid[:2]+u*sg*2.0-inside*.32
+            rod(11,(p[0],p[1],mid[2]+8.8),(tip[0],tip[1],mid[2]+10.7),.48,.16,6)
+            pp=mid[:2]+u*sg*6.5-inside*.55
+            canopy(pp[0],pp[1],mid[2]+7.4,1.85,1.55,1.25,1800+j*13+sg)
+        canopy(mid[0]-inside[0]*.65,mid[1]-inside[1]*.65,mid[2]+10.75,4.85,2.7,1.9,1910+j)
     def tree(x,y,h,spread,seed):
         rad=h*.10
         if not clear(x,y,rad*2.15):return
