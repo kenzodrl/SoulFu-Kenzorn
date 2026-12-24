@@ -705,13 +705,13 @@ def create_jungle(r,srf):
     for j,(cx,cy,sg) in enumerate([(-6.0,-52.6,-1),(13.0,52.2,1)]):
         at=ground(cx,cy);base=at[0] if at else 1.2
         # Pure dark non-height plane behind the open tree gap; does not change collision or campaign linking.
-        yy=cy+sg*1.60
-        P=[(cx-6.45,yy,base-.55),(cx+6.45,yy,base-.55),(cx+6.0,yy,base+6.3),(cx+4.9,yy,base+8.55),(cx+.8,yy,base+9.55),(cx-3.4,yy,base+8.95),(cx-5.9,yy,base+7.2)]
-        center=(cx,yy,base+4.0)
+        yy=cy+sg*2.35
+        P=[(cx-4.8,yy,base-.45),(cx+4.8,yy,base-.45),(cx+4.6,yy,base+4.9),(cx+3.65,yy,base+6.3),(cx+.35,yy,base+7.12),(cx-2.75,yy,base+6.65),(cx-4.55,yy,base+5.3)]
+        center=(cx,yy,base+3.2)
         for k in range(len(P)):
             a,b=P[k],P[(k+1)%len(P)];tr(28,[center,b,a] if sg<0 else [center,a,b])
         for side in [-1,1]:
-            xx=cx+side*8.0;y=cy-sg*.45;g=ground(xx,y);z=(g[0] if g else base)-.08
+            xx=cx+side*7.4;y=cy-sg*.65;g=ground(xx,y);z=(g[0] if g else base)-.08
             jungle_tree(xx,y,z,15.4+(side>0)*1.2,4.5,1920+j*13+side,True)
             for k in range(4):
                 a=k*math.tau/4+.20;dv=np.array([math.cos(a),math.sin(a)]); 
@@ -729,10 +729,11 @@ def create_jungle(r,srf):
             canopy(px,py,gz+15.0,3.9,3.1,2.2,2210+j*15+side)
         # Smaller black silhouette concealed by living low boughs, not a large freestanding panel.
         for side in [-1,1]:
-            rod(8,(cx+side*7.8,cy-sg*.4,base+8.7),(cx+side*2.0,cy+sg*.4,base+10.55),.52,.18,7)
-            canopy(cx+side*6.7,cy+sg*.5,base+6.95,2.15,1.80,1.46,2360+j*13+side)
-            canopy(cx+side*7.0,cy+sg*.83,base+3.9,2.03,1.70,1.42,2390+j*13+side)
-        canopy(cx,cy+sg*.58,base+10.00,6.0,3.05,2.25,2420+j)
+            rod(8,(cx+side*7.4,cy-sg*.6,base+6.8),(cx+side*1.8,cy+sg*.35,base+8.75),.52,.18,7)
+            rod(8,(cx+side*7.4,cy-sg*.5,base+3.7),(cx+side*5.85,cy+sg*.72,base+4.4),.27,.09,5)
+            canopy(cx+side*5.85,cy+sg*.65,base+5.45,2.15,1.75,1.6,2360+j*13+side)
+            canopy(cx+side*6.0,cy+sg*.83,base+2.55,1.85,1.55,1.4,2390+j*13+side)
+        canopy(cx,cy+sg*.65,base+8.12,5.45,2.85,2.1,2420+j)
     # Architecture uses explicit real depth-tested edges, never the extruded native silhouette shell.
     for i in (2,3,4,6,7,22,25,26,27,29):r.flags[i]|=1
     cleanup=clean_architecture(B,[22,6,2,3,4,7,25,26,27,29])

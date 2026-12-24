@@ -5,25 +5,46 @@
     {
       "stem": "ELFTWN0",
       "title": "The Verdant Ruins",
-      "batch": "approved",
+      "batch": "varied-special",
       "role": "city",
-      "sha": "e1d998f66386619a2ec9bb01dac12c76829084496896b973b92804026ee059dc",
-      "tri": 55163,
-      "vert": 40357,
+      "sha": "ef0319be9c4ac49baf1df3bc8ba1a82eb09d2fbfae58b12e9f6797e9bc64ee9b",
+      "tri": 55203,
+      "vert": 40397,
       "gate": 0,
       "spawns": [],
       "water": 224,
       "overview": "0,-100,87,0,4,5",
-      "landmark": "-6,-33,16,-6,-3,2"
+      "landmark": "-6,-33,16,-6,-3,2",
+      "actors": [],
+      "edge": "ELREDGE0.DAT",
+      "edge_sha": "bf5fb399b5b096b18d0f1355b6c6f826e0f8fe7a26250ba9875df02795753b09",
+      "edge_count": 3559,
+      "treecounts": [
+        5,
+        2,
+        3,
+        2,
+        2
+      ],
+      "organic": {
+        "edges": 191,
+        "faces_split": 353,
+        "triangles_before": 952,
+        "triangles_after": 5491,
+        "max_shift": 0.7955915707777977,
+        "area_before": 13382.254295349121,
+        "area_after": 13382.2525100708
+      },
+      "entry": "-6,-47,10,-6,-54,4"
     },
     {
       "stem": "JUNGLE00",
       "title": "Jungle Canopy Path",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "a06558b63bc09e7b191357a15eacb2baa12ca16d51b48f171102cb07037e9480",
+      "sha": "e6e35cb05ae0b9aadd5b1092b8b654366338db3fdcfff1b13b8ac66ce1a1d88a",
       "tri": 32735,
-      "vert": 21835,
+      "vert": 21834,
       "gate": 3,
       "spawns": [
         0.83203125,
@@ -124,18 +145,73 @@
         ]
       ],
       "edge": "ELREDGE1.DAT",
-      "edge_sha": "e21f82f8625c53a434b560725cef67a34eee5832d815f0399afd3d662b9cb836",
+      "edge_sha": "c4207b39bd315cdb56a1feaebfb95fa81743455d86b22b6ad844d4ce9ad62cd3",
       "edge_count": 39,
-      "description": "circular forest meadow and high rocky hillside stair"
+      "description": "circular forest meadow and high rocky hillside stair",
+      "paths": [
+        [
+          [
+            0,
+            -36
+          ],
+          [
+            -3,
+            -18
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            18
+          ],
+          [
+            3,
+            35.5
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            -3
+          ],
+          [
+            38.5,
+            -5.5
+          ]
+        ]
+      ],
+      "treecounts": [
+        12,
+        13,
+        11,
+        8,
+        10
+      ],
+      "organic": {
+        "edges": 179,
+        "faces_split": 304,
+        "triangles_before": 872,
+        "triangles_after": 4083,
+        "max_shift": 1.0640984226902659,
+        "area_before": 4639.955390930176,
+        "area_after": 4639.952453613281
+      },
+      "entry": "0,-20,11,0,-37.3,3.6"
     },
     {
       "stem": "JUNGLE01",
       "title": "Jungle Broken Terraces",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "181ead809faf5273d75b973103cced73eebeb54871caa01f49e61cb5890e0b52",
+      "sha": "46592811466208707efad996da626de27e4345479a9c1e26d6235e79a717b8bd",
       "tri": 35256,
-      "vert": 23535,
+      "vert": 23536,
       "gate": 3,
       "spawns": [
         0.82421875,
@@ -228,18 +304,77 @@
         ]
       ],
       "edge": "ELREDGE2.DAT",
-      "edge_sha": "4483cde29152127954110345adc37cbd65e2da49f71fa4cf98ad31b4bb78cf83",
+      "edge_sha": "fcd9fc440b9cda32dcf9e6cb063ab9e976741ed98bfdc34ea797bb18325d7365",
       "edge_count": 334,
-      "description": "large T-shaped ancient elevated ruins and crossbar courts"
+      "description": "large T-shaped ancient elevated ruins and crossbar courts",
+      "paths": [
+        [
+          [
+            0,
+            -40
+          ],
+          [
+            0,
+            -23
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            23
+          ],
+          [
+            0,
+            34
+          ]
+        ],
+        [
+          [
+            -43,
+            12
+          ],
+          [
+            -26,
+            12
+          ],
+          [
+            0,
+            12
+          ]
+        ]
+      ],
+      "treecounts": [
+        14,
+        11,
+        13,
+        12,
+        15
+      ],
+      "organic": {
+        "edges": 107,
+        "faces_split": 160,
+        "triangles_before": 704,
+        "triangles_after": 2859,
+        "max_shift": 1.064725341814152,
+        "area_before": 4548.993675231934,
+        "area_after": 4548.994247436523
+      },
+      "entry": "0,-24,11,0,-41.3,3.6"
     },
     {
       "stem": "JUNGLE02",
       "title": "Jungle River Crossing",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "6e89023928ab236e49ff0a5b0432068baa8fcc8d5994c56ff253502ff9c84c90",
-      "tri": 34844,
-      "vert": 22933,
+      "sha": "13d1c540ebad0cc9b0ce7c3983ed84b3ebf77f4d7ab161aee00cbf8514c9f140",
+      "tri": 35260,
+      "vert": 23228,
       "gate": 2,
       "spawns": [
         0.84375,
@@ -317,18 +452,63 @@
         ]
       ],
       "edge": "ELREDGE3.DAT",
-      "edge_sha": "6357b1268be53e7d67bc3efe03c42b027a6b95afdce9da47e60fea7f8a1625b2",
+      "edge_sha": "c61c6b96972a642bc1faa8e54f1ae3c6788bb53a318744051620e46d282b3e7c",
       "edge_count": 64,
-      "description": "long rectangular river valley with broad dry banks and stone bridge"
+      "description": "long rectangular river valley with broad dry banks and stone bridge",
+      "paths": [
+        [
+          [
+            -58,
+            0
+          ],
+          [
+            -32,
+            0
+          ],
+          [
+            -13,
+            0
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            59,
+            0
+          ]
+        ]
+      ],
+      "treecounts": [
+        10,
+        13,
+        12,
+        12,
+        10
+      ],
+      "organic": {
+        "edges": 221,
+        "faces_split": 319,
+        "triangles_before": 859,
+        "triangles_after": 5201,
+        "max_shift": 1.0221372986263655,
+        "area_before": 5048.517883300781,
+        "area_after": 5048.520622253418
+      },
+      "entry": "-42,0,11,-59.3,0,3.6"
     },
     {
       "stem": "JUNGLE03",
       "title": "Jungle Temple Court",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "a9476a69bcc9728fe62b1dc75ae977ff0513db8daecae2602fd0a207cb093d54",
-      "tri": 25235,
-      "vert": 16803,
+      "sha": "ae55c4f1aec1e7cd033430636e649a25c9fab18daaf880e8857a2ed0ae9680fb",
+      "tri": 25339,
+      "vert": 16876,
       "gate": 3,
       "spawns": [
         0.328125,
@@ -409,124 +589,295 @@
         ]
       ],
       "edge": "ELREDGE4.DAT",
-      "edge_sha": "fb06b6c360f2f763e73f76e376341b368086ac36ccee7372cbbf594f8d537df0",
+      "edge_sha": "d0935d5f37602d73581f2796b3f7905e8c335f4b7ddc71c16d984a68efa05869",
       "edge_count": 280,
-      "description": "L-shaped temple court, lagoon in one wing, broad stone terrace and side route"
+      "description": "L-shaped temple court, lagoon in one wing, broad stone terrace and side route",
+      "paths": [
+        [
+          [
+            -12.5,
+            -34
+          ],
+          [
+            -8,
+            -18
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            12,
+            23
+          ],
+          [
+            3,
+            28
+          ],
+          [
+            -1,
+            36
+          ]
+        ],
+        [
+          [
+            12,
+            12
+          ],
+          [
+            24,
+            12
+          ],
+          [
+            35,
+            12.5
+          ]
+        ]
+      ],
+      "treecounts": [
+        11,
+        8,
+        10,
+        8,
+        9
+      ],
+      "organic": {
+        "edges": 89,
+        "faces_split": 142,
+        "triangles_before": 590,
+        "triangles_after": 2261,
+        "max_shift": 0.7818037283092164,
+        "area_before": 3625.497802734375,
+        "area_after": 3625.4988021850586
+      },
+      "entry": "19,12.5,11,36.3,12.5,3.6"
     },
     {
       "stem": "JUNGLE04",
       "title": "Jungle Cascade Gorge",
-      "batch": "normal-a",
+      "batch": "varied-b",
       "role": "normal",
-      "w": 82,
-      "h": 64,
+      "w": 72,
+      "h": 103,
       "description": "deep meandering river, stone bridge, massive steep banks",
-      "sha": "baa114721503113300e692ea23652c9fe5448a0e225172509bcec5c3852e94cc",
-      "tri": 28315,
-      "vert": 18667,
+      "sha": "8c05e60aafbee1dd85b96fe5732cbfbb4137ee24d9397348916351e13e44242a",
+      "tri": 42846,
+      "vert": 28075,
       "gate": 3,
       "actors": [
         [
           "CSNAKE.RUN",
-          -20,
+          -22,
           -12,
-          4.76953125
-        ],
-        [
-          "CGRUBBUG.RUN",
-          -25,
-          12,
-          0.39453125
-        ],
-        [
-          "CTRANCH.RUN",
-          20,
-          -10,
-          1.4765625
-        ],
-        [
-          "CBAT.RUN",
-          19,
-          14,
-          6.4609375
+          5.7578125
         ],
         [
           "CSNAKE.RUN",
+          -25,
+          12,
+          0.24609375
+        ],
+        [
+          "CGRUBBUG.RUN",
+          20,
+          -10,
+          1.9609375
+        ],
+        [
+          "CTRANCH.RUN",
+          21,
+          14,
+          1.44140625
+        ],
+        [
+          "CBAT.RUN",
           -19,
           24,
-          0.2578125
+          0.34765625
         ]
       ],
       "spawns": [
-        4.76953125,
-        0.39453125,
-        1.4765625,
-        6.4609375,
-        0.2578125
+        5.7578125,
+        0.24609375,
+        1.9609375,
+        1.44140625,
+        0.34765625
       ],
       "edge": "JNGEDG04.DAT",
-      "edge_sha": "f0ddb4d37f60c93ee1a4852046ffe6f4f0c8a51ce16b12ac04e828e2d88c2afc",
+      "edge_sha": "18adb49044ccc2e1c484eb9aac5fe56e607bf32a8ca77d6352e37b5a929ed105",
       "edge_count": 56,
-      "water": 129,
+      "water": 396,
       "relief": [
         -6.76953125,
         8.83984375
       ],
       "treecounts": [
-        8,
-        12,
-        8,
-        10,
-        8
+        15,
+        11,
+        13,
+        17,
+        15
       ],
       "organic": {
-        "edges": 144,
-        "faces_split": 244,
-        "triangles_before": 392,
-        "triangles_after": 3587,
-        "max_shift": 1.0949765028145384,
-        "area_before": 5527.650444030762,
-        "area_after": 5527.6507568359375
+        "edges": 279,
+        "faces_split": 426,
+        "triangles_before": 1213,
+        "triangles_after": 6224,
+        "max_shift": 1.0873754617682982,
+        "area_before": 6452.970199584961,
+        "area_after": 6452.968772888184
       },
-      "overview": "0,-63,70,0,0,2",
-      "landmark": "0,-22,22,0,14,4"
+      "overview": "0,-99,91,0,1.5,2",
+      "landmark": "-12,-21,23,0,16,4",
+      "shape": "vertical canyon",
+      "ref": "CAVES003",
+      "domain": [
+        [
+          -28,
+          -50
+        ],
+        [
+          28,
+          -50
+        ],
+        [
+          36,
+          -30
+        ],
+        [
+          28,
+          -14
+        ],
+        [
+          34,
+          0
+        ],
+        [
+          29,
+          18
+        ],
+        [
+          22,
+          20
+        ],
+        [
+          34,
+          42
+        ],
+        [
+          26,
+          53
+        ],
+        [
+          -27,
+          53
+        ],
+        [
+          -36,
+          35
+        ],
+        [
+          -29,
+          18
+        ],
+        [
+          -34,
+          -1
+        ],
+        [
+          -30,
+          -20
+        ],
+        [
+          -36,
+          -37
+        ]
+      ],
+      "paths": [
+        [
+          [
+            -31.5,
+            8.5
+          ],
+          [
+            -21,
+            4
+          ],
+          [
+            -13,
+            0
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            22,
+            6
+          ],
+          [
+            31.5,
+            9
+          ]
+        ],
+        [
+          [
+            -21,
+            4
+          ],
+          [
+            -20,
+            27
+          ],
+          [
+            -0.5,
+            53
+          ]
+        ]
+      ],
+      "domain_area": 6453,
+      "terrain_area": 6453.000000000011
     },
     {
       "stem": "JUNGLE05",
       "title": "Jungle Flooded Ruins",
-      "batch": "normal-a",
+      "batch": "varied-b",
       "role": "normal",
-      "w": 70,
-      "h": 72,
+      "w": 85,
+      "h": 79,
       "description": "ancient drowned court, optional island causeway, genuine lagoon",
-      "sha": "370a607bc33df0a4d36b192282f87729bcda8b1f5e7741c5d73af13088914cf2",
-      "tri": 25725,
-      "vert": 16932,
+      "sha": "938d10d4d12798dd130dd010f6214bbe1e87b67321aeaa24c5e446795b310cad",
+      "tri": 33494,
+      "vert": 22128,
       "gate": 3,
       "actors": [
         [
-          "CGRUBBUG.RUN",
+          "CSNAKE.RUN",
           -20,
           -17,
-          2.08203125
+          2.375
+        ],
+        [
+          "CGRUBBUG.RUN",
+          -10,
+          -11,
+          0.26171875
         ],
         [
           "CTRANCH.RUN",
-          -10,
-          -11,
-          0.2578125
+          -22,
+          11,
+          0.33984375
         ],
         [
           "CBAT.RUN",
-          -22,
-          11,
-          0.9453125
-        ],
-        [
-          "CSNAKE.RUN",
           -10,
           18,
-          0.3828125
+          0.39453125
         ],
         [
           "CSNAKE.RUN",
@@ -536,89 +887,199 @@
         ]
       ],
       "spawns": [
-        2.08203125,
-        0.2578125,
-        0.9453125,
-        0.3828125,
+        2.375,
+        0.26171875,
+        0.33984375,
+        0.39453125,
         0.39453125
       ],
       "edge": "JNGEDG05.DAT",
-      "edge_sha": "0823ae673c3b5598b654f2aad0b3841e6bb38b542a87f1f4e5391535053e1094",
+      "edge_sha": "31ab81d426bb77f50381d1a36bc25f9015ac9ece6a54180d8568bd421f131945",
       "edge_count": 240,
-      "water": 186,
+      "water": 356,
       "relief": [
         -6.74609375,
         6.1328125
       ],
       "treecounts": [
-        8,
-        10,
-        8,
-        8,
+        12,
+        11,
+        11,
+        11,
         11
       ],
       "organic": {
-        "edges": 117,
-        "faces_split": 207,
-        "triangles_before": 392,
-        "triangles_after": 3101,
-        "max_shift": 1.0610559670664343,
-        "area_before": 5316.90446472168,
-        "area_after": 5316.902587890625
+        "edges": 181,
+        "faces_split": 318,
+        "triangles_before": 1047,
+        "triangles_after": 4297,
+        "max_shift": 1.050007456085041,
+        "area_before": 5279.502906799316,
+        "area_after": 5279.502861022949
       },
-      "overview": "0,-71,61,0,0,2",
-      "landmark": "-15,-17,20,14,3,2"
+      "overview": "-0.5,-78,75,-0.5,-0.5,2",
+      "landmark": "-15,-17,20,14,3,2",
+      "shape": "irregular kidney",
+      "ref": "CAVES010",
+      "domain": [
+        [
+          -36,
+          -33
+        ],
+        [
+          -18,
+          -40
+        ],
+        [
+          13,
+          -37
+        ],
+        [
+          30,
+          -29
+        ],
+        [
+          39,
+          -10
+        ],
+        [
+          33,
+          5
+        ],
+        [
+          42,
+          19
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          10,
+          39
+        ],
+        [
+          -18,
+          37
+        ],
+        [
+          -36,
+          25
+        ],
+        [
+          -43,
+          5
+        ],
+        [
+          -38,
+          -12
+        ]
+      ],
+      "paths": [
+        [
+          [
+            -2.5,
+            -38.5
+          ],
+          [
+            -10,
+            -18
+          ],
+          [
+            -10,
+            0
+          ],
+          [
+            -12,
+            18
+          ],
+          [
+            -4,
+            38
+          ]
+        ],
+        [
+          [
+            -39.5,
+            15
+          ],
+          [
+            -25,
+            13
+          ],
+          [
+            -10,
+            0
+          ]
+        ],
+        [
+          [
+            -10,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            15,
+            0
+          ]
+        ]
+      ],
+      "domain_area": 5279.5,
+      "terrain_area": 5279.499999999991
     },
     {
       "stem": "JUNGLE06",
       "title": "Jungle Fallen Giant",
-      "batch": "normal-a",
+      "batch": "varied-b",
       "role": "normal",
-      "w": 80,
-      "h": 58,
+      "w": 128,
+      "h": 39,
       "description": "great fallen trunk as broad walkable bridge over dark ravine",
-      "sha": "6236d73b8ae0ea9fab7a5e305ee6a76b7a933b39d574b0b1e8da5e77ce9f4315",
-      "tri": 31385,
-      "vert": 20887,
+      "sha": "7c26ac161a070f67847b91e4c9fe9ac7e33e7f905fa0b6e9f559d9574951e927",
+      "tri": 33924,
+      "vert": 22551,
       "gate": 2,
       "actors": [
         [
+          "CGRUBBUG.RUN",
+          -20,
+          -11,
+          2.3984375
+        ],
+        [
           "CTRANCH.RUN",
-          -21,
-          -13,
-          3.26953125
+          -18,
+          3,
+          0.34375
         ],
         [
           "CBAT.RUN",
-          -18,
-          3,
-          0.3125
-        ],
-        [
-          "CSNAKE.RUN",
-          -24,
-          16,
-          5.5
+          -34,
+          0,
+          0.4609375
         ],
         [
           "CSNAKE.RUN",
           22,
-          -13,
-          2.05859375
+          -11,
+          1.3828125
         ],
         [
-          "CGRUBBUG.RUN",
+          "CSNAKE.RUN",
           21,
           8,
-          1.640625
+          1.69921875
         ]
       ],
       "spawns": [
-        3.26953125,
-        0.3125,
-        5.5,
-        2.05859375,
-        1.640625
+        2.3984375,
+        0.34375,
+        0.4609375,
+        1.3828125,
+        1.69921875
       ],
       "edge": "JNGEDG06.DAT",
       "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
@@ -631,72 +1092,162 @@
       "treecounts": [
         11,
         11,
-        11,
-        11,
-        9
+        12,
+        10,
+        15
       ],
       "organic": {
-        "edges": 125,
-        "faces_split": 221,
-        "triangles_before": 392,
-        "triangles_after": 3111,
-        "max_shift": 1.1020860569587532,
-        "area_before": 4915.970726013184,
-        "area_after": 4915.970680236816
+        "edges": 151,
+        "faces_split": 274,
+        "triangles_before": 1191,
+        "triangles_after": 3725,
+        "max_shift": 1.0845075803357929,
+        "area_before": 4073.537399291992,
+        "area_after": 4073.5437927246094
       },
-      "overview": "0,-57,68,0,0,2",
-      "landmark": "-21,-14,19,12,-4,2"
+      "overview": "0,-66,113,0,0.5,2",
+      "landmark": "-22,-14,18,12,-4,2",
+      "shape": "very long corridor",
+      "ref": "LOWER013",
+      "domain": [
+        [
+          -63,
+          -12
+        ],
+        [
+          -51,
+          -18
+        ],
+        [
+          -25,
+          -15
+        ],
+        [
+          -5,
+          -19
+        ],
+        [
+          20,
+          -17
+        ],
+        [
+          42,
+          -12
+        ],
+        [
+          61,
+          -15
+        ],
+        [
+          64,
+          10
+        ],
+        [
+          50,
+          17
+        ],
+        [
+          22,
+          14
+        ],
+        [
+          1,
+          19
+        ],
+        [
+          -23,
+          16
+        ],
+        [
+          -46,
+          20
+        ],
+        [
+          -64,
+          12
+        ]
+      ],
+      "paths": [
+        [
+          [
+            -63.5,
+            0
+          ],
+          [
+            -34,
+            0
+          ],
+          [
+            -13,
+            -4
+          ],
+          [
+            13,
+            -4
+          ],
+          [
+            35,
+            0
+          ],
+          [
+            62.5,
+            -2.5
+          ]
+        ]
+      ],
+      "domain_area": 4073.5,
+      "terrain_area": 4073.4982085383317
     },
     {
       "stem": "JUNGLE07",
       "title": "Jungle Rocky Switchbacks",
-      "batch": "normal-a",
+      "batch": "varied-b",
       "role": "normal",
-      "w": 70,
-      "h": 78,
+      "w": 74,
+      "h": 87,
       "description": "winding high trail and steep sculpted rock shoulders",
-      "sha": "1d0514ffd7904eb4498e3ea8be81dd2c71366ab9fc7d92c57ee06099257c2604",
-      "tri": 33013,
-      "vert": 22003,
+      "sha": "8316eb4194a2157c9c47bc373599d4103e0ea0dd09cb97248d4718ca5b5af75a",
+      "tri": 39034,
+      "vert": 25978,
       "gate": 3,
       "actors": [
         [
-          "CBAT.RUN",
+          "CTRANCH.RUN",
           -15,
           -17,
-          2.91796875
+          3.3046875
         ],
         [
-          "CSNAKE.RUN",
+          "CBAT.RUN",
           -12,
           -4,
-          4.6640625
+          5.0390625
         ],
         [
           "CSNAKE.RUN",
           5,
           2,
-          4.83984375
+          4.875
+        ],
+        [
+          "CSNAKE.RUN",
+          16,
+          13,
+          2.67578125
         ],
         [
           "CGRUBBUG.RUN",
-          16,
-          13,
-          3.86328125
-        ],
-        [
-          "CTRANCH.RUN",
           24,
           -7,
-          3.9765625
+          7.171875
         ]
       ],
       "spawns": [
-        2.91796875,
-        4.6640625,
-        4.83984375,
-        3.86328125,
-        3.9765625
+        3.3046875,
+        5.0390625,
+        4.875,
+        2.67578125,
+        7.171875
       ],
       "edge": "JNGEDG07.DAT",
       "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
@@ -707,152 +1258,365 @@
         11.85546875
       ],
       "treecounts": [
+        13,
         12,
-        12,
-        12,
-        11,
-        10
+        17,
+        15,
+        14
       ],
       "organic": {
-        "edges": 117,
-        "faces_split": 197,
-        "triangles_before": 392,
-        "triangles_after": 3100,
-        "max_shift": 1.119911372793028,
-        "area_before": 5675.412467956543,
-        "area_after": 5675.412445068359
+        "edges": 157,
+        "faces_split": 279,
+        "triangles_before": 963,
+        "triangles_after": 3652,
+        "max_shift": 1.0199297706600454,
+        "area_before": 4282.483222961426,
+        "area_after": 4282.483222961426
       },
-      "overview": "0,-76,66,0,0,2",
-      "landmark": "-12,-25,25,14,10,5"
+      "overview": "0,-86,77,0,-0.5,2",
+      "landmark": "-12,-25,24,14,10,5",
+      "shape": "serpentine switchback",
+      "ref": "SEWER006",
+      "domain": [
+        [
+          -27,
+          -44
+        ],
+        [
+          10,
+          -44
+        ],
+        [
+          17,
+          -34
+        ],
+        [
+          10,
+          -16
+        ],
+        [
+          30,
+          -12
+        ],
+        [
+          37,
+          3
+        ],
+        [
+          25,
+          17
+        ],
+        [
+          34,
+          30
+        ],
+        [
+          25,
+          43
+        ],
+        [
+          -8,
+          43
+        ],
+        [
+          -18,
+          30
+        ],
+        [
+          -8,
+          16
+        ],
+        [
+          -29,
+          11
+        ],
+        [
+          -37,
+          -3
+        ],
+        [
+          -24,
+          -16
+        ],
+        [
+          -33,
+          -30
+        ]
+      ],
+      "paths": [
+        [
+          [
+            -8.5,
+            -44
+          ],
+          [
+            -13,
+            -25
+          ],
+          [
+            -8,
+            -9
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            15,
+            22
+          ],
+          [
+            8.5,
+            43
+          ]
+        ],
+        [
+          [
+            12,
+            3
+          ],
+          [
+            23,
+            7
+          ],
+          [
+            31,
+            10
+          ]
+        ]
+      ],
+      "domain_area": 4282.5,
+      "terrain_area": 4282.498580696641,
+      "entry": "-8.5,-28,11,-8.5,-45.3,3.6"
     },
     {
       "stem": "JUNGLE08",
       "title": "Jungle Sacred Canopy",
-      "batch": "normal-b",
+      "batch": "varied-b",
       "role": "normal",
-      "w": 76,
-      "h": 68,
+      "w": 88,
+      "h": 84,
       "description": "giant buttress-rooted tree and spacious divided clearing",
-      "sha": "24029ce9f52baf016963ca6cf81fbf77f00d8669f86aebfd4e969f5df903900a",
-      "tri": 31750,
-      "vert": 21088,
+      "sha": "2b1b3936a34a1ae4e78cd36eee1e3f792c61fc32a912592db4c915af088a9eee",
+      "tri": 37712,
+      "vert": 24930,
       "gate": 4,
       "actors": [
         [
-          "CSNAKE.RUN",
+          "CBAT.RUN",
           -13,
           -14,
-          1.37890625
+          1.14453125
         ],
         [
           "CSNAKE.RUN",
           7,
           -9,
-          0.3828125
+          0.41015625
+        ],
+        [
+          "CSNAKE.RUN",
+          -19,
+          4,
+          0.51171875
         ],
         [
           "CGRUBBUG.RUN",
-          -19,
-          4,
-          0.265625
+          13,
+          13,
+          0.94921875
         ],
         [
           "CTRANCH.RUN",
-          13,
-          13,
-          0.76953125
-        ],
-        [
-          "CBAT.RUN",
           25,
           -4,
-          0.07421875
+          0.27734375
         ]
       ],
       "spawns": [
-        1.37890625,
-        0.3828125,
-        0.265625,
-        0.76953125,
-        0.07421875
+        1.14453125,
+        0.41015625,
+        0.51171875,
+        0.94921875,
+        0.27734375
       ],
       "edge": "JNGEDG08.DAT",
       "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
       "edge_count": 0,
-      "water": 44,
+      "water": 46,
       "relief": [
         -5.39453125,
         8.4765625
       ],
       "treecounts": [
-        12,
-        10,
-        9,
-        12,
-        11
+        15,
+        13,
+        14,
+        13,
+        12
       ],
       "organic": {
-        "edges": 120,
-        "faces_split": 214,
-        "triangles_before": 392,
-        "triangles_after": 3104,
-        "max_shift": 1.0801981869765909,
-        "area_before": 5367.476127624512,
-        "area_after": 5367.47297668457
+        "edges": 176,
+        "faces_split": 271,
+        "triangles_before": 730,
+        "triangles_after": 4338,
+        "max_shift": 1.0135731007084894,
+        "area_before": 4376,
+        "area_after": 4376
       },
-      "overview": "0,-67,65,0,0,2",
-      "landmark": "6,-18,20,-15,14,8"
+      "overview": "0,-82,77,0,0,2",
+      "landmark": "3,-15,17,-9,12,7",
+      "shape": "cross-shaped glade",
+      "ref": "LOWER006",
+      "domain": [
+        [
+          -15,
+          -42
+        ],
+        [
+          15,
+          -42
+        ],
+        [
+          15,
+          -16
+        ],
+        [
+          44,
+          -16
+        ],
+        [
+          44,
+          16
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          15,
+          42
+        ],
+        [
+          -15,
+          42
+        ],
+        [
+          -15,
+          16
+        ],
+        [
+          -44,
+          16
+        ],
+        [
+          -44,
+          -16
+        ],
+        [
+          -15,
+          -16
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            -42
+          ],
+          [
+            -5,
+            -20
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            22
+          ],
+          [
+            0,
+            42
+          ]
+        ],
+        [
+          [
+            -44,
+            0
+          ],
+          [
+            -21,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            44,
+            0
+          ]
+        ]
+      ],
+      "domain_area": 4376,
+      "terrain_area": 4375.999999999998
     },
     {
       "stem": "JUNGLE09",
       "title": "Jungle Root Labyrinth",
-      "batch": "normal-b",
+      "batch": "varied-c",
       "role": "normal",
-      "w": 78,
-      "h": 70,
+      "w": 112,
+      "h": 84,
       "description": "massive natural root corridors with open combat courts",
-      "sha": "054530a818c4c715915114ad582052aead9ff8a712b8e057fa357e2f45409180",
-      "tri": 35709,
-      "vert": 23802,
+      "sha": "ab74cf7a8adaac2207ec80b839fce0bfd2a817c6cf7537ac3afb882429aac96c",
+      "tri": 50649,
+      "vert": 33724,
       "gate": 4,
       "actors": [
         [
           "CSNAKE.RUN",
           -11,
           -17,
-          0.6015625
+          1.75
+        ],
+        [
+          "CSNAKE.RUN",
+          0,
+          -26,
+          0.2890625
         ],
         [
           "CGRUBBUG.RUN",
-          -15,
-          -6,
-          0.2578125
-        ],
-        [
-          "CTRANCH.RUN",
           0,
           4,
           0.3046875
         ],
         [
-          "CBAT.RUN",
+          "CTRANCH.RUN",
           17,
           12,
-          0.328125
+          0.33203125
         ],
         [
-          "CSNAKE.RUN",
-          22,
-          -5,
-          0.91796875
+          "CBAT.RUN",
+          0,
+          -10,
+          0.30859375
         ]
       ],
       "spawns": [
-        0.6015625,
-        0.2578125,
+        1.75,
+        0.2890625,
         0.3046875,
-        0.328125,
-        0.91796875
+        0.33203125,
+        0.30859375
       ],
       "edge": "JNGEDG09.DAT",
       "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
@@ -863,267 +1627,760 @@
         8.97265625
       ],
       "treecounts": [
-        12,
-        13,
-        13,
-        12,
-        10
+        19,
+        18,
+        18,
+        19,
+        20
       ],
       "organic": {
-        "edges": 135,
-        "faces_split": 229,
-        "triangles_before": 392,
-        "triangles_after": 3537,
-        "max_shift": 1.10287651659225,
-        "area_before": 5674.554710388184,
-        "area_after": 5674.554573059082
+        "edges": 191,
+        "faces_split": 334,
+        "triangles_before": 1404,
+        "triangles_after": 4422,
+        "max_shift": 1.0250532542130926,
+        "area_before": 5033.012619018555,
+        "area_after": 5033.013397216797
       },
-      "overview": "0,-69,66,0,0,2",
-      "landmark": "-6,-17,18,15,10,4"
+      "overview": "0,-82,99,0,0,2",
+      "landmark": "0,-25,18,0,15,3",
+      "shape": "three joined forest courts",
+      "ref": "LOWER006",
+      "domain": [
+        [
+          -18,
+          -42
+        ],
+        [
+          18,
+          -42
+        ],
+        [
+          24,
+          -33
+        ],
+        [
+          24,
+          -18
+        ],
+        [
+          11,
+          -11
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          25,
+          4
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          50,
+          0
+        ],
+        [
+          56,
+          8
+        ],
+        [
+          56,
+          26
+        ],
+        [
+          48,
+          33
+        ],
+        [
+          29,
+          33
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          11,
+          24
+        ],
+        [
+          11,
+          42
+        ],
+        [
+          -11,
+          42
+        ],
+        [
+          -11,
+          24
+        ],
+        [
+          -23,
+          25
+        ],
+        [
+          -29,
+          33
+        ],
+        [
+          -48,
+          33
+        ],
+        [
+          -56,
+          26
+        ],
+        [
+          -56,
+          8
+        ],
+        [
+          -50,
+          0
+        ],
+        [
+          -30,
+          0
+        ],
+        [
+          -25,
+          4
+        ],
+        [
+          -11,
+          1
+        ],
+        [
+          -11,
+          -11
+        ],
+        [
+          -24,
+          -18
+        ],
+        [
+          -24,
+          -33
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            -42
+          ],
+          [
+            0,
+            -26
+          ],
+          [
+            0,
+            -10
+          ],
+          [
+            0,
+            13
+          ],
+          [
+            0,
+            28
+          ],
+          [
+            0,
+            42
+          ]
+        ],
+        [
+          [
+            -56,
+            17
+          ],
+          [
+            -36,
+            16
+          ],
+          [
+            -18,
+            13
+          ],
+          [
+            0,
+            13
+          ],
+          [
+            18,
+            13
+          ],
+          [
+            36,
+            16
+          ],
+          [
+            56,
+            17
+          ]
+        ]
+      ],
+      "domain_area": 5033,
+      "terrain_area": 5032.999503563243,
+      "entry": "0,-26,11,0,-43.3,3.6"
     },
     {
       "stem": "JUNGLE10",
       "title": "Jungle Forgotten Court",
-      "batch": "normal-b",
+      "batch": "varied-c",
       "role": "normal",
-      "w": 72,
-      "h": 66,
+      "w": 58,
+      "h": 54,
       "description": "asymmetric fallen temple, broad court and raised ruined wings",
-      "sha": "97d7e8620f2e1dbb2c28705d6a18dcb787499eb371d53a50a6cd9ec875d58aea",
-      "tri": 31408,
-      "vert": 21021,
+      "sha": "1805d5ed846e5d9a17bea963b6f9952e44eec16565d8fef170922378eaa6e4ab",
+      "tri": 26863,
+      "vert": 18011,
       "gate": 3,
       "actors": [
         [
+          "CSNAKE.RUN",
+          -16,
+          -16,
+          0.69140625
+        ],
+        [
           "CGRUBBUG.RUN",
-          -13,
+          6,
           -12,
-          0.30078125
+          0.3046875
         ],
         [
           "CTRANCH.RUN",
-          4,
-          -12,
-          0.3203125
+          -18,
+          3,
+          0.23046875
         ],
         [
           "CBAT.RUN",
-          -18,
-          3,
-          0.2421875
-        ],
-        [
-          "CSNAKE.RUN",
-          6,
+          8,
           9,
-          0.37109375
+          4.74609375
         ],
         [
           "CSNAKE.RUN",
           3,
           22,
-          0.25
+          0.24609375
         ]
       ],
       "spawns": [
-        0.30078125,
-        0.3203125,
-        0.2421875,
-        0.37109375,
-        0.25
+        0.69140625,
+        0.3046875,
+        0.23046875,
+        4.74609375,
+        0.24609375
       ],
       "edge": "JNGEDG10.DAT",
-      "edge_sha": "580608b45c3699468ff0793e4499bcac771bbb3e458f9612a4fcdd99d7254c59",
-      "edge_count": 299,
+      "edge_sha": "e787e8342fe4a8cb3858cc69862005e863f4081dd38b2cc359eced1b1c8cd363",
+      "edge_count": 297,
       "water": 0,
       "relief": [
         0.078125,
         8.0078125
       ],
       "treecounts": [
-        12,
-        10,
-        11,
         9,
-        13
+        9,
+        11,
+        10,
+        7
       ],
       "organic": {
-        "edges": 102,
-        "faces_split": 179,
-        "triangles_before": 392,
-        "triangles_after": 2652,
-        "max_shift": 1.0928881744161298,
-        "area_before": 4998.122489929199,
-        "area_after": 4998.123481750488
+        "edges": 111,
+        "faces_split": 185,
+        "triangles_before": 560,
+        "triangles_after": 2579,
+        "max_shift": 1.0752406949433204,
+        "area_before": 3084.5011444091797,
+        "area_after": 3084.499366760254
       },
-      "overview": "0,-65,61,0,0,2",
-      "landmark": "1,-15,19,16,16,4"
+      "overview": "0,-53,51,0,0,2",
+      "landmark": "0,-15,19,16,16,4",
+      "shape": "small square court",
+      "ref": "SEWER004",
+      "domain": [
+        [
+          -29,
+          -22
+        ],
+        [
+          -24,
+          -27
+        ],
+        [
+          24,
+          -27
+        ],
+        [
+          29,
+          -22
+        ],
+        [
+          29,
+          23
+        ],
+        [
+          24,
+          27
+        ],
+        [
+          -24,
+          27
+        ],
+        [
+          -29,
+          22
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            -27
+          ],
+          [
+            0,
+            -13
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            15
+          ],
+          [
+            0,
+            27
+          ]
+        ],
+        [
+          [
+            -29,
+            0
+          ],
+          [
+            -17,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "domain_area": 3084.5,
+      "terrain_area": 3084.4989854590963
     },
     {
       "stem": "JUNGLE11",
       "title": "Jungle River Fork",
-      "batch": "normal-b",
+      "batch": "varied-c",
       "role": "normal",
-      "w": 84,
-      "h": 68,
+      "w": 99,
+      "h": 78,
       "description": "two actual branching streams, island and multiple wide crossings",
-      "sha": "b092f747babb88dcd6a840d3a5dcc2c578034a85f318f5ad566ca806f9bb2b0c",
-      "tri": 28388,
-      "vert": 18543,
+      "sha": "1261c025e70688933f40d76db2a7d590d10d226ca410955b44266b601aac3a38",
+      "tri": 40362,
+      "vert": 26210,
       "gate": 3,
       "actors": [
         [
-          "CTRANCH.RUN",
+          "CGRUBBUG.RUN",
           -24,
           -13,
-          1.171875
+          0.98828125
+        ],
+        [
+          "CTRANCH.RUN",
+          -17,
+          15,
+          -0.0625
         ],
         [
           "CBAT.RUN",
-          -20,
-          13,
-          2.30859375
-        ],
-        [
-          "CSNAKE.RUN",
           24,
           -11,
-          0.4296875
+          0.41796875
         ],
         [
           "CSNAKE.RUN",
           22,
           19,
-          -0.22265625
+          1.15625
         ],
         [
-          "CGRUBBUG.RUN",
+          "CSNAKE.RUN",
           0,
           24,
           0.26171875
         ]
       ],
       "spawns": [
-        1.171875,
-        2.30859375,
-        0.4296875,
-        -0.22265625,
+        0.98828125,
+        -0.0625,
+        0.41796875,
+        1.15625,
         0.26171875
       ],
       "edge": "JNGEDG11.DAT",
-      "edge_sha": "f17fa75f0d33fc96af7b9b523af264ef84e1a81714502fc187824a9bf3b4b260",
-      "edge_count": 92,
-      "water": 170,
+      "edge_sha": "b2b5be3bbf805e6263cf67503ffc5279d99015eaa8532414a536b4bc2da4bf53",
+      "edge_count": 88,
+      "water": 450,
       "relief": [
         -6.796875,
         8.16796875
       ],
       "treecounts": [
-        9,
-        8,
-        11,
-        8,
-        9
+        13,
+        13,
+        10,
+        14,
+        11
       ],
       "organic": {
-        "edges": 176,
-        "faces_split": 281,
-        "triangles_before": 392,
-        "triangles_after": 4583,
-        "max_shift": 1.1030461824125417,
-        "area_before": 5996.023719787598,
-        "area_after": 5996.021820068359
+        "edges": 387,
+        "faces_split": 609,
+        "triangles_before": 1444,
+        "triangles_after": 7651,
+        "max_shift": 1.0742322183267985,
+        "area_before": 5544.994529724121,
+        "area_after": 5544.991737365723
       },
-      "overview": "0,-67,71,0,0,2",
-      "landmark": "0,-25,20,0,14,2"
+      "overview": "1.5,-77,87,1.5,-1,2",
+      "landmark": "0,-25,20,0,14,2",
+      "shape": "irregular fork valley",
+      "ref": "CAVES014",
+      "domain": [
+        [
+          -48,
+          -21
+        ],
+        [
+          -34,
+          -31
+        ],
+        [
+          -16,
+          -26
+        ],
+        [
+          -6,
+          -40
+        ],
+        [
+          17,
+          -40
+        ],
+        [
+          27,
+          -24
+        ],
+        [
+          43,
+          -30
+        ],
+        [
+          51,
+          -14
+        ],
+        [
+          45,
+          2
+        ],
+        [
+          36,
+          8
+        ],
+        [
+          45,
+          26
+        ],
+        [
+          29,
+          36
+        ],
+        [
+          8,
+          30
+        ],
+        [
+          -8,
+          38
+        ],
+        [
+          -24,
+          32
+        ],
+        [
+          -31,
+          12
+        ],
+        [
+          -48,
+          10
+        ]
+      ],
+      "paths": [
+        [
+          [
+            -48,
+            -5.5
+          ],
+          [
+            -22,
+            -8
+          ],
+          [
+            0,
+            -8
+          ],
+          [
+            23,
+            -8
+          ],
+          [
+            48,
+            -6
+          ]
+        ],
+        [
+          [
+            23,
+            -8
+          ],
+          [
+            22,
+            14
+          ],
+          [
+            0,
+            14
+          ],
+          [
+            0,
+            23
+          ],
+          [
+            0,
+            34
+          ]
+        ]
+      ],
+      "domain_area": 5545,
+      "terrain_area": 5544.999402632136
     },
     {
       "stem": "JUNGLE12",
       "title": "Jungle Ravine Crossing",
-      "batch": "normal-b",
+      "batch": "varied-c",
       "role": "normal",
-      "w": 74,
-      "h": 76,
+      "w": 77,
+      "h": 82,
       "description": "deep rock cleft with long supported stone traverse",
-      "sha": "4af99ec4c6193d9fa51c4245abde9735b49142c9fc8acd93bb5b01b271c044c4",
-      "tri": 29437,
-      "vert": 19526,
+      "sha": "ad6d2cfdcfa32726fbb25fd07997a83f8e0fd934c5222669bc9fe93324e997ba",
+      "tri": 31473,
+      "vert": 20734,
       "gate": 3,
       "actors": [
         [
-          "CBAT.RUN",
+          "CTRANCH.RUN",
           -18,
           -18,
-          3.1953125
+          2.34765625
         ],
         [
-          "CSNAKE.RUN",
+          "CBAT.RUN",
           10,
           -18,
-          0.2109375
+          0.21484375
         ],
         [
           "CSNAKE.RUN",
-          -23,
-          17,
-          4.61328125
+          -20,
+          13,
+          1.7109375
+        ],
+        [
+          "CSNAKE.RUN",
+          -8,
+          20,
+          0.41796875
         ],
         [
           "CGRUBBUG.RUN",
-          -8,
-          20,
-          0.41015625
-        ],
-        [
-          "CTRANCH.RUN",
           23,
           -7,
-          0.29296875
+          0.375
         ]
       ],
       "spawns": [
-        3.1953125,
-        0.2109375,
-        4.61328125,
-        0.41015625,
-        0.29296875
+        2.34765625,
+        0.21484375,
+        1.7109375,
+        0.41796875,
+        0.375
       ],
       "edge": "JNGEDG12.DAT",
-      "edge_sha": "5d4754005924bcc07bd5bf754f309660749146ab450f79a359a5e5be3435993e",
-      "edge_count": 60,
+      "edge_sha": "5dc93aee8d14788c5c10a5a336859170405b81a458f12280f36efbc93c728082",
+      "edge_count": 64,
       "water": 0,
       "relief": [
         -6.80078125,
         8.60546875
       ],
       "treecounts": [
-        12,
+        11,
         10,
         11,
         9,
-        8
+        11
       ],
       "organic": {
-        "edges": 112,
-        "faces_split": 193,
-        "triangles_before": 392,
-        "triangles_after": 2996,
-        "max_shift": 1.0864744091430538,
-        "area_before": 5885.877899169922,
-        "area_after": 5885.877899169922
+        "edges": 197,
+        "faces_split": 336,
+        "triangles_before": 959,
+        "triangles_after": 4442,
+        "max_shift": 1.0299931501552895,
+        "area_before": 4627.035568237305,
+        "area_after": 4627.030647277832
       },
-      "overview": "0,-74,65,0,0,2",
-      "landmark": "-10,-21,22,-10,15,4"
+      "overview": "0.5,-79,72,0.5,1,2",
+      "landmark": "-10,-21,22,-10,15,4",
+      "shape": "angled ravine",
+      "ref": "CAVES013",
+      "domain": [
+        [
+          -30,
+          -40
+        ],
+        [
+          5,
+          -40
+        ],
+        [
+          20,
+          -29
+        ],
+        [
+          31,
+          -21
+        ],
+        [
+          36,
+          -11
+        ],
+        [
+          39,
+          3
+        ],
+        [
+          29,
+          16
+        ],
+        [
+          15,
+          20
+        ],
+        [
+          21,
+          36
+        ],
+        [
+          6,
+          42
+        ],
+        [
+          -22,
+          40
+        ],
+        [
+          -31,
+          27
+        ],
+        [
+          -24,
+          12
+        ],
+        [
+          -38,
+          1
+        ],
+        [
+          -35,
+          -19
+        ]
+      ],
+      "paths": [
+        [
+          [
+            -12.5,
+            -40
+          ],
+          [
+            -10,
+            -20
+          ],
+          [
+            -10,
+            0
+          ],
+          [
+            -10,
+            20
+          ],
+          [
+            -8,
+            41
+          ]
+        ],
+        [
+          [
+            -10,
+            -20
+          ],
+          [
+            5,
+            -20
+          ],
+          [
+            24,
+            -16
+          ],
+          [
+            29,
+            -3
+          ],
+          [
+            34,
+            9.5
+          ]
+        ]
+      ],
+      "domain_area": 4627,
+      "terrain_area": 4626.997647561179
     },
     {
       "stem": "JUNGBOS0",
       "title": "Jungle Withered Root Arena",
-      "batch": "special",
+      "batch": "varied-special",
       "role": "boss-arena",
       "w": 90,
       "h": 84,
       "description": "open ancient root arena, giant broken roots and high forest walls",
-      "sha": "7f561c071d58ab57ae3cbb0543993f513392c159435f2d60d28a1a8eb674bf2e",
+      "sha": "337abbd5f5dc2d70904450310366927f93fc594f96b4fd50cee1dc0942271376",
       "tri": 36384,
       "vert": 24253,
       "gate": 2,
@@ -1159,19 +2416,19 @@
     {
       "stem": "JUNGBOS1",
       "title": "Jungle Sentinel Courtyard",
-      "batch": "special",
+      "batch": "varied-special",
       "role": "boss-arena",
       "w": 90,
       "h": 82,
       "description": "monumental guardian temple and open broad stone arena",
-      "sha": "e38cfbc25880493df46ab1d22e348c9c83af54aba462ff32474484645062a268",
+      "sha": "003e28a603e93cfc71b8ec2b2b2ba4473f8f3e507db8df209dc2d1dd8b4c08de",
       "tri": 30964,
-      "vert": 20623,
+      "vert": 20624,
       "gate": 2,
       "actors": [],
       "spawns": [],
       "edge": "JNGEDG14.DAT",
-      "edge_sha": "3da70d026d119f980e10d8f1c7a6444eb5b518108482a7e6c89891a4d6c92ff0",
+      "edge_sha": "34e1a7feac27efaaa39dad51adfe7670d4b2f24f0661b7dd5b8ca31bdba3b589",
       "edge_count": 494,
       "water": 0,
       "relief": [
@@ -1200,12 +2457,12 @@
     {
       "stem": "JUNGSHRN",
       "title": "Jungle Compassion Shrine",
-      "batch": "special",
+      "batch": "varied-special",
       "role": "shrine",
       "w": 60,
       "h": 56,
       "description": "peaceful sacred tree, spring, moss shrine and offerings",
-      "sha": "cfe49ab097c4da184725cef7690bec4d7e39a24cff815eec711241be9d4d0732",
+      "sha": "cff285288f904bce63dcae8aa26a89d2716fcbae467ae8395d65627dad49a890",
       "tri": 33335,
       "vert": 22367,
       "gate": 2,
@@ -1236,17 +2493,18 @@
         "area_after": 3566.5367584228516
       },
       "overview": "0,-55,51,0,0,2",
-      "landmark": "5,-16,15,-10,12,5"
+      "landmark": "5,-16,15,-10,12,5",
+      "entry": "0,-12,11,0,-29.3,3.6"
     },
     {
       "stem": "JUNGCAV0",
       "title": "Jungle Grotto Passage",
-      "batch": "special",
+      "batch": "varied-special",
       "role": "transition",
       "w": 66,
       "h": 62,
       "description": "forest narrows organically into rock grotto leading onward",
-      "sha": "f8b7682aa5e69cfd84c5fe3d6c95ba303326b1f71e40bebb7c8c1683e19207be",
+      "sha": "ad81897f688dd575cf4329f65321e220dc38d85dee96b5db4bcb60ebc2652742",
       "tri": 25840,
       "vert": 17286,
       "gate": 2,
@@ -1277,8 +2535,10 @@
         "area_after": 4343.840919494629
       },
       "overview": "0,-61,56,0,0,2",
-      "landmark": "0,-15,16,0,25,7"
+      "landmark": "0,-15,16,0,25,7",
+      "entry": "0,15,11,0,32.3,3.6"
     }
   ],
-  "varied_base": "8704e18b2c55f41b03b658a0c443f4a6a1b82a93"
+  "varied_base": "8704e18b2c55f41b03b658a0c443f4a6a1b82a93",
+  "portal_revision": "Compact recessed natural black gaps, rooted foliage above outlets, invisible native projecting door floor (height retained)"
 }

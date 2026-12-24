@@ -18,4 +18,5 @@ for spec in rooms:
         if "actors" in spec:
             a=spec["actors"][i];assert l[1]+".RUN"==a[0] and abs(float(l[3])-a[1])<.15 and abs(float(l[4])-a[2])<.15,(stem,l,a)
     assert (root/stem/(stem+"-game-overview.png")).exists() and (root/stem/(stem+"-game-landmark.png")).exists(),stem
+    if spec.get("entry"):assert (root/stem/(stem+"-game-entry.png")).exists(),stem
     print(stem,spec["title"],len(door),"native ground doors",len(enemies),"retained actors")

@@ -7,6 +7,19 @@ from sfpipe import sdf,srf,roomworld
 from jungle_stone_edges import masonry_edges,encode_edges
 m=json.loads((Path(__file__).with_name("jungle-region-manifest.json")).read_text())
 a=sdf.open_source(Path(sys.argv[1]))
+
+def canon(r,ex):
+    h=hashlib.sha256()
+    for i,t in enumerate(r.tris):
+        if i in ex:continue
+        h.update(bytes([i]))
+        rows=[]
+        for tr in t:
+            rows.append(tuple(int(x)for x in np.concatenate((r.verts[tr[:,0]],r.uvs[tr[:,1]]),axis=1).reshape(-1)))
+        for row in sorted(rows):h.update(np.asarray(row,np.int64).tobytes())
+    obj=b"".join(o.pack() for g in r.groups for o in g)
+    return dict(mesh=h.hexdigest(),objects=hashlib.sha256(obj).hexdigest(),walls=hashlib.sha256(np.asarray(r.walls,np.int64).tobytes()).hexdigest(),way=hashlib.sha256(r.waypoints.astype(np.int64).tobytes()+r.routes.astype(np.int64).tobytes()+np.asarray(r.links,np.int64).tobytes()+r.verts[r.minimap].astype(np.int64).tobytes()).hexdigest())
+
 for spec in m["rooms"]:
     name=spec["stem"]+".SRF";raw=a.read(name)
     assert hashlib.sha256(raw).hexdigest()==spec["sha"],name
@@ -15,9 +28,20 @@ for spec in m["rooms"]:
     assert len(r.verts)<65536 and r.triangles()<65536,name
     assert sum(1 for _,f in r.walls if f&15==5)==spec["gate"],name
     assert len(r.groups[0])==len(spec["spawns"]),name
-    if spec["batch"]=="approved":continue
+    if spec["role"]=="city":
+        # City only changed the two existing forest trail apertures, not any buildings,
+        # routes, actual terrain or lake.
+        assert len(r.tris[28])==14 and r.flags[28]==35 and r.texture(28)=="ELRBLACK"
+        assert hashlib.sha256(a.read(spec["edge"])).hexdigest()==spec["edge_sha"] and a.read(spec["edge"])==encode_edges(masonry_edges(r,True)),name
+        assert canon(r,[8,9,10,11,12,13,23,28])=={"mesh":"c2bf9380bdcdd5431541f821a801ffa9f97bfd71607364302979a1e3a87d5665","objects":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","walls":"d78fbfac18857dad997a07e2ea632338b4af8ba7ee1a11db2cb54db7f6f68f9c","way":"9a7fab263a5a7ea489e7f6873834cd02186429a3b02099ec76926a2084656c34"},name
+        roomworld.check_loaded(a,r,name)
+        print(name,"city terrain, architecture, routes and water exact; two compact leafy apertures")
+        continue
+    assert r.flags[0]&8 and not r.flags[0]&2,(name,"native outward doorway floor hidden visually but remains physical")
     assert r.flags[1:4]==[43,43,43] and r.flags[25]==35 and r.texture(25)=="ELRBLACK",name
     assert len(r.tris[25])==7*spec["gate"] and len(r.tris[31])==spec["water"],name
+    aperture=r.verts[r.tris[25][...,0]][:,:,2].astype(float)/256.
+    assert aperture.max() < (9.45 if name=="JUNGCAV0.SRF" else 7.44),(name,"black aperture height")
     assert all(abs(int(r.verts[v,2])/256-.20)<.01 and abs(int(r.verts[r.walls[j-1][0],2])/256-.20)<.01 for j,(v,f) in enumerate(r.walls)if f&15==5),name
     expected=spec["actors"]
     for o,actor in zip(r.groups[0],expected):
@@ -39,7 +63,20 @@ for spec in m["rooms"]:
         mini=float(np.sum(np.abs(U[:,0]*V[:,1]-U[:,1]*V[:,0]))*.5)
         assert abs(area-spec["domain_area"])<.6 and abs(mini-spec["domain_area"])<.6,(name,area,mini,spec["domain_area"])
         assert abs(spec["terrain_area"]-spec["domain_area"])<.02,(name,"terrain partition")
-        print(name,"native footprint",spec["shape"],"area",round(area,2),"actual minimap",round(mini,2))
+        # Measure main-path clearance against actual native domain boundaries, excluding gate funnels.
+        gate_centers=[(P[j]+P[j-1])*.5 for j,(_,f) in enumerate(r.walls)if f&15==5]
+        low=999.
+        for chain in spec["paths"]:
+            for a_,b_ in zip(chain,chain[1:]):
+                a0=np.asarray(a_,float);b0=np.asarray(b_,float);length=np.linalg.norm(b0-a0)
+                for t in np.linspace(0,1,max(2,int(length)+1)):
+                    p=a0+(b0-a0)*t
+                    if any(np.linalg.norm(p-g)<7 for g in gate_centers):continue
+                    for u,w in zip(P,np.roll(P,-1,axis=0)):
+                        d=w-u;t0=np.clip(np.dot(p-u,d)/max(1e-6,np.dot(d,d)),0,1)
+                        low=min(low,float(np.linalg.norm(p-u-d*t0)))
+        assert low>5.45,(name,"narrow doorway-independent circulation radius",low)
+        print(name,"native footprint",spec["shape"],"area",round(area,2),"actual minimap",round(mini,2),"approximate clear domain width",round(low*2,2))
     roomworld.check_loaded(a,r,name);parts,missing=roomworld.assemble(a,r,name)
     assert not missing,(name,missing)
     print(name,r.label,roomworld.loaded_counts(r,parts),spec["gate"],"passages;",len(expected),"native placeholder actors;",spec["water"],"native water triangles; zero duplicate masonry")

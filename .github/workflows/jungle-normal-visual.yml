@@ -1,4 +1,4 @@
-name: Jungle varied native floor plans visual only
+name: Jungle varied native floor plans and natural passage visuals only
 on:
   push:
     branches: ['preview/jungle-varied-plans']
@@ -7,6 +7,10 @@ permissions:
   contents: read
 jobs:
   render-forms:
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [varied-a, varied-b, varied-c, varied-special]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -19,21 +23,28 @@ jobs:
         run: bash setup.sh engine
       - name: Build native scene renderer only
         run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
-      - name: Check actual native footprints, retained 18 rooms and materials
+      - name: Check actual native footprints, all 18 rooms, compact thresholds and materials
+        if: matrix.batch == 'varied-a'
         run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../jungle-build/source-tree/datafile.sdf
-      - name: Capture four radical floor-plan variants
+      - name: Capture actual native room views and entry closeups
+        env:
+          BATCH: ${{ matrix.batch }}
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
-          python qa/town/render-jungle-region.py jungle-results varied-a ../jungle-build/source-tree/datafile.sdf
-          PYTHONPATH=tools/asset-pipeline python qa/town/jungle-varied-plans.py ../jungle-build/source-tree/datafile.sdf varied-a jungle-results/plans
-      - name: Confirm native door and actor grounding
-        run: python qa/town/verify-jungle-region-states.py jungle-results varied-a
+          python qa/town/render-jungle-region.py jungle-results "$BATCH" ../jungle-build/source-tree/datafile.sdf
+          if [ "$BATCH" != "varied-special" ]; then
+            PYTHONPATH=tools/asset-pipeline python qa/town/jungle-varied-plans.py ../jungle-build/source-tree/datafile.sdf "$BATCH" jungle-results/plans
+          fi
+      - name: Confirm all native doors remain grounded including the grotto
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: python qa/town/verify-jungle-region-states.py jungle-results "$BATCH"
       - name: Archive visual proof
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-varied-a
+          name: jungle-${{ matrix.batch }}
           path: |
             jungle-results/**/*.png
             jungle-results/**/*.state

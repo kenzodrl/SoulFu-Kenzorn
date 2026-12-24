@@ -1,3 +1,17 @@
-# Original native jungle footprint redesign
+# Original native jungle footprint redesign and natural passages
 
-The exact baseline 8704e18b2c55f41b03b658a0c443f4a6a1b82a93 is retained. Study of 145 original authorized room SRFs shows genuine circular, square, elongated, T/L, curved and concave plans. Reference examples are data from the actual native original wall polygons: ABYSS013 (66×63), LOWER013 (30×140), CELLR005 (98×41), SEWER005 (69×86), LOWER006 (176×114), CAVES003/CAVES013/CAVES014, etc. No original art or campaign links are copied. The first four new polygons are actual floor domain partitions; wall boundaries and minimap use the same nonconvex shape, not decorative rim over a rectangle. First four: JUNGLE00 circular, JUNGLE01 T, JUNGLE02 elongated, JUNGLE03 L. Visual-only preview. City and special rooms exact retained; remaining normal shapes prepared for successor commit.
+All 13 normal rooms have actual new floor domains, triangulated without a rectangular outside floor. Original study: 145 authorized native SoulFu SRFs, true varied footprints from ABYSS013/LOWER006/CELLR005/SEWER005/CAVES003/CAVES010/LOWER013/SEWER006/CAVES014/CAVES013. Actual domain area preserved by native mesh clipping and triangulation; minimap uses same nonconvex polygon. New terrain widths/proportions and actual open circulation. City, special architecture/terrain remain unchanged except existing passage foliage, black recessed apertures and visually invisible auxiliary native door floor. Native flag-5 doors remain and retain collision; slot0 NODRAW only, never NOHEIGHT. The native actor remains grounded; no unsupported brown floor projecting into skybox. Inner black gap about 9.7×7.12, cave mouth distinct. All materials from approved authorial palette, all previously proven masonry cleanup retained. 18 rooms remain: 13 normal, 2 boss arenas, city, Compassion shrine, transition. No campaign or gameplay/Windows package.
+
+- JUNGLE00: circular, 79 × 72, area 4640, classic reference ABYSS013.
+- JUNGLE01: T, 86 × 74, area 4549, classic reference LOWER006.
+- JUNGLE02: elongated rectangle, 117 × 44, area 5048.5, classic reference CELLR005.
+- JUNGLE03: L, 65 × 70, area 3625.5, classic reference SEWER005.
+- JUNGLE04: vertical canyon, 72 × 103, area 6453, classic reference CAVES003.
+- JUNGLE05: irregular kidney, 85 × 79, area 5279.5, classic reference CAVES010.
+- JUNGLE06: very long corridor, 128 × 39, area 4073.5, classic reference LOWER013.
+- JUNGLE07: serpentine switchback, 74 × 87, area 4282.5, classic reference SEWER006.
+- JUNGLE08: cross-shaped glade, 88 × 84, area 4376, classic reference LOWER006.
+- JUNGLE09: three joined forest courts, 112 × 84, area 5033, classic reference LOWER006.
+- JUNGLE10: small square court, 58 × 54, area 3084.5, classic reference SEWER004.
+- JUNGLE11: irregular fork valley, 99 × 78, area 5545, classic reference CAVES014.
+- JUNGLE12: angled ravine, 77 × 82, area 4627, classic reference CAVES013.
