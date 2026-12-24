@@ -207,6 +207,7 @@ static void sf_aim(float yaw,float pitch,float zoom) {
 // ---- rooms
 
 static float sf_turn;
+static int sf_guardian_host_index=-1;
 static float sf_eye[3],sf_eye_target[3];
 
 static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags,int area,int level,char *doors) {
@@ -237,6 +238,7 @@ static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags
     run_script(mapgen+sdf_read_unsigned_short(mapgen+entry),mapgen,3,words,0,NULL);
     global_room_changed=TRUE;
     sf_turn=turn*(2.0f*PI/65536.0f);
+    sf_guardian_host_index=-1;
     pause_active=FALSE;
     play_game_active=TRUE;
     character_bone_frame_all();
@@ -314,7 +316,11 @@ static void sf_view(const char *stem) {
     kz_town_light=!strcmp(name,"TOWN000");
 #endif
     room_draw(roombuffer);
+    /* This concept still inherits CRATE square shadow geometry. Omit it
+       only in the static visual harness; do not change model or game shadows. */
+    if(sf_guardian_host_index>=0)main_character_on[sf_guardian_host_index]=FALSE;
     character_shadow_draw_all();
+    if(sf_guardian_host_index>=0)main_character_on[sf_guardian_host_index]=TRUE;
     character_draw_all_prime();
     character_draw_all(FALSE,FALSE);
     if(room_water_type==WATER_TYPE_WATER) particle_draw_below_water();
@@ -562,13 +568,20 @@ static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,co
     model_slot_set_ptr(boss+MODEL_BASE_FILE,sf_find("JROOTBOS",SDF_FILE_IS_RDY));
     for(int i=0;i<4;i++)model_slot_set_ptr(boss+MODEL_BASE_FILE+4+4*i,sf_find("JROOTCOL",SDF_FILE_IS_RGB));
     *(unsigned int*)(boss+MODEL_BASE_FILE+20)=0xffffff;
+    sf_guardian_host_index=(int)sf_hazard_index(boss);
     kz_tame_put16(boss+60,kz_tame_u16(boss+60)|CHAR_NO_COLLISION);
     character_bone_frame_all();
     if(model_slot_get_ptr(boss+MODEL_BASE_FILE)!=sf_find("JROOTBOS",SDF_FILE_IS_RDY))sf_fail("wrong preview boss model","guardianvisual");
     FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
-    fprintf(out,"visual only guardian host CC RATE, no boss actor, removed special chest preview count %u\n",removed);
+    fprintf(out,"visual only guardian passive crate host, no boss actor, omitted placeholder square shadow, removed special chest preview count %u\n",removed);
     fprintf(out,"boss at %.4f %.4f %.4f hero %.4f %.4f %.4f support %.4f %.4f facing %u\n",bx,by,bz,hx,hy,hz,lo,hi,(unsigned)facing);
     fclose(out);
+}
+
+static void sf_guardian_face(int facing) {
+    if(sf_guardian_host_index<0)sf_fail("no preview guardian","guardianface");
+    unsigned char *boss=main_character_data[sf_guardian_host_index];kz_tame_put16(boss+56,(unsigned short)facing);
+    character_bone_frame_all();
 }
 
 static void sf_preview(void) {
@@ -639,6 +652,8 @@ static void sf_preview(void) {
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
         } else if(sscanf(line,"guardianvisual %f %f %f %f %d %1023s",&yaw,&pitch,&hx,&hy,&a,word[0])==6) {
             sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
+        } else if(sscanf(line,"guardianface %d",&a)==1) {
+            sf_guardian_face(a);
         } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {
             sf_hazard_test(word[0]);
         } else if(sscanf(line,"foresttrapscene %f %f %d",&yaw,&pitch,&a)==3) {
