@@ -28,7 +28,19 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../industrial-build/source-tree/sfpreview)"
           mkdir -p industrial-results
-          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 16 --size 1152 --camera resident01=19.17,19.09,12.48,11.17,16.23,9.93 --camera resident02=26.43,-1.39,12.48,18.95,-5.41,9.93 --camera resident03=31.73,-19.24,12.48,23.35,-20.62,9.93 --camera resident04=-31.43,-0.36,7.17,-39.43,-3.22,4.62 --camera resident05=4.75,15.05,7.17,-2.74,11.02,4.62 --camera resident06=-24.08,-21.22,7.17,-32.47,-22.61,4.62 --camera resident07=8.08,-19.94,7.17,10.94,-27.95,4.62 --camera resident08=93.76,10.07,6.47,85.35,8.8,3.92 --camera resident09=9.58,76.99,8.57,11.1,85.35,6.02 --camera resident10=-71.06,31.16,6.47,-78.35,35.53,3.92 --camera resident11=-2.88,-94.31,6.47,-4.15,-85.91,3.92 --camera terrace=41,7,18,17,-2,10 --camera street=-1,-16,19,-20,-8,5 --camera overview=125,90,95,0,0,8 > industrial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 16 --size 1152 --camera resident01=17.17,14.66,11.53,11.17,16.23,9.9 --camera resident02=22.88,-0.62,11.53,18.95,-5.41,9.9 --camera resident03=27.76,-22.52,11.53,23.35,-20.62,9.9 --camera resident04=-34.55,0.6,6.22,-39.43,-3.22,4.59 --camera resident05=3.42,11.73,6.22,-2.74,11.02,4.59 --camera resident06=-26.5,-24.3,6.22,-32.47,-22.61,4.59 --camera resident07=9.45,-21.93,6.22,10.94,-27.95,4.59 --camera resident08=90.91,11.55,5.52,85.35,8.8,3.89 --camera resident09=10.36,79.2,7.62,11.1,85.35,5.99 --camera resident10=-72.74,32.89,5.52,-78.35,35.53,3.89 --camera resident11=-1.73,-91.62,5.52,-4.15,-85.91,3.89 --camera resident01alt=15,21,11.2,11.17,16.23,9.93 --camera resident03alt=21,-26,11.6,23.35,-20.62,9.93 --camera resident06alt=-28,-16,6.2,-32.47,-22.61,4.62 --camera terrace=-2,2,17,18,-2,10 --camera street=-10,6,12,-20,-7,5 --camera overview=125,90,95,0,0,8 > industrial-results/details.json
+      - name: Verify eleven unique native visual profiles and unchanged positions
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          state=Path('industrial-results/CAVESTN0-game.state').read_text()
+          residents={int(number):int(subtype) for subtype,number in re.findall(r'character CGNWORK .* subtype (\d+) number (\d+)',state)}
+          assert set(residents)==set(range(9,20)),residents
+          assert [residents[n]&15 for n in range(9,20)]==list(range(11)),residents
+          assert [residents[n]>>4 for n in range(9,20)]==[5,6,7,0,1,2,3,5,6,7,4],residents
+          print('PASS native eleven distinct resident profiles; all original work roles retained',residents)
+          PY
       - name: Archive native screenshots and state only
         if: always()
         uses: actions/upload-artifact@v4

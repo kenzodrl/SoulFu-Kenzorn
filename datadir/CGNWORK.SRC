@@ -4,19 +4,9 @@
 #define page self.stat01l
 #define after self.stat06l
 
-// Existing SRF residents occupy native object records 9..19. The engine
-// assigns the record number after Spawn(), so use a role fallback only until
-// the first native AI tick. This avoids changing any SRF record or routine.
-int Profile(int self)
-  int id, role
-  id = FileReadByte(self, 249)
-  if(id >= 9 && id <= 19)
-    return id-9
-  role = FileReadByte(self, 223)
-  if(role <= 4)
-    return role+3
-  return role-5
-
+// The eleven existing room object numbers distinguish duplicate work roles.
+// The initial spawn is before the engine assigns that number, so the
+// role and inner/outer district select the same appearance as a fallback.
 int Face(int self, int head, int beard, int hair, int skin, int style, int tint)
   // Native player head, ear and hair meshes on the unchanged small Gnome rig.
   ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD1.RDY")
@@ -172,10 +162,9 @@ int ToolProp(int self, int tool)
   return TRUE
 
 int ModelSetup()
-  int self, role, look, skin, hair, tint, head, beard, style, hat, fabric, accent, pants, shirt, plump, apron, tool, rivets, metal, light
+  int self, role, look, id, skin, hair, tint, head, beard, style, hat, fabric, accent, pants, shirt, plump, apron, tool, rivets, metal, light
   self = FindSelf()
   role = FileReadByte(self, 223)
-  look = Profile(self)
   self.class = CLASS_GNOME
   self.eqcol01 = (role<<4) | (2+role)
   self.eqcol23 = 86
@@ -187,6 +176,58 @@ int ModelSetup()
   if(role == 1)
     self.eqright = ITEM_HAMMER
   CPLAYER.ModelSetup()
+
+  // IDs are assigned by the native room loader after the Spawn callback.
+  // Set the fallback directly, then rebind to the exact assigned record.
+  role = FileReadByte(self, 223)
+  look = 0
+  if(role == 0)
+    look = 3
+  if(role == 1)
+    look = 4
+  if(role == 2)
+    look = 5
+  if(role == 3)
+    look = 6
+  if(role == 4)
+    look = 10
+  if(role == 6)
+    look = 1
+  if(role == 7)
+    look = 2
+  if(self.x*self.x + self.y*self.y > 3600.0)
+    if(role == 5)
+      look = 7
+    if(role == 6)
+      look = 8
+    if(role == 7)
+      look = 9
+  id = FileReadByte(self, 249)
+  if(id == 9)
+    look = 0
+  if(id == 10)
+    look = 1
+  if(id == 11)
+    look = 2
+  if(id == 12)
+    look = 3
+  if(id == 13)
+    look = 4
+  if(id == 14)
+    look = 5
+  if(id == 15)
+    look = 6
+  if(id == 16)
+    look = 7
+  if(id == 17)
+    look = 8
+  if(id == 18)
+    look = 9
+  if(id == 19)
+    look = 10
+  // Keep visual subtype distinct in native character state. The routine
+  // role in byte 223 is untouched; no spawn, equipment or AI ID is changed.
+  self.eqcol01 = (role << 4) | look
 
   // Each of the eleven existing residents has a curated visual identity.
   // All skin and hair color overrides are LOCAL to this resident script.
@@ -211,7 +252,7 @@ int ModelSetup()
   // Upper gearwright: unmistakably round, chestnut hair and full beard.
   if(look == 0)
     plump = TRUE
-    tint = 10657009
+    tint = 10775363
     hair = "FILE:HAIR0.RGB"
     fabric = "FILE:DCYAN.RGB"
     accent = "FILE:BRONZE.RGB"
