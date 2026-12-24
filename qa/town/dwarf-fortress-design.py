@@ -50,7 +50,7 @@ def design(room,srf):
     for slot,name,flag in ((STONE,"DWFSTON",0),(CAP,"DWFCAP",0),(DARK,"DWFDARK",0),
         (TRIM,"DWFTRIM",3),(PAVE,"DWFFLOR",1),(BLACK,"DWFBLCK",3),
         (SIGN,"DWFSIGN",3),(GLOW,"DWFLAMP",3),(BRONZE,"DWFBRNZ",0),(IRON,"DWFIRON",0),
-        (25,"WOOD",2),(26,"DWFIRON",0),(27,"DWFBRNZ",0)):
+        (21,"DWFSTON",0),(25,"DWFWOOD",2),(26,"DWFIRON",0),(27,"DWFBRNZ",0)):
         mat(slot,name,flag)
     # UV scales follow native stone blocks. For sloped and vertical
     # cuts, use real length so faces never stretch into huge rectangles.
@@ -158,14 +158,14 @@ def design(room,srf):
         world(x0-.18,y0-.18,x1+.18,y1+.18,0,.7,DARK,CAP)
         world(x0-.20,y0-.20,x1+.20,y1+.20,h-.62,h,TRIM,CAP)
     # west/east continuous perimeter connects all four corner complexes.
-    wallrect(-31.6,-35.0,-28.5,34.1,9.0)
-    wallrect(40.1,-35.0,43.0,34.1,9.0)
+    wallrect(-31.6,-35.3,-28.5,35.0,9.0)
+    wallrect(40.1,-35.3,43.0,35.0,9.0)
     # The gates are broader than the entire actual rail envelope.
     southgate=7.5;northgate=5.4
-    wallrect(-31.6,-35.0,southgate-10.1,-31.5,9.0)
-    wallrect(southgate+10.1,-35.0,43.,-31.5,9.0)
-    wallrect(-31.6,31.0,northgate-10.1,34.1,9.0)
-    wallrect(northgate+10.1,31.0,43.,34.1,9.0)
+    wallrect(-31.6,-35.3,southgate-10.1,-33.5,9.0)
+    wallrect(southgate+10.1,-35.3,43.,-33.5,9.0)
+    wallrect(-31.6,33.2,northgate-10.1,35.0,9.0)
+    wallrect(northgate+10.1,33.2,43.,35.0,9.0)
     # Walkways have real solid decks, continuous side parapets and
     # carved pilasters on the internal faces. Heights vary by annex.
     for F,L in [(Frame(-28.5,-.2,(1,0)),64),(Frame(40.1,-.2,(-1,0)),64)]:
@@ -238,8 +238,8 @@ def design(room,srf):
         shops.append((idx,F.cx,F.cy))
     shop(Frame(-23.,27.8,(1,0)),11.8,8.8,10.5,0,0)
     shop(Frame(35.,28.95,(-1,0)),11.4,8.0,11.0,1,1)
-    shop(Frame(35.,-30.5,(-1,0)),10.3,8.0,10.3,2,2)
-    shop(Frame(-23.,-30.5,(1,0)),10.3,8.8,10.4,3,3)
+    shop(Frame(35.,-29.5,(-1,0)),10.3,8.0,10.3,2,2)
+    shop(Frame(-23.,-29.5,(1,0)),10.3,8.8,10.4,3,3)
     # Massive western forge/ore-processing hall. Side bays open to
     # the interior work yard, rather than a row of miniature houses.
     Forge=Frame(-25.8,0,(1,0))
@@ -253,8 +253,7 @@ def design(room,srf):
     for x in [-15.2,-5.6,5.25,15.0]:buttress(Forge,x,0,1.85,1.10,9.1)
     band(Forge,-16.2,-.20,15.8,6.0,9.5,.60)
     box(Forge,-16.,1.35,15.6,5.74,10.10,11.3,DARK,CAP)
-    parapet(Forge,-16.,1.35,-2.0,5.74,11.3,"front",4.2)
-    parapet(Forge,3.5,1.35,15.6,5.74,11.3,"front",4.2)
+    parapet(Forge,-13.6,1.35,15.6,5.74,11.3,"front",4.2)
     # Distinct carved stone furnace towers and taper caps.
     for x,d0,d1,H in [(-10.0,2.,5.55,18.3),(7.3,1.9,5.6,15.9)]:
         box(Forge,x-2.8,d0,x+2.8,d1,11.3,H-1.4,STONE,CAP)
@@ -273,8 +272,7 @@ def design(room,srf):
     for x in (-14.4,-6.7,6.7,14.4):buttress(Hall,x,0,1.6,.9,7.7)
     band(Hall,-15.5,-.15,15.5,7.30,8.0,.65)
     box(Hall,-15.3,.4,15.3,7.1,8.65,9.3,DARK,CAP)
-    parapet(Hall,-15.3,.35,-8.7,7.1,9.3,"front",4.1)
-    parapet(Hall,-3.3,.35,15.3,7.1,9.3,"front",4.1)
+    parapet(Hall,-13.1,.35,15.3,7.1,9.3,"front",4.1)
     box(Hall,-6.2,2.15,7.8,7.1,9.3,14.9,STONE,CAP)
     crown(Hall,-6.2,2.15,7.8,7.1,14.9,16.9,.75,DARK,CAP)
     for x in (-3.8,.8,5.2):inset(Hall,x,2.12,11.0,.9,2.2,GLOW)
@@ -282,23 +280,27 @@ def design(room,srf):
     # Two substantial side stairways lead up onto the respective wall
     # terraces, preserving a broad open courtyard and original rail.
     # Each step is a solid supported masonry tread, no floating ramp.
-    def stair(x0,x1,y0,y1,h,n,ascend=True):
+    def stair(x0,x1,y0,y1,h,n,ascend=True,base=0.):
         ys=np.linspace(y0,y1,n+1)
         for k in range(n):
-            top=h*(k+1)/n if ascend else h*(n-k)/n
+            top=base+(h*(k+1)/n if ascend else h*(n-k)/n)
             world(x0,ys[k],x1,ys[k+1],0,top,STONE,CAP)
         # continuous low side curbs stepped with the tread, no clipping.
         for k in range(n):
-            top=h*(k+1)/n if ascend else h*(n-k)/n
+            top=base+(h*(k+1)/n if ascend else h*(n-k)/n)
             for x in (x0,x1-.25):world(x,ys[k],x+.25,ys[k+1],top,top+.32,DARK,CAP)
-    # East ascending northward to a lateral landing below hall deck;
-    # West ascending southward to its lower mining logistics terrace.
-    stair(29.0,33.6,-15.0,3.5,9.3,20,True)
-    world(29.0,3.5,36.5,8.5,0,9.3,STONE,CAP)
-    world(29.0,8.2,36.5,8.5,9.3,10.1,DARK,CAP)
-    stair(-24.3,-20.0,3.2,23.0,11.3,25,False)
-    world(-27.5,-1.8,-20.0,3.2,0,11.3,STONE,CAP)
-    world(-27.5,-1.8,-20.0,-1.50,11.3,12.1,DARK,CAP)
+    # Compact switchbacks tucked at the ends, not across shop or
+    # foundry/guild façades. Two flights with a genuine shared landing.
+    stair(27.55,31.05,15.1,23.0,4.65,11,True)
+    world(27.55,23.0,35.45,24.15,0,4.65,STONE,CAP)
+    stair(31.65,35.45,15.1,23.0,4.65,11,False,4.65)
+    world(31.65,13.1,36.5,15.1,0,9.3,STONE,CAP)
+    world(27.55,23.9,35.45,24.15,4.65,5.32,DARK,CAP)
+    stair(-20.65,-17.15,-23.5,-15.5,5.65,13,False)
+    world(-24.60,-24.65,-17.15,-23.5,0,5.65,STONE,CAP)
+    stair(-24.60,-21.25,-23.5,-15.5,5.65,13,True,5.65)
+    world(-27.5,-15.5,-21.25,-13.6,0,11.3,STONE,CAP)
+    world(-24.60,-24.65,-17.15,-24.40,5.65,6.35,DARK,CAP)
     # Low native courtyard paving collars; avoid changing the rail mesh
     # or original chest plinth. Floor slot 0 remains byte-identical.
     for x0,y0,x1,y1 in [(-23,-24,-8,24),(22,-24,28,25),(-7,-31,1.0,-9),(-7,10,0.0,30)]:
@@ -314,7 +316,7 @@ def design(room,srf):
         poly(W,[(x+1.25,y-.60),(x+2.55,y),(x+1.25,y+.60)],1.73,2.03,IRON,IRON)
     anvil(-17.8,-6.0)
     # Ore slab and chunky bronze/steel ore shapes, no additional drops.
-    for x,y in [(-18.2,16.6),(25.3,9.0),(25.7,25.0)]:
+    for x,y in [(-20.0,11.5),(25.3,9.0),(25.7,25.0)]:
         world(x-1.9,y-1.5,x+1.9,y+1.5,0,.34,DARK,CAP)
         for dx,dy,h in [(-.95,-.5,.85),(.38,-.67,1.15),(-.15,.55,1.35),(1.0,.65,.70)]:
             crown(W,x+dx-.55,y+dy-.46,x+dx+.55,y+dy+.46,.34,.34+h,.24,BRONZE,IRON)
@@ -327,10 +329,10 @@ def design(room,srf):
     props=[
         model("PILLAR02.DDD",21,20,-1.0,-25.9),model("PILLAR02.DDD",21,20,16.0,-25.9),
         model("PILLAR02.DDD",21,20,-3.0,25.1),model("PILLAR02.DDD",21,20,14.1,25.1),
-        model("MINEKT00.DDD",26,27,24.3,15.6,-1.25,0),
-        model("HOIST00.DDD",25,26,-17.2,-13.6,0,0),
-        model("TABLE00.DDD",25,25,-16.0,25.2),
-        model("TABLE00.DDD",25,25,26.4,-25.0),
+        model("MINEKT00.DDD",26,27,23.0,15.4,-1.25,0),
+        model("HOIST00.DDD",25,26,-16.0,7.0,0,0),
+        model("TABLE00.DDD",25,25,-14.4,20.0),
+        model("TABLE00.DDD",25,25,25.5,-18.0),
     ]
     room.groups[0][4:12]=props
     # Optional local purely visual resident actors. They use native
@@ -338,8 +340,8 @@ def design(room,srf):
     residents=[
       (0,-4.5,-27.5,0,64),(0,18.8,-27.5,0,64),
       (1,-18.0,-9.1,0,64),(2,24.0,20.0,0,192),
-      (3,-16.3,21.1,0,64),(4,26.2,-20.9,0,192),
-      (5,-15.1,-27.3,0,128),(6,24.0,-3.7,0,64),
+      (3,-14.4,24.1,0,192),(4,25.5,-22.5,0,64),
+      (5,-14.3,-26.8,0,128),(6,24.0,-3.7,0,64),
       (0,-6.5,27.0,0,192),(0,17.5,27.0,0,192)]
     for role,x,y,z,face in residents:
         room.groups[0].append(srf.Thing(b"CDWFTOWN.RUN".ljust(13,b"\0"),248+role,2,face,
@@ -388,6 +390,7 @@ def materials():
     t["DWFFLOR.JPG"]=tint("MPFL07A.JPG",(38,34,30),(164,151,127),(101,91,78))
     t["DWFBRNZ.JPG"]=tint("MPFL07A.JPG",(35,23,15),(225,174,90),(139,90,45))
     t["DWFIRON.JPG"]=tint("DSTEEL.JPG",(25,25,24),(194,195,186),(88,95,94))
+    t["DWFWOOD.JPG"]=tint("KZSMWOOD.JPG",(35,21,12),(144,102,59),(85,54,31))
     t["DWFBLCK.JPG"]=jpg(Image.new("RGB",(64,64),(2,2,2)))
     # Native flame artwork appears behind dark carved recesses/lanterns.
     f=img("FIRE2.JPG").resize((128,128),Image.Resampling.NEAREST)
@@ -418,11 +421,13 @@ def main():
     from pathlib import Path
     from sfpipe import sdf,srf
     parser=argparse.ArgumentParser(description="Reproduce isolated Dwarf native fortress concept from exact original map and textures")
-    parser.add_argument("--source",required=True);parser.add_argument("--out",required=True)
+    parser.add_argument("--source",required=True);parser.add_argument("--out",required=True);parser.add_argument("--texture-source",help="Optional authorized earlier native asset folder/SDF containing approved KZSMWOOD.JPG")
     args=parser.parse_args()
     global archive,font
-    archive=sdf.open_source(args.source);font=native("=ASCII")
+    archive=sdf.open_source(args.source)
     raw=archive.read("MINESTN0.SRF")
+    if args.texture_source:archive=sdf.open_source(args.texture_source)
+    font=native("=ASCII")
     assert hashlib.sha256(raw).hexdigest()=="27eea88daf5df7fdbd5fce49ece3012cdb91f260d3d20345a1b1ba75a70d5217"
     old=srf.decode(raw,"MINESTN0.SRF")
     room,stats=design(old,srf)
