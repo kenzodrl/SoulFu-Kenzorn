@@ -24,17 +24,13 @@ jobs:
         run: python tools/asset-pipeline/native/build.py ../minimap-build
       - name: Validate compiled data
         run: bash build/validate.sh ../minimap-build/source-tree "$GITHUB_REF_NAME"
-      - name: Audit remaining legacy dependencies
+      - name: Verify canonical paths and additional static regression tools
         run: |
-          git grep -n -E 'lote-[0-9]|native-menu|native-save|patches/' -- qa tools world build source packaging .github/workflows ':!*.md' ':!*.json' > legacy-refs.txt || test "$?" = 1
-          cat legacy-refs.txt
-          git ls-files 'lote-*' native-menu native-save patches resources > legacy-files.txt
-      - name: Retain legacy dependency inventory
-        uses: actions/upload-artifact@v4
-        with:
-          name: legacy-dependency-audit
-          path: legacy-*.txt
-          retention-days: 30
+          test -z "$(git ls-files 'lote-*' native-menu native-save patches migration)"
+          python3 -m unittest discover -s qa/balance -p 'test_*.py'
+          python3 qa/static/map_bounds.py .
+          python3 qa/static/wildwood_loot.py .
+          python3 qa/static/item_ids.py .
       - name: Play native 2, 3 and 4 player scenarios
         run: |
           set -e

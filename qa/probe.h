@@ -1,7 +1,7 @@
 #define KZ_COMPARE_LIGHT 1
 static int qa_stone_pair;
 #include "world.h"
-#include "../lote-26/keyroute.h"
+#include "fixtures/keyroute.h"
 #include "maps.h"
 #include "special.h"
 #include "retreat.h"
@@ -64,7 +64,7 @@ static void qa_key(int scan) {
 #include "tame.h"
 #include "druid.h"
 #include "druid_shadow.h"
-#include "../lote-26/keyshop.h"
+#include "fixtures/keyshop.h"
 #include "mixer.h"
 #include "workshop.h"
 #include "gallery.h"

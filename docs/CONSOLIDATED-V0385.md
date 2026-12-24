@@ -278,3 +278,5 @@ Reference: 2031 files; native encoding differences: 269.
 ## Validation and branch housekeeping
 
 Exact snapshot successfully built and tested on Linux and Windows (Windows Actions run 51465264049, native run 51465264221). 2031 matching inventory entries; all non-RUN bytes identical. Windows startup, saves, moving combat, menu/inventory and split-screen tests passed. The stable main and the experimental town branch were left unchanged. Archive-first cleanup run 51468945735 verified removal of 145 obsolete branch refs; 36 independently diverged tips were preserved by exact archive tags, others by reachable history. The durable recovery ledger is `OBSOLETE-BRANCHES-2026-12-23.json`.
+
+Historical patch/application directories were removed from the active tree. Exact druid verification uses compact hash-only fixtures; key route/purchase checks and read-only static audits moved into QA. Versioned engine and game resources remain unchanged. Legacy source history remains recoverable through the baseline commit, prior canonical commits and archive ledger.

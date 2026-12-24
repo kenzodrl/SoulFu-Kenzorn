@@ -3,13 +3,12 @@
 
     python3 native/build.py OUT [--original] [--upstream FOLDER]
 
-OUT/source-tree gets the patched game: datadir, datafile.sdf, soulfu,
+OUT/source-tree gets the canonical game: datadir, datafile.sdf, soulfu,
 sfpreview, and sfplay, the game with the test driver of qa/nav.h (see play.py). Canonical engine and data source are staged directly from the repository. Nothing is written
 outside OUT, except the temporary file that one of those steps puts in /tmp.
 """
 import argparse
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -17,47 +16,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-FETCH = 'Checkout original SoulFu source and tools'
-FIRST = 'Apply SoulFu Kenzorn gameplay improvements'
-GROUPED = 'Make script compilation a single grouped target'
-MENU = 'Rebuild native menu and test packaged scripts'
 # Checks of generated campaigns, the ones that the Windows test runs.
 CAMPAIGN = '''#define SF_KENZORN
 #include "../../qa/world.h"
-#include "../../lote-26/keyroute.h"
+#include "../../qa/fixtures/keyroute.h"
 #include "../../qa/maps.h"
 '''
-SKIP = {'Prepare Windows libraries', 'Build Windows executable and game data'}
-
-
-def steps(workflow):
-    """(name, script, folder) of every `run:` step of the first job."""
-    out = []
-    lines = workflow.read_text().split('\n')
-    block = None
-    for line in lines:
-        name = re.match(r'      - name: (.*)', line)
-        if name:
-            out.append({'name': name[1], 'run': '', 'cwd': '.'})
-            block = None
-        elif re.match(r'  \S', line) and out:
-            break
-        elif not out:
-            continue
-        elif block is not None and (line.startswith(' ' * 10)
-                                    or not line.strip()):
-            out[-1]['run'] += line[10:] + '\n'
-        else:
-            block = None
-            run = re.match(r'        run: (.*)', line)
-            where = re.match(r'        working-directory: (.*)', line)
-            if run and run[1].strip() == '|':
-                block = True
-            elif run:
-                out[-1]['run'] = run[1] + '\n'
-            elif where:
-                out[-1]['cwd'] = where[1].strip()
-    return out
 
 
 def sh(script, cwd, log, **env):

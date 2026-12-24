@@ -215,6 +215,28 @@ class Handler(BaseHTTPRequestHandler):
         self.answer(status, 'application/json',
                     json.dumps(data, ensure_ascii=True).encode())
 
+    def discard_body(self):
+        """Drain only a bounded rejected POST body, never parse or apply it.
+
+        Closing a socket with unread request bytes may send a TCP reset on
+        Windows before the client receives the intentional 400/403 response.
+        Keep the existing strict size and authentication checks.
+        """
+        size = self.headers.get('Content-Length', '')
+        if self.command != 'POST' or not size.isdigit() or len(size) > 8:
+            return
+        count = int(size)
+        if count > MOST:
+            return
+        old_timeout = self.connection.gettimeout()
+        try:
+            self.connection.settimeout(1.0)
+            self.rfile.read(count)
+        except OSError:
+            pass
+        finally:
+            self.connection.settimeout(old_timeout)
+
     def allowed(self, key):
         """Another web page cannot know the key, nor send this Host."""
         port = self.server.server_address[1]
@@ -222,6 +244,7 @@ class Handler(BaseHTTPRequestHandler):
                                             f'localhost:{port}')
         if good and hmac.compare_digest(key.encode(), self.key.encode()):
             return True
+        self.discard_body()
         self.answer(403, 'text/plain', b'use the address that sfassets.py '
                     b'printed')
         return False
@@ -248,6 +271,7 @@ class Handler(BaseHTTPRequestHandler):
                         'faces', 'map') or not size.isdigit() or \
                 int(size) > MOST or self.headers.get(
                     'Content-Type') != 'application/json':
+            self.discard_body()
             self.json(400, {'error': 'not a request of this page'})
             return
         try:

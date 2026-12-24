@@ -1,0 +1,78 @@
+{
+  "KZBEAR.PCX": {
+    "before": "0764184ec7ed7ca4f5e759ed025b58a929bcd8200e44f52fe58b0e31620dedbf",
+    "after": "80e402080af25c9d48b8b9e2b5767f83e556e06e7186bd9cd104304f906696f4"
+  },
+  "KZBTGOLD.PCX": {
+    "before": null,
+    "after": "2ea94f0bb65b9641286673112f89a1141b58ba94d80becb5679584ef5b90d82d"
+  },
+  "KZBTJWL.DDD": {
+    "before": null,
+    "after": "258b1a216d4f5f901f4a5b805691ea79e1c7afdef036d0f90558c8f117eb9e3f"
+  },
+  "KZBTSLAT.PCX": {
+    "before": null,
+    "after": "f2c3b971f92bb4a07611badebf5fe6379f481e7da615c1338939f3841cd9674e"
+  },
+  "KZDBEAR.DDD": {
+    "before": "fd1457a966ee4f24c274eb170514aa5a06c8037894a21bf27073e891cde82042",
+    "after": "5c36572dda1c6ff6d873a76dab34f3fd86d18243eeeea120def727c2236bbdec"
+  },
+  "KZDBTBOD.DDD": {
+    "before": null,
+    "after": "57911600a7bf90d527de9d7c3c6c6fb61f2e81790bace159a7556ddcf6699da3"
+  },
+  "KZDDRACO.DDD": {
+    "before": "a91e58e4d8f57d09878833b867bd48ae1f9a6b15d5fdb62a7d8415f93deb7339",
+    "after": "2420271ae09da64c29270d64c8234741f47f6b9a55ca029583a5cd1f4c64630a"
+  },
+  "KZDRIVRY.PCX": {
+    "before": null,
+    "after": "97869b86396d51728d4ed5b9dbeaa64fe98fa3bdac730cffe06056beed500619"
+  },
+  "KZDRJADE.PCX": {
+    "before": null,
+    "after": "b26361ddb859dbfea66bc0d77b7a29d154ce4cb8e0c95bdf878bc0d8e57ce014"
+  },
+  "KZDRJWL.DDD": {
+    "before": null,
+    "after": "ef65b632710371befae2f9912a78dac3c4ed17e0a89ebaa2d473aa3c25883339"
+  },
+  "KZDSPID.DDD": {
+    "before": "804d4f28d92d261d3f9065c9685ddaa1b35f799d787cb3ce9740dcd82e6877cf",
+    "after": "d4800cc6baaa50a903a65254016bea633adc2d5a08ae367a4ec3d69d432d9431"
+  },
+  "KZDWFBOD.DDD": {
+    "before": null,
+    "after": "bc2c16e023ff2457331077bc3ea7d37c2753a83825079d9fac711cbfe20d8d39"
+  },
+  "KZJEWEL.PCX": {
+    "before": null,
+    "after": "57f015c8dbb184f2e0605c14caa025a1b5d2e317fcc8ff1eb307cce51d499395"
+  },
+  "KZSPBARK.PCX": {
+    "before": null,
+    "after": "ddf44861f81683c5cf58e37c187ec4ec74a7b6335e229ab44a17a82af9c89e70"
+  },
+  "KZSPGOLD.PCX": {
+    "before": null,
+    "after": "2457288f910d464d208fef0dc4872954d1a5fc0f0d642cac88966f6fb873db69"
+  },
+  "KZSPJWL.DDD": {
+    "before": null,
+    "after": "b5cf6c67014ba463fd99b5d9d2325e5ec3d809306bfcbc7849ad1b7cf3aa278f"
+  },
+  "KZWLFUR.PCX": {
+    "before": null,
+    "after": "7348a9c01f44f89f92d90bbbd889d5a953336a3a5a9aec9007c7d78d8eb08158"
+  },
+  "KZWLJWL.DDD": {
+    "before": null,
+    "after": "eb1722ced1824344b915d6869cb3c9a70e3d81e1ebc610462c2643c091af2d99"
+  },
+  "KZWLMANE.PCX": {
+    "before": null,
+    "after": "c910353dfa7d767140e2d6c5050966f17106c0b9f8436b9fcd8d64cdad0e2987"
+  }
+}
