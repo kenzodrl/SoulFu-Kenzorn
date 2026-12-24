@@ -1,4 +1,4 @@
-name: Jungle prop settling native visual proof
+name: Jungle native prop grounding all-room support proof
 on:
   push:
     branches: ['preview/jungle-prop-grounding-proof']
@@ -6,9 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  proof:
+  support-proof:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,17 +18,17 @@ jobs:
         working-directory: tools/asset-pipeline
         run: bash setup.sh engine
       - name: Build native renderer only
-        run: python tools/asset-pipeline/native/build.py ../jungle-ground-build --renderer-only
-      - name: Ground contact at 0, 18, 96 and 180 ticks
+        run: python tools/asset-pipeline/native/build.py ../jungle-support-build --renderer-only
+      - name: Native heightmaps and settled prop positions across all 18 rooms
         run: |
-          export SFPIPE_PREVIEW="$(realpath ../jungle-ground-build/source-tree/sfpreview)"
-          PYTHONPATH=tools/asset-pipeline python qa/town/render-jungle-prop-grounding.py jungle-ground-results ../jungle-ground-build/source-tree/datafile.sdf
+          export SFPIPE_PREVIEW="$(realpath ../jungle-support-build/source-tree/sfpreview)"
+          PYTHONPATH=tools/asset-pipeline python qa/town/export-jungle-prop-support.py jungle-support-results ../jungle-support-build/source-tree/datafile.sdf
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: jungle-prop-grounding
+          name: jungle-prop-support
           path: |
-            jungle-ground-results/**/*.png
-            jungle-ground-results/**/*.state
-            jungle-ground-results/**/*.json
-          retention-days: 30
+            jungle-support-results/*.map
+            jungle-support-results/*.state
+            jungle-support-results/support.json
+          retention-days: 14
