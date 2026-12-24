@@ -187,41 +187,185 @@ class Creature:
                 p[240-y:256-y,x:x+16]=rgb[::-1]
         img=Image.fromarray(p);b=io.BytesIO();img.save(b,"JPEG",quality=96,subsampling=0);return b.getvalue()
 
+class PoisonFrog(Creature):
+    # Refined frog only: continuous sculpted skin with a dedicated
+    # hand-shaped dorsal texture and connected webbed foot geometry.
+    def tri_uv(self,p,uv,b=0,center=None,detail=False):
+        p=[V(q)for q in p];uv=list(uv)
+        n=np.cross(p[1]-p[0],p[2]-p[0])
+        if np.linalg.norm(n)<.000004:return
+        if center is not None and np.dot(n,(p[0]+p[1]+p[2])/3-V(center))<0:
+            p[1],p[2]=p[2],p[1];uv[1],uv[2]=uv[2],uv[1]
+        vi=[self.vi(q,b)for q in p]
+        if len(set(vi))!=3:return
+        ui=[]
+        for q in uv:
+            k=tuple(int(round(v*256))for v in q)
+            if k not in self.umap:self.umap[k]=len(self.uvs);self.uvs.append(k)
+            ui.append(self.umap[k])
+        self.layers[1 if detail else 0].append(tuple(zip(vi,ui)))
+    def face_uv(self,p,uv,b=0,center=None):
+        for j in range(1,len(p)-1):
+            self.tri_uv([p[0],p[j],p[j+1]],[uv[0],uv[j],uv[j+1]],b,center)
+    def texture(self):
+        pal=Image.open(io.BytesIO(super().texture())).convert("RGB")
+        # The mid-rows of the native atlas are a bespoke continuous
+        # skin map, separated from the mirror-safe palette cells.
+        # Upper dorsal ridge has deliberate symmetrical teardrop
+        # markings; lower flanks fade into jade and pale throat.
+        N=256;H=128
+        yy,xx=np.mgrid[0:H,0:N]
+        theta=TAU*xx/N
+        z=np.cos(theta)
+        top=V((72,189,76));side=V((35,141,132));belly=V((197,220,124))
+        w=np.clip((z+.38)/.93,0,1)
+        skin=side[None,None,:]*(1-w[:,:,None])+top[None,None,:]*w[:,:,None]
+        k=np.clip((-z-.31)/.55,0,1)
+        skin=skin*(1-k[:,:,None])+belly[None,None,:]*k[:,:,None]
+        # Broad painted tone (not noisy per-face rainbow).
+        shade=0.87+.19*(.5+.5*z)+.035*np.cos((yy/H)*math.pi*2)
+        skin=np.clip(skin*shade[:,:,None],0,255).astype(np.uint8)
+        im=Image.fromarray(skin);from PIL import ImageDraw
+        d=ImageDraw.Draw(im)
+        # Dorsal poison marks on both sides of the spine, unequal
+        # spacing and a long, clean middle ridge. Mirrored seam.
+        marks=[(16,19,9,13),(31,36,10,11),(19,59,13,15),(33,82,9,13),(14,105,10,12)]
+        for x,y,rx,ry in marks:
+            for xx0 in (x,N-x):
+                d.polygon([(xx0-rx,y),(xx0-rx*.66,y-ry*.70),(xx0,y-ry),
+                    (xx0+rx*.73,y-ry*.58),(xx0+rx,y+.13*ry),
+                    (xx0+rx*.20,y+ry),(xx0-rx*.64,y+ry*.64)],fill=(42,114,92))
+                d.polygon([(xx0-rx*.48,y),(xx0,y-ry*.67),(xx0+rx*.53,y),(xx0,y+ry*.65)],fill=(31,86,95))
+        # Tiny yellow warning freckles where the dorsal sides
+        # approach the large, attached poison glands.
+        for x,y in ((45,30),(48,90),(208,30),(211,90)):
+            d.ellipse((x-3,y-4,x+3,y+4),fill=(198,204,66))
+        pal.paste(im,(0,64))
+        out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0)
+        return out.getvalue()
+
 def frog():
-    # leaf green, teal, ink, belly, yellow poison gland, orange, dark
-    # lips, ivory, eye warm, inner mouth, violet poison freckles
-    C=Creature("JGFROG",[(78,202,72),(33,129,139),(15,47,54),(196,218,123),(236,202,53),(238,101,27),(45,74,45),(240,247,187),(255,173,32),(93,35,59),(91,50,124),(36,175,161),(8,19,19)])
+    C=PoisonFrog("JGFROG",[
+      (71,188,76),(31,139,132),(19,66,62),(188,216,116),(235,191,48),
+      (231,131,38),(35,83,53),(240,246,187),(239,171,37),(51,77,48),
+      (49,105,88),(39,161,139),(9,21,25),(92,145,69),(157,202,68)])
     r=C.root
-    C.ell((0,.32,1.05),(1.26,1.32,.89),0,r,12,6,paint=lambda j,k:3 if k==0 else (1 if k==1 else (10 if (j+2*k)%9==0 else 0)))
-    C.ell((0,-.74,1.25),(1.24,.82,.65),0,r,12,5,paint=lambda j,k:3 if k==0 else 0)
-    C.ell((0,-1.03,.88),(1.06,.61,.24),3,r,10,4)
-    C.tube([(-1.04,-1.14,1.03),(-.64,-1.47,1.05),(0,-1.58,1.00),(.64,-1.47,1.05),(1.04,-1.14,1.03)],[.06,.08,.075,.08,.06],6,r,6,True)
+    # One continuous squat head, throat and back: broad frog
+    # muzzle, deep hindquarters and soft raised orbital lobes.
+    rings=[]
+    profile=[(1.47,.91,.11,.16),(1.26,1.02,.72,.57),
+             (.78,1.08,1.12,.76),(.20,1.08,1.25,.78),
+             (-.38,1.13,1.20,.69),(-.82,1.17,1.16,.58),
+             (-1.17,1.15,1.06,.45),(-1.43,1.08,.82,.32),
+             (-1.57,1.06,.39,.18),(-1.60,1.06,.10,.06)]
+    N=16
+    for i,(y,zc,rx,rz) in enumerate(profile):
+        row=[]
+        for j in range(N):
+            theta=TAU*j/N
+            # Bulging eye seat is part of the actual silhouette,
+            # rather than two spheres sitting on the head.
+            bump=.16*math.exp(-((abs(math.sin(theta))-.71)/.26)**2) if i in (4,5,6) and math.cos(theta)>.15 else 0
+            row.append(V((rx*math.sin(theta),y,zc+rz*math.cos(theta)+bump)))
+        rings.append(row)
+    for i in range(len(rings)-1):
+        center=(V((0,profile[i][0],profile[i][1]))+V((0,profile[i+1][0],profile[i+1][1])))*.5
+        for j in range(N):
+            k=(j+1)%N
+            # Full-body skin UV; native row 64..192 only.
+            u0=j/N;u1=(j+1)/N
+            v0=.257+(i/(len(rings)-1))*.485;v1=.257+((i+1)/(len(rings)-1))*.485
+            C.face_uv([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],
+                      [(u0,v0),(u1,v0),(u1,v1),(u0,v1)],r,center)
+    C.face(rings[0],0,r,(0,1.3,.91))
+    C.face(rings[-1],0,r,(0,-1.40,1.06))
+    # Wide organic mouth seam and subtle pale lower lip follow
+    # the curved actual muzzle, not a separate large tube.
+    line=[(-1.03,-1.10,1.04),(-.85,-1.36,.98),(-.57,-1.52,.93),(-.27,-1.61,.91),(0,-1.63,.91),
+          (.27,-1.61,.91),(.57,-1.52,.93),(.85,-1.36,.98),(1.03,-1.10,1.04)]
+    for j in range(len(line)-1):
+        a,b=V(line[j]),V(line[j+1])
+        q=[a+V((0,-.008,-.022)),b+V((0,-.008,-.022)),b+V((0,-.008,.023)),a+V((0,-.008,.023))]
+        C.face(q,6,r,(0,0,1.1),True,1)
     for k in (-1,1):
-        C.ell((k*.84,-.88,1.76),(.47,.50,.51),1,r,10,5)
-        C.ell((k*.84,-1.05,1.84),(.36,.31,.36),8,r,10,5)
-        C.ell((k*.84,-1.325,1.84),(.15,.075,.25),12,r,9,4)
-        C.ell((k*.91,-1.385,1.99),(.072,.036,.07),7,r,7,3,detail=True)
-        C.ell((k*1.06,-.03,1.46),(.22,.30,.28),4,r,9,4)
-        # Squatting rear thigh, tucked bent shin, toes at ground.
-        hind=C.bone(f"hind{k}",(k*.85,.55,1.0),(k*1.45,.94,.47),k*.9,(1,0,0),.28)
-        C.ell((k*1.04,.61,.70),(.66,.81,.53),1,hind,10,5,angle=k*.25)
-        C.tube([(k*1.38,1.03,.65),(k*1.56,.65,.30),(k*1.28,.10,.17)],[.31,.25,.12],0,hind,8)
-        C.ell((k*1.28,.09,.13),(.34,.46,.14),0,hind,9,4)
-        for j in range(3):
-            x=k*(1.10+j*.17)
-            C.tube([(k*1.28,.09,.12),(x,-.23,.10),(x+k*.05,-.35,.10)],[.07,.06,.05],11,hind,5)
-            C.ell((x+k*.05,-.36,.11),(.09,.10,.055),4,hind,6,3)
-        front=C.bone(f"fore{k}",(k*.85,-.57,1.1),(k*.95,-1.1,.20),-k*1.1,(1,0,0),.35)
-        C.tube([(k*.82,-.62,1.02),(k*1.0,-.65,.56),(k*.89,-1.26,.17)],[.20,.18,.105],0,front,7)
-        C.ell((k*.88,-1.32,.14),(.27,.32,.13),3,front,8,4)
-        for j in range(3):
-            x=k*(.69+j*.19)
-            C.tube([(k*.86,-1.32,.14),(x,-1.60,.08)],[.06,.05],11,front,5)
-            C.ell((x,-1.63,.08),(.09,.11,.055),4,front,6,3)
-    # Raised irregular toxic dorsal markings, not a reskinned rat.
-    for t,f in [(0.7,.65),(2.3,.65),(1.3,1.04),(3.3,.60),(5.3,.70),(4.0,.95)]:
-        c=V((0,.32,1.05))+V((1.26*math.cos(t)*math.cos(f),1.32*math.sin(t)*math.cos(f),.89*math.sin(f)))
-        C.ell(c,(.17,.20,.055),10,r,7,3,detail=True)
+        # Small nostrils, sitting on rounded muzzle.
+        C.ell((k*.26,-1.566,1.18),(.068,.033,.043),6,r,7,3,detail=True)
+        # Integrated eye dome: one closed surface of four bands,
+        # including amber iris and vertical dark pupil, no layered
+        # intersecting globes and no black shards across iris.
+        c=V((k*.76,-.85,1.69));n=normal((k*.17,-.97,.10))
+        u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
+        E=14;eye=[]
+        for depth,rx,rz in [(-.10,.30,.31),(.015,.423,.402),(.13,.365,.345),
+                            (.206,.277,.274),(.233,.117,.219),(.247,.033,.062)]:
+            q=[]
+            for j in range(E):
+                t=TAU*j/E
+                top=max(0,math.sin(t))
+                # Upper eyelid gently narrowed: confident expression.
+                q.append(c+n*depth+u*(rx*math.cos(t))+v*(rz*math.sin(t)-.026*top))
+            eye.append(q)
+        for i,col in enumerate((0,1,4,8,12)):
+            for j in range(E):
+                jj=(j+1)%E
+                C.face([eye[i][j],eye[i][jj],eye[i+1][jj],eye[i+1][j]],col,r,c,False,1)
+        C.face(eye[-1],12,r,c,False,1)
+        # One bright specular spot is painted as tiny no-line quad.
+        hi=c+n*.252-u*.045+v*.095
+        C.face([hi-u*.050-v*.045,hi+u*.034-v*.045,hi+u*.034+v*.045,hi-u*.050+v*.045],7,r,c,True,1)
+        # Poison gland: sculpted shallow swelling behind each eye,
+        # tucked into the shoulder and drawn without an inner outline.
+        C.ell((k*1.07,-.06,1.44),(.20,.33,.25),4,r,8,4,detail=True)
+    # All four feet are part of a single continuous mesh per limb.
+    # Each foot has a scalloped, rounded 3-toe web shape; the ankle
+    # ring is shared with the leg itself. No individual toe balls
+    # or intersecting finger tubes that generate black interior shards.
+    def leg(k,fore):
+        if fore:
+            bone=C.bone(f"fore{k}",(k*.80,-.52,1.06),(k*.89,-1.20,.20),-k*1.1,(1,0,0),.30)
+            centers=[(k*.81,-.54,1.03,.22,.22),(k*1.00,-.69,.71,.20,.18),
+                     (k*.88,-1.09,.34,.135,.135)]
+            x,y=k*.88,-1.20
+            fp=.94
+        else:
+            bone=C.bone(f"hind{k}",(k*.75,.65,.99),(k*1.36,.04,.20),k*.9,(1,0,0),.26)
+            centers=[(k*.78,.61,1.00,.31,.38),(k*1.19,.76,.82,.48,.57),
+                     (k*1.47,.84,.53,.32,.38),(k*1.43,.38,.29,.15,.19)]
+            x,y=k*1.28,.08
+            fp=1.04
+        # CCW natural web profile, 16 points from ankle heel
+        # around the three broad tip lobes and shallow web scallops.
+        outline=[(-.24,.24),(-.31,.10),(-.33,-.08),(-.39,-.22),
+                 (-.32,-.34),(-.23,-.38),(-.16,-.30),(-.08,-.43),
+                 (0,-.47),(.09,-.42),(.16,-.30),(.23,-.38),
+                 (.33,-.34),(.39,-.22),(.33,-.08),(.28,.10),(.24,.24)]
+        foot=[];bottom=[];ankle=[]
+        for xx,yy in outline:
+            d=normal((xx,yy,0))
+            foot.append(V((x+xx*fp,y+yy*fp,.145+.02*max(0,yy))))
+            bottom.append(V((x+xx*fp*.95,y+yy*fp*.95,.045)))
+            ankle.append(V((x+d[0]*.13,y+d[1]*.13,.225)))
+        # The last tube ring is exactly the inner top foot ring.
+        coords=[]
+        for cx,cy,cz,rx,ry in centers:
+            coords.append([V((cx+normal((xx,yy,0))[0]*rx,cy+normal((xx,yy,0))[1]*ry,cz))for xx,yy in outline])
+        coords.append(ankle)
+        M=len(outline)
+        C.face(coords[0],0,bone,(centers[0][0],centers[0][1],centers[0][2]-.2))
+        for i in range(len(coords)-1):
+            ce=(np.mean(coords[i],axis=0)+np.mean(coords[i+1],axis=0))*.5
+            for j in range(M):
+                jj=(j+1)%M
+                col=1 if (not fore and i<=1 and outline[j][1]>.0) else 0
+                C.face([coords[i][j],coords[i][jj],coords[i+1][jj],coords[i+1][j]],col,bone,ce)
+        ce=V((x,y,.10))
+        for j in range(M):
+            jj=(j+1)%M
+            tip=(outline[j][1]+outline[jj][1])*.5<-.27
+            C.face([ankle[j],ankle[jj],foot[jj],foot[j]],4 if tip else 3,bone,ce)
+            C.face([foot[j],foot[jj],bottom[jj],bottom[j]],4 if tip else 11,bone,ce)
+        C.face(bottom[::-1],3,bone,ce)
+    for k in (-1,1):leg(k,False);leg(k,True)
     return C
 
 def centipede():

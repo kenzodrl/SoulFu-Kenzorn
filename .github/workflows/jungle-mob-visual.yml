@@ -1,7 +1,7 @@
-name: Jungle five native monster design previews
+name: Jungle poison frog refined visual preview
 on:
   push:
-    branches: ['preview/jungle-native-mob-concepts']
+    branches: ['preview/jungle-poison-frog-refined']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,22 +23,18 @@ jobs:
         run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
       - name: Validate native DDD geometry, rigs and texture hashes
         run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jungle-models.py ../jungle-build/source-tree/datafile.sdf
-      - name: Render five new models from actual SoulFu engine
+      - name: Render refined poison frog from actual SoulFu engine
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
           source=../jungle-build/source-tree/datafile.sdf
           mkdir -p jungle-results
-          for pair in JGFROG:JGFROGT JGCENTI:JGCENTT JGJAGUAR:JGJAGUT JGPLANT:JGPLANTT JGGOLEM:JGGOLEMT; do
-            name="${pair%:*}"; texture="${pair#*:}"
-            python tools/asset-pipeline/sfassets.py preview "$name" jungle-results --source "$source" --size 768 --texture "$texture" --texture "$texture" > "jungle-results/$name.json"
-          done
-          PYTHONPATH=tools/asset-pipeline python qa/jungle/render-jungle-scale.py "$source" jungle-results "$SFPIPE_PREVIEW"
+          python tools/asset-pipeline/sfassets.py preview JGFROG jungle-results --source "$source" --size 768 --texture JGFROGT --texture JGFROGT > jungle-results/JGFROG.json
       - name: Archive native designs only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-native-mob-concepts
+          name: jungle-poison-frog-refined
           path: |
             jungle-results/*.png
             jungle-results/*.json

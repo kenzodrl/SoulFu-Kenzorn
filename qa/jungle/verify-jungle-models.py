@@ -8,24 +8,24 @@ expected=[
   {
     "model": "JGFROG.DDD",
     "texture": "JGFROGT.JPG",
-    "v": 1108,
-    "tri": 2000,
+    "v": 874,
+    "tri": 1648,
     "bones": 5,
     "frames": 19,
     "bounds": [
       [
-        -1.808,
-        -1.64,
-        -0.01
+        -1.781,
+        -1.47,
+        0.045
       ],
       [
-        1.808,
-        1.712,
-        2.27
+        1.781,
+        1.642,
+        2.056
       ]
     ],
-    "sha256": "19edddb9518729fac29d54d6e86a107aec2265e2beae3c564cf3c8ccac9a821a",
-    "texture_sha256": "b695099247c8251b0a0ad23b88ff816a655aa8461cdb6ebcbdfe375e1e555d0d"
+    "sha256": "88c63e5e385181d15b0ebc6395f6a6c3131d898fe87e148515cd5a683d797fe5",
+    "texture_sha256": "36b1411652941a2000fe8714ea64e9b51db56de618be9b7dd2752ccd441450ac"
   },
   {
     "model": "JGCENTI.DDD",
