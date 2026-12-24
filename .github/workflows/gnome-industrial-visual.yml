@@ -1,7 +1,7 @@
-name: Gnome organic water channel native visual only
+name: Gnome residents native visual only
 on:
   push:
-    branches: ['preview/town-gnome-industrial-channel']
+    branches: ['preview/town-gnome-industrial-residents']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../industrial-build/source-tree/sfpreview)"
           mkdir -p industrial-results
-          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera channel=92,93,48,32,64,1 --camera channelplan=42,76,86,41,68,0 --camera junction=76,32,47,31,60,1 --camera channelbank=12,94,25,40,66,1 --camera trackplan=0,-10,232,0,0,5 --camera overview=125,90,95,0,0,8 > industrial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 16 --size 1152 --camera resident01=19.17,19.09,12.48,11.17,16.23,9.93 --camera resident02=26.43,-1.39,12.48,18.95,-5.41,9.93 --camera resident03=31.73,-19.24,12.48,23.35,-20.62,9.93 --camera resident04=-31.43,-0.36,7.17,-39.43,-3.22,4.62 --camera resident05=4.75,15.05,7.17,-2.74,11.02,4.62 --camera resident06=-24.08,-21.22,7.17,-32.47,-22.61,4.62 --camera resident07=8.08,-19.94,7.17,10.94,-27.95,4.62 --camera resident08=93.76,10.07,6.47,85.35,8.8,3.92 --camera resident09=9.58,76.99,8.57,11.1,85.35,6.02 --camera resident10=-71.06,31.16,6.47,-78.35,35.53,3.92 --camera resident11=-2.88,-94.31,6.47,-4.15,-85.91,3.92 --camera terrace=41,7,18,17,-2,10 --camera street=-1,-16,19,-20,-8,5 --camera overview=125,90,95,0,0,8 > industrial-results/details.json
       - name: Archive native screenshots and state only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gnome-industrial-channel-native
+          name: gnome-industrial-residents-native
           path: |
             industrial-results/*.png
             industrial-results/*.state

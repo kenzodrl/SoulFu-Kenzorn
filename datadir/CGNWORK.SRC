@@ -4,21 +4,181 @@
 #define page self.stat01l
 #define after self.stat06l
 
+// Existing SRF residents occupy native object records 9..19. The engine
+// assigns the record number after Spawn(), so use a role fallback only until
+// the first native AI tick. This avoids changing any SRF record or routine.
+int Profile(int self)
+  int id, role
+  id = FileReadByte(self, 249)
+  if(id >= 9 && id <= 19)
+    return id-9
+  role = FileReadByte(self, 223)
+  if(role <= 4)
+    return role+3
+  return role-5
+
+int Face(int self, int head, int beard, int hair, int skin, int style, int tint)
+  // Native player head, ear and hair meshes on the unchanged small Gnome rig.
+  ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD1.RDY")
+  if(head == 0)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD0.RDY")
+  if(head == 3)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD3.RDY")
+  if(head == 5)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD5.RDY")
+  if(head == 8)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD8.RDY")
+  ModelAssign(self+MODEL_HEAD_TEX0, skin)
+  ModelAssign(self+MODEL_HEAD_TEX1, hair)
+  ModelAssign(self+MODEL_HEAD_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX3, "FILE:HAIRSHIN.RGB")
+  ModelAssign(self+MODEL_HEAD_COLOR, tint)
+
+  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS0.RDY")
+  if(beard == 1)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS1.RDY")
+  if(beard == 2)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS2.RDY")
+  if(beard == 3)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS3.RDY")
+  if(beard == 4)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS4.RDY")
+  if(beard == 5)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS5.RDY")
+  if(beard == 6)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS6.RDY")
+  if(beard == 9)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS9.RDY")
+  ModelAssign(self+MODEL_MOUTH_TEX0, skin)
+  ModelAssign(self+MODEL_MOUTH_TEX1, hair)
+  ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_MOUTH_TEX3, "FILE:HAIRSHIN.RGB")
+  ModelAssign(self+MODEL_MOUTH_COLOR, tint)
+  if(beard == 0)
+    ModelAssign(self+MODEL_MOUTH_TEX1, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX3, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_COLOR, WHITE)
+  if(beard == 5 || beard == 6)
+    ModelAssign(self+MODEL_MOUTH_TEX1, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX3, "FILE:=FACE0.RGB")
+
+  // Hatless residents keep their hair; bun, ponytail and side buns use the
+  // native secondary hair slot. Their colors match the face and eyebrows.
+  ModelAssign(self+MODEL_HAIR_FILE, NULL)
+  if(style)
+    if(style == 1)
+      ModelAssign(self+MODEL_HAIR_FILE, "FILE:PLRHAIR0.RDY")
+    if(style == 2)
+      ModelAssign(self+MODEL_HAIR_FILE, "FILE:PLRHAIR1.RDY")
+    if(style == 3)
+      ModelAssign(self+MODEL_HAIR_FILE, "FILE:PLRHAIR3.RDY")
+    ModelAssign(self+MODEL_HAIR_TEX0, "FILE:DBRONZE.RGB")
+    ModelAssign(self+MODEL_HAIR_TEX1, hair)
+    ModelAssign(self+MODEL_HAIR_TEX2, "FILE:DBLACK.RGB")
+    ModelAssign(self+MODEL_HAIR_TEX3, "FILE:HAIRSHIN.RGB")
+    ModelAssign(self+MODEL_HAIR_COLOR, tint)
+  return TRUE
+
+int Clothes(int self, int shirt, int fabric, int accent, int skin, int pants, int plump, int apron)
+  // Same native clothing UVs, textures and bones, with industrial colorways.
+  ModelAssign(self+MODEL_CHEST_FILE, "FILE:PLRTUNI0.RDY")
+  if(plump)
+    // A room-local rounded-torso and expanded waist, not a scaled whole
+    // skeleton: head, hands, feet and original animations stay aligned.
+    ModelAssign(self+MODEL_CHEST_FILE, "FILE:GNPTUNI.RDY")
+  ModelAssign(self+MODEL_CHEST_TEX0, fabric)
+  ModelAssign(self+MODEL_CHEST_TEX1, accent)
+  ModelAssign(self+MODEL_CHEST_TEX2, skin)
+  ModelAssign(self+MODEL_CHEST_TEX3, "FILE:SHADTUN0.RGB")
+  ModelAssign(self+MODEL_CHEST_COLOR, WHITE)
+  ModelAssign(self+MODEL_ARMS_FILE, "FILE:PLRARMS5.RDY")
+  ModelAssign(self+MODEL_ARMS_TEX0, skin)
+  ModelAssign(self+MODEL_ARMS_TEX1, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_ARMS_TEX2, fabric)
+  ModelAssign(self+MODEL_ARMS_TEX3, "FILE:=ARMOR.RGB")
+  ModelAssign(self+MODEL_ARMS_COLOR, WHITE)
+  if(shirt == 1)
+    ModelAssign(self+MODEL_CHEST_FILE, "FILE:PLRTUNI1.RDY")
+    ModelAssign(self+MODEL_CHEST_TEX1, skin)
+    ModelAssign(self+MODEL_CHEST_TEX2, "FILE:SHADTUN1.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX3, "FILE:=ARMOR.RGB")
+    ModelAssign(self+MODEL_ARMS_FILE, "FILE:PLRARMS0.RDY")
+    ModelAssign(self+MODEL_ARMS_TEX1, fabric)
+    ModelAssign(self+MODEL_ARMS_TEX2, accent)
+  if(shirt == 2)
+    ModelAssign(self+MODEL_CHEST_FILE, "FILE:PLRTUNI2.RDY")
+    ModelAssign(self+MODEL_CHEST_TEX1, skin)
+    ModelAssign(self+MODEL_CHEST_TEX2, "FILE:=ARMOR.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX3, "FILE:SHADTUN2.RGB")
+    ModelAssign(self+MODEL_ARMS_FILE, "FILE:PLRARMS6.RDY")
+    ModelAssign(self+MODEL_ARMS_TEX1, "FILE:=ARMOR.RGB")
+    ModelAssign(self+MODEL_ARMS_TEX2, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_ARMS_TEX3, "FILE:WHITE.RGB")
+
+  ModelAssign(self+MODEL_LEGS_FILE, "FILE:PLRLEGS0.RDY")
+  if(plump)
+    ModelAssign(self+MODEL_LEGS_FILE, "FILE:GNPLEGS.RDY")
+  ModelAssign(self+MODEL_LEGS_TEX0, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_LEGS_TEX1, pants)
+  ModelAssign(self+MODEL_LEGS_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_LEGS_TEX3, "FILE:SHADLEG0.RGB")
+  ModelAssign(self+MODEL_LEGS_COLOR, WHITE)
+  if(apron)
+    ModelAssign(self+MODEL_PADS_FILE, "FILE:KZAPRON.RDY")
+    ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZAPRON.RGB")
+    ModelAssign(self+MODEL_PADS_COLOR, WHITE)
+  return TRUE
+
+int Helmet(int self, int hat, int rivets, int metal, int light)
+  if(hat == 0)
+    return TRUE
+  if(hat == 1)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZMAGNET.RDY")
+  if(hat == 2)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZDOWSER.RDY")
+  if(hat == 3)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZMONO.RDY")
+  if(hat == 4)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZSMITH.RDY")
+  if(hat == 5)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZGUARD.RDY")
+  if(hat == 6)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZCROWN.RDY")
+  ModelAssign(self+MODEL_HAIR_TEX0, metal)
+  ModelAssign(self+MODEL_HAIR_TEX1, rivets)
+  ModelAssign(self+MODEL_HAIR_TEX2, "FILE:DBRONZE.RGB")
+  ModelAssign(self+MODEL_HAIR_TEX3, light)
+  ModelAssign(self+MODEL_HAIR_COLOR, WHITE)
+  return TRUE
+
+int ToolProp(int self, int tool)
+  // Purely cosmetic: no new item ids, skills, damages or AI actions.
+  if(tool == 1)
+    ModelAssign(self+MODEL_RIGHT_FILE, "FILE:HAMMER.RDY")
+    ModelAssign(self+MODEL_RIGHT_TEX0, "FILE:STEEL.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX1, "FILE:=HAMMER.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX2, "FILE:LITESWIP.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX3, "FILE:SHADSWRD.RGB")
+    ModelAssign(self+MODEL_RIGHT_COLOR, WHITE)
+  if(tool == 2)
+    ModelAssign(self+MODEL_RIGHT_FILE, "FILE:PICK.RDY")
+    ModelAssign(self+MODEL_RIGHT_TEX0, "FILE:STEEL.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX1, "FILE:=PICK.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX2, "FILE:LITESWIP.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX3, "FILE:STEEL.RGB")
+    ModelAssign(self+MODEL_RIGHT_COLOR, WHITE)
+  return TRUE
+
 int ModelSetup()
-  int self, role, hat, fabric
+  int self, role, look, skin, hair, tint, head, beard, style, hat, fabric, accent, pants, shirt, plump, apron, tool, rivets, metal, light
   self = FindSelf()
   role = FileReadByte(self, 223)
+  look = Profile(self)
   self.class = CLASS_GNOME
   self.eqcol01 = (role<<4) | (2+role)
   self.eqcol23 = 86
-  if(role == 1)
-    self.eqcol23 = 36
-  if(role == 2)
-    self.eqcol23 = 151
-  if(role == 3)
-    self.eqcol23 = 116
-  if(role == 4)
-    self.eqcol23 = 53
   self.eqleft = ITEM_NONE
   self.eqright = ITEM_NONE
   self.eqhelm = ITEM_NONE
@@ -27,45 +187,148 @@ int ModelSetup()
   if(role == 1)
     self.eqright = ITEM_HAMMER
   CPLAYER.ModelSetup()
-  // Keep the native small Gnome rig, but give the craftspeople coordinated
-  // practical clothes instead of randomly bright player-colour combinations.
-  fabric = "FILE:DBRONZE.RGB"
-  if(role == 3)
+
+  // Each of the eleven existing residents has a curated visual identity.
+  // All skin and hair color overrides are LOCAL to this resident script.
+  skin = "FILE:FLESH.RGB"
+  hair = "FILE:HAIR1.RGB"
+  tint = 11369558
+  head = 1
+  beard = 1
+  style = 0
+  hat = 0
+  fabric = "FILE:DCYAN.RGB"
+  accent = "FILE:DBRONZE.RGB"
+  pants = "FILE:DSTEEL.RGB"
+  shirt = 0
+  plump = FALSE
+  apron = FALSE
+  tool = 0
+  rivets = "FILE:GOLD.RGB"
+  metal = "FILE:DSTEEL.RGB"
+  light = "FILE:NCYAN.RGB"
+
+  // Upper gearwright: unmistakably round, chestnut hair and full beard.
+  if(look == 0)
+    plump = TRUE
+    tint = 10657009
+    hair = "FILE:HAIR0.RGB"
+    fabric = "FILE:DCYAN.RGB"
+    accent = "FILE:BRONZE.RGB"
+  // Upper pipe fitter: dark complexion, copper mustache, magnet cap.
+  if(look == 1)
+    skin = "FILE:DFLESH.RGB"
+    tint = 10177853
+    beard = 3
+    hat = 1
+    fabric = "FILE:DRED.RGB"
+    accent = "FILE:DGOLD.RGB"
+    shirt = 1
+    light = "FILE:NYELLOW.RGB"
+  // Upper machinist: uncovered scruffy ginger hair, violet work shirt.
+  if(look == 2)
+    tint = 12868938
+    head = 3
+    beard = 5
+    hair = "FILE:HAIR2.RGB"
+    fabric = "FILE:DPURPLE.RGB"
+    accent = "FILE:DSTEEL.RGB"
+    shirt = 1
+  // Provisioner: braided side buns and golden-green utilitarian outfit.
+  if(look == 3)
+    skin = "FILE:TFLESH.RGB"
+    tint = 14721380
+    head = 8
+    beard = 0
+    style = 3
+    hair = "FILE:HAIR2.RGB"
+    fabric = "FILE:DGREEN.RGB"
+    accent = "FILE:DYELLOW.RGB"
+    pants = "FILE:DBRONZE.RGB"
+    shirt = 1
+  // Inventor: black slim mustache, bronze welding cap, native hammer/apron.
+  if(look == 4)
+    tint = 3940368
+    beard = 6
+    hat = 4
+    fabric = "FILE:DORANGE.RGB"
+    accent = "FILE:DBLUE.RGB"
+    pants = "FILE:DBRONZE.RGB"
+    apron = TRUE
+    light = "FILE:NYELLOW.RGB"
+  // Armorer: shorter-looking rounded belly, broad red beard, guard hat.
+  if(look == 5)
+    skin = "FILE:TFLESH.RGB"
+    tint = 13396540
+    plump = TRUE
+    beard = 1
+    hat = 5
     fabric = "FILE:DBLUE.RGB"
-  if(role == 2)
-    fabric = "FILE:DSTEEL.RGB"
-  ModelAssign(self+MODEL_CHEST_TEX0, fabric)
-  ModelAssign(self+MODEL_CHEST_TEX1, "FILE:DBLACK.RGB")
-  ModelAssign(self+MODEL_CHEST_COLOR, WHITE)
-  ModelAssign(self+MODEL_ARMS_TEX2, fabric)
-  ModelAssign(self+MODEL_ARMS_COLOR, 11315078)
-  ModelAssign(self+MODEL_LEGS_TEX1, "FILE:DBRONZE.RGB")
-  ModelAssign(self+MODEL_LEGS_TEX2, "FILE:DBLACK.RGB")
-  if(role == 1 || role == 4)
-    ModelAssign(self+MODEL_PADS_FILE, "FILE:KZAPRON.RDY")
-    ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZAPRON.RGB")
-    ModelAssign(self+MODEL_PADS_COLOR, WHITE)
-  hat = "FILE:KZMAGNET.RDY"
-  if(role == 1)
-    hat = "FILE:KZSMITH.RDY"
-  if(role == 2)
-    hat = "FILE:KZGUARD.RDY"
-  if(role == 3)
-    hat = "FILE:KZDOWSER.RDY"
-  if(role == 4)
-    hat = "FILE:KZMONO.RDY"
-  if(role == 5)
-    hat = "FILE:KZSMITH.RDY"
-  if(role == 6)
-    hat = "FILE:KZDOWSER.RDY"
-  if(role == 7)
-    hat = "FILE:KZMONO.RDY"
-  ModelAssign(self+MODEL_HAIR_FILE, hat)
-  ModelAssign(self+MODEL_HAIR_TEX0, "FILE:DSTEEL.RGB")
-  ModelAssign(self+MODEL_HAIR_TEX1, "FILE:GOLD.RGB")
-  ModelAssign(self+MODEL_HAIR_TEX2, "FILE:DBRONZE.RGB")
-  ModelAssign(self+MODEL_HAIR_TEX3, "FILE:NCYAN.RGB")
-  ModelAssign(self+MODEL_HAIR_COLOR, WHITE)
+    accent = "FILE:DSTEEL.RGB"
+    light = "FILE:NBLUE.RGB"
+    metal = "FILE:STEEL.RGB"
+  // Artificer: long dark plum ponytail, deep blue-violet collar, no hat.
+  if(look == 6)
+    skin = "FILE:DFLESH.RGB"
+    tint = 6821504
+    head = 8
+    beard = 0
+    style = 2
+    fabric = "FILE:DPURPLE.RGB"
+    accent = "FILE:DSTEEL.RGB"
+    shirt = 1
+  // Outer gearwright: silver hair and sideburns, steel smith cap & tool.
+  if(look == 7)
+    tint = 14540253
+    beard = 9
+    hat = 4
+    fabric = "FILE:DGREEN.RGB"
+    accent = "FILE:DBRONZE.RGB"
+    apron = TRUE
+    tool = 1
+    rivets = "FILE:STEEL.RGB"
+    light = "FILE:NGREEN.RGB"
+  // Outer pipe fitter: bald crown, curly moustache, red-brown open vest.
+  if(look == 8)
+    skin = "FILE:TFLESH.RGB"
+    tint = 6243387
+    head = 0
+    beard = 4
+    shirt = 2
+    fabric = "FILE:DRED.RGB"
+    accent = "FILE:DBRONZE.RGB"
+    pants = "FILE:DGREEN.RGB"
+    tool = 2
+  // Outer machinist: white politician's whiskers and a copper crown rig.
+  if(look == 9)
+    skin = "FILE:DFLESH.RGB"
+    tint = 15921906
+    head = 1
+    beard = 2
+    hat = 6
+    fabric = "FILE:DYELLOW.RGB"
+    accent = "FILE:DSTEEL.RGB"
+    shirt = 1
+    rivets = "FILE:BRONZE.RGB"
+    light = "FILE:NGREEN.RGB"
+  // Pit mechanic: dark ginger sideburns, monocle rig and practical apron.
+  if(look == 10)
+    skin = "FILE:TFLESH.RGB"
+    tint = 9065245
+    head = 3
+    beard = 9
+    hat = 3
+    fabric = "FILE:DBLUE.RGB"
+    accent = "FILE:DBRONZE.RGB"
+    apron = TRUE
+    tool = 1
+    rivets = "FILE:STEEL.RGB"
+    light = "FILE:NCYAN.RGB"
+
+  Face(self, head, beard, hair, skin, style, tint)
+  Clothes(self, shirt, fabric, accent, skin, pants, plump, apron)
+  Helmet(self, hat, rivets, metal, light)
+  ToolProp(self, tool)
   return TRUE
 
 int Spawn()
@@ -82,6 +345,10 @@ int AIScript()
   int self, role, step
   self = FindSelf()
   role = FileReadByte(self, 223)
+  // First AI tick: the room has now assigned our persistent SRF record.
+  // Only appearance is refreshed; all original routine steps stay unchanged.
+  if(!self.aimode)
+    ModelSetup()
   KZNPC.Home(self)
   step = self.aistate
   // Mechanics inspect their equipment, approach a bench and step aside.

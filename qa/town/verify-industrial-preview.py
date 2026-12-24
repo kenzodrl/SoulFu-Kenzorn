@@ -23,3 +23,25 @@ assert not any(any(w in o.name for w in ('CRATE','CHEST','BARREL')) for o in obj
 for name in ['GNROCK','GNSTONE','GNFLOOR','GNIRON','GNROOF','GNDECK','GNGLOW','GNTOOLS','GNSIGNS','GNDOOR','GNPAINT']:
     assert data.read(name+'.JPG')[:2]==b'\xff\xd8',name
 print('PASS visual native mesh, native bounds, original race/shops/exit and room-local industrial assets')
+
+# Native stocky variants must differ ONLY in existing vertex X/Y values.
+# No changed joints, skin binds, textures, faces, animation frames, or
+# shared player/SRF asset modifications. The derived clothing remains
+# a playable-rig model, rather than an unrelated static prop.
+from sfpipe import ddd
+for old,new,min_width in [('PLRTUNI0','GNPTUNI',1.35),('PLRLEGS0','GNPLEGS',1.30)]:
+    a,b=data.read(old+'.DDD'),data.read(new+'.DDD')
+    m,n=ddd.decode(a,old),ddd.decode(b,new)
+    ddd.check(n,new,known=m)
+    assert len(a)==len(b) and len(m.shapes)==len(n.shapes)==1
+    start=20 if not m.link else 28
+    permitted={i for vert in range(len(m.shapes[0].verts)) for i in range(start+9*vert,start+9*vert+4)}
+    assert all(i in permitted or x==y for i,(x,y) in enumerate(zip(a,b)))
+    if old=='PLRTUNI0':
+        assert np.ptp(n.shapes[0].verts[:,0])>np.ptp(m.shapes[0].verts[:,0])*min_width
+    else:
+        mask=m.shapes[0].verts[:,2]*m.unit>-.8
+        assert np.ptp(n.shapes[0].verts[mask,0])>np.ptp(m.shapes[0].verts[mask,0])*min_width
+    assert n.shapes[0].triangles==m.shapes[0].triangles
+assert data.read('CGNWORK.RUN')
+print('PASS two room-local plump clothing meshes: vertex-only, shared native rig/UV/animation unchanged')

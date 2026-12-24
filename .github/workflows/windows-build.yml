@@ -18,7 +18,7 @@ on:
         options: [MotionOnly, ProgressionOnly, ClassFocusOnly, GnomeFocusOnly, PriestFocusOnly, PriestBalanceOnly, DruidFocusOnly, ItemFocusOnly, EndgameOnly]
         default: MotionOnly
   push:
-    branches: [city/consolidated-town, 'preview/**', '!preview/town-gnome-industrial', '!preview/town-gnome-industrial-massing', '!preview/town-gnome-industrial-track', '!preview/town-gnome-industrial-life', '!preview/town-gnome-industrial-outskirts', '!preview/town-gnome-industrial-grid', '!preview/town-gnome-industrial-arrival', '!preview/town-gnome-industrial-channel']
+    branches: [city/consolidated-town, 'preview/**', '!preview/town-gnome-industrial', '!preview/town-gnome-industrial-massing', '!preview/town-gnome-industrial-track', '!preview/town-gnome-industrial-life', '!preview/town-gnome-industrial-outskirts', '!preview/town-gnome-industrial-grid', '!preview/town-gnome-industrial-arrival', '!preview/town-gnome-industrial-channel', '!preview/town-gnome-industrial-residents']
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     branches: [main]
