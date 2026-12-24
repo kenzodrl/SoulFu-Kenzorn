@@ -20,6 +20,9 @@ jobs:
       - name: Checkout project configuration
         uses: actions/checkout@v4
 
+      - name: Verify room triangle adjacency against legacy behavior
+        run: gcc -O0 -Wall -Wextra -Werror qa/town/room-neighbors.c -o /tmp/kz-room-neighbors && /tmp/kz-room-neighbors
+
       - name: Stage checked-in canonical game sources
         run: python3 build/stage.py source-tree
 

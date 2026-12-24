@@ -24,6 +24,8 @@
 #define EXTERIOR_VERTEX             0
 #define EXTERIOR_TEX_VERTEX         1
 #define EXTERIOR_TRIANGLE           2
+#include "kz_room_neighbors.h"
+
 unsigned short global_num_vertex = 0;
 unsigned short global_num_tex_vertex = 0;
 unsigned short global_num_triangle = 0;
@@ -2533,45 +2535,54 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
 
-    // Fill in the neighbor information for each triangle...
-    read = triangle_data;
-    repeat(i, global_num_triangle)
+    // Index vertex occurrences instead of comparing every triangle pair.
+    // Preserve the exact neighbor order and eight-neighbor cap of the old pass.
+    unsigned int adjacency_started = SDL_GetTicks();
+    if(!kz_room_fill_neighbors(triangle_data, global_num_triangle))
     {
-        vertex[0] = *((unsigned short*) (read+18));
-        vertex[1] = *((unsigned short*) (read+20));
-        vertex[2] = *((unsigned short*) (read+22));
-        repeat(j, i)
+        log_message("ERROR: Room adjacency scratch allocation failed; using legacy pass");
+        // Fill in the neighbor information for each triangle...
+        read = triangle_data;
+        repeat(i, global_num_triangle)
         {
-            match = 0;
-            repeat(m, 3)
+            vertex[0] = *((unsigned short*) (read+18));
+            vertex[1] = *((unsigned short*) (read+20));
+            vertex[2] = *((unsigned short*) (read+22));
+            repeat(j, i)
             {
-                if(*((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[0] || *((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[1] || *((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[2])
+                match = 0;
+                repeat(m, 3)
                 {
-                    match++;
+                    if(*((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[0] || *((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[1] || *((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[2])
+                    {
+                        match++;
+                    }
+                }
+                if(match > 1)
+                {
+                    // Triangles are neighbors...
+                    // Record in the lower indexed, if possible...
+                    if(*((unsigned short*) (triangle_data+(j<<5))) < 8)
+                    {
+                        m = *((unsigned short*) (triangle_data+(j<<5)));
+                        *((unsigned short*) (triangle_data+(j<<5)+2+(m<<1))) = i;
+                        *((unsigned short*) (triangle_data+(j<<5))) += 1;
+                    }
+                    // Record in the current, if possible...
+                    if(*((unsigned short*) (triangle_data+(i<<5))) < 8)
+                    {
+                        m = *((unsigned short*) (triangle_data+(i<<5)));
+                        *((unsigned short*) (triangle_data+(i<<5)+2+(m<<1))) = j;
+                        *((unsigned short*) (triangle_data+(i<<5))) += 1;
+                    }
                 }
             }
-            if(match > 1)
-            {
-                // Triangles are neighbors...
-                // Record in the lower indexed, if possible...
-                if(*((unsigned short*) (triangle_data+(j<<5))) < 8)
-                {
-                    m = *((unsigned short*) (triangle_data+(j<<5)));
-                    *((unsigned short*) (triangle_data+(j<<5)+2+(m<<1))) = i;
-                    *((unsigned short*) (triangle_data+(j<<5))) += 1;
-                }
-                // Record in the current, if possible...
-                if(*((unsigned short*) (triangle_data+(i<<5))) < 8)
-                {
-                    m = *((unsigned short*) (triangle_data+(i<<5)));
-                    *((unsigned short*) (triangle_data+(i<<5)+2+(m<<1))) = j;
-                    *((unsigned short*) (triangle_data+(i<<5))) += 1;
-                }
-            }
+            read+=32;
         }
-        read+=32;
     }
-
+    if(global_num_triangle >= 10000)
+        log_message("INFO: Room adjacency: %u triangles in %u ms",
+                    (unsigned int)global_num_triangle, SDL_GetTicks()-adjacency_started);
 
 
     // Now let's find all of the vertex (and tex vertex) normals, by accumulating the normals
