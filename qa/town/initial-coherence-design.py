@@ -133,6 +133,14 @@ def polish(room,srf):
                 B.quad(25,[G(-13.45,y0,19.79),G(13.45,y0,19.79),
                            G(13.45,y1,19.79),G(-13.45,y1,19.79)],
                        [(0,0),(2.69,0),(2.69,.039),(0,.039)],double=True)
+            # Ray tracing the actual visible green rectangle showed an
+            # aperture BELOW the original far castle front at local
+            # outward y=24: the wall begins at z=0, but background
+            # terrain behind it lies below grade. Continue its exact
+            # native masonry and UV scale down to its buried foundation.
+            B.quad(25,[G(16.,24.,-3.0),G(-16.,24.,-3.0),
+                       G(-16.,24.,0.0),G(16.,24.,0.0)],
+                   [(0.,-.3),(3.2,-.3),(3.2,0.),(0.,0.)],double=True)
         if gate==3:
             # The existing decorative arena portcullis at outward 7.8
             # has visible sky slits beside its jambs. Fill only sides
