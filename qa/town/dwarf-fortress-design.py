@@ -535,8 +535,22 @@ def design(room,srf):
         p=[F.P(x,-d,z) for x,d,z in pts]
         uv=[(x/scale+.05*z/scale,z/scale) for x,d,z in pts]
         for i in range(1,len(p)-1):
-            B.tri(slot,[p[0],p[i],p[i+1]],[uv[0],uv[i],uv[i+1]])
-            B.tri(slot,[p[0],p[i+1],p[i]],[uv[0],uv[i+1],uv[i]])
+            ids=(0,i,i+1)
+            if slot==HEWN:
+                # Native room has flat lighting. Encode sculptural
+                # facets in four tonal bands of the same hewn stone,
+                # so the volumetric relief is legible without paint.
+                a,b,c=(np.asarray(pts[j],float)for j in ids)
+                n=np.cross(b-a,c-a);normal=np.linalg.norm(n)
+                if normal>1e-6:n/=normal
+                if n[1]<0:n=-n
+                v=float(np.dot(n,np.array((-.45,.55,.70))))
+                band=max(0,min(3,int((v+.5)*2.65)))
+                vv=(band+.50)/4.
+                us=[(.1+((pts[j][0]/scale+.08*pts[j][2]/scale)% .78),vv+.016*((pts[j][2]/scale)%1.)) for j in ids]
+            else:us=[uv[j]for j in ids]
+            B.tri(slot,[p[j]for j in ids],us)
+            B.tri(slot,[p[j]for j in ids[::-1]],us[::-1])
     # Outer dry floor overlay (native triangles 0..48) is deliberately
     # below the rail - native collision/rail/moat triangles untouched.
     # No box-shaped flooring or masonry skirt.
@@ -631,15 +645,29 @@ def design(room,srf):
         f=D*.95
         # Rough lower pedestal blends straight into the rock and floor.
         rock_mass(F,x,0,w*1.08,h*.52,D,variant)
+        ellipsoid(F,x,.05,w*.70,h*.36,D*.87,f*.79,14.,HEWN,8,variant*.15)
         ellipsoid(F,x,h*.21,w,h*.39,D*.72,f*.88,14.,HEWN,9,variant*.11)
         # Skull and thick flanks visibly project out of the cavern.
         ellipsoid(F,x,h*.54,w*.67,h*.38,D*.76,f,14.,HEWN,10,variant*.18)
         # Tapered carved great beard. Four irregular rock-cut ridges
         # are rounded solid facets with their backs attached.
-        for k in range(3):
-            off=(k-1.0)*w*.16
-            hh=h*(.30+.035*(1.5-abs(k-1.5)))
-            ellipsoid(F,x+off,h*.37+abs(k-1.5)*h*.04,w*.28,hh,D*.48,f*1.04,11.,HEWN,7,(variant+k)*.13)
+        # A continuous long pointed beard, with chunky angular
+        # stone strands. The carved ridge tapers into the chest.
+        beard=[(x-w*.32,f*.83,h*.66),(x-w*.28,f*.89,h*.44),
+               (x-w*.12,f*.94,h*.30),(x,f*.95,h*.24),
+               (x+w*.12,f*.94,h*.30),(x+w*.28,f*.89,h*.44),
+               (x+w*.32,f*.83,h*.66)]
+        ridge=(x,f*1.06,h*.49)
+        for j in range(len(beard)-1):naturalface(F,[beard[j],beard[j+1],ridge],HEWN,12.)
+        for k in (-1,0,1):
+            off=k*w*.15
+            zz=h*(.31+.05*abs(k))
+            # Each of three visible beard ridges has a solid angular
+            # crest and carved sloped sides, not a painted stripe.
+            facial_wedge(F,x+off,zz,w*.13,h*(.29-.03*abs(k)),f*1.10,k,HEWN)
+        for k in (-1,1):
+            q=[(x,f*1.08,h*.62),(x+k*w*.24,f*.91,h*.56),(x+k*w*.30,f*.82,h*.60)]
+            naturalface(F,q,HEWN,13.)
         for k in (-1,1):
             facial_wedge(F,x+k*w*.17,h*.677,w*.20,h*.052,f*.98,0,CUT)
             facial_wedge(F,x+k*w*.17,h*.72,w*.26,h*.065,f*1.04,k,HEWN)
@@ -763,7 +791,11 @@ def materials():
     t["DWFROCK.JPG"]=tint("MPWL08D.JPG",(23,22,21),(153,143,126),(80,78,75))
     t["DWFGRND.JPG"]=tint("MPFL03A.JPG",(28,25,23),(139,126,108),(77,69,58))
     hewn=ImageOps.grayscale(img("MPWL08D.JPG")).filter(ImageFilter.GaussianBlur(5))
-    t["DWFHEWN.JPG"]=jpg(ImageOps.colorize(hewn,(51,48,45),(148,139,124),(103,96,88),midpoint=118))
+    base=ImageOps.colorize(hewn,(42,40,37),(144,136,124),(91,87,79),midpoint=118).resize((256,64),Image.Resampling.LANCZOS)
+    atlas=Image.new("RGB",(256,256))
+    for k,factor in enumerate((.62,.83,1.04,1.26)):
+        atlas.paste(ImageEnhance.Brightness(base).enhance(factor),(0,k*64))
+    t["DWFHEWN.JPG"]=jpg(atlas)
     # Fine-grained, unjointed carved granite: stone reliefs should
     # not resemble individual little brick blocks. Deep incision
     # bottoms contrast against the original stone masonry.

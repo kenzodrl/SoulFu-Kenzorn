@@ -5,9 +5,9 @@ from sfpipe import sdf,srf
 
 s=sdf.open_source(sys.argv[1])
 raw=s.read("MINESTN0.SRF")
-assert hashlib.sha256(raw).hexdigest()=="62b7a9ed0cb438289110acdb4ae38be59420ac4993e37027cb7cd9278820648c"
+assert hashlib.sha256(raw).hexdigest()=="7b5fe0ae7abb04eaf3b3dec7670d5a15c45590848a5ddeeabe7762992f886b33"
 r=srf.decode(raw,"MINESTN0.SRF")
-assert r.triangles()==27768 and len(r.verts)==12011
+assert r.triangles()==26964 and len(r.verts)==11867
 assert r.walls==[(14,0),(15,5),(2,0),(6,0),(11,0),(10,0),(7,0),(3,0),(13,0),(12,5),(0,0),(4,0),(8,0),(9,0),(5,0),(1,0)]
 assert r.head==bytes.fromhex("ff01530002040b0c")
 assert len(r.groups)==1 and len(r.groups[0])==36
@@ -43,6 +43,6 @@ textures['DWFSCULP.JPG']='f7cf9c5b4fd775e6eb0a0eb289adbee643e6f5637f5b5bf8122a2d
 textures['DWFROCK.JPG']='57da8bda9d28ef4d9e9db2db5a9a24761d268669bb29b3de1c1641c9a272fea3'
 textures['DWFGRND.JPG']='0a1f6ee8460c601ea8e240164ea3fbd02fd7c97d8ec4d6f520f75abc4469fb56'
 assert r.names[1].rstrip(b'\0')==b"DWFROCK" and r.names[3].rstrip(b'\0')==b"DWFROCK"
-textures['DWFHEWN.JPG']='d29915ebb088c899bbaf2d465df9b116d9736898e384ec5c9751d3258cb1cc11'
+textures['DWFHEWN.JPG']='767ba814f989eb47af284f5746e205a5aae4ceff42738424977c9962db47b550'
 for name,h in textures.items():assert hashlib.sha256(s.read(name)).hexdigest()==h,name
 print(json.dumps(dict(room="MINESTN0",triangles=r.triangles(),vertices=len(r.verts),original_interactives=8,original_stalagmites=10,original_native_floor_rail_bridge_moat_slots="exact",residents=10,visual_only=True,no_gameplay_or_siege_mission=True),indent=2))
