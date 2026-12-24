@@ -120,11 +120,23 @@ pass cross-viewport transfer remains visible and atomic despite pad input
 # Camera input is independent of the transfer; wait for any room fade.
 # The preceding assertions already proved the atomic transfer in the same room.
 wait 90
-until win:WFADER = 0
+# WFADER is the permanent game-menu window, not a transient room flag.
 key Backspace
 tap 0 B
-wait 30
+mouse 100 150
+wait 60
 until state:0 = 0
+print room
+print alive:0
+print alive:1
+print type:0
+print type:1
+print win:WSTATUS:0+14
+print win:WSTATUS:1+14
+expect alive:0 = 1
+expect alive:1 = 1
+expect type:0 = 1
+expect split = 2
 # camera keys turn the view of the keyboard
 let a turn:0
 let b turn:1

@@ -33,7 +33,7 @@ jobs:
           Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
           if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne '639118d76e6943a79d7d174b08f181022791c5d7') { throw 'Wrong preview build' }
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
-      - name: Repeat the last unresolved camera-input assertion
+      - name: Repeat transfer and camera input with explicit normal gameplay checks
         shell: pwsh
         run: ./project/qa/navigation.ps1 -Only split-mixed -Together 1
       - uses: actions/upload-artifact@v4
