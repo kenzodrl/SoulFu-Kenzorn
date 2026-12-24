@@ -2345,6 +2345,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
 //timer_start();
+    const unsigned int load_started=SDL_GetTicks();
     // Remember the random number seed...
     old_seed = next_random;
 
@@ -2711,19 +2712,25 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
     // Strip up the triangles using the old DDD stripper...  Strip info written into a
     // temporary buffer...
 //log_message("INFO:   Stripping up triangles using DDD Stripper...");
+    const unsigned int strips_started=SDL_GetTicks();
+    const int fast_room_strips=global_num_triangle>=10000;
     read = triangle_data;
     write = thirdbuffer;
+    if(fast_room_strips) ddd_prepare_room_strips(triangle_data,global_num_triangle);
     repeat(i, global_num_triangle)
     {
         while((*(read+31) & USED_PERMANENT) == 0)
         {
 //log_message("INFO:     Stripping triangle %d (vert %d, %d, %d) (tex %d, %d, %d)", i, *((unsigned short*) (read+18)), *((unsigned short*) (read+20)), *((unsigned short*) (read+22)), *((unsigned short*) (read+24)), *((unsigned short*) (read+26)), *((unsigned short*) (read+28)));
-            write = ddd_create_strip(triangle_data, write, i, global_num_triangle);
+            if(fast_room_strips) write=ddd_create_room_strip(triangle_data,write,i,global_num_triangle);
+            else write = ddd_create_strip(triangle_data, write, i, global_num_triangle);
         }
         read+=32;
     }
 
 
+    if(fast_room_strips) log_message("INFO: Room strips: %u triangles in %u ms",
+                                   (unsigned int)global_num_triangle,SDL_GetTicks()-strips_started);
     // The thirdbuffer *should* look something like this now...
     // 'F'      (unsigned char)     // Start of primitive (F for Fan, S for Strip) (Fans no longer supported)
     // 0        (unsigned char)     // Texture
@@ -3012,6 +3019,8 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
 //timer_end();
+    if(fast_room_strips) log_message("INFO: Large room total: %u ms (volumetric=%u)",
+                                   SDL_GetTicks()-load_started,(unsigned int)volumetric_shadows_on);
     return TRUE;
 }
 

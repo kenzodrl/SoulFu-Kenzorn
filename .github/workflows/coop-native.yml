@@ -1,13 +1,21 @@
 name: Town preview Linux and native functional regression
 on:
   push:
-    branches: [city/consolidated-town]
+    branches: [city/consolidated-town, 'preview/minimap-*']
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      scope:
+        description: "Full regression or targeted native minimap/town render"
+        type: choice
+        options: [quick, full]
+        default: quick
 permissions:
   contents: read
+env:
+  KZ_NATIVE_FULL: ${{ github.event_name == 'pull_request' || github.ref_name == 'main' || github.ref_name == 'migration/consolidated-v0.38.5' || inputs.scope == 'full' }}
 jobs:
   minimap-native:
     runs-on: ubuntu-24.04
@@ -27,6 +35,7 @@ jobs:
       - name: Validate compiled data
         run: bash build/validate.sh ../minimap-build/source-tree "$GITHUB_REF_NAME"
       - name: Verify canonical paths and additional static regression tools
+        if: ${{ env.KZ_NATIVE_FULL == 'true' }}
         run: |
           test -z "$(git ls-files 'lote-*' native-menu native-save patches migration)"
           python3 -m unittest discover -s qa/balance -p 'test_*.py'
@@ -34,6 +43,7 @@ jobs:
           python3 qa/static/wildwood_loot.py .
           python3 qa/static/item_ids.py .
       - name: Play native 2, 3 and 4 player scenarios
+        if: ${{ env.KZ_NATIVE_FULL == 'true' || startsWith(github.ref_name, 'preview/minimap-') }}
         run: |
           set -e
           mkdir -p minimap-proof/scripts
@@ -43,6 +53,11 @@ jobs:
             cat qa/nav/_$word.txt qa/nav/split-minimap$n.txt > minimap-proof/scripts/$n.txt
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$n minimap-proof/scripts/$n.txt
           done
+      - name: Native full gameplay/co-op regression
+        if: ${{ env.KZ_NATIVE_FULL == 'true' }}
+        run: |
+          set -e
+          mkdir -p minimap-proof/scripts
           cat qa/nav/_play.txt qa/nav/hunger.txt > minimap-proof/scripts/hunger.txt
           cat qa/nav/_two.txt qa/nav/split-hunger.txt > minimap-proof/scripts/split-hunger.txt
           for script in hunger split-hunger; do
@@ -52,10 +67,12 @@ jobs:
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$script qa/nav/$script.txt
           done
       - name: Verify town geometry, real doors and native water
+        if: ${{ env.KZ_NATIVE_FULL == 'true' || !startsWith(github.ref_name, 'preview/minimap-') }}
         run: |
           PYTHONPATH=tools/asset-pipeline python qa/town/check_layout.py ../minimap-build/source-tree/datafile.sdf
           PYTHONPATH=tools/asset-pipeline python qa/town/verify_doors.py ../minimap-build/source-tree/datafile.sdf
       - name: Native functional tests of four shops, four recruits, veranda and swimming
+        if: ${{ env.KZ_NATIVE_FULL == 'true' }}
         run: |
           set -euo pipefail
           mkdir -p town-results/scripts
@@ -63,11 +80,15 @@ jobs:
           for script in shop-0 shop-1 shop-2 shop-3 inn-14-0 inn-14-1 inn-15-0 inn-15-1 inn-walk town-public-space; do
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf "town-results/$script" "town-results/scripts/$script.txt"
           done
-      - name: Render consolidated city in its actual engine and check 32 campaigns
+      - name: Render consolidated city (32 campaigns only for full regression)
+        if: ${{ env.KZ_NATIVE_FULL == 'true' || !startsWith(github.ref_name, 'preview/minimap-') }}
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../minimap-build/source-tree/sfpreview)"
-          python tools/asset-pipeline/sfassets.py preview TOWN000 town-results/campaigns --source ../minimap-build/source-tree/datafile.sdf --campaigns --size 900 > town-results/campaigns.json
+          mkdir -p town-results
+          if [[ "$KZ_NATIVE_FULL" == true ]]; then
+            python tools/asset-pipeline/sfassets.py preview TOWN000 town-results/campaigns --source ../minimap-build/source-tree/datafile.sdf --campaigns --size 900 > town-results/campaigns.json
+          fi
           python tools/asset-pipeline/sfassets.py preview TOWN000 town-results/details --source ../minimap-build/source-tree/datafile.sdf --size 960 --camera overview=0,-175,94,0,5,6 --camera plaza=3,-35,38,0,0,2 --camera farm=20,-10,39,59,8,4 --camera farmwork=42,6,21,61,21,4 --camera lake=-13,34,32,-48,66,1 --camera castle=25,16,46,82,78,25 --camera arena=18,-9,39,74,-46,18 --camera retail=14,-13,29,4,-40,4 --camera inn=-7,3,31,-7,59,15 > town-results/details.json
       - name: Archive real town render and functional proof
         if: always()

@@ -78,7 +78,7 @@ Refresh()
   sy = SystemGet(SYS_MAPSIDENORMAL, 0, 0)*-0.0035
   sx = SystemGet(SYS_MAPSIDENORMAL, 1, 0)*0.0035
   if(compact)
-    // North is stable; each player's separate camera arrow turns.
+    // North is stable; arrows show each character's actual facing.
     sx = 0.0
     sy = 0.35
   curx = SystemGet(SYS_CURSORPOS, 0, 0)

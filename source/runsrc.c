@@ -2481,6 +2481,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         if(m > -1 && m < num_map_room)
                         {
                             // Actual room...
+                            if(m==0 && !play_game_active) log_message("INFO: Initial town loading at %u ms", SDL_GetTicks());
                             room_uncompress((unsigned char*) j, roombuffer, (unsigned char*) k, *((unsigned short*) (map_room_data[m]+8)), (map_room_data[m]+24), (map_room_data[m]+32), map_room_data[m][30], map_room_data[m][10], map_room_data[m][10]);
                         }
                         else
@@ -2969,6 +2970,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_MAPCLEAR:
                         // Clears the map of all rooms...
+                        if(!play_game_active) log_message("INFO: Map generation started at %u ms", SDL_GetTicks());
                         map_clear();
                         break;
                     case SYS_MAPROOM:

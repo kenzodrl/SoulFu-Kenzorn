@@ -668,7 +668,7 @@ void map_automap_draw()
     unsigned short room_b_wall;
 
 
-    // Retain the classic SoulFu map palette in both camera modes.
+    // The full automap retains the classic palette. The compact party map uses ink and parchment.
     const int compact=kz_split.active && play_game_active && !pause_active;
     const float icon_size=50.f;
     display_texture_off();
@@ -755,12 +755,29 @@ void map_automap_draw()
                     }
 
 
-                    display_start_fan();
-                        display_point(vertex_xy[0]);
-                        display_point(vertex_xy[1]);
-                        display_point(vertex_xy[2]);
-                        display_point(vertex_xy[3]);
-                    display_end();
+                    if(compact) {
+                        static unsigned char path_ink[4]={25,19,17,255};
+                        static unsigned char path_bright[4]={233,183,91,255};
+                        static unsigned char path_dull[4]={138,105,78,255};
+                        display_color(path_ink);
+                        display_start_fan();
+                            display_point(vertex_xy[0]);display_point(vertex_xy[1]);
+                            display_point(vertex_xy[2]);display_point(vertex_xy[3]);
+                        display_end();
+                        const float in=.58f;
+                        display_color((room_a==map_current_room || room_b==map_current_room)?path_bright:path_dull);
+                        display_start_fan();
+                            display_vertex_xy(room_a_door_xyz[X]-side_xy[X]*in-side_xy[Y], room_a_door_xyz[Y]-side_xy[Y]*in+side_xy[X]);
+                            display_vertex_xy(room_b_door_xyz[X]-side_xy[X]*in+side_xy[Y], room_b_door_xyz[Y]-side_xy[Y]*in-side_xy[X]);
+                            display_vertex_xy(room_b_door_xyz[X]+side_xy[X]*in+side_xy[Y], room_b_door_xyz[Y]+side_xy[Y]*in-side_xy[X]);
+                            display_vertex_xy(room_a_door_xyz[X]+side_xy[X]*in-side_xy[Y], room_a_door_xyz[Y]+side_xy[Y]*in+side_xy[X]);
+                        display_end();
+                    } else {
+                        display_start_fan();
+                            display_point(vertex_xy[0]);display_point(vertex_xy[1]);
+                            display_point(vertex_xy[2]);display_point(vertex_xy[3]);
+                        display_end();
+                    }
                 }
             }
         }
@@ -776,9 +793,11 @@ void map_automap_draw()
         room_a_xyz[Y] = ((*((unsigned short*) (map_room_data[room_a]+6))) - 32768.0f) * 10.0f;
         room_a_rotation = *((unsigned short*) (map_room_data[room_a]+8));
 
-            if(compact) {
-            static unsigned char ink[4]={24,20,27,255};
-            const float fat=4.0f;
+        static unsigned char current_parchment[4]={248,220,163,255};
+        static unsigned char explored_leather[4]={153,119,92,255};
+        if(compact) {
+            static unsigned char ink[4]={24,18,16,255};
+            const float fat=5.5f;
             room_draw_srf(room_a_xyz[X]-fat,room_a_xyz[Y],0.0f,room_a_srf_file,ink,room_a_rotation,ROOM_MODE_MINIMAP);
             room_draw_srf(room_a_xyz[X]+fat,room_a_xyz[Y],0.0f,room_a_srf_file,ink,room_a_rotation,ROOM_MODE_MINIMAP);
             room_draw_srf(room_a_xyz[X],room_a_xyz[Y]-fat,0.0f,room_a_srf_file,ink,room_a_rotation,ROOM_MODE_MINIMAP);
@@ -787,11 +806,11 @@ void map_automap_draw()
         // Current room is drawn as bright yellow...
         if(room_a == map_current_room)
         {
-            room_draw_srf(room_a_xyz[X], room_a_xyz[Y], 0.0f, room_a_srf_file, yellow, room_a_rotation, ROOM_MODE_MINIMAP);
+            room_draw_srf(room_a_xyz[X], room_a_xyz[Y], 0.0f, room_a_srf_file, compact?current_parchment:yellow, room_a_rotation, ROOM_MODE_MINIMAP);
         }
         else
         {
-            room_draw_srf(room_a_xyz[X], room_a_xyz[Y], 0.0f, room_a_srf_file, dark_yellow, room_a_rotation, ROOM_MODE_MINIMAP);
+            room_draw_srf(room_a_xyz[X], room_a_xyz[Y], 0.0f, room_a_srf_file, compact?explored_leather:dark_yellow, room_a_rotation, ROOM_MODE_MINIMAP);
         }
     }
 
@@ -884,10 +903,11 @@ void map_automap_draw()
                                       room_a_door_xyz,room_a_xyz,0.f)) continue;
             kz_minimap_door_count++;
             const float x=room_a_door_xyz[X],y=room_a_door_xyz[Y];
-            static unsigned char ink[4]={16,13,21,255};
+            static unsigned char ink[4]={25,19,17,255};
+            static unsigned char brass[4]={236,159,65,255};
             for(int outline=1;outline>=0;outline--) {
-                const float r=outline?9.f:5.f;
-                display_color(outline?ink:med_yellow);
+                const float r=outline?10.f:6.f;
+                display_color(outline?ink:brass);
                 display_start_fan();
                     display_vertex_xy(x,y+r);display_vertex_xy(x+r,y);
                     display_vertex_xy(x,y-r);display_vertex_xy(x-r,y);
@@ -896,7 +916,7 @@ void map_automap_draw()
         }
         // Real marker origin: room-local hero coordinates already include the
         // rotation used by room_uncompress; offset only by this map room's
-        // exact global origin. Arrows face each player's camera-forward vector.
+        // exact global origin. Arrows use the actual character's facing angle, not the camera.
         static unsigned char colors[4][4]={
             {255,80,73,255},{94,209,255,255},{94,239,117,255},{246,104,236,255}};
         static unsigned char border[4]={15,12,18,255};
@@ -907,24 +927,23 @@ void map_automap_draw()
             float xy[2];memcpy(xy,main_character_data[id],sizeof xy);
             if(!isfinite(xy[0]) || !isfinite(xy[1])) continue;
             const float x=room_a_xyz[X]+xy[0], y=room_a_xyz[Y]+xy[1];
-            const unsigned short turn=kz_split.view[p].rotation[X];
+            unsigned short turn; memcpy(&turn,main_character_data[id]+56,sizeof turn);
             kz_minimap_direction[p]=turn;
             kz_minimap_marker_xy[p][0]=x;kz_minimap_marker_xy[p][1]=y;
             kz_minimap_direction_count++;
             float dx,dy;
-            kz_minimap_forward(turn,&dx,&dy);
-            dy=-dy; // screen Y to the north-up map world Y
+            kz_minimap_actor_forward(turn,&dx,&dy); // north-up world coordinates
             const float sx=-dy,sy=dx;
             // The base of the small arrow is exactly the actor position.
             // The outlined tip shows the heading even over classic yellow.
             for(int outline=1;outline>=0;outline--) {
-                const float L=outline?36.f:30.f,W=outline?15.f:10.5f;
-                const float back=outline?8.f:4.5f;
+                const float L=outline?31.f:26.f,W=outline?15.f:10.f;
+                const float back=outline?9.f:5.f;
                 display_color(outline?border:colors[p]);
                 display_start_fan();
                     display_vertex_xy(x+dx*L,y+dy*L);
                     display_vertex_xy(x-dx*back+sx*W,y-dy*back+sy*W);
-                    display_vertex_xy(x+dx*1.0f,y+dy*1.0f);
+                    display_vertex_xy(x-dx*1.0f,y-dy*1.0f);
                     display_vertex_xy(x-dx*back-sx*W,y-dy*back-sy*W);
                 display_end();
             }

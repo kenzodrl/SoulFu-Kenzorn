@@ -2,8 +2,23 @@ name: Town preview Windows build and regression
 
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: "Preview test scope (main and PRs always run full)"
+        type: choice
+        options: [quick, menu, minimap, coop, gameplay, full]
+        default: quick
+      nav_patterns:
+        description: "Optional comma-separated qa/nav patterns for targeted menu/co-op"
+        type: string
+        default: ""
+      runtime_focus:
+        description: "Focused gameplay runtime.ps1 switch"
+        type: choice
+        options: [MotionOnly, ProgressionOnly, ClassFocusOnly, GnomeFocusOnly, PriestFocusOnly, PriestBalanceOnly, DruidFocusOnly, ItemFocusOnly, EndgameOnly]
+        default: MotionOnly
   push:
-    branches: [city/consolidated-town]
+    branches: [city/consolidated-town, 'preview/**']
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     branches: [main]
@@ -12,7 +27,45 @@ permissions:
   contents: read
 
 jobs:
+  qa_scope:
+    name: Select QA scope
+    runs-on: ubuntu-22.04
+    outputs:
+      scope: ${{ steps.pick.outputs.scope }}
+      nav: ${{ steps.pick.outputs.nav }}
+      runtime: ${{ steps.pick.outputs.runtime }}
+    steps:
+      - id: pick
+        env:
+          REQUEST: ${{ inputs.scope }}
+          NAV: ${{ inputs.nav_patterns }}
+          RUNTIME: ${{ inputs.runtime_focus }}
+        run: |
+          set -euo pipefail
+          scope=quick
+          case "$GITHUB_REF_NAME" in
+            main|migration/consolidated-v0.38.5) scope=full ;;
+            preview/minimap-*) scope=minimap ;;
+            preview/menu-*) scope=menu ;;
+            preview/coop-*) scope=coop ;;
+            preview/gameplay-*) scope=gameplay ;;
+          esac
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "$REQUEST" ]]; then scope="$REQUEST"; fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_REF_NAME" == main ]]; then scope=full; fi
+          case "$scope" in quick|menu|minimap|coop|gameplay|full) ;; *) exit 1 ;; esac
+          case "$scope" in
+            menu) nav="${NAV:-keyboard,mouse}" ;;
+            minimap) nav='split-minimap2' ;;
+            coop) nav="${NAV:-split-mixed}" ;;
+            *) nav='' ;;
+          esac
+          runtime="${RUNTIME:-MotionOnly}"
+          case "$runtime" in MotionOnly|ProgressionOnly|ClassFocusOnly|GnomeFocusOnly|PriestFocusOnly|PriestBalanceOnly|DruidFocusOnly|ItemFocusOnly|EndgameOnly) ;; *) exit 1 ;; esac
+          [[ "$nav" != *$'\n'* && "$nav" != *$'\r'* ]]
+          printf 'scope=%s\nnav=%s\nruntime=%s\n' "$scope" "$nav" "$runtime" >> "$GITHUB_OUTPUT"
+          echo "QA scope: $scope (full regression is reserved for integration)"
   windows-portable:
+    needs: qa_scope
     name: Compile portable Windows x64 build
     runs-on: ubuntu-22.04
     timeout-minutes: 90
@@ -22,6 +75,12 @@ jobs:
 
       - name: Verify room triangle adjacency against legacy behavior
         run: gcc -O0 -Wall -Wextra -Werror qa/town/room-neighbors.c -o /tmp/kz-room-neighbors && /tmp/kz-room-neighbors
+
+      - name: Verify fast room strip output against the legacy algorithm
+        run: python3 qa/town/test_room_strips.py
+
+      - name: Verify north-up actor headings
+        run: gcc -O0 qa/town/minimap-heading.c -lm -o /tmp/kz-minimap-heading && /tmp/kz-minimap-heading
 
       - name: Stage checked-in canonical game sources
         run: python3 build/stage.py source-tree
@@ -63,6 +122,7 @@ jobs:
           test -s soulfu.exe
           test -s datafile.sdf
           file soulfu.exe | grep -E 'PE32\+.*x86-64'
+          x86_64-w64-mingw32-objdump -p soulfu.exe | grep -E 'Subsystem[[:space:]]+00000002[[:space:]]+\(Windows GUI\)'
           for name in STANDARD CSQUIRE WSAVE WLOADER WMAIN; do
             test -s "datadir/$name.RUN"
           done
@@ -97,6 +157,7 @@ jobs:
           (O na configuração padrão de teclado do jogador 1).
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
+          O jogo abre somente sua janela gráfica; os registros continuam em LOGFILE.TXT.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
           precisam permanecer ao lado dele.
 
@@ -247,8 +308,10 @@ jobs:
           retention-days: 30
 
       - name: Build isolated regression executable from same sources
+        if: ${{ needs.qa_scope.outputs.scope != 'quick' }}
         run: bash qa/probe.sh
       - uses: actions/upload-artifact@v4
+        if: ${{ needs.qa_scope.outputs.scope != 'quick' }}
         with:
           name: regression-tools
           path: |
@@ -262,7 +325,7 @@ jobs:
 
   windows-smoke:
     name: Verify Windows package and integrated gameplay
-    needs: windows-portable
+    needs: [qa_scope, windows-portable]
     runs-on: windows-2022
     timeout-minutes: 50
     steps:
@@ -315,14 +378,16 @@ jobs:
             if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
           }
       - uses: actions/download-artifact@v4
+        if: ${{ needs.qa_scope.outputs.scope == 'full' || needs.qa_scope.outputs.scope == 'gameplay' }}
         with:
           name: regression-tools
           path: game
       - name: Run moving encounters in a separate profile
+        if: ${{ needs.qa_scope.outputs.scope == 'full' }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: always()
+        if: ${{ always() && needs.qa_scope.outputs.scope == 'full' }}
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -332,10 +397,11 @@ jobs:
             combat/VERSION
           if-no-files-found: warn
       - name: Verify items above ID 255 through inventory, shop, loot and saves
+        if: ${{ needs.qa_scope.outputs.scope == 'full' }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -ItemFocusOnly
       - name: Retain high item evidence
-        if: always()
+        if: ${{ always() && needs.qa_scope.outputs.scope == 'full' }}
         uses: actions/upload-artifact@v4
         with:
           name: item-ids
@@ -345,17 +411,36 @@ jobs:
             item-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Verify ninth class creation and reload
+        if: ${{ needs.qa_scope.outputs.scope == 'full' }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -DruidFocusOnly
       - name: Run integrated gameplay, saves, camera, text and mixer checks
+        if: ${{ needs.qa_scope.outputs.scope == 'full' }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
+      - name: Run selected gameplay regression only
+        if: ${{ needs.qa_scope.outputs.scope == 'gameplay' }}
+        shell: pwsh
+        env:
+          FOCUS: ${{ needs.qa_scope.outputs.runtime }}
+        run: |
+          $argsForFocus=@{}
+          $argsForFocus[$env:FOCUS]=$true
+          & ./project/qa/runtime.ps1 @argsForFocus
       - name: Retain diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics
           path: |
+            combat/*.log
+            progression/*.log
+            class-focus/*.log
+            gnome-focus/*.log
+            priest-focus/*.log
+            priest-balance/*.log
+            endgame/*.log
+            item-focus/*.log
             druid/*.log
             druid/druid-*.bmp
             game/*.log
@@ -368,7 +453,8 @@ jobs:
 
   windows-navigation:
     name: Menu and inventory regression
-    needs: windows-portable
+    if: ${{ needs.qa_scope.outputs.scope == 'full' || needs.qa_scope.outputs.scope == 'menu' }}
+    needs: [qa_scope, windows-portable]
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
@@ -389,9 +475,14 @@ jobs:
         run: |
           Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
-      - name: Run every navigation script
+      - name: Run navigation for selected scope
         shell: pwsh
-        run: ./project/qa/navigation.ps1 -Except split-*
+        env:
+          SCOPE: ${{ needs.qa_scope.outputs.scope }}
+          NAV: ${{ needs.qa_scope.outputs.nav }}
+        run: |
+          if ($env:SCOPE -eq 'full') { ./project/qa/navigation.ps1 -Except split-* }
+          else { ./project/qa/navigation.ps1 -Only ($env:NAV.Split(',')) -Except split-* }
       - name: Retain navigation evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -408,7 +499,8 @@ jobs:
 
   windows-split-screen:
     name: Split Screen regression (2–4 players)
-    needs: windows-portable
+    if: ${{ needs.qa_scope.outputs.scope == 'full' || needs.qa_scope.outputs.scope == 'minimap' || needs.qa_scope.outputs.scope == 'coop' }}
+    needs: [qa_scope, windows-portable]
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -429,11 +521,16 @@ jobs:
         run: |
           Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
-      - name: Run the Split Screen scripts and compare the simulations
+      - name: Run Split Screen for selected scope
         shell: pwsh
-        run: ./project/qa/navigation.ps1 -Only split-* -Except split-bench*
+        env:
+          SCOPE: ${{ needs.qa_scope.outputs.scope }}
+          NAV: ${{ needs.qa_scope.outputs.nav }}
+        run: |
+          if ($env:SCOPE -eq 'full') { ./project/qa/navigation.ps1 -Only split-* -Except split-bench* }
+          else { ./project/qa/navigation.ps1 -Only ($env:NAV.Split(',')) -Except split-bench* }
       - name: Measure frame times, one game at a time
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && needs.qa_scope.outputs.scope == 'full' }}
         shell: pwsh
         run: |
           ./project/qa/navigation.ps1 -Only split-bench* -Together 1

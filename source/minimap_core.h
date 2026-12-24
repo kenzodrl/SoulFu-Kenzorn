@@ -20,4 +20,9 @@ static void kz_minimap_forward(unsigned short turn,float *x,float *y) {
     const float a=turn*6.283185307179586f/65536.f;
     *x=-sinf(a);*y=cosf(a);
 }
+// Character facing comes from atan2(world_y,world_x), not camera rotation.
+static void kz_minimap_actor_forward(unsigned short turn,float *x,float *y) {
+    const float a=turn*6.283185307179586f/65536.f;
+    *x=cosf(a);*y=sinf(a);
+}
 #endif
