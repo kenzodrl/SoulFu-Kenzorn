@@ -2,6 +2,7 @@ name: Jungle native object placement visual proof
 on:
   push:
     branches: ['preview/jungle-native-placement']
+    paths: ['datadir/**', 'source/**', 'tools/asset-pipeline/**', 'qa/town/render-jungle-native-placement.py', 'qa/town/jungle-placement-author.mjs', 'qa/town/jungle-placement-plan.json']
   workflow_dispatch:
 permissions:
   contents: read
