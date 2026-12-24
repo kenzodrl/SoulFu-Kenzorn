@@ -437,7 +437,31 @@ static void sf_prop_proof(const char *path) {
     special[249]=63;
     if(!kz_druid_damage(di,ci,DAMAGE_EDGE,40)||special[82]!=20||(special[240]>>6)!=3||special[249]!=63)sf_fail("forest special native indestructibility","CELCHEST");
     fprintf(out,"PASS special native damage resistance preserves HP=20, subtype3 and map record\n");
-    obj_destroy(special);obj_destroy(d);
+    obj_destroy(special);
+    // A real front bump into each native chest alias: no-key denial, one-key
+    // success, preserved art during opening, and no duplicate reward.
+    for(unsigned subtype=0;subtype<=192;subtype+=192){
+        unsigned char *c=sf_prop_actor("CELCHEST",TEAM_NEUTRAL,subtype,2.0f);
+        const float px=3.8f,one=1.f,zero=0.f;
+        memcpy(d,&px,4);memcpy(d+4,&zero,4);
+        memcpy(c+108,&zero,4);memcpy(c+112,&one,4);
+        memcpy(c+120,&one,4);memcpy(c+124,&zero,4);
+        kz_tame_put16(d+106,65535);kz_tame_put16(d+176,0);
+        kz_tame_put16(c+194,0); c[65]=c[66]=ACTION_STAND;c[249]=63;
+        global_bump_char=di;d[190]=0;c[67]=EVENT_HIT_CHARACTER;
+        fast_run_script(main_character_script_start[sf_prop_index(c)],FAST_FUNCTION_EVENT,c);
+        if(c[82]!=20||c[249]!=63)sf_fail("forest chest opened without a key","CELCHEST");
+        kz_tame_put16(c+194,0);d[190]=1;c[67]=EVENT_HIT_CHARACTER;
+        fast_run_script(main_character_script_start[sf_prop_index(c)],FAST_FUNCTION_EVENT,c);
+        if(d[190]!=0||c[82]!=0||c[66]!=ACTION_DOUBLE||c[249]!=255)sf_fail("forest chest did not open with one key",subtype?"special":"common");
+        sf_prop_check_model(c,MODEL_BASE_FILE+2*24,subtype?"ELCHSPC":"ELCHEST");
+        d[190]=1;c[67]=EVENT_HIT_CHARACTER;
+        fast_run_script(main_character_script_start[sf_prop_index(c)],FAST_FUNCTION_EVENT,c);
+        if(d[190]!=1)sf_fail("forest chest offered duplicate reward","CELCHEST");
+        fprintf(out,"PASS %s chest native front bump: no-key denied, one key consumed, opening model preserved, duplicate denied\\n",subtype?"special":"common");
+        obj_destroy(c);
+    }
+    obj_destroy(d);
     if(fclose(out))sf_fail("cannot write",path);
 }
 
