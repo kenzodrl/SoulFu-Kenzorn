@@ -25,9 +25,16 @@ int Refresh()
           self.timer = 0
           PBACKSTB.Effect("FILE:=TRAP.RGB",DAMAGE_EDGE,self.x,self.y,self.z+2.8)
           SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_TEAM,TEAM_MONSTER)
-          SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_SUBTYPE,128)
+          SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_SUBTYPE,0)
           SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_OWNER,65535)
           boss = Spawn(CHARACTER,0.0,12.0,RoomHeightXY(0.0,12.0),"FILE:CSOVJAG.RUN")
+          if(boss)
+            boss.eqcol01 = 5
+            boss.spin = 49152
+            boss.intimer = 150
+            boss.action = ACTION_EXTRA
+            boss.daction = ACTION_STAND
+            boss.timer = 60
           return TRUE
     i++
   return TRUE

@@ -20,13 +20,13 @@ layer=s.layers[0];l1=s.layers[1]
 sel=[]
 for i,t in enumerate(layer.tris):
  v=p[t[:,0]];c=v.mean(0)
- if abs(c[0])<1.35 and 1.5<c[1]<4.8 and 1.8<c[2]<3.4:
+ if 600<=i<946 and abs(c[0])<1.30 and 1.4<c[1]<3.4 and 2.2<c[2]<3.75:
   sel.append(i)
 assert len(sel)>20
 selected=layer.tris[sel].copy();mask=np.ones(len(layer.tris),bool);mask[sel]=False
 layer.tris=layer.tris[mask]
 l1.tris=np.concatenate((l1.tris,selected)) if len(l1.tris) else selected
-l1.flags=layer.flags|ddd.NO_LINE;l1.mode=layer.mode if hasattr(layer,'mode') else 1
+l1.flags=layer.flags|ddd.NO_LINE|ddd.NOCULL;l1.mode=layer.mode if hasattr(layer,'mode') else 1
 fixed=ddd.encode(m);(out/'neck-candidate.DDD').write_bytes(fixed)
 cand=out/'neck-candidate.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':fixed}),cand)
 print('Contour faces',len(sel),hashlib.sha256(fixed).hexdigest(),flush=True)

@@ -280,9 +280,8 @@ int AIScript()
   self.aitimer = 65535
 
 int Spawn()
-  int self,intro
+  int self
   self = FindSelf()
-  intro = self.eqcol01 & 128
   self.eqcol01 = JAG_IDLE
   self.team = TEAM_MONSTER
   self.flags = CHAR_GRAVITY_ON
@@ -306,10 +305,3 @@ int Spawn()
   self.daction = ACTION_STAND
   Stop(self)
   ModelSetup()
-  if(intro)
-    self.spin = 49152
-    self.intimer = 150
-    self.eqcol01 = JAG_INTRO_ROAR
-    self.action = ACTION_EXTRA
-    self.daction = ACTION_STAND
-    self.timer = 60
