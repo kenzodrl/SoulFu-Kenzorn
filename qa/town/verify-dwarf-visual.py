@@ -5,7 +5,7 @@ from sfpipe import sdf,srf
 
 s=sdf.open_source(sys.argv[1])
 raw=s.read("MINESTN0.SRF")
-assert hashlib.sha256(raw).hexdigest()=="7b5fe0ae7abb04eaf3b3dec7670d5a15c45590848a5ddeeabe7762992f886b33"
+assert hashlib.sha256(raw).hexdigest()=="73bf399985e4d1b32ea0655170e48b247de6397ac2b435bebb050fd114e72808"
 r=srf.decode(raw,"MINESTN0.SRF")
 assert r.triangles()==26964 and len(r.verts)==11867
 assert r.walls==[(14,0),(15,5),(2,0),(6,0),(11,0),(10,0),(7,0),(3,0),(13,0),(12,5),(0,0),(4,0),(8,0),(9,0),(5,0),(1,0)]
@@ -40,8 +40,8 @@ for p in r.verts[np.unique(r.tris[13][:,:,0])]/256.:
     assert inside(p[:2]) or (ring(outer,p[:2]) and not ring(molten,p[:2])),p
 textures['DWFCUT.JPG']='611aed2983b2ca56e075261de349618f12badcee9ad72c91bb50bb625fd3ba30'
 textures['DWFSCULP.JPG']='f7cf9c5b4fd775e6eb0a0eb289adbee643e6f5637f5b5bf8122a2d6c9dadfecd'
-textures['DWFROCK.JPG']='57da8bda9d28ef4d9e9db2db5a9a24761d268669bb29b3de1c1641c9a272fea3'
-textures['DWFGRND.JPG']='0a1f6ee8460c601ea8e240164ea3fbd02fd7c97d8ec4d6f520f75abc4469fb56'
+textures['DWFROCK.JPG']='06dcf15031c9e6fde2358ce46ab78dad91d3f4b4c40997a62325bbdb6982df7a'
+textures['DWFGRND.JPG']='798c62966a4668a60a83db27d58bac5838cffd1a4e1300b4b721bfbcabb73172'
 assert r.names[1].rstrip(b'\0')==b"DWFROCK" and r.names[3].rstrip(b'\0')==b"DWFROCK"
 textures['DWFHEWN.JPG']='767ba814f989eb47af284f5746e205a5aae4ceff42738424977c9962db47b550'
 for name,h in textures.items():assert hashlib.sha256(s.read(name)).hexdigest()==h,name

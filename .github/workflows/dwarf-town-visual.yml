@@ -1,7 +1,7 @@
-name: Dwarf natural cavern native visual only
+name: Dwarf natural rock variety native visual only
 on:
   push:
-    branches: ['preview/town-dwarf-natural-cavern']
+    branches: ['preview/town-dwarf-natural-rock-variety']
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,7 +33,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dwarf-natural-cavern-native
+          name: dwarf-natural-rock-variety-native
           path: |
             dwarf-results/*.png
             dwarf-results/*.state

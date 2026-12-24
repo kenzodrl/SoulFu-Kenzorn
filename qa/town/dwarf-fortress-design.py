@@ -533,7 +533,20 @@ def design(room,srf):
         # Rock texture projected consistently along the strata rather
         # than repeated with a different origin for each small facet.
         p=[F.P(x,-d,z) for x,d,z in pts]
-        uv=[(x/scale+.05*z/scale,z/scale) for x,d,z in pts]
+        if slot==ROCK:
+            # Coherent large-scale period in each cliff sector, with
+            # distinct orientation and phase per natural rock face.
+            # UVs are applied continuously across each connected
+            # section, not randomized on each tiny triangle.
+            angle=math.atan2(F.ny,F.nx)
+            fold=.23*math.sin(angle*1.7+.45)+.10*math.cos((F.cx+F.cy)*.095)
+            co,si=math.cos(fold),math.sin(fold)
+            period=36.+7.*math.sin(F.cx*.091+F.cy*.062)
+            phase_u=(F.cx*.032+F.cy*.017)*.83
+            phase_v=(F.cx*.011-F.cy*.027)*.76
+            uv=[((co*x-si*z+.19*d)/period+phase_u,
+                 (si*x+co*z+.14*d)/(period*.96)+phase_v) for x,d,z in pts]
+        else:uv=[(x/scale+.05*z/scale,z/scale) for x,d,z in pts]
         for i in range(1,len(p)-1):
             ids=(0,i,i+1)
             if slot==HEWN:
@@ -559,7 +572,7 @@ def design(room,srf):
         # Inset each triangle by sub-pixel clearance from exact edge,
         # retaining the original dry ring's continuous silhouette.
         p=[tuple(v*.998+centerq*.002+np.array((0,0,.022))) for v in q]
-        B.tri(GROUND,p,[(x/13,y/13) for x,y,z in p])
+        B.tri(GROUND,p,[(.027*x+.011*y,.029*y-.010*x) for x,y,z in p])
     rng=np.random.default_rng(74091)
     def rock_strata(F,xl,xr,i,carved=False):
         span=xr-xl
@@ -742,6 +755,49 @@ def title(im,txt,cx,cy,w,h=27,step=18):
  x=int(cx-(len(glyphs)*step+1)/2);y=int(cy-h/2)
  for i,g in enumerate(glyphs):im.alpha_composite(g,(x+i*step,y))
 
+def varied_rock(fetch,ground=False):
+    # Periodic, domain-warped composite of original hand-drawn
+    # SoulFu rock, fractured rubble and gravel. Each source retains
+    # its own characteristic large contours; only monochrome strata
+    # are harmonized. No arbitrary multicolored procedural noise.
+    N=1024
+    v,u=np.mgrid[0:N,0:N].astype(np.float64)/N
+    tau=2*np.pi
+    def wave(a,b,p=0):return np.sin(tau*(a*u+b*v)+p)
+    warp_u=.012*wave(1,2,.38)+.005*wave(3,-1,1.53)+.010*wave(1,0,2.1)
+    warp_v=.012*wave(2,-1,1.08)+.005*wave(1,3,.47)+.008*wave(0,1,.72)
+    U=u+warp_u;V=v+warp_v
+    def sample(name,a,b,c,d,offx,offy):
+        g=np.asarray(ImageOps.grayscale(fetch(name)),dtype=float)
+        h,w=g.shape
+        x=((a*U+b*V+offx)%1)*w;y=((c*U+d*V+offy)%1)*h
+        i=np.floor(x).astype(np.int32);j=np.floor(y).astype(np.int32);dx=x-i;dy=y-j
+        return g[j%h,i%w]*(1-dx)*(1-dy)+g[j%h,(i+1)%w]*dx*(1-dy)+g[(j+1)%h,i%w]*(1-dx)*dy+g[(j+1)%h,(i+1)%w]*dx*dy
+    def ease(x):x=np.clip(x,0.,1.);return x*x*(3-2*x)
+    strata=.52*wave(1,1,.5)+.24*wave(2,-1,1.1)+.18*wave(3,2,1.7)+.13*wave(1,-2,.2)
+    patch=.62*wave(1,-1,1.47)+.28*wave(2,2,2.24)+.16*wave(3,-2,.95)
+    mask=ease((strata+.21)/.43);mix=ease((patch-.04)/.55)
+    if not ground:
+        A=sample("MPWL08D",2,0,0,2,.13,.04)
+        B=sample("MPWL08A",1,2,-2,1,.43,.61)
+        C=sample("MPFL03A",2,-1,1,2,.86,.43)
+        # Select whole coherent rock fabrics with gradual eroded
+        # contacts. Secondary diagonal folds and rounded rubble
+        # alternate across each large rock face.
+        G=A*(1-mask)+B*mask
+        G=G*(1-mix*.94)+C*mix*.94
+        rgb=np.asarray(ImageOps.colorize(Image.fromarray(np.clip(G,0,255).astype("uint8")),(24,23,22),(156,146,131),(81,78,73),midpoint=118),dtype=float)
+        light=1+.078*wave(1,-1,.38)+.041*wave(2,1,2.1)+.028*wave(3,-2,1.0)
+    else:
+        A=sample("MPFL03A",2,1,-1,2,.25,.41)
+        B=sample("MPFL07A",3,1,-1,3,.49,.85)
+        C=sample("MPFL00A",2,-1,1,2,.13,.77)
+        G=A*(1-mask)+B*mask
+        G=G*(1-mix*.70)+C*mix*.70
+        rgb=np.asarray(ImageOps.colorize(Image.fromarray(np.clip(G,0,255).astype("uint8")),(29,25,23),(144,133,116),(80,72,61),midpoint=118),dtype=float)
+        light=1+.065*wave(1,2,.5)+.04*wave(2,-1,1.83)
+    return Image.fromarray(np.clip(rgb*light[:,:,None],0,255).astype("uint8"))
+
 def materials():
     # Recolor authentic native SoulFu brick/cobble surfaces, retaining
     # drawn grout, contours, irregular highlights, and original assets.
@@ -788,8 +844,10 @@ def materials():
         o.line([(x+16,32),(x+31,17),(x+46,32),(x+31,47),(x+16,32)],fill=(106,83,47),width=3)
         o.rectangle((x+25,26,x+37,38),outline=(223,180,96),width=3)
     t["DWFENGR.JPG"]=jpg(ornament)
-    t["DWFROCK.JPG"]=tint("MPWL08D.JPG",(23,22,21),(153,143,126),(80,78,75))
-    t["DWFGRND.JPG"]=tint("MPFL03A.JPG",(28,25,23),(139,126,108),(77,69,58))
+    for name,is_ground in (("DWFROCK",False),("DWFGRND",True)):
+        im=varied_rock(lambda n:img(n+".JPG"),is_ground)
+        buf=io.BytesIO();im.save(buf,"JPEG",quality=94,subsampling=0)
+        t[name+".JPG"]=buf.getvalue()
     hewn=ImageOps.grayscale(img("MPWL08D.JPG")).filter(ImageFilter.GaussianBlur(5))
     base=ImageOps.colorize(hewn,(42,40,37),(144,136,124),(91,87,79),midpoint=118).resize((256,64),Image.Resampling.LANCZOS)
     atlas=Image.new("RGB",(256,256))
