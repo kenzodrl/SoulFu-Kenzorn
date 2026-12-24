@@ -1,0 +1,38 @@
+name: Jungle camera tree occlusion native proof
+on:
+  push:
+    branches: ['preview/jungle-camera-tree-occlusion']
+    paths: ['source/room.c','source/kz_jungle_tree_occlusion.h','datadir/JNGOCC*.DAT','tools/asset-pipeline/native/preview.c','qa/town/jungle-tree-occlusion-proof.py','.github/workflows/jungle-tree-occlusion-visual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-occlusion-build --renderer-only
+      - name: Verify existing SRFs unchanged and metadata intact
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../jungle-occlusion-build/source-tree/datafile.sdf
+      - name: Same-camera native before and after, including unobstructed control
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/town/jungle-tree-occlusion-proof.py ../jungle-occlusion-build/source-tree/datafile.sdf occlusion-results ../jungle-occlusion-build/source-tree/sfpreview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jungle-tree-camera-occlusion-native
+          path: |
+            occlusion-results/*.png
+            occlusion-results/*.json
+            occlusion-results/*.txt
+          retention-days: 30
