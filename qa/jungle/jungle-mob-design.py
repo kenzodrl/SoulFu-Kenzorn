@@ -236,7 +236,7 @@ class PoisonFrog(Creature):
         d=ImageDraw.Draw(im)
         # Dorsal poison marks on both sides of the spine, unequal
         # spacing and a long, clean middle ridge. Mirrored seam.
-        marks=[(22,65,11,9),(31,83,12,10),(16,99,12,9),(33,111,10,8)]
+        marks=[(19,14,10,7),(31,27,9,8),(17,39,9,7)]
         for x,y,rx,ry in marks:
             for xx0 in (x,N-x):
                 d.polygon([(xx0-rx,y),(xx0-rx*.66,y-ry*.70),(xx0,y-ry),
@@ -245,7 +245,7 @@ class PoisonFrog(Creature):
                 d.polygon([(xx0-rx*.48,y),(xx0,y-ry*.67),(xx0+rx*.53,y),(xx0,y+ry*.65)],fill=(41,80,47))
         # Tiny yellow warning freckles where the dorsal sides
         # approach the large, attached poison glands.
-        for x,y in ((44,72),(47,96),(212,72),(209,96)):
+        for x,y in ((43,19),(46,36),(213,19),(210,36)):
             d.ellipse((x-3,y-4,x+3,y+4),fill=(186,139,56))
         pal.paste(im,(0,64))
         out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0)
@@ -321,11 +321,11 @@ def frog():
         # Classic SoulFu graphic eye: small ivory shape within a black mask;
         # heavier inset brow slopes towards the center of the face.
         ec=c+n*.153+u*(k*.012)+v*.012
-        p=[ec+u*(.065*math.cos(TAU*j/8))+v*(.073*math.sin(TAU*j/8)) for j in range(8)]
+        p=[ec+u*(.073*math.cos(TAU*j/8))+v*(.080*math.sin(TAU*j/8)) for j in range(8)]
         C.face(p,7,r,c,True,1)
         brow=c+n*.070+v*.215
-        C.face([brow-u*.255+v*.018,brow+u*.245+v*.025,
-                brow+u*.205-v*.065,brow-u*.235-v*.050],12,r,c,True,1)
+        C.face([brow-u*.25+v*(.025+k*.060),brow+u*.25+v*(.025-k*.060),
+                brow+u*.205+v*(-.073-k*.050),brow-u*.235+v*(-.073+k*.050)],12,r,c,True,1)
         # Poison gland: sculpted shallow swelling behind each eye,
         # tucked into the shoulder and drawn without an inner outline.
         C.ell((k*1.08,-.03,1.35),(.13,.25,.19),4,r,10,4,detail=True)
@@ -479,7 +479,7 @@ def centipede():
         q=[(-.20,.075),(-.065,.13),(.135,.075),(.18,-.045),(.05,-.10),(-.13,-.075)]
         C.face([eye+n*.020+u*x+v*y for x,y in q],11,head,eye-n*.1,True,1)
         ec=eye+n*.035+u*(k*.015)-v*.008
-        C.face([ec+u*(.067*math.cos(TAU*j/7))+v*(.064*math.sin(TAU*j/7))for j in range(7)],10,head,eye-n*.1,True,2)
+        C.face([ec+u*(.079*math.cos(TAU*j/7))+v*(.073*math.sin(TAU*j/7))for j in range(7)],10,head,eye-n*.1,True,2)
         br=eye+n*.035+v*.10
         C.face([br-u*.24+v*.020,br+u*.18+v*.032,br+u*.18-v*.048,br-u*.19-v*.050],11,head,eye-n*.1,True,1)
         C.tube([(k*.39,-3.24,.68),(k*.52,-3.45,.55),(k*.48,-3.68,.51),(k*.22,-3.80,.54)],
@@ -582,13 +582,14 @@ def jaguar():
         def patch(scale,depth,col):
             q=[c+n*depth+u*(x*scale)+v*(y*scale)for x,y in outline]
             C.face(q,col,head,c-n*.1,True,1)
+        patch(1.42,.018,12)
         patch(1.17,.030,4)
         pupil=c+n*.048-u*(k*.020)
-        eye=[pupil+u*(.051*math.cos(TAU*j/8))+v*(.053*math.sin(TAU*j/8))for j in range(8)]
+        eye=[pupil+u*(.062*math.cos(TAU*j/8))+v*(.062*math.sin(TAU*j/8))for j in range(8)]
         C.face(eye,9,head,c-n*.1,True,2)
         # Bold brows and ivory eye spots match the actual Rat/Wuff facial grammar.
         brow=c+n*.035+v*.089
-        C.face([brow-u*.195+v*.035,brow+u*.19+v*.015,brow+u*.155-v*.048,brow-u*.17-v*.035],4,head,c-n*.1,True,1)
+        C.face([brow-u*.195+v*(.03+k*.045),brow+u*.19+v*(.03-k*.045),brow+u*.155+v*(-.055-k*.04),brow-u*.17+v*(-.055+k*.04)],4,head,c-n*.1,True,1)
         # Brow ridge is angled inward, feline rather than toy-round.
         C.tube([(k*.23,-1.99,1.88),(k*.43,-1.96,1.91),(k*.57,-1.84,1.91)],[.045,.07,.038],1,head,5,True)
         C.ell((k*.24,-2.20,1.47),(.20,.11,.12),13,head,8,4,detail=True)

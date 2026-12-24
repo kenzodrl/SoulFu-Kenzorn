@@ -26,11 +26,11 @@ expected=[
       [
         1.791,
         1.578,
-        1.868
+        1.916
       ]
     ],
-    "sha256": "b13d7615293e99f8a0a7874e9a45b08772fe498a656d70034cd5552ae78951b3",
-    "texture_sha256": "15f4b15917219d4aba7df02e3c33b463cd96371ee9729d572fa73511b45d701b"
+    "sha256": "62745bf5568d1013f0cac8aa694652e3c41742799bead275d8ab292681afa134",
+    "texture_sha256": "6b610d5881c221962e35e5ee13d4c090e5bc2ec20cf5d4a1b84c29cc9cd5db23"
   },
   {
     "model": "JGCENTI.DDD",
@@ -51,14 +51,14 @@ expected=[
         1.376
       ]
     ],
-    "sha256": "6bcdb8df357bc5b2b803f3d999f195fd1939d2a6a0b843e3be36e49e8214f307",
+    "sha256": "72a8fd1e8bdef7954d574920221fac8635cbab5e71ff33735935e62bb7580c6d",
     "texture_sha256": "f9ac128c976cb2ea368feb121d24f2933a0d99dff182b64c9bb6e546a78a61f3"
   },
   {
     "model": "JGJAGUAR.DDD",
     "texture": "JGJAGUT.JPG",
-    "vertices": 860,
-    "triangles": 1532,
+    "vertices": 872,
+    "triangles": 1540,
     "bones": 7,
     "frames": 19,
     "bounds": [
@@ -73,7 +73,7 @@ expected=[
         2.29
       ]
     ],
-    "sha256": "a48e54bd91df26a48b52497267bce44bda274d87d82f456814831d2bf424d9f6",
+    "sha256": "9cbd05b5ff7e57f88c99a7afee69d091ab8192231cac415c12a4831eb28dd449",
     "texture_sha256": "8f776db0a685d11ae49f5759b0b7e214acea72cf5ef122b91b9f1bc496b915e3"
   },
   {
