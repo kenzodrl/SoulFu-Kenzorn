@@ -294,7 +294,7 @@ class Sovereign(Creature):
                 g.ellipse((x-1.6,y-1.6,x+1.6,y+1.6),fill=dark)
         # The foremost rings are already dark nose geometry; only the little
         # central philtrum and short mouth seam remain painted on the skin.
-        g.polygon([(49,77),(56,73),(63,77),(61,84),(56,86),(51,84)],fill=dark)
+        g.polygon([(52,81),(56,79),(60,81),(58,87),(54,87)],fill=dark)
         g.line([(56,84),(56,95)],fill=dark,width=3)
         g.line([(24,94),(39,97),(48,95),(56,94),(64,95),(73,97),(88,94)],fill=dark,width=3)
         g.line([(42,103),(56,105),(70,103)],fill=(139,102,62),width=2)
@@ -369,6 +369,10 @@ def sovereign(variant='B',headstyle='A'):
         ring=[]
         for j in range(R):
             t=TAU*j/R;side=math.sin(t);up=math.cos(t);x=w*side
+            if i>=len(hp)-2:
+                # Broad upper nasal plane and narrower lower tip, soft
+                # triangular Wuff-like nose, not a round button or moustache.
+                x*=.80+.20*max(0.,up)-.22*max(0.,-up)
             # Jaguar is a wide, heavily muscled cat, with distinct whisker
             # pads; upper cheeks/forehead sloping down into a short muzzle.
             if i in (3,4,5,6) and up<.40:
@@ -394,7 +398,7 @@ def sovereign(variant='B',headstyle='A'):
             ce=(0,(hp[i][0]+hp[i+1][0])*.5,(hp[i][1]+hp[i+1][1])*.5)
             if i==len(H)-2:
                 C.face(ps,4,head,ce)
-            elif i==len(H)-3 and math.cos(TAU*(j+.5)/R)>.15:
+            elif i==len(H)-3 and math.cos(TAU*(j+.5)/R)>.86:
                 C.face(ps,4,head,ce)
             elif i>=2:
                 C.face_uv(ps,[face_uv(p)for p in ps],head,ce)
