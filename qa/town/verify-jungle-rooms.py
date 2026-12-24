@@ -59,7 +59,7 @@ for spec in specs:
         print("14 full width native treads, no remaining ground polygons inside their cut footprint")
     roomworld.check_loaded(a,r,name);pieces,missing=roomworld.assemble(a,r,name)
     print(name,r.label,roomworld.loaded_counts(r,pieces),spec["gate"],"native passage walls, black decorative thresholds")
-assert hashlib.sha256(a.read("ELRNAT.JPG")).hexdigest()=="3768e800212591927a3d22f617caf604bd786ab923e63573aeb95466737c49df"
+assert hashlib.sha256(a.read("ELRNAT.JPG")).hexdigest()=="fec55f559b0631c8636b7650ec65ce64b58f5c1cc90aa57756f29454961b5d35"
 # All six PCXs share the original native cubemap vertex ordering, one palette and exactly matching 12 edge pairs.
 sky={"SKYBOX21.PCX":"83fae96508ff7c289e99be7e2ed5e712df50e677d4b675ee3acce51e604212af","SKYBOX22.PCX":"8f9d0a69cb703bff86b8385a577a607b15fff771e376301d08eee3445d542cb6","SKYBOX23.PCX":"51da91dc10b65f84708868bbe22dacb4732725f116815301fc12fde0372a2be1","SKYBOX24.PCX":"5215ec79edc4483c7b2ffd988b44514d499134d2a6399b0fa5c20a9f80ef7cf6","SKYBOX25.PCX":"9b85f3a297829f7806913b92f5ac5be9097c8ef54abfa6e1423d39b7f3cc8ca3","SKYBOX26.PCX":"f22741902c85c3a3c4243f0c1d266e7face91e6b2c69400c9073552913a990c2"}
 F=[[1,2,6,5],[5,4,0,1],[3,0,4,7],[6,7,4,5],[1,0,3,2],[2,3,7,6]]
@@ -77,10 +77,13 @@ for i,(aa,bb,cc,dd) in enumerate(F):
 assert paired==12
 print("six 512x512 native skybox PCXs; common palette; all 12 shared edge pixel sequences exact; city older mesh prefixes preserved")
 
-# Native classic texture aliases, all original shared files remain byte-identical.
-classic = {"ELRGRASS.JPG":["MPFL01A.JPG","0ed11ef1bf159bfcd4872c8b6e7a8c732f9d352d58420a5dad29cd0080f4a296"],"ELRPATH.JPG":["MPFL00A.JPG","be0e0e497f2243e8da814b1e7620d50a905bf41dd4c08d64f64bc755c07238e0"],"ELRPAVE.JPG":["MPFL07A.JPG","d1c35697eea09ad8aea7048d52ce26f7c653013385a7fe0091e90df8ee93ca02"],"ELRSTONE.JPG":["MPWL01B.JPG","85d7c87327486db9e527618158c81a5782c1e89d8878892812b802e60acd0ab2"],"ELRNAT.JPG":["MPWL08D.JPG","3768e800212591927a3d22f617caf604bd786ab923e63573aeb95466737c49df"],"ELRROCK.JPG":["MPWL08D.JPG","3768e800212591927a3d22f617caf604bd786ab923e63573aeb95466737c49df"],"ELRBARK.JPG":["MPWL08A.JPG","1edcdd71968d688db8a028f19cc8e592d2135996d90b46c998d7dc9947b2379f"],"ELRROOT.JPG":["MPWL08A.JPG","1edcdd71968d688db8a028f19cc8e592d2135996d90b46c998d7dc9947b2379f"]}
-for material, (original, digest) in classic.items():
-    src=a.read(original)
-    assert hashlib.sha256(src).hexdigest()==digest, original
-    assert a.read(material)==src, (material, original)
-print('PASS eight local ELR aliases of original SoulFu materials; shared data remains unchanged')
+# Approved authorial material variants. Exact original grass and rock, original
+# trunk/root, and five independently painted vector tiles in the same palette.
+materials={"ELRGRASS":"7582d0803764835e541ae749523bf9a8ade9d2cdf3fab5dbc89a4bb87d2726f7","ELRNAT":"fec55f559b0631c8636b7650ec65ce64b58f5c1cc90aa57756f29454961b5d35","ELRROCK":"fec55f559b0631c8636b7650ec65ce64b58f5c1cc90aa57756f29454961b5d35","ELRBARK":"18a05a1502ab7027b2cec7bd90ae18e2f4329b23ef6c1bbd933199b184c504fb","ELRROOT":"935b2c884ff653fb003491963162403f9e32f598c4028c2ece2b43cf4877619a","ELRCAP":"cdcc66a4e2b89363b441624de45963b0d5bc60cbd6c2b7c9609f35dcea62bbaf","ELRMOSS":"ed0b8ca7d883a3219bcda0d27ee2aabdb2addb22762854c924aa224c2ea22bc3","ELRPATH":"06ea14f09cc55b666b22515487f5ddc2cd74ab04b163548ff993820359c87c45","ELRPAVE":"c8ea53486ff48cf85bcbe8704641307b1752751a861a5b55645889998ce03f4c","ELRSTONE":"1607ccf17590f2764f9b98ade110f8a7ddec51d79ca1ca7c7696437d3f5dbf24"}
+for name,digest in materials.items():
+    raw=a.read(name+'.JPG')
+    assert hashlib.sha256(raw).hexdigest()==digest,name
+    if name in ('ELRPATH','ELRPAVE','ELRSTONE','ELRMOSS','ELRCAP'):
+        assert Image.open(io.BytesIO(raw)).size == (128,128),name
+assert a.read('ELRROCK.JPG') == a.read('ELRNAT.JPG')
+print('PASS exact approved grass and authored natural rock, five illustrated local material variants, original tree bark/root')

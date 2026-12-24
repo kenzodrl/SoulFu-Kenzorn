@@ -1,0 +1,85 @@
+name: Jungle illustrated authorial materials visual only
+on:
+  push:
+    branches: ['preview/jungle-approved-hybrid-materials']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Verify all five rooms, material hashes and original geometry
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-rooms.py ../jungle-build/source-tree/datafile.sdf
+      - name: Capture actual unchanged views for material comparison
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
+          mkdir -p jungle-results/{city,canopy,terraces,river}
+          python tools/asset-pipeline/sfassets.py preview ELFTWN0 jungle-results/city --source ../jungle-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera grove=3,-6,17,-7,14,9 > jungle-results/city/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE00 jungle-results/canopy --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera valley=4,-24,21,-3,8,5 > jungle-results/canopy/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE01 jungle-results/terraces --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera ruins=-18,-10,22,15,15,6 > jungle-results/terraces/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE02 jungle-results/river --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera bank=-3,-14,22,24,12,4 > jungle-results/river/details.json
+      - name: Retrieve prior original authored visual reference
+        uses: actions/download-artifact@v4
+        with:
+          name: jungle-rugged-landscape-native
+          path: old-results
+          run-id: 51635484985
+          github-token: ${{ github.token }}
+      - name: Native same-camera material and swatch comparisons
+        run: |
+          mkdir -p jungle-results/comparisons
+          python - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import subprocess,io
+          new=Path('jungle-results'); old=Path('old-results'); dest=new/'comparisons'
+          names=['city/ELFTWN0-game-grove.png','canopy/JUNGLE00-game-valley.png','terraces/JUNGLE01-game-ruins.png','river/JUNGLE02-game-bank.png']
+          for name in names:
+              a=Image.open(old/name).convert('RGB')
+              b=Image.open(new/name).convert('RGB')
+              assert a.size==b.size
+              w,h=a.size
+              board=Image.new('RGB',(w*2,h+40),(25,25,25)); draw=ImageDraw.Draw(board)
+              draw.text((10,12),'BEFORE: ORIGINAL AUTHORIAL MATERIALS',fill=(255,255,255))
+              draw.text((w+10,12),'AFTER: ILLUSTRATED AUTHORIAL MATERIALS',fill=(255,255,255))
+              board.paste(a,(0,40));board.paste(b,(w,40));board.save(dest/(Path(name).stem+'-compare.png'))
+          tile=192
+          mats=['ELRPATH','ELRPAVE','ELRSTONE','ELRMOSS','ELRCAP','ELRGRASS','ELRNAT','ELRBARK','ELRROCK']
+          board=Image.new('RGB',(6*tile,3*(tile+22)),(25,25,25)); draw=ImageDraw.Draw(board)
+          for i,local in enumerate(mats):
+              old_bytes=subprocess.check_output(['git','show','0a7e7a50091694cde498d2933ccf0805dd5da0f5:datadir/'+local+'.JPG'])
+              a=Image.open(io.BytesIO(old_bytes)).convert('RGB')
+              b=Image.open('datadir/'+local+'.JPG').convert('RGB')
+              x=(i%3)*2*tile;y=(i//3)*(tile+22)
+              draw.text((x+5,y+4),local+' BEFORE',fill=(255,255,255))
+              draw.text((x+tile+5,y+4),local+' AFTER',fill=(255,255,255))
+              board.paste(a.resize((tile,tile)),(x,y+22));board.paste(b.resize((tile,tile)),(x+tile,y+22))
+          board.save(dest/'authorial-textures-comparison.png')
+          PY
+      - name: Archive native prints only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-approved-authored-materials-native
+          path: |
+            jungle-results/**/*.png
+            jungle-results/**/*.state
+            jungle-results/**/*.json
+          retention-days: 30
