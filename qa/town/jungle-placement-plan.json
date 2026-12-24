@@ -1,0 +1,592 @@
+{
+  "JUNGLE00": {
+    "props": [
+      "CELCRATE",
+      "CELBARR",
+      "CELURN"
+    ],
+    "chests": [
+      240
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -13,
+        -10
+      ],
+      [
+        13,
+        8
+      ],
+      [
+        -13,
+        18
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGLE01": {
+    "props": [
+      "CELCLAY",
+      "CELCRATE",
+      "CELURN",
+      "CELBARR"
+    ],
+    "chests": [
+      244,
+      240,
+      240,
+      244,
+      244,
+      112,
+      112
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -23,
+        10
+      ],
+      [
+        24,
+        12
+      ],
+      [
+        -9,
+        -23
+      ],
+      [
+        -22,
+        24
+      ]
+    ],
+    "reserved": [
+      {
+        "theme": "vine",
+        "anchor": [
+          28,
+          20
+        ]
+      }
+    ]
+  },
+  "JUNGLE02": {
+    "props": [
+      "CELCRATE",
+      "CELBARR"
+    ],
+    "chests": [],
+    "special": [],
+    "anchors": [
+      [
+        -34,
+        8
+      ],
+      [
+        35,
+        -7
+      ],
+      [
+        -38,
+        -12
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGLE03": {
+    "props": [
+      "CELCLAY",
+      "CELURN",
+      "CELURN"
+    ],
+    "chests": [
+      244,
+      240,
+      240,
+      244,
+      240,
+      244,
+      112
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -18,
+        -18
+      ],
+      [
+        18,
+        12
+      ],
+      [
+        -15,
+        25
+      ],
+      [
+        21,
+        24
+      ]
+    ],
+    "reserved": [
+      {
+        "theme": "spore",
+        "anchor": [
+          -20,
+          24
+        ]
+      }
+    ]
+  },
+  "JUNGLE04": {
+    "props": [
+      "CELCRATE",
+      "CELBARR",
+      "CELURN"
+    ],
+    "chests": [
+      240,
+      112
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -20,
+        -20
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        -20,
+        20
+      ]
+    ],
+    "reserved": [
+      {
+        "theme": "thorn",
+        "anchor": [
+          22,
+          -22
+        ]
+      }
+    ]
+  },
+  "JUNGLE05": {
+    "props": [
+      "CELCLAY",
+      "CELCLAY",
+      "CELURN",
+      "CELURN"
+    ],
+    "chests": [
+      244,
+      240,
+      240,
+      244,
+      244,
+      112,
+      112
+    ],
+    "special": [
+      103
+    ],
+    "anchors": [
+      [
+        -20,
+        -18
+      ],
+      [
+        -21,
+        16
+      ],
+      [
+        18,
+        0
+      ],
+      [
+        -12,
+        24
+      ]
+    ],
+    "traps": [],
+    "specialAnchor": [
+      16,
+      -2
+    ]
+  },
+  "JUNGLE06": {
+    "props": [
+      "CELCRATE",
+      "CELBARR"
+    ],
+    "chests": [
+      240
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -32,
+        -8
+      ],
+      [
+        30,
+        8
+      ],
+      [
+        42,
+        -9
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGLE07": {
+    "props": [
+      "CELCRATE",
+      "CELCLAY"
+    ],
+    "chests": [
+      240,
+      240
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -16,
+        -14
+      ],
+      [
+        18,
+        13
+      ],
+      [
+        -15,
+        20
+      ]
+    ],
+    "reserved": [
+      {
+        "theme": "thorn",
+        "anchor": [
+          -23,
+          -15
+        ]
+      }
+    ]
+  },
+  "JUNGLE08": {
+    "props": [
+      "CELCRATE",
+      "CELCRATE",
+      "CELBARR"
+    ],
+    "chests": [
+      244,
+      240,
+      244,
+      112
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -18,
+        -8
+      ],
+      [
+        18,
+        9
+      ],
+      [
+        0,
+        25
+      ],
+      [
+        24,
+        -12
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGLE09": {
+    "props": [
+      "CELCRATE",
+      "CELCRATE",
+      "CELCLAY",
+      "CELBARR",
+      "CELURN"
+    ],
+    "chests": [
+      244,
+      240,
+      244,
+      240,
+      112
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -25,
+        19
+      ],
+      [
+        30,
+        18
+      ],
+      [
+        -10,
+        -25
+      ],
+      [
+        18,
+        -27
+      ]
+    ],
+    "reserved": [
+      {
+        "theme": "vine",
+        "anchor": [
+          40,
+          24
+        ]
+      }
+    ]
+  },
+  "JUNGLE10": {
+    "props": [
+      "CELCLAY",
+      "CELCLAY",
+      "CELURN"
+    ],
+    "chests": [
+      244,
+      240,
+      240,
+      244,
+      244,
+      240,
+      112,
+      112
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -15,
+        -8
+      ],
+      [
+        13,
+        14
+      ],
+      [
+        -12,
+        15
+      ],
+      [
+        17,
+        -11
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGLE11": {
+    "props": [
+      "CELCRATE",
+      "CELCRATE",
+      "CELBARR"
+    ],
+    "chests": [
+      244,
+      240,
+      240
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -25,
+        -12
+      ],
+      [
+        20,
+        16
+      ],
+      [
+        -15,
+        19
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGLE12": {
+    "props": [
+      "CELCLAY",
+      "CELBARR"
+    ],
+    "chests": [
+      240,
+      244
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -18,
+        -16
+      ],
+      [
+        15,
+        16
+      ],
+      [
+        22,
+        -8
+      ]
+    ],
+    "reserved": [
+      {
+        "theme": "spore",
+        "anchor": [
+          23,
+          19
+        ]
+      }
+    ]
+  },
+  "JUNGBOS0": {
+    "props": [
+      "CELCRATE",
+      "CELCRATE",
+      "CELBARR",
+      "CELURN"
+    ],
+    "chests": [
+      244,
+      245,
+      244,
+      244
+    ],
+    "special": [
+      247,
+      247,
+      247
+    ],
+    "anchors": [
+      [
+        -29,
+        20
+      ],
+      [
+        28,
+        20
+      ],
+      [
+        -29,
+        -18
+      ],
+      [
+        28,
+        -18
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGBOS1": {
+    "props": [
+      "CELCLAY",
+      "CELCLAY",
+      "CELURN",
+      "CELURN"
+    ],
+    "chests": [
+      244,
+      245,
+      244
+    ],
+    "special": [
+      247,
+      247,
+      247
+    ],
+    "anchors": [
+      [
+        -28,
+        21
+      ],
+      [
+        28,
+        21
+      ],
+      [
+        -28,
+        -18
+      ],
+      [
+        28,
+        -18
+      ]
+    ],
+    "traps": []
+  },
+  "ELFTWN0": {
+    "props": [
+      "CELCRATE",
+      "CELCLAY",
+      "CELBARR"
+    ],
+    "chests": [
+      85
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -33,
+        -10
+      ],
+      [
+        33,
+        -10
+      ],
+      [
+        -32,
+        25
+      ],
+      [
+        32,
+        30
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGCAV0": {
+    "props": [
+      "CELCRATE",
+      "CELCLAY",
+      "CELBARR"
+    ],
+    "chests": [
+      240,
+      128
+    ],
+    "special": [],
+    "anchors": [
+      [
+        -18,
+        -12
+      ],
+      [
+        18,
+        -10
+      ],
+      [
+        -13,
+        12
+      ]
+    ],
+    "traps": []
+  },
+  "JUNGSHRN": {
+    "props": [],
+    "chests": [],
+    "special": [],
+    "anchors": [],
+    "traps": []
+  }
+}

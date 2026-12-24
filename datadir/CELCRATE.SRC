@@ -1,0 +1,19 @@
+// Forest visual alias. All gameplay remains in CCRATE.SRC.
+
+int Spawn()
+  return CCRATE.Spawn()
+
+int ModelSetup()
+  return CCRATE.ModelSetup()
+
+int Event()
+  return CCRATE.Event()
+
+int AIScript()
+  return CCRATE.AIScript()
+
+int Refresh()
+  return CCRATE.Refresh()
+
+int GetName()
+  return CCRATE.GetName()

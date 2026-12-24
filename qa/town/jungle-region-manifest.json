@@ -7,7 +7,7 @@
       "title": "The Verdant Ruins",
       "batch": "varied-special",
       "role": "city",
-      "sha": "545f3215e8ec08fbe7748e5321b00554c59ce6050192f09937f12cc432422dc4",
+      "sha": "031699266437ac26e7ffc4d89efbffa07c617fb7842be76e8281d2630f7687b5",
       "tri": 59427,
       "vert": 42653,
       "gate": 0,
@@ -52,14 +52,83 @@
         13
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "ef0319be9c4ac49baf1df3bc8ba1a82eb09d2fbfae58b12e9f6797e9bc64ee9b"
+      "frame_base_sha": "ef0319be9c4ac49baf1df3bc8ba1a82eb09d2fbfae58b12e9f6797e9bc64ee9b",
+      "placement_base_sha": "545f3215e8ec08fbe7748e5321b00554c59ce6050192f09937f12cc432422dc4",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 85,
+          "team": 0,
+          "facing": 89,
+          "pos": [
+            31.25,
+            -8.75,
+            0.07421875
+          ],
+          "kind": "chest",
+          "main_path_distance": 10.753,
+          "gate_distance": 57.536,
+          "edge_distance": 26.996,
+          "height_span": 0.777
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 53,
+          "pos": [
+            -32.5,
+            -8.75,
+            0.5234375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 9.1,
+          "gate_distance": 51.235,
+          "edge_distance": 25.801,
+          "height_span": 0.118
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 96,
+          "pos": [
+            30,
+            -5,
+            0.63671875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 7.071,
+          "gate_distance": 59.673,
+          "edge_distance": 27.403,
+          "height_span": 0.742
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 250,
+          "pos": [
+            -36.25,
+            18.75,
+            4.0546875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.303,
+          "gate_distance": 59.535,
+          "edge_distance": 24.552,
+          "height_span": 0
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGLE00",
       "title": "Jungle Canopy Path",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "f4c4b533468eccf7ffe4249c32afee83c9ae42500dc84b358ad0cde5fd7ee302",
+      "sha": "8a0d86f7ba7a99b81eccccf7f917973a170451ed44ce2f7866ca737ed57257b1",
       "tri": 41447,
       "vert": 26418,
       "gate": 3,
@@ -236,14 +305,83 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "53c36a575bdbd107dcb11e6f7940264eb7b0fbdf02aed66929b0b39e9c1ccd12"
+      "frame_base_sha": "53c36a575bdbd107dcb11e6f7940264eb7b0fbdf02aed66929b0b39e9c1ccd12",
+      "placement_base_sha": "f4c4b533468eccf7ffe4249c32afee83c9ae42500dc84b358ad0cde5fd7ee302",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 186,
+          "pos": [
+            11.25,
+            3.75,
+            0.95703125
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.377,
+          "gate_distance": 28.777,
+          "edge_distance": 27.67,
+          "height_span": 0.795
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 249,
+          "pos": [
+            -7.5,
+            -7.5,
+            0.703125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.165,
+          "gate_distance": 29.47,
+          "edge_distance": 27.951,
+          "height_span": 0.579
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 186,
+          "pos": [
+            7.5,
+            5,
+            0.6875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.057,
+          "gate_distance": 30.83,
+          "edge_distance": 30.344,
+          "height_span": 0.718
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 251,
+          "pos": [
+            -3.75,
+            16.25,
+            0.484375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.522,
+          "gate_distance": 20.399,
+          "edge_distance": 19.452,
+          "height_span": 0.713
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGLE01",
       "title": "Jungle Broken Terraces",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "38474879fd7329e7ab90a1dca96de1d72005df26e97b375ed2e3350143da4110",
+      "sha": "0e8a1165039eeec8edb77ac1ade3c3374898c1d180f79be06eb326e8591c7c10",
       "tri": 42942,
       "vert": 27607,
       "gate": 3,
@@ -416,14 +554,213 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "85fb7c82302ebac12e5824e02659234540b0d997c3177884dd5872a5749691a8"
+      "frame_base_sha": "85fb7c82302ebac12e5824e02659234540b0d997c3177884dd5872a5749691a8",
+      "placement_base_sha": "38474879fd7329e7ab90a1dca96de1d72005df26e97b375ed2e3350143da4110",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            7.5,
+            6.25,
+            0.4296875
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.5,
+          "gate_distance": 28.746,
+          "edge_distance": 15.389,
+          "height_span": 0.061
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -6.25,
+            -22.5,
+            0.80078125
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.25,
+          "gate_distance": 18.583,
+          "edge_distance": 11.75,
+          "height_span": 0.729
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -11.25,
+            20,
+            0.4140625
+          ],
+          "kind": "chest",
+          "main_path_distance": 8,
+          "gate_distance": 17.96,
+          "edge_distance": 14,
+          "height_span": 0.038
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -21.25,
+            5,
+            0.32421875
+          ],
+          "kind": "chest",
+          "main_path_distance": 7,
+          "gate_distance": 22.849,
+          "edge_distance": 10,
+          "height_span": 0.075
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            7.5,
+            1.25,
+            0.46875
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.5,
+          "gate_distance": 33.598,
+          "edge_distance": 12.219,
+          "height_span": 0.047
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -5,
+            -26.25,
+            0.61328125
+          ],
+          "kind": "chest",
+          "main_path_distance": 5,
+          "gate_distance": 14.631,
+          "edge_distance": 13,
+          "height_span": 0.512
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -31.25,
+            20,
+            0.24609375
+          ],
+          "kind": "chest",
+          "main_path_distance": 8,
+          "gate_distance": 14.215,
+          "edge_distance": 11.75,
+          "height_span": 0.75
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -27.5,
+            6.25,
+            0.38671875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.75,
+          "gate_distance": 16.532,
+          "edge_distance": 11.25,
+          "height_span": 0.052
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            11.25,
+            -2.5,
+            0.484375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 11.25,
+          "gate_distance": 38.194,
+          "edge_distance": 7.198,
+          "height_span": 0.029
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -6.25,
+            -15,
+            0.421875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 25.769,
+          "edge_distance": 11.75,
+          "height_span": 0.189
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -16.25,
+            27.5,
+            0.3828125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 15.5,
+          "gate_distance": 17.502,
+          "edge_distance": 6.5,
+          "height_span": 0.016
+        }
+      ],
+      "reserved_traps": [
+        {
+          "theme": "vine",
+          "position": [
+            -11.25,
+            23.75,
+            0.3984375
+          ],
+          "main_path_distance": 11.25,
+          "gate_distance": 15.219231255224425,
+          "room_edge_distance": 10.25,
+          "actor_distance": 14.735162028291375,
+          "anchor": [
+            28,
+            20
+          ],
+          "not_spawned": true
+        }
+      ]
     },
     {
       "stem": "JUNGLE02",
       "title": "Jungle River Crossing",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "52d5c65d617fe87841f67dbcb460c634157fca1de5b5d3e8a214cb6f0e5bfe10",
+      "sha": "edea5a483b709c00e1b5447e2038ce511550a3d371105ca6486060ac4cf2bd59",
       "tri": 40384,
       "vert": 25942,
       "gate": 2,
@@ -567,14 +904,51 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "0abff0c6597abcbcf1c0282860aed933d445fa0d8baaed8c1073a8983c1c627a"
+      "frame_base_sha": "0abff0c6597abcbcf1c0282860aed933d445fa0d8baaed8c1073a8983c1c627a",
+      "placement_base_sha": "52d5c65d617fe87841f67dbcb460c634157fca1de5b5d3e8a214cb6f0e5bfe10",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -33.75,
+            6.25,
+            0.70703125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 25.042,
+          "edge_distance": 15.75,
+          "height_span": 0.446
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            35,
+            -5,
+            0.7578125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5,
+          "gate_distance": 24.515,
+          "edge_distance": 17,
+          "height_span": 0.82
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGLE03",
       "title": "Jungle Temple Court",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "1ba91d28a0ef5bf48507b9a0d5132bf8a7247dc78a426a8abf992b0cef448995",
+      "sha": "13430ef21cdd9de5a7a08ff86fcc3f90a4337a484e825dba2d7ed4839a5cacc5",
       "tri": 33025,
       "vert": 20947,
       "gate": 3,
@@ -739,7 +1113,190 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "9ad562761c0b31e3fdaffb95dfc312eff7d16d4a20697ee9139b7ca0429efbe7"
+      "frame_base_sha": "9ad562761c0b31e3fdaffb95dfc312eff7d16d4a20697ee9139b7ca0429efbe7",
+      "placement_base_sha": "1ba91d28a0ef5bf48507b9a0d5132bf8a7247dc78a426a8abf992b0cef448995",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            18.75,
+            17.5,
+            0.28515625
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.5,
+          "gate_distance": 17.002,
+          "edge_distance": 16.25,
+          "height_span": 0.055
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 19,
+          "pos": [
+            -8.75,
+            26.25,
+            0.34375
+          ],
+          "kind": "chest",
+          "main_path_distance": 11.292,
+          "gate_distance": 12.455,
+          "edge_distance": 9.75,
+          "height_span": 0.074
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 132,
+          "pos": [
+            20,
+            23.75,
+            0.29296875
+          ],
+          "kind": "chest",
+          "main_path_distance": 8.035,
+          "gate_distance": 18.75,
+          "edge_distance": 12.25,
+          "height_span": 0.583
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 117,
+          "pos": [
+            -2.5,
+            -21.25,
+            0.328125
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.175,
+          "gate_distance": 16.204,
+          "edge_distance": 7.5,
+          "height_span": 0.042
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            17.5,
+            5,
+            0.375
+          ],
+          "kind": "chest",
+          "main_path_distance": 7,
+          "gate_distance": 19.039,
+          "edge_distance": 9,
+          "height_span": 0.073
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 18,
+          "pos": [
+            -13.75,
+            30,
+            0.35546875
+          ],
+          "kind": "chest",
+          "main_path_distance": 14.091,
+          "gate_distance": 14.091,
+          "edge_distance": 6,
+          "height_span": 0.074
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            23.75,
+            20,
+            0.625
+          ],
+          "kind": "chest",
+          "main_path_distance": 8,
+          "gate_distance": 13.521,
+          "edge_distance": 11.25,
+          "height_span": 0.358
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 117,
+          "pos": [
+            -3.75,
+            -25,
+            0.3046875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.986,
+          "gate_distance": 12.552,
+          "edge_distance": 8.75,
+          "height_span": 0.039
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            21.25,
+            6.25,
+            0.33203125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.75,
+          "gate_distance": 15.104,
+          "edge_distance": 10.25,
+          "height_span": 0.038
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 19,
+          "pos": [
+            -3.75,
+            26.25,
+            0.27734375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.82,
+          "gate_distance": 10.13,
+          "edge_distance": 9.75,
+          "height_span": 0.041
+        }
+      ],
+      "reserved_traps": [
+        {
+          "theme": "spore",
+          "position": [
+            -17.5,
+            3.75,
+            0.18359375
+          ],
+          "main_path_distance": 16.898275774111724,
+          "gate_distance": 36.225854027199965,
+          "room_edge_distance": 12.5,
+          "actor_distance": 22.534695471649933,
+          "anchor": [
+            -20,
+            24
+          ],
+          "not_spawned": true
+        }
+      ]
     },
     {
       "stem": "JUNGLE04",
@@ -749,7 +1306,7 @@
       "w": 72,
       "h": 103,
       "description": "deep meandering river, stone bridge, massive steep banks",
-      "sha": "2bbb1f1c2f2c9a44f115c5b4cf299d3a54e59eb92cb11a27471f5fc70b7e226d",
+      "sha": "5b2ee86015cc23f4c0a94d9c6d670a2b3dfc6c469799e9f687f500f2068526c1",
       "tri": 50532,
       "vert": 32146,
       "gate": 3,
@@ -952,7 +1509,110 @@
         21
       ],
       "frame_base_ref": "4e3ebdf91f717aca536b2fa4a310dbfa7e18a6b0",
-      "frame_base_sha": "ea329eecd87a25a3296d3b92598bd821448a0f5fb39dccd870833bcc8325ada4"
+      "frame_base_sha": "ea329eecd87a25a3296d3b92598bd821448a0f5fb39dccd870833bcc8325ada4",
+      "placement_base_sha": "2bbb1f1c2f2c9a44f115c5b4cf299d3a54e59eb92cb11a27471f5fc70b7e226d",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 216,
+          "pos": [
+            12.5,
+            7.5,
+            0.6953125
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.518,
+          "gate_distance": 19.059,
+          "edge_distance": 15.7,
+          "height_span": 0.797
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 126,
+          "pos": [
+            -15,
+            17.5,
+            0.47265625
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.408,
+          "gate_distance": 18.795,
+          "edge_distance": 14.009,
+          "height_span": 0.158
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 59,
+          "pos": [
+            -13.75,
+            -6.25,
+            0.7265625
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.295,
+          "gate_distance": 23.079,
+          "edge_distance": 18.734,
+          "height_span": 0.789
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 76,
+          "pos": [
+            25,
+            1.25,
+            0.28125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.433,
+          "gate_distance": 10.115,
+          "edge_distance": 8.338,
+          "height_span": 0.21
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 126,
+          "pos": [
+            -13.75,
+            21.25,
+            0.609375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.494,
+          "gate_distance": 21.855,
+          "edge_distance": 15.592,
+          "height_span": 0.185
+        }
+      ],
+      "reserved_traps": [
+        {
+          "theme": "thorn",
+          "position": [
+            10,
+            -16.25,
+            0.484375
+          ],
+          "main_path_distance": 16.25,
+          "gate_distance": 33.16342111423367,
+          "room_edge_distance": 18.140079933671736,
+          "actor_distance": 11.792476415070754,
+          "anchor": [
+            22,
+            -22
+          ],
+          "not_spawned": true
+        }
+      ]
     },
     {
       "stem": "JUNGLE05",
@@ -962,7 +1622,7 @@
       "w": 85,
       "h": 79,
       "description": "ancient flooded reservoir with chamfered angular banks, optional island causeway, genuine native water",
-      "sha": "17a927f6df32086e17ea1446cdb8514182dbf30016545d1cc88ba88136dc41ac",
+      "sha": "0881ad36071ac8dcd8640fdfc87f1c03037bfaa20ea17cb211e58fc4ddbba89d",
       "tri": 41621,
       "vert": 26531,
       "gate": 3,
@@ -1157,7 +1817,204 @@
         21
       ],
       "frame_base_ref": "e52a5ccc57faf514630479d364e0d8f48805f9d4",
-      "frame_base_sha": "fdba39e443d79cd76b79ac6a0ce4ba2ad4e94cbae58c4423bf40cd22afcbb6e3"
+      "frame_base_sha": "fdba39e443d79cd76b79ac6a0ce4ba2ad4e94cbae58c4423bf40cd22afcbb6e3",
+      "placement_base_sha": "17a927f6df32086e17ea1446cdb8514182dbf30016545d1cc88ba88136dc41ac",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 103,
+          "team": 0,
+          "facing": 83,
+          "pos": [
+            16.25,
+            -2.5,
+            1.50390625
+          ],
+          "kind": "special",
+          "main_path_distance": 2.795,
+          "gate_distance": 40.59,
+          "edge_distance": 18.337,
+          "height_span": 0
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 163,
+          "pos": [
+            -18.75,
+            16.25,
+            0.55859375
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.549,
+          "gate_distance": 20.788,
+          "edge_distance": 16.85,
+          "height_span": 0.262
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 142,
+          "pos": [
+            1.25,
+            -26.25,
+            0.03125
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.731,
+          "gate_distance": 12.811,
+          "edge_distance": 11.831,
+          "height_span": 0.356
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 240,
+          "pos": [
+            -13.75,
+            27.5,
+            0.59375
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.153,
+          "gate_distance": 14.329,
+          "edge_distance": 9.778,
+          "height_span": 0.736
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -16.25,
+            -17.5,
+            0.96875
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.25,
+          "gate_distance": 25.101,
+          "edge_distance": 21.131,
+          "height_span": 0.61
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 242,
+          "pos": [
+            -17.5,
+            20,
+            0.8828125
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.852,
+          "gate_distance": 22.5,
+          "edge_distance": 14.421,
+          "height_span": 0.605
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 142,
+          "pos": [
+            5,
+            -27.5,
+            0
+          ],
+          "kind": "chest",
+          "main_path_distance": 10.823,
+          "gate_distance": 13.314,
+          "edge_distance": 10.226,
+          "height_span": 0.279
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 240,
+          "pos": [
+            -12.5,
+            31.25,
+            0.32421875
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.385,
+          "gate_distance": 10.854,
+          "edge_distance": 6.126,
+          "height_span": 0.397
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -16.25,
+            -12.5,
+            0.5703125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 29.412,
+          "edge_distance": 21.605,
+          "height_span": 0.418
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 186,
+          "pos": [
+            -28.75,
+            18.75,
+            0.453125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.184,
+          "gate_distance": 11.385,
+          "edge_distance": 8.907,
+          "height_span": 0.75
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 112,
+          "pos": [
+            -5,
+            21.25,
+            -0.01953125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.292,
+          "gate_distance": 16.78,
+          "edge_distance": 16.636,
+          "height_span": 0.798
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 112,
+          "pos": [
+            -3.75,
+            25,
+            -0.04296875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.06,
+          "gate_distance": 13.002,
+          "edge_distance": 12.985,
+          "height_span": 0.665
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGLE06",
@@ -1167,7 +2024,7 @@
       "w": 128,
       "h": 39,
       "description": "great fallen trunk as broad walkable bridge over dark ravine",
-      "sha": "2938e3eb655ec324d3c629c49ead92840406dcb6b716e3047e547f3686874d64",
+      "sha": "0ad74345fc6142f31c090c95fb71ad1c88a84b87af0298fc8fdb10a300dc3a0c",
       "tri": 39048,
       "vert": 25265,
       "gate": 2,
@@ -1342,7 +2199,60 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "c8184faeae5fb608597fba9d9efb4c9e72cc8d89871fa50a27425d091c43b752"
+      "frame_base_sha": "c8184faeae5fb608597fba9d9efb4c9e72cc8d89871fa50a27425d091c43b752",
+      "placement_base_sha": "2938e3eb655ec324d3c629c49ead92840406dcb6b716e3047e547f3686874d64",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 199,
+          "pos": [
+            30,
+            5,
+            0.33984375
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.814,
+          "gate_distance": 33.354,
+          "edge_distance": 9.801,
+          "height_span": 0.6
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -35,
+            -6.25,
+            0.77734375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 29.177,
+          "edge_distance": 9.839,
+          "height_span": 0.774
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            35,
+            6.25,
+            0.40234375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 28.858,
+          "edge_distance": 9.091,
+          "height_span": 0.652
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGLE07",
@@ -1352,7 +2262,7 @@
       "w": 74,
       "h": 87,
       "description": "winding high trail and steep sculpted rock shoulders",
-      "sha": "be1ddb04eab8df7f6a71a71ff372ec5935057357de2d4f0036a9709ee26fe225",
+      "sha": "aaccf9c99e79aef24dac1a8ff9928bd462dfc57ccb69d64ec73a9a65bc3c60bf",
       "tri": 46720,
       "vert": 30049,
       "gate": 3,
@@ -1550,7 +2460,94 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "566c1631a81260b7458427d7342a89df1dc99f9bb4a35ab3591b325419960972"
+      "frame_base_sha": "566c1631a81260b7458427d7342a89df1dc99f9bb4a35ab3591b325419960972",
+      "placement_base_sha": "be1ddb04eab8df7f6a71a71ff372ec5935057357de2d4f0036a9709ee26fe225",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 250,
+          "pos": [
+            8.75,
+            16.25,
+            3.4609375
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.277,
+          "gate_distance": 23.111,
+          "edge_distance": 16.267,
+          "height_span": 0.506
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 214,
+          "pos": [
+            -8.75,
+            10,
+            4.56640625
+          ],
+          "kind": "chest",
+          "main_path_distance": 16.678,
+          "gate_distance": 37.237,
+          "edge_distance": 5.663,
+          "height_span": 0.312
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 116,
+          "pos": [
+            -3.75,
+            -16.25,
+            3.06640625
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.219,
+          "gate_distance": 28.154,
+          "edge_distance": 13.752,
+          "height_span": 0.593
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 250,
+          "pos": [
+            7.5,
+            10,
+            4.30078125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.537,
+          "gate_distance": 23.5,
+          "edge_distance": 16.621,
+          "height_span": 0.403
+        }
+      ],
+      "reserved_traps": [
+        {
+          "theme": "thorn",
+          "position": [
+            -1.25,
+            -23.75,
+            1.9609375
+          ],
+          "main_path_distance": 10.842296000491666,
+          "gate_distance": 21.50871916223744,
+          "room_edge_distance": 13.29401107879043,
+          "actor_distance": 15.317473682040392,
+          "anchor": [
+            -23,
+            -15
+          ],
+          "not_spawned": true
+        }
+      ]
     },
     {
       "stem": "JUNGLE08",
@@ -1560,7 +2557,7 @@
       "w": 88,
       "h": 84,
       "description": "giant buttress-rooted tree and spacious divided clearing",
-      "sha": "eb2411e491df3c8555ee294136e149fa186e136b517b696c598a08c58ffb3ed5",
+      "sha": "fc7063e09b39bd2691b388b5051b9ead41aa1102cf01e1e8a5f8bad3cc28e092",
       "tri": 47960,
       "vert": 30358,
       "gate": 4,
@@ -1745,7 +2742,124 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "04292f11f38ad7ca44e872622d7afe9d2769ad6023be9fb9d00e147cbf11e394"
+      "frame_base_sha": "04292f11f38ad7ca44e872622d7afe9d2769ad6023be9fb9d00e147cbf11e394",
+      "placement_base_sha": "eb2411e491df3c8555ee294136e149fa186e136b517b696c598a08c58ffb3ed5",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            17.5,
+            7.5,
+            0.50390625
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.5,
+          "gate_distance": 27.541,
+          "edge_distance": 8.5,
+          "height_span": 0.442
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -5,
+            25,
+            0.5546875
+          ],
+          "kind": "chest",
+          "main_path_distance": 5,
+          "gate_distance": 17.72,
+          "edge_distance": 10,
+          "height_span": 0.246
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            21.25,
+            -7.5,
+            0.46875
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.5,
+          "gate_distance": 23.954,
+          "edge_distance": 8.5,
+          "height_span": 0.525
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -18.75,
+            -6.25,
+            0.65625
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.25,
+          "gate_distance": 26.012,
+          "edge_distance": 9.75,
+          "height_span": 0.533
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -13.75,
+            -6.25,
+            0.40234375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 30.889,
+          "edge_distance": 9.83,
+          "height_span": 0.399
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            21.25,
+            6.25,
+            0.44921875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 23.593,
+          "edge_distance": 9.75,
+          "height_span": 0.219
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            5,
+            26.25,
+            0.29296875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5,
+          "gate_distance": 16.525,
+          "edge_distance": 10,
+          "height_span": 0.093
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGLE09",
@@ -1755,7 +2869,7 @@
       "w": 112,
       "h": 84,
       "description": "massive natural root corridors with open combat courts",
-      "sha": "c5bc61525b53d247046c83da811d46cec8251ca044dd15bf615f8d9dfbb48cf0",
+      "sha": "cc40b51dfc3af14793fc35f5100e0dae5f51c8e00e5c1cf97162b1a4c7d9b487",
       "tri": 59097,
       "vert": 38236,
       "gate": 4,
@@ -2025,7 +3139,190 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "c65f87c1bb280855a02ffa089e63fdcff79184cc49f2eaa55cb46e0d759fbbb0"
+      "frame_base_sha": "c65f87c1bb280855a02ffa089e63fdcff79184cc49f2eaa55cb46e0d759fbbb0",
+      "placement_base_sha": "c5bc61525b53d247046c83da811d46cec8251ca044dd15bf615f8d9dfbb48cf0",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 194,
+          "pos": [
+            37.5,
+            22.5,
+            0.94921875
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.417,
+          "gate_distance": 19.3,
+          "edge_distance": 10.5,
+          "height_span": 0.751
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -6.25,
+            -23.75,
+            0.76953125
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.25,
+          "gate_distance": 19.291,
+          "edge_distance": 13.478,
+          "height_span": 0.799
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            8.75,
+            -32.5,
+            0.53515625
+          ],
+          "kind": "chest",
+          "main_path_distance": 8.75,
+          "gate_distance": 12.916,
+          "edge_distance": 9.5,
+          "height_span": 0.528
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 57,
+          "pos": [
+            -28.75,
+            7.5,
+            1.2734375
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.192,
+          "gate_distance": 28.858,
+          "edge_distance": 5.076,
+          "height_span": 0.455
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 71,
+          "pos": [
+            30,
+            7.5,
+            1.203125
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.398,
+          "gate_distance": 27.681,
+          "edge_distance": 5.857,
+          "height_span": 0.399
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 185,
+          "pos": [
+            -35,
+            21.25,
+            0.7578125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.343,
+          "gate_distance": 21.426,
+          "edge_distance": 11.75,
+          "height_span": 0.803
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 71,
+          "pos": [
+            33.75,
+            10,
+            0.6875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.548,
+          "gate_distance": 23.325,
+          "edge_distance": 10,
+          "height_span": 0.628
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -5,
+            -27.5,
+            0.3984375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5,
+          "gate_distance": 15.338,
+          "edge_distance": 14.5,
+          "height_span": 0.406
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            5,
+            -26.25,
+            0.28125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5,
+          "gate_distance": 16.525,
+          "edge_distance": 15.75,
+          "height_span": 0.496
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 57,
+          "pos": [
+            -32.5,
+            10,
+            0.6484375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.343,
+          "gate_distance": 24.52,
+          "edge_distance": 9.37,
+          "height_span": 0.579
+        }
+      ],
+      "reserved_traps": [
+        {
+          "theme": "vine",
+          "position": [
+            40,
+            5,
+            0.51953125
+          ],
+          "main_path_distance": 11.186026195431861,
+          "gate_distance": 20,
+          "room_edge_distance": 5,
+          "actor_distance": 24.041630560342615,
+          "anchor": [
+            40,
+            24
+          ],
+          "not_spawned": true
+        }
+      ]
     },
     {
       "stem": "JUNGLE10",
@@ -2035,7 +3332,7 @@
       "w": 58,
       "h": 54,
       "description": "asymmetric fallen temple, broad court and raised ruined wings",
-      "sha": "3d7c525014b0be2b6e0b9a6bead14f0e3ced63af96aa0108085208f20b6249bc",
+      "sha": "b0b54aaafc80bab515eb1892b552513d8269ce3784624601bcea28a57e90ca39",
       "tri": 34549,
       "vert": 22082,
       "gate": 3,
@@ -2196,7 +3493,188 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "9368dcff3ada8395e8fcc507a9638c8ce4b4a215eda30023f11b3a159baa2b7e"
+      "frame_base_sha": "9368dcff3ada8395e8fcc507a9638c8ce4b4a215eda30023f11b3a159baa2b7e",
+      "placement_base_sha": "3d7c525014b0be2b6e0b9a6bead14f0e3ced63af96aa0108085208f20b6249bc",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 117,
+          "pos": [
+            12.5,
+            8.75,
+            4.75390625
+          ],
+          "kind": "chest",
+          "main_path_distance": 9.823,
+          "gate_distance": 22.12,
+          "edge_distance": 16.5,
+          "height_span": 0
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -10,
+            12.5,
+            0.29296875
+          ],
+          "kind": "chest",
+          "main_path_distance": 12.5,
+          "gate_distance": 17.614,
+          "edge_distance": 14.5,
+          "height_span": 0.04
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            13.75,
+            -11.25,
+            0.34765625
+          ],
+          "kind": "chest",
+          "main_path_distance": 13.75,
+          "gate_distance": 20.908,
+          "edge_distance": 15.25,
+          "height_span": 0.136
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -15,
+            -7.5,
+            0.2421875
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.5,
+          "gate_distance": 15.882,
+          "edge_distance": 14,
+          "height_span": 0.074
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 117,
+          "pos": [
+            6.25,
+            3.75,
+            0.43359375
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.073,
+          "gate_distance": 24.075,
+          "edge_distance": 22.75,
+          "height_span": 0.054
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -13.75,
+            15,
+            2.75390625
+          ],
+          "kind": "chest",
+          "main_path_distance": 15,
+          "gate_distance": 18.25,
+          "edge_distance": 12,
+          "height_span": 0
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            10,
+            -10,
+            0.375
+          ],
+          "kind": "chest",
+          "main_path_distance": 10,
+          "gate_distance": 19.723,
+          "edge_distance": 17,
+          "height_span": 0.077
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 112,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -18.75,
+            -6.25,
+            0.2578125
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.25,
+          "gate_distance": 12.005,
+          "edge_distance": 10.25,
+          "height_span": 0.085
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -11.25,
+            -6.25,
+            0.1953125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 18.818,
+          "edge_distance": 17.75,
+          "height_span": 0.047
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 245,
+          "pos": [
+            -2.5,
+            11.25,
+            0.27734375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.314,
+          "gate_distance": 15.947,
+          "edge_distance": 15.75,
+          "height_span": 0.023
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -13.75,
+            10,
+            0.265625
+          ],
+          "kind": "breakable",
+          "main_path_distance": 10,
+          "gate_distance": 18.236,
+          "edge_distance": 15.25,
+          "height_span": 0.057
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGLE11",
@@ -2206,7 +3684,7 @@
       "w": 99,
       "h": 78,
       "description": "two actual branching streams, island and multiple wide crossings",
-      "sha": "5b3f9fda81a40a4c8bd079bdf9e2451c01199e90aaf858b5bebb357bfdf87e80",
+      "sha": "516dc8973fe7044d58dc9b8a5ce77aac90eefb3f9f95dc343ddeeae0f52d24fa",
       "tri": 48048,
       "vert": 30281,
       "gate": 3,
@@ -2411,7 +3889,108 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "0876d414d2c1b5e8ceafce1ed9971c390563eb924700fb7e2d3eb2710cadc0a7"
+      "frame_base_sha": "0876d414d2c1b5e8ceafce1ed9971c390563eb924700fb7e2d3eb2710cadc0a7",
+      "placement_base_sha": "5b3f9fda81a40a4c8bd079bdf9e2451c01199e90aaf858b5bebb357bfdf87e80",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 2,
+          "pos": [
+            16.25,
+            7.5,
+            0.3828125
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.039,
+          "gate_distance": 31.086,
+          "edge_distance": 19.756,
+          "height_span": 0.599
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -7.5,
+            27.5,
+            0.2890625
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.5,
+          "gate_distance": 9.925,
+          "edge_distance": 9.168,
+          "height_span": 0.595
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 188,
+          "pos": [
+            -25,
+            -2.5,
+            0.4609375
+          ],
+          "kind": "chest",
+          "main_path_distance": 5.188,
+          "gate_distance": 23.195,
+          "edge_distance": 15.692,
+          "height_span": 0.23
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 64,
+          "pos": [
+            -16.25,
+            -13.75,
+            0.62109375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.75,
+          "gate_distance": 32.804,
+          "edge_distance": 12.253,
+          "height_span": 0.738
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 130,
+          "pos": [
+            27.5,
+            7.5,
+            0.4921875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.199,
+          "gate_distance": 24.546,
+          "edge_distance": 8.515,
+          "height_span": 0.752
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -16.25,
+            6.25,
+            0.6015625
+          ],
+          "kind": "breakable",
+          "main_path_distance": 14.25,
+          "gate_distance": 32.158,
+          "edge_distance": 15.831,
+          "height_span": 0.562
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGLE12",
@@ -2421,7 +4000,7 @@
       "w": 77,
       "h": 82,
       "description": "deep rock cleft with long supported stone traverse",
-      "sha": "6edf76eea6c4232946dc3737c2d13ddcbdeb69d229579609b2d2e9959d1ea523",
+      "sha": "2cb56e8aca2312f9ff68fe777b91f4f753f28b9f174f6653e1da6905b303a883",
       "tri": 39159,
       "vert": 24805,
       "gate": 3,
@@ -2618,7 +4197,94 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "971239b59baed4a7897834b98e07f9753fda48735a35352bc65867d2d11ca4eb"
+      "frame_base_sha": "971239b59baed4a7897834b98e07f9753fda48735a35352bc65867d2d11ca4eb",
+      "placement_base_sha": "6edf76eea6c4232946dc3737c2d13ddcbdeb69d229579609b2d2e9959d1ea523",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 240,
+          "pos": [
+            25,
+            11.25,
+            0.52734375
+          ],
+          "kind": "chest",
+          "main_path_distance": 9.006,
+          "gate_distance": 9.169,
+          "edge_distance": 5.665,
+          "height_span": 0.741
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 200,
+          "pos": [
+            16.25,
+            -11.25,
+            0.6484375
+          ],
+          "kind": "chest",
+          "main_path_distance": 6.245,
+          "gate_distance": 27.306,
+          "edge_distance": 16.561,
+          "height_span": 0.392
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 251,
+          "pos": [
+            -16.25,
+            -28.75,
+            0.578125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 5.116,
+          "gate_distance": 11.859,
+          "edge_distance": 11.25,
+          "height_span": 0.793
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 240,
+          "pos": [
+            25,
+            5,
+            0.30078125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.685,
+          "gate_distance": 10.062,
+          "edge_distance": 9.877,
+          "height_span": 0.428
+        }
+      ],
+      "reserved_traps": [
+        {
+          "theme": "spore",
+          "position": [
+            7.5,
+            25,
+            0.69140625
+          ],
+          "main_path_distance": 16.947125307254186,
+          "gate_distance": 22.276669409945463,
+          "room_edge_distance": 8.778086039709793,
+          "actor_distance": 16.286497474902333,
+          "anchor": [
+            23,
+            19
+          ],
+          "not_spawned": true
+        }
+      ]
     },
     {
       "stem": "JUNGBOS0",
@@ -2628,7 +4294,7 @@
       "w": 90,
       "h": 84,
       "description": "open ancient root arena, giant broken roots and high forest walls",
-      "sha": "459da0ebbbe9db41e7e8bdc4753cc0184db29975bab78fa7723d81e4ca706a7e",
+      "sha": "3c6ba514b7a38a98d6a5229b026839e68b6e95fa85840d431606cae96bbc5df7",
       "tri": 41508,
       "vert": 26967,
       "gate": 2,
@@ -2676,7 +4342,188 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "ab39e910c2e7b38c92a90dd41ef328f44dd1c7456bfbcb89d8ef30c9eaeb7ac2"
+      "frame_base_sha": "ab39e910c2e7b38c92a90dd41ef328f44dd1c7456bfbcb89d8ef30c9eaeb7ac2",
+      "placement_base_sha": "459da0ebbbe9db41e7e8bdc4753cc0184db29975bab78fa7723d81e4ca706a7e",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 247,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            16.25,
+            21.25,
+            0.55859375
+          ],
+          "kind": "special",
+          "main_path_distance": 16.25,
+          "gate_distance": 26.356,
+          "edge_distance": 21.026,
+          "height_span": 0.312
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 247,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -16.25,
+            -17.5,
+            0.3671875
+          ],
+          "kind": "special",
+          "main_path_distance": 16.25,
+          "gate_distance": 29.399,
+          "edge_distance": 24.734,
+          "height_span": 0.115
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 247,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            16.25,
+            -18.75,
+            0.25
+          ],
+          "kind": "special",
+          "main_path_distance": 16.25,
+          "gate_distance": 28.366,
+          "edge_distance": 23.496,
+          "height_span": 0.055
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            11.25,
+            22.5,
+            0.171875
+          ],
+          "kind": "chest",
+          "main_path_distance": 11.25,
+          "gate_distance": 22.512,
+          "edge_distance": 19.5,
+          "height_span": 0.035
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 245,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -16.25,
+            -22.5,
+            0.5390625
+          ],
+          "kind": "chest",
+          "main_path_distance": 16.25,
+          "gate_distance": 25.383,
+          "edge_distance": 19.793,
+          "height_span": 0.112
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            11.25,
+            -21.25,
+            0.1875
+          ],
+          "kind": "chest",
+          "main_path_distance": 11.25,
+          "gate_distance": 23.603,
+          "edge_distance": 20.75,
+          "height_span": 0.045
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -16.25,
+            21.25,
+            0.4296875
+          ],
+          "kind": "chest",
+          "main_path_distance": 16.25,
+          "gate_distance": 26.356,
+          "edge_distance": 21.026,
+          "height_span": 0.24
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -11.25,
+            23.75,
+            0.46875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 11.25,
+          "gate_distance": 21.439,
+          "edge_distance": 18.25,
+          "height_span": 0.025
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            7.5,
+            26.25,
+            0.23828125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 7.5,
+          "gate_distance": 17.445,
+          "edge_distance": 15.75,
+          "height_span": 0.119
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -12.5,
+            -21.25,
+            0.4453125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 12.5,
+          "gate_distance": 24.224,
+          "edge_distance": 20.75,
+          "height_span": 0.063
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            7.5,
+            -25,
+            0.17578125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 7.5,
+          "gate_distance": 18.581,
+          "edge_distance": 17,
+          "height_span": 0.022
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGBOS1",
@@ -2686,7 +4533,7 @@
       "w": 90,
       "h": 82,
       "description": "monumental guardian temple and open broad stone arena",
-      "sha": "091ef76a54aa936cf43bdd540de20a9d25baf70cbc33e373b27e3eb918aa3573",
+      "sha": "7554929fb284fe3f3665420ce4f1600c9b019aee858eabfd2dc805c03217ea09",
       "tri": 36088,
       "vert": 23338,
       "gate": 2,
@@ -2734,7 +4581,172 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "17e0de390ed624a9caccc38f9974449bf985984d64af7a8f9d8b7b7626352957"
+      "frame_base_sha": "17e0de390ed624a9caccc38f9974449bf985984d64af7a8f9d8b7b7626352957",
+      "placement_base_sha": "091ef76a54aa936cf43bdd540de20a9d25baf70cbc33e373b27e3eb918aa3573",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 247,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            6.25,
+            23.75,
+            0.18359375
+          ],
+          "kind": "special",
+          "main_path_distance": 6.25,
+          "gate_distance": 18.347,
+          "edge_distance": 17.25,
+          "height_span": 0.045
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 247,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -16.25,
+            -18.75,
+            0.4296875
+          ],
+          "kind": "special",
+          "main_path_distance": 16.25,
+          "gate_distance": 27.552,
+          "edge_distance": 22.507,
+          "height_span": 0.176
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 247,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            16.25,
+            -17.5,
+            0.26171875
+          ],
+          "kind": "special",
+          "main_path_distance": 16.25,
+          "gate_distance": 28.571,
+          "edge_distance": 23.744,
+          "height_span": 0.049
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            7.5,
+            30,
+            0.2109375
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.5,
+          "gate_distance": 13.314,
+          "edge_distance": 11,
+          "height_span": 0.043
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 245,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -13.75,
+            -22.5,
+            0.47265625
+          ],
+          "kind": "chest",
+          "main_path_distance": 13.75,
+          "gate_distance": 23.05,
+          "edge_distance": 18.522,
+          "height_span": 0.11
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 244,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            13.75,
+            -23.75,
+            0.20703125
+          ],
+          "kind": "chest",
+          "main_path_distance": 13.75,
+          "gate_distance": 22.06,
+          "edge_distance": 17.273,
+          "height_span": 0.129
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -6.25,
+            22.5,
+            0.4375
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.25,
+          "gate_distance": 19.527,
+          "edge_distance": 18.5,
+          "height_span": 0.058
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            11.25,
+            33.75,
+            0.2890625
+          ],
+          "kind": "breakable",
+          "main_path_distance": 11.25,
+          "gate_distance": 13.384,
+          "edge_distance": 7.25,
+          "height_span": 0.054
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -10,
+            -21.25,
+            0.44140625
+          ],
+          "kind": "breakable",
+          "main_path_distance": 10,
+          "gate_distance": 22.137,
+          "edge_distance": 19.75,
+          "height_span": 0.041
+        },
+        {
+          "name": "CELURN.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            12.5,
+            -20,
+            0.203125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 12.5,
+          "gate_distance": 24.439,
+          "edge_distance": 21,
+          "height_span": 0.051
+        }
+      ],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGSHRN",
@@ -2793,7 +4805,11 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "d5ce5eb3a4221f0e1b904a779180135734347ec31ce58ac55388a9cc677fa115"
+      "frame_base_sha": "d5ce5eb3a4221f0e1b904a779180135734347ec31ce58ac55388a9cc677fa115",
+      "placement_base_sha": "b7a02c4a237a698d5d6330716cae5a18f50fd0b9345c006741349d52456fb88f",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [],
+      "reserved_traps": []
     },
     {
       "stem": "JUNGCAV0",
@@ -2803,7 +4819,7 @@
       "w": 66,
       "h": 62,
       "description": "forest narrows organically into rock grotto leading onward",
-      "sha": "5e77123af1f23672948ad3ad6656ba5798941bb62b2f3e27414ac59afa2eafc9",
+      "sha": "606edf4efdae3d22bab129d66cb7100d1167eee5fed549e8798ebe67b25ac6a5",
       "tri": 28422,
       "vert": 18662,
       "gate": 2,
@@ -2852,7 +4868,92 @@
         21
       ],
       "frame_base_ref": "003aac0235c8efb27b593ae6e32e7fc865ae2c62",
-      "frame_base_sha": "f220b351d77009e3673b309292d5a33fa6745c2eeb8d2ec5b160d30e9160a75a"
+      "frame_base_sha": "f220b351d77009e3673b309292d5a33fa6745c2eeb8d2ec5b160d30e9160a75a",
+      "placement_base_sha": "5e77123af1f23672948ad3ad6656ba5798941bb62b2f3e27414ac59afa2eafc9",
+      "placement_base_ref": "7ae97b95d9d7f852d37c0b9a63dbc6ed162e1327",
+      "props": [
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 120,
+          "pos": [
+            6.25,
+            -10,
+            0.60546875
+          ],
+          "kind": "chest",
+          "main_path_distance": 7.986,
+          "gate_distance": 21.91,
+          "edge_distance": 21,
+          "height_span": 0.53
+        },
+        {
+          "name": "CELCHEST.RUN",
+          "detail": 128,
+          "team": 0,
+          "facing": 249,
+          "pos": [
+            -8.75,
+            10,
+            0.75
+          ],
+          "kind": "chest",
+          "main_path_distance": 10.355,
+          "gate_distance": 22.75,
+          "edge_distance": 21,
+          "height_span": 0.727
+        },
+        {
+          "name": "CELCRATE.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 248,
+          "pos": [
+            -8.75,
+            -13.75,
+            0.5390625
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.066,
+          "gate_distance": 19.342,
+          "edge_distance": 17.25,
+          "height_span": 0.724
+        },
+        {
+          "name": "CELCLAY.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 120,
+          "pos": [
+            5,
+            -6.25,
+            0.4453125
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.066,
+          "gate_distance": 25.25,
+          "edge_distance": 24.75,
+          "height_span": 0.181
+        },
+        {
+          "name": "CELBARR.RUN",
+          "detail": 240,
+          "team": 0,
+          "facing": 249,
+          "pos": [
+            -5,
+            11.25,
+            0.35546875
+          ],
+          "kind": "breakable",
+          "main_path_distance": 6.879,
+          "gate_distance": 20.373,
+          "edge_distance": 19.75,
+          "height_span": 0.283
+        }
+      ],
+      "reserved_traps": []
     }
   ],
   "varied_base": "8704e18b2c55f41b03b658a0c443f4a6a1b82a93",

@@ -205,7 +205,10 @@ static int kz_druid_target_kind(unsigned id,unsigned target){
     if(c[78]==TEAM_NEUTRAL){
         const char *script=(const char *)main_character_script_name[target];
         if(!strncmp(script,"CCRATE",8) || !strncmp(script,"CBARREL",8) ||
-           !strncmp(script,"CCHEST",8) || !strncmp(script,"CCHESTA",8))
+           !strncmp(script,"CCHEST",8) || !strncmp(script,"CCHESTA",8) ||
+           !strncmp(script,"CELCRATE",8) || !strncmp(script,"CELBARR",8) ||
+           !strncmp(script,"CELCLAY",8) || !strncmp(script,"CELURN",8) ||
+           !strncmp(script,"CELCHEST",8))
             return KZ_DRUID_DAMAGE_HIT;
     }
     return KZ_DRUID_SAFE_HIT;

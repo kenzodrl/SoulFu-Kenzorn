@@ -19,7 +19,7 @@ def canon(r,ex):
         for tr in t:
             rows.append(tuple(int(x)for x in np.concatenate((r.verts[tr[:,0]],r.uvs[tr[:,1]]),axis=1).reshape(-1)))
         for row in sorted(rows):h.update(np.asarray(row,np.int64).tobytes())
-    obj=b"".join(o.pack() for g in r.groups for o in g)
+    obj=b"".join(o.pack() for g in r.groups for o in g if not o.name.startswith("CEL"))
     return dict(mesh=h.hexdigest(),objects=hashlib.sha256(obj).hexdigest(),walls=hashlib.sha256(np.asarray(r.walls,np.int64).tobytes()).hexdigest(),way=hashlib.sha256(r.waypoints.astype(np.int64).tobytes()+r.routes.astype(np.int64).tobytes()+np.asarray(r.links,np.int64).tobytes()+r.verts[r.minimap].astype(np.int64).tobytes()).hexdigest())
 
 for spec in m["rooms"]:
@@ -29,7 +29,7 @@ for spec in m["rooms"]:
     assert r.triangles()==spec["tri"] and len(r.verts)==spec["vert"],name
     assert len(r.verts)<65536 and r.triangles()<65536,name
     assert sum(1 for _,f in r.walls if f&15==5)==spec["gate"],name
-    assert len(r.groups[0])==len(spec["spawns"]),name
+    assert len(r.groups[0])==len(spec["spawns"])+len(spec.get("props",[])),name
     if spec["role"]=="city":
         # City only changed the two existing forest trail apertures, not any buildings,
         # routes, actual terrain or lake.

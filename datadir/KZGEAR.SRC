@@ -196,7 +196,7 @@ int Scan(int actor)
     if(target)
       if(target != actor && target.hits && Near(actor, target, 24.0))
         file = CharacterScriptFile(i)
-        if(file == "FILE:CCHEST.RUN" || file == "FILE:CCHESTA.RUN")
+        if(file == "FILE:CCHEST.RUN" || file == "FILE:CCHESTA.RUN" || file == "FILE:CELCHEST.RUN")
           if(!(target.eqcol01 & 48) && target.action == ACTION_STAND)
             kind = target.eqcol01>>6
             if(kind == 2)
@@ -325,7 +325,7 @@ int Blast(int shot)
       // Never count scenery towards the group damage bonus.
       if(victim && i != shot.owner)
         if(victim.team == TEAM_NEUTRAL && victim.hits && !victim.intimer)
-          if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CCRATE.RUN")
+          if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CCRATE.RUN" || SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CELCRATE.RUN" || SystemGet(SYS_CHARACTERSCRIPTFILE, 0, i) == "FILE:CELCLAY.RUN")
             if(Near(shot, victim, radius))
               shot.target = i
               DamageTarget(DAMAGE_FIRE, 6, 1)

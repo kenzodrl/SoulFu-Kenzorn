@@ -1,0 +1,22 @@
+// Forest visual alias. All chest logic (key, loot, mimic, special) is the original.
+
+int Spawn()
+  return CCHEST.Spawn()
+
+int ModelSetup()
+  return CCHEST.ModelSetup()
+
+int Event()
+  return CCHEST.Event()
+
+int AIScript()
+  return CCHEST.AIScript()
+
+int Refresh()
+  return CCHEST.Refresh()
+
+int GetName()
+  return CCHEST.GetName()
+
+int ButtonEvent()
+  return CCHEST.ButtonEvent()
