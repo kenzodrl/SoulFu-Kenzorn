@@ -192,6 +192,18 @@ class Creature:
         img=Image.fromarray(p);b=io.BytesIO();img.save(b,"JPEG",quality=96,subsampling=0);return b.getvalue()
 
 class Sovereign(Creature):
+    def tube_uv(self,points,radii,b,rect,n=12):
+        pts=[V(p)for p in points];rings=[]
+        for i,p in enumerate(pts):
+            tangent=pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)];u,v=basis(tangent);rad=radii[i]
+            rings.append([p+rad*(math.cos(TAU*j/n)*u+math.sin(TAU*j/n)*v)for j in range(n)])
+        x,y,w,h=rect
+        def uv(j,i):return ((x+w*j/n)/256,(y+h*i/(len(rings)-1))/256)
+        self.face(rings[0],0,b,pts[0]+normal(pts[1]-pts[0])*.2);self.face(rings[-1],1,b,pts[-1]-normal(pts[-1]-pts[-2])*.2)
+        for i in range(len(rings)-1):
+            ce=(pts[i]+pts[i+1])*.5
+            for j in range(n):
+                k=(j+1)%n;self.face_uv([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],[uv(j,i),uv(j+1,i),uv(j+1,i+1),uv(j,i+1)],b,ce)
     def tri_uv(self,p,uv,b=0,center=None):
         p=[V(q)for q in p];uv=list(uv)
         n=np.cross(p[1]-p[0],p[2]-p[0])
@@ -217,7 +229,7 @@ class Sovereign(Creature):
         from PIL import ImageDraw
         P=Image.new("RGB",(256,256),(111,73,37))
         yy,xx=np.mgrid[0:128,0:144];theta=TAU*xx/143;top=np.cos(theta)
-        gold=V((184,123,54));back=V((112,80,43));cream=V((231,199,132))
+        gold=V((204,137,53));back=V((129,86,40));cream=V((237,207,146))
         w=np.clip((top+.14)/1.14,0,1)
         skin=gold[None,None,:]*(1-w[:,:,None])+back[None,None,:]*w[:,:,None]
         k=np.clip((-top-.32)/.68,0,1)
@@ -225,16 +237,19 @@ class Sovereign(Creature):
         skin=skin*(.94+.08*np.sin(yy/127*math.pi)+.025*np.cos(theta*5))[:,:,None]
         im=Image.fromarray(np.clip(skin,0,255).astype(np.uint8));d=ImageDraw.Draw(im)
         # Deliberately spaced jaguar rosettes with characteristic inner spot.
-        marks=[(12,11,5,5),(26,20,7,6),(45,13,6,5),(60,27,7,6),
-           (35,38,8,6),(15,49,6,6),(49,55,7,6),(66,68,5,6),
-           (25,70,8,7),(43,86,7,6),(12,95,5,7),(59,103,7,7),
-           (30,113,7,6),(15,121,5,4)]
+        marks=[(8,6,4,4),(26,8,5,4),(44,9,5,4),(61,13,5,5),
+          (17,21,6,5),(36,24,6,6),(56,29,6,5),(7,34,4,5),
+          (25,38,6,6),(45,41,6,5),(66,45,4,5),(11,52,5,6),
+          (32,54,6,6),(53,55,6,5),(20,68,6,6),(40,69,6,6),
+          (65,71,5,6),(7,78,4,5),(30,83,6,6),(52,84,6,5),
+          (18,96,6,6),(40,98,5,6),(61,99,6,5),(6,112,4,5),
+          (29,112,6,5),(48,114,5,5),(67,118,4,5),(15,124,4,3)]
         for j,(x,y,rx,ry) in enumerate(marks):
             for cx in (x,143-x):
                 pts=[(cx+rx*math.cos(TAU*i/8)*(1+.15*math.sin(i*2.7+j)),y+ry*math.sin(TAU*i/8))for i in range(8)]
-                d.polygon(pts,fill=(46,37,29))
+                d.polygon(pts,fill=(34,26,21))
                 p2=[(cx+(px-cx)*.55,y+(py-y)*.52)for px,py in pts]
-                d.polygon(p2,fill=(141,91,41))
+                d.polygon(p2,fill=(164,108,43))
                 d.ellipse((cx-1.5,y-1.5,cx+1.5,y+1.5),fill=(43,34,26))
                 d.polygon([pts[2],p2[2],p2[3],pts[3]],fill=(98,64,34))
         P.paste(im,(0,0))
@@ -247,7 +262,7 @@ class Sovereign(Creature):
         lower=np.clip((fy-66)/35,0,1)*np.clip(1-abs(nx)*.6,0,1)
         col=col*(1-lower[:,:,None])+V((210,175,119))[None,None,:]*lower[:,:,None]
         face=Image.fromarray(np.clip(col,0,255).astype(np.uint8));g=ImageDraw.Draw(face)
-        dark=(36,28,25);char=(56,42,32);cream=(237,211,155);yellow=(247,193,68)
+        dark=(20,17,16);char=(48,34,25);cream=(244,215,156);yellow=(255,195,51)
         # Dark eyebrow masks descend toward the nose; clean optic line.
         for side in (-1,1):
             def xy(p):return [(56+side*x,y)for x,y in p]
@@ -265,19 +280,28 @@ class Sovereign(Creature):
                 g.ellipse((x-1.8,y-1.8,x+1.8,y+1.8),fill=dark)
             for x,y,r in [(24,17,4),(43,21,4),(43,88,3),(38,10,3)]:
                 xx=56+side*x;g.ellipse((xx-r,y-r,xx+r,y+r),fill=char)
-        g.polygon([(42,74),(49,70),(63,70),(70,74),(66,82),(56,85),(46,82)],fill=dark)
-        g.polygon([(47,74),(56,73),(64,75),(61,78),(51,78)],fill=(81,62,49))
+        g.polygon([(40,72),(48,68),(64,68),(72,72),(67,82),(56,87),(45,82)],fill=dark)
+        g.polygon([(45,73),(50,70),(63,71),(68,74),(62,78),(50,78)],fill=(78,58,42))
         g.line([(56,84),(56,92)],fill=dark,width=3)
         g.line([(23,94),(37,98),(49,94),(56,92),(63,94),(75,98),(89,94)],fill=dark,width=4)
         # A slight visible ivory lip, painted, not a detached artificial grin.
         g.line([(41,101),(55,103),(70,101)],fill=(124,91,62),width=2)
+        # Old healed brow scar, an unmistakable asymmetry without gore.
+        g.polygon([(77,18),(82,16),(79,31),(73,40),(70,39),(76,29)],fill=(85,52,35))
+        g.line([(80,19),(77,30),(72,38)],fill=(224,159,91),width=1)
+        # Two tiny ivory fang tips, painted onto the sculpted lip, not separate models.
+        g.polygon([(35,96),(42,96),(39,103)],fill=cream);g.polygon([(70,96),(77,96),(73,103)],fill=cream)
         P.paste(face,(144,0))
         # Legs, paws and tail get distinct painted bands/spot map; lower
         # swatches remain available for solid nose, ears, claws.
-        alt=Image.new("RGB",(256,48),(171,110,45));g=ImageDraw.Draw(alt)
-        for j in range(13):
-            x=(j*37+11)%256;y=6+(j*19)%35;g.ellipse((x-4,y-3,x+4,y+3),fill=(56,40,28))
-        for x in (32,75,139,208):g.line((x,0,x+3,47),fill=(92,64,37),width=5)
+        alt=Image.new("RGB",(256,48),(192,126,49));g=ImageDraw.Draw(alt)
+        for i in range(56):
+            x=(i*37+11)%151;y=3+(i*19)%42;r=2+(i%3)
+            g.ellipse((x-r,y-r,x+r,y+r),fill=(39,31,24))
+            if i%3==0:g.ellipse((x-r*.5,y-r*.5,x+r*.5,y+r*.5),fill=(133,81,36))
+        # Tail stripe atlas: wraps across circumference, dark last quarter.
+        for y in range(0,48,8):g.rectangle((156,y,255,y+2),fill=(44,31,23))
+        g.rectangle((156,37,255,47),fill=(35,27,25))
         P.paste(alt,(0,128))
         rgb=np.array(P)
         for i,c in enumerate(self.palette):
@@ -292,13 +316,14 @@ class Sovereign(Creature):
 def sovereign():
     C=Sovereign("JSOVJAG",[(176,119,50),(71,49,32),(206,169,103),(225,199,149),
           (39,30,27),(231,184,79),(237,218,166),(129,85,41),(93,67,39),
-          (233,215,173),(36,27,25),(111,77,44),(148,93,41),(211,177,121)])
+          (233,215,173),(36,27,25),(111,77,44),(148,93,41),(211,177,121),
+          (43,71,43),(81,146,76),(167,201,106),(82,58,29),(145,104,43),(203,163,77)])
     r=C.root
     # Native units: enormous but still nimble big cat, 9.0 body+tail,
     # 4.1 high; deep chest, narrower abdominal waist, round muscular haunch.
     prof=[(2.42,2.25,.16,.19),(2.10,2.30,1.10,.90),(1.25,2.42,1.28,1.00),
-          (.35,2.52,1.03,.92),(-.36,2.58,1.05,1.00),(-1.17,2.68,1.35,1.15),
-          (-1.95,2.68,1.28,1.14),(-2.38,2.70,.86,.84),(-2.52,2.72,.43,.50)]
+          (.35,2.52,1.03,.92),(-.36,2.58,1.05,1.00),(-1.17,2.68,1.43,1.20),
+          (-1.95,2.68,1.36,1.18),(-2.38,2.70,.93,.87),(-2.52,2.72,.43,.50)]
     N=18;rows=[]
     for y,z,w,h in prof:rows.append([V((w*math.sin(TAU*j/N),y,z+h*math.cos(TAU*j/N)))for j in range(N)])
     C.face(rows[0],1,r,(0,2.25,2.22));C.face(rows[-1],0,r,(0,-2.4,2.7))
@@ -312,9 +337,9 @@ def sovereign():
     # forward face grid forms a genuine muzzle rather than painted sphere.
     head=C.bone("head",(0,-1.9,2.75),(0,-3.45,2.86),0,(0,0,1),.06)
     # z levels, width, center y, frontal extrusion
-    lev=[(2.02,.25,-2.68,.22),(2.20,.57,-2.76,.55),(2.38,.88,-2.78,.74),
-         (2.58,1.12,-2.76,.90),(2.84,1.17,-2.78,.72),(3.10,1.15,-2.70,.64),
-         (3.35,1.03,-2.62,.55),(3.61,.89,-2.55,.48),(3.76,.40,-2.48,.33)]
+    lev=[(2.02,.25,-2.68,.22),(2.20,.57,-2.76,.62),(2.38,.88,-2.78,.86),
+         (2.58,1.12,-2.76,1.08),(2.84,1.17,-2.78,.83),(3.10,1.10,-2.70,.66),
+         (3.35,1.03,-2.62,.59),(3.61,.79,-2.55,.48),(3.76,.37,-2.48,.33)]
     R=20;H=[]
     for z,w,y,dep in lev:
         ring=[]
@@ -324,6 +349,9 @@ def sovereign():
             # flatter front plane, rounded back; muzzle naturally pushes forward
             f=math.cos(theta)
             y1=y-dep*(f**.65 if f>=0 else -abs(f)*.8)
+            if f>0:
+                y1-=.105*math.exp(-((abs(x)-.47)/.32)**2-((z-2.58)/.24)**2)*f
+                y1-=.085*math.exp(-((abs(x)-.59)/.24)**2-((z-3.27)/.18)**2)*f
             ring.append(V((x,y1,z)))
         H.append(ring)
     def face_uv(q):
@@ -345,24 +373,40 @@ def sovereign():
         # Inner ear included as dark model-native depression, not detached eye.
         C.ell((k*.84,-2.64,3.75),(.21,.065,.23),1,head,8,4)
         # Short feline cheeks and shoulder feathered tuft integrated with body.
-        C.ell((k*.93,-1.76,2.72),(.46,.83,.87),0,r,12,6)
+        # Shoulder mass is part of the continuous torso, not a detached patch.
         # Thick snarling limbs taper to broad heavy paws with actual claws.
         fore=C.bone(f"foreleg{k}",(k*.94,-1.40,2.62),(k*.99,-1.80,.18),k*1.3,(1,0,0),.12)
-        C.tube([(k*.94,-1.48,2.50),(k*1.04,-1.40,1.84),(k*1.08,-1.62,1.03),(k*1.04,-1.79,.42)],
-               [.56,.43,.29,.34],0,fore,12,paint=lambda j,l: 7 if j in (4,5,6,7) else (12 if l==0 else 0))
+        C.tube_uv([(k*.94,-1.48,2.50),(k*1.04,-1.40,1.84),(k*1.08,-1.62,1.03),(k*1.04,-1.79,.42)],
+               [.57,.44,.31,.35],fore,(2,130,148,44),12)
         C.ell((k*1.06,-1.94,.30),(.48,.62,.29),1,fore,12,5)
         for j in range(4):C.spike((k*1.06+(j-1.5)*.19,-2.40,.20),(k*1.06+(j-1.5)*.19,-2.55,.105),.085,9,fore,6)
         hind=C.bone(f"hindleg{k}",(k*.91,1.45,2.41),(k*1.02,1.72,.2),-k*1.3,(1,0,0),.10)
         C.ell((k*.90,1.55,2.0),(.60,.76,.91),0,hind,12,5)
-        C.tube([(k*.98,1.37,1.95),(k*1.10,1.03,1.28),(k*1.10,1.81,.77),(k*1.05,1.56,.42)],
-               [.59,.40,.28,.30],0,hind,12,paint=lambda j,l:7 if j in (3,4,5) else 0)
+        C.tube_uv([(k*.98,1.37,1.95),(k*1.10,1.03,1.28),(k*1.10,1.81,.77),(k*1.05,1.56,.42)],
+               [.59,.40,.28,.30],hind,(2,130,148,44),12)
         C.ell((k*1.04,1.39,.27),(.44,.57,.27),1,hind,12,5)
         for j in range(3):C.spike((k*1.04+(j-1)*.19,.96,.17),(k*1.04+(j-1)*.19,.84,.10),.067,9,hind,6)
     # Long, thick serpentine feline tail, dark tip, no ridiculous mane.
     tail=C.bone("tail",(0,2.25,2.45),(0,4.8,1.80),1.5,(0,0,1),.11)
-    C.tube([(0,2.28,2.48),(.08,3.03,2.24),(.44,3.78,1.80),(.94,4.43,1.68),
+    C.tube_uv([(0,2.28,2.48),(.08,3.03,2.24),(.44,3.78,1.80),(.94,4.43,1.68),
             (1.66,4.72,1.86),(2.08,4.49,2.18),(2.14,4.18,2.55)],
-           [.34,.28,.23,.19,.15,.12,.055],0,tail,12,paint=lambda j,l:1 if l in (2,5) else 7 if l==4 else 0)
+           [.34,.28,.23,.19,.15,.12,.055],tail,(156,130,96,44),12)
+    # Distinctive ancient artifact worn around the neck: a dark twisted vine
+    # collar with narrow ochre bronze trim and a single weathered jade talisman.
+    # It belongs to the ruin setting rather than generic modern armour.
+    loop=[]
+    for j in range(25):
+        t=TAU*j/24;loop.append((1.07*math.sin(t),-2.28+.12*math.cos(t),2.76+1.10*math.cos(t)))
+    C.tube(loop,[.13]*len(loop),14,r,8)
+    for j in (5,8,16,19):
+        p=loop[j];C.ell(p,(.22,.15,.23),18,r,8,4)
+    C.tube([(-.22,-2.39,1.81),(0,-2.48,1.62),(.22,-2.39,1.81)],[.075,.09,.075],18,r,7)
+    C.block((0,-2.66,1.54),(.36,.16,.38),17,r,.34)
+    C.block((0,-2.82,1.54),(.25,.08,.27),15,r,.35)
+    C.block((0,-2.90,1.54),(.10,.035,.13),16,r,.32)
+    # Increase boss scale ~16%, preserving posture and all bound joints.
+    for i,v in enumerate(C.verts):C.verts[i]=tuple(round(q*1.16)for q in v)
+    C.bones=[(n,a*1.16,b*1.16,p,axis,sw)for n,a,b,p,axis,sw in C.bones]
     return C
 
 if __name__=="__main__":

@@ -5,7 +5,8 @@ import numpy as np
 from PIL import Image,ImageDraw
 from sfpipe import ddd,sdf,native,patch
 root=Path(sys.argv[1]).resolve(); original_arc=root/'datafile.sdf'; source0=sdf.open_source(str(original_arc))
-reference=Path('boss-reference');archive=Path('boss-reference-overlay.sdf').resolve();sdf.write_archive(patch.Overlay(source0,{p.name:p.read_bytes() for p in reference.glob('*')}),archive);src=sdf.open_source(str(archive))
+reference=Path('boss-reference');archive=Path('boss-reference-overlay.sdf').resolve();overlay={p.name:p.read_bytes() for p in reference.glob('*') if p.is_file()};overlay.update({p.name:p.read_bytes() for p in Path('boss-assets').glob('*')});sdf.write_archive(patch.Overlay(source0,overlay),archive);src=sdf.open_source(str(archive))
+old_archive=Path('boss-old-overlay.sdf').resolve();sdf.write_archive(patch.Overlay(source0,{p.name:p.read_bytes()for p in (reference/'old').glob('*')}),old_archive)
 out=Path(sys.argv[2]).resolve(); out.mkdir(parents=True,exist_ok=True)
 def stand(base):
  m=ddd.decode(src.read(base+'.DDD'),base);ddd.check(m,base)
@@ -44,3 +45,14 @@ for view in ('front','threequarter','side','rear'):
  im.save(out/f'sovereign-{view}.png')
 (out/'native-sovereign.json').write_text(json.dumps(dict(bounds=[b.tolist()for b in bounds],names=[x[0]for x in entries],bones=len(m.shapes[0].bone_ids),frames=len(m.frames),triangles=m.shapes[0].triangles,vertices=len(m.shapes[0].verts),sha=hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest(),texture=hashlib.sha256(src.read('JSOVJAT.PCX')).hexdigest(),visual_only=True),indent=2))
 print((out/'native-sovereign.json').read_text())
+# Original and revised art, identical world camera and scale; one before/after board.
+old_orders=entries[0][1]+['measure',f'bounds {out}/old-bounds.txt'];native.run(root/'sfpreview',old_archive,old_orders,(420,420));old_bounds=np.loadtxt(out/'old-bounds.txt').reshape(2,3)
+for key,arc in [('before',old_archive),('after',archive)]:
+ orders=entries[0][1]+['measure']+points([old_bounds,bounds[0]])
+ for view,a,b in [('front',0,8),('threequarter',30,17),('side',90,10)]:orders += [f'aim {a} {b} 1',f'shot {out}/compare-{key}-{view}']
+ native.run(root/'sfpreview',arc,orders,(480,480))
+board=Image.new('RGB',(1440,1020),(57,64,70));draw=ImageDraw.Draw(board)
+for y,key in enumerate(('before','after')):
+ for x,view in enumerate(('front','threequarter','side')):
+  im=native.picture(out/f'compare-{key}-{view}');assert im.getchannel('A').getbbox();board.paste(im,(480*x,510*y+24),im);draw.text((480*x+8,510*y+6),key+' | '+view,fill='white')
+board.save(out/'native-sovereign-before-after.png')
