@@ -1,0 +1,118 @@
+name: Diagnose Local Game on delivered executable
+on:
+  push:
+    branches: [diagnostic/city-local-game]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  real-click:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-TOWN-PREVIEW-Windows-x64-PORTABLE
+          path: package
+          github-token: ${{ github.token }}
+          run-id: 51488369253
+      - name: Launch delivered release and click Local Game
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
+          if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne '46c612cbbc3901de117eda5226990fd77c46f622') { throw 'Wrong release' }
+          $dir=(Resolve-Path game).Path
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @'
+          using System;
+          using System.Runtime.InteropServices;
+          using System.Text;
+          public static class KzWin {
+            public delegate bool EnumProc(IntPtr hwnd, IntPtr lparam);
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int left, top, right, bottom; }
+            [StructLayout(LayoutKind.Sequential)] public struct POINT { public int x,y; }
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc p, IntPtr l);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int cmd);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr extra);
+            [DllImport("user32.dll")] public static extern bool IsHungAppWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern int GetWindowText(IntPtr h,StringBuilder text,int max);
+            public static IntPtr Game(uint pid) {
+              IntPtr result=IntPtr.Zero; int biggest=0;
+              EnumWindows((hwnd,l)=> {
+                uint owner; GetWindowThreadProcessId(hwnd,out owner);
+                RECT r; GetClientRect(hwnd,out r);
+                StringBuilder title = new StringBuilder(256); GetWindowText(hwnd,title,title.Capacity);
+                if (owner==pid && IsWindowVisible(hwnd) && (r.right-r.left)*(r.bottom-r.top)>biggest &&
+                    title.ToString().IndexOf("SoulFu",StringComparison.OrdinalIgnoreCase)>=0) {
+                  result=hwnd; biggest=(r.right-r.left)*(r.bottom-r.top);
+                }
+                return true;
+              },IntPtr.Zero);
+              return result;
+            }
+          }
+          '@
+          function Capture([IntPtr]$window,[string]$name) {
+            $r=[KzWin+RECT]::new()
+            if (![KzWin]::GetClientRect($window,[ref]$r)) { throw 'No client rect' }
+            $p0=[KzWin+POINT]::new()
+            [void][KzWin]::ClientToScreen($window,[ref]$p0)
+            $bitmap=[Drawing.Bitmap]::new($r.right,$r.bottom)
+            $graphics=[Drawing.Graphics]::FromImage($bitmap)
+            try { $graphics.CopyFromScreen($p0.x,$p0.y,0,0,$bitmap.Size); $bitmap.Save("$dir/$name.png") }
+            finally { $graphics.Dispose();$bitmap.Dispose() }
+          }
+          foreach ($trial in 0..4) {
+            $env:HOME=(New-Item -ItemType Directory "$dir/profile-$trial").FullName
+            $env:USERPROFILE=$env:HOME
+            $p=Start-Process "$dir/soulfu.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/trial-$trial-out.log" -RedirectStandardError "$dir/trial-$trial-err.log"
+            try {
+              $h=[IntPtr]::Zero
+              for ($i=0;$i -lt 60;$i++) {
+                if ($p.HasExited) { throw "Exited before menu: $($p.ExitCode)" }
+                $h=[KzWin]::Game([uint32]$p.Id)
+                if ($h -ne [IntPtr]::Zero -and (Test-Path "$dir/LOGFILE.TXT") -and (Select-String "$dir/LOGFILE.TXT" -Pattern 'Starting main loop' -Quiet)) { break }
+                Start-Sleep -Seconds 1
+              }
+              if ($h -eq [IntPtr]::Zero) { throw 'No graphical SoulFu window' }
+              [void][KzWin]::ShowWindow($h,5)
+              [void][KzWin]::SetForegroundWindow($h)
+              Start-Sleep -Milliseconds (2500+1379*$trial)
+              Capture $h "trial-$trial-before"
+              $r=[KzWin+RECT]::new();[void][KzWin]::GetClientRect($h,[ref]$r)
+              $pt=[KzWin+POINT]::new()
+              $pt.x=[int]($r.right*0.5);$pt.y=[int]($r.bottom*0.3313)
+              [void][KzWin]::ClientToScreen($h,[ref]$pt)
+              [void][KzWin]::SetCursorPos($pt.x,$pt.y)
+              Start-Sleep -Milliseconds 700
+              [KzWin]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
+              Start-Sleep -Milliseconds 120
+              [KzWin]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+              Start-Sleep -Seconds 12
+              if ($p.HasExited) { throw "Exited after Local Game: $($p.ExitCode)" }
+              Capture $h "trial-$trial-after"
+              $hang=[KzWin]::IsHungAppWindow($h)
+              Write-Host "Trial $trial click ($($pt.x),$($pt.y)) window $h hung=$hang"
+              if ($hang) { throw "Local Game froze on trial $trial" }
+              if (!$p.CloseMainWindow() -or !$p.WaitForExit(15000)) { throw "Local Game did not respond to close on trial $trial" }
+            } finally {
+              if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+              if (Test-Path "$dir/LOGFILE.TXT") { Copy-Item "$dir/LOGFILE.TXT" "$dir/trial-$trial-engine.log" -Force }
+            }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-game-real-click
+          path: |
+            game/trial-*.png
+            game/trial-*.log
+          if-no-files-found: warn
