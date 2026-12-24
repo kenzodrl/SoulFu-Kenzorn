@@ -130,10 +130,10 @@ for rec in expected:
     assert m.shapes[0].triangles==rec['triangles']
 groups=[
  ('frog','JGFROG','JGFROGT','Poison Frog', [('CRAT','RAT','Great Rat'),('CSLIME','SLIME','Slime'),('CSNAKE','SNAKE','Snake')]),
- ('centipede','JGCENTI','JGCENTT','Giant Centipede',[('CTRANCH','TRANCH','Tranch'),('CROACHIE','ROACHIE','Roachie'),('CGRUBBUG','GRUBBUG','Grub Bug')]),
+ ('centipede','JGCENTI','JGCENTT','Giant Centipede',[('CTRANCH','TRANCH','Tranch'),('CGRUBMUM','GRUBMUM','Grub Mum'),('CGRUBBUG','GRUBBUG','Grub Bug')]),
  ('jaguar','JGJAGUAR','JGJAGUT','Shadow Jaguar',[('CWUFF','WUFFANIM','Wuff'),('CKITTEN','KITTANIM','Kitten'),('CRAT','RAT','Great Rat')]),
  ('plant','JGPLANT','JGPLANTT','Carnivorous Plant',[('CMUSHI','MUSHI','Mushi'),('CLUMPKIN','LUMPANIM','Lumpkin'),('CGRUBBUG','GRUBBUG','Grub Bug')]),
- ('guardian','JGGOLEM','JGGOLEMT','Stone Guardian',[('CLURKER','LURKER','Lurker'),('CSKULTON','SKULANIM','Skulton'),('COGRE','OGREBOD0','Ogre')])]
+ ('guardian','JGGOLEM','JGGOLEMT','Stone Guardian',[('CPORC','PORCANIM','Porc'),('CSKULTON','SKULANIM','Skulton'),('COGRE','OGREBOD0','Ogre')])]
 def stand_file(src,base):
     m=ddd.decode(src.read(base+'.DDD'),base)
     runs=[(st,length) for act,st,length in m.runs() if act==1]
