@@ -1,0 +1,35 @@
+name: Sovereign Jaguar natural throat visual
+on:
+  push:
+    branches: ['preview/jungle-sovereign-neck-natural']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact approved original motion
+        run: git fetch --depth=1 origin c085c07c7047b281f8c3e5b68f42d926e3366407
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Actual engine renderer
+        run: python tools/asset-pipeline/native/build.py ../natural-neck-build --renderer-only
+      - name: Compare original Wuff and sculpted throat candidates
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-natural-throat.py ../natural-neck-build/source-tree natural-neck-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-natural-throat
+          path: |
+            natural-neck-results/*.gif
+            natural-neck-results/*.png
+            natural-neck-results/*.json
+            natural-neck-results/*.DDD
+          retention-days: 30
