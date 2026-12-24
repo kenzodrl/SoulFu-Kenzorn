@@ -1,0 +1,45 @@
+name: Jungle five native monster design previews
+on:
+  push:
+    branches: ['preview/jungle-native-mob-concepts']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Validate native DDD geometry, rigs and texture hashes
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jungle-models.py ../jungle-build/source-tree/datafile.sdf
+      - name: Render five new models from actual SoulFu engine
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
+          source=../jungle-build/source-tree/datafile.sdf
+          mkdir -p jungle-results
+          for pair in JGFROG:JGFROGT JGCENTI:JGCENTT JGJAGUAR:JGJAGUT JGPLANT:JGPLANTT JGGOLEM:JGGOLEMT; do
+            name="${pair%:*}"; texture="${pair#*:}"
+            python tools/asset-pipeline/sfassets.py preview "$name" jungle-results --source "$source" --size 768 --texture "$texture" --texture "$texture" > "jungle-results/$name.json"
+          done
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/render-jungle-scale.py "$source" jungle-results "$SFPIPE_PREVIEW"
+      - name: Archive native designs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-native-mob-concepts
+          path: |
+            jungle-results/*.png
+            jungle-results/*.json
+          retention-days: 30
