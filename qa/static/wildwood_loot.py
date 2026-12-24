@@ -14,11 +14,11 @@ assert len(lines) == 6 and lines[0].endswith('(int area, int subtype, int item, 
 out = [lines[0] + ' {']
 for line in lines[1:]:
     body = line.strip()
-    assert re.fullmatch(r'(if\([a-zA-Z0-9 _&|=()]+\)|return [a-zA-Z_]+)', body)
+    assert re.fullmatch(r'(if\([a-zA-Z0-9 _&|=()<>!+\-]+\)|return [a-zA-Z_]+)', body)
     out.append(line + (';' if body.startswith('return ') else ''))
 out.append('}')
 defs = []
-for name in ('AREA_UPPER','AREA_LOWER','ITEM_LONG_BOW','ITEM_WILDWOOD_BOW'):
+for name in ('AREA_UPPER','AREA_LOWER','ITEM_LONG_BOW','ITEM_WILDWOOD_BOW','ITEM_LAST'):
     defs.append(re.search(rf'^#define {name}\s+\d+\b', defines, re.M).group())
 call = '    item = WildwoodTreasure(area, subtype, item, roll)\n    if(GiveItemToCharacter(target, item))'
 assert chest.count(call) == 1
@@ -33,8 +33,8 @@ int main(void)
     unsigned visited=0;
     for(int area=0;area<10;area++)
         for(int subtype=0;subtype<4;subtype++)
-            for(int original=0;original<256;original++)
-                for(int roll=1;roll<=16;roll++)
+            for(int original=0;original<=ITEM_LAST;original++)
+                for(int roll=0;roll<=16;roll++)
                 {
                     int upper = area==AREA_UPPER && subtype==3 &&
                         original>=ITEM_LONG_BOW && original<=ITEM_LONG_BOW+3;
