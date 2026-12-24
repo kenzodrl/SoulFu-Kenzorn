@@ -404,6 +404,30 @@ def sovereign():
     C.block((0,-2.66,1.54),(.36,.16,.38),17,r,.34)
     C.block((0,-2.82,1.54),(.25,.08,.27),15,r,.35)
     C.block((0,-2.90,1.54),(.10,.035,.13),16,r,.32)
+    # Short wild shaggy ruff: a jaguar fantasy boss, not a lion.
+    # One closed sculpted low-poly mane shape follows the actual neck and
+    # shoulders. Unequal angular tufts form a striking dark outline, but
+    # remain behind the sculpted face and leave most spotted body uncovered.
+    n=20;M=[]
+    for row,(y,rx,rz,zc) in enumerate([(-2.55,1.02,.98,2.73),(-2.25,1.43,1.36,2.79),(-1.76,1.52,1.26,2.80),(-1.30,1.25,1.02,2.72)]):
+        ring=[]
+        for j in range(n):
+            t=TAU*j/n;up=math.cos(t)
+            # Short jagged tufts at temples/dorsal slope; slender throat and
+            # solid smooth underside leave the ancient jade talisman exposed.
+            amp=(.16+.12*max(0,up))*(1 if row in (1,2) else .25)
+            bump=amp*((1 if j%2==0 else -.36)+.23*math.sin(j*2.4+row))
+            ring.append(V(((rx+bump)*math.sin(t),y+.10*math.sin(j*2.2+row)*(1 if row in (1,2) else .3),zc+(rz+bump)*math.cos(t))))
+        M.append(ring)
+    for i in range(len(M)-1):
+        for j in range(n):
+            k=(j+1)%n;up=math.cos(TAU*(j+.5)/n)
+            # Deep ochre hair mixed with muted charcoal; individual colored
+            # tufts share one coherent dark hairy mass.
+            col=8 if j%3==0 else (7 if up>.15 else 1)
+            if i==0 and j%4==1:col=12
+            C.face([M[i][j],M[i][k],M[i+1][k],M[i+1][j]],col,r,(0,-2.0,2.75))
+    C.face(M[0],7,r,(0,-2.35,2.7));C.face(M[-1],7,r,(0,-1.50,2.7))
     # Increase boss scale ~16%, preserving posture and all bound joints.
     for i,v in enumerate(C.verts):C.verts[i]=tuple(round(q*1.16)for q in v)
     C.bones=[(n,a*1.16,b*1.16,p,axis,sw)for n,a,b,p,axis,sw in C.bones]
