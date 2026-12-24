@@ -534,6 +534,43 @@ static void sf_scene_hazard_stage(float x,float y,int phase) {
     }
 }
 
+/* QA-only visual preview: place exact boss model on a passive crate host,
+   never a boss script/AI. Special rewards removed from this transient room
+   snapshot, not from any SRF. No gameplay tick after final visual assignment. */
+static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,const char *path) {
+    unsigned char *chest=sf_find("CELCHEST",SDF_FILE_IS_RUN);
+    unsigned removed=0;
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==chest&&((main_character_data[i][240]>>6)==3)){
+        obj_destroy(main_character_data[i]);removed++;
+    }
+    sf_hazard_origin_x=sf_hazard_origin_y=0;
+    float bz=room_heightmap_height(roombuffer,bx,by),hz=room_heightmap_height(roombuffer,hx,hy);
+    float lo=bz,hi=bz;
+    for(int x=-5;x<=5;x++)for(int y=-3;y<=3;y++){float z=room_heightmap_height(roombuffer,bx+x,by+y);if(z<lo)lo=z;if(z>hi)hi=z;}
+    if(hi-lo>.35f||bz<room_water_level+.1f)sf_fail("guardian preview position not supported","guardianvisual");
+    unsigned char *hero=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,hx,hy);
+    unsigned char *boss=sf_hazard_actor("CCRATE",TEAM_NEUTRAL,0,bx,by);
+    hero[78]=TEAM_GOOD;hero[80]=hero[82]=50;
+    kz_tame_put16(hero+106,65535);kz_tame_put16(hero+164,65535);hero[205]&=~8;
+    sf_hazard_pose(hero,hx,hy);sf_hazard_pose(boss,bx,by);
+    sf_tick(1);
+    sf_hazard_pose(hero,hx,hy);sf_hazard_pose(boss,bx,by);
+    kz_tame_put16(boss+56,(unsigned short)facing);
+    kz_tame_put16(hero+56,(unsigned short)(facing+32768));
+    /* Entire visual assembly is the approved boss native model and texture. */
+    memset(boss+MODEL_BASE_FILE,0,15*24);
+    model_slot_set_ptr(boss+MODEL_BASE_FILE,sf_find("JROOTBOS",SDF_FILE_IS_RDY));
+    for(int i=0;i<4;i++)model_slot_set_ptr(boss+MODEL_BASE_FILE+4+4*i,sf_find("JROOTCOL",SDF_FILE_IS_RGB));
+    *(unsigned int*)(boss+MODEL_BASE_FILE+20)=0xffffff;
+    kz_tame_put16(boss+60,kz_tame_u16(boss+60)|CHAR_NO_COLLISION);
+    character_bone_frame_all();
+    if(model_slot_get_ptr(boss+MODEL_BASE_FILE)!=sf_find("JROOTBOS",SDF_FILE_IS_RDY))sf_fail("wrong preview boss model","guardianvisual");
+    FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    fprintf(out,"visual only guardian host CC RATE, no boss actor, removed special chest preview count %u\n",removed);
+    fprintf(out,"boss at %.4f %.4f %.4f hero %.4f %.4f %.4f support %.4f %.4f facing %u\n",bx,by,bz,hx,hy,hz,lo,hi,(unsigned)facing);
+    fclose(out);
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -546,7 +583,7 @@ static void sf_preview(void) {
     run_script(items+sdf_read_unsigned_short(items+setup),items,0,NULL,0,NULL);
     char line[1200],word[6][1024];
     while(fgets(line,sizeof line,in)) {
-        int a,b,c,d,e,f; float yaw,pitch,zoom; unsigned colour;
+        int a,b,c,d,e,f; float yaw,pitch,zoom,hx,hy; unsigned colour;
         if(sscanf(line,"size %d %d",&a,&b)==2) {
             sf_resize(a,b);
         } else if(!strncmp(line,"clear",5)) {
@@ -600,6 +637,8 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"guardianvisual %f %f %f %f %d %1023s",&yaw,&pitch,&hx,&hy,&a,word[0])==6) {
+            sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
         } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {
             sf_hazard_test(word[0]);
         } else if(sscanf(line,"foresttrapscene %f %f %d",&yaw,&pitch,&a)==3) {

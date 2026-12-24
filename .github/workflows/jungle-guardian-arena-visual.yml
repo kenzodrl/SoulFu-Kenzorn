@@ -1,0 +1,31 @@
+name: Native Guardian boss in exact approved arena visual only
+on:
+  push:
+    branches: ['preview/jungle-guardian-arena-visual']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../guardian-arena-build --renderer-only
+      - name: Actual native map, guardian and player
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-guardian-arena-visual.py ../guardian-arena-build/source-tree guardian-arena-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-guardian-arena-visual
+          path: guardian-arena-results/*
+          retention-days: 30
