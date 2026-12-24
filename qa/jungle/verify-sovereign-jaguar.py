@@ -3,8 +3,9 @@ from pathlib import Path
 import hashlib,json,sys,itertools
 import numpy as np
 from PIL import Image,ImageDraw
-from sfpipe import ddd,sdf,native
-root=Path(sys.argv[1]).resolve(); archive=root/'datafile.sdf'; src=sdf.open_source(str(archive))
+from sfpipe import ddd,sdf,native,patch
+root=Path(sys.argv[1]).resolve(); original_arc=root/'datafile.sdf'; source0=sdf.open_source(str(original_arc))
+reference=Path('boss-reference');archive=Path('boss-reference-overlay.sdf').resolve();sdf.write_archive(patch.Overlay(source0,{p.name:p.read_bytes() for p in reference.glob('*')}),archive);src=sdf.open_source(str(archive))
 out=Path(sys.argv[2]).resolve(); out.mkdir(parents=True,exist_ok=True)
 def stand(base):
  m=ddd.decode(src.read(base+'.DDD'),base);ddd.check(m,base)

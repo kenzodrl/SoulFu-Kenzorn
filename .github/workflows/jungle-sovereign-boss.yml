@@ -22,10 +22,12 @@ jobs:
       - name: Build only boss assets and load exact prior common comparison
         run: |
           PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets
-          cp boss-assets/* datadir/
+          cmp boss-assets/JSOVJAG.DDD datadir/JSOVJAG.DDD
+          cmp boss-assets/JSOVJAT.PCX datadir/JSOVJAT.PCX
+          mkdir -p boss-reference
           git fetch origin 706cc9dcf1d480a3e43bea7968f9bfc107801fb1
-          git show FETCH_HEAD:datadir/JGJAGUAR.DDD > datadir/JGJAGUAR.DDD
-          git show FETCH_HEAD:datadir/JGJAGUT.JPG > datadir/JGJAGUT.JPG
+          git show FETCH_HEAD:datadir/JGJAGUAR.DDD > boss-reference/JGJAGUAR.DDD
+          git show FETCH_HEAD:datadir/JGJAGUT.JPG > boss-reference/JGJAGUT.JPG
       - name: Native renderer only
         run: python tools/asset-pipeline/native/build.py ../boss-build --renderer-only
       - name: Native boss model, four views and same-scale comparison
