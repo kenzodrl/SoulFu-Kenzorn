@@ -100,6 +100,8 @@ def main():
                      help='the game before Kenzorn')
     ask.add_argument('--upstream', type=Path,
                      help='a clone of the original game to copy, not download')
+    ask.add_argument('--renderer-only', action='store_true',
+                     help='build renderer only, omit playable QA driver')
     ask.add_argument('--preview-only', action='store_true',
                      help='only rebuild sfpreview and sfplay')
     args = ask.parse_args()
@@ -108,7 +110,7 @@ def main():
     tree = out / 'source-tree'
     if args.preview_only:
         add_preview(tree, log)
-        if not args.original:
+        if not args.original and not args.renderer_only:
             add_play(tree, log)
         return
     if REPO == out or (out.exists() and any(out.iterdir())):
@@ -132,7 +134,7 @@ def main():
     print('Compile canonical game source',flush=True)
     sh('make soulfu data',tree,log)
     add_preview(tree, log)
-    if not args.original:
+    if not args.original and not args.renderer_only:
         add_play(tree, log)
     print(f'ready: {tree}/datafile.sdf and {tree}/sfpreview')
 
