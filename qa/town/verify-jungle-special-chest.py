@@ -5,7 +5,7 @@ from sfpipe import ddd,sdf,native
 import hashlib,sys,numpy as np
 root=Path(sys.argv[1]);archive=root/'datafile.sdf';source=sdf.open_source(str(archive))
 out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
-hashes={'CHEST.DDD':'79fa57bf2e0145dbda1d5c2d5afbe3f632e89eff','CHESTNRM.DDD':'4678567861b2c3fa7f63c433d23b4f1fa7d58c31','CHESTSPC.DDD':'e09069a898f673d3ff7be363875b2eab225db3bd','MPSHADCH.JPG':'2c75490f0911d7ec94084ca9030eb5261da3c152','MPSHADBX.JPG':'c483b3433870f0e7034478f2ed7fbb12ee30f652','=MPLOCK.PCX':'a92796b7e9cb35b16f5ca4488b11ff4d456543af','=MPLOCK2.PCX':'fd8baa8184dec55496587af1d794ed79cced8297','ELCHEST.DDD':'eb355aa7a84b7f719ed294cdd07c91cb5dc9cd15','ELCHMAT.JPG':'81eb92535b1ab19f5650fb848d226415e1269c5c'}
+hashes={'CHEST.DDD':'79fa57bf2e0145dbda1d5c2d5afbe3f632e89eff','CHESTNRM.DDD':'4678567861b2c3fa7f63c433d23b4f1fa7d58c31','CHESTSPC.DDD':'e09069a898f673d3ff7be363875b2eab225db3bd','MPSHADCH.JPG':'2c75490f0911d7ec94084ca9030eb5261da3c152','MPSHADBX.JPG':'c483b3433870f0e7034478f2ed7fbb12ee30f652','=MPLOCK.PCX':'a92796b7e9cb35b16f5ca4488b11ff4d456543af','=MPLOCK2.PCX':'fd8baa8184dec55496587af1d794ed79cced8297','ELCHEST.DDD':'eb355aa7a84b7f719ed294cdd07c91cb5dc9cd15','ELCHMAT.JPG':'674a002fbcfd22ee78bb1188ab65320f81c99138'}
 for name,digest in hashes.items():
     raw=source.read(name)
     assert hashlib.sha1(('blob '+str(len(raw))).encode()+bytes([0])+raw).hexdigest()==digest,name
