@@ -611,6 +611,9 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
             {
                 // It's a door...
                 character_data = main_character_data[i];
+                // Jungle OPEN_DOOR actors keep all scripts, collisions, identity and room-changing behavior.
+                // Only omit their silver arch model from the drawing pass: the actual native tree gap is the visible transition.
+                if(kz_is_jungle_visual_room(roombuffer) && (character_data[240] & 192) == 0) continue;
                 x = camera_xyz[X] - ((float*) character_data)[X];
                 y = camera_xyz[Y] - ((float*) character_data)[Y];
                 z = camera_xyz[Z] - ((float*) character_data)[Z];

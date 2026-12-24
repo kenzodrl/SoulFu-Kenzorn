@@ -602,7 +602,7 @@ def create_jungle(r,srf):
         at=ground(cx,cy);base=at[0] if at else 1.2
         # Pure dark non-height plane behind the open tree gap; does not change collision or campaign linking.
         yy=cy+sg*2.05
-        P=[(cx-6.1,yy,base-.25),(cx+6.1,yy,base-.25),(cx+6.0,yy,base+8.5),(cx+4.8,yy,base+11.7),(cx+1.0,yy,base+13.1),(cx-3.1,yy,base+12.7),(cx-5.9,yy,base+9.4)]
+        P=[(cx-12.1,yy,base-1.15),(cx+12.1,yy,base-1.15),(cx+11.9,yy,base+12.2),(cx+9.6,yy,base+16.6),(cx+1.0,yy,base+17.4),(cx-9.3,yy,base+16.7),(cx-11.9,yy,base+12.2)]
         center=(cx,yy,base+5.9)
         for k in range(len(P)):
             a,b=P[k],P[(k+1)%len(P)];tr(28,[center,a,b]);tr(28,[center,b,a])
@@ -615,7 +615,14 @@ def create_jungle(r,srf):
                 px=xx+dv[0]*2.3;py=y+dv[1]*2.3;hit=ground(px,py)
                 rod(9,(xx+dv[0]*.8,y+dv[1]*.8,z+1.9),(px,py,(hit[0] if hit else z)+.02),.48,.055,7)
             rod(8,(xx,y,z+10.5),(cx+side*2.75,cy+sg*.1,base+14.2),.52,.19,7)
-        canopy(cx,cy+sg*.12,base+14.1,5.7,3.55,2.4,1980+j)
+        canopy(cx,cy+sg*.12,base+14.1,6.1,3.55,2.6,1980+j)
+        # Lateral leafbanks mask the black backdrop's physical edge; actual passage silhouette is the living tree gap.
+        for side in [-1,1]:
+            px=cx+side*11.5;py=cy-sg*.85;g=ground(px,py);gz=g[0] if g else base
+            rod(8,(px,py,gz-.07),(px+side*.3,py,gz+12.6),.82,.35,8)
+            canopy(px,py,gz+4.8,3.5,2.8,2.1,2130+j*11+side)
+            canopy(px+side*.15,py,gz+10.7,3.6,3.0,2.5,2170+j*13+side)
+            canopy(px,py,gz+15.0,3.9,3.1,2.2,2210+j*15+side)
     r=B.finish()
     for i,t in enumerate(r.tris):
         if not len(t):r.names[i]=b'\0'*8;r.flags[i]=0

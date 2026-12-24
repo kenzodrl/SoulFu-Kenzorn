@@ -160,7 +160,7 @@ def encounter(template,srf,k):
         mid=(a+b)*.5;gates.append((mid,u,inside))
         # Native walkable passage floor remains layer0; black backdrop is entirely NOHEIGHT scenery.
         def P(x,z):return tuple(mid[:2]+u*x-inside*2.35)+(mid[2]+z,)
-        ringp=[P(-6.2,-.21),P(6.2,-.21),P(6.0,8.8),P(4.8,11.9),P(1.3,13.1),P(-3.2,12.8),P(-5.9,9.6)]
+        ringp=[P(-11.4,-1.1),P(11.4,-1.1),P(11.1,12.2),P(8.5,16.2),P(0.4,17.0),P(-8.7,16.0),P(-11.2,12.0)]
         center=P(0,5.9)
         for j in range(len(ringp)):
             v,w=ringp[j],ringp[(j+1)%len(ringp)];tr(25,[center,v,w]);tr(25,[center,w,v])

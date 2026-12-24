@@ -363,6 +363,7 @@ static void sf_state(const char *path) {
     unsigned char *map=roombuffer+*(unsigned int*)(roombuffer+SRF_HEIGHTMAP_OFFSET);
     for(int i=0;i<ROOM_HEIGHTMAP_SIZE*ROOM_HEIGHTMAP_SIZE*2;i++) hash=(hash^map[i])*1099511628211ULL;
     fprintf(out,"collision %016llx\n",hash);
+    fprintf(out,"skybox %u\n",kz_skybox_set_for_room(roombuffer));
     fprintf(out,"water %d %.4f\nbox %d\n",room_water_type,room_water_level,(int)room_metal_box_item);
     fprintf(out,"monsters %d %d %d %d\n",roombuffer[36],roombuffer[37],roombuffer[38],roombuffer[39]);
     int count=way[0];
