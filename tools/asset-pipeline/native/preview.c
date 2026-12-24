@@ -717,6 +717,20 @@ static void sf_hidden_scene(float x,float y,int phase){
     }
 }
 
+/* The actual detector party stays in native gameplay and in all assertions.
+   Only these evidence frames omit their draw and shadow: the camera sometimes
+   cuts avatars at uneven terrain/trees, which is unrelated to trap visibility. */
+static void sf_hidden_view(const char *stem) {
+    unsigned ids[2];unsigned char saved[2];
+    for(int k=0;k<2;k++){
+        ids[k]=sf_hazard_index(sf_hidden_party[k]);
+        saved[k]=main_character_on[ids[k]];
+        main_character_on[ids[k]]=FALSE;
+    }
+    sf_view(stem);
+    for(int k=0;k<2;k++)main_character_on[ids[k]]=saved[k];
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -783,6 +797,8 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"foresthiddenview %1023s",word[0])==1) {
+            sf_hidden_view(word[0]);
         } else if(sscanf(line,"foresthiddencheck %1023s",word[0])==1) {
             sf_hidden_test(word[0]);
         } else if(sscanf(line,"foresthidden %f %f %d",&yaw,&pitch,&a)==3) {

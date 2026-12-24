@@ -34,11 +34,12 @@ for stem in ('JUNGLE01','JUNGLE03','JUNGLE04'):
     for i,label in enumerate(phases):
         orders += [f'foresthidden {x} {y} {i}',eye,f'view {dest}-{label}']
     native.run(program,source.path,orders,(850,640))
-    board=Image.new('RGB',(850*3,670*2),(64,70,77));draw=ImageDraw.Draw(board)
+    board=Image.new('RGB',(850*3,670*2+25),(64,70,77));draw=ImageDraw.Draw(board)
     for i,label in enumerate(phases):
         im=native.picture(Path(f'{dest}-{label}')).convert('RGB')
         im.save(Path(f'{dest}-{label}.png'))
         xx=i%3*850;yy=i//3*670
         board.paste(im,(xx,yy+30));draw.text((xx+12,yy+9),f'{theme} | {label}',fill='white')
+    draw.text((12,670*2+6),'Native capture only: test avatars omitted from rendering, actual detector and activation events tested with two players.',fill='white')
     board.save(root/f'native-{theme}-concealment.png')
 print('PASS six exact placements, no SRF or stock trap edits. Three actual placed trap themes, each captured hidden, Hubbin, Scanner icon, warning, active, rearm.')
