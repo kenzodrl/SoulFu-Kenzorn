@@ -463,7 +463,7 @@ static void sf_hazard_test(const char *path) {
     obj_destroy(root);sf_hazard_pose(d,1,0);d[82]=50;
     unsigned char *spore=sf_hazard_actor("CELTRAP",TEAM_NEUTRAL,64,0,0);
     sf_hazard_expect(spore,0,6,"ELSPORE0");
-    kz_tame_put16(d+40,0);d[205]&=~SCRIPT_NO_POISON;
+    kz_tame_put16(d+40,0);d[205]&=~8;
     sf_hazard_refresh(spore);sf_hazard_expect(spore,1,36,"ELSPORE1");
     if(kz_tame_u16(d+40))sf_fail("poison before warning","spore");
     sf_hazard_refresh(spore);sf_hazard_expect(spore,2,8,"ELSPORE2");
