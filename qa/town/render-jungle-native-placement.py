@@ -9,9 +9,9 @@ M=json.loads(Path("qa/town/jungle-region-manifest.json").read_text())
 for s in M["rooms"]:
     if s["batch"]!=batch:continue
     stem=s["stem"];folder=root/stem;folder.mkdir(exist_ok=True);p=folder/(stem+"-native");props=s.get("props",[])
-    initial=[room_preview.orders(source,stem+".SRF",p,{},ticks=0)[0]]
+    initial_order=[room_preview.orders(source,stem+".SRF",p,{},ticks=0)[0]]
     def room_order(seed):
-        words=initial[0].split();words[5]=str(seed);return " ".join(words)
+        words=initial_order[0].split();words[5]=str(seed);return " ".join(words)
     def read_state(path):
         chars=[];particles=[]
         for line in path.read_text().splitlines():
