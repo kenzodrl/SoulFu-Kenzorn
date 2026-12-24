@@ -30,24 +30,24 @@ expected=[
   {
     "model": "JGCENTI.DDD",
     "texture": "JGCENTT.JPG",
-    "v": 2202,
-    "tri": 3924,
+    "v": 1330,
+    "tri": 2448,
     "bones": 25,
     "frames": 19,
     "bounds": [
       [
-        -2.1,
-        -3.962,
-        0.003
+        -2.05,
+        -3.714,
+        0.016
       ],
       [
-        2.1,
-        3.972,
-        1.714
+        1.95,
+        3.851,
+        1.376
       ]
     ],
-    "sha256": "c452d23781f611df3c7d8cf474d83fad95048afbc0325592701029803ea60e41",
-    "texture_sha256": "a5f0c38392ada898bfe8911292c1aa48149406f4f4743357bc696846fcea3abf"
+    "sha256": "bd3697a2d39e30bc4b67fb6138b5c8a9cddacd681c716a96d77ca98da8df8160",
+    "texture_sha256": "de5ab34fcf13fca672aa63c597f6ea120c65793a5f521571d3dc49736d6566d8"
   },
   {
     "model": "JGJAGUAR.DDD",

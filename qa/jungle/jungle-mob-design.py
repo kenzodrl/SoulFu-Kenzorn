@@ -225,38 +225,83 @@ def frog():
     return C
 
 def centipede():
-    C=Creature("JGCENTI",[(129,39,37),(208,74,29),(234,127,40),(69,27,28),(76,43,29),(247,171,63),(25,23,32),(159,60,26),(183,122,42),(155,206,58),(222,211,141),(19,16,17)])
-    body=[]
+    C=Creature("JGCENTI",[
+      (103,49,33),(154,77,39),(183,104,49),(66,39,29),
+      (98,63,35),(181,137,69),(30,27,23),(120,69,37),
+      (141,92,48),(192,146,64),(228,205,138),(31,25,22),
+      (72,49,34),(205,151,68)])
+    body=[];N=12
+    # Overlapping natural chitin plates: one domed segment, not stacked
+    # rectangular blocks. Width, spine height and curvature taper to the tail.
     for i in range(8):
-        y=-2.14+i*.72;w=.86-.040*i;z=.78+(.05*math.sin(i*.8))
-        b=C.bone(f"segment{i}",(0,y-.3,z),(0,y+.3,z),i*.75,(0,0,1),.10)
+        y=-2.06+i*.73
+        x=.13*math.sin(i*.72-.35)
+        w=[.79,.90,.91,.86,.80,.74,.66,.54][i]
+        z=.68+(.09*math.sin((i+1)*.42))
+        b=C.bone(f"segment{i}",(x,y-.34,z),(x,y+.32,z),i*.62,(0,0,1),.10)
         body.append(b)
-        C.ell((0,y,z),(w,.47,.42),0,b,10,5,paint=lambda j,k:3 if k<=1 else (1 if k==3 else 2))
-        C.block((0,y,.99),(w*.66,.35,.20),1,b,.39,paint=lambda l,j:2 if l==2 else 0)
-        C.ell((0,y-.05,1.21),(w*.30,.24,.10),2,b,8,4)
+        rings=[]
+        for dy,wr,hr in [(-.43,.64,.56),(-.30,.91,.87),(.00,1.,1.),(.24,.90,.91),(.40,.72,.63)]:
+            row=[]
+            for j in range(N):
+                t=TAU*j/N
+                # Flatten underside, curved plated back, lateral shoulder ridge.
+                zz=math.cos(t)
+                row.append(V((x+wr*w*math.sin(t),y+dy,z+hr*(.49 if zz>0 else .27)*zz)))
+            rings.append(row)
+        C.face(rings[0],3,b,(x,y,z));C.face(rings[-1][::-1],3,b,(x,y,z))
+        for l in range(len(rings)-1):
+            ce=V((x,y+(-.32+l*.20),z))
+            for j in range(N):
+                jj=(j+1)%N
+                angle=TAU*(j+.5)/N
+                up=math.cos(angle)
+                if up<-.05:col=3 if up<-.65 else 4
+                elif up<.58:col=7 if l==0 else 1
+                elif abs(math.sin(angle))<.35:col=0 if l==0 or l==3 else 1
+                else:col=2 if l in (1,2) else 1
+                C.face([rings[l][j],rings[l][jj],rings[l+1][jj],rings[l+1][j]],col,b,ce)
         for k in (-1,1):
-            C.ell((k*w*.66,y-.01,.91),(.18,.20,.15),5,b,7,3)
-            leg=C.bone(f"leg{i}_{k}",(k*w*.70,y,.70),(k*(w+1.0),y+.23,.19),i*.86+k*1.2,(0,0,1),.24)
-            # Long distinct angular arthropod legs with three
-            # chitin segments, dark articulations and pointed claws.
-            a=(k*w*.70,y,.71);bb=(k*(w+.48),y-.12,.63);cc=(k*(w+.74),y+.13,.28);dd=(k*(w+1.10),y+.27,.06)
-            C.tube([a,bb,cc],[.125,.12,.09],7,leg,6)
-            C.ell(bb,(.12,.12,.11),4,leg,6,3)
-            C.tube([cc,dd],[.092,.062],8,leg,6)
-            C.spike(dd,(k*(w+1.24),y+.35,.06),.06,3,leg,5)
+            # Paired legs emerge from the real lateral seam at lower body;
+            # slightly different sweep along body, curved joints and tapered toes.
+            fore=.10*math.sin(i*.9+k*.8)
+            reach=1.02-.045*i
+            a=(x+k*w*.78,y+.04,z-.14)
+            bb=(x+k*(w+reach*.38),y-.14+fore,.65+.07*math.sin(i*.65))
+            cc=(x+k*(w+reach*.68),y+.19+fore,.30)
+            dd=(x+k*(w+reach),y+.38+fore,.055)
+            leg=C.bone(f"leg{i}_{k}",a,dd,i*.78+k*1.2,(0,0,1),.23)
+            C.tube([a,bb,cc,dd],[.13,.105,.085,.04],7,leg,7,
+                   paint=lambda j,l:12 if j in (3,4) else (8 if l==0 else 5 if l==2 else 7))
+            # Tiny claw is just a point growing out of the leg, not a gold hook.
+            C.spike(dd,(dd[0]+k*.095,dd[1]+.10,.035),.042,3,leg,5)
     head=body[0]
-    C.ell((0,-2.76,.84),(.94,.75,.58),0,head,12,5,paint=lambda j,k:3 if k==0 else (2 if k>=3 else 1))
-    C.block((0,-2.74,1.21),(.69,.43,.24),2,head,.35)
+    x=0;y=-2.76;z=.74
+    # Flattened wedge head smoothly meets first plate. Small integrated eyes
+    # and paired, curved, pointed mandibles distinguish it from a mechanical bug.
+    rings=[]
+    for dy,w,h in [(.34,.62,.29),(.14,.80,.45),(-.18,.76,.41),(-.43,.57,.33),(-.59,.36,.23)]:
+        rings.append([V((w*math.sin(TAU*j/N),y+dy,z+(h if math.cos(TAU*j/N)>0 else .25)*math.cos(TAU*j/N)))for j in range(N)])
+    C.face(rings[0],0,head,(0,y,z));C.face(rings[-1][::-1],3,head,(0,y,z))
+    for l in range(len(rings)-1):
+        for j in range(N):
+            jj=(j+1)%N;up=math.cos(TAU*(j+.5)/N)
+            col=2 if up>.5 and l in (1,2) else 1 if up>.0 else 3
+            C.face([rings[l][j],rings[l][jj],rings[l+1][jj],rings[l+1][j]],col,head,(0,y,z))
     for k in (-1,1):
-        C.ell((k*.64,-3.10,1.04),(.22,.24,.21),6,head,8,4)
-        C.ell((k*.69,-3.27,1.05),(.11,.08,.12),9,head,7,4)
-        C.ell((k*.70,-3.335,1.08),(.045,.035,.05),10,head,6,3,detail=True)
-        C.tube([(k*.47,-3.14,.74),(k*.72,-3.46,.58),(k*.56,-3.81,.53),(k*.22,-3.93,.57)],[.18,.16,.12,.045],5,head,7)
-        C.tube([(k*.48,-2.93,1.3),(k*.80,-3.22,1.66),(k*1.08,-3.6,1.55),(k*1.32,-3.75,1.34)],[.08,.065,.05,.025],3,head,6)
-        C.ell((k*1.32,-3.75,1.34),(.06,.06,.06),9,head,6,3)
+        # Eyes nestled in head side, black oval with warm amber spot.
+        C.ell((k*.63,-3.02,.94),(.14,.17,.14),6,head,8,4)
+        C.ell((k*.68,-3.10,.97),(.075,.075,.075),9,head,7,3,detail=True)
+        C.ell((k*.69,-3.159,1.00),(.025,.020,.026),10,head,6,3,detail=True)
+        C.tube([(k*.39,-3.24,.68),(k*.52,-3.45,.55),(k*.48,-3.68,.51),(k*.22,-3.80,.54)],
+          [.16,.13,.09,.025],4,head,7,paint=lambda j,l:5 if l==2 else 7)
+        # Long, curved but tapered antennae arise from the forehead; no neon bulbs.
+        C.tube([(k*.40,-3.02,1.03),(k*.57,-3.30,1.24),(k*.85,-3.58,1.34),(k*1.10,-3.84,1.24)],
+          [.065,.057,.042,.016],12,head,6,paint=lambda j,l:7 if l==0 else 3)
     tail=body[-1]
+    x=.13*math.sin(7*.72-.35)
     for k in (-1,1):
-        C.tube([(k*.20,3.23,.73),(k*.49,3.63,.61),(k*.66,3.95,.57)],[.14,.10,.025],3,tail,6)
+        C.tube([(x+k*.21,3.14,.65),(x+k*.30,3.46,.54),(x+k*.45,3.70,.33)],[.13,.085,.02],3,tail,6)
     return C
 
 def jaguar():
