@@ -565,21 +565,82 @@ def create_jungle(r,srf):
         for rad,slot in [(1,6),(.78,20),(.53,7),(.28,15)]:
             ps=[(x+math.cos(i*math.tau/18)*rad,y-.012*(1-rad),z+2.4+math.sin(i*math.tau/18)*rad) for i in range(18)]
             for i in range(18):tr(slot,[ps[i],ps[(i+1)%18],(x,y-.012*(1-rad),z+2.4)])
-    # Surround the real terrain with lush varied tall forest; all trunks and ferns require grounded non-road footprints.
-    forest=[]
-    for i in range(37):
-        a=math.tau*i/37+.08;x=51.0*math.cos(a);y=47.2*math.sin(a)
-        if (abs(x+6)<9 and y<-35) or (y>34 and abs(x-(28-.68*(y-31)))<8.8):continue
-        if abs(y-river(x))<10:continue
-        forest.append((x,y,17.0+(i%5)*2.2,4.3+(i%3)*.8,500+i))
-    forest += [(-40,-30,22,6.1,821),(-27,-32,17,5.4,822),(-16,-32,19,5.5,823),(15,-34,20,5.4,824),(31,-34,23,6.0,825),(43,-30,18,5.4,826),(-48,2,19,5.4,827),(43,0,21,5.9,828),(-19,39,21,6.2,829),(1,40,24,6.2,830),(13,39,19,5.4,831),(-12,-38,15,4.6,832),(17,1,16,4.5,833)]
-    for xx,yy,h,sp,se in [(-49,-47,23,5.5,1661),(-39,-48,20,5.3,1662),(38,-48,21,5.5,1663),(49,-44,22,5.5,1664),(-48,44,22,5.8,1665),(-40,48,20,5.2,1666),(36,48,22,5.5,1667),(49,43,22,5.8,1668),(-53,-31,20,5.2,1669),(53,-31,19,5.3,1670),(-53,-4,23,5.5,1671),(53,-4,21,5.5,1672),(-54,24,21,5.2,1673),(54,25,21,5.5,1674)]:forest.append((xx,yy,h,sp,se))
-    # architecture clearance envelope means only perimeter and clearly unused forest ground can be planted.
+    # Closed native rainforest perimeter. The older scattered outer ellipse is replaced by a continuous,
+    # low-detail living forest belt; preserve the detailed interior landmark trees and both trail clearings.
+    # The perimeter is the actual authored native SRF boundary, not a circular approximation.
+    rim_specs=[]
+    def rim_crown(x,y,z,rx,ry,h,seed):
+        gen=random.Random(seed);n=8;phase=gen.uniform(0,math.tau)
+        a=ring(x,y,z-h*.39,rx*.51,ry*.56,n,phase,.17)
+        b=ring(x,y,z,rx,ry,n,phase,.18)
+        c=ring(x+rx*.11,y-ry*.08,z+h*.72,rx*.68,ry*.63,n,phase,.15)
+        tip=(x+rx*.14,y-ry*.06,z+h*1.01)
+        for lo,hi in [(a,b),(b,c)]:
+            for i in range(n):
+                j=(i+1)%n;slot=10 if i%4!=1 else 12 if lo is a else 11
+                q(slot,[lo[i],lo[j],hi[j],hi[i]])
+        for i in range(n):
+            j=(i+1)%n;tr(11,[c[i],c[j],tip]);tr(12,[a[j],a[i],(x,y,z-h*.43)])
+    def rim_tree(x,y,z,h,spread,seed,inside):
+        gen=random.Random(seed);ang=gen.uniform(0,math.tau);r=1.0+gen.uniform(.0,.48)
+        dx=gen.uniform(-1.0,1.0);dy=gen.uniform(-.80,.80);n=7
+        a=ring(x,y,z,r*1.35,r*1.20,n,ang,.13)
+        b=ring(x+dx*.30,y+dy*.3,z+h*.36,r*.72,r*.68,n,ang+.12,.11)
+        c=ring(x+dx,y+dy,z+h*.88,r*.27,r*.25,n,ang+.21,.14)
+        shell(8,a,b,1,2);shell(8,b,c,1,2)
+        # Small real buttress roots remain inside the supported native terrain.
+        for j in range(3):
+            an=ang+j*math.tau/3;xx=x+math.cos(an)*r*1.70;yy=y+math.sin(an)*r*1.70;g=ground(xx,yy)
+            if g and g[0]>-.35 and g[1] in (0,17):rod(9,(x+math.cos(an)*r*.50,y+math.sin(an)*r*.50,z+1.30),(xx,yy,g[0]+.015),r*.39,.045,5)
+        off=np.array([-inside[1],inside[0]])*(spread*.35*(1 if seed%2 else -1))
+        p=(x+dx+off[0],y+dy+off[1],z+h*.84)
+        rod(8,(x+dx*.27,y+dy*.27,z+h*.53),p,r*.36,.10,5)
+        rim_crown(*p,spread,spread*.90,2.7+gen.random()*.7,seed+14)
+        # Vary tall narrow, spreading two-crown and multi-height tree silhouettes.
+        if seed%3!=1:
+            off2=-off*.85;p2=(x+dx+off2[0],y+dy+off2[1],z+h*.65)
+            rod(8,(x+dx*.13,y+dy*.13,z+h*.40),p2,r*.30,.09,5)
+            rim_crown(*p2,spread*.82,spread*.78,2.4+gen.random()*.7,seed+128)
+        # Dense low shrub leaf bank behind trunks closes ground level, leaving the actual city paths untouched.
+        p=np.array([x,y])-inside*.62
+        rim_crown(p[0],p[1],z+2.6+gen.random()*.55,3.35,2.9,2.1,seed+421)
+        rim_specs.append((x,y,z,h,spread))
+    def is_gate(x,y):
+        return (y<-45 and abs(x+6.0)<13.1) or (y>44 and abs(x-13.0)<13.1)
+    lengths=[math.dist(a[:2],outer[(i+1)%len(outer)][:2]) for i,a in enumerate(outer)]
+    cum=np.cumsum([0]+lengths);perim=cum[-1];count=int(perim/5.45)
+    for j in range(count):
+        d=(j+.5)*perim/count;i=min(len(outer)-1,int(np.searchsorted(cum,d,side="right")-1))
+        a=np.array(outer[i]);b=np.array(outer[(i+1)%len(outer)]);vec=b[:2]-a[:2];L=np.linalg.norm(vec)
+        u=vec/L;inside=np.array([-u[1],u[0]]);mid=a[:2]+vec*((d-cum[i])/L)
+        if is_gate(*mid):continue
+        # Riverside canopy is handled by grounded bank trees below, never rooted in the river.
+        if abs(mid[0])>54 and abs(mid[1]-river(mid[0]))<8.9:continue
+        gen=random.Random(7130+j*13)
+        p=mid+inside*(1.45+gen.uniform(.0,.72));g=ground(*p)
+        if not g or g[1] not in (0,17) or g[0]<-.20:continue
+        rim_tree(p[0],p[1],g[0]-.06,12.8+gen.uniform(0,5.3),3.9+gen.uniform(0,.85),7130+j*13,inside)
+    # Each outlet retains real water and its clear bank passage. Above it, large branch-supported
+    # canopy sections touch from both dry banks so the river disappears into dense forest.
+    for sign in (-1,1):
+        xx=sign*56.8;cy=river(xx);ww=w(xx);inside=np.array([-sign,0.0])
+        for sg in (-1,1):
+            pos=None
+            for delta in (9.9,10.7,11.8,12.8):
+                yy=cy+sg*delta*ww;g=ground(xx,yy)
+                if g and g[0]>=-.20 and g[1] in (0,17):pos=(xx,yy,g[0]-.06);break
+            if pos is None:continue
+            x,y,z=pos;h=15.0+(sg>0)*1.8;seed=8290+sign*10+sg
+            rim_tree(x,y,z,h,4.6,seed,inside)
+            e=(x+sign*.58,cy+sg*2.5,z+13.4);m=(x,y+(cy-y)*.55,z+11.7)
+            rod(8,(x,y,z+h*.57),m,.85,.42,7);rod(8,m,e,.42,.17,7)
+            rim_crown(*e,5.35,5.0,3.03,seed+26)
+            rim_crown(x+sign*.90,y+(cy-y)*.53,z+15.1,4.35,4.4,2.65,seed+58)
+    # Interior and mid-distance forest retained at prior authored positions, using original broadleaf forms.
+    forest=[(-40,-30,22,6.1,821),(-27,-32,17,5.4,822),(-16,-32,19,5.5,823),(15,-34,20,5.4,824),(31,-34,23,6.0,825),(43,-30,18,5.4,826),(-48,2,19,5.4,827),(43,0,21,5.9,828),(-19,39,21,6.2,829),(1,40,24,6.2,830),(13,39,19,5.4,831),(-12,-38,15,4.6,832),(17,1,16,4.5,833)]
     for x,y,h,sp,se in forest:
         if (y>0 and -44<x<43 and -5<y<39) or (y>32 and abs(x-(28-.68*(y-31)))<8.8):continue
         jungle_tree(x,y,0,h,sp*1.10,se)
-    for i,(x,y,h,sp) in enumerate([(-47,-27,16,4),(-30,-39,14,4.6),(9,-42,16,4.7),(23,-43,17,4.8),(43,-42,16,4.5),(-46,40,17,4.8),(45,40,18,5.2),(-20,46,15,4.8),(30,46,15,4.7)]):
-        edge_laurel(x,y,0,h,sp,i+620)
     # Natural riverside vegetation, rooted rock and reeds only on actual green/sandy banks, not roads.
     for i in range(18):
         xx=-51+i*6.0
@@ -650,5 +711,6 @@ def create_jungle(r,srf):
     for i,t in enumerate(r.tris):
         if not len(t):r.names[i]=b'\0'*8;r.flags[i]=0
     r._species_counts=species_counts
+    r._rim_specs=rim_specs
     assert len(r.walls)<128 and r.triangles()<63500 and len(r.verts)<63000
     return r

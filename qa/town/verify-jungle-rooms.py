@@ -15,8 +15,8 @@ def mesh_proof(r,excluded):
     obj=b"".join(o.pack() for g in r.groups for o in g)
     return dict(nonveg=h.hexdigest(),objects=hashlib.sha256(obj).hexdigest(),walls=hashlib.sha256(np.asarray(r.walls,np.int64).tobytes()).hexdigest(),way=hashlib.sha256(r.waypoints.astype(np.int64).tobytes()+r.routes.astype(np.int64).tobytes()+np.asarray(r.links,np.int64).tobytes()+r.minimap.astype(np.int64).tobytes()).hexdigest())
 city=srf.decode(a.read("ELFTWN0.SRF"),"ELFTWN0.SRF")
-assert hashlib.sha256(a.read("ELFTWN0.SRF")).hexdigest()=="bb403e0ba2e80302db3117f24e2f1faac38de781cb16876149ce2ac9b802e490"
-assert city.triangles()==57095 and len(city.verts)==42105 and not any(city.groups)
+assert hashlib.sha256(a.read("ELFTWN0.SRF")).hexdigest()=="5ee942725595696be62a1e4f97a2edc896236733374edcd4fe7e3c99c3eb0dc6"
+assert city.triangles()==50785 and len(city.verts)==37538 and not any(city.groups)
 assert mesh_proof(city,[8,9,10,11,12,13,23])=={"nonveg":"cf05b321d2fa9303ca5b081ca3714dd0a39724e955e2e214648600226ea28ffa","objects":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","walls":"d78fbfac18857dad997a07e2ea632338b4af8ba7ee1a11db2cb54db7f6f68f9c","way":"bb112b6855847d2d985c0755259cf6b0f2848abb918d7b45722b2d45a184daec"}, "city architecture, terrain, UVs, doors and route data changed"
 assert len(city.walls)==90 and len(city.waypoints)==15 and city.flags[28]==35 and city.texture(28)=="ELRBLACK"
 edge=a.read("ELREDGE0.DAT");assert hashlib.sha256(edge).hexdigest()=="5003142e402cdb2c341ea7b83f92b56400c4f637cf4449d2e93206c951b8146e" and edge==encode_edges(masonry_edges(city,True))
