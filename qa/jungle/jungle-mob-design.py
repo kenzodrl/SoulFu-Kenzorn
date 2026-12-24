@@ -40,13 +40,20 @@ class Creature:
         if k not in self.vmap:
             self.vmap[k]=len(self.verts);self.verts.append(q);self.bind.append(b)
         return self.vmap[k]
-    def ui(self,col,shade):
+    def ui(self,col,shade,p=None):
         idx=col*3+shade
         assert 0<=idx<64,(self.name,col,shade)
         # Palette is mirrored vertically in the image; explicit UV mode uses the authored colour, independent of orientation.
-        p=(int((idx%16+.5)*16),int((idx//16+.5)*16))
-        if p not in self.umap:self.umap[p]=len(self.uvs);self.uvs.append(p)
-        return self.umap[p]
+        cx=(idx%16)*16+8;cy=(idx//16)*16+8
+        if p is not None:
+            x,y,z=p
+            height={'JGFROG':2.0,'JGCENTI':1.5,'JGJAGUAR':2.5,'JGPLANT':3.8,'JGGOLEM':5.0}.get(self.name,4.)
+            dx=5.5*math.tanh((x+.24*y)*.62)
+            dy=5.5*(2*min(1.,max(0.,z/height))-1.)
+            q=(int(round(cx+dx)),int(round(cy+dy)))
+        else:q=(cx,cy)
+        if q not in self.umap:self.umap[q]=len(self.uvs);self.uvs.append(q)
+        return self.umap[q]
     def tri(self,p,col,b=0,center=None,detail=False,shade=None):
         p=[V(v)for v in p]
         n=np.cross(p[1]-p[0],p[2]-p[0])
@@ -56,9 +63,9 @@ class Creature:
         if shade is None:
             brightness=np.dot(normal(n),normal((-.43,-.57,.83)))
             shade=0 if brightness<-.22 else (2 if brightness>.52 else 1)
-        uv=self.ui(col,shade);v=[self.vi(q,b)for q in p]
+        uv=[self.ui(col,shade,None if detail else q)for q in p];v=[self.vi(q,b)for q in p]
         if len(set(v))!=3:return
-        self.layers[1 if detail else 0].append(tuple((i,uv)for i in v))
+        self.layers[1 if detail else 0].append(tuple(zip(v,uv)))
     def face(self,p,col,b=0,center=None,detail=False,shade=None):
         for k in range(1,len(p)-1):self.tri([p[0],p[k],p[k+1]],col,b,center,detail,shade)
     def ell(self,c,r,col,b=0,n=10,bands=5,angle=0,paint=None,detail=False):
@@ -178,11 +185,11 @@ class Creature:
         # Subtle cell grain is painted into the colour swatch; all
         # colours are authored for the SoulFu cartoon outline shader.
         p=np.zeros((256,256,3),np.uint8);yy,xx=np.mgrid[0:16,0:16]
-        grain=1.8*np.sin((xx+yy)*.31)+.9*np.cos(xx*.67-yy*.45)
+        grain=.45*np.sin((xx+yy)*.31);paint=.80+.23*(yy/15)+.07*(1-xx/15)
         for i,c in enumerate(self.palette):
-            for shade,f in enumerate((.77,1.,1.17)):
+            for shade,f in enumerate((.87,1.,1.11)):
                 j=i*3+shade;x=(j%16)*16;y=(j//16)*16
-                rgb=np.clip(V(c)[None,None,:]*f+grain[:,:,None],0,255).astype(np.uint8)
+                rgb=np.clip(V(c)[None,None,:]*f*paint[:,:,None]+grain[:,:,None],0,255).astype(np.uint8)
                 p[y:y+16,x:x+16]=rgb
                 p[240-y:256-y,x:x+16]=rgb[::-1]
         img=Image.fromarray(p);b=io.BytesIO();img.save(b,"JPEG",quality=96,subsampling=0);return b.getvalue()
@@ -229,16 +236,16 @@ class PoisonFrog(Creature):
         d=ImageDraw.Draw(im)
         # Dorsal poison marks on both sides of the spine, unequal
         # spacing and a long, clean middle ridge. Mirrored seam.
-        marks=[(20,22,12,10),(29,42,13,14),(15,58,13,10),(33,74,12,13),(16,91,12,9)]
+        marks=[(22,65,11,9),(31,83,12,10),(16,99,12,9),(33,111,10,8)]
         for x,y,rx,ry in marks:
             for xx0 in (x,N-x):
                 d.polygon([(xx0-rx,y),(xx0-rx*.66,y-ry*.70),(xx0,y-ry),
                     (xx0+rx*.73,y-ry*.58),(xx0+rx,y+.13*ry),
-                    (xx0+rx*.20,y+ry),(xx0-rx*.64,y+ry*.64)],fill=(46,92,49))
-                d.polygon([(xx0-rx*.48,y),(xx0,y-ry*.67),(xx0+rx*.53,y),(xx0,y+ry*.65)],fill=(32,73,46))
+                    (xx0+rx*.20,y+ry),(xx0-rx*.64,y+ry*.64)],fill=(54,100,51))
+                d.polygon([(xx0-rx*.48,y),(xx0,y-ry*.67),(xx0+rx*.53,y),(xx0,y+ry*.65)],fill=(41,80,47))
         # Tiny yellow warning freckles where the dorsal sides
         # approach the large, attached poison glands.
-        for x,y in ((44,31),(47,59),(39,84),(212,31),(209,59),(217,84)):
+        for x,y in ((44,72),(47,96),(212,72),(209,96)):
             d.ellipse((x-3,y-4,x+3,y+4),fill=(186,139,56))
         pal.paste(im,(0,64))
         out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0)
@@ -285,7 +292,7 @@ def frog():
           (.19,-1.558,.91),(.42,-1.52,.92),(.79,-1.35,.96),(.965,-1.10,1.02)]
     for j in range(len(line)-1):
         a,b=V(line[j]),V(line[j+1])
-        q=[a+V((0,-.008,-.022)),b+V((0,-.008,-.022)),b+V((0,-.008,.023)),a+V((0,-.008,.023))]
+        q=[a+V((0,-.010,-.037)),b+V((0,-.008,-.022)),b+V((0,-.010,.035)),a+V((0,-.008,.023))]
         C.face(q,6,r,(0,0,1.1),True,1)
     for k in (-1,1):
         # Small nostrils, sitting on rounded muzzle.
@@ -305,15 +312,20 @@ def frog():
                 # Upper eyelid gently narrowed: confident expression.
                 q.append(c+n*depth+u*(rx*math.cos(t))+v*(rz*math.sin(t)-.038*top))
             eye.append(q)
-        for i,col in enumerate((0,1,4,8,12)):
+        for i,col in enumerate((0,1,6,12,12)):
             for j in range(E):
                 jj=(j+1)%E
                 C.face([eye[i][j],eye[i][jj],eye[i+1][jj],eye[i+1][j]],col,r,c,False,1)
         C.face(eye[0][::-1],0,r,c,False,1)
         C.face(eye[-1],12,r,c,False,1)
-        # One bright specular spot is painted as tiny no-line quad.
-        hi=c+n*.135-u*.048+v*.055
-        C.face([hi-u*.027-v*.026,hi+u*.027-v*.026,hi+u*.027+v*.026,hi-u*.027+v*.026],7,r,c,True,1)
+        # Classic SoulFu graphic eye: small ivory shape within a black mask;
+        # heavier inset brow slopes towards the center of the face.
+        ec=c+n*.153+u*(k*.012)+v*.012
+        p=[ec+u*(.065*math.cos(TAU*j/8))+v*(.073*math.sin(TAU*j/8)) for j in range(8)]
+        C.face(p,7,r,c,True,1)
+        brow=c+n*.070+v*.215
+        C.face([brow-u*.255+v*.018,brow+u*.245+v*.025,
+                brow+u*.205-v*.065,brow-u*.235-v*.050],12,r,c,True,1)
         # Poison gland: sculpted shallow swelling behind each eye,
         # tucked into the shoulder and drawn without an inner outline.
         C.ell((k*1.08,-.03,1.35),(.13,.25,.19),4,r,10,4,detail=True)
@@ -369,8 +381,33 @@ def frog():
     for k in (-1,1):leg(k,False);leg(k,True)
     return C
 
+class PaintedCentipede(PoisonFrog):
+    def texture(self):
+        pal=Image.open(io.BytesIO(Creature.texture(self))).convert("RGB")
+        N=256;H=128;yy,xx=np.mgrid[0:H,0:N]
+        theta=TAU*xx/N;up=np.cos(theta)
+        upper=V((174,105,55));flank=V((114,66,38));under=V((51,32,26))
+        w=np.clip((up+.05)/.85,0,1)
+        skin=flank[None,None,:]*(1-w[:,:,None])+upper[None,None,:]*w[:,:,None]
+        w2=np.clip((-up-.16)/.80,0,1)
+        skin=skin*(1-w2[:,:,None])+under[None,None,:]*w2[:,:,None]
+        # Broad brush-like highlights over curved chitin; dark irregular
+        # seams and a slightly darker dorsal ridge replace repeated flat slabs.
+        seg=np.cos((yy+.5)*TAU/16+.22*np.sin(theta*3))
+        longitudinal=.88+.14*seg+.05*np.sin(yy*.11+theta*2)
+        crest=.08*np.exp(-((np.abs(np.sin(theta))-.52)/.34)**2)
+        skin=np.clip(skin*(longitudinal+crest)[:,:,None],0,255).astype(np.uint8)
+        from PIL import ImageDraw
+        im=Image.fromarray(skin);d=ImageDraw.Draw(im)
+        for k in range(8):
+            y=8+k*16
+            for x in (37+((k*5)%7),219-((k*3)%8)):
+                d.line([(x-7,y-5),(x-2,y-7),(x+5,y-4)],fill=(194,125,65),width=2)
+                d.line([(x-10,y+5),(x-2,y+6),(x+7,y+3)],fill=(87,48,32),width=2)
+        pal.paste(im,(0,64));out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
+
 def centipede():
-    C=Creature("JGCENTI",[
+    C=PaintedCentipede("JGCENTI",[
       (103,49,33),(154,77,39),(183,104,49),(66,39,29),
       (98,63,35),(181,137,69),(30,27,23),(120,69,37),
       (141,92,48),(192,146,64),(228,205,138),(31,25,22),
@@ -405,7 +442,10 @@ def centipede():
                 elif up<.58:col=7 if l==0 else 1
                 elif abs(math.sin(angle))<.35:col=0 if l==0 or l==3 else 1
                 else:col=2 if l in (1,2) else 1
-                C.face([rings[l][j],rings[l][jj],rings[l+1][jj],rings[l+1][j]],col,b,ce)
+                v0=.255+((i+l/(len(rings)-1))/8)*.49
+                v1=.255+((i+(l+1)/(len(rings)-1))/8)*.49
+                C.face_uv([rings[l][j],rings[l][jj],rings[l+1][jj],rings[l+1][j]],
+                    [(j/N,v0),((j+1)/N,v0),((j+1)/N,v1),(j/N,v1)],b,ce)
         for k in (-1,1):
             # Paired legs emerge from the real lateral seam at lower body;
             # slightly different sweep along body, curved joints and tapered toes.
@@ -435,9 +475,13 @@ def centipede():
             C.face([rings[l][j],rings[l][jj],rings[l+1][jj],rings[l+1][j]],col,head,(0,y,z))
     for k in (-1,1):
         # Eyes nestled in head side, black oval with warm amber spot.
-        C.ell((k*.63,-3.02,.94),(.14,.17,.14),6,head,8,4)
-        C.ell((k*.68,-3.10,.97),(.075,.075,.075),9,head,7,3,detail=True)
-        C.ell((k*.69,-3.159,1.00),(.025,.020,.026),10,head,6,3,detail=True)
+        eye=V((k*.660,-3.075,.940));n=normal((k*.67,-.73,.11));u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
+        q=[(-.20,.075),(-.065,.13),(.135,.075),(.18,-.045),(.05,-.10),(-.13,-.075)]
+        C.face([eye+n*.020+u*x+v*y for x,y in q],11,head,eye-n*.1,True,1)
+        ec=eye+n*.035+u*(k*.015)-v*.008
+        C.face([ec+u*(.067*math.cos(TAU*j/7))+v*(.064*math.sin(TAU*j/7))for j in range(7)],10,head,eye-n*.1,True,2)
+        br=eye+n*.035+v*.10
+        C.face([br-u*.24+v*.020,br+u*.18+v*.032,br+u*.18-v*.048,br-u*.19-v*.050],11,head,eye-n*.1,True,1)
         C.tube([(k*.39,-3.24,.68),(k*.52,-3.45,.55),(k*.48,-3.68,.51),(k*.22,-3.80,.54)],
           [.16,.13,.09,.025],4,head,7,paint=lambda j,l:5 if l==2 else 7)
         # Long, curved but tapered antennae arise from the forehead; no neon bulbs.
@@ -483,14 +527,14 @@ class ShadowJaguar(Creature):
         im=Image.fromarray(skin);d=ImageDraw.Draw(im)
         # Organic broken rosettes on both flanks; simple hand-painted tonal
         # patches look like the classic creature markings at game scale.
-        marks=[(35,22,10,9),(59,33,11,9),(22,42,9,9),(43,59,12,11),
-             (68,69,10,9),(29,78,10,10),(55,93,11,12),(33,108,9,8)]
+        marks=[(35,22,10,9),(59,34,9,7),(22,45,8,7),(43,61,12,9),
+             (67,71,9,8),(28,83,9,10),(57,96,10,11),(33,108,8,7)]
         for x,y,rx,ry in marks:
             for cx in (x,N-x):
                 pts=[(cx+rx*math.cos(TAU*i/7)*(1+.12*math.sin(i*2.1)),y+ry*math.sin(TAU*i/7))for i in range(7)]
-                d.polygon(pts,fill=(27,30,35))
-                d.polygon([(cx+(px-cx)*.53,y+(py-y)*.56) for px,py in pts],fill=(54,56,59))
-                d.polygon([pts[2],pts[3],(cx,y)],fill=(56,59,64))
+                d.polygon(pts,fill=(38,41,45))
+                d.polygon([(cx+(px-cx)*.53,y+(py-y)*.56) for px,py in pts],fill=(55,57,60))
+                d.polygon([pts[2],pts[3],(cx,y)],fill=(60,62,66))
         pal.paste(im,(0,64));out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
 
 def jaguar():
@@ -538,12 +582,18 @@ def jaguar():
         def patch(scale,depth,col):
             q=[c+n*depth+u*(x*scale)+v*(y*scale)for x,y in outline]
             C.face(q,col,head,c-n*.1,True,1)
-        patch(1.12,.024,4);patch(.79,.039,5)
-        pupil=c+n*.049;C.face([pupil-u*.037-v*.063,pupil+u*.035-v*.060,pupil+u*.025+v*.061,pupil-u*.023+v*.063],10,head,c-n*.1,True,1)
-        hi=pupil+n*.006-u*.048+v*.031;C.face([hi-u*.022-v*.016,hi+u*.022-v*.016,hi+u*.022+v*.016,hi-u*.022+v*.016],6,head,c-n*.1,True,1)
+        patch(1.17,.030,4)
+        pupil=c+n*.048-u*(k*.020)
+        eye=[pupil+u*(.051*math.cos(TAU*j/8))+v*(.053*math.sin(TAU*j/8))for j in range(8)]
+        C.face(eye,9,head,c-n*.1,True,2)
+        # Bold brows and ivory eye spots match the actual Rat/Wuff facial grammar.
+        brow=c+n*.035+v*.089
+        C.face([brow-u*.195+v*.035,brow+u*.19+v*.015,brow+u*.155-v*.048,brow-u*.17-v*.035],4,head,c-n*.1,True,1)
         # Brow ridge is angled inward, feline rather than toy-round.
         C.tube([(k*.23,-1.99,1.88),(k*.43,-1.96,1.91),(k*.57,-1.84,1.91)],[.045,.07,.038],1,head,5,True)
         C.ell((k*.24,-2.20,1.47),(.20,.11,.12),13,head,8,4,detail=True)
+        for j in range(3):
+            C.ell((k*(.21+j*.055),-2.295+.026*j,1.50+.018*j),(.022,.016,.020),4,head,6,3,detail=True)
         C.spike((k*.22,-2.23,1.39),(k*.22,-2.26,1.28),.045,9,head,5,True)
     C.ell((0,-2.33,1.56),(.18,.065,.092),4,head,8,4,detail=True)
     C.tube([(-.32,-2.20,1.40),(0,-2.36,1.39),(.32,-2.20,1.40)],[.027,.032,.027],4,head,5,True)
@@ -562,8 +612,32 @@ def jaguar():
       [.20,.18,.14,.115,.085,.054],0,tail,9,paint=lambda j,l:1 if l%2 else 0)
     return C
 
+class PaintedPlant(PoisonFrog):
+    def texture(self):
+        pal=Image.open(io.BytesIO(Creature.texture(self))).convert("RGB")
+        N=128;yy,xx=np.mgrid[0:N,0:N];u=(xx-63.5)/63.5;v=(yy-63.5)/63.5
+        r=np.clip(np.sqrt(u*u+v*v),0,1)
+        # Smooth, dark red/purple mouth cavity hand-painted into the skin; no
+        # fan-like per-triangle patches. Rim has warmer, desaturated pink tone.
+        dark=V((37,18,26));light=V((143,75,91));t=np.clip(r**1.55+.10*(v+.2),0,1)
+        mouth=dark[None,None,:]*(1-t[:,:,None])+light[None,None,:]*t[:,:,None]
+        mouth=Image.fromarray(np.clip(mouth,0,255).astype(np.uint8))
+        top=V((115,148,67));edge=V((41,82,41));l=np.clip(.30+.68*r+.10*u,0,1)
+        leaf=top[None,None,:]*(1-l[:,:,None])+edge[None,None,:]*l[:,:,None]
+        from PIL import ImageDraw
+        leaf=Image.fromarray(np.clip(leaf,0,255).astype(np.uint8));d=ImageDraw.Draw(leaf)
+        # Painted branching central vein, bold tapered leaves instead of
+        # textureless green plastic triangles.
+        d.line([(64,10),(63,37),(65,65),(64,96),(63,118)],fill=(39,78,37),width=3)
+        d.line([(66,18),(66,64),(66,104)],fill=(155,169,84),width=2)
+        for y in (35,53,72,92):
+            d.line([(64,y),(44,y+11),(25,y+15)],fill=(58,103,44),width=3)
+            d.line([(64,y),(84,y+10),(103,y+16)],fill=(58,103,44),width=3)
+        pal.paste(mouth,(0,64));pal.paste(leaf,(128,64))
+        out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
+
 def plant():
-    C=Creature("JGPLANT",[
+    C=PaintedPlant("JGPLANT",[
       (58,111,47),(99,142,58),(32,68,38),(143,158,73),
       (112,49,76),(150,59,82),(77,36,53),(177,133,79),
       (217,200,145),(159,116,55),(71,48,29),(77,104,49),
@@ -608,29 +682,55 @@ def plant():
             inner.append(center+axis*w*.80+fwd*(length*math.cos(t)*.80)-inward*.095)
             outer.append(center+axis*w*.78+fwd*(length*math.cos(t)*.79)-inward*.25)
         ic=center-inward*.22;oc=center-inward*.48
+        def uv(t,radius,outer=False):
+            return ((.75 if outer else .25)+radius*.225*math.sin(t),.5+radius*.225*math.cos(t))
         for j in range(N):
-            k=(j+1)%N;t=TAU*j/N
-            # Outer surface dark green with painted broad vein variation.
-            C.face([rim[j],rim[k],outer[k],outer[j]],0 if j%3 else 1,bone,center)
-            C.tri([outer[j],outer[k],oc],2 if j%3 else 0,bone,center)
-            # Continuous burgundy inner cup with warm fleshy lip.
-            C.face([rim[j],rim[k],inner[k],inner[j]],5,bone,ic)
-            C.tri([inner[j],inner[k],ic],4 if j%3 else 6,bone,oc)
-            if math.cos(t)>-.50:
+            k=(j+1)%N;t=TAU*j/N;tt=TAU*k/N
+            # Actual continuous painted leaf and cup textures over the native lobe.
+            C.face_uv([rim[j],rim[k],outer[k],outer[j]],
+                [uv(t,1,True),uv(tt,1,True),uv(tt,.78,True),uv(t,.78,True)],bone,center)
+            C.tri_uv([outer[j],outer[k],oc],[uv(t,.78,True),uv(tt,.78,True),(.75,.50)],bone,center)
+            C.face_uv([rim[j],rim[k],inner[k],inner[j]],
+                [uv(t,1),uv(tt,1),uv(tt,.80),uv(t,.80)],bone,ic)
+            C.tri_uv([inner[j],inner[k],ic],[uv(t,.80),uv(tt,.80),(.25,.50)],bone,oc)
+            if math.cos(t)>-.50 and (j%2==0 or abs(math.cos(t))>.88):
                 # Tapered, slightly curved plant cilia, not giant detached fangs.
                 a=rim[j]-inward*.005
                 b=a+inward*(.18+.055*(j%3))-fwd*.035
                 C.tube([a,(a+b)*.5+inward*.015,b],[.047,.030,.007],8,bone,5)
-            if j%4==1 and math.cos(t)>.0:
-                # Small painted olive fleck on the outer leaf, flush with shell.
-                q=(outer[j]+rim[j])*.5-inward*.018
-                C.ell(q,(.075,.034,.065),3,bone,6,3,detail=True)
         # Carved dark longitudinal lip, native bold cartoon borders around
         # the real lobe silhouette rather than an extra ring of solid teeth.
     return C
 
+class PaintedGuardian(PoisonFrog):
+    def texture(self):
+        pal=Image.open(io.BytesIO(Creature.texture(self))).convert("RGB")
+        N=256;H=128;yy,xx=np.mgrid[0:H,0:N]
+        top=V((145,144,119));bottom=V((68,81,69))
+        t=np.clip(yy/(H-1),0,1);stone=top[None,None,:]*(1-t[:,:,None])+bottom[None,None,:]*t[:,:,None]
+        broad=.93+.10*np.sin(xx/256*TAU*2+.4)+.035*np.cos(xx/256*TAU*5)
+        stone=np.clip(stone*broad[:,:,None],0,255).astype(np.uint8)
+        from PIL import ImageDraw
+        im=Image.fromarray(stone);d=ImageDraw.Draw(im)
+        # Broad illustrated fissures and chips rather than microphoto texture.
+        for pts in [[(18,13),(24,33),(17,49),(33,69),(31,94)],
+                    [(74,20),(61,43),(73,55),(64,83),(80,102)],
+                    [(138,12),(151,32),(143,48),(158,75),(148,104)],
+                    [(204,27),(195,48),(215,65),(207,89),(223,110)]]:
+            d.line(pts,fill=(44,55,47),width=3)
+            d.line([(x+3,y+1)for x,y in pts],fill=(150,148,123),width=1)
+        d.line([(17,49),(5,60),(0,61)],fill=(51,62,51),width=2)
+        d.line([(143,48),(126,55),(118,73)],fill=(45,57,48),width=2)
+        d.polygon([(0,0),(47,0),(38,12),(24,17),(15,27),(0,22)],fill=(86,113,61))
+        d.polygon([(88,0),(119,0),(125,14),(108,8),(95,22),(81,19)],fill=(98,124,69))
+        d.polygon([(179,0),(222,0),(215,16),(198,12),(187,27),(174,14)],fill=(85,112,60))
+        # Painted wear marks with one lighter edge on the upper planes.
+        for x,y in [(43,22),(89,45),(128,70),(174,43),(237,54)]:
+            d.polygon([(x-7,y),(x+10,y-4),(x+6,y+3),(x-4,y+5)],fill=(153,148,122))
+        pal.paste(im,(0,64));out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
+
 def guardian():
-    C=Creature("JGGOLEM",[
+    C=PaintedGuardian("JGGOLEM",[
       (103,112,98),(75,84,73),(144,141,114),(47,59,50),
       (66,129,105),(37,77,65),(170,144,85),(89,118,61),
       (38,47,38),(173,162,133),(71,97,58),(201,190,153),
@@ -659,7 +759,11 @@ def guardian():
             for j in range(8):
                 k=(j+1)%8
                 cc=2 if l==2 and j in (0,1,2,7) else 1 if l==0 or j in (3,4,5) else col
-                C.face([rings[l][j],rings[l][k],rings[l+1][k],rings[l+1][j]],cc,bone,c)
+                phase=int(seed*3)%8
+                u0=((j+phase)%8)/8;u1=u0+.125
+                v0=.255+l*.49/3;v1=.255+(l+1)*.49/3
+                C.face_uv([rings[l][j],rings[l][k],rings[l+1][k],rings[l+1][j]],
+                    [(u0,v0),(u1,v0),(u1,v1),(u0,v1)],bone,c)
         return rings
     # Single massive carved chest, narrower waist and temple guardian posture.
     stone((0,0,3.04),(1.01,.60,.77),r,2.2,0,taper=1.18)
@@ -669,32 +773,17 @@ def guardian():
         C.face([(0,y,3.12-h),(-w,y,3.12),(0,y,3.12+h),(w,y,3.12)],cc,r,(0,0,3.12),True,1)
     # Shallow painted cracks across selected frontal surfaces. Subtle dark
     # lines are laid on the stone face, not cut-up detached cubes.
-    C.tube([(-.68,-.603,3.52),(-.58,-.617,3.27),(-.73,-.606,3.13),(-.60,-.611,2.94)],[.021,.027,.024,.014],3,r,5,True)
-    C.tube([(.57,-.616,2.99),(.74,-.605,2.85),(.61,-.589,2.70)],[.022,.027,.014],3,r,5,True)
     for k in (-1,1):
         leg=C.bone(f"leg{k}",(k*.45,.01,1.96),(k*.59,-.03,.22),k*(TAU/4),(1,0,0),.34)
         stone((k*.51,.02,1.49),(.38,.45,.57),leg,4.4+k,0,incline=k*.05,taper=.96)
         stone((k*.57,.01,.78),(.36,.43,.41),leg,5.1+k,1,incline=-k*.05,taper=1.05)
         stone((k*.57,-.13,.26),(.48,.60,.25),leg,6.2+k,2,incline=0,taper=.88)
-        # Irregular moss painted into frontal ankle surface, not a neon buckle.
-        C.face([(k*.57-.16,-.54,.70),(k*.57+.12,-.55,.72),(k*.57+.20,-.53,.54),
-                (k*.57-.08,-.55,.47)],10,leg,(k*.57,.0,.59),True,1)
         arm=C.bone(f"arm{k}",(k*1.02,0,3.43),(k*1.49,-.03,1.64),-k*(TAU/4),(1,0,0),.38)
         # Slightly asymmetrical rock shoulders and two sizable limb stones.
         stone((k*1.18,.015,3.44),(.55+.045*k,.60,.43),arm,7.2+k,0,incline=k*.10,taper=.92)
         stone((k*1.43,.04,2.85),(.35,.43,.52),arm,8.8+k,1,incline=-k*.06,taper=.94)
         stone((k*1.52,-.02,2.13),(.43,.48,.52),arm,9.6+k,0,incline=k*.07,taper=1.15)
         stone((k*1.54,-.08,1.57),(.39,.43,.32),arm,10.2+k,2,incline=-k*.06,taper=.92)
-        # Large weathered moss fleck lying flat on the shoulder tops.
-        if k<0:
-            C.face([(k*1.18-.35,-.10,3.84),(k*1.18+.21,-.24,3.86),
-                    (k*1.18+.38,.11,3.86),(k*1.18+.07,.40,3.86),
-                    (k*1.18-.31,.28,3.85)],7,arm,(k*1.18,.01,3.44),True,1)
-        else:
-            C.face([(k*1.18-.15,-.07,3.86),(k*1.18+.23,-.04,3.87),
-                    (k*1.18+.26,.25,3.86),(k*1.18-.05,.29,3.86)],10,arm,(k*1.18,.01,3.44),True,1)
-        C.tube([(k*1.50-.16,-.49,2.35),(k*1.50+.05,-.50,2.20),
-                (k*1.50-.03,-.49,1.96)],[.022,.028,.014],3,arm,5,True)
     head=C.bone("head",(0,0,3.62),(0,-.02,4.62),0,(0,0,1),.10)
     stone((0,-.01,4.12),(.66,.48,.57),head,12.1,0,incline=.02,taper=.95)
     # An ancient mask carved in the same stone: heavy brow, angular nose,
@@ -703,14 +792,20 @@ def guardian():
     C.block((0,-.52,4.11),(.20,.23,.28),2,head,.36)
     for k in (-1,1):
         C.block((k*.33,-.46,4.20),(.25,.10,.13),3,head,.30)
-        C.face([(k*.33-.17,-.572,4.22),(k*.33+.17,-.572,4.23),
-                (k*.33+.13,-.578,4.16),(k*.33-.11,-.578,4.16)],4,head,(0,0,4.20),True,1)
+        # Dark carved mask and tiny pale jade/ivory pupil, like original monster eyes.
+        eye=V((k*.33,-.583,4.20))
+        C.face([eye+V((-.19,0,.065)),eye+V((.17,0,.040)),
+                eye+V((.13,0,-.065)),eye+V((-.13,0,-.065))],8,head,(0,0,4.20),True,1)
+        ec=eye+V((k*.012,-.010,-.004))
+        C.face([ec+V((.056*math.cos(TAU*j/8),0,.052*math.sin(TAU*j/8)))for j in range(8)],11,head,(0,0,4.20),True,2)
+        # Angled heavy brows give the guardian a carved, readable expression.
+        C.face([(k*.13,-.622,4.35),(k*.51,-.620,4.39),(k*.49,-.624,4.29),(k*.14,-.627,4.27)],8,head,(0,0,4.28),True,1)
         C.block((k*.48,-.44,3.94),(.18,.16,.17),12,head,.30)
     C.block((0,-.47,3.83),(.41,.14,.16),2,head,.31)
     C.tube([(-.30,-.592,3.86),(0,-.61,3.83),(.30,-.592,3.86)],[.029,.032,.029],3,head,5,True)
     # Single chipped, stepped stone crest with moss accent, no layered crown.
     stone((0,.015,4.77),(.72,.50,.15),head,13.9,2,incline=.03,taper=.9)
-    C.face([(-.48,-.12,4.918),(-.12,-.22,4.925),(.18,.10,4.928),(-.03,.34,4.925),(-.42,.25,4.92)],7,head,(0,0,4.77),True,1)
+    
     C.face([(-.23,-.49,4.53),(0,-.527,4.70),(.23,-.49,4.53),(0,-.53,4.45)],3,head,(0,0,4.55),True,1)
     return C
 

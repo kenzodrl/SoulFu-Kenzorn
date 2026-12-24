@@ -13,8 +13,8 @@ expected=[
   {
     "model": "JGFROG.DDD",
     "texture": "JGFROGT.JPG",
-    "vertices": 946,
-    "triangles": 1816,
+    "vertices": 976,
+    "triangles": 1828,
     "bones": 5,
     "frames": 19,
     "bounds": [
@@ -25,18 +25,18 @@ expected=[
       ],
       [
         1.791,
-        1.576,
+        1.578,
         1.868
       ]
     ],
-    "sha256": "af8b368676003d2901be7a8f9488cd122d577d8ce7a814a687c42bcb292bf136",
-    "texture_sha256": "fce310040da4fe4132c89566598d3779d12f86c0591359ac0a175355d783b517"
+    "sha256": "b13d7615293e99f8a0a7874e9a45b08772fe498a656d70034cd5552ae78951b3",
+    "texture_sha256": "15f4b15917219d4aba7df02e3c33b463cd96371ee9729d572fa73511b45d701b"
   },
   {
     "model": "JGCENTI.DDD",
     "texture": "JGCENTT.JPG",
-    "vertices": 1330,
-    "triangles": 2448,
+    "vertices": 1258,
+    "triangles": 2282,
     "bones": 25,
     "frames": 19,
     "bounds": [
@@ -51,14 +51,14 @@ expected=[
         1.376
       ]
     ],
-    "sha256": "bd3697a2d39e30bc4b67fb6138b5c8a9cddacd681c716a96d77ca98da8df8160",
-    "texture_sha256": "de5ab34fcf13fca672aa63c597f6ea120c65793a5f521571d3dc49736d6566d8"
+    "sha256": "6bcdb8df357bc5b2b803f3d999f195fd1939d2a6a0b843e3be36e49e8214f307",
+    "texture_sha256": "f9ac128c976cb2ea368feb121d24f2933a0d99dff182b64c9bb6e546a78a61f3"
   },
   {
     "model": "JGJAGUAR.DDD",
     "texture": "JGJAGUT.JPG",
-    "vertices": 780,
-    "triangles": 1388,
+    "vertices": 860,
+    "triangles": 1532,
     "bones": 7,
     "frames": 19,
     "bounds": [
@@ -73,14 +73,14 @@ expected=[
         2.29
       ]
     ],
-    "sha256": "f5d566fc99435804e3c20eb38789c148234e7f09f54bbc1ff3ad029aefef4b0a",
-    "texture_sha256": "6dc18d554666ec873989d262b10e77268299b1c9533843b935f63b0c5e3ccb6f"
+    "sha256": "a48e54bd91df26a48b52497267bce44bda274d87d82f456814831d2bf424d9f6",
+    "texture_sha256": "8f776db0a685d11ae49f5759b0b7e214acea72cf5ef122b91b9f1bc496b915e3"
   },
   {
     "model": "JGPLANT.DDD",
     "texture": "JGPLANTT.JPG",
-    "vertices": 901,
-    "triangles": 1582,
+    "vertices": 725,
+    "triangles": 1278,
     "bones": 4,
     "frames": 7,
     "bounds": [
@@ -95,14 +95,14 @@ expected=[
         3.583
       ]
     ],
-    "sha256": "18f1861421edbfcfec4853f10114a5482231b3b148d45cca2d94343d04d1958c",
-    "texture_sha256": "00a93b232453ca3dc7b5f87bd5e8f1374396a8fcb1dad7cd2c798cd68fbcdf32"
+    "sha256": "3774fdfdbb17bd0cd84125a0162d5f07808de693a84e6f7167921df4d9d7f605",
+    "texture_sha256": "04ab14b037dd1cf3495757a357efb3a4cc949c5f8c30b9850625a9452f3dbde0"
   },
   {
     "model": "JGGOLEM.DDD",
     "texture": "JGGOLEMT.JPG",
-    "vertices": 926,
-    "triangles": 1664,
+    "vertices": 863,
+    "triangles": 1554,
     "bones": 6,
     "frames": 19,
     "bounds": [
@@ -117,8 +117,8 @@ expected=[
         4.94
       ]
     ],
-    "sha256": "a7c4872f205670a72a9aa0ad5c4651aa3647f188a0ccfd4061c8bb0617ca3ccc",
-    "texture_sha256": "11b032bb348199f2951eb80e266c71218499628679163fcbf356b5eca84d9ccf"
+    "sha256": "eaac1c323b743be75587c35dc1cdbdbca3fb16ff888ad53c5f17787b0e2d40d4",
+    "texture_sha256": "97f9a25a938717ab3da2afc076d5a316d56746623cdc65adb00b51a17a1a6c33"
   }
 ]
 for rec in expected:
@@ -181,31 +181,31 @@ for group,model,tex,label,refs in groups:
     draw.text((12,550),'Native SoulFu renderer | same camera, angle and world scale in all four slots',fill=(210,216,219))
     board.save(out/f'native-{group}-style-comparison.png')
 (out/'native-style-poses.json').write_text(json.dumps(records,indent=2))
-# Independent same-camera old/new art views for the final three revisions.
-base='ed5f2c71ddf332b221d8aaefe4a91696fd61f0fb'
+# Independent same-camera old/new art views for the five classic artistic revisions.
+base='3d93c6363dc3f93c2da165458b8d8a3c9624e754'
 before={}
-for group,model,tex,label,refs in groups[2:]:
+for group,model,tex,label,refs in groups:
     for name in [model+'.DDD',tex+'.JPG']:
         before[name]=subprocess.check_output(['git','show',f'{base}:datadir/{name}'])
 with tempfile.TemporaryDirectory() as td:
     oldarc=Path(td)/'old.sdf';sdf.write_archive(patch.Overlay(source,before),oldarc);old=sdf.open_source(oldarc)
     orders=[]
-    for group,model,tex,label,refs in groups[2:]:
+    for group,model,tex,label,refs in groups:
         orders+=revised(model,tex,old)+['measure',f'bounds {out}/old-{group}-bounds.txt']
     native.run(root/'sfpreview',oldarc,orders,(400,400))
     for arc,src,key in [(oldarc,old,'before'),(archive,source,'revised')]:
         orders=[]
-        for group,model,tex,label,refs in groups[2:]:
+        for group,model,tex,label,refs in groups:
             pts,lo,hi=points_from([get_bounds(out/f'{group}-0-bounds.txt'),get_bounds(out/f'old-{group}-bounds.txt')])
             orders+=revised(model,tex,src)+['measure']+pts
             for view,a,b in [('front',0,10),('threequarter',35,18),('side',90,10),('back',180,10)]:
                 orders += [f'aim {a} {b} 1',f'shot {out}/{group}-{key}-{view}']
         native.run(root/'sfpreview',arc,orders,(500,500))
-        for group,model,tex,label,refs in groups[2:]:
+        for group,model,tex,label,refs in groups:
             for view in ['front','threequarter','side','back']:
                 stem=out/f'{group}-{key}-{view}';im=native.picture(stem).convert('RGBA');assert im.getchannel('A').getbbox()
                 im.save(str(stem)+'.png')
-for group,model,tex,label,refs in groups[2:]:
+for group,model,tex,label,refs in groups:
     board=Image.new('RGB',(2000,1060),(64,70,77));draw=ImageDraw.Draw(board)
     for j,key in enumerate(['before','revised']):
         for i,view in enumerate(['front','threequarter','side','back']):
@@ -213,4 +213,4 @@ for group,model,tex,label,refs in groups[2:]:
             board.paste(im,(x,y+28),im);draw.text((x+8,y+8),f'{label} | {key} | {view}',fill='white')
     board.save(out/f'native-{group}-before-after.png')
 print(json.dumps(records,indent=2))
-print('PASS 5 boards of exactly 1 revised and 3 original native standing poses, same measured camera extents and angle, 3 old/new comparisons.')
+print('PASS 5 boards of exactly 1 revised and 3 original native standing poses, same measured camera extents and angle, 5 old/new comparisons.')

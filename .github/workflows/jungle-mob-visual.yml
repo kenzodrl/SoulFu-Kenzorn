@@ -1,7 +1,7 @@
-name: Jungle five revised mobs versus three original native mobs each
+name: Jungle five classic expression and painted texture refinements
 on:
   push:
-    branches: ['preview/jungle-mob-style-comparison']
+    branches: ['preview/jungle-mob-classic-expression']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -29,7 +29,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-five-native-style-comparisons
+          name: jungle-five-classic-expression-native
           path: |
             style-results/*.png
             style-results/native-style-poses.json
