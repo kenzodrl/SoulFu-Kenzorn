@@ -3,9 +3,9 @@ from sfpipe import sdf,srf
 import hashlib,sys,numpy as np
 data=sdf.open_source(sys.argv[1])
 asset=data.read('CAVESTN0.SRF')
-assert hashlib.sha256(asset).hexdigest()=='7a51b39a6255bbbd5f22f883393cc41d5188c4df521077ce5820062719e54819'
+assert hashlib.sha256(asset).hexdigest()=='f0b5754633153eab5cdc18c079cad7a877637feac4372aa2aadb3cbb2494b8c9'
 r=srf.decode(asset,'CAVESTN0.SRF')
-assert r.triangles()==35665 and len(r.verts)==25596
+assert r.triangles()==36287 and len(r.verts)==25912
 assert np.max(np.linalg.norm(r.verts[:,:2]/256.,axis=1))<109.5
 assert sum((f&15)>=3 for _,f in r.walls)==1
 assert len(r.tris[17])==328

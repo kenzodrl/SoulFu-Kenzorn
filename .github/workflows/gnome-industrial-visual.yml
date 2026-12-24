@@ -1,7 +1,7 @@
-name: Gnome aligned arrival and supported foundation native visual only
+name: Gnome organic water channel native visual only
 on:
   push:
-    branches: ['preview/town-gnome-industrial-arrival']
+    branches: ['preview/town-gnome-industrial-channel']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../industrial-build/source-tree/sfpreview)"
           mkdir -p industrial-results
-          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera arrivalaxis=-99,-35.5,23,-21,-7.55,4 --camera arrivalwalk=-81,-29.1,11,-12,-4.3,4 --camera centerlook=2,.72,12,-80,-28.7,3 --camera arrivaloverview=-161,-57.8,100,0,0,8 --camera arrivalplan=-8,-2.88,232,0,0,5 --camera foundation=91,33,32,32,11.5,6 --camera foundationoblique=67,77,39,29,17,7 --camera secondary=-26,73,20,-9,24,4 --camera gridangle=23,-87,24,0,-66,1 > industrial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera channel=92,93,48,32,64,1 --camera channelplan=42,76,86,41,68,0 --camera junction=76,32,47,31,60,1 --camera channelbank=12,94,25,40,66,1 --camera trackplan=0,-10,232,0,0,5 --camera overview=125,90,95,0,0,8 > industrial-results/details.json
       - name: Archive native screenshots and state only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gnome-industrial-arrival-native
+          name: gnome-industrial-channel-native
           path: |
             industrial-results/*.png
             industrial-results/*.state
