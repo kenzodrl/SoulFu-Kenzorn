@@ -1,0 +1,61 @@
+name: Forest chest woven vine material native only
+on:
+  push:
+    branches: ['preview/jungle-chest-vine-bands']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../vine-chest-build --renderer-only
+      - name: Verify exact wood and original model rig, render new woven bands
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-chest-vine-bands.py ../vine-chest-build/source-tree chest-results
+      - name: Obtain exact previous native chest images
+        uses: actions/download-artifact@v4
+        with:
+          name: jungle-chest-classic-style-native
+          path: previous
+          run-id: 51653328355
+          github-token: ${{ github.token }}
+      - name: Compare same-camera native materials only
+        run: |
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          out=Path('chest-results')
+          w=h=550
+          board=Image.new('RGB',(w*2,(h+30)*2),(55,63,72))
+          d=ImageDraw.Draw(board)
+          for row,stem in enumerate(['forest-closed-threequarter','forest-open-inside']):
+              for col,folder in enumerate(['previous','chest-results']):
+                  p=Image.open(Path(folder)/(stem+'.png')).convert('RGBA')
+                  x=col*w;y=row*(h+30)
+                  board.paste(p,(x,y+30),p)
+                  d.text((x+10,y+10),('BEFORE: PALE STONE/METAL-STYLE BANDS' if col==0 else 'AFTER: WOVEN FOREST FIBRES'),fill='white')
+          board.save(out/'native-chest-before-after-bands.png')
+          PY
+      - name: Archive actual native prints only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-chest-vine-bands-native
+          path: |
+            chest-results/*.png
+            chest-results/*.txt
+          retention-days: 30

@@ -1,0 +1,3 @@
+# Forest chest woven vegetal reinforcement
+
+Isolated visual-only successor of 4b4b465e1947ef935dc9678a397512392f1fb173. ELCHEST.DDD and all shared textures, original keys/lock and hinge artwork, meshes, rig and campaign are unchanged. The original local color underpainting ELCHMAT.JPG uses woven dark green-brown and straw-fibre bands instead of pale uniform silver/stone side reinforcements. The strips have independently drawn overlapping diagonal fibre strands and dark edges, using the same native painted shadow layer MPSHADCH, no protruding extra geometry. The rest of the wood and interior pixel regions remain exactly identical. Gold lock stays original. Native same-camera before/after closed and open; no gameplay/placement changes.
