@@ -1,0 +1,32 @@
+name: Native trap visibility endpoint proof only
+on:
+  push:
+    branches: ['preview/jungle-trap-visual-proof']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-trap-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../trap-build --renderer-only
+      - name: Prove native trap visibility at authentic alpha endpoints
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../trap-build/source-tree/sfpreview)"
+          PYTHONPATH=tools/asset-pipeline python qa/town/verify-native-trap-visual.py ../trap-build/source-tree/datafile.sdf trap-results
+      - name: Archive native trap shots and states
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-trap-visual-proof
+          path: trap-results
+          retention-days: 30

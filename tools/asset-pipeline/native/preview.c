@@ -23,6 +23,8 @@
 //   eye X Y Z X Y Z                  camera and target, turned with the room
 //   view FILE                        FILE.raw: the room as the game shows it
 //   state FILE                       doors, objects, routes and water as text
+//   trapreveal 0|1                    QA-only native PTRAP alpha 0 or 50, matching
+//                                    the invisible / Hubbin-visible endpoints
 //   worlds FILE                      32 campaigns of qa/maps.h, checked
 //   heights FILE                     the collision map, 1024x1024 int16
 static unsigned char sf_object[CHARACTER_SIZE];
@@ -348,6 +350,17 @@ static const char *sf_script_name(unsigned char *script) {
     return name;
 }
 
+// The real PTRAP.Event script interpolates self.alpha (offset 79) between
+// zero and 50 when a local Hubbin is present. This rendering-only endpoint
+// selector does not spawn effects, trigger traps, tick scripts or alter gameplay.
+static void sf_trap_reveal(int reveal) {
+    if(reveal!=0 && reveal!=1) sf_fail("trapreveal accepts 0 or 1","");
+    for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i] &&
+        !strcmp(sf_script_name(main_particle_script_start[i]),"PTRAP")) {
+        main_particle_data[i][79]=(unsigned char)(reveal?50:0);
+    }
+}
+
 static void sf_heights(const char *path) {
     FILE *out=fopen(path,"wb");
     if(!out) sf_fail("cannot write",path);
@@ -382,7 +395,14 @@ static void sf_state(const char *path) {
     }
     for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i]) {
         float *at=(float*)main_particle_data[i];
-        fprintf(out,"particle %s at %.4f %.4f %.4f\n",sf_script_name(main_particle_script_start[i]),at[0],at[1],at[2]);
+        const char *script=sf_script_name(main_particle_script_start[i]);
+        fprintf(out,"particle %s at %.4f %.4f %.4f\n",script,at[0],at[1],at[2]);
+        if(!strcmp(script,"PTRAP")) {
+            unsigned char *p=main_particle_data[i];
+            // DEFINE.TXT: misc7 B 75, team B 78, alpha B 79.
+            fprintf(out,"trap PTRAP at %.4f %.4f %.4f subtype %u team %u alpha %u\n",
+                    at[0],at[1],at[2],p[75],p[78],p[79]);
+        }
     }
     if(fclose(out)) sf_fail("cannot write",path);
 }
@@ -453,6 +473,8 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"trapreveal %d",&a)==1) {
+            sf_trap_reveal(a);
         } else if(sscanf(line,"treeocclusion %d",&a)==1) {
             kz_jungle_tree_occlusion_enabled=(a!=0);
         } else if(sscanf(line,"treeocclusionstate %1023s",word[0])==1) {
