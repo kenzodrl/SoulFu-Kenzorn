@@ -1,0 +1,34 @@
+name: Forest themed traps native visual and behavior test
+on:
+  push:
+    branches: ['preview/jungle-themed-traps']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build private native renderer
+        run: python tools/asset-pipeline/native/build.py ../forest-trap-build --renderer-only
+      - name: Native model preview
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-themed-traps.py ../forest-trap-build/source-tree trap-results
+      - name: Archive visual evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-themed-traps-native
+          path: |
+            trap-results/*.png
+            trap-results/*.txt
+          retention-days: 30
