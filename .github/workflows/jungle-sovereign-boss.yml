@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 12
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -23,6 +23,9 @@ jobs:
         run: |
           PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets B A
           PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-candidate B B
+          cmp boss-assets/JSOVJAG.DDD datadir/JSOVJAG.DDD
+          cmp boss-assets/JSOVJAT.PCX datadir/JSOVJAT.PCX
+          git fetch origin 55ba1ef25219664fe151e9107005da6a808800fb
           mkdir -p boss-reference/old
           git show 55ba1ef25219664fe151e9107005da6a808800fb:datadir/JSOVJAG.DDD > boss-reference/old/JSOVJAG.DDD
           git show 55ba1ef25219664fe151e9107005da6a808800fb:datadir/JSOVJAT.PCX > boss-reference/old/JSOVJAT.PCX
