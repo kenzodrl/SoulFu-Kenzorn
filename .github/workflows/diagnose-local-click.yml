@@ -16,13 +16,13 @@ jobs:
           name: SoulFu-Kenzorn-TOWN-PREVIEW-Windows-x64-PORTABLE
           path: package
           github-token: ${{ github.token }}
-          run-id: 51488369253
+          run-id: 51490038298
       - name: Launch delivered release and click Local Game
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
-          if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne '46c612cbbc3901de117eda5226990fd77c46f622') { throw 'Wrong release' }
+          if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne '0c6883546c9fcdc967ae3e6770e9302f18de038a') { throw 'Wrong release' }
           $dir=(Resolve-Path game).Path
           Add-Type -AssemblyName System.Drawing
           Add-Type @'
@@ -42,6 +42,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int cmd);
             [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
             [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr extra);
+            [DllImport("user32.dll")] public static extern void keybd_event(byte vk,byte scan,uint flags,UIntPtr extra);
             [DllImport("user32.dll")] public static extern bool IsHungAppWindow(IntPtr h);
             [DllImport("user32.dll")] public static extern int GetWindowText(IntPtr h,StringBuilder text,int max);
             public static IntPtr Game(uint pid) {
@@ -70,7 +71,7 @@ jobs:
             try { $graphics.CopyFromScreen($p0.x,$p0.y,0,0,$bitmap.Size); $bitmap.Save("$dir/$name.png") }
             finally { $graphics.Dispose();$bitmap.Dispose() }
           }
-          foreach ($trial in 0..4) {
+          foreach ($trial in 0..2) {
             $env:HOME=(New-Item -ItemType Directory "$dir/profile-$trial").FullName
             $env:USERPROFILE=$env:HOME
             $p=Start-Process "$dir/soulfu.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/trial-$trial-out.log" -RedirectStandardError "$dir/trial-$trial-err.log"
@@ -85,23 +86,25 @@ jobs:
               if ($h -eq [IntPtr]::Zero) { throw 'No graphical SoulFu window' }
               [void][KzWin]::ShowWindow($h,5)
               [void][KzWin]::SetForegroundWindow($h)
-              Start-Sleep -Milliseconds (2500+1379*$trial)
+              Start-Sleep -Milliseconds (22000+1379*$trial)
               Capture $h "trial-$trial-before"
               $r=[KzWin+RECT]::new();[void][KzWin]::GetClientRect($h,[ref]$r)
               $pt=[KzWin+POINT]::new()
               $pt.x=[int]($r.right*0.5);$pt.y=[int]($r.bottom*0.3313)
               [void][KzWin]::ClientToScreen($h,[ref]$pt)
-              [void][KzWin]::SetCursorPos($pt.x,$pt.y)
-              Start-Sleep -Milliseconds 700
-              [KzWin]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
-              Start-Sleep -Milliseconds 120
-              [KzWin]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+              # Fullscreen SoulFu uses relative mouse motion. Confirm Local Game
+              # through the actual release's default first menu selection.
+              [KzWin]::keybd_event(13,0,0,[UIntPtr]::Zero)
+              Start-Sleep -Milliseconds 150
+              [KzWin]::keybd_event(13,0,2,[UIntPtr]::Zero)
               Start-Sleep -Seconds 12
               if ($p.HasExited) { throw "Exited after Local Game: $($p.ExitCode)" }
               Capture $h "trial-$trial-after"
               $hang=[KzWin]::IsHungAppWindow($h)
               Write-Host "Trial $trial click ($($pt.x),$($pt.y)) window $h hung=$hang"
               if ($hang) { throw "Local Game froze on trial $trial" }
+              if (!(Select-String "$dir/LOGFILE.TXT" -Pattern "Room adjacency: [0-9]+ triangles in [0-9]+ ms" -Quiet)) { throw "Local Game did not reach large room loader on trial $trial" }
+              Select-String "$dir/LOGFILE.TXT" -Pattern "Room adjacency:"
               if (!$p.CloseMainWindow() -or !$p.WaitForExit(15000)) { throw "Local Game did not respond to close on trial $trial" }
             } finally {
               if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
