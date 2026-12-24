@@ -1,0 +1,32 @@
+name: Jungle breakable models visual concepts only
+on:
+  push:
+    branches: ['preview/jungle-breakable-concepts']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-model-build --renderer-only
+      - name: Verify model-only assets and capture native model prints
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-breakable-concepts.py ../jungle-model-build/source-tree breakable-results
+      - name: Archive native prints only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-breakable-concepts-native
+          path: breakable-results/*.png
+          retention-days: 30
