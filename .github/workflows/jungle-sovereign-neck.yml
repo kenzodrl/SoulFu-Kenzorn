@@ -20,7 +20,12 @@ jobs:
         working-directory: tools/asset-pipeline
         run: bash setup.sh engine
       - name: Generate target model only
-        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets B A B
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets B A B
+          cmp boss-assets/JSOVJAG.DDD datadir/JSOVJAG.DDD
+          cmp boss-assets/JSOVJAT.PCX datadir/JSOVJAT.PCX
+          git fetch origin 6e17e8ebf30760ca014bb948c2c799095273df4a
+          git show 6e17e8ebf30760ca014bb948c2c799095273df4a:datadir/JSOVJAG.DDD > original-jaguar.DDD
       - name: Build native renderer only
         run: python tools/asset-pipeline/native/build.py ../neck-build --renderer-only
       - name: Verify only ornament and render identical poses

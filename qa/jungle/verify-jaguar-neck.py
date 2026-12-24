@@ -6,9 +6,8 @@ import numpy as np
 from PIL import Image,ImageDraw
 from sfpipe import native,ddd,sdf,patch
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
-oldarc=root/'datafile.sdf';oldsrc=sdf.open_source(oldarc)
-newarc=Path('neck-overlay.sdf').resolve()
-assets=Path('boss-assets');sdf.write_archive(patch.Overlay(oldsrc,{p.name:p.read_bytes() for p in assets.glob('*')}),newarc);newsrc=sdf.open_source(newarc)
+source0=sdf.open_source(root/'datafile.sdf');oldarc=Path('old-neck-overlay.sdf').resolve();sdf.write_archive(patch.Overlay(source0,{'JSOVJAG.DDD':Path('original-jaguar.DDD').read_bytes()}),oldarc);oldsrc=sdf.open_source(oldarc)
+newarc=root/'datafile.sdf';newsrc=source0
 a=ddd.decode(oldsrc.read('JSOVJAG.DDD'),'old');b=ddd.decode(newsrc.read('JSOVJAG.DDD'),'new');ddd.check(b,'new')
 s0,s1=a.shapes[0],b.shapes[0]
 assert oldsrc.read('JSOVJAT.PCX')==newsrc.read('JSOVJAT.PCX'),'texture changed'
