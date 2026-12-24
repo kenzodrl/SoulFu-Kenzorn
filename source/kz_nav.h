@@ -22,7 +22,7 @@ enum { KZ_SET_MODAL=1, KZ_SET_HOLD, KZ_SET_SKIP, KZ_SET_PREFER, KZ_SET_MEMORY, K
 enum { KZ_GET_TAKE=1, KZ_GET_PLAYER, KZ_GET_DEVICE, KZ_GET_NAME, KZ_GET_MEMORY, KZ_GET_ANYKEY,
        KZ_GET_PADNAME, KZ_GET_OWNER, KZ_GET_MENUKEY, KZ_GET_UNUSEDPAD,
        KZ_GET_CANCEL, KZ_GET_AXIS, KZ_GET_NOTE, KZ_GET_USABLE, KZ_GET_CASTER, KZ_GET_ONLINE, KZ_GET_HELD, KZ_GET_ARRIVED,
-       KZ_GET_ARRANGE, KZ_GET_HEIGHT };
+       KZ_GET_ARRANGE, KZ_GET_HEIGHT, KZ_GET_SPLIT = 50 };
 
 // The Split Screen lote uses GET 19 and 20. Gameplay binding names are
 // independent of the menu-navigation button names.
@@ -1148,6 +1148,7 @@ static intptr_t kz_nav_get(int command, int key) {
         case KZ_GET_ARRIVED: return kz_nav.arrived;
         case KZ_GET_ARRANGE: return kz_split_arrange((key>>8)&(MAX_LOCAL_PLAYER-1),key&255);
         case KZ_GET_HEIGHT: return kz_split_height(key&(MAX_LOCAL_PLAYER-1));
+        case KZ_GET_SPLIT: return kz_split_view(key&(MAX_LOCAL_PLAYER-1)) != NULL;
         case 35: return kz_split.active && play_game_active; // UI_MAP_COMPACT
         case 22: return kz_split.active;
         case 23: return kz_split.active && kz_split.drag_item>0 && mouse_down[0];

@@ -744,14 +744,18 @@ char* get_path_from_home(const char *filename)
   if(home && filename)
   {
     // Check total path length won't exceed buffer
-    size_t needed = strlen(home) + strlen(filename) + 10; // +10 for "/.soulfu/"
+    const char *profile = ".soulfu";
+#ifdef _WIN32
+    profile = ".soulfu-town-preview";
+#endif
+    size_t needed = strlen(home) + strlen(filename) + strlen(profile) + 3;
     if (needed >= sizeof(path)) {
       log_message("ERROR: Path too long for %s", filename);
       return NULL;
     }
 
     // Create .soulfu directory
-    snprintf(path, sizeof(path)-1, "%s/.soulfu", home);
+    snprintf(path, sizeof(path)-1, "%s/%s", home, profile);
 #ifdef _WIN32
     if (mkdir(path) != 0 && errno != EEXIST) {
 #else
@@ -762,7 +766,7 @@ char* get_path_from_home(const char *filename)
     }
 
     // Create full path
-    snprintf(path, sizeof(path)-1, "%s/.soulfu/%s", home, filename);
+    snprintf(path, sizeof(path)-1, "%s/%s/%s", home, profile, filename);
     return path;
   }
   return NULL;

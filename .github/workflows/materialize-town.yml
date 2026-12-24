@@ -1,0 +1,65 @@
+name: Materialize approved town assets once
+on:
+  push:
+    branches: [city/consolidated-town]
+    paths: ['.github/workflows/materialize-town.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  materialize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SoulFu-Kenzorn-v0.38.5-TOWN-PREVIEW-Windows-x64-PORTABLE
+          path: prior-package
+          run-id: 51472299566
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: town-whimsy-views-B
+          path: prior-town
+          run-id: 51451833567
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: town-whimsy-views-B
+          path: latest-town
+          run-id: 51457199634
+          github-token: ${{ github.token }}
+      - name: Verify exact preview package and town authoring revisions
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = city/consolidated-town
+          test "$(cat prior-town/COMMIT.txt)" = 68bc30af110ddad2d962448ed68c9e71ae9786bc
+          test "$(cat latest-town/COMMIT.txt)" = c332ac1c2eb3714c0893058fcb1d4fccacc8a81e
+          unzip -q prior-package/*.zip -d "$RUNNER_TEMP/preview"
+          cd "$RUNNER_TEMP/preview"
+          test "$(cat BUILD-COMMIT.txt)" = d6c00cc2b27abe3f75b6d487446831ec5849fa53
+          test "$(cat VERSION)" = 0.38.5
+          sha256sum -c SHA256SUMS.txt
+      - name: Extract authentic city resources with native packer
+        run: |
+          make -C sdp
+          sdp/sdp -u -n -i "$RUNNER_TEMP/preview/datafile.sdf" -o "$RUNNER_TEMP/preview-assets"
+          python3 migration/materialize-town.py "$RUNNER_TEMP/preview-assets" prior-town/final-town.patch.json latest-town/final-town.patch.json
+      - name: Commit only direct city assets to isolated branch
+        run: |
+          set -euo pipefail
+          git add datadir docs/TOWN-CONSOLIDATED-ASSETS.json
+          git diff --cached --name-only | grep -vE '^(datadir/|docs/TOWN-CONSOLIDATED-ASSETS.json$)' && exit 1 || true
+          git config user.name 'Kenzorn CI'
+          git config user.email 'actions@users.noreply.github.com'
+          git commit -m "Materialize native-validated city and latest farm directly in datadir"
+          git push origin HEAD:refs/heads/city/consolidated-town
+          git rev-parse HEAD > town-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: town-materialization-evidence
+          path: |
+            town-commit.txt
+            docs/TOWN-CONSOLIDATED-ASSETS.json
+          retention-days: 30
