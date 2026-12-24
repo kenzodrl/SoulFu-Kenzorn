@@ -1,7 +1,7 @@
-name: Gnome architectural massing native visual only
+name: Gnome shops and winding track native visual only
 on:
   push:
-    branches: ['preview/town-gnome-industrial-massing']
+    branches: ['preview/town-gnome-industrial-track']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../industrial-build/source-tree/sfpreview)"
           mkdir -p industrial-results
-          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 72 --size 1024 --camera overview=0,-198,163,0,0,13 --camera massing=0,-74,49,0,8,16 --camera street=0,-38,9,0,-10,16 --camera streetangle=7,-34,11,-7,-12,16 --camera oblique=42,-47,38,-5,-3,14 --camera terrace=0,4,23,0,28,22 --camera outerworks=64,-25,17,89,0,11 > industrial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 72 --size 1152 --camera overview=0,-195,164,0,0,13 --camera trackplan=0,-10,232,0,0,5 --camera trackdetail=112,-50,53,58,-33,3 --camera trackoblique=95,5,56,43,0,1 --camera shopswest=4,-12,12,-13,-12,7 --camera shopseast=-4,-13,12,13,-13,7 --camera marketstreet=0,-35,13,0,-10,10 --camera terrace=0,5,19,0,28,16 > industrial-results/details.json
       - name: Archive native screenshots and state only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gnome-industrial-massing-native
+          name: gnome-industrial-shops-track-native
           path: |
             industrial-results/*.png
             industrial-results/*.state
