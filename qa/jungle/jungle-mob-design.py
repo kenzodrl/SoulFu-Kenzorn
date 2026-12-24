@@ -207,6 +207,25 @@ def painted_face(top,mid,bottom,xbound,zmin,zmax,style):
     base=V(top)[None,None,:]*(1-t[:,:,None])+V(mid)[None,None,:]*t[:,:,None]
     k=np.clip((t-.55)/.45,0,1);base=base*(1-k[:,:,None])+V(bottom)[None,None,:]*k[:,:,None]
     light=.94+.085*(1-xx/(N-1))
+    # Same longitudinal skin tones where front-projected face UV meets the
+    # body/neck chart. Fade the face highlight smoothly at the cheeks, so
+    # there is no visibly different pasted-on rectangle from the side.
+    xf=(xx/(N-1)*2-1)*xbound
+    zf=zmax-t*(zmax-zmin)
+    if style=="frog":
+        up=np.clip((zf-1.10)/.60,-1,1)
+        w=np.clip((up+.38)/.93,0,1)
+        skin=V((45,102,78))[None,None,:]*(1-w[:,:,None])+V((95,145,53))[None,None,:]*w[:,:,None]
+        z=np.clip((-up-.31)/.55,0,1);skin=skin*(1-z[:,:,None])+V((180,177,111))[None,None,:]*z[:,:,None]
+        skin=skin*(.90+.15*(.5+.5*up))[:,:,None]
+        a=np.clip(1-(np.abs(xf)/1.03)**1.6,0,1)*.42
+        base=skin*(1-a[:,:,None])+base*a[:,:,None]
+    if style=="jaguar":
+        up=np.clip((zf-1.65)/.54,-1,1);w=np.clip((up+.2)/1.1,0,1)
+        skin=V((63,66,70))[None,None,:]*(1-w[:,:,None])+V((49,51,58))[None,None,:]*w[:,:,None]
+        z=np.clip((-up-.3)/.7,0,1);skin=skin*(1-z[:,:,None])+V((95,91,83))[None,None,:]*z[:,:,None]
+        a=np.clip(1-(np.abs(xf)/.68)**1.7,0,1)*.67
+        base=skin*(1-a[:,:,None])+base*a[:,:,None]
     im=Image.fromarray(np.clip(base*light[:,:,None],0,255).astype(np.uint8));d=ImageDraw.Draw(im)
     def pix(x,z):return ((x+xbound)/(2*xbound)*(N-1),(zmax-z)/(zmax-zmin)*(N-1))
     def poly(points,col):d.polygon([pix(x,z)for x,z in points],fill=col)
@@ -223,8 +242,8 @@ def painted_face(top,mid,bottom,xbound,zmin,zmax,style):
             oval(k*.70,1.71,.022,.028,(255,247,215))
             oval(k*.22,1.16,.055,.032,(40,58,38))
             oval(k*1.04,1.34,.075,.066,(171,132,58))
-        line([(-.82,1.02),(-.52,.92),(0,.90),(.52,.92),(.82,1.02)],(31,44,31),4)
-        line([(-.54,.86),(0,.84),(.54,.86)],(180,180,111),2)
+        line([(-.82,.92),(-.52,.96),(0,.98),(.52,.96),(.82,.92)],(31,44,31),4)
+        line([(-.54,.88),(0,.90),(.54,.88)],(180,180,111),2)
     elif style=="centipede":
         for k in (-1,1):
             poly([(k*.72,1.04),(k*.49,1.09),(k*.33,.94),(k*.43,.80),(k*.65,.83),(k*.75,.92)],(25,25,19))
@@ -811,7 +830,7 @@ def guardian():
     C.face([(-.23,-.49,4.53),(0,-.527,4.70),(.23,-.49,4.53),(0,-.53,4.45)],3,head,(0,0,4.55),True,1)
     # Real large mob, not enlarged camera. Scale every vertex and bone
     # before native DDD frame encoding; keep original ground contact plane.
-    factor=1.60
+    factor=1.50
     zmin=min(v[2]for v in C.verts)
     C.verts=[(int(round(x*factor)),int(round(y*factor)),int(round((z-zmin)*factor)))for x,y,z in C.verts]
     offset=V((0,0,-zmin*UNIT*factor))

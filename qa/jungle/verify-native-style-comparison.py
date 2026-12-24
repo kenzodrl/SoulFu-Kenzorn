@@ -30,7 +30,7 @@ expected=[
       ]
     ],
     "sha256": "5df0eafe8ec182a2806c0a15fdf2f06cebc10b60822c202c4f931bdc7f0b353f",
-    "texture_sha256": "b81c4587a2dbeb7e2b27fb4dce01e01ece88c25e709916ee98c7d4e2b468cb81"
+    "texture_sha256": "45a4fb995c1b6f58daede142d3e4dcc5881a56062282e96a887921cb079fc17f"
   },
   {
     "model": "JGCENTI.DDD",
@@ -74,7 +74,7 @@ expected=[
       ]
     ],
     "sha256": "e3f6d21cc4487e6859a3aef55b7ed759e0dfd8a95b1d9c27f433ef3b9d87896b",
-    "texture_sha256": "9e13db4ca4ef30353dda47c99e8f1dc129d9d1b5c4b6cc03f1c0c0be713f94b3"
+    "texture_sha256": "85fce10b30144062fc11bc42d7078a20771370986c949e9361ea1e26118e9e5a"
   },
   {
     "model": "JGPLANT.DDD",
@@ -107,17 +107,17 @@ expected=[
     "frames": 19,
     "bounds": [
       [
-        -3.258,
-        -1.007,
+        -3.054,
+        -0.944,
         0
       ],
       [
-        3.27,
-        1.2,
-        7.907
+        3.066,
+        1.125,
+        7.413
       ]
     ],
-    "sha256": "4e6028634013d1c9a9b6e9b0e1756345a3746818b6139c666887a91a8a1f92b3",
+    "sha256": "45a13c6f3fe52fa6afabd4d3664b7d3d6a3a0192d9e190a2542b413ada21734c",
     "texture_sha256": "9b1c33f102ec423f33823d9dbf26d9f374782b63017f72b266454d33feb2db02"
   }
 ]
@@ -227,7 +227,7 @@ native.run(root/'sfpreview',archive,orders,(440,440))
 bounds=[get_bounds(out/f'guardian-size-{i}.txt')for i in range(len(size_entries))]
 height=[float(b[1,2]-b[0,2])for b in bounds]
 ratio=height[0]/height[1]
-assert 1.45<=ratio<=1.75,(height,ratio)
+assert 1.50<=ratio<=1.70,(height,ratio)
 pts,lo,hi=points_from(bounds);orders=[]
 for i,(label,setup) in enumerate(size_entries):orders+=setup+['measure']+pts+['aim 35 18 1',f'shot {out}/guardian-hero-scale-{i}']
 native.run(root/'sfpreview',archive,orders,(520,520))
