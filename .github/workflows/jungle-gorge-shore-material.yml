@@ -1,0 +1,39 @@
+name: Jungle gorge shore material native visual proof
+on:
+  push:
+    branches: ['preview/jungle-gorge-shore-material']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-shore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../shore-build --renderer-only
+      - name: Validate unchanged native region geometry and material repair
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../shore-build/source-tree/datafile.sdf
+      - name: Capture north end and river
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../shore-build/source-tree/sfpreview)"
+          mkdir -p shore-results/JUNGLE04
+          python tools/asset-pipeline/sfassets.py preview JUNGLE04 shore-results/JUNGLE04 --source ../shore-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-99,91,0,1.5,2 --camera north=0,22,28,0,42,0 --camera north-aerial=0,25,54,0,41,1 --camera landmark=-12,-21,23,0,16,4 >shore-results/JUNGLE04/details.json
+          PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-gorge-shore.py ../shore-build/source-tree/datafile.sdf shore-results
+      - name: Archive actual native proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-gorge-shore-material
+          path: shore-results
+          retention-days: 30

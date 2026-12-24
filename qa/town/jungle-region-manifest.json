@@ -664,7 +664,7 @@
       "w": 72,
       "h": 103,
       "description": "deep meandering river, stone bridge, massive steep banks",
-      "sha": "0ca41b266732ac9a159016c615b6012c79adee11c61d77f61c76b6ef2caa5baa",
+      "sha": "ea329eecd87a25a3296d3b92598bd821448a0f5fb39dccd870833bcc8325ada4",
       "tri": 42846,
       "vert": 28075,
       "gate": 3,
@@ -840,7 +840,17 @@
         ]
       ],
       "domain_area": 6453,
-      "terrain_area": 6453.000000000011
+      "terrain_area": 6453.000000000011,
+      "shore_materials": {
+        "moved": {
+          "7": 36,
+          "8": 44,
+          "19": 140
+        },
+        "fully_dry": 124,
+        "retained": 791,
+        "level": -1.3725490196078454
+      }
     },
     {
       "stem": "JUNGLE05",
