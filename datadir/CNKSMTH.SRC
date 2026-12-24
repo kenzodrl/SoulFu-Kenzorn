@@ -22,6 +22,7 @@ int ModelSetup()
   self.eqbody = ITEM_NONE
   self.eqlegs = ITEM_NONE
   CPLAYER.ModelSetup()
+  ModelAssign(self+MODEL_BASE_FILE, "FILE:KZSMBONE.RDY")
   ModelAssign(self+MODEL_LEGS_FILE, "FILE:PLRPANT0.RDY")
   ModelAssign(self+MODEL_LEGS_TEX0, "FILE:DBLACK.RGB")
   ModelAssign(self+MODEL_LEGS_TEX1, "FILE:BLACK.RGB")
@@ -88,6 +89,7 @@ int Spawn()
   KZNPC.Setup(self)
   self.boxsize = 0.8
   self.height = 4
+  self.vspin = 0
   ModelSetup()
   return TRUE
 
@@ -97,13 +99,12 @@ int AIScript()
   self = FindSelf()
   KZNPC.Home(self)
   step = self.aistate
-  // Return the hammer to the anvil's direction after a conversation.
   if(step == 0)
     KZNPC.Turn(self, 0, 1)
   if(step == 1)
-    KZNPC.Act(self, ACTION_BASH_RIGHT, 60, 4, 2)
+    KZNPC.Act(self, ACTION_BASH_RIGHT, 52, 4, 2)
   if(step == 2)
-    KZNPC.Wait(self, 125, 0)
+    KZNPC.Wait(self, 100, 0)
   return TRUE
 
 //-----------------------------------------------------------------------
@@ -130,7 +131,7 @@ int FrameEvent()
   self = FindSelf()
   // A cosmetic impact at the real anvil, never a weapon attack.
   if((self.event & 8) && self.action == ACTION_BASH_RIGHT)
-    PSPARK.Effect(self.x+self.frontx*2.3, self.y+self.fronty*2.3, self.z+3.3, 3, 8)
+    PSPARK.Effect(self.x-self.sidex*0.972+self.frontx*1.595, self.y-self.sidey*0.972+self.fronty*1.595, self.z+3.3, 3, 8)
     PlaySound("FILE:BLOCK.RAW", 256, 64)
   return TRUE
 

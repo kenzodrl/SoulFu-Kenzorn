@@ -90,11 +90,12 @@ expect npc:CNKSMTH+78 = 0
 expect npc:CNKMARK+78 = 0
 expect npc:CNKARMOR+78 = 0
 expect npc:CNKELF+78 = 0
-meet 0 CNKSMTH -70 0
+meet 0 CNKSMTH -35 -45
 wait 14
 until npc:CNKSMTH+65 = 11
-shot smith-working
-pass real smith hammer animation at the work post
+until npcw:CNKSMTH+178 = 24
+shot smith-contact
+pass real smith hammer contact frame aligned with anvil
 until far:CNKMARK > 80
 meet 0 CNKMARK 0 0
 wait 30
@@ -103,9 +104,13 @@ shot market-worker
 pass goods merchant moves and isn't the purchase trigger
 meet 0 CNKELF -70 0
 wait 10
-until npc:CNKELF+65 = 26
+expect npc:CNKELF+65 = 1
+expect npcw:CNKELF+178 = 1
 shot magic-reader
-pass actual magic merchant work gesture
+wait 100
+expect npcw:CNKELF+178 = 1
+expect far:CNKELF < 25
+pass actual static reading pose
 meet 0 CNKARMOR -70 0
 wait 10
 until npc:CNKARMOR+65 = 18

@@ -22,6 +22,7 @@ int ModelSetup()
   self.eqbody = ITEM_NONE
   self.eqlegs = ITEM_NONE
   CPLAYER.ModelSetup()
+  ModelAssign(self+MODEL_BASE_FILE, "FILE:KZRDBONE.RDY")
   ModelAssign(self+MODEL_LEGS_FILE, "FILE:PLRLEGS0.RDY")
   ModelAssign(self+MODEL_LEGS_TEX0, "FILE:DBLACK.RGB")
   ModelAssign(self+MODEL_LEGS_TEX1, "FILE:DBLACK.RGB")
@@ -86,21 +87,20 @@ int Spawn()
   KZNPC.Setup(self)
   self.boxsize = 0.8
   self.height = 5
+  self.vspin = 0
   ModelSetup()
   return TRUE
 
 //-----------------------------------------------------------------------
 int AIScript()
-  int self, step
+  int self
   self = FindSelf()
   KZNPC.Home(self)
-  step = self.aistate
-  if(step == 0)
-    KZNPC.Turn(self, 0, 1)
-  if(step == 1)
-    KZNPC.Pose(self, ACTION_MAGIC, 156, 2)
-  if(step == 2)
-    KZNPC.Wait(self, 160, 0)
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.aitimer = 20
   return TRUE
 
 //-----------------------------------------------------------------------

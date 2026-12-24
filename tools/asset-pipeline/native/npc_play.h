@@ -84,6 +84,16 @@ static int sf_npc_term(const char *t, int *out) {
         *out=t[0]=='n' ? (int)(100.f*d) : f[0]*b[0]+f[1]*b[1]>.9f*d*hypotf(f[0],f[1]);
         return 1;
     }
+    if(sscanf(t,"talkview:%d",&p)==1) {
+        c=sf_npc_talk(p);
+        *out=0;
+        if(c && kz_split.active) for(int n=0;n<main_used_window_count;n++) {
+            const int id=main_window_order[n];
+            if(main_window_data[id]==c && kz_split_owner(id)==p && kz_split_view(p))
+                *out=1;
+        }
+        return 1;
+    }
     if(sscanf(t,"talk:%d",&p)==1) {
         c=sf_npc_talk(p);
         *out=!c ? -1 : plus ? c[atoi(plus+1)] : 1;

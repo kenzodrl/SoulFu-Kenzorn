@@ -93,27 +93,20 @@ int Spawn()
   KZNPC.Setup(self)
   self.boxsize = 0.8
   self.height = 5
+  self.vspin = 0
   ModelSetup()
   return TRUE
 
 //-----------------------------------------------------------------------
 int AIScript()
-  int self, step
+  int self
   self = FindSelf()
   KZNPC.Home(self)
-  step = self.aistate
-  // Walk to -0 feet in front of the post, 8 to the right
-  if(step == 0)
-    KZNPC.Walk(self, -0.0, 8.0, 320, 1)
-  // Wait 3 seconds
-  if(step == 1)
-    KZNPC.Wait(self, 188, 2)
-  // Walk to 0 feet in front of the post, 0 to the right
-  if(step == 2)
-    KZNPC.Walk(self, 0.0, -0.0, 200, 3)
-  // Wait 3 seconds
-  if(step == 3)
-    KZNPC.Wait(self, 188, 0)
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.aitimer = 20
   return TRUE
 
 //-----------------------------------------------------------------------

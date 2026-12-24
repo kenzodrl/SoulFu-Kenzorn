@@ -1,5 +1,5 @@
 // CNKARMOR - Armorer (merchant)
-// Native town armorer, with an ambient shield-inspection routine.
+// Native town armorer, with an ambient armour-inspection routine.
 // What the window of the conversation (KZTALK) and this script share
 #define page      self.stat01l
 #define order     self.stat03h
@@ -16,7 +16,7 @@ int ModelSetup()
   self.class = CLASS_SOLDIER
   self.eqcol01 = 2
   self.eqcol23 = 10
-  self.eqleft = ITEM_SHIELD
+  self.eqleft = ITEM_NONE
   self.eqright = ITEM_NONE
   self.eqhelm = ITEM_NONE
   self.eqbody = ITEM_NONE
@@ -67,6 +67,7 @@ int ModelSetup()
   ModelAssign(self+MODEL_MOUTH_TEX3, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_MOUTH_COLOR, 16777215)
   ModelAssign(self+MODEL_RIDER_FILE, NULL)
+  ModelAssign(self+MODEL_LEFT_FILE, NULL)
   ModelAssign(self+MODEL_RIGHT_FILE, NULL)
   ModelAssign(self+MODEL_LEFT2_FILE, NULL)
   ModelAssign(self+MODEL_RIGHT2_FILE, NULL)
@@ -90,11 +91,11 @@ int AIScript()
   KZNPC.Home(self)
   step = self.aistate
   if(step == 0)
-    KZNPC.Walk(self, 1.4, 0.0, 140, 1)
+    KZNPC.Walk(self, 1.5, 0.0, 140, 1)
   if(step == 1)
     KZNPC.Turn(self, 0, 2)
   if(step == 2)
-    KZNPC.Pose(self, ACTION_BLOCK, 100, 3)
+    KZNPC.Wait(self, 140, 3)
   if(step == 3)
     KZNPC.Walk(self, 0.0, 0.0, 140, 4)
   if(step == 4)
@@ -150,7 +151,7 @@ int Setup()
   KZNPC.Page(self, "Armorer")
   // hello
   if(page == 1)
-    KZNPC.Say(self, "I check each shield before")
-    KZNPC.Say(self, "putting it on display.")
+    KZNPC.Say(self, "I check every piece of armor")
+    KZNPC.Say(self, "before it goes on display.")
     after = PAGE_CLOSE
   return TRUE

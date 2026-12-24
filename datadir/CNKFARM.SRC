@@ -95,21 +95,26 @@ int AIScript()
   self = FindSelf()
   KZNPC.Home(self)
   step = self.aistate
-  // Walk to 0 feet in front of the post, 5 to the left
+  // Use the opening between fence posts at X53 and X63.
+  // Home (58,15), direction east: right offset is -Y.
   if(step == 0)
-    KZNPC.Walk(self, 0.0, -5.0, 200, 1)
-  // Look 45 degrees to the right of the post
+    KZNPC.Walk(self, 2.0, 6.0, 240, 1)
   if(step == 1)
-    KZNPC.Turn(self, 224, 2)
-  // Wait 4 seconds
+    KZNPC.Walk(self, 2.0, 25.5, 240, 2)
   if(step == 2)
-    KZNPC.Wait(self, 250, 3)
-  // Walk to 0 feet in front of the post, 0 to the right
+    KZNPC.Wait(self, 70, 3)
   if(step == 3)
-    KZNPC.Walk(self, 0.0, 0.0, 200, 4)
-  // Wait 5 seconds
+    KZNPC.Walk(self, 7.0, 25.5, 240, 4)
   if(step == 4)
-    KZNPC.Wait(self, 312, 0)
+    KZNPC.Walk(self, 7.0, 6.0, 240, 5)
+  if(step == 5)
+    KZNPC.Wait(self, 70, 6)
+  if(step == 6)
+    KZNPC.Walk(self, 2.0, 6.0, 240, 7)
+  if(step == 7)
+    KZNPC.Walk(self, 0.0, 0.0, 240, 8)
+  if(step == 8)
+    KZNPC.Wait(self, 70, 0)
   return TRUE
 
 //-----------------------------------------------------------------------

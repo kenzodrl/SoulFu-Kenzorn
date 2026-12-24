@@ -10,7 +10,7 @@ objects=[t for g in room.groups for t in g]
 counts=Counter(t.name for t in objects)
 for name,count in {'PSHOP.RUN':6,'CCRATE.RUN':6,'CBARREL.RUN':4,'CCHEST.RUN':1,'CNKMANL.RUN':1,'CNKMANC.RUN':1,'KZINTABL.DDD':2,'CROWBOAT.RUN':1}.items():
     assert counts[name]==count,(name,counts[name],count)
-residents={'CNKSMTH.RUN':(-34.6,-22.7),'CNKMARK.RUN':(-15,-43),'CNKFARM.RUN':(58,15),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-46,21),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39),'CNKARMOR.RUN':(36,-32)}
+residents={'CNKSMTH.RUN':(-35.57,-23.40),'CNKMARK.RUN':(-15,-43),'CNKFARM.RUN':(58,15),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-46,21),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39),'CNKARMOR.RUN':(36,-32)}
 for name,(x,y) in residents.items():
     matches=[o for o in objects if o.name==name]
     assert len(matches)==1 and tuple(matches[0].place[:2])==(round(x*256),round(y*256)),(name,matches)
@@ -64,3 +64,15 @@ for gate in (3,7):
     verified.update(ids)
 assert len(verified)==320 and room.flags[25]&srf.FLAGS['NOHEIGHT']
 print('PASS outward-facing textured arch facades and downward-facing vaults on both gates; unchanged collision slot')
+
+# Clean forge patio and the connected approach.
+for x,y,z in [(-52.05,-16,.32),(-40,-16,.32),(-36,-19,.32),(-45,-13.25,.21)]:
+    row,col=round(y*4)+512,round(x*4)+512
+    assert abs(float(grid[row,col])/409.6-z)<.23,(x,y,z,grid[row,col])
+for ob in objects:
+    if ob.name=='PFLUFF.RUN':
+        x,y,z=np.array(ob.place)/256
+        row,col=round(y*4)+512,round(x*4)+512
+        assert abs(z-float(grid[row,col])/409.6-1.40)<.5,(ob.place,grid[row,col])
+assert all(n in archive for n in ('KZSMBONE.DDD','KZRDBONE.DDD','KZBOOKPR.DDD'))
+print('PASS clean forge approach, grounded flowers and dedicated stationary native rigs')
