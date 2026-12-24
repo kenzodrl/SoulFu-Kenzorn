@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 8
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -20,10 +20,17 @@ jobs:
         working-directory: tools/asset-pipeline
         run: bash setup.sh engine
       - name: Retarget original Wuff animation and source body weights
-        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/jaguar-wuff-motion.py datadir/JSOVJAG.DDD motion-assets
+        run: |
+          git fetch origin 5ed93c07b5ecfdc77ad5354961e69db04ed72a1e
+          mkdir -p motion-reference
+          git show 5ed93c07b5ecfdc77ad5354961e69db04ed72a1e:datadir/JSOVJAG.DDD > motion-reference/JSOVJAG.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jaguar-wuff-motion.py motion-reference/JSOVJAG.DDD motion-assets
+          cmp motion-assets/JSOVJAG.DDD datadir/JSOVJAG.DDD
       - name: Native renderer only
+        if: github.event_name == 'workflow_dispatch'
         run: python tools/asset-pipeline/native/build.py ../wuff-motion-build --renderer-only
       - name: Same native frames and genuine original boss Wuff visual comparisons
+        if: github.event_name == 'workflow_dispatch'
         run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jaguar-wuff-motion.py ../wuff-motion-build/source-tree motion-results
       - uses: actions/upload-artifact@v4
         if: always()

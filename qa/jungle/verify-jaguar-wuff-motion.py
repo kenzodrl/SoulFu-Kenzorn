@@ -7,9 +7,8 @@ import numpy as np
 from PIL import Image,ImageDraw
 from sfpipe import ddd,sdf,native,patch
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
-base_arc=root/'datafile.sdf';base=sdf.open_source(base_arc);new_arc=Path('wuff-motion-overlay.sdf').resolve();assets=Path('motion-assets')
-sdf.write_archive(patch.Overlay(base,{'JSOVJAG.DDD':(assets/'JSOVJAG.DDD').read_bytes()}),new_arc)
-src=sdf.open_source(new_arc)
+new_arc=root/'datafile.sdf';src=sdf.open_source(new_arc);base_arc=Path('wuff-approved-overlay.sdf').resolve()
+sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':Path('motion-reference/JSOVJAG.DDD').read_bytes()}),base_arc);base=sdf.open_source(base_arc)
 old=ddd.decode(base.read('JSOVJAG.DDD'),'approved');m=ddd.decode(src.read('JSOVJAG.DDD'),'retargeted');w=ddd.decode(base.read('WUFFANIM.DDD'),'original Wuff')
 assert np.array_equal(old.shapes[0].verts,m.shapes[0].verts) and np.array_equal(old.shapes[0].uvs,m.shapes[0].uvs)
 assert all(np.array_equal(a.tris,b.tris) and a.flags==b.flags for a,b in zip(old.shapes[0].layers,m.shapes[0].layers))
