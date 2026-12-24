@@ -1,7 +1,7 @@
-name: Gnome industrial native visual mockup only
+name: Gnome architectural massing native visual only
 on:
   push:
-    branches: ['preview/town-gnome-industrial']
+    branches: ['preview/town-gnome-industrial-massing']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../industrial-build/source-tree/sfpreview)"
           mkdir -p industrial-results
-          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 72 --size 1024 --camera overview=0,-198,156,0,0,11 --camera lower=0,-67,40,0,-6,9 --camera industrialstreet=2,-39,8,0,-12,11 --camera alley=-8,-37,8,-5,-13,11 --camera terrace=0,5,19,0,28,16 --camera outerfoundry=68,-23,14,89,2,9 --camera furnace=6,-34,8,0,-26,7 > industrial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 72 --size 1024 --camera overview=0,-198,163,0,0,13 --camera massing=0,-74,49,0,8,16 --camera street=0,-38,9,0,-10,16 --camera streetangle=7,-34,11,-7,-12,16 --camera oblique=42,-47,38,-5,-3,14 --camera terrace=0,4,23,0,28,22 --camera outerworks=64,-25,17,89,0,11 > industrial-results/details.json
       - name: Archive native screenshots and state only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gnome-industrial-native-mockup
+          name: gnome-industrial-massing-native
           path: |
             industrial-results/*.png
             industrial-results/*.state
