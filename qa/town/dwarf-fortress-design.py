@@ -517,8 +517,8 @@ def design(room,srf):
     # and rock/magma lip. The only authored exterior geometry is a
     # rough asymmetric rock lining, occasional boulders, and a few
     # ancestral faces genuinely projecting from the living rock.
-    ROCK,GROUND,CUT=18,19,23
-    mat(ROCK,"DWFROCK",0);mat(GROUND,"DWFGRND",0);mat(CUT,"DWFCUT",0)
+    ROCK,GROUND,CUT,HEWN=18,19,23,29
+    mat(ROCK,"DWFROCK",0);mat(GROUND,"DWFGRND",0);mat(CUT,"DWFCUT",0);mat(HEWN,"DWFHEWN",0)
     outer=np.asarray([old.verts[i][:2]/256. for i,_ in old.walls])
     molten=old.verts[np.arange(291,388,3),:2]/256.
     def inside_polygon(poly,p):
@@ -547,7 +547,7 @@ def design(room,srf):
         p=[tuple(v*.998+centerq*.002+np.array((0,0,.022))) for v in q]
         B.tri(GROUND,p,[(x/13,y/13) for x,y,z in p])
     rng=np.random.default_rng(74091)
-    def rock_strata(F,xl,xr,i):
+    def rock_strata(F,xl,xr,i,carved=False):
         span=xr-xl
         ns=max(3,int(span/3.9))
         xs=np.linspace(xl,xr,ns+1)
@@ -561,6 +561,7 @@ def design(room,srf):
             H=float(rng.uniform(23.0,32.5))
             prof=[0.,float(rng.uniform(3.0,7.0)),float(rng.uniform(9.0,13.5)),float(rng.uniform(17.,21.0)),H]
             push=[rng.uniform(.24,1.0),rng.uniform(.55,2.7),rng.uniform(.35,2.85),rng.uniform(.45,2.65),rng.uniform(.13,1.7)]
+            if carved and abs(x-(xl+xr)*.5)<span*.36:push=[min(t,1.35) for t in push]
             if j in (0,len(xs)-1):push=[min(t,.50) for t in push]
             col=[]
             for z,d in zip(prof,push):col.append((float(x),depth_at(F,x,float(d)),z))
@@ -630,20 +631,20 @@ def design(room,srf):
         f=D*.95
         # Rough lower pedestal blends straight into the rock and floor.
         rock_mass(F,x,0,w*1.08,h*.52,D,variant)
-        ellipsoid(F,x,h*.21,w,h*.39,D*.72,f*.88,10.,ROCK,9,variant*.11)
+        ellipsoid(F,x,h*.21,w,h*.39,D*.72,f*.88,14.,HEWN,9,variant*.11)
         # Skull and thick flanks visibly project out of the cavern.
-        ellipsoid(F,x,h*.54,w*.67,h*.38,D*.76,f,8.5,ROCK,10,variant*.18)
+        ellipsoid(F,x,h*.54,w*.67,h*.38,D*.76,f,14.,HEWN,10,variant*.18)
         # Tapered carved great beard. Four irregular rock-cut ridges
         # are rounded solid facets with their backs attached.
         for k in range(3):
             off=(k-1.0)*w*.16
             hh=h*(.30+.035*(1.5-abs(k-1.5)))
-            ellipsoid(F,x+off,h*.37+abs(k-1.5)*h*.04,w*.28,hh,D*.48,f*1.04,7.0,ROCK,7,(variant+k)*.13)
+            ellipsoid(F,x+off,h*.37+abs(k-1.5)*h*.04,w*.28,hh,D*.48,f*1.04,11.,HEWN,7,(variant+k)*.13)
         for k in (-1,1):
             facial_wedge(F,x+k*w*.17,h*.677,w*.20,h*.052,f*.98,0,CUT)
-            facial_wedge(F,x+k*w*.17,h*.72,w*.26,h*.065,f*1.04,k,ROCK)
-            ellipsoid(F,x+k*w*.27,h*.585,w*.23,h*.19,D*.52,f*.91,7.,ROCK,7,k*.14)
-        facial_wedge(F,x,h*.62,w*.17,h*.16,f*1.11,0,ROCK)
+            facial_wedge(F,x+k*w*.17,h*.72,w*.26,h*.065,f*1.04,k,HEWN)
+            ellipsoid(F,x+k*w*.27,h*.585,w*.23,h*.19,D*.52,f*.91,12.,HEWN,7,k*.14)
+        facial_wedge(F,x,h*.62,w*.17,h*.16,f*1.11,0,HEWN)
         # A chiseled crown of rock with asymmetric shoulders rather
         # than a separate painted helmet silhouette.
         if variant==1:
@@ -652,7 +653,7 @@ def design(room,srf):
             for k in (-1,1):
                 rock_mass(F,x+k*w*.21,h*.80,w*.27,h*.20,f*.94,k)
         else:
-            ellipsoid(F,x,h*.79,w*.70,h*.15,D*.70,f*.84,8.,ROCK,9,.25)
+            ellipsoid(F,x,h*.79,w*.70,h*.15,D*.70,f*.84,12.,HEWN,9,.25)
     # Preserve the exact native rail openings with a full 14-foot
     # clear band; irregular walls never cross the portal footprints.
     for i,a in enumerate(outer):
@@ -667,7 +668,8 @@ def design(room,srf):
         for j,(xl,xr) in enumerate(ranges):
             span=xr-xl
             if span<2.2:continue
-            rock_strata(F,xl,xr,i)
+            is_carved=i in (0,3,6,9,12,15) and (i!=0 or j==0) and span>10
+            rock_strata(F,xl,xr,i,is_carved)
             # Irregularly distributed rocky shoulders, never a row
             # of decorative framed panels.
             for frac in ((.18,.72) if span>20 else (.69,)):
@@ -677,7 +679,7 @@ def design(room,srf):
             # A few giant ancestral reliefs, not a repeated façade.
             # The chosen broad wall segments have support and a
             # clear path in front of the total sculpted rock volume.
-            if i in (0,3,6,9,12,15) and (i!=0 or j==0) and span>10:
+            if is_carved:
                 x=(xl+xr)*.5;w=min(11.0,span*.76)
                 D=min(depth_at(F,t,3.4,.85)for t in np.linspace(x-w*.62,x+w*.62,11))
                 if D>=1.15:carved_ancestor(F,x,w,16.+(i%4)*.5,D,(i//3)%3)
@@ -694,7 +696,7 @@ def design(room,srf):
     assert np.array_equal(room.minimap,old.minimap)
     return room,dict(shops=shops,original_records=26,original_interactive_records_unchanged=8,native_decorative_replacements=8,residents=residents,triangles=room.triangles(),vertices=len(room.verts),moat_rails="exact native triangles")
 
-from PIL import Image,ImageDraw,ImageOps,ImageEnhance
+from PIL import Image,ImageDraw,ImageOps,ImageEnhance,ImageFilter
 import numpy as np,io,math
 def img(name):return Image.open(io.BytesIO(archive.read(name))).convert("RGBA")
 def jpg(im):
@@ -760,6 +762,8 @@ def materials():
     t["DWFENGR.JPG"]=jpg(ornament)
     t["DWFROCK.JPG"]=tint("MPWL08D.JPG",(23,22,21),(153,143,126),(80,78,75))
     t["DWFGRND.JPG"]=tint("MPFL03A.JPG",(28,25,23),(139,126,108),(77,69,58))
+    hewn=ImageOps.grayscale(img("MPWL08D.JPG")).filter(ImageFilter.GaussianBlur(5))
+    t["DWFHEWN.JPG"]=jpg(ImageOps.colorize(hewn,(51,48,45),(148,139,124),(103,96,88),midpoint=118))
     # Fine-grained, unjointed carved granite: stone reliefs should
     # not resemble individual little brick blocks. Deep incision
     # bottoms contrast against the original stone masonry.
