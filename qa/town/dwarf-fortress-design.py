@@ -251,7 +251,7 @@ def design(room,srf):
             for i,c in enumerate(row):
                 a=left+i*dx;b=a+dx
                 if c=='0':stoneface(a,b,z,z+dz);continue
-                stoneface(a,b,z,z+dz,.16,DARK)
+                stoneface(a,b,z,z+dz,.16,23)
                 # Side faces only where stone borders a cut, not hidden
                 # seams between adjoining cells of the same letter.
                 for edge,visible in [
@@ -518,7 +518,7 @@ def design(room,srf):
     # All authored outer stone is supported on the native dry ring,
     # never on the lava or across the original minecart aperture.
     EXT,EXTCAP,EXTDARK=18,19,23
-    mat(EXT,"DWFSTON",0);mat(EXTCAP,"DWFCAP",0);mat(EXTDARK,"DWFDARK",0)
+    mat(EXT,"DWFSTON",0);mat(EXTCAP,"DWFSCULP",0);mat(EXTDARK,"DWFCUT",0)
     outer=np.asarray([old.verts[i][:2]/256. for i,_ in old.walls])
     molten=old.verts[np.arange(291,388,3),:2]/256.
     def inside_polygon(poly,p):
@@ -672,7 +672,7 @@ def design(room,srf):
                 # lies where there is enough dry ring; shallower bays
                 # carry abstract stone insignia and recessed lanterns.
                 if D2>=1.2 and (i+k)%3==0:
-                    extancestor(F,x,w,H-3.4,min(D2,2.7),(i+k)%3)
+                    extancestor(F,x,w,H-3.4,min(D2,2.7),(i+2*k+int(x>0))%3)
                 else:
                     face(F,x,4.6,w*.82,min(H-9,11.0),hexagon,EXTDARK,min(D2,.25),.09)
                     emblems(F,x,9.1,w*.67,min(D2,.30),i+k)
@@ -758,6 +758,17 @@ def materials():
         o.line([(x+16,32),(x+31,17),(x+46,32),(x+31,47),(x+16,32)],fill=(106,83,47),width=3)
         o.rectangle((x+25,26,x+37,38),outline=(223,180,96),width=3)
     t["DWFENGR.JPG"]=jpg(ornament)
+    # Fine-grained, unjointed carved granite: stone reliefs should
+    # not resemble individual little brick blocks. Deep incision
+    # bottoms contrast against the original stone masonry.
+    rng=np.random.default_rng(427)
+    for name,rgb in [('DWFSCULP',(108,121,132)),('DWFCUT',(36,44,53))]:
+        noise=rng.normal(0,2.7,(128,128))
+        grain=rng.normal(0,1.7,(32,32))
+        grain=np.asarray(Image.fromarray(grain.astype('float32')).resize((128,128),Image.Resampling.BICUBIC))
+        a=np.clip(np.array(rgb)[None,None,:]+noise[:,:,None]+grain[:,:,None],0,255).astype('uint8')
+        out=io.BytesIO();Image.fromarray(a).save(out,'JPEG',quality=94,subsampling=0)
+        t[name+".JPG"]=out.getvalue()
     return t
 
 
