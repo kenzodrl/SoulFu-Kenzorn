@@ -1,0 +1,1 @@
+Approved six local material blobs transplanted exactly from 4147293379b0973237aed65553ea1ec6003c4d43 onto 821f91a38563e266f0a603593a94569735a82501. All five existing SRFs, edge metadata, source geometry, original grass/NAT/bark/root exact. Material SHA manifest is in qa/town/verify-jungle-rooms.py; useful vector source retained. No unrelated workflow or image artifacts copied.

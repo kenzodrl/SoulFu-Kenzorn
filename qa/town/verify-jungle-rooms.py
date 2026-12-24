@@ -126,3 +126,14 @@ for i,(aa,bb,cc,dd) in enumerate(F):
         else:edges[key]=q.copy()
 assert paired==12
 print("six 512x512 native skybox PCXs; common palette; all 12 shared edge pixel sequences exact; city older mesh prefixes preserved")
+
+# Approved authorial material variants. Exact original grass and rock, original
+# trunk/root, and five independently painted vector tiles in the same palette.
+materials={"ELRGRASS":"7582d0803764835e541ae749523bf9a8ade9d2cdf3fab5dbc89a4bb87d2726f7","ELRNAT":"fec55f559b0631c8636b7650ec65ce64b58f5c1cc90aa57756f29454961b5d35","ELRROCK":"fec55f559b0631c8636b7650ec65ce64b58f5c1cc90aa57756f29454961b5d35","ELRBARK":"18a05a1502ab7027b2cec7bd90ae18e2f4329b23ef6c1bbd933199b184c504fb","ELRROOT":"935b2c884ff653fb003491963162403f9e32f598c4028c2ece2b43cf4877619a","ELRCAP":"cdcc66a4e2b89363b441624de45963b0d5bc60cbd6c2b7c9609f35dcea62bbaf","ELRMOSS":"ed0b8ca7d883a3219bcda0d27ee2aabdb2addb22762854c924aa224c2ea22bc3","ELRPATH":"06ea14f09cc55b666b22515487f5ddc2cd74ab04b163548ff993820359c87c45","ELRPAVE":"c8ea53486ff48cf85bcbe8704641307b1752751a861a5b55645889998ce03f4c","ELRSTONE":"1607ccf17590f2764f9b98ade110f8a7ddec51d79ca1ca7c7696437d3f5dbf24"}
+for name,digest in materials.items():
+    raw=a.read(name+'.JPG')
+    assert hashlib.sha256(raw).hexdigest()==digest,name
+    if name in ('ELRPATH','ELRPAVE','ELRSTONE','ELRMOSS','ELRCAP'):
+        assert Image.open(io.BytesIO(raw)).size == (128,128),name
+assert a.read('ELRROCK.JPG') == a.read('ELRNAT.JPG')
+print('PASS exact approved grass and authored natural rock, five illustrated local material variants, original tree bark/root')
