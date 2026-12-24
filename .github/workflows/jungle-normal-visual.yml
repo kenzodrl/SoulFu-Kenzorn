@@ -1,16 +1,12 @@
-name: Jungle complete region native visuals only
+name: Jungle varied native floor plans visual only
 on:
   push:
-    branches: ['preview/jungle-complete-region']
+    branches: ['preview/jungle-varied-plans']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  render-only:
-    strategy:
-      fail-fast: false
-      matrix:
-        batch: [approved, normal-a, normal-b, special]
+  render-forms:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -23,27 +19,21 @@ jobs:
         run: bash setup.sh engine
       - name: Build native scene renderer only
         run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
-      - name: Verify original five rooms, materials and all thirteen native additions
-        if: matrix.batch == 'approved'
-        run: |
-          PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-rooms.py ../jungle-build/source-tree/datafile.sdf
-          PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../jungle-build/source-tree/datafile.sdf
-      - name: Capture actual native visual batch
-        env:
-          BATCH: ${{ matrix.batch }}
+      - name: Check actual native footprints, retained 18 rooms and materials
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../jungle-build/source-tree/datafile.sdf
+      - name: Capture four radical floor-plan variants
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
-          python qa/town/render-jungle-region.py jungle-results "$BATCH" ../jungle-build/source-tree/datafile.sdf
-      - name: Verify native door and actor grounding
-        env:
-          BATCH: ${{ matrix.batch }}
-        run: python qa/town/verify-jungle-region-states.py jungle-results "$BATCH"
-      - name: Archive native prints only
+          python qa/town/render-jungle-region.py jungle-results varied-a ../jungle-build/source-tree/datafile.sdf
+          PYTHONPATH=tools/asset-pipeline python qa/town/jungle-varied-plans.py ../jungle-build/source-tree/datafile.sdf varied-a jungle-results/plans
+      - name: Confirm native door and actor grounding
+        run: python qa/town/verify-jungle-region-states.py jungle-results varied-a
+      - name: Archive visual proof
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-complete-${{ matrix.batch }}
+          name: jungle-varied-a
           path: |
             jungle-results/**/*.png
             jungle-results/**/*.state

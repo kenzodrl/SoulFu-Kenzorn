@@ -19,81 +19,399 @@
     {
       "stem": "JUNGLE00",
       "title": "Jungle Canopy Path",
-      "batch": "approved",
+      "batch": "varied-a",
       "role": "normal",
-      "sha": "c8bbfde1143a892c2fcefb74e9a453907b0c550bd33d0cf4c4e0af685d51e005",
-      "tri": 36556,
-      "vert": 24225,
+      "sha": "a06558b63bc09e7b191357a15eacb2baa12ca16d51b48f171102cb07037e9480",
+      "tri": 32735,
+      "vert": 21835,
       "gate": 3,
       "spawns": [
-        3.14453125,
-        4.02734375,
-        1.83984375,
-        5.57421875,
-        2.29296875
+        0.83203125,
+        0.42578125,
+        1.67578125,
+        5.1796875,
+        0.26171875
       ],
       "water": 0,
-      "overview": "0,-61,55,0,0,1",
-      "landmark": "-3,-20,13,2,12,3"
+      "overview": "0,-78,69,0,0,2",
+      "landmark": "0,-23,17,0,16,3",
+      "shape": "circular",
+      "ref": "ABYSS013",
+      "w": 79,
+      "h": 72,
+      "domain": [
+        [
+          -13,
+          -36
+        ],
+        [
+          13,
+          -36
+        ],
+        [
+          27,
+          -29
+        ],
+        [
+          37,
+          -16
+        ],
+        [
+          40,
+          5
+        ],
+        [
+          34,
+          23
+        ],
+        [
+          19,
+          35
+        ],
+        [
+          -13,
+          36
+        ],
+        [
+          -30,
+          26
+        ],
+        [
+          -39,
+          7
+        ],
+        [
+          -36,
+          -17
+        ],
+        [
+          -27,
+          -29
+        ]
+      ],
+      "domain_area": 4640,
+      "terrain_area": 4639.996234408416,
+      "actors": [
+        [
+          "CSNAKE.RUN",
+          -8,
+          -13,
+          0.83203125
+        ],
+        [
+          "CGRUBBUG.RUN",
+          8,
+          -6,
+          0.42578125
+        ],
+        [
+          "CTRANCH.RUN",
+          -9,
+          12,
+          1.67578125
+        ],
+        [
+          "CSNAKE.RUN",
+          15,
+          9,
+          5.1796875
+        ],
+        [
+          "CGRUBBUG.RUN",
+          3,
+          18,
+          0.26171875
+        ]
+      ],
+      "edge": "ELREDGE1.DAT",
+      "edge_sha": "e21f82f8625c53a434b560725cef67a34eee5832d815f0399afd3d662b9cb836",
+      "edge_count": 39,
+      "description": "circular forest meadow and high rocky hillside stair"
     },
     {
       "stem": "JUNGLE01",
       "title": "Jungle Broken Terraces",
-      "batch": "approved",
+      "batch": "varied-a",
       "role": "normal",
-      "sha": "97a0f14fa39b46596a65ebb605f8aad1a9da38a5d87039352fd1ec326e042053",
-      "tri": 35407,
-      "vert": 23734,
+      "sha": "181ead809faf5273d75b973103cced73eebeb54871caa01f49e61cb5890e0b52",
+      "tri": 35256,
+      "vert": 23535,
       "gate": 3,
       "spawns": [
-        -0.18359375,
-        0.17578125,
-        0.30859375,
-        6.14453125,
-        9.24609375
+        0.82421875,
+        0.578125,
+        0.30078125,
+        0.25,
+        6.046875
       ],
       "water": 0,
-      "overview": "0,-61,55,0,0,1",
-      "landmark": "2,-9,12,12,13,5"
+      "overview": "0,-86,83,0,0,2",
+      "landmark": "0,-19,20,17,18,5",
+      "shape": "T",
+      "ref": "LOWER006",
+      "w": 86,
+      "h": 74,
+      "domain": [
+        [
+          -18,
+          -40
+        ],
+        [
+          18,
+          -40
+        ],
+        [
+          18,
+          -5
+        ],
+        [
+          43,
+          -5
+        ],
+        [
+          43,
+          29
+        ],
+        [
+          30,
+          34
+        ],
+        [
+          -30,
+          34
+        ],
+        [
+          -43,
+          29
+        ],
+        [
+          -43,
+          -5
+        ],
+        [
+          -18,
+          -5
+        ]
+      ],
+      "domain_area": 4549,
+      "terrain_area": 4548.999159450064,
+      "actors": [
+        [
+          "CTRANCH.RUN",
+          -8,
+          -19,
+          0.82421875
+        ],
+        [
+          "CSNAKE.RUN",
+          8,
+          -13,
+          0.578125
+        ],
+        [
+          "CGRUBBUG.RUN",
+          -20,
+          9,
+          0.30078125
+        ],
+        [
+          "CTRANCH.RUN",
+          3,
+          20,
+          0.25
+        ],
+        [
+          "CBAT.RUN",
+          27,
+          19,
+          6.046875
+        ]
+      ],
+      "edge": "ELREDGE2.DAT",
+      "edge_sha": "4483cde29152127954110345adc37cbd65e2da49f71fa4cf98ad31b4bb78cf83",
+      "edge_count": 334,
+      "description": "large T-shaped ancient elevated ruins and crossbar courts"
     },
     {
       "stem": "JUNGLE02",
       "title": "Jungle River Crossing",
-      "batch": "approved",
+      "batch": "varied-a",
       "role": "normal",
-      "sha": "75340eeeeb70252d77d65e702cf1297e24e3f293e5b664f0d2a8de8685580044",
-      "tri": 27803,
-      "vert": 18182,
+      "sha": "6e89023928ab236e49ff0a5b0432068baa8fcc8d5994c56ff253502ff9c84c90",
+      "tri": 34844,
+      "vert": 22933,
       "gate": 2,
       "spawns": [
-        0.90234375,
-        1.25,
-        2.2890625,
-        0.265625
+        0.84375,
+        1.60546875,
+        0.765625,
+        1.46875
       ],
-      "water": 96,
-      "overview": "0,-62,58,0,0,1",
-      "landmark": "-18,-2.8,14,16,-2.8,2"
+      "water": 167,
+      "overview": "0,-96,105,0,0,1",
+      "landmark": "-35,-8,20,15,0,2",
+      "shape": "elongated rectangle",
+      "ref": "CELLR005",
+      "w": 117,
+      "h": 44,
+      "domain": [
+        [
+          -58,
+          -17
+        ],
+        [
+          -50,
+          -22
+        ],
+        [
+          50,
+          -22
+        ],
+        [
+          59,
+          -16
+        ],
+        [
+          59,
+          16
+        ],
+        [
+          49,
+          22
+        ],
+        [
+          -49,
+          22
+        ],
+        [
+          -58,
+          17
+        ]
+      ],
+      "domain_area": 5048.5,
+      "terrain_area": 5048.499029104765,
+      "actors": [
+        [
+          "CSNAKE.RUN",
+          -24,
+          -9,
+          0.84375
+        ],
+        [
+          "CGRUBBUG.RUN",
+          -18,
+          10,
+          1.60546875
+        ],
+        [
+          "CBAT.RUN",
+          19,
+          9,
+          0.765625
+        ],
+        [
+          "CSNAKE.RUN",
+          25,
+          -7,
+          1.46875
+        ]
+      ],
+      "edge": "ELREDGE3.DAT",
+      "edge_sha": "6357b1268be53e7d67bc3efe03c42b027a6b95afdce9da47e60fea7f8a1625b2",
+      "edge_count": 64,
+      "description": "long rectangular river valley with broad dry banks and stone bridge"
     },
     {
       "stem": "JUNGLE03",
       "title": "Jungle Temple Court",
-      "batch": "approved",
+      "batch": "varied-a",
       "role": "normal",
-      "sha": "43a85c9d8765aeb70090023b49168944e37918648045d107b1a1f1e89c7be609",
-      "tri": 28448,
-      "vert": 18853,
+      "sha": "a9476a69bcc9728fe62b1dc75ae977ff0513db8daecae2602fd0a207cb093d54",
+      "tri": 25235,
+      "vert": 16803,
       "gate": 3,
       "spawns": [
-        -0.0625,
-        0.4375,
-        0.34765625,
-        5.4453125,
-        0.3515625
+        0.328125,
+        0.4296875,
+        0.26953125,
+        0.1640625,
+        0.2734375
       ],
-      "water": 56,
-      "overview": "0,-48,46,0,0,1",
-      "landmark": "10,5,12,8,21,1.4"
+      "water": 69,
+      "overview": "2,-78,72,0,0,2",
+      "landmark": "-4,-22,20,-10,16,4",
+      "shape": "L",
+      "ref": "SEWER005",
+      "w": 65,
+      "h": 70,
+      "domain": [
+        [
+          -30,
+          -34
+        ],
+        [
+          5,
+          -34
+        ],
+        [
+          5,
+          -4
+        ],
+        [
+          35,
+          -4
+        ],
+        [
+          35,
+          29
+        ],
+        [
+          28,
+          36
+        ],
+        [
+          -30,
+          36
+        ]
+      ],
+      "domain_area": 3625.5,
+      "terrain_area": 3625.4979427391395,
+      "actors": [
+        [
+          "CTRANCH.RUN",
+          -5,
+          -15,
+          0.328125
+        ],
+        [
+          "CSNAKE.RUN",
+          7,
+          4,
+          0.4296875
+        ],
+        [
+          "CGRUBBUG.RUN",
+          1,
+          21,
+          0.26953125
+        ],
+        [
+          "CTRANCH.RUN",
+          11,
+          25,
+          0.1640625
+        ],
+        [
+          "CBAT.RUN",
+          23,
+          14,
+          0.2734375
+        ]
+      ],
+      "edge": "ELREDGE4.DAT",
+      "edge_sha": "fb06b6c360f2f763e73f76e376341b368086ac36ccee7372cbbf594f8d537df0",
+      "edge_count": 280,
+      "description": "L-shaped temple court, lagoon in one wing, broad stone terrace and side route"
     },
     {
       "stem": "JUNGLE04",
@@ -961,5 +1279,6 @@
       "overview": "0,-61,56,0,0,2",
       "landmark": "0,-15,16,0,25,7"
     }
-  ]
+  ],
+  "varied_base": "8704e18b2c55f41b03b658a0c443f4a6a1b82a93"
 }
