@@ -1,5 +1,5 @@
 from pathlib import Path
-import sys,hashlib,io
+import sys,hashlib,io,math
 import numpy as np
 from PIL import Image
 from sfpipe import srf,sdf,roomworld
@@ -21,7 +21,20 @@ assert mesh_proof(city,[8,9,10,11,12,13,23])=={"nonveg":"cf05b321d2fa9303ca5b081
 assert len(city.walls)==90 and len(city.waypoints)==15 and city.flags[28]==35 and city.texture(28)=="ELRBLACK"
 edge=a.read("ELREDGE0.DAT");assert hashlib.sha256(edge).hexdigest()=="5003142e402cdb2c341ea7b83f92b56400c4f637cf4449d2e93206c951b8146e" and edge==encode_edges(masonry_edges(city,True))
 print("city exact non-vegetative mesh, original route/wall data; ",len(masonry_edges(city,True)),"real authored structural creases")
-specs=[{"n":"JUNGLE00.SRF","sha":"59f1f672a6b9d4fec298fe0746201fdc79b40a24db20cb9d385a94b23445a624","tri":34359,"vert":23068,"gate":3,"spawns":5,"edge":"ELREDGE1.DAT","edge_sha":"96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7","water":0},{"n":"JUNGLE01.SRF","sha":"9c421ed90ce24b2a89afd17dc39a2d5380ad7a24d6a9bd0a5b7d1c8362075680","tri":34924,"vert":23371,"gate":3,"spawns":5,"edge":"ELREDGE2.DAT","edge_sha":"39e71ade32bd0186f2ce54cfeae5950feb72150d661a9ccc5919025cbfa64f02","water":0},{"n":"JUNGLE02.SRF","sha":"d9f39d50a00c9047dcb289f96a0a4610b970b5972e9f4a448f77a70b847a89e0","tri":28589,"vert":19071,"gate":2,"spawns":4,"edge":"ELREDGE3.DAT","edge_sha":"96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7","water":96},{"n":"JUNGLE03.SRF","sha":"8329f907846bc67af616373f0aa68730a6eda889723ade5f3b9a456b4d11cbe1","tri":28157,"vert":18705,"gate":3,"spawns":5,"edge":"ELREDGE4.DAT","edge_sha":"28a499c01dc3442118976f3e83e254f0763299475825ba9fa619c3a29c21355a","water":60}]
+specs=[{"n":"JUNGLE00.SRF","sha":"bdde401ddecf21ccc07dadd28be1c844f8a2b84543dcac7de08c03fe789c39f2","tri":34305,"vert":23020,"gate":3,"spawns":5,"edge":"ELREDGE1.DAT","edge_sha":"96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7","water":0},{"n":"JUNGLE01.SRF","sha":"f781b375cd6bc7a50d173bc2588fbce211318b846542b4942cfcab325d95299f","tri":34326,"vert":22997,"gate":3,"spawns":5,"edge":"ELREDGE2.DAT","edge_sha":"6d9d811b7b3337c4c2ee574d0aea3fc28c7fbfa8d82991987d24bcb633d90111","water":0},{"n":"JUNGLE02.SRF","sha":"6dbafd2d8117a770ff3d7fd36904ce66417449f4d5d51bee426e51b8168c0050","tri":25910,"vert":17206,"gate":2,"spawns":4,"edge":"ELREDGE3.DAT","edge_sha":"96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7","water":96},{"n":"JUNGLE03.SRF","sha":"feb35dc16e075b07cf3a35c443b0d3d1cb44b2bd2d51f1f7cde84cb99a08e0b8","tri":27472,"vert":18210,"gate":3,"spawns":5,"edge":"ELREDGE4.DAT","edge_sha":"026e27f7d91678a220fa28625019ae945245fd93842688924aecb102d759efda","water":56}]
+# Sample the real native upward-facing world geometry, not a painted route.
+def walk_surface(r,x,y,slots=(6,7,8,9,19,20,26,27,29,10,1,2,3)):
+    best=None
+    for s in slots:
+        for t in r.verts[r.tris[s][...,0]]/256.:
+            a,b,c=t;u=b-a;v=c-a;d=u[0]*v[1]-u[1]*v[0]
+            if d<=.00001:continue
+            ab=(x-a[0],y-a[1]);p=(ab[0]*v[1]-ab[1]*v[0])/d;q=(u[0]*ab[1]-u[1]*ab[0])/d
+            if p>=-1e-7 and q>=-1e-7 and p+q<=1.0000001:
+                z=a[2]+p*u[2]+q*v[2]
+                if best is None or z>best[0]:best=(z,s)
+    assert best is not None,(r.label,x,y)
+    return best
 for spec in specs:
     name=spec["n"];raw=a.read(name);assert hashlib.sha256(raw).hexdigest()==spec["sha"]
     r=srf.decode(raw,name);assert r.triangles()==spec["tri"] and len(r.verts)==spec["vert"]
@@ -57,6 +70,27 @@ for spec in specs:
                     poly=clip(poly,axis,c,sg)
                 assert area(poly)<.0001,(slot,area(poly))
         print("14 full width native treads, no remaining ground polygons inside their cut footprint")
+    # Main circulation cross-sections: clear stone/dirt support, unchanged native gates.
+    if name=="JUNGLE00.SRF":
+        for y in (-24,-12,0,12,24):
+            t=(y+34)/68;c=-3.082+6.164*t-3.4*math.sin(math.tau*t)
+            assert all(walk_surface(r,c+i,y)[1]==8 for i in (-3.6,0,3.6))
+        print("canopy: 7.2-unit sampled path inside 9.2-unit authored soft trail")
+    if name=="JUNGLE01.SRF":
+        for x in (-31,-25,-19,-15,-10,-4):
+            zs=[walk_surface(r,x,y)[0] for y in (-.9,2.67,6.2)]
+            assert max(zs)-min(zs)<1.2 and max(zs)<3.0,(x,zs)
+        print("west court: 7.1-unit open low crossing through widened wall gap")
+    if name=="JUNGLE02.SRF":
+        for x in (-8,-4,0,4,7):
+            zs=[walk_surface(r,x,-2.8+i)for i in (-3.5,0,3.5)]
+            assert all(s==10 for z,s in zs) and max(z for z,s in zs)-min(z for z,s in zs)<.05
+        print("river: 7.0 clear sampled bridge width inside 8.0 authored width")
+    if name=="JUNGLE03.SRF":
+        for y in (8,11,14,17,20,23):
+            zs=[walk_surface(r,x,y)[0] for x in range(3,14)]
+            assert max(zs)-min(zs)<.8 and max(zs)<1.15,(y,zs)
+        print("temple: 10-unit broad graded bypass, free of former side stairs")
     roomworld.check_loaded(a,r,name);pieces,missing=roomworld.assemble(a,r,name)
     print(name,r.label,roomworld.loaded_counts(r,pieces),spec["gate"],"native passage walls, black decorative thresholds")
 assert hashlib.sha256(a.read("ELRNAT.JPG")).hexdigest()=="fec55f559b0631c8636b7650ec65ce64b58f5c1cc90aa57756f29454961b5d35"

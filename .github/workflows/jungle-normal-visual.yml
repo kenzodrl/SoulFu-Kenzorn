@@ -1,7 +1,7 @@
-name: Jungle city woodland enclosure visuals only
+name: Jungle open circulation native visual preview
 on:
   push:
-    branches: ['preview/jungle-city-enclosed']
+    branches: ['preview/jungle-open-paths']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,19 +21,23 @@ jobs:
         run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
       - name: Verify terrain, native doors, water and retained city geometry
         run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-rooms.py ../jungle-build/source-tree/datafile.sdf
-      - name: Capture actual enclosed city and river trail
+      - name: Capture opened pathways and wider real bridge
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
-          mkdir -p jungle-results/city
-          python tools/asset-pipeline/sfassets.py preview ELFTWN0 jungle-results/city --source ../jungle-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-100,87,0,4,5 --camera north=0,93,78,0,3,6 --camera entry=-6,-36,13,-6,-52,7 --camera bridge=-6,-29,16,-6,-4,4 --camera bank=4,-24,19,53,-17,7 --camera grove=3,-6,17,-7,14,9 > jungle-results/city/details.json
-      - name: Confirm native city uses the jungle environment
-        run: grep -qx 'skybox 2' jungle-results/city/ELFTWN0-game.state
+          mkdir -p jungle-results/{city,canopy,terraces,river,temple}
+          python tools/asset-pipeline/sfassets.py preview ELFTWN0 jungle-results/city --source ../jungle-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-100,87,0,4,5  > jungle-results/city/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE00 jungle-results/canopy --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-61,55,0,0,1 --camera valley=4,-24,21,-3,8,5 --camera ridges=3,-19,22,-19,-13,6 --camera fork=2,-2,14,29,3,1 --camera battle=5,-22,20,1,4,3 > jungle-results/canopy/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE01 jungle-results/terraces --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-61,55,0,0,1 --camera battle=2,-26,25,9,13,5 --camera west=-27,-2,14,-2,4,1 > jungle-results/terraces/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE02 jungle-results/river --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-62,58,0,0,1 --camera bank=-3,-14,22,24,12,4 --camera crossing=-18,-2.8,14,16,-2.8,2 > jungle-results/river/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE03 jungle-results/temple --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-48,46,0,0,1 --camera battle=12,-24,25,-11,4,3 --camera lagoon=-1,-2,19,-18,-13,-1 --camera court=10,-14,19,-9,14,5 --camera side=10,5,12,8,21,1.4 > jungle-results/temple/details.json
+      - name: Confirm actual native encounter characters and elevations
+        run: python qa/town/verify-jungle-render-states.py jungle-results
       - name: Archive native prints only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-city-enclosed-native
+          name: jungle-open-paths-native
           path: |
             jungle-results/**/*.png
             jungle-results/**/*.state

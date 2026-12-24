@@ -40,6 +40,21 @@ def encounter(template,srf,k):
     names=['ELRPATH','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRNAT','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
     r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,43,43,43,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,35,0,0,0,0,3,7]
     B=Edit(r);rng=random.Random(721+k*73);species_counts=[0]*5
+    # Clear circulation envelopes around genuine door axes and cross-room junctions.
+    # These are geometric placement keep-outs only, not new gameplay logic.
+    open_paths=[
+      [[(-3.08,-34),(-6,-20),(-3,-8),(0,0),(3,15),(3.08,34)],[(0,2.83),(18,2.83),(37,2.83)]],
+      [[(-9,-32),(-9,-12),(0,0),(10,-3),(10,7),(12,14),(15,24),(15,32)],[(-36,2.67),(-22,2.67),(-10,2.7),(0,0)]],
+      [[(-40,-2.5),(0,-2.8),(40,-2.5)],[(-19,-2.7),(-19,10)],[(20,-2.7),(20,10)]],
+      [[(-2.42,-29),(-2.4,-10),(0,0),(8.5,7),(8.5,20),(2.42,29)],[(0,0),(10,2.42),(29,2.42)],[(-7.4,-1.5),(-7.4,9)]]][k]
+    def travel_clear(x,y,rad,margin=3.8):
+        p=np.asarray((x,y),float)
+        for chain in open_paths:
+            for aa,bb in zip(chain,chain[1:]):
+                a=np.asarray(aa,float);b=np.asarray(bb,float);d=b-a
+                t=np.clip(np.dot(p-a,d)/np.dot(d,d),0,1)
+                if np.linalg.norm(p-a-d*t)<margin+rad:return False
+        return True
     def q(s,p,uv=None,double=False):B.quad(s,p,uv,double)
     def tr(s,p,uv=None):B.tri(s,p,uv or [(0,0),(1,0),(.5,1)])
     def floor(s,p,scale=3.5):
@@ -69,6 +84,7 @@ def encounter(template,srf,k):
         for p in [(a,b,f,e),(b,c,g,f),(c,d,j,g),(d,a,e,j)]:q(s,p,[(0,0),(math.dist(p[0][:2],p[1][:2])/2.8,0),(math.dist(p[0][:2],p[1][:2])/2.8,h/2),(0,h/2)])
         floor(s if top is None else top,[e,f,g,j],2.8)
     def boulder(x,y,z,rx,ry,h,slot=6):
+        if slot!=1 and not travel_clear(x,y,max(rx,ry),3.6):return
         a=ring(x,y,z,rx*.87,ry*.84,7,.18,.11);b=ring(x+.13,y,z+h*.46,rx,ry,7,.18,.13);c=ring(x-.10,y+.1,z+h,rx*.49,ry*.53,7,.18,.10)
         # Natural boulders share the exclusive fractured bedrock material; reserve masonry only for ruins.
         for lo,hi in [(a,b),(b,c)]:
@@ -88,7 +104,7 @@ def encounter(template,srf,k):
     def v(i,j):
         y=float(ys[j]);x=float(xs[i])
         if k==0:
-            c=path_axis(y);x=[-37,-30,-23,-17,c-8,c-3.75,c,c+3.75,c+8,17,23,30,37][i]
+            c=path_axis(y);x=[-37,-30,-23,-17,c-9,c-4.60,c,c+4.60,c+9,17,23,30,37][i]
         if k==2:
             c=river(y);w=river_w(y);x=[-40,-34,-27,-20,c-10*w,c-6.2*w,c-3.6*w,c,c+3.8*w,c+6.2*w,c+10*w,20,27,34,40][i]
         # Natural irregular edges but keep every native doorway span straight and level.
@@ -101,7 +117,7 @@ def encounter(template,srf,k):
         def mound(cx,cy,rx,ry,h):return h*math.exp(-((x-cx)/rx)**2-((y-cy)/ry)**2)
         if k==0:
             t=(y+H/2)/H;pathz=.2+3.9*max(0,math.sin(math.pi*t))**1.5
-            d=abs(x-path_axis(y));off=min(1,max(0,(d-4.0)/9.5))
+            d=abs(x-path_axis(y));off=min(1,max(0,(d-5.0)/8.5))
             z=pathz+off*(mound(-21,-15,11,12,7.9)+mound(19,15,9.5,12,8.3)+mound(21,-21,10,8,5.3)-mound(-17,12,8,9,4.0))
             # East fork descends smoothly to the actual doorway.
             if x>path_axis(y):
@@ -112,15 +128,21 @@ def encounter(template,srf,k):
             z=.22+mound(-25,15,9,11,8.7)+mound(26,-17,10,10,7.6)+mound(-24,-20,8,7,3.5)-mound(1,-8,11,8,1.2)
             if -24<x<26 and -17<y<27:z=min(z,2.6)
             if 0<x<27 and 0<y<29:z=min(z,1.2)
+            if x<0:
+                f=np.clip((abs(y-2.67)-4.7)/5.2,0,1);z=.32+(z-.32)*float(f)
         elif k==2:
             # Broad high rocky banks, much deeper incised water and a low continuous crossing approach.
             z=.25+mound(28,19,11,12,8.1)+mound(-28,-18,11,12,7.9)+mound(31,-20,8,10,4.7)+mound(-27,19,10,10,4.8)
-            dpath=abs(y+2.8);blend=min(1,max(0,(dpath-3.7)/8.5));z=.2+(z-.2)*blend
+            dpath=abs(y+2.8);blend=min(1,max(0,(dpath-5.1)/8.5));z=.2+(z-.2)*blend
         else:
             # Ruined temple at the edge of a genuine flooded lagoon on its south-west side.
             z=.28+mound(-22,16,8,10,4.8)+mound(19,13,7,10,7.6)+mound(20,-19,7,9,5.6)-mound(-18,-13,9.1,10.9,7.4)
-            # Main east-north/south causeway and central courtyard remain low and connected.
-            if abs(x)<7 or (x>5 and abs(y-3)<5):z=max(.18,min(z,.9))
+            # Broad graded, curved east-side bypass; keep the high rocky shoulder beyond the clear lane.
+            axis=(-2.4 if y<-10 else (-2.4+(y+10)*.24 if y<0 else min(8.5,y*1.22) if y<7 else 8.5 if y<20 else 8.5-(y-20)*.67))
+            d=abs(x-axis);blend=np.clip((d-5.4)/5.2,0,1)
+            if y>-11:z=.30+(z-.30)*float(blend)
+            if x>4 and abs(y-2.42)<5.7:z=max(.18,min(z,.75))
+            if abs(x)<7 and y<=0:z=max(.18,min(z,.80))
             if -22<x<4 and 4<y<25:z=max(.18,min(z,1.1))
         if not gate:
             edge=max(0,(abs(x)-W*.37)/(W*.13))*1.6+max(0,(abs(y)-H*.38)/(H*.12))*1.4
@@ -145,16 +167,17 @@ def encounter(template,srf,k):
       for i in range(NX):
         pp=[pts[j][i],pts[j][i+1],pts[j+1][i+1],pts[j+1][i]];x=sum(a[0] for a in pp)/4;y=sum(a[1] for a in pp)/4
         if k==0:
-            s=8 if i in (5,6) or (j==6 and i>=7) else 7
+            s=8 if i in (5,6) or (j in (5,6) and i>=7) else 7
         elif k==1:
-            s=9 if (abs(x)<14 and abs(y)<15) or (abs(x+8)<4 and y<-10) or (x<0 and abs(y-3)<4.2) or (x>5 and abs(x-13)<4.5 and y>7) else 7
+            s=9 if (abs(x)<14 and abs(y)<15) or (abs(x+8)<4 and y<-10) or (x<0 and abs(y-2.67)<5.5) or (x>5 and abs(x-13)<4.5 and y>7) else 7
         elif k==2:
             if i in (6,7):s=20
             elif i in (4,5,8,9):s=19
-            elif abs(y+2.8)<4.1:s=8
+            elif abs(y+2.8)<6.0:s=8
             else:s=7
         else:
-            s=9 if abs(x)<19 and abs(y)<21 or abs(x)<5 or (x>8 and abs(y-3.0)<4.0) else 7
+            axis=(-2.4 if y<-10 else -2.4+(y+10)*.24 if y<0 else min(8.5,y*1.22) if y<7 else 8.5 if y<20 else 8.5-(y-20)*.67)
+            s=9 if abs(x)<19 and abs(y)<21 or abs(x-axis)<5.75 or (x>8 and abs(y-2.4)<5.5) else 7
             # Earth reclaimed distinct bays of the old pavement, allowing actual rooted trees in the temple interior.
             if ((x+17.5)/5.0)**2+((y+8.0)/6.0)**2<1 or ((x-16.0)/5.3)**2+((y-10.0)/5.8)**2<1:s=7
         if k==3 and min(p[2] for p in pp)<-.60:s=19
@@ -371,7 +394,7 @@ def encounter(template,srf,k):
     classic_interior_tree=tree
     def tree(x,y,h,spread,seed):
         rad=h*.10
-        if not clear(x,y,rad*2.15,(6,7)):return
+        if not clear(x,y,rad*2.15,(6,7)) or not travel_clear(x,y,rad*1.9):return
         if k==0 and -26<x<-7 and abs(y+20.5)<5.2:return
         z=ground(x,y)[0]-.07
         kind=seed%5;species_counts[kind]+=1
@@ -450,20 +473,21 @@ def encounter(template,srf,k):
         # Broken stone terraces: open lower fight court versus raised northern platform, two broad stair approaches.
         platform(12.0,14.0,21.5,14.8,.0,6.1,1.2,-.6,1,9)
         platform(15.0,19.8,15.3,7.7,6.1,9.2,.8,.2,4,2)
-        stair(10.0,-3.0,6.6,ground(10,-3)[0],6.1,6.8,15)
-        side_stair(-8.0,1.5,15.5,ground(-8,15.5)[0],6.1,5.1,14)
+        stair(10.0,-3.0,6.6,ground(10,-3)[0],6.1,7.6,15)
+        side_stair(-8.0,1.5,15.5,ground(-8,15.5)[0],6.1,6.3,14)
         # Older low terrace, partly reclaimed by jungle, gives another natural usable height in the lower court.
         platform(-15.0,11.4,8.6,6.6,ground(-15,11.4)[0]-.25,3.6,.80,-.35,1,9)
-        stair(-15.0,2.1,8.2,ground(-15,2.1)[0],3.6,4.1,10)
+        side_stair(-5.2,-10.7,10.1,ground(-5.2,10.1)[0],3.6,4.1,10)
         # Raised terrace reaches northern exit without mandatory jumping; sloping stair down at rear.
-        stair(15.2,23.6,31.0,9.2,ground(15.2,31)[0],5.7,19)
-        stair(15.2,9.8,15.95,6.1,9.2,5.7,9)
+        stair(15.2,23.6,31.0,9.2,ground(15.2,31)[0],7.1,19)
+        stair(15.2,9.8,15.95,6.1,9.2,6.5,9)
         archway(13.5,20.2,9.2,6.3,5.4)
-        broken(-19,-12,-19,9,.05,[3.5,2.2,4.4,1.7],1.7)
+        broken(-19,-12,-19,-3.5,.05,[3.5,2.2],1.7)
+        broken(-19,8.1,-19,10.5,.05,[3.0],1.7)
         broken(-20,9,-11,19,.12,[3.7,2.2,4.6],1.6)
         broken(-15,21,-4,23,.5,[2.9,4.1,2.1],1.45)
         broken(23.4,7.3,26.2,20.3,.8,[2.0,3.6,4.6,2.1],1.5)
-        for x,y,h in [(-13,-7,4.9),(-13,4,3.2),(5,-16,3.6),(21,-10,4.1),(-5,18,4.3)]:
+        for x,y,h in [(-16,-7,4.9),(-16,8.0,3.2),(5,-16,3.6),(21,-10,4.1),(-5,18,4.3)]:
             z=ground(x,y)[0];pier(x,y,z,h,1.65);vine(x-.55,y-.80,z+h, h*.65,55+int(abs(x)))
         for x,y,rx,ry,h in [(-22,-15,2.1,1.4,1.2),(21,4,1.4,1.1,.8),(-7,22,1.8,1.25,1.0)]:
             g=ground(x,y);boulder(x,y,g[0]-.05,rx,ry,h,4)
@@ -481,7 +505,7 @@ def encounter(template,srf,k):
           for i in range(5,9):
             p=[pts[j][i],pts[j][i+1],pts[j+1][i+1],pts[j+1][i]]
             floor(31,[(a[0],a[1],water)for a in p],5.0)
-        yb=-2.8;cx=river(yb);xa=cx-10.8;xb=cx+10.8;n=14;z0=ground(xa,yb)[0];z1=ground(xb,yb)[0];wid=6.2
+        yb=-2.8;cx=river(yb);xa=cx-10.8;xb=cx+10.8;n=14;z0=ground(xa,yb)[0];z1=ground(xb,yb)[0];wid=8.0
         def zz(i):return z0+(z1-z0)*i/n+.26+1.10*math.sin(math.pi*i/n)
         for i in range(n):
             a=xa+(xb-xa)*i/n;b=xa+(xb-xa)*(i+1)/n;za,zb=zz(i),zz(i+1)
@@ -514,9 +538,9 @@ def encounter(template,srf,k):
         # Compact former temple: close combat court, open partial arches, an elevated off-axis ritual dais.
         platform(-9.8,14.3,23.6,12.8,.1,5.4,1.1,-.45,1,9)
         platform(-12.2,18.3,12.2,7.1,5.4,8.1,.8,-.4,4,2)
-        stair(-7.4,-1.5,8.4,ground(-7.4,-1.5)[0],5.4,6.0,14)
-        stair(-12.2,10.5,14.8,5.4,8.1,4.5,8)
-        side_stair(2.0,11.4,13.4,5.4,ground(11.4,13.4)[0],5.2,13)
+        stair(-7.4,-1.5,8.4,ground(-7.4,-1.5)[0],5.4,7.0,14)
+        stair(-12.2,10.5,14.8,5.4,8.1,5.2,8)
+        stair(-4.0,20.7,27.0,5.4,ground(-4.0,27.0)[0],5.2,13)
         # Main route passes east/right of altar, no requirement to attack or jump upward.
         broken(-21,-16,-21,12,.12,[3.1,4.8,2.3,4.1,2.0],1.45)
         broken(-20,22,-4,24,2.6,[2.5,3.8,2.1,3.1],1.45)
@@ -526,11 +550,11 @@ def encounter(template,srf,k):
         # Central jade altar, off the navigation axis; real stone shape and carved relief, not a functional quest marker.
         platform(-12.6,18.1,5.2,3.9,8.1,8.55,.58,0,4,2)
         box(1,-12.6,18.1,8.55,3.1,2.2,1.05,2);box(2,-12.6,18.1,9.60,3.7,2.7,.30,4);gem(-12.6,18.1,9.9,1.05)
-        for xx,yy,h in [(-16,-9,4.7),(-16,1,4.0),(12,-9,4.8),(12,1,3.3),(17,16,4.2)]:
+        for xx,yy,h in [(-16,-9,4.7),(-16,1,4.0),(16.6,-9,4.8),(17.5,-4.0,3.3),(17,16,4.2)]:
             z=ground(xx,yy)[0];pier(xx,yy,z,h,1.45);vine(xx-.42,yy-.72,z+h,h*.62,230+int(abs(xx+yy)))
         # Paired ancient portal leaves and broken overhead lintel remain outside the fighting lanes.
         for xx,yy in [(-22,-17),(20,18)]:boulder(xx,yy,ground(xx,yy)[0]-.05,1.6,1.3,.9,4)
-        for i,(x,y,h,sp) in enumerate([(-23,-23,16,4.7),(-24,18,18,5.2),(22,-21,17,4.8),(23,19,16,4.4),(4,24,15,4.4)]):tree(x,y,h,sp,650+i)
+        for i,(x,y,h,sp) in enumerate([(-23,-23,16,4.7),(-24,18,18,5.2),(22,-21,17,4.8),(23,19,16,4.4),(-19,26,15,4.4)]):tree(x,y,h,sp,650+i)
         for i in range(45):
             x=rng.uniform(-25,25);y=rng.uniform(-25,25)
             if abs(x)>17 or abs(y)>22:fern(x,y,.9+rng.random()*.35,690+i)
@@ -544,10 +568,11 @@ def encounter(template,srf,k):
     def route_clear(x,y,rad):
         # Preserve all main waypoints and navigation lanes; optional cover goes along their shoulders.
         edges=[[(0,1),(1,2),(2,3),(3,4),(2,5),(5,6)],[(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(2,7),(7,8)],[(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(1,7),(5,8)],[(0,1),(1,2),(2,3),(3,4),(4,5),(3,6),(6,7),(2,8),(8,9)]][k]
+        if not travel_clear(x,y,rad,3.6):return False
         p=np.array([x,y],float)
         for a,b in edges:
             aa=np.array(way[a],float);bb=np.array(way[b],float);v=bb-aa;t=np.clip(np.dot(p-aa,v)/max(.001,np.dot(v,v)),0,1)
-            if np.linalg.norm(p-aa-v*t)<rad+.95:return False
+            if np.linalg.norm(p-aa-v*t)<rad+2.3:return False
         return True
     def stone_cluster(x,y,seed,scale=1.0,slots=(7,)):
         gen=random.Random(seed)
@@ -607,7 +632,7 @@ def encounter(template,srf,k):
         [(-12.8,-5.8,12.8,4.3),(-17.2,16.5,15.6,4.6),(16.8,-14.0,14.3,4.5),(20.8,13.8,13.1,4.0),(-11.8,24.0,11.3,3.6)],
         [(-24.0,-7.0,13.7,4.1),(-16.4,-16.4,12.5,3.9),(-22.6,16.7,14.9,4.4),(25.0,-17.0,13.8,4.1),(20.0,5.0,12.7,3.4)],
         [(-23.0,7.8,13.6,4.4),(-18.7,-20.2,13.2,4.0),(22.0,16.0,14.9,4.7),(28.0,-8.4,13.5,4.3),(-30.5,2.6,12.2,3.8)],
-        [(-17.5,-8.0,13.7,4.1),(16.0,10.0,13.4,4.1),(-23.0,5.4,12.1,3.6),(21.3,-10.5,12.0,3.6)]][k]
+        [(-17.5,-8.0,13.7,4.1),(19.8,21.8,13.4,4.1),(-23.0,5.4,12.1,3.6),(21.3,-10.5,12.0,3.6)]][k]
     placed=0
     for i,(x,y,h,sp) in enumerate(interior):
         rad=h*.10*2.15
