@@ -39,10 +39,10 @@ for spec in m["rooms"]:
         continue
     assert r.flags[0]&8 and not r.flags[0]&2,(name,"native outward doorway floor hidden visually but remains physical")
     assert r.flags[1:4]==[43,43,43] and r.flags[25]==35 and r.texture(25)=="ELRBLACK",name
-    assert len(r.tris[25])==7*spec["gate"] and len(r.tris[31])==spec["water"],name
+    assert len(r.tris[25])==spec.get("black_tunnel_triangles_per_gate",7)*spec["gate"] and len(r.tris[31])==spec["water"],name
     aperture=r.verts[r.tris[25][...,0]][:,:,2].astype(float)/256.
     pts=r.verts[np.unique(r.tris[25][...,0])].astype(float)/256.;bottom=pts[pts[:,2]<0]
-    assert len(bottom)==2*spec["gate"],name
+    assert len(bottom)==(4 if spec.get("black_tunnel_triangles_per_gate") else 2)*spec["gate"],name
     gates=[]
     for j,(vi,f) in enumerate(r.walls):
         if f&15!=5:continue
@@ -50,8 +50,8 @@ for spec in m["rooms"]:
         d=D-A;n=np.array([-d[1],d[0]])/np.linalg.norm(d);gates.append(((A+D)*.5,n))
     for p in bottom:
         g,n=min(gates,key=lambda x:np.linalg.norm(p[:2]-x[0]))
-        assert abs(np.dot(p[:2]-g,n)-.08)<.01,(name,"portal base must touch physical trail with no green slit")
-    assert aperture.max() < (9.45 if name=="JUNGCAV0.SRF" else 7.44),(name,"black aperture height")
+        assert abs(np.dot(p[:2]-g,n)-.08)<.01 or (spec.get("black_tunnel_triangles_per_gate") and abs(np.dot(p[:2]-g,n)+2.42)<.01),(name,"portal base must touch physical trail with no green slit")
+    assert aperture.max() < (9.45 if name=="JUNGCAV0.SRF" else 8.8 if spec.get("black_tunnel_triangles_per_gate") else 7.44),(name,"black aperture height")
     assert all(abs(int(r.verts[v,2])/256-.20)<.01 and abs(int(r.verts[r.walls[j-1][0],2])/256-.20)<.01 for j,(v,f) in enumerate(r.walls)if f&15==5),name
     expected=spec["actors"]
     for o,actor in zip(r.groups[0],expected):

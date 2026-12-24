@@ -4,11 +4,11 @@ function appendFrame(a,city=false){
 const d=new DataView(a.buffer);const offsets=Array.from({length:14},(_,i)=>d.getUint32(40+4*i));let p=offsets[0]+2;const V=Array.from({length:d.getUint16(offsets[0])},(_,i)=>[d.getInt16(p+6*i),d.getInt16(p+6*i+2),d.getInt16(p+6*i+4)]);p=offsets[1]+2;const U=Array.from({length:d.getUint16(offsets[1])},(_,i)=>[d.getInt16(p+4*i),d.getInt16(p+4*i+2)]);p=offsets[2];const T=Array.from({length:32},()=>[]);for(let s=0;s<32;s++){let n=d.getUint16(p);p+=2;for(let i=0;i<n;i++){T[s].push(Array.from({length:6},(_,j)=>d.getUint16(p+j*2)));p+=12}}if(p!==offsets[3]||T[24].length||T[23].length)throw Error("slot unavailable");
 let vw=offsets[3],walls=Array.from({length:d.getUint16(vw)},(_,i)=>[d.getUint16(vw+2+3*i),d.getUint8(vw+4+3*i)]),gates=[];for(let i=0;i<walls.length;i++){if((walls[i][1]&15)!==5)continue;let A=V[walls[(i+walls.length-1)%walls.length][0]].map(x=>x/256),B=V[walls[i][0]].map(x=>x/256),m=A.map((x,j)=>(x+B[j])/2),L=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/L,(B[1]-A[1])/L];gates.push({m,u,n:[-u[1],u[0]]})}
 let vm=new Map(V.map((x,i)=>[x.join(","),i])),uvm=new Map(U.map((x,i)=>[x.join(","),i]));function idx(ar,map,val){let x=val.map(x=>Math.round(x*256)),k=x.join(",");if(map.has(k))return map.get(k);let i=ar.length;ar.push(x);map.set(k,i);return i}
-let geom=0;for(let {m,u,n} of gates){
- let I=[[-4.52,-.25],[4.52,-.25],[4.38,3.62],[4.06,5.14],[2.75,6.19],[.20,6.76],[-2.68,6.28],[-4.02,5.17],[-4.41,3.57]];
+T[25]=[];let geom=0;for(let {m,u,n} of gates){
+ let I=[[-5.72,-.30],[5.72,-.30],[5.56,3.62],[5.25,5.46],[3.72,7.44],[.20,8.48],[-3.62,7.44],[-5.20,5.42],[-5.56,3.57]];
  let O=[[-8.45,-.30],[8.45,-.30],[8.55,3.95],[8.45,7.70],[5.33,10.95],[.28,11.55],[-5.35,10.91],[-8.25,7.75],[-8.5,3.82]];
  function P(x,z,dep){return [m[0]+u[0]*x+n[0]*dep,m[1]+u[1]*x+n[1]*dep,m[2]+z]}
- let A=I.map(([x,z],i)=>P(x,z,[-.15,-.15,-.20,-.20,-.22,-.30,-.23,-.20,-.18][i]));
+ let A=I.map(([x,z],i)=>P(x,z,[.08,.08,-.20,-.20,-.22,-.30,-.23,-.20,-.18][i]));
  let B=I.map(([x,z],i)=>P(x*.92,z<0?z:z*.94,-2.42));
  let M=I.map(([x,z],i)=>P(x*.62+O[i][0]*.38,z*.62+O[i][1]*.38,[-.20,-.19,-.1,-.18,-.20,-.1,-.17,-.11,-.15][i]));
  let C=O.map(([x,z],i)=>P(x,z,[-.3,-.3,-.37,-.4,-.3,-.45,-.3,-.4,-.37][i]));
@@ -20,11 +20,16 @@ let geom=0;for(let {m,u,n} of gates){
  for(let i=1;i<I.length;i++){let j=(i+1)%I.length;
    quad(23,A[i],A[j],M[j],M[i],false);
    quad(23,M[i],M[j],C[j],C[i],false);
-   quad(23,A[i],B[i],B[j],A[j],false);
+   quad(25,A[i],B[i],B[j],A[j],false);
    quad(23,C[i],C[j],D[j],D[i],false);
    quad(23,B[i],D[i],D[j],B[j],false);
  }
 
+ // Matte inner tunnel is a closed, continuous shadow volume. The rear face
+ // fits slightly behind the real branches; the returns cover side/top gaps
+ // and a dark threshold bridges the actual physical trail edge, not a dirt ribbon.
+ for(let i=0;i<I.length;i++){let j=(i+1)%I.length;tri(25,P(0,3.75,-2.42),B[j],B[i]);}
+ quad(25,A[0],B[0],B[1],A[1],false);
  // Four separately twisted rooted living trunks. Each has a faceted tube, taper,
  // branch bends, longitudinal bark grain and clear individual foreground silhouette.
  function tube(K,seed){
