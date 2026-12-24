@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image,ImageDraw
 from sfpipe import ddd,sdf,native,patch
 root=Path(sys.argv[1]).resolve(); original_arc=root/'datafile.sdf'; source0=sdf.open_source(str(original_arc))
-reference=Path('boss-reference');archive=Path('boss-reference-overlay.sdf').resolve();overlay={p.name:p.read_bytes() for p in reference.glob('*') if p.is_file()};overlay.update({p.name:p.read_bytes() for p in Path('boss-assets').glob('*')});sdf.write_archive(patch.Overlay(source0,overlay),archive);src=sdf.open_source(str(archive))
+reference=Path('boss-reference');archive=Path('boss-reference-overlay.sdf').resolve();overlay={p.name:p.read_bytes() for p in reference.glob('*') if p.is_file()};overlay.update({p.name:p.read_bytes() for p in Path('boss-assets').glob('*')});overlay['JAGALT.DDD']=Path('boss-candidate/JSOVJAG.DDD').read_bytes();overlay['JAGALTT.PCX']=Path('boss-candidate/JSOVJAT.PCX').read_bytes();sdf.write_archive(patch.Overlay(source0,overlay),archive);src=sdf.open_source(str(archive))
 old_archive=Path('boss-old-overlay.sdf').resolve();sdf.write_archive(patch.Overlay(source0,{p.name:p.read_bytes()for p in (reference/'old').glob('*')}),old_archive)
 out=Path(sys.argv[2]).resolve(); out.mkdir(parents=True,exist_ok=True)
 def stand(base):
@@ -56,3 +56,18 @@ for y,key in enumerate(('before','after')):
  for x,view in enumerate(('front','threequarter','side')):
   im=native.picture(out/f'compare-{key}-{view}');assert im.getchannel('A').getbbox();board.paste(im,(480*x,510*y+24),im);draw.text((480*x+8,510*y+6),key+' | '+view,fill='white')
 board.save(out/'native-sovereign-before-after.png')
+
+# Both new candidate silhouettes compared at exact shared scale.
+setups=[entries[0][1],revised('JAGALT','JAGALTT')]
+native.run(root/'sfpreview',archive,setups[1]+['measure',f'bounds {out}/candidate-b-bounds.txt'],(360,360))
+bb=np.loadtxt(out/'candidate-b-bounds.txt').reshape(2,3)
+orders=[]
+for i,setup in enumerate(setups):
+ orders+=setup+['measure']+points([bb,bounds[0]])
+ for view,a,b in [('front',0,8),('threequarter',30,17),('side',90,10)]:orders += [f'aim {a} {b} 1',f'shot {out}/candidate-{i}-{view}']
+native.run(root/'sfpreview',archive,orders,(480,480))
+board=Image.new('RGB',(1440,1020),(57,64,70));d=ImageDraw.Draw(board)
+for i in range(2):
+ for j,view in enumerate(('front','threequarter','side')):
+  im=native.picture(out/f'candidate-{i}-{view}');assert im.getchannel('A').getbbox();board.paste(im,(480*j,510*i+24),im);d.text((480*j+8,510*i+6),('A athletic' if i==0 else 'B stalking')+' | '+view,fill='white');im.save(out/f'candidate-{i}-{view}.png')
+board.save(out/'native-sovereign-silhouette-candidates.png')
