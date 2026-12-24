@@ -371,6 +371,11 @@ def sovereign(variant='B',headstyle='A',bodyshape='B',wuff_dir=Path('datadir')):
             if i in (4,5,6) and -.65<up<.30:
                 yy-=.10*math.exp(-((abs(side)-.72)/.34)**2)
             zz=z+h*up
+            # Only the rear underside of the cranium overlaps the Wuff neck.
+            # Raise this local bulge so the throat transitions smoothly;
+            # cheeks, muzzle, brow and all visible face rings stay exact.
+            if i in (0,1) and up<0:
+                zz+=.23*(-up);x*=1-.075*(-up)
             if i in (4,5,6) and up<-.30:zz-=.05*(1-abs(side))
             # Upper muzzle and cranial shell end over an actual separate
             # lower jaw piece, with a small real oral clearance.

@@ -15,13 +15,19 @@ assert oldsrc.read('JSOVJAT.PCX')==newsrc.read('JSOVJAT.PCX'),'texture changed'
 assert np.array_equal(s0.bone_ids,s1.bone_ids) and len(a.frames)==len(b.frames)==8
 for u,v in zip(a.frames,b.frames):
  assert np.array_equal(u.joints,v.joints) and np.array_equal(u.fronts,v.fronts)
-for i in range(1,8):
+for i in range(2,8):
  assert np.array_equal(s0.verts[s0.binds[:,0]==i],s1.verts[s1.binds[:,0]==i]),('nondecorative bone changed',i)
+old_head=s0.verts[s0.binds[:,0]==1];new_head=s1.verts[s1.binds[:,0]==1];assert old_head.shape==new_head.shape
+changed=np.any(old_head!=new_head,axis=1);assert 0<sum(changed)<=26
+changed_old=old_head[changed]*b.unit;changed_new=new_head[changed]*b.unit
+assert np.all(changed_old[:,1]>2.90) and np.all(changed_old[:,1]<3.35) and np.all(changed_old[:,2]<3.3) and np.all(changed_new[:,2]>=changed_old[:,2]),(changed_old,changed_new)
+print("PASS only local rear underside head vertices raised:",sum(changed))
 def tris(s):
  C=Counter()
  for layer in s.layers:
   for t in layer.tris:
    key=tuple((tuple(s.verts[i]),tuple(s.binds[i]),int(s.weights[i]),tuple(s.uvs[j])) for i,j in t)
+   if any(v[1]==(1,1) for v in key):continue
    C[key]+=1
  return C
 A,B=tris(s0),tris(s1)
@@ -54,4 +60,4 @@ for i,key in enumerate(('before','after')):
   im.save(str(path)+'.png');board.paste(im,(j*600,i*625+24),im);d.text((j*600+8,i*625+6),key+' | '+v,fill='white')
   full=out/f'full-{key}-{v}';native.picture(full).save(str(full)+'.png')
 board.save(out/'native-neck-before-after.png')
-(out/'neck-proof.json').write_text(json.dumps(dict(removed_triangles=sum(removed.values()),removed_bounds=[lo.tolist(),hi.tolist()],before_triangles=s0.triangles,after_triangles=s1.triangles,vertices=len(s1.verts),sha256=hashlib.sha256(newsrc.read('JSOVJAG.DDD')).hexdigest(),texture=hashlib.sha256(newsrc.read('JSOVJAT.PCX')).hexdigest(),unchanged_bones=True,unchanged_texture=True),indent=2))
+(out/'neck-proof.json').write_text(json.dumps(dict(removed_triangles=sum(removed.values()),removed_bounds=[lo.tolist(),hi.tolist()],before_triangles=s0.triangles,after_triangles=s1.triangles,vertices=len(s1.verts),sha256=hashlib.sha256(newsrc.read('JSOVJAG.DDD')).hexdigest(),texture=hashlib.sha256(newsrc.read('JSOVJAT.PCX')).hexdigest(),unchanged_bones=True,unchanged_texture=True,local_neck_vertices=int(sum(changed))),indent=2))
