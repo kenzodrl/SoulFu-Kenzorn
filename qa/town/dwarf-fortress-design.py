@@ -57,7 +57,8 @@ def design(room,srf):
     def uvquad(slot,p,uv=None,double=False):
         if uv is None:
             a=np.asarray(p[0]);d=np.asarray(p[1])-a;e=np.asarray(p[-1])-a
-            du=np.linalg.norm(d)/8.;dv=np.linalg.norm(e)/8.
+            scale=12. if slot in (STONE,CAP,DARK) else 8.
+            du=np.linalg.norm(d)/scale;dv=np.linalg.norm(e)/scale
             uv=[(0,0),(du,0),(du,dv),(0,dv)]
         B.quad(slot,p,uv,double)
     def poly(F,outline,z0,z1,wall=STONE,top=CAP,topface=True):
@@ -150,133 +151,262 @@ def design(room,srf):
             box(F,x0,y0,x0+.54,y1,z,z+.83,DARK,CAP)
             for y in np.arange(y0+.12,y1-1.02,stride):
                 box(F,x0,y,x0+.8,y+1.,z+.83,z+1.86,STONE,CAP)
-    # Continuous interior stronghold perimeter on actual accessible
-    # land, set well back from original molten moat's retaining lip.
-    # Its only two open gaps are the original rail axes and portals.
-    def wallrect(x0,y0,x1,y1,h=8.5):
-        world(x0,y0,x1,y1,0,h,STONE,CAP)
-        world(x0-.18,y0-.18,x1+.18,y1+.18,0,.7,DARK,CAP)
-        world(x0-.20,y0-.20,x1+.20,y1+.20,h-.62,h,TRIM,CAP)
-    # west/east continuous perimeter connects all four corner complexes.
-    wallrect(-31.6,-35.3,-28.5,35.0,9.0)
-    wallrect(40.1,-35.3,43.0,35.0,9.0)
-    # The gates are broader than the entire actual rail envelope.
-    southgate=7.5;northgate=5.4
-    wallrect(-31.6,-35.3,southgate-10.1,-33.5,9.0)
-    wallrect(southgate+10.1,-35.3,43.,-33.5,9.0)
-    wallrect(-31.6,33.2,northgate-10.1,35.0,9.0)
-    wallrect(northgate+10.1,33.2,43.,35.0,9.0)
-    # Walkways have real solid decks, continuous side parapets and
-    # carved pilasters on the internal faces. Heights vary by annex.
-    for F,L in [(Frame(-28.5,-.2,(1,0)),64),(Frame(40.1,-.2,(-1,0)),64)]:
-        for x in (-23,-14,-5,5,14,23):buttress(F,x,0,1.65,.68,7.1)
-        parapet(F,-L/2,0,L/2,3.1,9.0,"front",4.25)
+
+    # Every outer masonry foundation follows the original DRY inner lip
+    # of the molten moat. Nothing projects beyond the native island.
+    # Native vertices 195..288 are the unbroken dry polygon CCW.
+    center=np.asarray((5.,1.))
+    dry=old.verts[np.arange(195,289,3),:2]/256.
+    def insetpoint(p,dist):
+        v=center-np.asarray(p);return np.asarray(p)+v/np.linalg.norm(v)*dist
+    def lerp(a,b,t):return a+(b-a)*t
+    def quadcell(a,b,outer,inner):
+        return [insetpoint(a,outer),insetpoint(b,outer),insetpoint(b,inner),insetpoint(a,inner)]
+    def cell(a,b,outer,inner,h0,h1,wall=STONE,top=CAP):
+        poly(W,[tuple(p) for p in quadcell(a,b,outer,inner)],h0,h1,wall,top)
+    def edgeparts(a,b):
+        # Wall cut only at actual opposing original rail axes. Door
+        # stone mass connects both shoulders, preserving the whole rail.
+        if (a[1]>35 and b[1]>35) or (a[1]<-35 and b[1]<-35):
+            c=5.4 if a[1]>0 else 7.5;lo,hi=c-9.8,c+9.8
+            ts=[0.,1.]
+            if abs(b[0]-a[0])>1e-6:
+                for k in (lo,hi):
+                    t=(k-a[0])/(b[0]-a[0])
+                    if 0<t<1:ts.append(t)
+            ts=sorted(ts)
+            return [(lerp(a,b,u),lerp(a,b,v)) for u,v in zip(ts,ts[1:])
+                    if not lo<(lerp(a,b,(u+v)/2.))[0]<hi]
+        return [(a,b)]
+    edges=[]
+    for i,a in enumerate(dry):
+        b=dry[(i+1)%len(dry)]
+        for aa,bb in edgeparts(a,b):
+            edges.append((aa,bb))
+            # Grounded retaining wall, shaped plan and broad real solid
+            # parapet crown; note every footprint starts inside the lip.
+            cell(aa,bb,.16,5.7,0,14.0,STONE,CAP)
+            cell(aa,bb,.08,6.25,0,1.35,DARK,CAP)
+            cell(aa,bb,.12,6.1,3.1,3.55,TRIM,CAP)
+            cell(aa,bb,.12,6.1,11.5,12.05,TRIM,CAP)
+            cell(aa,bb,.12,6.28,13.40,14.0,DARK,CAP)
+            # Wall walk roof is continuous, with a low carved edge and
+            # staggered battlements above the original moat.
+            cell(aa,bb,.2,1.4,14.0,15.25,DARK,CAP)
+            l=np.linalg.norm(bb-aa)
+            n=max(1,int(l/4.2))
+            for k in range(n):
+                u=(k+.09)/n;v=(k+.51)/n
+                cell(lerp(aa,bb,u),lerp(aa,bb,v),.23,1.60,15.25,17.0,STONE,CAP)
+    # Different silhouettes emerge from the same masonry, rather than
+    # pasted house prefabs. Carved vertical gemstone accents and
+    # geometric gold-inlaid friezes belong to the fantasy Dwarves.
+    ENGR=24
+    mat(ENGR,"DWFENGR",3)
+    def frieze(F,x0,x1,y,z,h=.85):
+        p=[F.P(x0,y,z),F.P(x1,y,z),F.P(x1,y,z+h),F.P(x0,y,z+h)]
+        uvquad(ENGR,p,[(0,1),((x1-x0)/4,1),((x1-x0)/4,0),(0,0)],True)
+    def pilaster(F,x,y,w,d,h,base=0):
+        box(F,x-w*.68,y-d,x+w*.68,y+.07,base,base+1.0,DARK,CAP)
+        box(F,x-w*.52,y-d*.82,x+w*.52,y+.06,base+1.0,h-2.8,STONE,CAP)
+        box(F,x-w*.67,y-d*.99,x+w*.67,y+.08,h-2.8,h-1.7,DARK,CAP)
+        crown(F,x-w*.73,y-d*1.07,x+w*.73,y+.11,h-1.7,h,.32,DARK,CAP)
+        frieze(F,x-w*.60,x+w*.60,y-d*1.02,h-2.6,.65)
+    def slit(F,x,y,z,w,h,slot=GLOW):
+        # Deep-black reveal frame around the luminous slit.
+        box(F,x-w*.67,y-.14,x+w*.67,y+.10,z-.12,z+h+.12,DARK,CAP)
+        inset(F,x,y-.159,z,w,h,slot)
+    def shield(F,x,y,z,w,h):
+        # A stylized stone/metal carved ancestral dwarf crest: hexagonal
+        # face, angular frame and gold stripe. Pure decor.
+        q=[(-.5,0),(.5,0),(.58,.6),(.32,1),(-.32,1),(-.58,.6)]
+        for j in range(1,len(q)-1):
+            p=[F.P(x+q[i][0]*w,y,z+q[i][1]*h)for i in (0,j,j+1)]
+            B.tri(BRONZE,p,[(q[i][0]+.5,1-q[i][1])for i in (0,j,j+1)])
+            B.tri(BRONZE,p[::-1],[(q[i][0]+.5,1-q[i][1])for i in (j+1,j,0)])
+        inset(F,x,y-.025,z+.16*h,.23*w,.68*h,DARK)
     def gate(F,name,high):
-        # Facade, angular open vault, opposing rear, integral gate towers.
-        aperture(F,5.7,6.8,10.0,5.4,14.0,20.4,False)
+        # Epic recessed chamfered vault above native rails, ascending
+        # shoulders and huge carved crest. Twin gatehouses rise from
+        # the curtain wall; no closed gate is added to existing travel.
+        aperture(F,6.25,8.25,12.0,7.4,19.2,21.0,False)
         for side in (-1,1):
-            x=side*8.35
-            box(F,x-1.85,-.26,x+1.85,5.8,0,12.7,DARK,CAP)
-            band(F,x-2.0,-.44,x+2.0,6.0,1.0,.42)
-            band(F,x-2.0,-.44,x+2.0,6.0,11.1,.45)
-            crown(F,x-1.9,-.28,x+1.9,5.86,12.7,14.3,.55,STONE,CAP)
-            box(F,x-1.37,.27,x+1.37,5.30,14.3,high,STONE,CAP)
-            band(F,x-1.52,.12,x+1.52,5.45,high-.6,.6)
-            parapet(F,x-1.32,.27,x+1.32,5.3,high,"front",2.2)
-            lamp(F,x,0,4.6,.60)
-            inset(F,x,.23,high-3.6,.65,1.8,BLACK)
-        # A carved dwarven relief instead of a pitched-roof house.
-        box(F,-4.4,-.12,4.4,5.6,14.,15.45,DARK,CAP)
-        crown(F,-4.4,-.12,4.4,5.6,15.45,17.2,.8,STONE,CAP)
-        box(F,-2.5,.5,2.5,5.0,17.2,18.6,STONE,CAP)
-        plaque(F,0,12.2,6.2,1.7,name,y=-.30)
-        # Bright lamps on the internal facade too, leaving the opening
-        # physically tall and clear. Gate is open for existing travel.
-        rear=Frame(F.P(0,5.4,0)[0],F.P(0,5.4,0)[1],(-F.nx,-F.ny))
-        for x in (-6.8,6.8):lamp(rear,x,0,4.4,.46)
-    gate(Frame(southgate,-35.25,(0,-1)),4,17.4)
-    gate(Frame(northgate,34.35,(0,1)),4,16.2)
-    # Four shop thresholds are within existing marker's 5-ft radius,
-    # retain actual PSHOP height/stock/detail. Each is a separate mass
-    # with different silhouette, all part of same continuous fortress.
+            x=side*8.9
+            box(F,x-2.1,.02,x+2.1,7.5,0,18.7,DARK,CAP)
+            band(F,x-2.20,-.09,x+2.20,7.5,2.1,.60)
+            pilaster(F,x,0,1.75,1.15,18.35)
+            crown(F,x-2.1,.05,x+2.1,7.6,18.7,21.3,.58,STONE,CAP)
+            box(F,x-1.52,.66,x+1.52,6.93,21.3,high-3.0,STONE,CAP)
+            band(F,x-1.69,.49,x+1.69,7.10,high-5.7,.52)
+            slit(F,x,.64,high-7.9,.95,2.0)
+            crown(F,x-1.58,.60,x+1.58,7.,high-3.0,high-1.3,.36,DARK,CAP)
+            box(F,x-1.22,.95,x+1.22,6.65,high-1.3,high,STONE,CAP)
+            lamp(F,x*.84,-.12,7.0,.65)
+        box(F,-5.4,.03,5.4,7.4,19.2,21.0,DARK,CAP)
+        crown(F,-5.4,.03,5.4,7.4,21.0,24.2,.85,STONE,CAP)
+        box(F,-4.15,.88,4.15,6.55,24.2,27.7,STONE,CAP)
+        crown(F,-4.15,.88,4.15,6.55,27.7,29.9,.73,DARK,CAP)
+        shield(F,0,.83,24.7,3.25,2.25)
+        frieze(F,-6.1,6.1,-.06,18.2,.70)
+        plaque(F,0,15.0,7.4,2.10,name,y=-.30)
+        rear=Frame(F.P(0,7.4,0)[0],F.P(0,7.4,0)[1],(-F.nx,-F.ny))
+        for x in (-8.3,8.3):lamp(rear,x,-.01,6.2,.62)
+        frieze(rear,-6.0,6.0,-.05,18.1,.78)
+    # Start slightly inland so bases are supported by exact original
+    # polygon rather than the lava. Wall shoulders overlap vault sides.
+    gate(Frame(7.5,-36.25,(0,-1)),4,31.3)
+    gate(Frame(5.4,36.20,(0,1)),4,29.7)
     shops=[]
-    def shop(F,w,d,h,idx,variation):
-        aperture(F,2.70,3.8,5.65,1.15,h,w,True)
+    def shop(F,w,d,idx,variation):
+        # A genuine black chamfered threshold and bulky stone lintel;
+        # marker radius and portal center are exactly the prior candidate.
+        h=12.75
+        aperture(F,2.7,4.3,6.0,1.15,h,w,True)
         box(F,-w/2,1.175,w/2,d,0,h,STONE,CAP)
-        # Structural sandstone lower footing and a heavy carved lintel.
-        for x in (-w*.40,w*.40):
-            buttress(F,x,0,1.45,.75,h-.85)
-            lamp(F,x*.78,-.13,4.2,.52)
-        band(F,-w/2-.18,-.19,w/2+.18,d+.10,h-.72,.62)
-        plaque(F,0,7.12,min(w-3.5,7.7),1.82,idx)
-        # Same native material language, four different profiles, not
-        # repetitive little peaked houses.
-        if variation==0:
-            crown(F,-w/2,-.03,w/2,d,h,h+1.9,.9,STONE,CAP)
-            box(F,-w*.36,1.5,w*.18,d-.7,h+1.9,h+6.8,DARK,CAP)
-            band(F,-w*.38,1.32,w*.2,d-.5,h+6.25,.55)
-            parapet(F,-w*.33,1.5,w*.16,d-.8,h+6.8,"front",3.4)
-            for x in (-w*.24,0):inset(F,x,1.46,h+3.0,.72,2.2,GLOW)
-        elif variation==1:
-            box(F,-w*.45,1.4,w*.45,d-.45,h,h+3.8,STONE,CAP)
-            crown(F,-w*.45,1.4,w*.45,d-.45,h+3.8,h+5.5,.75,DARK,CAP)
-            box(F,w*.13,2.4,w*.40,d-.75,h+5.5,h+10.1,STONE,CAP)
-            crown(F,w*.13,2.4,w*.40,d-.75,h+10.1,h+11.3,.45,TRIM,CAP)
-            for x in (-w*.28,0):inset(F,x,1.38,h+1.3,1.0,1.65,GLOW)
-        elif variation==2:
-            crown(F,-w/2,-.03,w/2,d,h,h+1.8,.65,STONE,CAP)
-            box(F,-w*.28,1.6,w*.30,d-.8,h+1.8,h+7.3,STONE,CAP)
-            band(F,-w*.30,1.42,w*.32,d-.6,h+6.75,.55)
-            for x in (-w*.15,w*.15):inset(F,x,1.55,h+3.2,.78,2.6,GLOW)
-            crown(F,-w*.28,1.6,w*.30,d-.8,h+7.3,h+8.8,.65,DARK,CAP)
-        elif variation==3:
-            box(F,-w*.45,1.0,w*.45,d-.35,h,h+2.8,STONE,CAP)
-            parapet(F,-w*.45,1.0,w*.45,d-.4,h+2.8,"front",3.0)
-            box(F,-w*.44,1.55,-w*.12,d-.7,h+2.8,h+8.2,DARK,CAP)
-            crown(F,-w*.44,1.55,-w*.12,d-.7,h+8.2,h+9.4,.45,STONE,CAP)
-            for x in (w*.03,w*.30):inset(F,x,.97,h+.6,.8,1.5,GLOW)
+        for x in (-w*.38,w*.38):
+            pilaster(F,x,0,1.65,1.05,h)
+            lamp(F,x*.90,-.18,5.1,.48)
+        band(F,-w/2-.03,-.10,w/2+.03,d,h-.68,.68,DARK)
+        frieze(F,-w*.45,w*.45,-.18,10.68,.78)
+        plaque(F,0,8.0,min(w-3.1,7.6),1.85,idx)
+        # Stepped individual profiles. Broad stone bases enter the
+        # wall walk behind each store, and upper buildings sit on
+        # connected foundations, not freestanding repeated houses.
+        if variation==0: # supplies, broad terraced vaulted storehouse
+            crown(F,-w/2,.04,w/2,d,12.75,15.3,.68,STONE,CAP)
+            box(F,-w*.37,1.55,w*.32,d-.5,15.3,23.9,STONE,CAP)
+            for x in (-w*.23,0,w*.19):
+                slit(F,x,1.5,18.2,.75,2.5)
+            frieze(F,-w*.36,w*.31,1.40,22.1,.78)
+            crown(F,-w*.37,1.55,w*.32,d-.5,23.9,26.5,.82,DARK,CAP)
+            box(F,-w*.28,2.35,w*.23,d-1.3,26.5,28.3,STONE,CAP)
+            parapet(F,-w*.26,2.35,w*.21,d-1.4,28.3,"front",3.2)
+        elif variation==1: # weapons, high asymmetric tower, huge forge-like buttress
+            box(F,-w*.44,1.25,w*.43,d-.36,12.75,19.1,STONE,CAP)
+            slit(F,-w*.22,1.2,15.6,1.1,2.30)
+            crown(F,-w*.44,1.25,w*.43,d-.36,19.1,21.85,.75,DARK,CAP)
+            box(F,-w*.13,2.15,w*.37,d-.95,21.85,30.7,STONE,CAP)
+            for x in (w*.01,w*.23):slit(F,x,2.12,25.3,.60,2.5)
+            frieze(F,-w*.13,w*.37,2.06,29.1,.75)
+            crown(F,-w*.13,2.15,w*.37,d-.95,30.7,33.3,.58,DARK,CAP)
+            box(F,-w*.04,2.73,w*.28,d-1.53,33.3,35.0,STONE,CAP)
+        elif variation==2: # armor, great symmetrical stepped armory
+            crown(F,-w/2,.03,w/2,d,12.75,16.4,.62,STONE,CAP)
+            box(F,-w*.36,1.4,w*.36,d-.7,16.4,26.9,STONE,CAP)
+            for x in (-w*.21,w*.21):slit(F,x,1.36,20.,.82,3.2)
+            shield(F,0,1.335,20.2,2.6,2.9)
+            frieze(F,-w*.36,w*.36,1.28,25.1,.80)
+            crown(F,-w*.36,1.4,w*.36,d-.7,26.9,29.7,.9,DARK,CAP)
+            crown(F,-w*.27,2.3,w*.27,d-1.6,29.7,31.8,.65,STONE,CAP)
+        elif variation==3: # recruit, asymmetric watch gallery and carved square keep
+            box(F,-w*.45,1.0,w*.45,d-.50,12.75,18.8,STONE,CAP)
+            for x in (-w*.23,w*.23):slit(F,x,.94,15.1,1.10,2.55)
+            frieze(F,-w*.45,w*.45,.92,17.3,.75)
+            parapet(F,-w*.44,1.0,w*.44,d-.53,18.8,"front",2.5)
+            box(F,-w*.43,2.05,-w*.06,d-.90,18.8,28.8,DARK,CAP)
+            slit(F,-w*.245,2.02,24.5,.7,2.4)
+            crown(F,-w*.43,2.05,-w*.06,d-.9,28.8,31.2,.48,STONE,CAP)
+            box(F,-w*.38,2.55,-w*.11,d-1.39,31.2,32.8,STONE,CAP)
         shops.append((idx,F.cx,F.cy))
-    shop(Frame(-23.,27.8,(1,0)),11.8,8.8,10.5,0,0)
-    shop(Frame(35.,28.95,(-1,0)),11.4,8.0,11.0,1,1)
-    shop(Frame(35.,-29.5,(-1,0)),10.3,8.0,10.3,2,2)
-    shop(Frame(-23.,-29.5,(1,0)),10.3,8.8,10.4,3,3)
-    # Massive western forge/ore-processing hall. Side bays open to
-    # the interior work yard, rather than a row of miniature houses.
+    shop(Frame(-23.,27.8,(1,0)),11.8,10.45,0,0)
+    shop(Frame(35.,28.95,(-1,0)),11.4,7.65,1,1)
+    shop(Frame(35.,-29.5,(-1,0)),10.3,10.1,2,2)
+    shop(Frame(-23.,-29.5,(1,0)),10.3,12.6,3,3)
+
+    # WEST: a huge ancestral foundry carved into the same wall foot.
+    # Broad monumental pilasters, ember bays and thick stepped crown.
     Forge=Frame(-25.8,0,(1,0))
-    box(Forge,-16.0,1.3,15.6,5.75,0,10.1,STONE,CAP)
-    # Massive tripartite furnace fascia with inset amber windows.
-    for x,w in [(-9.9,5.0),(0.0,6.5),(9.4,4.7)]:
-        Q=Frame(Forge.P(x,0,0)[0],Forge.P(x,0,0)[1],(1,0))
-        aperture(Q,w*.39,3.8,5.65,1.25,10.1,w+1.9,True)
-        inset(Q,0,1.225,1.0,w*.62,3.3,GLOW)
-        lamp(Q,-w*.50,-.04,5.2,.42);lamp(Q,w*.50,-.04,5.2,.42)
-    for x in [-15.2,-5.6,5.25,15.0]:buttress(Forge,x,0,1.85,1.10,9.1)
-    band(Forge,-16.2,-.20,15.8,6.0,9.5,.60)
-    box(Forge,-16.,1.35,15.6,5.74,10.10,11.3,DARK,CAP)
-    parapet(Forge,-13.6,1.35,15.6,5.74,11.3,"front",4.2)
-    # Distinct carved stone furnace towers and taper caps.
-    for x,d0,d1,H in [(-10.0,2.,5.55,18.3),(7.3,1.9,5.6,15.9)]:
-        box(Forge,x-2.8,d0,x+2.8,d1,11.3,H-1.4,STONE,CAP)
-        crown(Forge,x-2.8,d0,x+2.8,d1,H-1.4,H,.65,DARK,CAP)
-        for dd in (-1.1,1.1):inset(Forge,x+dd,d0-.04,13.3,.65,1.6,GLOW)
-    plaque(Forge,0.,7.5,7.0,1.6,5)
-    # Eastern guild/assembly hall is lower, stepped to its wall-side
-    # terrace. Its large open dark portals read as carved mountain stone.
-    Hall=Frame(35.8,0,(-1,0))
-    box(Hall,-15.3,1.2,15.3,7.15,0,8.65,STONE,CAP)
-    aperture(Hall,3.45,4.8,6.5,1.1,8.65,13.0,True)
-    for x in (-10.8,10.8):
-        Q=Frame(Hall.P(x,0,0)[0],Hall.P(x,0,0)[1],(-1,0))
-        aperture(Q,2.0,3.2,4.65,1.1,8.65,8.7,True)
-        lamp(Q,0,-.07,5.45,.50)
-    for x in (-14.4,-6.7,6.7,14.4):buttress(Hall,x,0,1.6,.9,7.7)
-    band(Hall,-15.5,-.15,15.5,7.30,8.0,.65)
-    box(Hall,-15.3,.4,15.3,7.1,8.65,9.3,DARK,CAP)
-    parapet(Hall,-13.1,.35,15.3,7.1,9.3,"front",4.1)
-    box(Hall,-6.2,2.15,7.8,7.1,9.3,14.9,STONE,CAP)
-    crown(Hall,-6.2,2.15,7.8,7.1,14.9,16.9,.75,DARK,CAP)
-    for x in (-3.8,.8,5.2):inset(Hall,x,2.12,11.0,.9,2.2,GLOW)
-    plaque(Hall,0.,7.30,7.8,1.5,6)
+    box(Forge,-15.6,1.3,15.6,9.25,0,14.0,STONE,CAP)
+    for x,w in [(-10.0,5.0),(0.,6.7),(10.0,5.0)]:
+        Q=Frame(*Forge.P(x,0,0)[:2],(1,0))
+        aperture(Q,w*.39,4.35,6.8,1.25,14.,w+1.55,True)
+        inset(Q,0,1.225,1.0,w*.62,4.15,GLOW)
+        # Visible flame beyond the geometric voussoirs.
+        lamp(Q,-w*.52,-.07,7.1,.43);lamp(Q,w*.52,-.07,7.1,.43)
+    for x in (-14.8,-5.8,5.8,14.8):pilaster(Forge,x,0,1.8,1.45,14.)
+    frieze(Forge,-15.2,15.2,-.17,12.60,.8)
+    band(Forge,-15.9,-.1,15.9,9.3,13.32,.68,DARK)
+    parapet(Forge,-15.6,0,15.6,9.25,14.0,"front",4.2)
+    # Central vaulted foundry clerestory set back from accessible
+    # gallery. Two stout vented tower stacks each have actual mass.
+    box(Forge,-5.25,3.45,5.25,9.,14.,21.1,STONE,CAP)
+    for x in (-3.15,0,3.15):slit(Forge,x,3.37,17.1,.83,2.6)
+    frieze(Forge,-5.25,5.25,3.31,19.95,.7)
+    crown(Forge,-5.25,3.45,5.25,9.,21.1,23.95,.82,DARK,CAP)
+    for x,H,d0,d1 in [(-10.8,34.5,3.0,9.1),(10.4,29.1,3.,9.0)]:
+        box(Forge,x-3.1,d0,x+3.1,d1,14.,H-4.0,STONE,CAP)
+        for yy in (x-1.38,x+1.38):slit(Forge,yy,d0-.06,H-9.4,.79,3.0)
+        frieze(Forge,x-3.12,x+3.12,d0-.12,H-5.1,.75)
+        crown(Forge,x-3.1,d0,x+3.1,d1,H-4.0,H-1.5,.63,DARK,CAP)
+        box(Forge,x-2.45,d0+.64,x+2.45,d1-.64,H-1.5,H,STONE,CAP)
+        for xx in (x-1.32,x+1.32):slit(Forge,xx,d0+.60,H-1.25,.56,.85,BLACK)
+    plaque(Forge,0,9.2,7.6,1.82,5)
+
+    # EAST: grand medieval guild/assembly hall with colonnade and a
+    # central tower connected into the limestone ring.
+    Hall=Frame(34.,0,(-1,0))
+    box(Hall,-15.0,1.25,15.,8.45,0,14.,STONE,CAP)
+    aperture(Hall,4.45,6.1,8.6,1.2,14.,12.6,True)
+    for x in (-10.5,10.5):
+        Q=Frame(*Hall.P(x,0,0)[:2],(-1,0))
+        aperture(Q,2.4,4.15,6.0,1.15,14.,8.9,True)
+        slit(Q,0,-.07,8.9,.89,2.5)
+    for x in (-14.3,-6.9,6.9,14.3):pilaster(Hall,x,0,1.72,1.15,14.)
+    frieze(Hall,-14.75,14.75,-.18,12.62,.83)
+    band(Hall,-15.15,-.12,15.15,8.48,13.35,.65,DARK)
+    parapet(Hall,-15.,.05,15.,8.45,14.,"front",4.)
+    # Set-back lower flanks connect into two different vertical keeps.
+    for x0,x1,H in [(-14.65,-6.5,27.3),(6.7,14.65,25.1)]:
+        box(Hall,x0,3.65,x1,8.23,14.,H-2.7,STONE,CAP)
+        for x in (x0+2.15,x1-2.15):slit(Hall,x,3.60,H-7.6,.64,2.8)
+        frieze(Hall,x0,x1,3.55,H-4.1,.7)
+        crown(Hall,x0,3.65,x1,8.23,H-2.7,H,.69,DARK,CAP)
+    box(Hall,-5.9,3.1,5.9,8.4,14.,29.0,STONE,CAP)
+    for x in (-3.65,0,3.65):slit(Hall,x,3.05,21.2,1.05,4.)
+    pilaster(Hall,-4.8,3.1,1.65,.63,29.0,14.)
+    pilaster(Hall,4.8,3.1,1.65,.63,29.0,14.)
+    frieze(Hall,-5.9,5.9,2.98,27.4,.86)
+    crown(Hall,-5.9,3.10,5.9,8.4,29.0,32.6,.77,DARK,CAP)
+    box(Hall,-5.05,3.92,5.05,7.57,32.6,35.2,STONE,CAP)
+    crown(Hall,-5.05,3.92,5.05,7.57,35.2,38.15,.70,DARK,CAP)
+    shield(Hall,0,3.86,33.1,3.35,1.65)
+    plaque(Hall,0,10.4,7.8,1.85,6)
+
+    # Sculpted Dwarf ancestor statues. Angular stone helmets, broad
+    # shoulders, layered beard, blocky boots, no new NPC or mechanics.
+    # They sit on supported plinths attached to the guild's pilasters.
+    def relief(F,x,y,z,w,h,outline,matl,thick=.5):
+        q=[F.P(x+u*w,y,z+v*h) for u,v in outline]
+        r=[F.P(x+u*w,y+thick,z+v*h) for u,v in outline]
+        for j in range(1,len(q)-1):
+            ids=(0,j,j+1);uv=[(outline[i][0]+.5,1-outline[i][1])for i in ids]
+            B.tri(matl,[q[i]for i in ids],uv)
+            B.tri(matl,[q[i]for i in ids[::-1]],uv[::-1])
+        for j in range(len(q)):
+            k=(j+1)%len(q);uvquad(matl,[q[j],q[k],r[k],r[j]],double=True)
+    def ancestor(F,x,y):
+        box(F,x-2.2,y-2.65,x+2.2,y+.10,0,1.1,DARK,CAP)
+        crown(F,x-2.2,y-2.65,x+2.2,y+.10,1.1,1.65,.24,TRIM,CAP)
+        for k in (-.93,.93):
+            box(F,x+k-.73,y-2.02,x+k+.73,y-.02,1.65,3.85,DARK,CAP)
+            box(F,x+k-.84,y-2.20,x+k+.84,y-.12,1.65,2.25,CAP,CAP)
+        # Connected chest, shoulders, arms and belt cut in stone.
+        relief(F,x,y-1.45,3.85,4.5,4.15,[(-.34,0),(.34,0),(.5,.72),(.31,1),(-.31,1),(-.5,.72)],CAP,1.4)
+        for k in (-1,1):
+            box(F,x+k*1.75-.52,y-1.86,x+k*1.75+.52,y-.08,3.65,6.96,STONE,CAP)
+            box(F,x+k*1.80-.60,y-2.00,x+k*1.80+.60,y-.12,3.35,4.12,DARK,CAP)
+        box(F,x-1.43,y-1.80,x+1.43,y-.06,4.14,4.58,TRIM,CAP)
+        # Face/hood, helmet shoulder, separate angular beard and brow.
+        relief(F,x,y-1.74,7.45,2.84,2.96,[(-.42,0),(.42,0),(.5,.60),(.34,.90),(0,1),(-.34,.90),(-.5,.60)],STONE,.95)
+        relief(F,x,y-2.03,8.92,3.08,1.32,[(-.5,0),(.5,0),(.44,.63),(.24,1),(-.24,1),(-.44,.63)],CAP,.94)
+        relief(F,x,y-2.09,6.05,2.32,2.35,[(-.44,1),(.44,1),(.46,.69),(.29,.35),(0,0),(-.29,.35),(-.46,.69)],DARK,.44)
+        for k in (-.57,.57):inset(F,x+k,y-2.12,8.38,.45,.19,BLACK)
+        box(F,x-.22,y-2.26,x+.22,y-1.75,8.04,8.54,CAP,CAP)
+        # Carved bronze belt buckle and beard seam.
+        inset(F,x,y-1.82,4.25,.71,.27,BRONZE)
+        inset(F,x,y-2.115,6.55,.16,1.30,TRIM)
+    for x in (-6.92,6.92):ancestor(Hall,x,-.95)
+
     # Two substantial side stairways lead up onto the respective wall
     # terraces, preserving a broad open courtyard and original rail.
     # Each step is a solid supported masonry tread, no floating ramp.
@@ -289,18 +419,18 @@ def design(room,srf):
         for k in range(n):
             top=base+(h*(k+1)/n if ascend else h*(n-k)/n)
             for x in (x0,x1-.25):world(x,ys[k],x+.25,ys[k+1],top,top+.32,DARK,CAP)
-    # Compact switchbacks tucked at the ends, not across shop or
-    # foundry/guild façades. Two flights with a genuine shared landing.
-    stair(27.55,31.05,15.1,23.0,4.65,11,True)
-    world(27.55,23.0,35.45,24.15,0,4.65,STONE,CAP)
-    stair(31.65,35.45,15.1,23.0,4.65,11,False,4.65)
-    world(31.65,13.1,36.5,15.1,0,9.3,STONE,CAP)
-    world(27.55,23.9,35.45,24.15,4.65,5.32,DARK,CAP)
-    stair(-20.65,-17.15,-23.5,-15.5,5.65,13,False)
-    world(-24.60,-24.65,-17.15,-23.5,0,5.65,STONE,CAP)
-    stair(-24.60,-21.25,-23.5,-15.5,5.65,13,True,5.65)
-    world(-27.5,-15.5,-21.25,-13.6,0,11.3,STONE,CAP)
-    world(-24.60,-24.65,-17.15,-24.40,5.65,6.35,DARK,CAP)
+    # End-bay switchbacks, with solid platforms that align with the
+    # perimeter-linked 14-ft galleries. Keep storefront thresholds clear.
+    stair(26.5,30.,12.8,23.0,7.,18,True)
+    world(26.5,23.,34.0,24.25,0,7.,STONE,CAP)
+    stair(30.5,34.,12.8,23.,7.,18,False,7.)
+    world(30.5,10.8,34.3,12.8,0,14.,STONE,CAP)
+    world(26.5,24.0,34.,24.25,7.,7.8,DARK,CAP)
+    stair(-20.2,-16.7,-24.,-13.1,7.,18,False)
+    world(-24.1,-25.2,-16.7,-24.,0,7.,STONE,CAP)
+    stair(-24.1,-20.7,-24.,-13.1,7.,18,True,7.)
+    world(-26.4,-13.1,-20.7,-11.8,0,14.,STONE,CAP)
+    world(-24.1,-25.2,-16.7,-24.95,7.,7.8,DARK,CAP)
     # Low native courtyard paving collars; avoid changing the rail mesh
     # or original chest plinth. Floor slot 0 remains byte-identical.
     for x0,y0,x1,y1 in [(-23,-24,-8,24),(22,-24,28,25),(-7,-31,1.0,-9),(-7,10,0.0,30)]:
@@ -353,7 +483,7 @@ def design(room,srf):
         if 4<=i<12:continue
         assert room.groups[0][i].pack()==old.groups[0][i].pack(),i
     assert len(room.groups[0])==36
-    assert len(room.verts)<65535 and room.triangles()<18000
+    assert len(room.verts)<65535 and room.triangles()<28000
     assert np.array_equal(room.minimap,old.minimap)
     return room,dict(shops=shops,original_records=26,original_interactive_records_unchanged=8,native_decorative_replacements=8,residents=residents,triangles=room.triangles(),vertices=len(room.verts),moat_rails="exact native triangles")
 
@@ -383,11 +513,11 @@ def materials():
         if mid is None:return jpg(ImageOps.colorize(gray,lo,hi))
         return jpg(ImageOps.colorize(gray,lo,hi,mid,midpoint=118))
     t={}
-    t["DWFSTON.JPG"]=tint("MPWL03A.JPG",(28,27,25),(194,177,148),(103,94,83))
-    t["DWFCAP.JPG"]=tint("MPFL09A.JPG",(31,29,26),(167,153,129),(96,86,72))
-    t["DWFDARK.JPG"]=tint("MPWL05A.JPG",(22,20,18),(131,114,90),(69,60,49))
-    t["DWFTRIM.JPG"]=tint("MPWL04A.JPG",(29,24,19),(194,158,103),(111,85,55))
-    t["DWFFLOR.JPG"]=tint("MPFL07A.JPG",(38,34,30),(164,151,127),(101,91,78))
+    t["DWFSTON.JPG"]=tint("MPWL03A.JPG",(21,27,35),(180,181,169),(86,96,104))
+    t["DWFCAP.JPG"]=tint("MPFL09A.JPG",(26,31,38),(162,165,155),(90,101,108))
+    t["DWFDARK.JPG"]=tint("MPWL05A.JPG",(12,17,25),(126,136,144),(53,65,77))
+    t["DWFTRIM.JPG"]=tint("MPWL04A.JPG",(33,29,22),(200,161,103),(120,94,57))
+    t["DWFFLOR.JPG"]=tint("MPFL07A.JPG",(30,34,39),(164,163,147),(94,100,101))
     t["DWFBRNZ.JPG"]=tint("MPFL07A.JPG",(35,23,15),(225,174,90),(139,90,45))
     t["DWFIRON.JPG"]=tint("DSTEEL.JPG",(25,25,24),(194,195,186),(88,95,94))
     t["DWFWOOD.JPG"]=tint("KZSMWOOD.JPG",(35,21,12),(144,102,59),(85,54,31))
@@ -413,6 +543,14 @@ def materials():
         for xx in (x+13,x+242):
             for yy in (y+33,y+94):d.ellipse((xx-2,yy-2,xx+2,yy+2),fill=(103,71,36),outline=(20,15,13))
     t["DWFSIGN.JPG"]=jpg(im)
+    ornament=Image.new("RGB",(256,64),(37,46,57));o=ImageDraw.Draw(ornament)
+    o.rectangle((0,1,255,62),outline=(12,18,27),width=5)
+    o.line((0,8,255,8),fill=(176,134,64),width=3);o.line((0,55,255,55),fill=(171,132,64),width=3)
+    for x in range(0,256,64):
+        o.polygon([(x+2,32),(x+20,14),(x+42,14),(x+61,32),(x+42,50),(x+20,50)],outline=(186,145,70),width=4)
+        o.line([(x+16,32),(x+31,17),(x+46,32),(x+31,47),(x+16,32)],fill=(106,83,47),width=3)
+        o.rectangle((x+25,26,x+37,38),outline=(223,180,96),width=3)
+    t["DWFENGR.JPG"]=jpg(ornament)
     return t
 
 

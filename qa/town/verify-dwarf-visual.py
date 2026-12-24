@@ -5,9 +5,9 @@ from sfpipe import sdf,srf
 
 s=sdf.open_source(sys.argv[1])
 raw=s.read("MINESTN0.SRF")
-assert hashlib.sha256(raw).hexdigest()=="1fe8c1c87f1d585bb85a42f6157a311456b6181127c62713783f3cf9a8cd0155"
+assert hashlib.sha256(raw).hexdigest()=="968d5385d3a03d96f37fa5e0dd222125dc97947cc55507e60d035e5ea956683f"
 r=srf.decode(raw,"MINESTN0.SRF")
-assert r.triangles()==7153 and len(r.verts)==4573
+assert r.triangles()==11167 and len(r.verts)==6820
 assert r.walls==[(14,0),(15,5),(2,0),(6,0),(11,0),(10,0),(7,0),(3,0),(13,0),(12,5),(0,0),(4,0),(8,0),(9,0),(5,0),(1,0)]
 assert r.head==bytes.fromhex("ff01530002040b0c")
 assert len(r.groups)==1 and len(r.groups[0])==36
@@ -17,7 +17,14 @@ records={0:"5053484f502e52554e004e0000f9026024ab1cf7fb09",1:"5053484f502e52554e0
 for i,h in records.items():assert r.groups[0][i].pack().hex()==h,i
 assert [o.name for o in r.groups[0][26:]]==["CDWFTOWN.RUN"]*10
 assert len(s.read("CDWFTOWN.RUN"))>0
-textures={"DWFSTON.JPG":"5c4ff0a4a04c916e103320170e0cf820e9f78174f6c482aee52356cfc10ca160","DWFCAP.JPG":"3220f13832b21191c33b143213dc824c6bb4df91864a6dbdf59492df0173c3ad","DWFDARK.JPG":"401e6c308ea2227c396e22b99cc0a1e77b7221f5da026f0663ed2902541c841a","DWFTRIM.JPG":"c788bbc69389db4f1d43aae5ab23c7b426a195c3c81a2164536423a0950071c1","DWFFLOR.JPG":"02474d775a1465487879f2d5ed1748e5346718fade06c98e520a04730b85f69e","DWFBRNZ.JPG":"a14e3bf96d75fa717af4a301f8fed5362e531b65298c8ed5f20ae24eb1933666","DWFIRON.JPG":"614835a6f2b7a5760c2f4033cde7098fb1d9cc84edafbc719746aa183945c9e2","DWFBLCK.JPG":"86a4d9a076f5b27754d2b8b208c750b5431e3d3b699456d1e31aec3c570e9535","DWFLAMP.JPG":"80ac4f509a45b450377ed738ccbbb1ac2131ecd7c2a4f663b9ad66cb27d8bb16","DWFSIGN.JPG":"1c25336af9c52ca0dfa29747bdb5f5d407b679327f829a9bf8c4fef895086222"}
+textures={"DWFSTON.JPG":"99bc803761b404f694d6069f9af1263605a8339d4ab8aefec1cb27db9545ca3f","DWFCAP.JPG":"17776c6ac7e2f243d8023ba7f4d55981ca66800cfb35765bcdf1a2e7412879ed","DWFDARK.JPG":"62314c06d54e7adbce28224609d56e7b704f26bdd15cb1658443289a352e38a7","DWFTRIM.JPG":"c788bbc69389db4f1d43aae5ab23c7b426a195c3c81a2164536423a0950071c1","DWFFLOR.JPG":"3f50e4df43a4f5cc9c265677a5770dcd14314f123419851c2320cfe726c7e69a","DWFBRNZ.JPG":"a14e3bf96d75fa717af4a301f8fed5362e531b65298c8ed5f20ae24eb1933666","DWFIRON.JPG":"614835a6f2b7a5760c2f4033cde7098fb1d9cc84edafbc719746aa183945c9e2","DWFBLCK.JPG":"86a4d9a076f5b27754d2b8b208c750b5431e3d3b699456d1e31aec3c570e9535","DWFLAMP.JPG":"80ac4f509a45b450377ed738ccbbb1ac2131ecd7c2a4f663b9ad66cb27d8bb16","DWFSIGN.JPG":"1c25336af9c52ca0dfa29747bdb5f5d407b679327f829a9bf8c4fef895086222"}
 textures['DWFWOOD.JPG']='fdde2f56ec19b64872aa8d742fd13d1510231c7c1c9c9c88d88bb98f5e0985f5'
+textures['DWFENGR.JPG']='7f7d17922e7d4c2eb8fa0fe787f85d2dabe82a1d383940e7969cfbbd2d3766ce'
+dry=r.verts[np.arange(195,289,3),:2]/256.
+def inside(p):
+    x,y=p
+    return sum((a[1]>y)!=(b[1]>y) and x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0] for a,b in zip(dry,np.roll(dry,-1,axis=0)))%2==1
+for sl in (6,7,8,9,10,11,12,13,16,17,24):
+    assert all(inside(v[:2]) for v in r.verts[np.unique(r.tris[sl][:,:,0])]/256.),sl
 for name,h in textures.items():assert hashlib.sha256(s.read(name)).hexdigest()==h,name
 print(json.dumps(dict(room="MINESTN0",triangles=r.triangles(),vertices=len(r.verts),original_interactives=8,original_stalagmites=10,original_native_floor_rail_bridge_moat_slots="exact",residents=10,visual_only=True,no_gameplay_or_siege_mission=True),indent=2))

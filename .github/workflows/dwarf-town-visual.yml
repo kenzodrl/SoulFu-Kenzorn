@@ -1,7 +1,7 @@
-name: Dwarf fortress native visual only
+name: Dwarf epic fortress native visual only
 on:
   push:
-    branches: ['preview/town-dwarf-fortress']
+    branches: ['preview/town-dwarf-epic']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../dwarf-build/source-tree/sfpreview)"
           mkdir -p dwarf-results
-          python tools/asset-pipeline/sfassets.py preview MINESTN0 dwarf-results --source ../dwarf-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-105,100,3,0,-6 --camera fortress=13,-69,45,3,0,-8 --camera top=4,1,170,4,2,-12 --camera southarrival=7.5,-51,-7,7.5,-14,-5 --camera northarrival=5.4,50,-7,5.4,18,-5 --camera courtyard=8,-23,7,2,16,-9 --camera foundry=1,0,1,-26,0,-6 --camera supplies=-7,27.8,-6,-23,27.8,-7 --camera weapons=17,28.95,-6,35,28.95,-7 --camera armor=17,-29.5,-6,35,-29.5,-7 --camera recruit=-7,-29.5,-6,-23,-29.5,-7 --camera hall=14,0,1,35,0,-5 --camera mining=4,-9,0,-18,-11,-7 > dwarf-results/details.json
+          python tools/asset-pipeline/sfassets.py preview MINESTN0 dwarf-results --source ../dwarf-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-128,125,5,0,2 --camera fortress=22,-81,70,5,0,4 --camera top=5,1,190,5,2,-12 --camera southarrival=7.5,-57,-4,7.5,-30,5 --camera northarrival=5.4,53,-3,5.4,27,5 --camera courtyard=8,-20,9,6,15,1 --camera foundry=8,0,1,-25.8,0,4 --camera hall=2,-1,0,34,0,4 --camera statues=12,1,-7,32,0,2 --camera supplies=-8,24,-5,-23,27.8,-6 --camera weapons=18,25,-6,35,28.95,-6 --camera armor=18,-25,-6,35,-29.5,-6 --camera recruit=-8,-27,-6,-23,-29.5,-6 --camera moat=-58,-20,18,-26,-6,4 > dwarf-results/details.json
       - name: Archive native prints only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dwarf-fortress-native
+          name: dwarf-epic-native
           path: |
             dwarf-results/*.png
             dwarf-results/*.state
