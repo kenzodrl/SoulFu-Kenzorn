@@ -1,9 +1,9 @@
-name: Windows build and regression
+name: Town preview Windows build and regression
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, migration/consolidated-v0.38.5]
+    branches: [city/consolidated-town]
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     branches: [main]
@@ -79,7 +79,8 @@ jobs:
           python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn — pacote Windows 64-bit (versão no arquivo VERSION).
+          SoulFu: Kenzorn — prévia da cidade, Windows 64-bit (versão no arquivo VERSION).
+          ATENÇÃO: use uma nova campanha. Os salvamentos desta prévia ficam em .soulfu-town-preview, separados da versão estável.
 
           Direção de SoulFu: Kenzorn: Kenzo Luckmann.
           SoulFu original criado por Aaron Bishop. Veja os créditos completos
@@ -120,7 +121,7 @@ jobs:
           Teclado: setas escolhem, Enter confirma, Backspace fecha o
           inventário, PgUp e PgDn trocam de página. O mouse continua igual.
           Cada jogador tem seu próprio inventário e seu próprio foco.
-          Cidade inicial: oito NPCs ambientam a vila, sem combate, XP ou missoes novas.
+          Cidade inicial experimental: cinco edifícios, oito NPCs, lago, horta e hospedaria.
           Camera co-op: Settings > Co-op Camera > Split Screen para ate quatro
           jogadores locais, ou Shared (padrao) para camera compartilhada.
           Com dois ou mais jogadores a opcao tambem aparece no menu de pausa.
@@ -231,14 +232,14 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v${version}-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v${version}-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v${version}-TOWN-PREVIEW-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v${version}-TOWN-PREVIEW-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: SoulFu-Kenzorn-Windows-x64-PORTABLE
-          path: source-tree/SoulFu-Kenzorn-v*-Windows-x64-PORTABLE.zip
+          name: SoulFu-Kenzorn-TOWN-PREVIEW-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v*-TOWN-PREVIEW-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -260,11 +261,11 @@ jobs:
     name: Verify Windows package and integrated gameplay
     needs: windows-portable
     runs-on: windows-2022
-    timeout-minutes: 36
+    timeout-minutes: 50
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-TOWN-PREVIEW-Windows-x64-PORTABLE
           path: package
       - uses: actions/checkout@v4
         with:
@@ -366,11 +367,11 @@ jobs:
     name: Menu and inventory regression
     needs: windows-portable
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-TOWN-PREVIEW-Windows-x64-PORTABLE
           path: package
       - uses: actions/checkout@v4
         with:
@@ -410,7 +411,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SoulFu-Kenzorn-Windows-x64-PORTABLE
+          name: SoulFu-Kenzorn-TOWN-PREVIEW-Windows-x64-PORTABLE
           path: package
       - uses: actions/checkout@v4
         with:

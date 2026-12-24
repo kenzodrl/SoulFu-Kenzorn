@@ -1,0 +1,34 @@
+"""Geometry and real map object checks for the consolidated experimental town."""
+import math,sys
+from collections import Counter
+import numpy as np
+from scipy.ndimage import label,distance_transform_edt
+from sfpipe import sdf,srf,roomworld,assembly
+archive=sdf.open_source(sys.argv[1])
+room=srf.decode(archive.read('TOWN000.SRF'),'TOWN000.SRF')
+objects=[t for g in room.groups for t in g]
+counts=Counter(t.name for t in objects)
+for name,count in {'PSHOP.RUN':6,'CCRATE.RUN':6,'CBARREL.RUN':4,'CCHEST.RUN':1,'CNKMANL.RUN':1,'CNKMANC.RUN':1,'KZINTABL.DDD':2,'CROWBOAT.RUN':1}.items():
+    assert counts[name]==count,(name,counts[name],count)
+residents={'CNKSMTH.RUN':(-49,-14),'CNKMARK.RUN':(-12,-43),'CNKFARM.RUN':(58,15),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-44,19.5),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39)}
+for name,(x,y) in residents.items():
+    matches=[o for o in objects if o.name==name]
+    assert len(matches)==1 and tuple(matches[0].place[:2])==(round(x*256),round(y*256)),(name,matches)
+print('PASS 8 anchored residents, 4 merchants, 2 recruitment points, original crates/barrels/chest, mannequins and boat')
+parts,missing=roomworld.assemble(archive,room,'TOWN000.SRF')
+assert not missing,missing
+grid=roomworld.heightmap(room,parts)
+assert room.water['type']==0 and abs(room.water['level']+.980392)<.01
+assert float(grid[round(66*4)+512,round(-48*4)+512])/409.6 < -5.8
+walk=(grid!=32767)&(grid>=-410)&(grid<=820)
+clear=distance_transform_edt(walk)/4
+cc,num=label(walk&(clear>=1.5))
+l=cc[416,472]
+assert l and cc[512,512]==l and clear[512,512]>5
+assert abs(float(grid[512,512])/409.6)<.15
+for x,y in [(-7,42.35),(5.1,43),(-19.1,43),(-21,56.5),(7,56.5)]:
+    row,col=round(y*4)+512,round(x*4)+512
+    assert .8<=float(grid[row,col])/409.6<=1.1 and cc[row,col]==l,(x,y)
+for y,z in [(38.75,.30),(39.85,.60),(41.2,.90)]:
+    assert abs(float(grid[round(y*4)+512,round(-7*4)+512])/409.6-z)<.16
+print('PASS native deep lake, dry open respawn plaza and connected walkable tavern deck/stairs')
