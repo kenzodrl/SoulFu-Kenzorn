@@ -229,7 +229,7 @@ class PoisonFrog(Creature):
         d=ImageDraw.Draw(im)
         # Dorsal poison marks on both sides of the spine, unequal
         # spacing and a long, clean middle ridge. Mirrored seam.
-        marks=[(16,19,9,13),(31,36,10,11),(19,59,13,15),(33,82,9,13),(14,105,10,12)]
+        marks=[(19,39,10,11),(32,57,9,11),(17,70,12,12),(30,81,8,8)]
         for x,y,rx,ry in marks:
             for xx0 in (x,N-x):
                 d.polygon([(xx0-rx,y),(xx0-rx*.66,y-ry*.70),(xx0,y-ry),
@@ -238,7 +238,7 @@ class PoisonFrog(Creature):
                 d.polygon([(xx0-rx*.48,y),(xx0,y-ry*.67),(xx0+rx*.53,y),(xx0,y+ry*.65)],fill=(31,86,95))
         # Tiny yellow warning freckles where the dorsal sides
         # approach the large, attached poison glands.
-        for x,y in ((45,30),(48,90),(208,30),(211,90)):
+        for x,y in ((45,40),(48,77),(208,40),(211,77)):
             d.ellipse((x-3,y-4,x+3,y+4),fill=(198,204,66))
         pal.paste(im,(0,64))
         out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0)
@@ -257,7 +257,7 @@ def frog():
              (.78,1.08,1.12,.76),(.20,1.08,1.25,.78),
              (-.38,1.13,1.20,.69),(-.82,1.17,1.16,.58),
              (-1.17,1.15,1.06,.45),(-1.43,1.08,.82,.32),
-             (-1.57,1.06,.39,.18),(-1.60,1.06,.10,.06)]
+             (-1.57,1.06,.39,.18),(-1.60,1.06,.025,.018)]
     N=16
     for i,(y,zc,rx,rz) in enumerate(profile):
         row=[]
@@ -293,11 +293,11 @@ def frog():
         # Integrated eye dome: one closed surface of four bands,
         # including amber iris and vertical dark pupil, no layered
         # intersecting globes and no black shards across iris.
-        c=V((k*.76,-.85,1.69));n=normal((k*.17,-.97,.10))
+        c=V((k*.75,-.96,1.75));n=normal((k*.15,-.98,.09))
         u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
         E=14;eye=[]
-        for depth,rx,rz in [(-.10,.30,.31),(.015,.423,.402),(.13,.365,.345),
-                            (.206,.277,.274),(.233,.117,.219),(.247,.033,.062)]:
+        for depth,rx,rz in [(-.15,.28,.29),(-.015,.405,.385),(.095,.355,.335),
+                            (.168,.267,.267),(.189,.113,.214),(.207,.033,.061)]:
             q=[]
             for j in range(E):
                 t=TAU*j/E
@@ -309,9 +309,10 @@ def frog():
             for j in range(E):
                 jj=(j+1)%E
                 C.face([eye[i][j],eye[i][jj],eye[i+1][jj],eye[i+1][j]],col,r,c,False,1)
+        C.face(eye[0][::-1],0,r,c,False,1)
         C.face(eye[-1],12,r,c,False,1)
         # One bright specular spot is painted as tiny no-line quad.
-        hi=c+n*.252-u*.045+v*.095
+        hi=c+n*.214-u*.045+v*.095
         C.face([hi-u*.050-v*.045,hi+u*.034-v*.045,hi+u*.034+v*.045,hi-u*.050+v*.045],7,r,c,True,1)
         # Poison gland: sculpted shallow swelling behind each eye,
         # tucked into the shoulder and drawn without an inner outline.
@@ -364,7 +365,7 @@ def frog():
             tip=(outline[j][1]+outline[jj][1])*.5<-.27
             C.face([ankle[j],ankle[jj],foot[jj],foot[j]],4 if tip else 3,bone,ce)
             C.face([foot[j],foot[jj],bottom[jj],bottom[j]],4 if tip else 11,bone,ce)
-        C.face(bottom[::-1],3,bone,ce)
+        for j in range(M):C.tri([bottom[j],bottom[(j+1)%M],V((x,y,.045))],3,bone,ce)
     for k in (-1,1):leg(k,False);leg(k,True)
     return C
 

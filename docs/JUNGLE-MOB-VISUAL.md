@@ -1,7 +1,7 @@
 # Jungle mobs — visual concepts only
 
 Five original low-poly native SoulFu DDD models and painted colour atlases:
-- `JGFROG.DDD` / `JGFROGT.JPG`: 874 vertices, 1648 triangles, 5 temporary component bones, 19 prototype pose frames. Refined individually: continuous sculpted skin, native dorsal texture, seated eye domes, and single-mesh articulated webbed feet.
+- `JGFROG.DDD` / `JGFROGT.JPG`: 878 vertices, 1680 triangles, 5 temporary component bones, 19 prototype pose frames. Refined individually: continuous sculpted skin, dorsal texture restricted to back, closed seated eye domes, and single-mesh articulated webbed feet.
 - `JGCENTI.DDD` / `JGCENTT.JPG`: 2202 vertices, 3924 triangles, 25 temporary rigid component bones; 19 prototype pose frames.
 - `JGJAGUAR.DDD` / `JGJAGUT.JPG`: 1431 vertices, 2402 triangles, 7 temporary rigid component bones; 19 prototype pose frames.
 - `JGPLANT.DDD` / `JGPLANTT.JPG`: 746 vertices, 1292 triangles, 4 temporary rigid component bones; 7 prototype pose frames.
