@@ -60,6 +60,7 @@ jobs:
           test -s soulfu.exe
           test -s datafile.sdf
           file soulfu.exe | grep -E 'PE32\+.*x86-64'
+          x86_64-w64-mingw32-objdump -p soulfu.exe | grep -E 'Subsystem[[:space:]]+00000002[[:space:]]+\(Windows GUI\)'
           for name in STANDARD CSQUIRE WSAVE WLOADER WMAIN; do
             test -s "datadir/$name.RUN"
           done
@@ -93,6 +94,8 @@ jobs:
           (O na configuração padrão de teclado do jogador 1).
 
           Extraia todos os arquivos para uma mesma pasta e execute soulfu.exe.
+          O jogo abre somente sua janela gráfica; os registros de diagnóstico
+          continuam disponíveis no arquivo LOGFILE.TXT.
           Não mova o executável para fora desta pasta: datafile.sdf e as DLLs
           precisam permanecer ao lado dele.
 

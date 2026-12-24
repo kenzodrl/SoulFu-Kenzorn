@@ -10,11 +10,13 @@ DEP = $(wildcard source/*.c source/*.h)
 SYSROOT = /tmp/mingw64-sysroot
 LDLIBS = -L$(SYSROOT)/lib -lSDL2 -lSDL2_net -l:libjpeg.a -l:libvorbis.a -l:libogg.a -lopengl32
 FLAGS = -DDEVTOOL -I$(SYSROOT)/include
+# Player builds open only the SDL game window; diagnostic probes retain a console.
+WINDOW_SUBSYSTEM = $(if $(filter soulfu.exe,$(notdir $(TARGET))),-mwindows,-mconsole)
 
 all: $(TARGET) data
 
 $(TARGET): $(DEP) resource.res
-	$(CC) $(FLAGS) -o $@ -Isource $(SRC) resource.res $(LDLIBS)
+	$(CC) $(FLAGS) $(WINDOW_SUBSYSTEM) -o $@ -Isource $(SRC) resource.res $(LDLIBS)
 
 resource.res: resource.rc
 	$(WINDRES) resource.rc -O coff -o $@
