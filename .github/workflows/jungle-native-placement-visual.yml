@@ -1,0 +1,47 @@
+name: Jungle native object placement visual proof
+on:
+  push:
+    branches: ['preview/jungle-native-placement']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-props:
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [varied-a, varied-b, varied-c, varied-special]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-placement-build --renderer-only
+      - name: Exact previous meshes, objects, authored count and deterministic placement
+        if: matrix.batch == 'varied-a'
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-native-placement.py ../jungle-placement-build/source-tree/datafile.sdf
+          PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../jungle-placement-build/source-tree/datafile.sdf
+      - name: Native object and chest visuals
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../jungle-placement-build/source-tree/sfpreview)"
+          PYTHONPATH=tools/asset-pipeline python qa/town/render-jungle-native-placement.py jungle-props-results "$BATCH" ../jungle-placement-build/source-tree/datafile.sdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jungle-props-${{ matrix.batch }}
+          path: |
+            jungle-props-results/**/*.png
+            jungle-props-results/**/*.state
+            jungle-props-results/**/*.json
+          retention-days: 30
