@@ -98,6 +98,25 @@ def create_grove(r,srf):
             if j==0:floor(s,[a,b,c],3)
             else:floor(s,[a,b,c,d],3)
             terrain.append((j,i,s))
+    # Exact planar triangle support oracle used only for visual placement, before any architecture.
+    gt=[];gs=[]
+    for s in (0,1,2,3,11,21):
+        for tri in B.t[s]:
+            gt.append([[c/256 for c in B.v[v]] for v,u in tri]);gs.append(s)
+    gt=np.array(gt,float);gs=np.array(gs,int);ga=gt[:,0];gu=gt[:,1,:2]-ga[:,:2];gv=gt[:,2,:2]-ga[:,:2];gd=gu[:,0]*gv[:,1]-gu[:,1]*gv[:,0]
+    def ground(x,y):
+        e=np.array([x,y])-ga[:,:2]
+        with np.errstate(invalid="ignore",divide="ignore"):
+            b=(e[:,0]*gv[:,1]-e[:,1]*gv[:,0])/gd;c=(gu[:,0]*e[:,1]-gu[:,1]*e[:,0])/gd
+        ok=(b>=-1e-7)&(c>=-1e-7)&(b+c<=1.0000001)&(abs(gd)>1e-8)
+        ix=np.flatnonzero(ok)
+        if not len(ix):return None
+        k=ix[0];return float(ga[k,2]+b[k]*(gt[k,1,2]-ga[k,2])+c[k]*(gt[k,2,2]-ga[k,2])),int(gs[k])
+    def grass_clear(x,y,radius):
+        for a in [None]+[i*math.tau/16 for i in range(16)]:
+            h=ground(x if a is None else x+radius*math.cos(a),y if a is None else y+radius*math.sin(a))
+            if h is None or h[1] not in (0,3) or h[0]<-.10:return False
+        return True
     # only central submerged polygon water, water surface = room water level
     water=r.water['level']
     for j in (6,7):
@@ -124,11 +143,13 @@ def create_grove(r,srf):
         disk(9,d,(x,y,z+h+.15),2)
     def tree(x,y,z,height,spread,seed,roots=True):
         rr=random.Random(seed);n=10;radius=height*.105
+        if abs(x)+abs(y)>.1 and not grass_clear(x,y,radius*2.83):return
+        at=ground(x,y);z=at[0]-.06 if at is not None else z
         a=ring(x,y,z,radius*1.52,radius*1.4,n,.1,.15);b=ring(x+.20,y-.1,z+height*.22,radius*.79,radius*.88,n,.1,.11);c=ring(x-.35,y+.2,z+height*.65,radius*.60,radius*.63,n,.1,.10);d=ring(x+.3,y+.1,z+height,radius*.31,radius*.30,n,.1,.1)
         for ll,uu in [(a,b),(b,c),(c,d)]:shell(4,ll,uu,1,2)
         if roots:
           for k in range(5):
-            an=k*math.tau/5+rr.uniform(-.2,.2);p=(x+math.cos(an)*radius*2.8,y+math.sin(an)*radius*2.7,z+.025);m=(x+math.cos(an)*radius*.9,y+math.sin(an)*radius*.9,z+radius*.8)
+            an=k*math.tau/5+rr.uniform(-.2,.2);px=x+math.cos(an)*radius*2.8;py=y+math.sin(an)*radius*2.7;hit=ground(px,py);p=(px,py,hit[0]+.025 if hit else z+.025);m=(x+math.cos(an)*radius*.9,y+math.sin(an)*radius*.9,z+radius*.8)
             rod(15,m,p,radius*.53,.18,6)
         for k in range(5):
             an=k*math.tau/5+rr.uniform(-.25,.25);xx=x+math.cos(an)*spread*.65;yy=y+math.sin(an)*spread*.65;zz=z+height*.72+rr.uniform(-.8,.8)
@@ -145,10 +166,14 @@ def create_grove(r,srf):
     # layered stylized blossoms / ferns: small broad patches outside circulation and no grass overlap.
     def fern(x,y,z,sc=1,seed=0):
         rr=random.Random(seed);n=6
+        if not grass_clear(x,y,sc*.96):return
+        z=ground(x,y)[0]-.015
         for k in range(n):
             a=k*math.tau/n+rr.random()*.2;d=np.array([math.cos(a),math.sin(a),0]);v=np.array([-d[1],d[0],0]);p=np.array([x,y,z]);l=p+d*.9*sc;mid=p+d*.48*sc+np.array([0,0,.60*sc]);q(26,[tuple(p),tuple(mid+v*.19*sc),tuple(l+np.array([0,0,.22*sc])),tuple(mid-v*.19*sc)],double=True)
     def flowers(x,y,z,sc=1,seed=0):
         rr=random.Random(seed)
+        if not grass_clear(x,y,sc*.76):return
+        z=ground(x,y)[0]-.015
         for i in range(5):
             xx=x+rr.uniform(-.5,.5)*sc;yy=y+rr.uniform(-.5,.5)*sc;h=rr.uniform(.24,.55)*sc
             rod(29,(xx,yy,z),(xx+.04,yy,z+h),.035*sc,.025*sc,4)
@@ -303,7 +328,7 @@ def create_grove(r,srf):
         if min(abs(i-k) for k in [0,18,36,54,72])<4:continue
         a=theta(i);rr=41.8+(i%3)*.7;x=math.cos(a)*rr;y=math.sin(a)*rr*.92
         tree(x,y,.83,8.5+(i%4)*.6,3.9+(i%3)*.4,100+i)
-    for x,y,h,w in [(-36,-10,9,4.2),(-33,-3,12,4.5),(-37,20,10,4.5),(35,-12,10,4.7),(37,19,9,4.9),(14,33,10,4.5),(-5,38,11,4),(-18,35,10,4.5),(-14,-31,8,4.3)]:
+    for x,y,h,w in [(-37,-11,9,4.2),(-30,-11,12,4.5),(-37,20,10,4.5),(35,-12,10,4.7),(37,19,9,4.9),(14,33,10,4.5),(-11,37,11,4),(-18,35,10,4.5),(-14,-31,8,4.3)]:
         # keep left shore natural; trees on grass only
         tree(x,y,.28,h,w,int(abs(x*17+y*23)))
     for i in range(56):
@@ -315,7 +340,7 @@ def create_grove(r,srf):
     # flowering grove understory and distinct natural herb beds, away from central axis.
     for i,(x,y) in enumerate([(-11,-17),(-14,-19),(-15,-21),(12,-18),(15,-18),(12,-25),(13,-27),(31,-8),(35,-8),(36,0),(-36,0),(-39,5),(36,8),(35,25),(-34,25),(14,39),(-17,39)]):
         fern(x,y,.32,1.35,i+200);flowers(x+.7,y+.2,.32,1.25,i+400)
-        boulder(x-.65,y+.50,.19,.55,.40,.35,18)
+        if grass_clear(x-.65,y+.50,.60):boulder(x-.65,y+.50,ground(x-.65,y+.50)[0]-.04,.55,.40,.35,18)
     # Clusters around pond land edge, not in the paths or submerged.
     for x,y in [(-34,-14),(-36,-12),(-35,-25),(-25,-35),(-22,-36),(-12,-34),(-13,-24)]:
         fern(x,y,.30,1.25,int(abs(x+y)));flowers(x+.8,y,.25,1.0,int(abs(x-y)))
