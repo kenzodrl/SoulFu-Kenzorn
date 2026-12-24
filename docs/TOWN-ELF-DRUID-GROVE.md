@@ -1,11 +1,9 @@
-# Willowheart Grove — Elf and Druid city visual study
+# Willowheart Canopy: visual successor to the independent Elf/Druid study
 
-This is an entirely new, independent native SRF. The world/campaign table and all existing maps, class mechanics, inventory and saves remain unchanged. Doors, archery targets, standing stones and lights are decorative. No active shops, stock, characters, missions or playable distribution are included. The name is provisional.
+A new architectural design on an isolated branch, not a campaign or playable release.
 
-The floor is made as a connected, radial woodland clearing with an entrance aligned on the southern approach, an open stone ring surrounding an ancient living tree, six layered organic wood and masonry volumes (forest supplies west/east and a northern gathering hall), a raised supported timber gallery flanking the hall, a crescent ritual stone circle, water basin, native-style bark, leaf and wood materials, crystal geometry, rooted perimeter trees and decorative flora. Native water uses the SRF water slot and real room level. No immutable/shared texture is modified.
-
-The room authoring source is `qa/town/elf-druid-grove-design.py`. The independent `ELF*` JPG maps are room-specific authoring assets, color-derived from existing SoulFu/Kenzorn materials; `ELFGLASS` and `ELFDOOR` are hand-built small texture designs. Only referenced textures are published here. Renderer-only workflow checks exact native room bytes then captures its native game-engine images. Gameplay checks and integration intentionally deferred.
-
-The standalone native renderer explicitly selects the outdoor town view for ELFTWN0 only, because no campaign map entry exists. The gallery now lands at the raised stone-supported sanctuary threshold; distinct leaf-vault roof silhouettes, real raised tree platform, timber covered annex connections and native top-water triangles are present.
-
-Ground placement samples actual quantized terrain triangles before planting; peripheral trees are omitted if the full root envelope touches a path, unsupported land or water. Fern and flower footprints require grass/moss, and root endpoints follow the actual slope.
+* Seven bespoke lofted leaf buildings with curved longitudinal ridge and changing widths/heights, distinct steep gable orientation and carved pointed facade windows; guild and herbalist are integrated with living trees, the northern sanctuary is a raised carved stone complex with a taller nave and two connected wings.
+* Ancient central tree is an individual sculpted trunk and asymmetrical forked crown, not a repeated forest tree. Root/fern planting samples real quantized floor triangles; residents and stock not implemented.
+* Larger irregular perimeter terrain, living forest berms, several distinct tree growth habits and varied layers; raised connected wood galleries and root observation courtyard supported above ground.
+* Real native water top surface with room-specific dark stone floor, scattered shore rocks and decorative leaves; no magic interactions. New darker teal underwater material is referenced by the room; shared existing textures and campaign links remain untouched.
+* Keep native motor rendering, use only actual independent SRF geometry and room-specific material files. Authoring file kept for future geometry editing. Workflow produces pictures only; no Windows, gameplay or saves. All room metadata for active monsters cleared; the visual room has no interactive objects.

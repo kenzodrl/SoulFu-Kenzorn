@@ -1,7 +1,7 @@
-name: Willowheart Grove native visuals only
+name: Willowheart Canopy native visuals only
 on:
   push:
-    branches: ['preview/town-elf-druid-grove']
+    branches: ['preview/town-elf-druid-canopy']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,12 +26,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../grove-build/source-tree/sfpreview)"
           mkdir -p grove-results
-          python tools/asset-pipeline/sfassets.py preview ELFTWN0 grove-results --source ../grove-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-78,62,0,1,5 --camera plan=0,-0.1,86,0,0.1,0 --camera arrival=0,-38,13,0,-4,5 --camera grove=12,-22,17,0,0,6 --camera archery=-7,-17,13,-24,6,6 --camera apothecary=8,-15,13,25,7,6 --camera hall=2,4,15,0,27,8 --camera pond=-9,-14,17,-28,-20,0 --camera sanctuary=9,-15,12,23,-23,2 --camera gallery=18,-4,15,0,17,6 > grove-results/details.json
+          python tools/asset-pipeline/sfassets.py preview ELFTWN0 grove-results --source ../grove-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-93,75,0,1,7 --camera plan=0,-0.1,98,0,0.1,0 --camera arrival=0,-43,16,0,-3,7 --camera grove=12,-24,19,0,0,8 --camera archery=-10,-14,16,-26,7,8 --camera apothecary=11,-14,16,28,7,8 --camera hall=1,7,15,0,27,11 --camera pond=-9,-14,17,-28,-20,0 --camera sanctuary=9,-15,12,23,-23,2 --camera gallery=18,3,16,0,21,8 > grove-results/details.json
       - name: Archive prints only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: willowheart-grove-native
+          name: willowheart-canopy-native
           path: |
             grove-results/*.png
             grove-results/*.state
