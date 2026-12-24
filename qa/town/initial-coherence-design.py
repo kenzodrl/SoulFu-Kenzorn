@@ -141,6 +141,17 @@ def polish(room,srf):
             B.quad(25,[G(16.,24.,-3.0),G(-16.,24.,-3.0),
                        G(-16.,24.,0.0),G(16.,24.,0.0)],
                    [(0.,-.3),(3.2,-.3),(3.2,0.),(0.,0.)],double=True)
+            # Retaining foundation apron in front of far castle wall:
+            # the exposed low grass between the vault deck and facade
+            # was also visible. Dress both wings in the same masonry,
+            # below the actual elevated route and outside its width.
+            for l,r in ((-16.,-6.12),(6.12,16.)):
+                B.quad(25,[G(l,12.,.25),G(r,12.,.25),
+                           G(r,24.,.25),G(l,24.,.25)],
+                           [(0,0),(1,0),(1,1.2),(0,1.2)],double=True)
+                B.quad(25,[G(l,12.,-1.5),G(r,12.,-1.5),
+                           G(r,12.,.25),G(l,12.,.25)],
+                           [(0,-.175),(1,-.175),(1,0),(0,0)],double=True)
         if gate==3:
             # The existing decorative arena portcullis at outward 7.8
             # has visible sky slits beside its jambs. Fill only sides
