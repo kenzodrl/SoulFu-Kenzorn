@@ -91,6 +91,11 @@ def cases(room,bs,name,entry=None):
         e=np.asarray(vals[:3]);t=np.asarray(vals[3:])
         h=[k for k,b in enumerate(bs)if any(hit(e,t,q)for q in b)]
         result.append(("gate",e,t,h))
+    if name=="ELFTWN0":
+        for label,vals in (("gate-north", (13,40,17,13,52,11)),("gate-north-offset",(17,43,16,13,52,10.5))):
+            e=np.asarray(vals[:3],float);t=np.asarray(vals[3:],float)
+            h=[k for k,b in enumerate(bs)if any(hit(e,t,q)for q in b)]
+            result.append((label,e,t,h))
     return result
 
 def main():
@@ -123,7 +128,7 @@ def main():
                 assert 0<hidden<total and changed>.001,(name,label,hidden,total,changed)
             elif label=="clear":
                 assert hidden==0 and changed<.002,(name,label,hidden,changed)
-            elif label=="gate":
+            elif label.startswith("gate"):
                 assert hidden==len(h),(name,label,hidden,len(h))
                 if not h:assert changed<.002,(name,label,hidden,changed)
             report.append(dict(room=name,view=label,tree_groups=total,hidden=hidden,changed_pixels=round(changed,6),expected_groups=len(h),eye=e.tolist(),target=t.tolist()))
