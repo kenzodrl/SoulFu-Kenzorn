@@ -156,7 +156,7 @@ def industrial_textures(assets_dir=None):
             "GNROOF.JPG":jpg(metal((53,60,64),roof=True)),
             "GNDECK.JPG":jpg(metal((70,70,69),deck=True)),
             "GNGLOW.JPG":jpg(glow),
-            "GNTOOLS.JPG":create_atlas(),"GNSIGNS.JPG":shop_signs(assets_dir),"GNDOOR.JPG":jpg(Image.new("RGB",(64,64),(3,3,3)))}
+            "GNTOOLS.JPG":create_atlas(),"GNSIGNS.JPG":shop_signs(assets_dir),"GNDOOR.JPG":jpg(Image.new("RGB",(64,64),(3,3,3))),"GNPAINT.JPG":jpg(Image.new("RGB",(64,64),(239,238,232)))}
 
 
 def shop_signs(assets_dir=None, supplied=None):
@@ -298,7 +298,7 @@ def make_layout(room,srf):
     room.groups=[[] for _ in before.groups]
     B=Builder(room)
     mats={0:("GNROCK",5),1:("GNROCK",35),2:("GNROCK",35),3:("GNROCK",35),
-          4:("GNROCK",0),5:("GNROCK",0),6:("GNDOOR",2),
+          4:("GNROCK",0),5:("GNPAINT",35),6:("GNDOOR",2),
           7:("GNSIGNS",98),8:("GNSTONE",0),9:("GNSTONE",2),
           10:("GNIRON",0),11:("GNIRON",2),12:("GNFLOOR",5),
           13:("GNROOF",2),15:("GNDECK",5),16:("GNSTONE",0),
@@ -1068,16 +1068,16 @@ def make_layout(room,srf):
         ya=y0+(y1-y0)*i/12;yb=y0+(y1-y0)*(i+1)/12
         for j in range(2):
             xa=line_x+j*line_w/2;xb=line_x+(j+1)*line_w/2
-            B.quad(14 if (i+j)%2==0 else 6,[(xa,ya,.327),(xb,ya,.327),(xb,yb,.327),(xa,yb,.327)],double=True)
+            B.quad(5 if (i+j)%2==0 else 6,[(xa,ya,.327),(xb,ya,.327),(xb,yb,.327),(xa,yb,.327)],double=True)
     # Individual painted grid boxes behind the line; two lanes/two rows.
     for x,y in grid:
         G=frame_at(x,y,1,0,.325)
         for xa,xb in ((-3.25,-3.01),(3.01,3.25)):
-            rect(G,xa,-3.75,xb,3.75,0,14)
-        rect(G,-3.25,-3.75,3.25,-3.51,0,14)
+            rect(G,xa,-3.75,xb,3.75,0,5)
+        rect(G,-3.25,-3.75,3.25,-3.51,0,5)
         # Clear forward corners, leaving a wide uninterrupted launch gap.
         for xa,xb in ((-3.25,-1.6),(1.6,3.25)):
-            rect(G,xa,3.51,xb,3.75,0,14)
+            rect(G,xa,3.51,xb,3.75,0,5)
         assert x+3.75<line_x
         for yy in (y-3.25,y+3.25):
             for xx in (x-3.75,x+3.75):
