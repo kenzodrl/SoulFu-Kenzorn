@@ -19,7 +19,9 @@ jobs:
           python-version: '3.12'
       - name: Prepare native game build
         working-directory: tools/asset-pipeline
-        run: bash setup.sh engine
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
       - name: Build canonical source and test driver
         run: python tools/asset-pipeline/native/build.py ../minimap-build
       - name: Validate compiled data
