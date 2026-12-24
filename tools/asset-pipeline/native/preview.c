@@ -534,6 +534,189 @@ static void sf_scene_hazard_stage(float x,float y,int phase) {
     }
 }
 
+
+/* QA-only real shared local-party trap visibility checks. No authored SRF or
+ * stock trap behavior is changed here; exact native events and visibility
+ * render-pass selection are observed. */
+static unsigned char *sf_hidden_party[2],*sf_hidden_trap=NULL;
+static float sf_hidden_far[2][2],sf_hidden_near[2];
+static void sf_hidden_local_slots(unsigned char *a,unsigned char *b) {
+    for(unsigned k=0;k<MAX_LOCAL_PLAYER;k++){local_player_character[k]=65535;player_device_type[k]=0;}
+    if(a){local_player_character[0]=sf_hazard_index(a);player_device_type[0]=PLAYER_DEVICE_KEYBOARD;}
+    if(b){local_player_character[1]=sf_hazard_index(b);player_device_type[1]=PLAYER_DEVICE_KEYBOARD;}
+}
+static void sf_hidden_class(unsigned char *c,unsigned klass,int scanner) {
+    c[204]=klass;c[73]=50;c[88]=50;c[94]=scanner?8:0;c[95]=scanner?8:0;
+    c[78]=TEAM_GOOD;c[80]=c[82]=50;
+    kz_tame_put16(c+106,65535);kz_tame_put16(c+164,65535);
+    fast_run_script(main_character_script_start[sf_hazard_index(c)],FAST_FUNCTION_MODELSETUP,c);
+}
+static void sf_hidden_event(unsigned char *c) {
+    c[67]=EVENT_TIMER;
+    fast_run_script(main_character_script_start[sf_hazard_index(c)],FAST_FUNCTION_EVENT,c);
+}
+static void sf_hidden_expect(unsigned char *c,unsigned alpha,int state,const char *reason){
+    unsigned i=sf_hazard_index(c);
+    if(c[79]!=alpha || (c[240]&3)!=state)sf_fail("forest visibility/state mismatch",reason);
+    character_draw_all_prime();
+    if(alpha==0 && character_draw_on_pass[i]!=255)sf_fail("hidden trap submitted visible geometry",reason);
+    if(alpha!=0 && character_draw_on_pass[i]==255)sf_fail("revealed trap not rendered",reason);
+}
+static void sf_hidden_particle_event(unsigned char *p,unsigned char *run){
+    p[67]=EVENT_TIMER;fast_run_script(run,FAST_FUNCTION_EVENT,p);
+}
+static void sf_hidden_test(const char *path){
+    FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    sf_hidden_local_slots(NULL,NULL);
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+    int found=0;
+    for(int y=-36;y<=36&&!found;y+=3)for(int x=-36;x<=36&&!found;x+=3){
+        float h=room_heightmap_height(roombuffer,(float)x,(float)y);
+        if(h<room_water_level+.3f||h>25.f||h< -20.f)continue;
+        int pass=1;
+        for(int dy=-2;dy<=2&&pass;dy++)for(int dx=-1;dx<=9;dx++)
+            if(fabsf(room_heightmap_height(roombuffer,(float)x+dx,(float)y+dy)-h)>.40f){pass=0;break;}
+        if(pass){sf_hazard_origin_x=x;sf_hazard_origin_y=y;found=1;}
+    }
+    if(!found)sf_fail("flat native room stretch not found","hidden trap fixture");
+    unsigned char *p1=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,8,0);
+    unsigned char *p2=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,9,1);
+    sf_hidden_class(p1,0,0);sf_hidden_class(p2,0,0);
+    sf_hazard_pose(p1,8,0);sf_hazard_pose(p2,9,1);
+    sf_hidden_local_slots(p1,p2);
+    unsigned char *stock_run=sf_find("PTRAP",SDF_FILE_IS_RUN);
+    for(int k=0;k<3;k++){
+        sf_hidden_class(p1,0,0);sf_hidden_class(p2,0,0);
+        sf_hazard_pose(p1,8,0);sf_hazard_pose(p2,9,1);
+        for(unsigned j=0;j<MAX_PARTICLE;j++)if(main_particle_on[j])obj_destroy(main_particle_data[j]);
+        unsigned char *trap=sf_hazard_actor("CELTRAP",TEAM_NEUTRAL,k*64,0,0);
+        sf_hidden_expect(trap,0,0,"spawn ordinary two-player party");
+        float *at=(float*)trap;
+        unsigned char *stock=obj_spawn(PARTICLE,at[0],at[1],at[2],stock_run,MAX_PARTICLE);
+        if(!stock)sf_fail("classic trap spawn failed","PTRAP");
+        stock[75]=1; // original arrow subtype (event visibility only, no arrow trigger)
+        if(stock[79]!=0)sf_fail("classic trap not hidden on spawn","PTRAP");
+        main_game_frame=(main_game_frame/24)*24+24;
+        unsigned oldpings=sf_hazard_particles("PEXCLAIM");
+        sf_hidden_event(trap);sf_hidden_particle_event(stock,stock_run);
+        sf_hidden_expect(trap,0,0,"ordinary local players no detector");
+        if(stock[79]!=0||sf_hazard_particles("PEXCLAIM")!=oldpings)sf_fail("ordinary party received trap reveal","PTRAP/CELTRAP");
+        // P2 class change to Hubbin; original and new share the party's reveal.
+        sf_hidden_class(p2,7,0);main_game_frame++;
+        for(int j=0;j<50;j++){sf_hidden_event(trap);sf_hidden_particle_event(stock,stock_run);}
+        sf_hidden_expect(trap,50,0,"P2 Hubbin shared reveal");
+        if(stock[79]!=50)sf_fail("stock Hubbin reveal changed","PTRAP");
+        sf_hidden_class(p2,0,0);
+        sf_hidden_event(trap);sf_hidden_expect(trap,0,0,"Hubbin removed from party");
+        for(int j=0;j<50;j++)sf_hidden_particle_event(stock,stock_run);
+        if(stock[79]!=0)sf_fail("classic reveal did not fade","PTRAP");
+        // Gnome without assembled Scanner: no ping; with hat: exact stock ping.
+        sf_hidden_class(p2,3,0);main_game_frame=(main_game_frame/24)*24+24;
+        oldpings=sf_hazard_particles("PEXCLAIM");
+        sf_hidden_event(trap);sf_hidden_particle_event(stock,stock_run);
+        if(sf_hazard_particles("PEXCLAIM")!=oldpings)sf_fail("Gnome without scanner exposed trap","PTRAP/CELTRAP");
+        sf_hidden_class(p2,3,1);
+        sf_hidden_event(trap);
+        if(sf_hazard_particles("PEXCLAIM")!=oldpings+1)sf_fail("assembled P2 Gnome scanner failed to mark thematic trap","CELTRAP");
+        sf_hidden_particle_event(stock,stock_run);
+        if(sf_hazard_particles("PEXCLAIM")!=oldpings+2)sf_fail("stock scanner reveal changed","PTRAP");
+        sf_hidden_expect(trap,0,0,"scanner icon only, model concealed until triggered");
+        sf_hazard_pose(p2,32,1);oldpings=sf_hazard_particles("PEXCLAIM");
+        sf_hidden_event(trap);sf_hidden_particle_event(stock,stock_run);
+        if(sf_hazard_particles("PEXCLAIM")!=oldpings)sf_fail("scanner revealed trap beyond stock range","PTRAP/CELTRAP");
+        obj_destroy(stock);
+        // No detector: normal proximity fires the original telegraph. The
+        // existing independent fixture verifies damage/poison/projectiles.
+        sf_hidden_class(p2,0,0);sf_hazard_pose(p2,9,1);sf_hazard_pose(p1,1,0);
+        sf_hazard_refresh(trap);sf_hidden_expect(trap,255,1,"ordinary proximity reveals warning");
+        if(kz_tame_u16(trap+52)!=36)sf_fail("warning timing altered","CELTRAP");
+        sf_hazard_pose(p1,8,0);sf_hazard_refresh(trap);sf_hidden_expect(trap,255,2,"active hazard visible");
+        for(int j=0;j<7&&(trap[240]&3)==2;j++)sf_hazard_refresh(trap);
+        sf_hidden_expect(trap,0,3,"cooldown hidden with no detector");
+        if(kz_tame_u16(trap+52)!=180)sf_fail("cooldown timing changed","CELTRAP");
+        sf_hazard_refresh(trap);sf_hidden_expect(trap,0,0,"re-armed hidden");
+        fprintf(out,"PASS subtype=%d ordinary P1+P2 hidden/no draw; P2 Hubbin alpha50 and stock PTRAP parity; P2 scanner equipped/near ping, ungeared and far denied; warning/active visible, 36f warning/180f cooldown, hidden re-arm\n",k);
+        obj_destroy(trap);
+    }
+    sf_hidden_local_slots(NULL,NULL);
+    obj_destroy(p1);obj_destroy(p2);
+    if(fclose(out))sf_fail("cannot write",path);
+}
+static void sf_hidden_scene(float x,float y,int phase){
+    if(phase==0){
+        unsigned char *run=sf_find("CELTRAP",SDF_FILE_IS_RUN);
+        sf_hidden_local_slots(NULL,NULL);sf_hidden_trap=NULL;
+        for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==run){
+            float *at=(float*)main_character_data[i];
+            if(fabsf(at[0]-x)<.2f&&fabsf(at[1]-y)<.2f){sf_hidden_trap=main_character_data[i];break;}
+        }
+        if(!sf_hidden_trap)sf_fail("placed thematic trap not found","foresthidden");
+        for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_data[i]!=sf_hidden_trap)obj_destroy(main_character_data[i]);
+        for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+        sf_hazard_origin_x=x;sf_hazard_origin_y=y;
+        float h=room_heightmap_height(roombuffer,x,y);int n=0;
+        for(int k=0;k<16&&n<2;k++){
+            float a=k*6.28318530718f/16.f,dx=8.5f*cosf(a),dy=8.5f*sinf(a);
+            if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-h)<1.25f){
+                sf_hidden_far[n][0]=dx;sf_hidden_far[n][1]=dy;n++;
+            }
+        }
+        if(n<2){
+            sf_hidden_far[0][0]=8.5f;sf_hidden_far[0][1]=0;
+            sf_hidden_far[1][0]=9.f;sf_hidden_far[1][1]=1.f;
+        }
+        int found=0;
+        for(int k=0;k<8&&!found;k++){
+            float a=k*6.28318530718f/8.f,dx=1.25f*cosf(a),dy=1.25f*sinf(a);
+            if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-h)<.4f){sf_hidden_near[0]=dx;sf_hidden_near[1]=dy;found=1;}
+        }
+        if(!found)sf_fail("no walkable near ground","foresthidden");
+        for(int k=0;k<2;k++){
+            sf_hidden_party[k]=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,sf_hidden_far[k][0],sf_hidden_far[k][1]);
+            sf_hidden_class(sf_hidden_party[k],0,0);
+            sf_hazard_pose(sf_hidden_party[k],sf_hidden_far[k][0],sf_hidden_far[k][1]);
+        }
+        sf_hidden_local_slots(sf_hidden_party[0],sf_hidden_party[1]);
+        sf_hidden_event(sf_hidden_trap);sf_hidden_expect(sf_hidden_trap,0,0,"placed ordinary hidden");
+        character_bone_frame_all();return;
+    }
+    if(!sf_hidden_trap||!sf_hidden_party[0]||!sf_hidden_party[1])sf_fail("missing scene","foresthidden");
+    if(phase==1){
+        sf_hidden_class(sf_hidden_party[1],7,0);
+        for(int j=0;j<50;j++)sf_hidden_event(sf_hidden_trap);
+        sf_hidden_expect(sf_hidden_trap,50,0,"placed Hubbin reveal");character_bone_frame_all();return;
+    }
+    if(phase==2){
+        sf_hidden_class(sf_hidden_party[1],3,1);
+        main_game_frame=(main_game_frame/24)*24+24;
+        unsigned n=sf_hazard_particles("PEXCLAIM");
+        sf_hidden_event(sf_hidden_trap);
+        sf_hidden_expect(sf_hidden_trap,0,0,"placed Scanner icon, hidden model");
+        if(sf_hazard_particles("PEXCLAIM")!=n+1)sf_fail("placed scanner ping absent","foresthidden");
+        character_bone_frame_all();return;
+    }
+    if(phase==3){
+        for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+        sf_hidden_class(sf_hidden_party[1],0,0);
+        sf_hazard_pose(sf_hidden_party[0],sf_hidden_near[0],sf_hidden_near[1]);
+        sf_hazard_refresh(sf_hidden_trap);sf_hidden_expect(sf_hidden_trap,255,1,"placed warning appears");
+        sf_tick(1);character_bone_frame_all();return;
+    }
+    if(phase==4){
+        sf_hazard_refresh(sf_hidden_trap);sf_hidden_expect(sf_hidden_trap,255,2,"placed active appears");
+        sf_tick(2);return;
+    }
+    if(phase==5){
+        for(int k=0;k<2;k++)sf_hazard_pose(sf_hidden_party[k],sf_hidden_far[k][0],sf_hidden_far[k][1]);
+        for(int j=0;j<7&&(sf_hidden_trap[240]&3)==2;j++)sf_hazard_refresh(sf_hidden_trap);
+        sf_hidden_expect(sf_hidden_trap,0,3,"placed hidden cooldown");
+        sf_hazard_refresh(sf_hidden_trap);sf_hidden_expect(sf_hidden_trap,0,0,"placed hidden rearmed");
+        for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+        character_bone_frame_all();sf_hidden_local_slots(NULL,NULL);return;
+    }
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -600,6 +783,10 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"foresthiddencheck %1023s",word[0])==1) {
+            sf_hidden_test(word[0]);
+        } else if(sscanf(line,"foresthidden %f %f %d",&yaw,&pitch,&a)==3) {
+            sf_hidden_scene(yaw,pitch,a);
         } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {
             sf_hazard_test(word[0]);
         } else if(sscanf(line,"foresttrapscene %f %f %d",&yaw,&pitch,&a)==3) {

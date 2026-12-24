@@ -1,0 +1,36 @@
+name: Hidden forest thematic trap native visibility
+on:
+  push:
+    branches: ['preview/jungle-hidden-themed-traps']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Compile native game and private renderer
+        run: python tools/asset-pipeline/native/build.py ../hidden-traps-build --renderer-only
+      - name: Real placed traps, two local players, Hubbin and Scanner detection, old trap regression
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-hidden-traps.py hidden-trap-results ../hidden-traps-build/source-tree/datafile.sdf ../hidden-traps-build/source-tree/sfpreview
+      - name: Archive native screenshots and evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-hidden-traps-native
+          path: |
+            hidden-trap-results/*.png
+            hidden-trap-results/*.txt
+          retention-days: 30
