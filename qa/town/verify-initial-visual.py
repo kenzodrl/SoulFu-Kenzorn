@@ -3,6 +3,7 @@ from sfpipe import sdf,srf
 from collections import Counter
 import hashlib,sys
 a=sdf.open_source(sys.argv[1])
+assert len([n for n in a.names() if n.startswith("KZ") and n.endswith(".JPG")])==47
 raw=a.read("TOWN000.SRF")
 assert hashlib.sha256(raw).hexdigest()=="fed60ce27c1d011470d136f7b739ca78f407ed3dcac9b7b9ce916fa66ba51bd9"
 r=srf.decode(raw,"TOWN000.SRF")
