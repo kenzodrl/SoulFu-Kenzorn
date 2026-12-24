@@ -153,20 +153,20 @@ class Creature:
                 if action==1:
                     bob=.025*math.sin(t)
                     if self.style=="rooted" and name=="body":bob=0.
-                    if name!="body":ang=.035*math.sin(t+phase)
+                    if name not in ("body","jaw"):ang=.035*math.sin(t+phase)
                 elif action==2:
-                    bob=.075*abs(math.sin(t)) if self.style!="rooted" else 0.
-                    ang=swing*math.sin(t+phase)
+                    bob=0.;ang=.48 if name=="jaw" else 0.
                 else:bob=0.
                 if name=="body" and self.style=="rooted":bob=0
                 b=a+rot(b-a,axis,ang)
                 a+=V((0,0,bob));b+=V((0,0,bob))
                 axisv=normal(b-a);ref=V((0,-1,0))
                 if abs(np.dot(axisv,ref))>.9:ref=V((0,0,1))
+                if name=="jaw":ref=rot((0,0,1),axis,ang)
                 f=normal(ref-axisv*np.dot(axisv,ref))
                 joints.extend([a,b]);fronts.append(np.rint(f*32767).astype(np.int16))
             return ddd.Frame(action,0,0,np.zeros(2,np.int16),np.asarray(fronts,np.int16),np.rint(np.asarray(joints)/UNIT).astype(np.int16),[(0,None)]*4)
-        frames=[frame(0,0)]+[frame(1,TAU*k/6)for k in range(6)]
+        frames=[frame(0,0)]+[frame(1,TAU*k/6)for k in range(6)]+[frame(2,0)]
         
         # Native character forward axis is +Y. Rotate the entire
         # mesh and rig by 180 degrees, preserving winding.
@@ -296,12 +296,12 @@ class Sovereign(Creature):
         # central philtrum and short mouth seam remain painted on the skin.
         g.polygon([(52,81),(56,79),(60,81),(58,87),(54,87)],fill=dark)
         g.line([(56,84),(56,95)],fill=dark,width=3)
-        g.line([(24,94),(39,97),(48,95),(56,94),(64,95),(73,97),(88,94)],fill=dark,width=3)
+        g.line([(42,95),(56,95),(70,95)],fill=(92,61,40),width=1)
         g.line([(42,103),(56,105),(70,103)],fill=(139,102,62),width=2)
         # Fine scar on only one brow, and two very small painted ivory tips.
         g.polygon([(77,19),(81,18),(78,30),(73,37),(71,36),(76,28)],fill=(99,66,38))
         g.line([(80,20),(77,30),(73,36)],fill=(225,154,81),width=1)
-        g.polygon([(36,96),(41,96),(39,101)],fill=cream);g.polygon([(71,96),(76,96),(73,101)],fill=cream)
+        
         P.paste(face,(144,0))
         # Legs, paws and tail get distinct painted bands/spot map; lower
         # swatches remain available for solid nose, ears, claws.
@@ -331,7 +331,7 @@ class Sovereign(Creature):
         im=Image.fromarray(rgb).quantize(colors=256,method=Image.Quantize.MEDIANCUT)
         out=io.BytesIO();im.save(out,"PCX");return out.getvalue()
 
-def sovereign(variant='B',headstyle='A'):
+def sovereign(variant='B',headstyle='A',wuff_dir=Path('datadir')):
     C=Sovereign("JSOVJAG",[(176,119,50),(71,49,32),(206,169,103),(225,199,149),
           (39,30,27),(231,184,79),(237,218,166),(129,85,41),(93,67,39),
           (233,215,173),(36,27,25),(111,77,44),(148,93,41),(211,177,121),
@@ -339,9 +339,9 @@ def sovereign(variant='B',headstyle='A'):
     r=C.root
     # Native units: enormous but still nimble big cat, 9.0 body+tail,
     # 4.1 high; deep chest, narrower abdominal waist, round muscular haunch.
-    prof=[(2.78,2.54,.13,.18),(2.48,2.60,.84,.78),(1.98,2.70,1.06,.92),(1.13,2.72,.96,.75),
-          (.24,2.68,.81,.66),(-.53,2.65,.96,.94),(-1.32,2.65,1.24,1.14),
-          (-1.96,2.66,1.23,1.06),(-2.44,2.68,.93,.84),(-2.83,2.70,.66,.65)]
+    prof=[(2.78,2.54,.13,.18),(2.48,2.70,.86,.82),(1.98,2.86,1.10,1.03),(1.13,2.73,.95,.76),
+          (.24,2.61,.80,.59),(-.53,2.68,1.00,.88),(-1.32,2.83,1.31,1.22),
+          (-1.96,2.80,1.27,1.11),(-2.44,2.70,.94,.84),(-2.83,2.70,.66,.65)]
     N=22;rows=[]
     for y,z,w,h in prof:rows.append([V((w*math.sin(TAU*j/N),y,z+h*math.cos(TAU*j/N)))for j in range(N)])
     C.face(rows[0],1,r,(0,2.25,2.22));C.face(rows[-1],0,r,(0,-2.67,2.7))
@@ -369,10 +369,7 @@ def sovereign(variant='B',headstyle='A'):
         ring=[]
         for j in range(R):
             t=TAU*j/R;side=math.sin(t);up=math.cos(t);x=w*side
-            if i>=len(hp)-2:
-                # Broad upper nasal plane and narrower lower tip, soft
-                # triangular Wuff-like nose, not a round button or moustache.
-                x*=.80+.20*max(0.,up)-.22*max(0.,-up)
+            if i>=len(hp)-2:x*=.95-.07*max(0.,-up)
             # Jaguar is a wide, heavily muscled cat, with distinct whisker
             # pads; upper cheeks/forehead sloping down into a short muzzle.
             if i in (3,4,5,6) and up<.40:
@@ -383,6 +380,11 @@ def sovereign(variant='B',headstyle='A'):
                 yy-=.10*math.exp(-((abs(side)-.72)/.34)**2)
             zz=z+h*up
             if i in (4,5,6) and up<-.30:zz-=.05*(1-abs(side))
+            # Upper muzzle and cranial shell end over an actual separate
+            # lower jaw piece, with a small real oral clearance.
+            if i>=3 and up<-.12:
+                bottom=2.37+.045*(i-3)
+                if zz<bottom:zz=bottom+.025*(up+1)
             if i in (2,3) and up>.25:
                 zz+=.055*math.exp(-((abs(side)-.55)/.30)**2)
             ring.append(V((x,yy,zz)))
@@ -391,19 +393,35 @@ def sovereign(variant='B',headstyle='A'):
         return ((200+q[0]/1.20*53)/256,(2+(3.69-q[2])/1.62*123)/256)
     def fur_uv(j,i):
         return ((12+(j/R)*121)/256,(30+i/(len(hp)-1)*87)/256)
-    C.face(H[0],0,head,(0,-2.55,2.75));C.face(H[-1][::-1],4,head,(0,hp[-2][0],2.66))
+    C.face(H[0],0,head,(0,-2.55,2.75));C.face(H[-1][::-1],3,head,(0,hp[-2][0],2.66))
     for i in range(len(H)-1):
         for j in range(R):
             k=(j+1)%R;ps=[H[i][j],H[i][k],H[i+1][k],H[i+1][j]]
             ce=(0,(hp[i][0]+hp[i+1][0])*.5,(hp[i][1]+hp[i+1][1])*.5)
-            if i==len(H)-2:
-                C.face(ps,4,head,ce)
-            elif i==len(H)-3 and math.cos(TAU*(j+.5)/R)>.86:
-                C.face(ps,4,head,ce)
+            if i>=3 and math.cos(TAU*(j+.5)/R)<-.70:
+                C.face(ps,10,head,ce)
+            elif i==len(H)-2:
+                C.face(ps,3,head,ce)
             elif i>=2:
                 C.face_uv(ps,[face_uv(p)for p in ps],head,ce)
             else:
                 C.face_uv(ps,[fur_uv(j,i),fur_uv(j+1,i),fur_uv(j+1,i+1),fur_uv(j,i+1)],head,ce)
+    # Genuine isolated native Wuff nose mesh: extract its seven original
+    # layer-1 vertices and ten triangles, retain connectivity, adapt
+    # width/depth/height to short feline snout with a dark matte finish.
+    wn=ddd.decode((wuff_dir/'WUFFNOSE.DDD').read_bytes(),'WUFFNOSE')
+    W=wn.shapes[0];nt=W.layers[1].tris[:,:,0];nids=sorted(set(int(i) for i in nt.ravel()))
+    assert len(nids)==7 and len(nt)==10
+    np0=W.verts[nids].astype(float)*wn.unit;lo=np0.min(0);hi=np0.max(0)
+    nose={}
+    for i,v in zip(nids,np0):
+        t=(v-lo)/(hi-lo)
+        nose[i]=V(((t[0]-.5)*.57,-3.66-t[1]*.25,2.55+t[2]*.21))
+    for k,coords in enumerate(nt):
+        C.tri([nose[int(i)] for i in coords],4,head,(0,-3.77,2.66),False,2 if k==0 else None)
+    # Two discreet actual upper fangs at the corners of the new oral seam.
+    for k in (-1,1):
+        C.spike((k*.47,-3.52,2.49),(k*.43,-3.55,2.37),.055,9,head,6)
     for k in (-1,1):
         # Modest rounded cat ears at the rear of the crown, not bear-like
         # huge circles. Native dark inset gives each real outer rim.
@@ -471,6 +489,41 @@ def sovereign(variant='B',headstyle='A'):
         u=M[2][j];v=M[3][j+1];w=M[3][j-1];t=-1.70+3.40*j/n
         tip=M[4][j]+V((.085*math.sin(t),.16,.075*max(0,math.cos(t))))
         C.tri([u,v,tip],7,r,(0,-2.4,2.7));C.tri([u,tip,w],12,r,(0,-2.4,2.7))
+    # Wuff's lower mandible, genuinely independent bone and mesh piece.
+    # Use original all-bone-9 triangles plus its shared hinge faces, adapting
+    # their original boning-frame positions into a jaguar's shorter, wider jaw.
+    wb=ddd.decode((wuff_dir/'WUFFBODY.DDD').read_bytes(),'WUFFBODY')
+    wa=ddd.decode((wuff_dir/'WUFFANIM.DDD').read_bytes(),'WUFFANIM')
+    B=wb.shapes[0];assert list(B.bone_joints[9])==[26,27]
+    jaw=C.bone("jaw",(0,-2.98,2.35),(0,-3.65,2.28),0,(1,0,0),0.)
+    jids={i for i,b in enumerate(B.binds) if int(b[0])==9 and int(b[1])==9}
+    jawfaces=[t for t in B.layers[0].tris[:,:,0] if any(int(i) in jids for i in t)]
+    assert len(jids)==16 and len(jawfaces)==24
+    J0=wb.frames[0].joints[26].astype(float)*wb.unit
+    J1=wb.frames[0].joints[27].astype(float)*wb.unit
+    assert len(wa.frames)>200 and tuple(wa.shapes[0].bone_joints[9])==(26,27)
+    ax=normal(J1-J0);perp=normal(np.cross(ax,V((1,0,0))))
+    if perp[1]<0:perp=-perp
+    P={}
+    for i in jids:
+        pt=B.verts[i].astype(float)*wb.unit;delta=pt-J0
+        u=float(np.dot(delta,ax));h=float(np.dot(delta,perp))
+        P[i]=V((pt[0]*1.56,-3.02-u*.85,2.26+h*.93))
+        if i>=125:P[i][2]=2.33+min(.135,max(0.,h)*.36)
+    # Original mixed-bound hinge vertices become proximal vertices of the
+    # new lower piece. They do not share any mesh indices with the upper head.
+    P.update({24:V((-.64,-2.95,2.34)),7:V((.64,-2.95,2.34)),
+      28:V((-.68,-3.13,2.38)),13:V((.68,-3.13,2.38)),
+      23:V((-.23,-3.29,2.39)),4:V((.23,-3.29,2.39))})
+    for t in jawfaces:
+        ids=[int(i)for i in t];assert all(i in P for i in ids)
+        center=(0,-3.30,2.27);col=10 if all(P[x][2]>.28+2 for x in ids) else 13
+        C.tri([P[x]for x in ids],col,jaw,center)
+    # Closed rear hinge seam of the separate piece, no invisible gap to the neck.
+    C.face([P[24],P[7],P[13],P[28]],13,jaw,(0,-3.16,2.28))
+    # Original Wuff tooth triangles independently attached to the jaw bone.
+    for t in B.layers[2].tris[:,:,0]:
+        if all(int(i) in jids for i in t):C.tri([P[int(i)] for i in t],9,jaw,(0,-3.41,2.24))
     # Increase boss scale ~16%, preserving posture and all bound joints.
     # Candidate B is more low-slung/stalking; same architecture, alternate
     # head/neck/limb proportions judged in game silhouettes before delivery.

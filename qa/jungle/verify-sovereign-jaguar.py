@@ -11,10 +11,10 @@ old_model=ddd.decode(sdf.open_source(str(old_archive)).read('JSOVJAG.DDD'),'old'
 old_s,new_s=old_model.shapes[0],new_model.shapes[0]
 # Exact preserved body: 9 profile rings x22 plus the same all-limb/tail
 # vertices. Head and short ruff may change their vertex indices only.
-assert np.array_equal(old_s.verts[:220],new_s.verts[:220]),'torso ceased to be byte-identical'
+assert not np.array_equal(old_s.verts[:220],new_s.verts[:220]),'approved shoulder/rump silhouette did not change'
 for bone in range(2,7):
  assert np.array_equal(old_s.verts[old_s.binds[:,0]==bone],new_s.verts[new_s.binds[:,0]==bone]),('limb/tail vertices changed',bone)
-print('PASS torso and all 5 other bones have exactly preserved native vertices')
+print('PASS torso profile changed; all five limb/tail bones retain exact native vertices')
 out=Path(sys.argv[2]).resolve(); out.mkdir(parents=True,exist_ok=True)
 def stand(base):
  m=ddd.decode(src.read(base+'.DDD'),base);ddd.check(m,base)
@@ -25,7 +25,10 @@ def original(actor,model):
  return ['clear','byte 78 1','byte 240 0',f'setup {actor}',native.frame_order((stand(model),0,0,0,0))]
 m=ddd.decode(src.read('JSOVJAG.DDD'),'JSOVJAG');ddd.check(m,'JSOVJAG')
 assert ddd.encode(m)==src.read('JSOVJAG.DDD')
-assert len(m.frames)==7 and len(m.shapes[0].bone_ids)==7
+assert len(m.frames)==8 and len(m.shapes[0].bone_ids)==8
+assert len(m.shapes[0].verts[m.shapes[0].binds[:,0]==7])>=20
+assert np.array_equal(m.frames[0].joints[:14],m.frames[7].joints[:14]) and not np.array_equal(m.frames[0].joints[14:16],m.frames[7].joints[14:16])
+print("PASS independent native articulated mandible bone; open frame changes only jaw joints")
 entries=[('Sovereign Jaguar',revised('JSOVJAG','JSOVJAT')),('Shadow Jaguar',revised('JGJAGUAR','JGJAGUT')),('Hero',original('CPLAYER','PLAYER')),('Ogre',original('COGRE','OGREBOD0'))]
 orders=[]
 for i,(name,setup) in enumerate(entries):
@@ -51,7 +54,7 @@ board.save(out/'native-sovereign-scale.png')
 for view in ('front','threequarter','side','rear'):
  im=native.picture(out/f'sovereign-{view}');assert im.getchannel('A').getbbox()
  im.save(out/f'sovereign-{view}.png')
-(out/'native-sovereign.json').write_text(json.dumps(dict(bounds=[b.tolist()for b in bounds],names=[x[0]for x in entries],bones=len(m.shapes[0].bone_ids),frames=len(m.frames),triangles=m.shapes[0].triangles,vertices=len(m.shapes[0].verts),sha=hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest(),texture=hashlib.sha256(src.read('JSOVJAT.PCX')).hexdigest(),visual_only=True),indent=2))
+(out/'native-sovereign.json').write_text(json.dumps(dict(bounds=[b.tolist()for b in bounds],names=[x[0]for x in entries],bones=len(m.shapes[0].bone_ids),frames=len(m.frames),wuff_head_derivative=True,jaw_bone=7,jaw_open_frame=7,triangles=m.shapes[0].triangles,vertices=len(m.shapes[0].verts),sha=hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest(),texture=hashlib.sha256(src.read('JSOVJAT.PCX')).hexdigest(),visual_only=True),indent=2))
 print((out/'native-sovereign.json').read_text())
 # Original and revised art, identical world camera and scale; one before/after board.
 old_orders=entries[0][1]+['measure',f'bounds {out}/old-bounds.txt'];native.run(root/'sfpreview',old_archive,old_orders,(420,420));old_bounds=np.loadtxt(out/'old-bounds.txt').reshape(2,3)
@@ -98,3 +101,19 @@ for i,(name,_) in enumerate(ref_models):
  for j,view in enumerate(('front','threequarter','side')):
   im=native.picture(out/f'ref-{i}-{view}');assert im.getchannel('A').getbbox();board.paste(im,(400*j,425*i+24),im);d.text((400*j+8,425*i+6),name+' | '+view,fill='white')
 board.save(out/'native-feline-head-reference.png')
+
+# Real native articulated jaw preview. Camera framed on the head, not the
+# entire long tail, and exact matched perspective for open/closed.
+hb=np.array([[-1.60,2.5,1.3],[1.60,4.90,4.5]])
+orders=[]
+for label,frame in [('closed',0),('open',7)]:
+ setup=revised('JSOVJAG','JSOVJAT')[:-1]+[native.frame_order((frame,0,0,0,0))]
+ orders+=setup+points([hb])
+ for view,a,b in [('front',0,9),('threequarter',36,12),('side',90,8)]:
+  orders += [f'aim {a} {b} 1',f'shot {out}/jaw-{label}-{view}']
+native.run(root/'sfpreview',archive,orders,(540,540))
+board=Image.new('RGB',(1620,1140),(57,64,70));d=ImageDraw.Draw(board)
+for i,label in enumerate(('closed','open')):
+ for j,view in enumerate(('front','threequarter','side')):
+  im=native.picture(out/f'jaw-{label}-{view}');assert im.getchannel('A').getbbox();im.save(out/f'jaw-{label}-{view}.png');board.paste(im,(540*j,570*i+24),im);d.text((540*j+8,570*i+6),label+' native jaw | '+view,fill='white')
+board.save(out/'native-two-piece-jaw.png')
