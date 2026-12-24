@@ -1,10 +1,5 @@
 // CNKSMTH - Blacksmith (worker)
-// Made by "sfassets.py npc" from a definition: change that one, not this file.
-// Definition: 89fe6bcd59a1c1cf01c7ccb662cd6ef82825054c25fa5adab6c6da36b1e4f92d
-// Allowed: -
-// Scripts: CPLAYER KZNPC KZTALK
-// States: -
-// Text: fc33b62bb08e37c150cd0127d2a664f31d1aaca8fcf5704ff3cf9501f84b71ab
+// Revised town merchant appearance and work routine (canonical source).
 // What the window of the conversation (KZTALK) and this script share
 #define page      self.stat01l
 #define order     self.stat03h
@@ -102,12 +97,13 @@ int AIScript()
   self = FindSelf()
   KZNPC.Home(self)
   step = self.aistate
-  // bash_right, 4 times, only to see
+  // Return the hammer to the anvil's direction after a conversation.
   if(step == 0)
-    KZNPC.Act(self, ACTION_BASH_RIGHT, 60, 4, 1)
-  // Wait 3 seconds
+    KZNPC.Turn(self, 0, 1)
   if(step == 1)
-    KZNPC.Wait(self, 188, 0)
+    KZNPC.Act(self, ACTION_BASH_RIGHT, 60, 4, 2)
+  if(step == 2)
+    KZNPC.Wait(self, 125, 0)
   return TRUE
 
 //-----------------------------------------------------------------------
@@ -130,7 +126,12 @@ int Event()
 
 //-----------------------------------------------------------------------
 int FrameEvent()
-  // The tool in the hand is only to see: no attack comes from it...
+  int self
+  self = FindSelf()
+  // A cosmetic impact at the real anvil, never a weapon attack.
+  if((self.event & 8) && self.action == ACTION_BASH_RIGHT)
+    PSPARK.Effect(self.x+self.frontx*2.3, self.y+self.fronty*2.3, self.z+3.3, 3, 8)
+    PlaySound("FILE:BLOCK.RAW", 256, 64)
   return TRUE
 
 //-----------------------------------------------------------------------

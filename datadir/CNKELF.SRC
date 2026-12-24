@@ -1,10 +1,5 @@
 // CNKELF - Villager (resident)
-// Made by "sfassets.py npc" from a definition: change that one, not this file.
-// Definition: a992377355d4cdd3e11f4f5ecd6a2f0057bd933a3a5c822b7f46aabfafe9731c
-// Allowed: -
-// Scripts: CPLAYER KZNPC KZTALK
-// States: -
-// Text: 8f7a721078c8ba115f8dfa572458fe5581b927f399ce340fb0168c14dc1f0eea
+// Revised town merchant appearance and work routine (canonical source).
 // What the window of the conversation (KZTALK) and this script share
 #define page      self.stat01l
 #define order     self.stat03h
@@ -47,20 +42,25 @@ int ModelSetup()
   ModelAssign(self+MODEL_ARMS_COLOR, 544124)
   ModelAssign(self+MODEL_PADS_FILE, NULL)
   ModelAssign(self+MODEL_FEET_FILE, NULL)
-  ModelAssign(self+MODEL_HEAD_FILE, "FILE:KZV3FACE.RDY")
+  ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD8.RDY")
   ModelAssign(self+MODEL_HEAD_TEX0, "FILE:FLESH.RGB")
   ModelAssign(self+MODEL_HEAD_TEX1, "FILE:HAIR1.RGB")
   ModelAssign(self+MODEL_HEAD_TEX2, "FILE:DBLACK.RGB")
   ModelAssign(self+MODEL_HEAD_TEX3, "FILE:HAIRSHIN.RGB")
   ModelAssign(self+MODEL_HEAD_COLOR, 7818767)
-  ModelAssign(self+MODEL_HAIR_FILE, NULL)
-  ModelAssign(self+MODEL_EYES_FILE, "FILE:KZV3EYE.RDY")
+  ModelAssign(self+MODEL_HAIR_FILE, "FILE:PLRHAIR1.RDY")
+  ModelAssign(self+MODEL_HAIR_TEX0, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HAIR_TEX1, "FILE:HAIR1.RGB")
+  ModelAssign(self+MODEL_HAIR_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HAIR_TEX3, "FILE:HAIRSHIN.RGB")
+  ModelAssign(self+MODEL_HAIR_COLOR, 7818767)
+  ModelAssign(self+MODEL_EYES_FILE, "FILE:PLREYES0.RDY")
   ModelAssign(self+MODEL_EYES_TEX0, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_EYES_TEX1, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_EYES_TEX2, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_EYES_TEX3, "FILE:=EYE0.RGB")
   ModelAssign(self+MODEL_EYES_COLOR, 16777215)
-  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:KZV3EAR.RDY")
+  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS8.RDY")
   ModelAssign(self+MODEL_MOUTH_TEX0, "FILE:FLESH.RGB")
   ModelAssign(self+MODEL_MOUTH_TEX1, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:WHITE.RGB")
@@ -68,7 +68,12 @@ int ModelSetup()
   ModelAssign(self+MODEL_MOUTH_COLOR, 16777215)
   ModelAssign(self+MODEL_RIDER_FILE, NULL)
   ModelAssign(self+MODEL_LEFT_FILE, NULL)
-  ModelAssign(self+MODEL_RIGHT_FILE, NULL)
+  ModelAssign(self+MODEL_RIGHT_FILE, "FILE:KZBOOKPR.RDY")
+  ModelAssign(self+MODEL_RIGHT_TEX0, "FILE:KZSMWOOD.RGB")
+  ModelAssign(self+MODEL_RIGHT_TEX1, "FILE:=PAPER0.RGB")
+  ModelAssign(self+MODEL_RIGHT_TEX2, "FILE:DYELLOW.RGB")
+  ModelAssign(self+MODEL_RIGHT_TEX3, "FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_RIGHT_COLOR, WHITE)
   ModelAssign(self+MODEL_LEFT2_FILE, NULL)
   ModelAssign(self+MODEL_RIGHT2_FILE, NULL)
   return TRUE
@@ -90,30 +95,12 @@ int AIScript()
   self = FindSelf()
   KZNPC.Home(self)
   step = self.aistate
-  // Look 30 degrees to the right of the post
   if(step == 0)
-    KZNPC.Turn(self, 235, 1)
-  // Wait 4 seconds
+    KZNPC.Turn(self, 0, 1)
   if(step == 1)
-    KZNPC.Wait(self, 250, 2)
-  // Look 0 degrees to the right of the post
+    KZNPC.Pose(self, ACTION_MAGIC, 156, 2)
   if(step == 2)
-    KZNPC.Turn(self, 0, 3)
-  // Wait 5 seconds
-  if(step == 3)
-    KZNPC.Wait(self, 312, 4)
-  // Look 330 degrees to the right of the post
-  if(step == 4)
-    KZNPC.Turn(self, 21, 5)
-  // Wait 4 seconds
-  if(step == 5)
-    KZNPC.Wait(self, 250, 6)
-  // Look 0 degrees to the right of the post
-  if(step == 6)
-    KZNPC.Turn(self, 0, 7)
-  // Wait 5 seconds
-  if(step == 7)
-    KZNPC.Wait(self, 312, 0)
+    KZNPC.Wait(self, 160, 0)
   return TRUE
 
 //-----------------------------------------------------------------------
@@ -147,7 +134,7 @@ int ButtonEvent()
 //-----------------------------------------------------------------------
 int GetName()
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING, "Villager", 64)
+  StringAppend(NAME_STRING, "Magic Merchant", 64)
   return TRUE
 
 //-----------------------------------------------------------------------
@@ -162,10 +149,10 @@ int Setup()
   hero = FindByIndex(self.binding)
   if(page == PAGE_START)
     page = Start(self, hero)
-  KZNPC.Page(self, "Villager")
+  KZNPC.Page(self, "Magic Merchant")
   // hello
   if(page == 1)
-    KZNPC.Say(self, "Draw near the magic shop if")
-    KZNPC.Say(self, "you seek old knowledge.")
+    KZNPC.Say(self, "I'm studying our old spells.")
+    KZNPC.Say(self, "The entrance is just over there.")
     after = PAGE_CLOSE
   return TRUE

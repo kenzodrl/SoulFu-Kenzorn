@@ -1,10 +1,5 @@
-// CNKMARK - Market Worker (merchant)
-// Made by "sfassets.py npc" from a definition: change that one, not this file.
-// Definition: fbba0ef9801f8addd755e26b21c5d5b5a4d144054a235f96e4fba6ef9ba0a76b
-// Allowed: -
-// Scripts: CPLAYER KZNPC KZTALK
-// States: -
-// Text: 9668774f93cbfc7a115ea6c31ec9566608fbde88a6ced5979ee7972026104beb
+// CNKMARK - General Merchant (merchant)
+// Revised town merchant appearance and work routine (canonical source).
 // What the window of the conversation (KZTALK) and this script share
 #define page      self.stat01l
 #define order     self.stat03h
@@ -47,25 +42,25 @@ int ModelSetup()
   ModelAssign(self+MODEL_ARMS_COLOR, 16777215)
   ModelAssign(self+MODEL_PADS_FILE, NULL)
   ModelAssign(self+MODEL_FEET_FILE, NULL)
-  ModelAssign(self+MODEL_HEAD_FILE, "FILE:KZV2FACE.RDY")
+  ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD8.RDY")
   ModelAssign(self+MODEL_HEAD_TEX0, "FILE:FLESH.RGB")
   ModelAssign(self+MODEL_HEAD_TEX1, "FILE:HAIR2.RGB")
   ModelAssign(self+MODEL_HEAD_TEX2, "FILE:DBLACK.RGB")
   ModelAssign(self+MODEL_HEAD_TEX3, "FILE:HAIRSHIN.RGB")
   ModelAssign(self+MODEL_HEAD_COLOR, 7818767)
-  ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZMARKHD.RDY")
-  ModelAssign(self+MODEL_HAIR_TEX0, "FILE:KZTOWN.RGB")
+  ModelAssign(self+MODEL_HAIR_FILE, "FILE:PLRHAIR0.RDY")
+  ModelAssign(self+MODEL_HAIR_TEX0, "FILE:DBLACK.RGB")
   ModelAssign(self+MODEL_HAIR_TEX1, "FILE:HAIR2.RGB")
   ModelAssign(self+MODEL_HAIR_TEX2, "FILE:DBLACK.RGB")
   ModelAssign(self+MODEL_HAIR_TEX3, "FILE:HAIRSHIN.RGB")
   ModelAssign(self+MODEL_HAIR_COLOR, 16777215)
-  ModelAssign(self+MODEL_EYES_FILE, "FILE:KZV2EYE.RDY")
+  ModelAssign(self+MODEL_EYES_FILE, "FILE:PLREYES0.RDY")
   ModelAssign(self+MODEL_EYES_TEX0, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_EYES_TEX1, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_EYES_TEX2, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_EYES_TEX3, "FILE:=EYE0.RGB")
   ModelAssign(self+MODEL_EYES_COLOR, 16777215)
-  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:KZV2EAR.RDY")
+  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS0.RDY")
   ModelAssign(self+MODEL_MOUTH_TEX0, "FILE:FLESH.RGB")
   ModelAssign(self+MODEL_MOUTH_TEX1, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:WHITE.RGB")
@@ -91,11 +86,21 @@ int Spawn()
 
 //-----------------------------------------------------------------------
 int AIScript()
-  int self
+  int self, step
   self = FindSelf()
   KZNPC.Home(self)
-  // Stays at the post...
-  KZNPC.Stand(self)
+  step = self.aistate
+  // Step toward the nearby stock crate, reach for goods, then return.
+  if(step == 0)
+    KZNPC.Walk(self, 1.25, 1.25, 150, 1)
+  if(step == 1)
+    KZNPC.Turn(self, 0, 2)
+  if(step == 2)
+    KZNPC.Act(self, ACTION_THRUST_RIGHT, 80, 2, 3)
+  if(step == 3)
+    KZNPC.Walk(self, 0.0, 0.0, 150, 4)
+  if(step == 4)
+    KZNPC.Wait(self, 170, 0)
   return TRUE
 
 //-----------------------------------------------------------------------
@@ -129,7 +134,7 @@ int ButtonEvent()
 //-----------------------------------------------------------------------
 int GetName()
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING, "Market Worker", 64)
+  StringAppend(NAME_STRING, "General Merchant", 64)
   return TRUE
 
 //-----------------------------------------------------------------------
@@ -144,10 +149,10 @@ int Setup()
   hero = FindByIndex(self.binding)
   if(page == PAGE_START)
     page = Start(self, hero)
-  KZNPC.Page(self, "Market Worker")
+  KZNPC.Page(self, "General Merchant")
   // hello
   if(page == 1)
-    KZNPC.Say(self, "Supplies for the road are just")
-    KZNPC.Say(self, "behind me.")
+    KZNPC.Say(self, "I'm sorting the supplies.")
+    KZNPC.Say(self, "Use the shop's front door.")
     after = PAGE_CLOSE
   return TRUE

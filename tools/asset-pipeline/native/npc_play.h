@@ -223,7 +223,7 @@ static int sf_npc_word(const char *word, const char *rest) {
         unsigned char *run=entry?sdf_index_get_data(entry):NULL;
         unsigned char *h=qa_nav_hero(p);
         for(int i=0;i<MAX_PARTICLE;i++) if(main_particle_on[i] && main_particle_script_start[i]==run && main_particle_data[i][75]==kind) {
-            float at[3]; memcpy(at,main_particle_data[i],12);if(kind!=14) at[2]-=8.3f; // recruitment is ground-level, others elevated
+            float at[3]; memcpy(at,main_particle_data[i],12);if(kind!=14 && map_current_room!=0) at[2]-=8.3f; // rebuilt town markers are ground-level
             memcpy(h,at,12);memcpy(h+12,at,8);memset(h+24,0,12);
             fprintf(qa_nav_log,"ACTUAL SHOP type=%d x=%.2f y=%.2f z=%.2f\n",kind,at[0],at[1],at[2]);found++;
         }

@@ -80,3 +80,36 @@ lakeswimcheck
 shot native-lake
 quit
 """)
+
+# Merchants actually do their jobs, separate from the front-door triggers.
+(out/"merchant-routines.txt").write_text(start+"""expect npcs:CNKSMTH = 1
+expect npcs:CNKMARK = 1
+expect npcs:CNKARMOR = 1
+expect npcs:CNKELF = 1
+expect npc:CNKSMTH+78 = 0
+expect npc:CNKMARK+78 = 0
+expect npc:CNKARMOR+78 = 0
+expect npc:CNKELF+78 = 0
+meet 0 CNKSMTH -70 0
+wait 14
+until npc:CNKSMTH+65 = 11
+shot smith-working
+pass real smith hammer animation at the work post
+until far:CNKMARK > 80
+meet 0 CNKMARK 0 0
+wait 30
+expect win:WSTATUS+23 = 0
+shot market-worker
+pass goods merchant moves and isn't the purchase trigger
+meet 0 CNKELF -70 0
+wait 10
+until npc:CNKELF+65 = 26
+shot magic-reader
+pass actual magic merchant work gesture
+meet 0 CNKARMOR -70 0
+wait 10
+until npc:CNKARMOR+65 = 18
+shot armorer-inspects
+pass armor merchant inspects a shield
+quit
+""")

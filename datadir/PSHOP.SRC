@@ -187,7 +187,10 @@ SetupShopInventory(int wstatus_data, int shop_type)
 
 
       if(shop_type == SHOP_TYPE_SQUIRE)
-        PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
+        if(MAPGEN.GetCurrentRoom() == 0)
+          ButtonSound()
+        else
+          PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
         shop_pet = TRUE
         StringClear(shop_pet_one_name)
         StringAppend(shop_pet_one_name, "Squire", 256)
@@ -200,7 +203,10 @@ SetupShopInventory(int wstatus_data, int shop_type)
 
 
       if(shop_type == SHOP_TYPE_PET)
-        PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
+        if(MAPGEN.GetCurrentRoom() == 0)
+          ButtonSound()
+        else
+          PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
         shop_pet = TRUE
         StringClear(shop_pet_one_name)
         StringAppend(shop_pet_one_name, "Kitten", 256)
@@ -235,13 +241,23 @@ SetupShopInventory(int wstatus_data, int shop_type)
       WSTATUS.JustifyVertical(wstatus_data, TRUE)
      
 //-----------------------------------------------------------------------
+// The rebuilt town has genuine front doors and service signs. Its six
+// ground-level markers only activate the shop near those entrances; rooms
+// elsewhere keep the original elevated shop and roof collision behavior.
+int TownDoorMarker(int kind)
+  if(MAPGEN.GetCurrentRoom() == 0)
+    if(kind < 4 || kind == SHOP_TYPE_SQUIRE || kind == SHOP_TYPE_PET)
+      return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
 int Event()
   int self, target, window_data
   float disx, disy, disz, distance, floorz
 
   self = FindSelf()
   // The indoor recruitment board is not a roof or a collision shop.
-  if(self.misc7 == SHOP_TYPE_SQUIRE)
+  if(self.misc7 == SHOP_TYPE_SQUIRE || TownDoorMarker(self.misc7))
     return FALSE
   if(self.event == EVENT_HIT_CHARACTER || self.event == EVENT_BLOCKED || self.event == EVENT_DEFLECTED)
     target = FindTarget()
@@ -294,6 +310,28 @@ int Refresh()
   int self, i, idx, actor, panel
   float dx, dy, dz
   self = FindSelf()
+  if(TownDoorMarker(self.misc7))
+    self.image = NULL
+    self.flags = 0
+    self.timer = 1
+    i = 0
+    while(i < 4)
+      idx = SystemGet(SYS_LOCALPLAYER, i, 0)
+      actor = FindByIndex(idx)
+      if(actor)
+        if(actor.hits)
+          dx = actor.x-self.x
+          dy = actor.y-self.y
+          dz = actor.z-self.z
+          if(dx*dx+dy*dy < 12.25 && dz > -1.0 && dz < 1.65)
+            panel = FindWindow(idx, "FILE:WSTATUS.RUN")
+            if(panel)
+              if(self.misc7 == SHOP_TYPE_SQUIRE)
+                FileWriteByte(panel, 69, 4)
+              else
+                SetupShopInventory(panel, self.misc7)
+      i++
+    return TRUE
   if(self.misc7 == SHOP_TYPE_SQUIRE)
     self.image = NULL
     self.flags = 0
@@ -327,6 +365,8 @@ int Spawn()
   self.length = 18.0
   self.width = 18.0
   self.flags = PART_SPIN_ON | PART_CHAR_COLLISION_ON
+  if(TownDoorMarker(self.misc7))
+    self.flags = 0
   self.timer = 1
 
   // Self.misc7 should be set on spawn to the type of shop...

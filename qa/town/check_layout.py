@@ -10,11 +10,11 @@ objects=[t for g in room.groups for t in g]
 counts=Counter(t.name for t in objects)
 for name,count in {'PSHOP.RUN':6,'CCRATE.RUN':6,'CBARREL.RUN':4,'CCHEST.RUN':1,'CNKMANL.RUN':1,'CNKMANC.RUN':1,'KZINTABL.DDD':2,'CROWBOAT.RUN':1}.items():
     assert counts[name]==count,(name,counts[name],count)
-residents={'CNKSMTH.RUN':(-49,-14),'CNKMARK.RUN':(-12,-43),'CNKFARM.RUN':(58,15),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-44,19.5),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39)}
+residents={'CNKSMTH.RUN':(-34.6,-22.7),'CNKMARK.RUN':(-15,-43),'CNKFARM.RUN':(58,15),'CNKGRDN.RUN':(53,55),'CNKGRDS.RUN':(52,-32),'CNKELF.RUN':(-46,21),'CNKELDR.RUN':(13,7),'CNKTRAV.RUN':(0,39),'CNKARMOR.RUN':(36,-32)}
 for name,(x,y) in residents.items():
     matches=[o for o in objects if o.name==name]
     assert len(matches)==1 and tuple(matches[0].place[:2])==(round(x*256),round(y*256)),(name,matches)
-print('PASS 8 anchored residents, 4 merchants, 2 recruitment points, original crates/barrels/chest, mannequins and boat')
+print('PASS 9 anchored residents, 4 merchants, 2 recruitment points, original crates/barrels/chest, mannequins and boat')
 parts,missing=roomworld.assemble(archive,room,'TOWN000.SRF')
 assert not missing,missing
 grid=roomworld.heightmap(room,parts)
@@ -32,3 +32,14 @@ for x,y in [(-7,42.35),(5.1,43),(-19.1,43),(-21,56.5),(7,56.5)]:
 for y,z in [(38.75,.30),(39.85,.60),(41.2,.90)]:
     assert abs(float(grid[round(y*4)+512,round(-7*4)+512])/409.6-z)<.16
 print('PASS native deep lake, dry open respawn plaza and connected walkable tavern deck/stairs')
+door_spots={0:(-8,-47,.24),1:(-52.05,-16,.37),2:(30,-32.5,.24),3:(-48,15,2.15),14:(5.1,38,0),15:(-19.1,38,0)}
+for kind,(x,y,z) in door_spots.items():
+    marker=[o for o in objects if o.name=='PSHOP.RUN' and o.detail&15==kind]
+    assert len(marker)==1 and marker[0].place==tuple(round(v*256) for v in (x,y,z)),(kind,marker)
+    row,col=round(y*4)+512,round(x*4)+512
+    assert abs(float(grid[row,col])/409.6-z)<.2,(kind,x,y,z,grid[row,col])
+for kind,merchant in ((0,'CNKMARK.RUN'),(1,'CNKSMTH.RUN'),(2,'CNKARMOR.RUN'),(3,'CNKELF.RUN')):
+    x,y,_=door_spots[kind];u,v=residents[merchant]
+    assert math.hypot(x-u,y-v)>3.5
+assert 'KZBOOKPR.DDD' in archive
+print('PASS four real front-door triggers, two front-facing inn signs, distinct merchant posts and book prop')

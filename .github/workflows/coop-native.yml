@@ -1,7 +1,7 @@
 name: Town preview Linux and native functional regression
 on:
   push:
-    branches: [city/consolidated-town, 'preview/minimap-*']
+    branches: [city/consolidated-town, 'preview/minimap-*', 'preview/town-*']
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     branches: [main]
@@ -71,13 +71,15 @@ jobs:
         run: |
           PYTHONPATH=tools/asset-pipeline python qa/town/check_layout.py ../minimap-build/source-tree/datafile.sdf
           PYTHONPATH=tools/asset-pipeline python qa/town/verify_doors.py ../minimap-build/source-tree/datafile.sdf
-      - name: Native functional tests of four shops, four recruits, veranda and swimming
-        if: ${{ env.KZ_NATIVE_FULL == 'true' }}
+      - name: Native functional tests of shops, recruitment and merchant routines
+        if: ${{ env.KZ_NATIVE_FULL == 'true' || startsWith(github.ref_name, 'preview/town-') }}
         run: |
           set -euo pipefail
           mkdir -p town-results/scripts
           python qa/town/make_shop_tests.py tools/asset-pipeline/native/play.txt town-results/scripts
-          for script in shop-0 shop-1 shop-2 shop-3 inn-14-0 inn-14-1 inn-15-0 inn-15-1 inn-walk town-public-space; do
+          scripts="shop-0 shop-1 shop-2 shop-3 inn-14-0 inn-14-1 inn-15-0 inn-15-1 merchant-routines"
+          if [[ "$KZ_NATIVE_FULL" == true ]]; then scripts="$scripts inn-walk town-public-space"; fi
+          for script in $scripts; do
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf "town-results/$script" "town-results/scripts/$script.txt"
           done
       - name: Render consolidated city (32 campaigns only for full regression)
