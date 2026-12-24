@@ -1,4 +1,4 @@
-name: Native revised jungle trio: proof and comparison
+name: Native revised jungle trio comparison
 on:
   push:
     branches: ['preview/jungle-three-soulfu-refined']
