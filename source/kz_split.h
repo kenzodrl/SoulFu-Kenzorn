@@ -523,7 +523,7 @@ static const unsigned char *kz_split_script(const char *name) {
 // Player whose view shows a window, or -1 for the whole screen. Bytes: 16 player, 37 reader plus one, 43 opened by the pad.
 static int kz_split_owner(int id) {
     const unsigned char *win=main_window_data[id], *script=main_window_script_start[id];
-    if(script==kz_split_script("WSTATUS")) return win[16]<MAX_LOCAL_PLAYER ? win[16] : -1;
+    if(script==kz_split_script("WSTATUS") || script==kz_split_script("KZTALK")) return win[16]<MAX_LOCAL_PLAYER ? win[16] : -1;
     if(script==kz_split_script("WBOOK")) return win[37] ? (win[37]-1)&(MAX_LOCAL_PLAYER-1) : -1;
     if(script!=kz_split_script("WHELPER")) return -1;
     if(win[43]) return win[16]&(MAX_LOCAL_PLAYER-1);

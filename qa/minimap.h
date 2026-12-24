@@ -51,6 +51,14 @@ static int qa_minimap_term(const char *t,int *value) {
 static int qa_minimap_command(const char *word,const char *rest) {
     int count=0;
     float at[2];
+    if(!strcmp(word,"actorface")) {
+        int p; unsigned int angle;
+        if(sscanf(rest,"%d %u",&p,&angle)!=2 || p<0 || p>=MAX_LOCAL_PLAYER || angle>65535) return 0;
+        unsigned short id=local_player_character[p], turn=(unsigned short)angle;
+        if(id>=MAX_CHARACTER || !main_character_on[id]) return 0;
+        memcpy(main_character_data[id]+56,&turn,sizeof turn);
+        return 1;
+    }
     if(!strcmp(word,"mapbutton")) {
         unsigned char *win=qa_minimap_find("WMESSAGE",&count);
         if(!win || count!=1) return 0;

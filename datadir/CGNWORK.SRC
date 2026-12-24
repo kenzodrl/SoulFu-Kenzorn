@@ -1,0 +1,515 @@
+// GNWORK - Inventors of the underground Gnome town.
+// Neutral NPCs; original PSHOP purchases and PRACE remain independent.
+#define who self.stat00w
+#define page self.stat01l
+#define after self.stat06l
+
+// The eleven existing room object numbers distinguish duplicate work roles.
+// The initial spawn is before the engine assigns that number, so the
+// role and inner/outer district select the same appearance as a fallback.
+int Face(int self, int head, int beard, int hair, int skin, int style, int tint)
+  // Native player head, ear and hair meshes on the unchanged small Gnome rig.
+  ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD1.RDY")
+  if(head == 0)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD0.RDY")
+  if(head == 3)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD3.RDY")
+  if(head == 5)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD5.RDY")
+  if(head == 8)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:PLRHEAD8.RDY")
+  ModelAssign(self+MODEL_HEAD_TEX0, skin)
+  ModelAssign(self+MODEL_HEAD_TEX1, hair)
+  ModelAssign(self+MODEL_HEAD_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX3, "FILE:HAIRSHIN.RGB")
+  ModelAssign(self+MODEL_HEAD_COLOR, tint)
+
+  ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS0.RDY")
+  if(beard == 1)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS1.RDY")
+  if(beard == 2)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS2.RDY")
+  if(beard == 3)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS3.RDY")
+  if(beard == 4)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS4.RDY")
+  if(beard == 5)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS5.RDY")
+  if(beard == 6)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS6.RDY")
+  if(beard == 9)
+    ModelAssign(self+MODEL_MOUTH_FILE, "FILE:PLREARS9.RDY")
+  ModelAssign(self+MODEL_MOUTH_TEX0, skin)
+  ModelAssign(self+MODEL_MOUTH_TEX1, hair)
+  ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_MOUTH_TEX3, "FILE:HAIRSHIN.RGB")
+  ModelAssign(self+MODEL_MOUTH_COLOR, tint)
+  if(beard == 0)
+    ModelAssign(self+MODEL_MOUTH_TEX1, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX3, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_COLOR, WHITE)
+  if(beard == 5 || beard == 6)
+    ModelAssign(self+MODEL_MOUTH_TEX1, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX2, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_MOUTH_TEX3, "FILE:=FACE0.RGB")
+
+  // Hatless residents keep their hair; bun, ponytail and side buns use the
+  // native secondary hair slot. Their colors match the face and eyebrows.
+  ModelAssign(self+MODEL_HAIR_FILE, NULL)
+  if(style)
+    if(style == 1)
+      ModelAssign(self+MODEL_HAIR_FILE, "FILE:PLRHAIR0.RDY")
+    if(style == 2)
+      ModelAssign(self+MODEL_HAIR_FILE, "FILE:PLRHAIR1.RDY")
+    if(style == 3)
+      ModelAssign(self+MODEL_HAIR_FILE, "FILE:PLRHAIR3.RDY")
+    ModelAssign(self+MODEL_HAIR_TEX0, "FILE:DBRONZE.RGB")
+    ModelAssign(self+MODEL_HAIR_TEX1, hair)
+    ModelAssign(self+MODEL_HAIR_TEX2, "FILE:DBLACK.RGB")
+    ModelAssign(self+MODEL_HAIR_TEX3, "FILE:HAIRSHIN.RGB")
+    ModelAssign(self+MODEL_HAIR_COLOR, tint)
+  return TRUE
+
+int Clothes(int self, int shirt, int fabric, int accent, int skin, int pants, int plump, int apron)
+  // Same native clothing UVs, textures and bones, with industrial colorways.
+  ModelAssign(self+MODEL_CHEST_FILE, "FILE:PLRTUNI0.RDY")
+  if(plump)
+    // Room-local rounded torso and wider waist. Same native skeleton,
+    // frame order and movement; arms are spaced to clear the fuller belly.
+    ModelAssign(self+MODEL_BASE_FILE, "FILE:GNPLUMP.RDY")
+    ModelAssign(self+MODEL_CHEST_FILE, "FILE:GNPTUNI.RDY")
+  ModelAssign(self+MODEL_CHEST_TEX0, fabric)
+  ModelAssign(self+MODEL_CHEST_TEX1, accent)
+  ModelAssign(self+MODEL_CHEST_TEX2, skin)
+  ModelAssign(self+MODEL_CHEST_TEX3, "FILE:SHADTUN0.RGB")
+  ModelAssign(self+MODEL_CHEST_COLOR, WHITE)
+  ModelAssign(self+MODEL_ARMS_FILE, "FILE:PLRARMS5.RDY")
+  ModelAssign(self+MODEL_ARMS_TEX0, skin)
+  ModelAssign(self+MODEL_ARMS_TEX1, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_ARMS_TEX2, fabric)
+  ModelAssign(self+MODEL_ARMS_TEX3, "FILE:=ARMOR.RGB")
+  ModelAssign(self+MODEL_ARMS_COLOR, WHITE)
+  if(shirt == 1)
+    ModelAssign(self+MODEL_CHEST_FILE, "FILE:PLRTUNI1.RDY")
+    ModelAssign(self+MODEL_CHEST_TEX1, skin)
+    ModelAssign(self+MODEL_CHEST_TEX2, "FILE:SHADTUN1.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX3, "FILE:=ARMOR.RGB")
+    ModelAssign(self+MODEL_ARMS_FILE, "FILE:PLRARMS0.RDY")
+    ModelAssign(self+MODEL_ARMS_TEX1, fabric)
+    ModelAssign(self+MODEL_ARMS_TEX2, accent)
+  if(shirt == 2)
+    ModelAssign(self+MODEL_CHEST_FILE, "FILE:PLRTUNI2.RDY")
+    ModelAssign(self+MODEL_CHEST_TEX1, skin)
+    ModelAssign(self+MODEL_CHEST_TEX2, "FILE:=ARMOR.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX3, "FILE:SHADTUN2.RGB")
+    ModelAssign(self+MODEL_ARMS_FILE, "FILE:PLRARMS6.RDY")
+    ModelAssign(self+MODEL_ARMS_TEX1, "FILE:=ARMOR.RGB")
+    ModelAssign(self+MODEL_ARMS_TEX2, "FILE:WHITE.RGB")
+    ModelAssign(self+MODEL_ARMS_TEX3, "FILE:WHITE.RGB")
+
+  ModelAssign(self+MODEL_LEGS_FILE, "FILE:PLRLEGS0.RDY")
+  if(plump)
+    ModelAssign(self+MODEL_LEGS_FILE, "FILE:GNPLEGS.RDY")
+  ModelAssign(self+MODEL_LEGS_TEX0, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_LEGS_TEX1, pants)
+  ModelAssign(self+MODEL_LEGS_TEX2, "FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_LEGS_TEX3, "FILE:SHADLEG0.RGB")
+  ModelAssign(self+MODEL_LEGS_COLOR, WHITE)
+  if(apron)
+    ModelAssign(self+MODEL_PADS_FILE, "FILE:KZAPRON.RDY")
+    ModelAssign(self+MODEL_PADS_TEX0, "FILE:KZAPRON.RGB")
+    ModelAssign(self+MODEL_PADS_COLOR, WHITE)
+  return TRUE
+
+int Helmet(int self, int hat, int rivets, int metal, int light)
+  if(hat == 0)
+    return TRUE
+  if(hat == 1)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZMAGNET.RDY")
+  if(hat == 2)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZDOWSER.RDY")
+  if(hat == 3)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZMONO.RDY")
+  if(hat == 4)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZSMITH.RDY")
+  if(hat == 5)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZGUARD.RDY")
+  if(hat == 6)
+    ModelAssign(self+MODEL_HAIR_FILE, "FILE:KZCROWN.RDY")
+  ModelAssign(self+MODEL_HAIR_TEX0, metal)
+  ModelAssign(self+MODEL_HAIR_TEX1, rivets)
+  ModelAssign(self+MODEL_HAIR_TEX2, "FILE:DBRONZE.RGB")
+  ModelAssign(self+MODEL_HAIR_TEX3, light)
+  ModelAssign(self+MODEL_HAIR_COLOR, WHITE)
+  return TRUE
+
+int ToolProp(int self, int tool)
+  // Purely cosmetic: no new item ids, skills, damages or AI actions.
+  if(tool == 1)
+    ModelAssign(self+MODEL_RIGHT_FILE, "FILE:HAMMER.RDY")
+    ModelAssign(self+MODEL_RIGHT_TEX0, "FILE:STEEL.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX1, "FILE:=HAMMER.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX2, "FILE:LITESWIP.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX3, "FILE:SHADSWRD.RGB")
+    ModelAssign(self+MODEL_RIGHT_COLOR, WHITE)
+  if(tool == 2)
+    ModelAssign(self+MODEL_RIGHT_FILE, "FILE:PICK.RDY")
+    ModelAssign(self+MODEL_RIGHT_TEX0, "FILE:STEEL.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX1, "FILE:=PICK.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX2, "FILE:LITESWIP.RGB")
+    ModelAssign(self+MODEL_RIGHT_TEX3, "FILE:STEEL.RGB")
+    ModelAssign(self+MODEL_RIGHT_COLOR, WHITE)
+  return TRUE
+
+int ModelSetup()
+  int self, role, look, id, skin, hair, tint, head, beard, style, hat, fabric, accent, pants, shirt, plump, apron, tool, rivets, metal, light
+  self = FindSelf()
+  role = FileReadByte(self, 223)
+  self.class = CLASS_GNOME
+  self.eqcol01 = (role<<4) | (2+role)
+  self.eqcol23 = 86
+  self.eqleft = ITEM_NONE
+  self.eqright = ITEM_NONE
+  self.eqhelm = ITEM_NONE
+  self.eqbody = ITEM_NONE
+  self.eqlegs = ITEM_NONE
+  if(role == 1)
+    self.eqright = ITEM_HAMMER
+  CPLAYER.ModelSetup()
+
+  // IDs are assigned by the native room loader after the Spawn callback.
+  // Set the fallback directly, then rebind to the exact assigned record.
+  role = FileReadByte(self, 223)
+  look = 0
+  if(role == 0)
+    look = 3
+  if(role == 1)
+    look = 4
+  if(role == 2)
+    look = 5
+  if(role == 3)
+    look = 6
+  if(role == 4)
+    look = 10
+  if(role == 6)
+    look = 1
+  if(role == 7)
+    look = 2
+  if(self.x*self.x + self.y*self.y > 3600.0)
+    if(role == 5)
+      look = 7
+    if(role == 6)
+      look = 8
+    if(role == 7)
+      look = 9
+  id = FileReadByte(self, 249)
+  if(id == 9)
+    look = 0
+  if(id == 10)
+    look = 1
+  if(id == 11)
+    look = 2
+  if(id == 12)
+    look = 3
+  if(id == 13)
+    look = 4
+  if(id == 14)
+    look = 5
+  if(id == 15)
+    look = 6
+  if(id == 16)
+    look = 7
+  if(id == 17)
+    look = 8
+  if(id == 18)
+    look = 9
+  if(id == 19)
+    look = 10
+  // Keep visual subtype distinct in native character state. The routine
+  // role in byte 223 is untouched; no spawn, equipment or AI ID is changed.
+  self.eqcol01 = (role << 4) | look
+
+  // Each of the eleven existing residents has a curated visual identity.
+  // All skin and hair color overrides are LOCAL to this resident script.
+  skin = "FILE:FLESH.RGB"
+  hair = "FILE:HAIR1.RGB"
+  tint = 11369558
+  head = 1
+  beard = 1
+  style = 0
+  hat = 0
+  fabric = "FILE:DCYAN.RGB"
+  accent = "FILE:DBRONZE.RGB"
+  pants = "FILE:DSTEEL.RGB"
+  shirt = 0
+  plump = FALSE
+  apron = FALSE
+  tool = 0
+  rivets = "FILE:GOLD.RGB"
+  metal = "FILE:DSTEEL.RGB"
+  light = "FILE:NCYAN.RGB"
+
+  // Upper gearwright: unmistakably round, chestnut hair and full beard.
+  if(look == 0)
+    plump = TRUE
+    tint = 10775363
+    hair = "FILE:HAIR0.RGB"
+    fabric = "FILE:CYAN.RGB"
+    accent = "FILE:DCYAN.RGB"
+  // Upper pipe fitter: dark complexion, copper mustache, magnet cap.
+  if(look == 1)
+    skin = "FILE:DFLESH.RGB"
+    tint = 10177853
+    beard = 3
+    hat = 1
+    fabric = "FILE:DRED.RGB"
+    accent = "FILE:DGOLD.RGB"
+    shirt = 1
+    light = "FILE:NYELLOW.RGB"
+  // Upper machinist: uncovered scruffy ginger hair, violet work shirt.
+  if(look == 2)
+    tint = 12868938
+    head = 3
+    beard = 5
+    hair = "FILE:HAIR2.RGB"
+    fabric = "FILE:DPURPLE.RGB"
+    accent = "FILE:DSTEEL.RGB"
+    shirt = 1
+  // Provisioner: braided side buns and golden-green utilitarian outfit.
+  if(look == 3)
+    skin = "FILE:TFLESH.RGB"
+    tint = 14721380
+    head = 8
+    beard = 0
+    style = 3
+    hair = "FILE:HAIR2.RGB"
+    fabric = "FILE:DGREEN.RGB"
+    accent = "FILE:DYELLOW.RGB"
+    pants = "FILE:DBRONZE.RGB"
+    shirt = 1
+  // Inventor: black slim mustache, bronze welding cap, native hammer/apron.
+  if(look == 4)
+    tint = 3940368
+    beard = 6
+    hat = 4
+    fabric = "FILE:DORANGE.RGB"
+    accent = "FILE:DBLUE.RGB"
+    pants = "FILE:DBRONZE.RGB"
+    apron = TRUE
+    light = "FILE:NYELLOW.RGB"
+  // Armorer: shorter-looking rounded belly, broad red beard, guard hat.
+  if(look == 5)
+    skin = "FILE:TFLESH.RGB"
+    tint = 13396540
+    plump = TRUE
+    beard = 1
+    hat = 5
+    fabric = "FILE:BLUE.RGB"
+    accent = "FILE:DBLUE.RGB"
+    light = "FILE:NBLUE.RGB"
+    metal = "FILE:STEEL.RGB"
+  // Artificer: long dark plum ponytail, deep blue-violet collar, no hat.
+  if(look == 6)
+    skin = "FILE:DFLESH.RGB"
+    tint = 6821504
+    head = 8
+    beard = 0
+    style = 2
+    fabric = "FILE:DPURPLE.RGB"
+    accent = "FILE:DSTEEL.RGB"
+    shirt = 1
+  // Outer gearwright: silver hair and sideburns, steel smith cap & tool.
+  if(look == 7)
+    tint = 14540253
+    beard = 9
+    hat = 4
+    fabric = "FILE:DGREEN.RGB"
+    accent = "FILE:DBRONZE.RGB"
+    apron = TRUE
+    tool = 1
+    rivets = "FILE:STEEL.RGB"
+    light = "FILE:NGREEN.RGB"
+  // Outer pipe fitter: bald crown, curly moustache, red-brown open vest.
+  if(look == 8)
+    skin = "FILE:TFLESH.RGB"
+    tint = 6243387
+    head = 0
+    beard = 4
+    shirt = 2
+    fabric = "FILE:DRED.RGB"
+    accent = "FILE:DBRONZE.RGB"
+    pants = "FILE:DGREEN.RGB"
+    tool = 2
+  // Outer machinist: white politician's whiskers and a copper crown rig.
+  if(look == 9)
+    skin = "FILE:DFLESH.RGB"
+    tint = 15921906
+    head = 1
+    beard = 2
+    hat = 6
+    fabric = "FILE:DYELLOW.RGB"
+    accent = "FILE:DSTEEL.RGB"
+    shirt = 1
+    rivets = "FILE:BRONZE.RGB"
+    light = "FILE:NGREEN.RGB"
+  // Pit mechanic: dark ginger sideburns, monocle rig and practical apron.
+  if(look == 10)
+    skin = "FILE:TFLESH.RGB"
+    tint = 9065245
+    head = 3
+    beard = 9
+    hat = 3
+    fabric = "FILE:DBLUE.RGB"
+    accent = "FILE:DBRONZE.RGB"
+    apron = TRUE
+    tool = 1
+    rivets = "FILE:STEEL.RGB"
+    light = "FILE:NCYAN.RGB"
+
+  Face(self, head, beard, hair, skin, style, tint)
+  Clothes(self, shirt, fabric, accent, skin, pants, plump, apron)
+  Helmet(self, hat, rivets, metal, light)
+  ToolProp(self, tool)
+  return TRUE
+
+int Spawn()
+  int self
+  self = FindSelf()
+  KZNPC.Setup(self)
+  self.boxsize = 0.65
+  self.height = 3.3
+  self.vspin = 768
+  ModelSetup()
+  return TRUE
+
+int AIScript()
+  int self, role, step
+  self = FindSelf()
+  role = FileReadByte(self, 223)
+  // First AI tick: the room has now assigned our persistent SRF record.
+  // Only appearance is refreshed; all original routine steps stay unchanged.
+  if(!self.aimode)
+    ModelSetup()
+  KZNPC.Home(self)
+  step = self.aistate
+  // Mechanics inspect their equipment, approach a bench and step aside.
+  // Others walk a short circuit within the assigned district.  Every
+  // segment is bounded by KZNPC.Walk and checks native floor height.
+  if(role == 1 || role == 4 || role == 5)
+    if(step == 0)
+      KZNPC.Walk(self, 0.40, 0.0, 20, 1)
+    if(step == 1)
+      KZNPC.Turn(self, 0, 2)
+    if(step == 2)
+      KZNPC.Wait(self, 80+RollDice(1, 60), 3)
+    if(step == 3)
+      KZNPC.Walk(self, 0.0, 1.05, 30, 4)
+    if(step == 4)
+      KZNPC.Turn(self, 224, 5)
+    if(step == 5)
+      KZNPC.Wait(self, 65+RollDice(1, 70), 6)
+    if(step == 6)
+      KZNPC.Walk(self, 0.0, 0.0, 30, 0)
+    return TRUE
+  if(step == 0)
+    KZNPC.Walk(self, 0.0, 1.7, 40, 1)
+  if(step == 1)
+    KZNPC.Wait(self, 35+RollDice(1, 60), 2)
+  if(step == 2)
+    KZNPC.Walk(self, 0.60, -1.5, 45, 3)
+  if(step == 3)
+    KZNPC.Turn(self, 64, 4)
+  if(step == 4)
+    KZNPC.Wait(self, 45+RollDice(1, 65), 5)
+  if(step == 5)
+    KZNPC.Walk(self, 0.0, 0.0, 40, 6)
+  if(step == 6)
+    KZNPC.Turn(self, 0, 7)
+  if(step == 7)
+    KZNPC.Wait(self, 30+RollDice(1, 80), 0)
+  return TRUE
+
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 1
+  KZNPC.Keep(self)
+  KZNPC.Watch(self, 0, 10)
+  return TRUE
+
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_DAMAGED)
+    KZNPC.Shrug(self)
+  return TRUE
+
+int ButtonEvent()
+  ButtonHandled()
+  return TRUE
+
+int GetName()
+  int self, role
+  self = FindSelf()
+  role = FileReadByte(self, 223)
+  StringClear(NAME_STRING)
+  if(role == 0)
+    StringAppend(NAME_STRING, "Provisioner", 64)
+  if(role == 1)
+    StringAppend(NAME_STRING, "Inventor", 64)
+  if(role == 2)
+    StringAppend(NAME_STRING, "Armorer", 64)
+  if(role == 3)
+    StringAppend(NAME_STRING, "Artificer", 64)
+  if(role == 4)
+    StringAppend(NAME_STRING, "Pit mechanic", 64)
+  if(role == 5)
+    StringAppend(NAME_STRING, "Gearwright", 64)
+  if(role == 6)
+    StringAppend(NAME_STRING, "Pipe fitter", 64)
+  if(role == 7)
+    StringAppend(NAME_STRING, "Machinist", 64)
+  return TRUE
+
+int Setup()
+  int self, actor, role
+  self = FindSelf()
+  actor = FindByIndex(who)
+  if(!actor)
+    return FALSE
+  role = FileReadByte(actor, 223)
+  if(role == 0)
+    KZNPC.Page(self, "Provisioner")
+    KZNPC.Say(self, "Stock up for the deep caves.")
+    KZNPC.Say(self, "Find the supplies sign in town.")
+  if(role == 1)
+    KZNPC.Page(self, "Inventor")
+    KZNPC.Say(self, "Springs, timber and a little")
+    KZNPC.Say(self, "ingenuity make fine inventions.")
+  if(role == 2)
+    KZNPC.Page(self, "Armorer")
+    KZNPC.Say(self, "Good armor bears a long")
+    KZNPC.Say(self, "journey through the caverns.")
+  if(role == 3)
+    KZNPC.Page(self, "Artificer")
+    KZNPC.Say(self, "Crystal light, clever gears.")
+    KZNPC.Say(self, "Both have their secrets.")
+  if(role == 4)
+    KZNPC.Page(self, "Pit mechanic")
+    KZNPC.Say(self, "Mind the water jump!")
+    KZNPC.Say(self, "Our karts are ready to race.")
+  if(role == 5)
+    KZNPC.Page(self, "Gearwright")
+    KZNPC.Say(self, "A good gear keeps the whole")
+    KZNPC.Say(self, "workshop moving.")
+  if(role == 6)
+    KZNPC.Page(self, "Pipe fitter")
+    KZNPC.Say(self, "The old pipes run between")
+    KZNPC.Say(self, "the workshops and terraces.")
+  if(role == 7)
+    KZNPC.Page(self, "Machinist")
+    KZNPC.Say(self, "Every building has its own")
+    KZNPC.Say(self, "little invention.")
+  after = 255
+  return TRUE

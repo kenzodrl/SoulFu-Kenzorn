@@ -1,0 +1,60 @@
+name: Three approved cities native visual only
+on:
+  push:
+    branches: ['preview/town-three-cities-consolidated']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../three-city-build --renderer-only
+      - name: Check all three exact native rooms in one compiled datafile
+        run: |
+          set -euo pipefail
+          export PYTHONPATH=tools/asset-pipeline
+          for script in verify-initial-visual verify-industrial-preview verify-dwarf-visual; do
+            python "qa/town/$script.py" ../three-city-build/source-tree/datafile.sdf
+          done
+      - name: Render the three actual approved cities with the same native datafile
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../three-city-build/source-tree/sfpreview)"
+          mkdir -p city-results
+          python tools/asset-pipeline/sfassets.py preview TOWN000 city-results --source ../three-city-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-175,94,0,5,6 --camera pier=-48,34,12,-48,49,1 > city-results/initial.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 city-results --source ../three-city-build/source-tree/datafile.sdf --ticks 16 --size 1152 --camera overview=125,90,95,0,0,8 --camera resident01=17.17,14.66,11.53,11.17,16.23,9.9 --camera resident06=-28,-16,6.2,-32.47,-22.61,4.62 > city-results/gnome.json
+          python tools/asset-pipeline/sfassets.py preview MINESTN0 city-results --source ../three-city-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-127,132,5,0,2 --camera railclose=4,-23,-5,11,-2,-10 > city-results/dwarf.json
+      - name: Verify native Gnome residents remained distinct
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          state=Path('city-results/CAVESTN0-game.state').read_text()
+          residents={int(number):int(subtype) for subtype,number in re.findall(r'character CGNWORK .* subtype (\d+) number (\d+)',state)}
+          assert set(residents)==set(range(9,20)),residents
+          assert [residents[n]&15 for n in range(9,20)]==list(range(11)),residents
+          assert [residents[n]>>4 for n in range(9,20)]==[5,6,7,0,1,2,3,5,6,7,4],residents
+          print('PASS three-room native Gnome appearance and role integrity',residents)
+          PY
+      - name: Archive native prints and state only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: three-approved-cities-native
+          path: |
+            city-results/*.png
+            city-results/*.state
+            city-results/*.json
+          retention-days: 30

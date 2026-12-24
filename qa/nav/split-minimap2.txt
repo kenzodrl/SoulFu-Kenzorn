@@ -20,8 +20,10 @@ wait 12
 expect split = 2
 expect map:centered = 1
 expect map:count = 1
-face 0 0
-face 1 16384
+face 0 16384
+actorface 0 0
+face 1 32768
+actorface 1 16384
 spot 0 -14 -6
 spot 1 14 -6
 wait 12
@@ -32,7 +34,17 @@ expect map:dir:1 = 16384
 expect map:position:0 = 1
 expect map:position:1 = 1
 shot minimap2-split
-pass real exit markers, exact hero positions and independent camera headings
+face 0 32768
+face 1 49152
+wait 8
+expect map:dir:0 = 0
+expect map:dir:1 = 16384
+actorface 0 49152
+wait 8
+expect map:dir:0 = 49152
+pass camera rotation leaves the actor arrows unchanged; actor turn rotates the arrow
+
+pass real exit markers, exact hero positions and independent character headings
 let camx map:camx
 let camy map:camy
 mouse 35 100
@@ -85,6 +97,7 @@ wait 10
 mark
 wait 12
 expect moved:0 > 5
+expect map:dir:0 = herow:0+56
 axis 0 1 0
 expect map:count = 1
 pass the map toggle in Game Menu persists during actual gameplay

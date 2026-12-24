@@ -24,6 +24,9 @@
 #define EXTERIOR_VERTEX             0
 #define EXTERIOR_TEX_VERTEX         1
 #define EXTERIOR_TRIANGLE           2
+#include "kz_room_neighbors.h"
+#include "kz_room_edge_hash.h"
+
 unsigned short global_num_vertex = 0;
 unsigned short global_num_tex_vertex = 0;
 unsigned short global_num_triangle = 0;
@@ -2343,6 +2346,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
 //timer_start();
+    const unsigned int load_started=SDL_GetTicks();
     // Remember the random number seed...
     old_seed = next_random;
 
@@ -2533,45 +2537,54 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
 
-    // Fill in the neighbor information for each triangle...
-    read = triangle_data;
-    repeat(i, global_num_triangle)
+    // Index vertex occurrences instead of comparing every triangle pair.
+    // Preserve the exact neighbor order and eight-neighbor cap of the old pass.
+    unsigned int adjacency_started = SDL_GetTicks();
+    if(!kz_room_fill_neighbors(triangle_data, global_num_triangle))
     {
-        vertex[0] = *((unsigned short*) (read+18));
-        vertex[1] = *((unsigned short*) (read+20));
-        vertex[2] = *((unsigned short*) (read+22));
-        repeat(j, i)
+        log_message("ERROR: Room adjacency scratch allocation failed; using legacy pass");
+        // Fill in the neighbor information for each triangle...
+        read = triangle_data;
+        repeat(i, global_num_triangle)
         {
-            match = 0;
-            repeat(m, 3)
+            vertex[0] = *((unsigned short*) (read+18));
+            vertex[1] = *((unsigned short*) (read+20));
+            vertex[2] = *((unsigned short*) (read+22));
+            repeat(j, i)
             {
-                if(*((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[0] || *((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[1] || *((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[2])
+                match = 0;
+                repeat(m, 3)
                 {
-                    match++;
+                    if(*((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[0] || *((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[1] || *((unsigned short*) (triangle_data+(j<<5)+18+(m<<1))) == vertex[2])
+                    {
+                        match++;
+                    }
+                }
+                if(match > 1)
+                {
+                    // Triangles are neighbors...
+                    // Record in the lower indexed, if possible...
+                    if(*((unsigned short*) (triangle_data+(j<<5))) < 8)
+                    {
+                        m = *((unsigned short*) (triangle_data+(j<<5)));
+                        *((unsigned short*) (triangle_data+(j<<5)+2+(m<<1))) = i;
+                        *((unsigned short*) (triangle_data+(j<<5))) += 1;
+                    }
+                    // Record in the current, if possible...
+                    if(*((unsigned short*) (triangle_data+(i<<5))) < 8)
+                    {
+                        m = *((unsigned short*) (triangle_data+(i<<5)));
+                        *((unsigned short*) (triangle_data+(i<<5)+2+(m<<1))) = j;
+                        *((unsigned short*) (triangle_data+(i<<5))) += 1;
+                    }
                 }
             }
-            if(match > 1)
-            {
-                // Triangles are neighbors...
-                // Record in the lower indexed, if possible...
-                if(*((unsigned short*) (triangle_data+(j<<5))) < 8)
-                {
-                    m = *((unsigned short*) (triangle_data+(j<<5)));
-                    *((unsigned short*) (triangle_data+(j<<5)+2+(m<<1))) = i;
-                    *((unsigned short*) (triangle_data+(j<<5))) += 1;
-                }
-                // Record in the current, if possible...
-                if(*((unsigned short*) (triangle_data+(i<<5))) < 8)
-                {
-                    m = *((unsigned short*) (triangle_data+(i<<5)));
-                    *((unsigned short*) (triangle_data+(i<<5)+2+(m<<1))) = j;
-                    *((unsigned short*) (triangle_data+(i<<5))) += 1;
-                }
-            }
+            read+=32;
         }
-        read+=32;
     }
-
+    if(global_num_triangle >= 10000)
+        log_message("INFO: Room adjacency: %u triangles in %u ms",
+                    (unsigned int)global_num_triangle, SDL_GetTicks()-adjacency_started);
 
 
     // Now let's find all of the vertex (and tex vertex) normals, by accumulating the normals
@@ -2700,19 +2713,25 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
     // Strip up the triangles using the old DDD stripper...  Strip info written into a
     // temporary buffer...
 //log_message("INFO:   Stripping up triangles using DDD Stripper...");
+    const unsigned int strips_started=SDL_GetTicks();
+    const int fast_room_strips=global_num_triangle>=10000;
     read = triangle_data;
     write = thirdbuffer;
+    if(fast_room_strips) ddd_prepare_room_strips(triangle_data,global_num_triangle);
     repeat(i, global_num_triangle)
     {
         while((*(read+31) & USED_PERMANENT) == 0)
         {
 //log_message("INFO:     Stripping triangle %d (vert %d, %d, %d) (tex %d, %d, %d)", i, *((unsigned short*) (read+18)), *((unsigned short*) (read+20)), *((unsigned short*) (read+22)), *((unsigned short*) (read+24)), *((unsigned short*) (read+26)), *((unsigned short*) (read+28)));
-            write = ddd_create_strip(triangle_data, write, i, global_num_triangle);
+            if(fast_room_strips) write=ddd_create_room_strip(triangle_data,write,i,global_num_triangle);
+            else write = ddd_create_strip(triangle_data, write, i, global_num_triangle);
         }
         read+=32;
     }
 
 
+    if(fast_room_strips) log_message("INFO: Room strips: %u triangles in %u ms",
+                                   (unsigned int)global_num_triangle,SDL_GetTicks()-strips_started);
     // The thirdbuffer *should* look something like this now...
     // 'F'      (unsigned char)     // Start of primitive (F for Fan, S for Strip) (Fans no longer supported)
     // 0        (unsigned char)     // Texture
@@ -2942,6 +2961,8 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
     *((unsigned short*) write) = 0;
     if(volumetric_shadows_on)
     {
+        const unsigned int edge_started=SDL_GetTicks();
+        kz_room_edge_entry *edge_table=fast_room_strips ? calloc(KZ_EDGE_SLOTS,sizeof *edge_table) : NULL;
         read = triangle_data;
         repeat(texture, (MAX_ROOM_TEXTURE-2))
         {
@@ -2963,14 +2984,23 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
                         // Does this texture get volumetric shadows?
                         if(!((texture_data + (texture<<3))[4] & (ROOM_TEXTURE_FLAG_NODRAW | ROOM_TEXTURE_FLAG_NOSHADOW)))
                         {
-                            room_edge_line_add(write, vertex[0], vertex[1], vertex[2]);
-                            room_edge_line_add(write, vertex[1], vertex[2], vertex[0]);
-                            room_edge_line_add(write, vertex[2], vertex[0], vertex[1]);
+                            if(edge_table) {
+                                kz_room_edge_add(edge_table,write,vertex[0],vertex[1],vertex[2]);
+                                kz_room_edge_add(edge_table,write,vertex[1],vertex[2],vertex[0]);
+                                kz_room_edge_add(edge_table,write,vertex[2],vertex[0],vertex[1]);
+                            } else {
+                                room_edge_line_add(write, vertex[0], vertex[1], vertex[2]);
+                                room_edge_line_add(write, vertex[1], vertex[2], vertex[0]);
+                                room_edge_line_add(write, vertex[2], vertex[0], vertex[1]);
+                            }
                         }
                     }
                 }
             }
         }
+        free(edge_table);
+        if(fast_room_strips) log_message("INFO: Room volumetric edges: %u in %u ms",
+                    (unsigned int)(*((unsigned short*)write)),SDL_GetTicks()-edge_started);
     }
     write+= ((*((unsigned short*) write)) * 8) + 2;  // Skip over the edge stuff...
 
@@ -3001,6 +3031,8 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
 //timer_end();
+    if(fast_room_strips) log_message("INFO: Large room total: %u ms (volumetric=%u)",
+                                   SDL_GetTicks()-load_started,(unsigned int)volumetric_shadows_on);
     return TRUE;
 }
 

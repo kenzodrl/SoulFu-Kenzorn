@@ -1,0 +1,17 @@
+// Room-local industrial chimney smoke. Purely visual, no gameplay or audio.
+int Spawn()
+  int self
+  self = FindSelf()
+  self.image = NULL
+  self.flags = 0
+  self.timer = 3
+  return TRUE
+
+int Refresh()
+  int self
+  self = FindSelf()
+  self.image = NULL
+  self.flags = 0
+  PSMOKE.Effect(self.x, self.y, self.z+0.18, 0.025, 0.012, 0.095, 1.48, 0.095, FALSE, 11053224, 76, 76)
+  self.timer = 13
+  return TRUE

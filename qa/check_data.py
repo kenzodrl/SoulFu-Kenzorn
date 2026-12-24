@@ -6,20 +6,20 @@ data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
 src = {p.stem for p in data.glob('*.SRC')}
 run = {p.stem for p in data.glob('*.RUN') if p.stat().st_size}
-assert src == run and len(run) == 276, (len(src), len(run), src ^ run)
+assert src == run and len(run) == 295, (len(src), len(run), src ^ run)
 assert {'KZBAG','KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB','KZDFIRE','KZDAIR','KZDBEARF','KZDSHIFT'} <= run
 assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX','=KPFRAME.PCX','=KPFOCUS.PCX','=KPWGLO.PCX','=KPBGLO.PCX'} <= {p.name for p in data.glob('*.PCX')}
 assert len(list(data.glob('*.SRF'))) == 146
 assert (data/'KZWILDBW.DDD').is_file() and (data/'KZWILD.PCX').is_file() and (data/'=IWILD.PCX').is_file()
 assert (data/'=ITAME.PCX').is_file()
-assert len(list(data.glob('*.DDD'))) == 289
-assert len(list(data.glob('KZ*.JPG'))) == 20
+assert len(list(data.glob('*.DDD'))) == 328
+assert len(list(data.glob('KZ*.JPG'))) == 47
 for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwrite?'),
                     ('CSQUIRE', 'STANDARD.KZJUMP'), ('STANDARD', 'KZJUMP'),
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 276 script pairs, 20 menu tiles, 146 rooms, 289 models')
+print(f'Kenzorn {version}: 295 script pairs, 47 Kenzorn JPGs, 146 rooms, 328 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -147,6 +147,22 @@ for tier,items in ((3,(30,32)),(4,(30,32)),(5,(31,4)),(6,(31,4))):
     assert all(x in loot[(tier-1)*32:tier*32-4] for x in items)
 
 
-# Exclude all experimental city content: exact pre-population room preserved.
-assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='7cf02aa5fcd90faa949f34b7db908d99c7b3e419d0aa7fb06fbf846baed96183'
-assert 'CVILLAGE' not in src and not (data/'KZAPRON.DDD').exists()
+# Exact experimentally approved town geometry; stable main remains separate.
+assert hashlib.sha256((data/'TOWN000.SRF').read_bytes()).hexdigest()=='e526a407e53975da434df51a394ef9b23c6fe3138dbc54ca34c84c08db4f89eb'
+for name in ('CNKGRDN','CNKSMTH','CNKMARK','CNKELF','CNKELDR','CNKFARM','CNKTRAV','CNKGRDS','CNKMANL','CNKMANC','CNKARMOR','KZTALK'):
+    assert name in src and name in run, name
+print('PASS exact refined town and compiled resident scripts')
+
+for name, sha in [('KZSMBONE.DDD','493b276679ba3d46dc18c28db43c0b594f1e69059f60fc37dc52b96d60d0c49c'),('KZRDBONE.DDD','86502120953932a6c9a361b6282e8478e84d73b972d27d2417b82820297fe806'),('KZBOOKPR.DDD','6fd0041dbf03a54ee378b6192bcd78a0d2a352cc8e1cef9e5ec9ef8e99e5cd47')]:
+    assert hashlib.sha256((data/name).read_bytes()).hexdigest()==sha, name
+
+# Integrated preview: all three exact approved SRF payloads, never a mixed layout.
+for name, sha in {
+    'CAVESTN0.SRF':'f0b5754633153eab5cdc18c079cad7a877637feac4372aa2aadb3cbb2494b8c9',
+    'MINESTN0.SRF':'7729798bdabbb360ea107b8f921813c26a865c8f0bf2d330c93f6fa4996d7b66',
+}.items():
+    assert hashlib.sha256((data/name).read_bytes()).hexdigest()==sha, name
+for name in ('CGNWORK', 'CGNARMR', 'PGNVENT', 'CDWFTOWN'):
+    assert name in src and name in run, name
+assert all((data/(model+'.DDD')).exists() for model in ('GNPLUMP','GNPTUNI','GNPLEGS'))
+print('PASS exact initial, Gnome and Dwarf town rooms and compiled resident scripts')

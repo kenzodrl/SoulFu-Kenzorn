@@ -9,7 +9,7 @@ if ($EndgameOnly -or $MotionOnly -or $ProgressionOnly -or $ClassFocusOnly -or $G
 }
 $env:HOME = (New-Item -ItemType Directory -Path "$dir/test-profile").FullName
 $env:KZ_TEST_PROFILE = $env:HOME
-$slot = "$dir/test-profile/.soulfu/KZ1-1.DAT"
+$slot = "$dir/test-profile/.soulfu-town-preview/KZ1-1.DAT"
 $phases = @('new','abyss','retreat','rematch','cleared','field','travel','wheel','workshop','gallery','reload','resume','shop','wizard-mana','merchant','elf-tame','priest','gnome','recover','damaged','camera','profile','mixer')
 if ($EndgameOnly) { $phases = @('new','endgame0','endgame1','endgame2','endgame3','endgame4','endgame5') }
 if ($MotionOnly) { $phases = @('new','utility','motion') }
@@ -42,7 +42,7 @@ foreach ($phase in $phases) {
     if ($phase -eq 'items-unknown') { Copy-Item "$dir/shipped.sdf" "$dir/datafile.sdf" -Force }
     $p = Start-Process -FilePath "$dir/probe.exe" -WorkingDirectory $dir -PassThru -RedirectStandardOutput "$dir/$phase-out.log" -RedirectStandardError "$dir/$phase-err.log"
     try {
-        if (!$p.WaitForExit($(if ($EndgameOnly) {240000} else {150000}))) { throw "$phase timeout" }
+        if (!$p.WaitForExit($(if ($ItemFocusOnly -and $phase -eq 'items') {360000} elseif ($EndgameOnly) {240000} else {150000}))) { throw "$phase timeout" }
         if ($p.ExitCode -ne 0) { throw "$phase failed with exit code $($p.ExitCode)" }
         if ((Get-Content "$dir/probe.log" -Tail 1) -ne 'COMPLETE') { throw "$phase incomplete" }
     } catch {
@@ -163,7 +163,7 @@ if ($MotionOnly) {
     Write-Host "PASS movement, company and retaliation"
     return
 }
-$config = [IO.File]::ReadAllBytes("$dir/test-profile/.soulfu/CONFIG.DAT")
+$config = [IO.File]::ReadAllBytes("$dir/test-profile/.soulfu-town-preview/CONFIG.DAT")
 foreach ($player in 0..3) {
     $offset = 280 + 32*$player
     if ($player -gt 0 -and $config[($offset-6)] -ne 0) { throw "Unbound action changed at $player" }

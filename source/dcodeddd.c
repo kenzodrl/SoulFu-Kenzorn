@@ -554,7 +554,17 @@ void remove_cartoon_lines(unsigned short* cartoon_data)
 #define USED_PERMANENT 1
 
 //-----------------------------------------------------------------------------------------------
-unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_data, unsigned short main_triangle, unsigned short num_triangle)
+// Single-threaded room compilation scratch. Used only by the large-room
+// path; ordinary model decoding stays on the original implementation.
+static unsigned short ddd_room_temp[65536];
+static void ddd_prepare_room_strips(unsigned char *data, unsigned short count)
+{
+    // Original 16-byte scan also masks byte 15 of the first ceil(N/2)
+    // records. No strip operation writes byte 15, so this is idempotent.
+    for (unsigned int t=0;t<((unsigned int)count+1)/2;t++)
+        data[(t<<5)+15] &= USED_PERMANENT;
+}
+static unsigned char* ddd_create_strip_impl(unsigned char* helper_data, unsigned char* new_data, unsigned short main_triangle, unsigned short num_triangle, int fast_room)
 {
     // <ZZ> This function adds a strip for the strip_fan_geometry function...  Returns next primitive
     //      position...  Checks all 3 directions for largest strip possible, and uses that one...
@@ -576,6 +586,7 @@ unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_d
     unsigned char looking_for_neighbor;
     unsigned short num_found_vertex;
     unsigned short order, second;
+    unsigned int temp_count=0;  // unique set of currently temporary-marked triangles
 
     texture = *(helper_data+30+(main_triangle<<5));
     new_data_start = new_data;
@@ -593,12 +604,24 @@ unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_d
 #endif
 
 
-        // Clear out all temporary used flags
-        temp_data = helper_data;
-        repeat(j, num_triangle)
-        {
-            *(temp_data+15) &= USED_PERMANENT;
-            temp_data+=16;
+        // Preserve the old 16-byte stride exactly for legacy strip selection:
+        // it clears flag byte 31 only in the first floor(N/2) records.
+        // The idempotent byte-15 mask was already applied once by the room.
+        if (fast_room) {
+            unsigned int keep=0;
+            for (unsigned int t=0;t<temp_count;t++) {
+                unsigned short ix=ddd_room_temp[t];
+                if (ix < num_triangle/2) helper_data[(ix<<5)+31] &= USED_PERMANENT;
+                else ddd_room_temp[keep++]=ix;
+            }
+            temp_count=keep;
+        } else {
+            temp_data = helper_data;
+            repeat(j, num_triangle)
+            {
+                *(temp_data+15) &= USED_PERMANENT;
+                temp_data+=16;
+            }
         }
 
 
@@ -615,6 +638,8 @@ unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_d
 #ifdef VERBOSE_COMPILE
     log_message("INFO:       Added triangle %d (main)", main_triangle);
 #endif
+        if (fast_room && !(helper_data[(main_triangle<<5)+31]&USED_TEMPORARY))
+            ddd_room_temp[temp_count++]=main_triangle;
         *(helper_data+(main_triangle<<5)+31) |= USED_TEMPORARY;
         num_found_triangle[i] = 1;
 
@@ -687,6 +712,7 @@ unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_d
     log_message("INFO:       Added triangle %d (forward)", look_triangle);
 #endif
                 num_found_triangle[i]++;
+                if (fast_room) ddd_room_temp[temp_count++]=look_triangle;
                 *(helper_data+(look_triangle<<5)+31) = USED_TEMPORARY;
 
 
@@ -796,6 +822,7 @@ unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_d
     log_message("INFO:       Added triangle %d (backward)", look_triangle);
 #endif
                 num_found_triangle[i]++;
+                if (fast_room) ddd_room_temp[temp_count++]=look_triangle;
                 *(helper_data+(look_triangle<<5)+31) = USED_TEMPORARY;
 
 
@@ -853,12 +880,18 @@ unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_d
     }
 
 
-    // Clear out all temporary used flags
-    temp_data = helper_data;
-    repeat(j, num_triangle)
-    {
-        *(temp_data+31) &= USED_PERMANENT;
-        temp_data+=32;
+    // The legacy final sweep clears every record; only touched flags can
+    // differ from permanent flags, so the sparse pass is byte-equivalent.
+    if (fast_room) {
+        for (unsigned int t=0;t<temp_count;t++)
+            helper_data[(ddd_room_temp[t]<<5)+31] &= USED_PERMANENT;
+    } else {
+        temp_data = helper_data;
+        repeat(j, num_triangle)
+        {
+            *(temp_data+31) &= USED_PERMANENT;
+            temp_data+=32;
+        }
     }
     *(helper_data+(main_triangle<<5)+31) = USED_PERMANENT;
 
@@ -1011,6 +1044,15 @@ unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_d
 
     *new_data = 0;  // To prevent a random 'S' from bein' there...  Can cause trouble...
     return new_data;
+}
+
+unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_data, unsigned short main_triangle, unsigned short num_triangle)
+{
+    return ddd_create_strip_impl(helper_data,new_data,main_triangle,num_triangle,0);
+}
+static unsigned char* ddd_create_room_strip(unsigned char* helper_data, unsigned char* new_data, unsigned short main_triangle, unsigned short num_triangle)
+{
+    return ddd_create_strip_impl(helper_data,new_data,main_triangle,num_triangle,1);
 }
 
 //-----------------------------------------------------------------------------------------------
