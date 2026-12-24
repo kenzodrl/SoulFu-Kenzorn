@@ -760,7 +760,7 @@ def varied_rock(fetch,ground=False):
     # SoulFu rock, fractured rubble and gravel. Each source retains
     # its own characteristic large contours; only monochrome strata
     # are harmonized. No arbitrary multicolored procedural noise.
-    N=1024
+    N=512
     v,u=np.mgrid[0:N,0:N].astype(np.float64)/N
     tau=2*np.pi
     def wave(a,b,p=0):return np.sin(tau*(a*u+b*v)+p)

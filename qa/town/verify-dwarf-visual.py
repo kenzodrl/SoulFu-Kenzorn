@@ -40,8 +40,8 @@ for p in r.verts[np.unique(r.tris[13][:,:,0])]/256.:
     assert inside(p[:2]) or (ring(outer,p[:2]) and not ring(molten,p[:2])),p
 textures['DWFCUT.JPG']='611aed2983b2ca56e075261de349618f12badcee9ad72c91bb50bb625fd3ba30'
 textures['DWFSCULP.JPG']='f7cf9c5b4fd775e6eb0a0eb289adbee643e6f5637f5b5bf8122a2d6c9dadfecd'
-textures['DWFROCK.JPG']='06dcf15031c9e6fde2358ce46ab78dad91d3f4b4c40997a62325bbdb6982df7a'
-textures['DWFGRND.JPG']='798c62966a4668a60a83db27d58bac5838cffd1a4e1300b4b721bfbcabb73172'
+textures['DWFROCK.JPG']='7b6200245fc71c1e649824732c7159ed8ed88d3b4160f48b3a9bedd7499a26b6'
+textures['DWFGRND.JPG']='883d849b0afef64ad534151fd3d913b992acec642d689228cdffb9cc8872797c'
 assert r.names[1].rstrip(b'\0')==b"DWFROCK" and r.names[3].rstrip(b'\0')==b"DWFROCK"
 textures['DWFHEWN.JPG']='767ba814f989eb47af284f5746e205a5aae4ceff42738424977c9962db47b550'
 for name,h in textures.items():assert hashlib.sha256(s.read(name)).hexdigest()==h,name
