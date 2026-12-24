@@ -1,0 +1,49 @@
+name: Capuchin overhead strike alternative
+on:
+  push:
+    branches: ['preview/jungle-capuchin-overhead-strike']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce targeted actions, verify all other native frames and mesh
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/strike jungle-results
+          git show 0ad62452108169baa7658d26255b1e87cf3b4aef:datadir/JGMONKEY.DDD > /tmp/strike/current.DDD
+          git show c20ddf31fdd7e2787a9e66b31fec49b10c15379f:datadir/JGMONKEY.DDD > /tmp/strike/skin.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/capuchin-overhead-strike.py --current /tmp/strike/current.DDD --skin /tmp/strike/skin.DDD --out /tmp/strike/regenerated
+          cmp /tmp/strike/regenerated/JGMONKEY.DDD datadir/JGMONKEY.DDD
+          cp /tmp/strike/regenerated/overhead-report.json jungle-results/
+          cp /tmp/strike/current.DDD datadir/JGMONOLD.DDD
+          git add -f datadir/JGMONOLD.DDD
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render before and after attacks and side fall
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/capuchin-overhead-strike-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native motion proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-capuchin-overhead-strike
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30
