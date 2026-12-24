@@ -308,7 +308,7 @@ def create_grove(r,srf):
             # gable closes into the wall and carries a pointed timber tracery pattern.
             for k in range(len(profiles)-1):
                 aa,bb=roof[i][k],roof[i][k+1];a0=P(sections[i],halfwidths[i]*profiles[k],heights[i]-.045);b0=P(sections[i],halfwidths[i]*profiles[k+1],heights[i]-.045)
-                q(24,[bb,aa,a0,b0] if i==0 else [aa,bb,b0,a0])
+                q(24,[aa,bb,b0,a0] if i==0 else [bb,aa,a0,b0])
             for k in range(8):rod(17,roof[i][k],roof[i][k+1],.135,.115,7)
             if style=="sanctuary":
                 low=P(sections[i]-(.055 if i==0 else -.055),0,heights[i]);peak=P(sections[i]-(.06 if i==0 else -.06),0,ridges[i]-.2)
@@ -368,8 +368,12 @@ def create_grove(r,srf):
     bridge((-17,-2,.32),(-18,8,2.55),3.2)
     bridge((-18,8,2.55),(-16,17,3.15),3.2)
     bridge((-16,17,3.15),(-8,20,3.15),3.2)
-    bridge((-8,20,3.15),(0,20,3.15),3.2)
-    bridge((0,20,3.15),(9,20,3.15),3.2)
+    bridge((-8,20,3.15),(0,20,3.15),3.2,False)
+    bridge((0,20,3.15),(9,20,3.15),3.2,False)
+    # South rail faces the lower plaza; north side remains open into supported sanctuary landings.
+    for xx in range(-8,9):
+        rod(5,(xx,18.4,3.15),(xx,18.4,4.35),.105,.105,5)
+        rod(17,(xx,18.4,4.35),(xx+1,18.4,4.35),.105,.105,5)
     bridge((9,20,3.15),(15,15,3.15),3.2)
     bridge((15,15,3.15),(18,7,2.7),3.2)
     bridge((18,7,2.7),(17,-3,.32),3.2)

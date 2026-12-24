@@ -3,9 +3,9 @@ import sys, hashlib
 import numpy as np
 from sfpipe import srf,sdf
 archive=sdf.open_source(Path(sys.argv[1]));raw=archive.read("ELFTWN0.SRF")
-assert hashlib.sha256(raw).hexdigest()=="fcb94eb456263ae7d95fc625cba89fec7fec05aafdd80e2d24e63a6f2a601f2c"
+assert hashlib.sha256(raw).hexdigest()=="bd61512f141d507b9042edc09ef808c384e2989a4968673c1233a6332ea7917b"
 r=srf.decode(raw,"ELFTWN0.SRF");assert r.label=="Willowheart Grove"
-assert r.triangles()==59915 and len(r.verts)==47135
+assert r.triangles()==59775 and len(r.verts)==47025
 assert not any(r.groups) and len(r.walls)==96 and len(r.waypoints)==10
 assert all(t.max()<65535 for t in r.tris if len(t))
 assert all(max(t[:,:,0].flat)<len(r.verts) and max(t[:,:,1].flat)<len(r.uvs) for t in r.tris if len(t))
