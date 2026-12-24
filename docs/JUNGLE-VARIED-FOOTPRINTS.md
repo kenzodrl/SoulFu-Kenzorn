@@ -15,3 +15,4 @@ All 13 normal rooms have actual new floor domains, triangulated without a rectan
 - JUNGLE10: small square court, 58 × 54, area 3084.5, classic reference SEWER004.
 - JUNGLE11: irregular fork valley, 99 × 78, area 5545, classic reference CAVES014.
 - JUNGLE12: angled ravine, 77 × 82, area 4627, classic reference CAVES013.
+The lower mask vertices now touch the physical trail just inside its boundary (0.08 native units). The upper mask is still recessed under foliage. This eliminates the visible skybox slit without drawing a door floor beyond the room.

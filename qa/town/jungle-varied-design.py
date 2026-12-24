@@ -270,7 +270,16 @@ def create_region_room(template,srf,k):
         gates.append((m,u,inside,chain[i][2]))
         # The black is just the recessed dark interior of a compact opening, not a billboard.
         rocky=style=="grotto" and chain[i][2]=="N"
-        def P(x,z):return tuple(m[:2]+u*x-inside*2.40)+(m[2]+z,)
+        def P(x,z):
+            xy=m[:2]+u*x-inside*2.40
+            if z<0:
+                # Bring only the bottom of the recessed mask to the exact physical
+                # trail limit. No exterior floor ribbon or skybox slit below it.
+                A=np.round(a[:2]*256)/256;D=np.round(b[:2]*256)/256;q0=D-A
+                n=np.array([-q0[1],q0[0]])/np.linalg.norm(q0)
+                xy=np.round(xy*256)/256;mid=(A+D)*.5
+                xy=xy+n*(.08-np.dot(xy-mid,n))
+            return tuple(xy)+(m[2]+z,)
         poly=([P(-5.2,-.48),P(5.2,-.48),P(4.95,6.5),P(3.6,8.3),P(.2,9.15),P(-3.1,8.5),P(-4.9,6.7)] if rocky else [P(-4.85,-.45),P(4.85,-.45),P(4.6,4.9),P(3.6,6.3),P(.35,7.12),P(-2.75,6.65),P(-4.55,5.30)])
         for j in range(7):tr(25,[P(0,3.2),poly[(j+1)%7],poly[j]])
     def canopy(x,y,z,rx,ry,h,seed):

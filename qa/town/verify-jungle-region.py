@@ -41,6 +41,16 @@ for spec in m["rooms"]:
     assert r.flags[1:4]==[43,43,43] and r.flags[25]==35 and r.texture(25)=="ELRBLACK",name
     assert len(r.tris[25])==7*spec["gate"] and len(r.tris[31])==spec["water"],name
     aperture=r.verts[r.tris[25][...,0]][:,:,2].astype(float)/256.
+    pts=r.verts[np.unique(r.tris[25][...,0])].astype(float)/256.;bottom=pts[pts[:,2]<0]
+    assert len(bottom)==2*spec["gate"],name
+    gates=[]
+    for j,(vi,f) in enumerate(r.walls):
+        if f&15!=5:continue
+        A=r.verts[r.walls[j-1][0],:2].astype(float)/256.;D=r.verts[vi,:2].astype(float)/256.
+        d=D-A;n=np.array([-d[1],d[0]])/np.linalg.norm(d);gates.append(((A+D)*.5,n))
+    for p in bottom:
+        g,n=min(gates,key=lambda x:np.linalg.norm(p[:2]-x[0]))
+        assert abs(np.dot(p[:2]-g,n)-.08)<.01,(name,"portal base must touch physical trail with no green slit")
     assert aperture.max() < (9.45 if name=="JUNGCAV0.SRF" else 7.44),(name,"black aperture height")
     assert all(abs(int(r.verts[v,2])/256-.20)<.01 and abs(int(r.verts[r.walls[j-1][0],2])/256-.20)<.01 for j,(v,f) in enumerate(r.walls)if f&15==5),name
     expected=spec["actors"]
