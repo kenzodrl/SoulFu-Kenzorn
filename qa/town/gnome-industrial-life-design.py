@@ -315,11 +315,11 @@ def make_layout(room,srf):
     room.groups=[[] for _ in before.groups]
     B=Builder(room)
     mats={0:("GNROCK",5),1:("GNROCK",35),2:("GNROCK",35),3:("GNROCK",35),
-          4:("GNROCK",0),5:("GNROCK",0),6:("GNROCK",0),
+          4:("GNROCK",0),5:("GNROCK",0),6:("GNDOOR",2),
           7:("GNSIGNS",98),8:("GNSTONE",0),9:("GNSTONE",2),
           10:("GNIRON",0),11:("GNIRON",2),12:("GNFLOOR",5),
           13:("GNROOF",2),15:("GNDECK",5),16:("GNSTONE",0),
-          18:("GNDOOR",2),19:("GNROCK",0),
+          18:("GNROCK",0),19:("GNROCK",0),
           22:("GNTOOLS",34),23:("MPCP05A",0),26:("GNDECK",2),27:("GNGLOW",98)}
     for i,(n,f) in mats.items():room.names[i]=n.encode().ljust(8,b'\0');room.flags[i]=f
     def frame_at(x,y,dx,dy,z):
@@ -712,12 +712,12 @@ def make_layout(room,srf):
         if opened:
             # Deep matte custom black arched entrance, behind jambs.
             y=-.64
-            B.quad(18,[F(x-r+.02,y,.17),F(x+r-.02,y,.17),F(x+r-.02,y,leg),F(x-r+.02,y,leg)],double=True)
+            B.quad(6,[F(x-r+.02,y,.17),F(x+r-.02,y,.17),F(x+r-.02,y,leg),F(x-r+.02,y,leg)],double=True)
             center=F(x,y,leg)
             for k in range(8):
                 p=F(x+r*math.cos(k*math.pi/8),y,leg+r*.72*math.sin(k*math.pi/8))
                 q=F(x+r*math.cos((k+1)*math.pi/8),y,leg+r*.72*math.sin((k+1)*math.pi/8))
-                B.tri(18,[center,p,q]);B.tri(18,[center,q,p])
+                B.tri(6,[center,p,q]);B.tri(6,[center,q,p])
         if not opened:
             B.box(10,(x-r+.15,-.32,x+r-.15,-.06),(.18,leg+.4),frame=F)
             for xx in np.linspace(x-r+.35,x+r-.35,3):
