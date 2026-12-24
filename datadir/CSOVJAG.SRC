@@ -5,6 +5,10 @@
 #define JAG_CROUCH 2
 #define JAG_LEAP 3
 #define JAG_RECOVER 4
+#define JAG_INTRO_ROAR 5
+#define JAG_INTRO_CROUCH 6
+#define JAG_INTRO_LEAP 7
+#define JAG_INTRO_LAND 8
 #define JAG_BITE_RANGE 4.4
 #define JAG_IMPACT_RADIUS 3.4
 #define JAG_BITE_DAMAGE 5
@@ -147,6 +151,36 @@ int Refresh()
       self.timer = 1
       STANDARD.BossDefeatRefresh()
     return TRUE
+  // Arena reveal is theatrical, never calls Bite/Impact and never damages.
+  if(state == JAG_INTRO_ROAR)
+    self.eqcol01 = JAG_INTRO_CROUCH
+    self.action = ACTION_BLOCK_BEGIN
+    self.daction = ACTION_BLOCK
+    self.timer = 24
+    self.gotox = 0.0
+    self.gotoy = 4.0
+    return TRUE
+  if(state == JAG_INTRO_CROUCH)
+    self.eqcol01 = JAG_INTRO_LEAP
+    self.vx = (self.gotox-self.x)*0.080
+    self.vy = (self.gotoy-self.y)*0.080
+    self.vz = 0.40
+    self.action = ACTION_BASH_LEFT
+    self.daction = ACTION_STAND
+    self.charge = 0
+    return TRUE
+  if(state == JAG_INTRO_LEAP)
+    self.charge++
+    if((self.charge > 5 && (self.flags & CHAR_ON_GROUND)) || self.charge >= 60)
+      self.eqcol01 = JAG_INTRO_LAND
+      self.timer = 45
+      Stop(self)
+      PDUST.Effect(20)
+    return TRUE
+  if(state == JAG_INTRO_LAND)
+    self.eqcol01 = JAG_IDLE
+    self.timer = 8
+    return TRUE
   if(state == JAG_BITE)
     // Single contact four native ticks into the seven-frame short Wuff action.
     Recover(self,34)
@@ -161,8 +195,8 @@ int Refresh()
       Recover(self,66)
       self.action = ACTION_BLOCK_END
       return TRUE
-    self.vx = dx*0.046
-    self.vy = dy*0.046
+    self.vx = dx*0.080
+    self.vy = dy*0.080
     self.vz = 0.40
     self.action = ACTION_BASH_LEFT
     self.daction = ACTION_STAND
@@ -246,8 +280,9 @@ int AIScript()
   self.aitimer = 65535
 
 int Spawn()
-  int self
+  int self,intro
   self = FindSelf()
+  intro = self.eqcol01 & 128
   self.eqcol01 = JAG_IDLE
   self.team = TEAM_MONSTER
   self.flags = CHAR_GRAVITY_ON
@@ -271,3 +306,9 @@ int Spawn()
   self.daction = ACTION_STAND
   Stop(self)
   ModelSetup()
+  if(intro)
+    self.spin = 49152
+    self.eqcol01 = JAG_INTRO_ROAR
+    self.action = ACTION_EXTRA
+    self.daction = ACTION_STAND
+    self.timer = 60

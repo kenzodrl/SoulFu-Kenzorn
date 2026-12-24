@@ -544,7 +544,6 @@ static void sf_jag_clear(void){
 static void sf_jag_place(unsigned char *a,float x,float y){
     sf_hazard_pose(a,x,y);
     memcpy(a+12,a,8);
-    kz_tame_put16(a+86,65535);
     kz_tame_put16(a+170,0);
 }
 static void sf_jag_face(unsigned char *a){
@@ -605,7 +604,7 @@ static void sf_jag_test(const char *path){
     sf_tick(28);if(sf_jag[240]!=2)sf_fail("crouch was too short","leap");
     sf_jag_wait(3,20);sf_jag_wait(4,70);
     int h1=sf_jhero[82],h2=sf_jother[82],ha=sf_jally[82];
-    fprintf(out,"leap HP %d %d ally %d landing %.2f %.2f\n",h1,h2,ha,((float*)sf_jag)[0]-sf_hazard_origin_x,((float*)sf_jag)[1]-sf_hazard_origin_y);
+    fprintf(out,"leap HP %d %d ally %d landing %.2f %.2f heroes %.2f %.2f / %.2f %.2f\n",h1,h2,ha,((float*)sf_jag)[0]-sf_hazard_origin_x,((float*)sf_jag)[1]-sf_hazard_origin_y,((float*)sf_jhero)[0]-sf_hazard_origin_x,((float*)sf_jhero)[1]-sf_hazard_origin_y,((float*)sf_jother)[0]-sf_hazard_origin_x,((float*)sf_jother)[1]-sf_hazard_origin_y);fflush(out);
     if(h1>=60||h2>=60||h1<51||h2<51||ha!=60)sf_fail("leap area or friendly fire mismatch","leap");
     sf_tick(50);if(sf_jhero[82]!=h1||sf_jother[82]!=h2||sf_jag[240]!=4)sf_fail("leap repeat or premature rearm","leap");
     sf_jag_wait(0,20);
@@ -628,6 +627,45 @@ static void sf_jag_scene(int mode,const char *stem){
     float x=sf_hazard_origin_x,y=sf_hazard_origin_y,h=room_heightmap_height(roombuffer,x,y);
     sf_eye[0]=x+7;sf_eye[1]=y-22;sf_eye[2]=h+15;
     sf_eye_target[0]=x+4;sf_eye_target[1]=y;sf_eye_target[2]=h+1.8f;
+    sf_view(stem);
+}
+
+static unsigned char *sf_jgate;
+static unsigned sf_jag_count(void){
+    unsigned n=0;unsigned char *run=sf_find("CSOVJAG",SDF_FILE_IS_RUN);
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==run){sf_jag=main_character_data[i];n++;}
+    return n;
+}
+static void sf_jag_intro_setup(void){
+    sf_jag_clear();sf_hazard_origin_x=sf_hazard_origin_y=0;
+    sf_jgate=sf_hazard_actor("CJAGGAT",TEAM_NEUTRAL,0,0,-13);
+    sf_jhero=sf_jag_hero(0,-18,TEAM_GOOD);
+    sf_jother=sf_jag_hero(3,-18,TEAM_GOOD);
+    sf_tick(12);
+    if(sf_jag_count()!=0)sf_fail("boss materialized before gate","intro");
+}
+static void sf_jag_intro_trigger(void){
+    sf_jag_place(sf_jhero,0,-13);sf_jag_place(sf_jother,1.5,-13);
+    int ticks=0;while(sf_jag_count()==0&&ticks++<12)sf_tick(1);
+    if(sf_jag_count()!=1||sf_jag[240]!=5||sf_jgate[240]!=1)sf_fail("one native boss after gate not found","intro");
+    sf_tick(1);
+}
+static void sf_jag_intro_test(const char *path){
+    FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    sf_jag_intro_setup();sf_jag_intro_trigger();
+    if(sf_jhero[82]!=60||sf_jother[82]!=60)sf_fail("intro reveal damage","intro");
+    sf_jag_wait(6,80);sf_jag_wait(7,35);sf_jag_wait(8,70);
+    fprintf(out,"intro one boss, landing %.2f %.2f %.2f HP %d %d\n",((float*)sf_jag)[0],((float*)sf_jag)[1],((float*)sf_jag)[2],sf_jhero[82],sf_jother[82]);fflush(out);
+    if(sf_jhero[82]!=60||sf_jother[82]!=60||sf_jag_count()!=1||fabsf(((float*)sf_jag)[1]-4)>3)
+       sf_fail("intro landing or damage mismatch","intro");
+    sf_jag_wait(0,60);if(sf_jag_count()!=1)sf_fail("gate reactivated","intro");
+    fprintf(out,"PASS two simultaneous heroes; one reveal, roar, crouch, leap, harmless landing, then combat, no duplicate\n");fclose(out);
+}
+static void sf_jag_intro_scene(int phase,const char *stem){
+    if(phase==0)sf_jag_intro_setup();
+    if(phase==1)sf_jag_intro_trigger();
+    sf_eye[0]=12;sf_eye[1]=-31;sf_eye[2]=24;
+    sf_eye_target[0]=0;sf_eye_target[1]=0;sf_eye_target[2]=2.5;
     sf_view(stem);
 }
 
@@ -697,6 +735,10 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"jagintrotest %1023s",word[0])==1) {
+            sf_jag_intro_test(word[0]);
+        } else if(sscanf(line,"jagintro %d %1023s",&a,word[0])==2) {
+            sf_jag_intro_scene(a,word[0]);
         } else if(sscanf(line,"jagtest %1023s",word[0])==1) {
             sf_jag_test(word[0]);
         } else if(sscanf(line,"jagscene %d %1023s",&a,word[0])==2) {

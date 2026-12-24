@@ -1,0 +1,56 @@
+// Isolated JUNGBOS0 prototype gate. One-shot invisible arena pressure trigger.
+// No damage, projectile, root effect, loot, or hero movement.
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,"Arena Trigger",256)
+
+int Refresh()
+  int self,hero,i,boss
+  float dx,dy
+  self = FindSelf()
+  if(self.eqcol01)
+    self.timer = 0
+    return TRUE
+  self.timer = 6
+  i = 0
+  while(i < MAX_CHARACTER)
+    hero = FindByIndex(i)
+    if(hero)
+      if(hero.hits && hero.team == TEAM_GOOD && SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) == "FILE:CPLAYER.RUN")
+        dx = hero.x-self.x
+        dy = hero.y-self.y
+        if(dx*dx+dy*dy <= 6.25 && (hero.flags & CHAR_ON_GROUND))
+          // Stop before spawning; never duplicated on simultaneous heroes.
+          self.eqcol01 = 1
+          self.timer = 0
+          PBACKSTB.Effect("FILE:=TRAP.RGB",DAMAGE_EDGE,self.x,self.y,self.z+2.8)
+          SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_TEAM,TEAM_MONSTER)
+          SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_SUBTYPE,128)
+          SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_OWNER,65535)
+          boss = Spawn(CHARACTER,0.0,12.0,RoomHeightXY(0.0,12.0),"FILE:CSOVJAG.RUN")
+          return TRUE
+    i++
+  return TRUE
+
+int AIScript()
+  int self
+  self = FindSelf()
+  self.aitimer = 65535
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.team = TEAM_NEUTRAL
+  self.eqcol01 = 0
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
+  self.boxsize = 0.1
+  self.height = 1
+  self.hitsmax = 1
+  self.hits = 1
+  self.intimer = 65535
+  self.aitimer = 65535
+  self.timer = 6
+  self.gotox = self.x
+  self.gotoy = self.y

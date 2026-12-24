@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch exact approved previous model for comparison
+        run: git fetch --depth=1 origin c085c07c7047b281f8c3e5b68f42d926e3366407
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
