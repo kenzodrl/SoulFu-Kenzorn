@@ -13,11 +13,11 @@ for file,expected in [('JROOTBOS.DDD','429e9f7a0f5a7d10ab259db9553dbde7922f5f74'
 m=ddd.decode(src.read('JROOTBOS.DDD'),'JROOTBOS');ddd.check(m,'JROOTBOS');shape=m.shapes[0]
 print('approved exact DDD',len(shape.verts),shape.triangles,m.unit,shape.verts.min(0)*m.unit,shape.verts.max(0)*m.unit)
 stem='JUNGBOS1';first=room_preview.orders(src,stem+'.SRF',out/'room',{},ticks=0)[0]
-native.run(root/'sfpreview',src.path,[first,f'state {out}/room-before.state',f'guardianvisual 0 5 -8 -7 16384 {out}/guardian-placement.txt',f'state {out}/guardian-visual.state',
+native.run(root/'sfpreview',src.path,[first,f'state {out}/room-before.state',f'guardianvisual 0 5 -8 -7 43022 {out}/guardian-placement.txt',f'state {out}/guardian-visual.state',
   'eye 0 -30 25 0 1 5',f'view {out}/guardian-gameplay',
   'eye -19 -24 17 0 3 6',f'view {out}/guardian-close',
   'eye 0 -80 77 0 0 2',f'view {out}/guardian-overview',
-  'eye 14 -20 20 0 4 6',f'view {out}/guardian-side-context','guardianface 49152','eye 0 -30 25 0 1 5',f'view {out}/guardian-opposite-facing-check'],(1024,768))
+  'eye 14 -20 20 0 4 6',f'view {out}/guardian-side-context','guardianface 49152','eye 0 -30 25 0 1 5',f'view {out}/guardian-straight-front-check'],(1024,768))
 for path in out.glob('*.raw'):
  im=native.picture(path.with_suffix('')).convert('RGB');im.save(path.with_suffix('.png'))
 state=(out/'guardian-visual.state').read_text();before=(out/'room-before.state').read_text()

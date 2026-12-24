@@ -543,6 +543,14 @@ static void sf_scene_hazard_stage(float x,float y,int phase) {
 /* QA-only visual preview: place exact boss model on a passive crate host,
    never a boss script/AI. Special rewards removed from this transient room
    snapshot, not from any SRF. No gameplay tick after final visual assignment. */
+static void sf_guardian_facing(unsigned char *c,unsigned short facing) {
+    /* Copy the engine's actual orientation-matrix formula from character_update_all;
+       setting the scalar facing alone is insufficient without a gameplay tick. */
+    kz_tame_put16(c+56,facing);
+    float sine=sine_table[facing>>4],cosine=cosine_table[facing>>4];
+    float matrix[9]={sine,-cosine,0.f,cosine,sine,0.f,0.f,0.f,1.f};
+    memcpy(c+108,matrix,sizeof matrix);
+}
 static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,const char *path) {
     unsigned char *chest=sf_find("CELCHEST",SDF_FILE_IS_RUN);
     unsigned removed=0;
@@ -561,8 +569,8 @@ static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,co
     sf_hazard_pose(hero,hx,hy);sf_hazard_pose(boss,bx,by);
     sf_tick(1);
     sf_hazard_pose(hero,hx,hy);sf_hazard_pose(boss,bx,by);
-    kz_tame_put16(boss+56,(unsigned short)facing);
-    kz_tame_put16(hero+56,(unsigned short)(facing+32768));
+    sf_guardian_facing(boss,(unsigned short)facing);
+    sf_guardian_facing(hero,(unsigned short)(facing+32768));
     /* Entire visual assembly is the approved boss native model and texture. */
     memset(boss+MODEL_BASE_FILE,0,15*24);
     model_slot_set_ptr(boss+MODEL_BASE_FILE,sf_find("JROOTBOS",SDF_FILE_IS_RDY));
@@ -580,7 +588,7 @@ static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,co
 
 static void sf_guardian_face(int facing) {
     if(sf_guardian_host_index<0)sf_fail("no preview guardian","guardianface");
-    unsigned char *boss=main_character_data[sf_guardian_host_index];kz_tame_put16(boss+56,(unsigned short)facing);
+    unsigned char *boss=main_character_data[sf_guardian_host_index];sf_guardian_facing(boss,(unsigned short)facing);
     character_bone_frame_all();
 }
 
