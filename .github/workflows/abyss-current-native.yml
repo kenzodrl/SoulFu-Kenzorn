@@ -21,6 +21,7 @@ jobs:
           python -m pip install 'scipy>=1.11,<2'
       - name: Verify that every original game asset and campaign file is unchanged
         run: |
+          git fetch --depth=1 origin b4200c468fd7827a417732d53d755213fcda123b
           git diff --exit-code b4200c468fd7827a417732d53d755213fcda123b HEAD -- datadir source build
       - name: Build native scene renderer only
         run: python tools/asset-pipeline/native/build.py ../abyss-build --renderer-only
