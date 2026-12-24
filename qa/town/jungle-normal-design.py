@@ -37,7 +37,7 @@ ROOMS=[
 def encounter(template,srf,k):
     stem,title,W,H,doors=ROOMS[k];r=copy.deepcopy(template);r.title=title.encode().ljust(32,b'\0');r.head=bytes([255,0,124 if k in (2,3) else 125,0,0,0,0,0]);r.verts=np.zeros((0,3),int);r.uvs=np.zeros((0,2),int);r.tris=[np.zeros((0,3,2),int) for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
     # Native WALLSET0 passage geometry uses first seven slots; all are the approved stone materials.
-    names=['ELRPATH','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRROCK','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
+    names=['ELRPATH','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRNAT','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
     r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,43,43,43,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,35,0,0,0,0,3,7]
     B=Edit(r);rng=random.Random(721+k*73);species_counts=[0]*5
     def q(s,p,uv=None,double=False):B.quad(s,p,uv,double)
@@ -70,7 +70,14 @@ def encounter(template,srf,k):
         floor(s if top is None else top,[e,f,g,j],2.8)
     def boulder(x,y,z,rx,ry,h,slot=6):
         a=ring(x,y,z,rx*.87,ry*.84,7,.18,.11);b=ring(x+.13,y,z+h*.46,rx,ry,7,.18,.13);c=ring(x-.10,y+.1,z+h,rx*.49,ry*.53,7,.18,.10)
-        shell(slot,a,b);shell(slot,b,c);disk(slot,c,(x,y,z+h+.05),2.2)
+        # Natural boulders share the exclusive fractured bedrock material; reserve masonry only for ruins.
+        for lo,hi in [(a,b),(b,c)]:
+            for i in range(len(lo)):
+                j=(i+1)%len(lo);p=[lo[i],lo[j],hi[j],hi[i]]
+                dist=math.dist(lo[i],lo[j]);height=max(.4,math.dist(lo[i],hi[i]))
+                uu=(x*.073+y*.043+i*.37)%1;vv=(y*.061+x*.039)%1
+                q(6,p,[(uu,vv),(uu+dist/6.8,vv),(uu+dist/6.8,vv+height/6.8),(uu,vv+height/6.8)])
+        disk(6,c,(x,y,z+h+.05),6.5)
     # Compact irregular native room envelope; selected three-cell stretches are genuine 15–20ft passage wall segments.
     NX=12 if k!=2 else 14;NY=12
     xs=np.linspace(-W/2,W/2,NX+1);ys=np.linspace(-H/2,H/2,NY+1)
@@ -153,7 +160,7 @@ def encounter(template,srf,k):
         if k==3 and min(p[2] for p in pp)<-.60:s=19
         # Exposed steep terrain faces are rock, not stretched grass.
         if max(p[2] for p in pp)-min(p[2] for p in pp)>3.7 and s==7:s=6
-        floor(s,pp,4.4 if s==9 else 3.8)
+        floor(s,pp,11.5 if s==6 else 4.4 if s==9 else 3.8)
     # Ground sampler on actual quantized native triangles.
     gt=[];gs=[]
     for s in (6,7,8,9,19,20):
@@ -169,6 +176,66 @@ def encounter(template,srf,k):
     def clear(x,y,rad,slots=(7,)):
         if not all((p:=ground(x+rad*math.cos(i*math.tau/16),y+rad*math.sin(i*math.tau/16))) is not None and p[1] in slots and p[0]>-.45 for i in range(16)):return False
         p=ground(x,y);return p is not None and p[1] in slots and p[0]>-.45
+    # Physically cut the original quantized terrain beneath the complete mountain stair footprint.
+    # This is a mesh partition, not a decal or a floor overlaid on an intersecting slope.
+    stair_cut=None
+    if k==0:
+        xa,xb=-22.2,-10.5;ya,yb=-22.55,-18.45
+        stair_cut=(xa,xb,ya,yb)
+        def clip_pair(poly,axis,t,sg):
+            inside=[];outside=[]
+            for a,b in zip(poly,np.roll(poly,-1,axis=0)):
+                ia=sg*(a[axis]-t)>=-1e-9;ib=sg*(b[axis]-t)>=-1e-9
+                (inside if ia else outside).append(a)
+                if ia!=ib:
+                    w=(t-a[axis])/(b[axis]-a[axis]);p=a+(b-a)*w;p[axis]=t
+                    inside.append(p);outside.append(p)
+            return inside,outside
+        for slot in (6,7,8,9,19,20):
+            orig=B.t[slot];B.t[slot]=[]
+            for tri in orig:
+                poly=[np.array([*(c/256 for c in B.v[v]),*(c/256 for c in B.uv[u])],float) for v,u in tri]
+                if max(p[0] for p in poly)<xa or min(p[0] for p in poly)>xb or max(p[1] for p in poly)<ya or min(p[1] for p in poly)>yb:
+                    B.t[slot].append(tri);continue
+                remain=poly
+                # Retain only the disjoint outer pieces; discard the final central polygon.
+                for axis,t,sg in [(0,xa,1),(0,xb,-1),(1,ya,1),(1,yb,-1)]:
+                    if len(remain)<3:break
+                    remain,outer=clip_pair(remain,axis,t,sg)
+                    for j in range(1,len(outer)-1):
+                        p=[outer[0],outer[j],outer[j+1]]
+                        B.tri(slot,[tuple(a[:3]) for a in p],[tuple(a[3:]) for a in p])
+    def mountain_stair():
+        xa,xb,ya,yb=stair_cut;yc=(ya+yb)/2
+        z0=ground(xb,yc)[0];z1=ground(xa,yc)[0]
+        n=max(14,math.ceil(abs(z1-z0)/.47))
+        def cuts(axis,t,lo,hi):
+            a=[lo,hi]
+            for tri in gt:
+                for p,q_ in zip(tri,np.roll(tri,-1,axis=0)):
+                    if abs(p[axis]-q_[axis])<1e-8:continue
+                    f=(t-p[axis])/(q_[axis]-p[axis])
+                    if 0<f<1:
+                        val=p[1-axis]+(q_[1-axis]-p[1-axis])*f
+                        if lo<val<hi:a.append(val)
+            return sorted(set(round(c,7) for c in a))
+        def retain_y(y,left,right,top):
+            xx=cuts(1,y,left,right)
+            for a,b in zip(xx,xx[1:]):
+                u=ground(a,y)[0];v=ground(b,y)[0]
+                q(6,[(a,y,u),(b,y,v),(b,y,top),(a,y,top)],[(a/6,u/6),(b/6,v/6),(b/6,top/6),(a/6,top/6)],double=True)
+        def retain_x(x,top):
+            yy=cuts(0,x,ya,yb)
+            for a,b in zip(yy,yy[1:]):
+                u=ground(x,a)[0];v=ground(x,b)[0]
+                q(6,[(x,a,u),(x,b,v),(x,b,top),(x,a,top)],[(a/6,u/6),(b/6,v/6),(b/6,top/6),(a/6,top/6)],double=True)
+        for i in range(n):
+            start=xb+(xa-xb)*i/n;end=xb+(xa-xb)*(i+1)/n
+            previous=z0+(z1-z0)*i/n;top=z0+(z1-z0)*(i+1)/n
+            floor(10,[(end,ya,top),(start,ya,top),(start,yb,top),(end,yb,top)],2.6)
+            q(1,[(start,ya,previous),(start,yb,previous),(start,yb,top),(start,ya,top)],double=True)
+            for y in (ya,yb):retain_y(y,end,start,top)
+        retain_x(xb,z0);retain_x(xa,z1)
     # Clip a genuine native water surface exactly to the submerged terrain for the temple lagoon.
     if k==3:
         water=r.water["level"]
@@ -368,7 +435,7 @@ def encounter(template,srf,k):
     enemies=[];way=[]
     if k==0:
         # A weathered stair climbs one of the valley sides, giving an alternative overlook to the winding main trail.
-        side_stair(-10.5,-22.2,-20.5,ground(-10.5,-20.5)[0],ground(-22.2,-20.5)[0]+.06,4.1,14)
+        mountain_stair()
         # Wide winding path with rocky hills and scattered cover.
         for x,y,rx,ry,h in [(-14,-8,2.3,1.8,1.2),(11,-14,2.1,1.4,1.0),(15,11,2.9,1.8,1.7),(-17,13,2.6,1.9,1.5),(24,-4,1.5,1.2,.9)]:
             if clear(x,y,rx+.15):boulder(x,y,ground(x,y)[0]-.07,rx,ry,h,6)

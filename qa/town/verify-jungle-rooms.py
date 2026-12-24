@@ -21,7 +21,7 @@ assert mesh_proof(city,[8,9,10,11,12,13,23])=={"nonveg":"cf05b321d2fa9303ca5b081
 assert len(city.walls)==90 and len(city.waypoints)==15 and city.flags[28]==35 and city.texture(28)=="ELRBLACK"
 edge=a.read("ELREDGE0.DAT");assert hashlib.sha256(edge).hexdigest()=="5003142e402cdb2c341ea7b83f92b56400c4f637cf4449d2e93206c951b8146e" and edge==encode_edges(masonry_edges(city,True))
 print("city exact non-vegetative mesh, original route/wall data; ",len(masonry_edges(city,True)),"real authored structural creases")
-specs=[{"n":"JUNGLE00.SRF","sha":"7742c3a17db537f67762bb1f5b6fdfd2448378dc2a8a6670de109b94ce64401b","tri":34183,"vert":23014,"gate":3,"spawns":5,"edge":"ELREDGE1.DAT","edge_sha":"3acf4844bb174bba92654f6450e9da6b587d3436b5e9bffaea3f78a8214156c6","water":0},{"n":"JUNGLE01.SRF","sha":"0acae8096cf278cd3efaad43c82bbe902929dfb1efd09d16198f3062477c7395","tri":34924,"vert":23371,"gate":3,"spawns":5,"edge":"ELREDGE2.DAT","edge_sha":"af9000fc3bb24c293da50e9aa177b256cd6ddb98569e3becebc68b310d278346","water":0},{"n":"JUNGLE02.SRF","sha":"9c8616fe1a5877d5ce593647530defd9f3b3d805016b1a6f3bf4f225ad2beb78","tri":28589,"vert":19071,"gate":2,"spawns":4,"edge":"ELREDGE3.DAT","edge_sha":"a19462c734a1348f43e144f54aadc8645a63364fe663f702703ad75fe1960a31","water":96},{"n":"JUNGLE03.SRF","sha":"8bd9c26ec7bbb3306cca930a4a2f72a9e41fa9f053bcfcfb6421c4d6667539a3","tri":28157,"vert":18705,"gate":3,"spawns":5,"edge":"ELREDGE4.DAT","edge_sha":"100a7b9256da4619ae896bb6f6d9560555d2cb2311c2ce06bbcfbcded041d3df","water":60}]
+specs=[{"n":"JUNGLE00.SRF","sha":"59f1f672a6b9d4fec298fe0746201fdc79b40a24db20cb9d385a94b23445a624","tri":34359,"vert":23068,"gate":3,"spawns":5,"edge":"ELREDGE1.DAT","edge_sha":"96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7","water":0},{"n":"JUNGLE01.SRF","sha":"9c421ed90ce24b2a89afd17dc39a2d5380ad7a24d6a9bd0a5b7d1c8362075680","tri":34924,"vert":23371,"gate":3,"spawns":5,"edge":"ELREDGE2.DAT","edge_sha":"39e71ade32bd0186f2ce54cfeae5950feb72150d661a9ccc5919025cbfa64f02","water":0},{"n":"JUNGLE02.SRF","sha":"d9f39d50a00c9047dcb289f96a0a4610b970b5972e9f4a448f77a70b847a89e0","tri":28589,"vert":19071,"gate":2,"spawns":4,"edge":"ELREDGE3.DAT","edge_sha":"96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7","water":96},{"n":"JUNGLE03.SRF","sha":"8329f907846bc67af616373f0aa68730a6eda889723ade5f3b9a456b4d11cbe1","tri":28157,"vert":18705,"gate":3,"spawns":5,"edge":"ELREDGE4.DAT","edge_sha":"28a499c01dc3442118976f3e83e254f0763299475825ba9fa619c3a29c21355a","water":60}]
 for spec in specs:
     name=spec["n"];raw=a.read(name);assert hashlib.sha256(raw).hexdigest()==spec["sha"]
     r=srf.decode(raw,name);assert r.triangles()==spec["tri"] and len(r.verts)==spec["vert"]
@@ -36,8 +36,30 @@ for spec in specs:
     assert r.texture(22)=="ELRWOOD" and len(r.tris[22])>24, "native exposed timber ends"
     land=np.concatenate([r.verts[r.tris[s][...,0]].reshape(-1,3) for s in (6,7,8,9,19,20) if len(r.tris[s])])/256.0
     assert np.ptp(land[:,2])>8.0 and len(r.tris[31])==spec["water"], "rugged terrain and real native water"
+    assert r.texture(6)=="ELRNAT", "exclusive natural bedrock material, never masonry"
+    if name=="JUNGLE00.SRF":
+        ts=r.verts[r.tris[10][...,0]]/256.
+        assert len(ts)==28 and all(np.ptp(t[:,1])>4.08 and np.ptp(t[:,2])<.0001 for t in ts),"all 14 full-width real stair treads"
+        def clip(poly,axis,cut,sg):
+            out=[]
+            for a,b in zip(poly,np.roll(poly,-1,axis=0)):
+                ia=sg*(a[axis]-cut)>=0;ib=sg*(b[axis]-cut)>=0
+                if ia:out.append(a)
+                if ia!=ib:out.append(a+(b-a)*(cut-a[axis])/(b[axis]-a[axis]))
+            return out
+        def area(poly):
+            return abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(poly,np.roll(poly,-1,axis=0))))*.5 if len(poly)>=3 else 0
+        for slot in (6,7,8,9,19,20):
+            for t in r.verts[r.tris[slot][...,0]][:,:,:2]/256.:
+                poly=list(t)
+                for axis,c,sg in [(0,-22.19,1),(0,-10.51,-1),(1,-22.54,1),(1,-18.46,-1)]:
+                    if len(poly)<3:break
+                    poly=clip(poly,axis,c,sg)
+                assert area(poly)<.0001,(slot,area(poly))
+        print("14 full width native treads, no remaining ground polygons inside their cut footprint")
     roomworld.check_loaded(a,r,name);pieces,missing=roomworld.assemble(a,r,name)
     print(name,r.label,roomworld.loaded_counts(r,pieces),spec["gate"],"native passage walls, black decorative thresholds")
+assert hashlib.sha256(a.read("ELRNAT.JPG")).hexdigest()=="fec55f559b0631c8636b7650ec65ce64b58f5c1cc90aa57756f29454961b5d35"
 # All six PCXs share the original native cubemap vertex ordering, one palette and exactly matching 12 edge pairs.
 sky={"SKYBOX21.PCX":"83fae96508ff7c289e99be7e2ed5e712df50e677d4b675ee3acce51e604212af","SKYBOX22.PCX":"8f9d0a69cb703bff86b8385a577a607b15fff771e376301d08eee3445d542cb6","SKYBOX23.PCX":"51da91dc10b65f84708868bbe22dacb4732725f116815301fc12fde0372a2be1","SKYBOX24.PCX":"5215ec79edc4483c7b2ffd988b44514d499134d2a6399b0fa5c20a9f80ef7cf6","SKYBOX25.PCX":"9b85f3a297829f7806913b92f5ac5be9097c8ef54abfa6e1423d39b7f3cc8ca3","SKYBOX26.PCX":"f22741902c85c3a3c4243f0c1d266e7face91e6b2c69400c9073552913a990c2"}
 F=[[1,2,6,5],[5,4,0,1],[3,0,4,7],[6,7,4,5],[1,0,3,2],[2,3,7,6]]
