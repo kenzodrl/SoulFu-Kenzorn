@@ -43,3 +43,24 @@ for kind,merchant in ((0,'CNKMARK.RUN'),(1,'CNKSMTH.RUN'),(2,'CNKARMOR.RUN'),(3,
     assert math.hypot(x-u,y-v)>3.5
 assert 'KZBOOKPR.DDD' in archive
 print('PASS four real front-door triggers, two front-facing inn signs, distinct merchant posts and book prop')
+
+# The 320 stone arch surface triangles now face the public side of each
+# facade and down into the traversable vault rather than inside the solid.
+p=room.verts[room.tris[25][:,:,0]].astype(float)/256
+normal=np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0])
+verified=set()
+for gate in (3,7):
+    a,c=[room.verts[j,:2].astype(float)/256 for j in [gate-1,gate]]
+    t=(c-a)/np.linalg.norm(c-a); o=np.array([t[1],-t[0]]); center=(a+c)/2
+    half=min(7.2,np.linalg.norm(c-a)/2-.8)
+    px=(p[:,:,:2]-center)@t; py=(p[:,:,:2]-center)@o;pz=p[:,:,2]
+    base=(abs(px)<half+.01).all(1)&(pz.min(1)>8)
+    for y in (-4.6,4.6,-4.88,4.88):
+        ids=np.where((abs(py-y)<.01).all(1)&base)[0]
+        assert len(ids)==32 and np.all((normal[ids,:2]@o)*y>0),(gate,y,len(ids))
+        verified.update(ids)
+    ids=np.where((abs(abs(py)-4.6)<.01).all(1)&(np.ptp(py,axis=1)>9)&base&(pz.max(1)<14.2))[0]
+    assert len(ids)==32 and (normal[ids,2]<0).all(),(gate,len(ids))
+    verified.update(ids)
+assert len(verified)==320 and room.flags[25]&srf.FLAGS['NOHEIGHT']
+print('PASS outward-facing textured arch facades and downward-facing vaults on both gates; unchanged collision slot')

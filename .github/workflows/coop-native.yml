@@ -66,6 +66,10 @@ jobs:
           for script in split-mixed split-equip-hints; do
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$script qa/nav/$script.txt
           done
+      - name: Compare large-room shadow edge lookup with legacy
+        run: |
+          cc -O2 -Wall -Wextra qa/town/room-edges.c -o /tmp/room-edges
+          /tmp/room-edges
       - name: Verify town geometry, real doors and native water
         if: ${{ env.KZ_NATIVE_FULL == 'true' || !startsWith(github.ref_name, 'preview/minimap-') }}
         run: |
@@ -82,6 +86,14 @@ jobs:
           for script in $scripts; do
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf "town-results/$script" "town-results/scripts/$script.txt"
           done
+      - name: Validate native dialogue presentation and routing
+        if: ${{ env.KZ_NATIVE_FULL == 'true' || startsWith(github.ref_name, 'preview/town-') }}
+        run: |
+          mkdir -p town-results/scripts
+          python qa/town/make_dialogue_tests.py town-results/scripts
+          for n in 1 2 4; do
+            python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf "town-results/dialogue-$n" "town-results/scripts/dialogue-$n.txt"
+          done
       - name: Render consolidated city (32 campaigns only for full regression)
         if: ${{ env.KZ_NATIVE_FULL == 'true' || !startsWith(github.ref_name, 'preview/minimap-') }}
         run: |
@@ -91,7 +103,7 @@ jobs:
           if [[ "$KZ_NATIVE_FULL" == true ]]; then
             python tools/asset-pipeline/sfassets.py preview TOWN000 town-results/campaigns --source ../minimap-build/source-tree/datafile.sdf --campaigns --size 900 > town-results/campaigns.json
           fi
-          python tools/asset-pipeline/sfassets.py preview TOWN000 town-results/details --source ../minimap-build/source-tree/datafile.sdf --size 960 --camera overview=0,-175,94,0,5,6 --camera plaza=3,-35,38,0,0,2 --camera farm=20,-10,39,59,8,4 --camera farmwork=42,6,21,61,21,4 --camera lake=-13,34,32,-48,66,1 --camera castle=25,16,46,82,78,25 --camera arena=18,-9,39,74,-46,18 --camera retail=14,-13,29,4,-40,4 --camera inn=-7,3,31,-7,59,15 > town-results/details.json
+          python tools/asset-pipeline/sfassets.py preview TOWN000 town-results/details --source ../minimap-build/source-tree/datafile.sdf --size 960 --camera overview=0,-175,94,0,5,6 --camera plaza=3,-35,38,0,0,2 --camera farm=20,-10,39,59,8,4 --camera farmwork=42,6,21,61,21,4 --camera lake=-13,34,32,-48,66,1 --camera castle=25,16,46,82,78,25 --camera castle-approach=44,41,7,61.5,57,10 --camera arena-approach=46,-19,7,60.28,-33.6,10 --camera arena=18,-9,39,74,-46,18 --camera retail=14,-13,29,4,-40,4 --camera inn=-7,3,31,-7,59,15 > town-results/details.json
       - name: Archive real town render and functional proof
         if: always()
         uses: actions/upload-artifact@v4

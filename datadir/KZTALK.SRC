@@ -150,16 +150,6 @@ int GoTo(int self, int next)
     page = next
   return TRUE
 
-int Bubble(float x, float y, float w, float h)
-  // Same pieces as the bubble of the main menu...
-  WindowImage(x-0.25, y-0.25, 2.25, h+0.5, KANJI_IMAGE, TRUE, 7)
-  WindowImage(x+1.0, y-0.25, w-2.0, h+0.5, KANJI_IMAGE, TRUE, 9)
-  WindowImage(x+w-2.0, y-0.25, 2.25, h+0.5, KANJI_IMAGE, TRUE, 8)
-  WindowImage(x, y, 2.0, h, KANJI_IMAGE, FALSE, 7)
-  WindowImage(x+1.0, y, w-2.0, h, KANJI_IMAGE, FALSE, 9)
-  WindowImage(x+w-2.0, y, 2.0, h, KANJI_IMAGE, FALSE, 8)
-  return TRUE
-
 //-----------------------------------------------------------------------
 int Refresh()
   int self, hero, actor, panel, i, n, second, go, scaling, size
@@ -216,9 +206,9 @@ int Refresh()
         self.y = 130.0
     if(n > 1)
       wide = wide*0.5
-  scale = (wide-8.0)/33.0
-  if(scale > 7.0)
-    scale = 7.0
+  scale = (wide-12.0)/36.0
+  if(scale > 9.0)
+    scale = 9.0
   size = ((scale-6.0)*600.0)
   SystemSet(SYS_WINDOWSCALE, 0, 0, size)
   second = SecondKeyboard(self)
@@ -259,19 +249,20 @@ int Refresh()
     if(!quiet)
       size++
     y = (0.0-size)-0.5
-    WindowBorder(FALSE, -16.5, y, 2, 2, BORDER_NONE)
-    Bubble(0.0, 0.0, 33.0, size)
-    WindowString(RED, 1.5, 0.35, String(LINE_NAME))
+    WindowBorder(FALSE, -16.5, y, 33, size, BORDER_FULL)
+    WindowString(YELLOW, 1.0, 0.1, String(LINE_NAME))
     i = 0
     while(i < lines)
-      WindowString(BLACK, 1.5, i+1.4, String(LINE_TEXT+i))
+      WindowString(WHITE, 1.0, i+1.4, String(LINE_TEXT+i))
       i++
     i = 0
     while(i < rows)
       y = lines+i+1.6
       if(i == row)
-        WindowString(BLACK, 1.5, y, ">")
-      WindowString(BLACK, 3.0, y, String(LINE_CHOICE+i))
+        WindowString(YELLOW, 1.0, y, ">")
+        WindowString(YELLOW, 2.5, y, String(LINE_CHOICE+i))
+      else
+        WindowString(WHITE, 2.5, y, String(LINE_CHOICE+i))
       if(SystemGet(SYS_UINAV, UI_ONLINE, player) == 1 && !second && age > 8)
         if(WindowImage(1.5, y, 30.0, 1.0, NULL, 0, 0) == 255)
           row = i
@@ -287,7 +278,7 @@ int Refresh()
         StringAppend(String(LINE_HELP), SystemGet(SYS_UINAV, UI_NAME, (player<<4)|ACT_BACK), 64)
         StringAppend(String(LINE_HELP), ": leave", 64)
       x = 31.5-StringLength(String(LINE_HELP))
-      WindowString(GREY, x, size-1.35, String(LINE_HELP))
+      WindowString(WHITE, x, size-1.35, String(LINE_HELP))
 
     // The buttons of this player only...
     if(age < 250)

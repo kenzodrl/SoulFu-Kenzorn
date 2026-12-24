@@ -25,6 +25,7 @@
 #define EXTERIOR_TEX_VERTEX         1
 #define EXTERIOR_TRIANGLE           2
 #include "kz_room_neighbors.h"
+#include "kz_room_edge_hash.h"
 
 unsigned short global_num_vertex = 0;
 unsigned short global_num_tex_vertex = 0;
@@ -2960,6 +2961,8 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
     *((unsigned short*) write) = 0;
     if(volumetric_shadows_on)
     {
+        const unsigned int edge_started=SDL_GetTicks();
+        kz_room_edge_entry *edge_table=fast_room_strips ? calloc(KZ_EDGE_SLOTS,sizeof *edge_table) : NULL;
         read = triangle_data;
         repeat(texture, (MAX_ROOM_TEXTURE-2))
         {
@@ -2981,14 +2984,23 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
                         // Does this texture get volumetric shadows?
                         if(!((texture_data + (texture<<3))[4] & (ROOM_TEXTURE_FLAG_NODRAW | ROOM_TEXTURE_FLAG_NOSHADOW)))
                         {
-                            room_edge_line_add(write, vertex[0], vertex[1], vertex[2]);
-                            room_edge_line_add(write, vertex[1], vertex[2], vertex[0]);
-                            room_edge_line_add(write, vertex[2], vertex[0], vertex[1]);
+                            if(edge_table) {
+                                kz_room_edge_add(edge_table,write,vertex[0],vertex[1],vertex[2]);
+                                kz_room_edge_add(edge_table,write,vertex[1],vertex[2],vertex[0]);
+                                kz_room_edge_add(edge_table,write,vertex[2],vertex[0],vertex[1]);
+                            } else {
+                                room_edge_line_add(write, vertex[0], vertex[1], vertex[2]);
+                                room_edge_line_add(write, vertex[1], vertex[2], vertex[0]);
+                                room_edge_line_add(write, vertex[2], vertex[0], vertex[1]);
+                            }
                         }
                     }
                 }
             }
         }
+        free(edge_table);
+        if(fast_room_strips) log_message("INFO: Room volumetric edges: %u in %u ms",
+                    (unsigned int)(*((unsigned short*)write)),SDL_GetTicks()-edge_started);
     }
     write+= ((*((unsigned short*) write)) * 8) + 2;  // Skip over the edge stuff...
 
