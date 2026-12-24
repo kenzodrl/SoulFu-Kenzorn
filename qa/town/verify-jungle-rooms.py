@@ -59,7 +59,7 @@ for spec in specs:
         print("14 full width native treads, no remaining ground polygons inside their cut footprint")
     roomworld.check_loaded(a,r,name);pieces,missing=roomworld.assemble(a,r,name)
     print(name,r.label,roomworld.loaded_counts(r,pieces),spec["gate"],"native passage walls, black decorative thresholds")
-assert hashlib.sha256(a.read("ELRNAT.JPG")).hexdigest()=="fec55f559b0631c8636b7650ec65ce64b58f5c1cc90aa57756f29454961b5d35"
+assert hashlib.sha256(a.read("ELRNAT.JPG")).hexdigest()=="3768e800212591927a3d22f617caf604bd786ab923e63573aeb95466737c49df"
 # All six PCXs share the original native cubemap vertex ordering, one palette and exactly matching 12 edge pairs.
 sky={"SKYBOX21.PCX":"83fae96508ff7c289e99be7e2ed5e712df50e677d4b675ee3acce51e604212af","SKYBOX22.PCX":"8f9d0a69cb703bff86b8385a577a607b15fff771e376301d08eee3445d542cb6","SKYBOX23.PCX":"51da91dc10b65f84708868bbe22dacb4732725f116815301fc12fde0372a2be1","SKYBOX24.PCX":"5215ec79edc4483c7b2ffd988b44514d499134d2a6399b0fa5c20a9f80ef7cf6","SKYBOX25.PCX":"9b85f3a297829f7806913b92f5ac5be9097c8ef54abfa6e1423d39b7f3cc8ca3","SKYBOX26.PCX":"f22741902c85c3a3c4243f0c1d266e7face91e6b2c69400c9073552913a990c2"}
 F=[[1,2,6,5],[5,4,0,1],[3,0,4,7],[6,7,4,5],[1,0,3,2],[2,3,7,6]]
@@ -76,3 +76,11 @@ for i,(aa,bb,cc,dd) in enumerate(F):
         else:edges[key]=q.copy()
 assert paired==12
 print("six 512x512 native skybox PCXs; common palette; all 12 shared edge pixel sequences exact; city older mesh prefixes preserved")
+
+# Native classic texture aliases, all original shared files remain byte-identical.
+classic = {"ELRGRASS.JPG":["MPFL01A.JPG","0ed11ef1bf159bfcd4872c8b6e7a8c732f9d352d58420a5dad29cd0080f4a296"],"ELRPATH.JPG":["MPFL00A.JPG","be0e0e497f2243e8da814b1e7620d50a905bf41dd4c08d64f64bc755c07238e0"],"ELRPAVE.JPG":["MPFL09B.JPG","3b25ccbb37ce6dc6cdbd2eb10489a1cd008d4455101f85e37a981a0c8fae43da"],"ELRSTONE.JPG":["MPWL01B.JPG","85d7c87327486db9e527618158c81a5782c1e89d8878892812b802e60acd0ab2"],"ELRNAT.JPG":["MPWL08D.JPG","3768e800212591927a3d22f617caf604bd786ab923e63573aeb95466737c49df"],"ELRROCK.JPG":["MPWL08D.JPG","3768e800212591927a3d22f617caf604bd786ab923e63573aeb95466737c49df"],"ELRBARK.JPG":["MPWL08A.JPG","1edcdd71968d688db8a028f19cc8e592d2135996d90b46c998d7dc9947b2379f"],"ELRROOT.JPG":["MPWL08A.JPG","1edcdd71968d688db8a028f19cc8e592d2135996d90b46c998d7dc9947b2379f"]}
+for material, (original, digest) in classic.items():
+    src=a.read(original)
+    assert hashlib.sha256(src).hexdigest()==digest, original
+    assert a.read(material)==src, (material, original)
+print('PASS eight local ELR aliases of original SoulFu materials; shared data remains unchanged')

@@ -1,0 +1,94 @@
+name: Jungle classical SoulFu material comparison only
+on:
+  push:
+    branches: ['preview/jungle-classic-materials']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Verify terrain, native doors, water and retained city geometry
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-rooms.py ../jungle-build/source-tree/datafile.sdf
+      - name: Capture same native camera positions after material-only change
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
+          mkdir -p jungle-results/{city,canopy,terraces,river,temple}
+          python tools/asset-pipeline/sfassets.py preview ELFTWN0 jungle-results/city --source ../jungle-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-100,87,0,4,5 --camera grove=3,-6,17,-7,14,9 --camera market=7,-8,17,27,8,7 --camera sanctuary=11,13,20,25,29,11 > jungle-results/city/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE00 jungle-results/canopy --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-61,55,0,0,1 --camera valley=4,-24,21,-3,8,5 --camera ridges=3,-19,22,-19,-13,6 --camera stair=-6,-20,15,-19,-20,5.6 --camera battle=5,-22,20,1,4,3 > jungle-results/canopy/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE01 jungle-results/terraces --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-61,55,0,0,1 --camera battle=2,-26,25,9,13,5 --camera ruins=-18,-10,22,15,15,6 > jungle-results/terraces/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE02 jungle-results/river --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-62,58,0,0,1 --camera bank=-3,-14,22,24,12,4 --camera battle=-26,10,20,8,-3,2 > jungle-results/river/details.json
+          python tools/asset-pipeline/sfassets.py preview JUNGLE03 jungle-results/temple --source ../jungle-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=0,-48,46,0,0,1 --camera battle=12,-24,25,-11,4,3 --camera lagoon=-1,-2,19,-18,-13,-1 --camera court=10,-14,19,-9,14,5 > jungle-results/temple/details.json
+      - name: Confirm actual native encounter characters and elevations
+        run: python qa/town/verify-jungle-render-states.py jungle-results
+      - name: Retrieve exact previous native visuals
+        uses: actions/download-artifact@v4
+        with:
+          name: jungle-rugged-landscape-native
+          path: old-results
+          run-id: 51635484985
+          github-token: ${{ github.token }}
+      - name: Create visual comparison boards with identical native cameras and actual material swatches
+        run: |
+          mkdir -p jungle-results/comparisons
+          python - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import subprocess, io
+          new=Path('jungle-results')
+          old=Path('old-results')
+          dest=new/'comparisons'
+          pairs={"ELRGRASS":"MPFL01A","ELRPATH":"MPFL00A","ELRPAVE":"MPFL09B","ELRSTONE":"MPWL01B","ELRNAT":"MPWL08D","ELRROCK":"MPWL08D","ELRBARK":"MPWL08A","ELRROOT":"MPWL08A"}
+          names=['city/ELFTWN0-game-grove.png','city/ELFTWN0-game-market.png','canopy/JUNGLE00-game-valley.png','canopy/JUNGLE00-game-ridges.png','terraces/JUNGLE01-game-ruins.png','river/JUNGLE02-game-bank.png','temple/JUNGLE03-game-court.png']
+          for name in names:
+              a=Image.open(old/name).convert('RGB')
+              b=Image.open(new/name).convert('RGB')
+              assert a.size==b.size
+              w,h=a.size
+              board=Image.new('RGB',(w*2,h+40),(25,25,25))
+              draw=ImageDraw.Draw(board)
+              draw.text((10,12),'BEFORE: JUNGLE MATERIALS',fill=(255,255,255))
+              draw.text((w+10,12),'AFTER: ORIGINAL SOULFU MATERIALS',fill=(255,255,255))
+              board.paste(a,(0,40))
+              board.paste(b,(w,40))
+              board.save(dest/(Path(name).stem+'-compare.png'))
+          tile=192
+          board=Image.new('RGB',(6*tile,3*(tile+22)),(25,25,25))
+          draw=ImageDraw.Draw(board)
+          for i,(local,original) in enumerate(pairs.items()):
+              old_bytes=subprocess.check_output(['git','show','HEAD^:datadir/'+local+'.JPG'])
+              src=Image.open(io.BytesIO(old_bytes)).convert('RGB')
+              after=Image.open('datadir/'+local+'.JPG').convert('RGB')
+              x=(i%3)*2*tile
+              y=(i//3)*(tile+22)
+              draw.text((x+5,y+4),local+' BEFORE',fill=(255,255,255))
+              draw.text((x+tile+5,y+4),original+' ORIGINAL',fill=(255,255,255))
+              board.paste(src.resize((tile,tile)),(x,y+22))
+              board.paste(after.resize((tile,tile)),(x+tile,y+22))
+          board.save(dest/'texture-reference-comparison.png')
+          PY
+      - name: Archive native prints only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-classic-materials-native
+          path: |
+            jungle-results/**/*.png
+            jungle-results/**/*.state
+            jungle-results/**/*.json
+          retention-days: 30
