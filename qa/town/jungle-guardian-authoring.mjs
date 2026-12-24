@@ -18,7 +18,7 @@ function authorGuardian(crateBytes){
  const rigEnd=at+nj+nb*5,rig=crateBytes.slice(at,rigEnd),frames=crateBytes.slice(rigEnd);
  class Mesh{
   constructor(){this.p=[];this.uv=[];this.t=[];this.map=new Map;this.um=new Map;}
-  vi(p){let q=p.map(v=>Math.round(v/unit));if(q.some(v=>Math.abs(v)>32767))throw Error("outside native coordinate range");let key=q.join(',');if(!this.map.has(key)){this.map.set(key,this.p.length);this.p.push(q)}return this.map.get(key)}
+  vi(p){let q=p.map((v,k)=>Math.round((k===2?Math.max(.01,v):v)/unit));if(q.some(v=>Math.abs(v)>32767))throw Error("outside native coordinate range");let key=q.join(',');if(!this.map.has(key)){this.map.set(key,this.p.length);this.p.push(q)}return this.map.get(key)}
   tex(c,j,k=0){let y=[13,118,238][(j+k)%3],x=c*16+[4,12,7][j];let q=[x,y],s=q.join(',');if(!this.um.has(s)){this.um.set(s,this.uv.length);this.uv.push(q)}return this.um.get(s)}
   tri(a,b,c,color,variant=0){let v=[this.vi(a),this.vi(b),this.vi(c)];if(new Set(v).size!==3)return;this.t.push(v.map((i,j)=>[i,this.tex(color,j,variant)]))}
   quad(a,b,c,d,col,col2=col){this.tri(a,b,c,col);this.tri(a,c,d,col2,1)}
@@ -67,6 +67,41 @@ function authorGuardian(crateBytes){
     }
     for(let i=1;i<7;i++){this.tri(rings[0][0],rings[0][i+1],rings[0][i],cols[0]);this.tri(rings[3][0],rings[3][i],rings[3][i+1],cols[3%cols.length]);}
   }
+  // Irregular monolithic boulders with independently sculpted profiles.
+  // Each ring has a different phase skew, silhouette and lean; the shapes
+  // are not identical beveled boxes. Dark cut lines follow selected real
+  // edges, while broad uninterrupted stone facets remain readable.
+  rock(center,dim,seed=0,profile=[.64,.99,.91,.63],lean=[0,0],colors=[1,2,3,4,5],n=8){
+    const [rx,ry,h]=dim.map((v,k)=>k<2?v*.5:v),levels=[-.5,-.27,.21,.5];
+    const phase=(seed%7)*.13;let rings=levels.map((z,j)=>Array.from({length:n},(_,i)=>{
+      let a=phase+i*2*Math.PI/n+.12*Math.sin(i*1.9+seed)+.065*Math.sin(j*1.67+i);
+      let f=profile[j]*(1+.13*Math.sin(seed*1.27+i*2.17)+.07*Math.sin(j*1.6+i*.8));
+      let zz=z+(j===0||j===3?.04:.095)*Math.sin(i*1.81+seed+j*.6);
+      return [center[0]+rx*Math.cos(a)*f+lean[0]*z,center[1]+ry*Math.sin(a)*f+lean[1]*z,center[2]+h*zz];
+    }));
+    const mix=(a,b,t)=>add(mul(a,1-t),mul(b,t)),major=Math.min(...dim)>.90;
+    for(let j=0;j<3;j++)for(let i=0;i<n;i++){
+      let k=(i+1)%n,a=rings[j][i],b=rings[j][k],c=rings[j+1][k],d=rings[j+1][i];
+      let facing=(a[1]+b[1]+c[1]+d[1])*.25-center[1];
+      let col=j===2?colors[3]:j===0?colors[4]:facing>ry*.25?colors[1]:colors[(i+seed)%3];
+      // A few deliberately asymmetric dark bevel seams and chisel-cut
+      // fissures. Lines partition surface faces rather than floating.
+      if(major&&j===1&&((i+seed)%3===0||facing>ry*.43)){
+        let f=Math.min(.12,.085/Math.max(.5,h*.48)),lo=mix(a,d,f),lb=mix(b,c,f);
+        this.quad(a,b,lb,lo,0);this.quad(lo,lb,c,d,col);
+        if(facing>ry*.35&&dim[0]>1.7&&seed%2===0){
+          let nrm=norm(cross(sub(lb,lo),sub(c,lo)));
+          let p0=mix(lo,lb,.43),p1=add(add(mul(lo,.39),mul(lb,.26)),mul(c,.35));
+          let p2=add(add(mul(lo,.24),mul(lb,.34)),mul(c,.42));
+          this.ink(p0,p1,nrm,.055);this.ink(p1,p2,nrm,.042);
+        }
+      }else if(major&&j===1&&(i+seed)%4===1){
+        let f=Math.min(.14,.075/Math.max(.4,Math.hypot(...sub(b,a)))),ab=mix(a,b,f),dc=mix(d,c,f);
+        this.quad(a,ab,dc,d,0);this.quad(ab,b,c,dc,col);
+      }else this.quad(a,b,c,d,col);
+    }
+    for(let i=1;i<n-1;i++){this.tri(rings[0][0],rings[0][i+1],rings[0][i],colors[4]);this.tri(rings[3][0],rings[3][i],rings[3][i+1],colors[3]);}
+  }
   // Roots use continuous tapering tubes, never detached rods. Radius can vary.
   branch(points,radii,colors=[6,7,8],n=7){
     let rings=points.map((p,k)=>{let axis=norm(sub(points[Math.min(points.length-1,k+1)],points[Math.max(0,k-1)])),u=norm(cross(axis,Math.abs(axis[2])>.85?[0,1,0]:[0,0,1])),v=cross(axis,u);
@@ -103,104 +138,136 @@ function authorGuardian(crateBytes){
   }
  }
  const m=new Mesh();
- // Weight-bearing hips, broad foot slabs, angled roots gripping the ground.
- m.stone([0,-.12,3.75],[3.7,2.45,1.7],[1,3,2,4,5],2);
+ // Standing stone colossus, more like an ancient living ruin than a set of
+ // articulated armour. Broad asymmetrical hunch, an embedded mask and roots
+ // visibly bearing the weight between distinct irregular boulders.
+ const ROCK=[1,2,3,4,5],MOSS=[3,1,2,4,5];
+ const root=[6,7,8,7,6];
+ // Pelvis and two massive planted stone legs. Root buttresses wrap and brace
+ // the seams; their splayed tips lie on the same physical ground plane.
+ m.rock([0,-.18,3.65],[3.6,2.8,2.28],4,[.76,.97,1,.53],[.24,.2],MOSS,9);
+ m.rock([-1.58,.07,2.48],[2.40,2.6,3.06],1,[.70,1,.86,.60],[-.31,-.10],ROCK,8);
+ m.rock([1.70,-.04,2.56],[2.28,2.5,3.02],6,[.72,.94,1,.57],[.50,.16],MOSS,9);
+ m.rock([-1.91,.79,.75],[3.23,3.78,1.43],3,[.80,1,.85,.46],[-.34,.61],ROCK,9);
+ m.rock([2.06,.53,.79],[3.22,3.66,1.50],8,[.81,1,.75,.53],[.34,.51],MOSS,8);
+ for(let [x,y,z,seed] of [[-2.80,2.20,.38,1],[-1.94,2.37,.44,4],[-1.13,2.12,.34,7],[1.20,1.97,.39,6],[2.10,2.22,.42,3],[2.95,2.02,.35,5]])m.rock([x,y,z],[.90,1.31,.69],seed,[.75,1,.87,.50],[0,.30],ROCK,7);
+ // Tendons from the hips to pointy toes branch organically at the ankles.
  for(let s of [-1,1]){
-  let x=s*1.53,y=s*.18;
-  m.stone([x,y,2.68],[2.15,2.2,2.38],[1,2,3,4,5],s+2,[s*.16,-.18]);
-  m.stone([x+s*.18,y+.15,1.39],[2.12,2.24,1.85],[3,2,1,4,5],s+5,[s*.18,.12]);
-  m.stone([x+s*.30,y+.56,.66],[2.62,3.35,1.30],[2,1,3,4,5],s+4,[s*.3,.2]);
-  for(let j=0;j<3;j++)m.stone([x+s*.30+(j-1)*.76,y+1.92,.39],[.73,1.06,.75],[2,1,5,4,3],j+s+4);
-  m.branch([[x-s*.52,y+.70,3.63],[x+s*.44,y+1.12,2.81],[x+s*.72,y+1.25,1.83],[x+s*.4,y+1.55,.66],[x+s*.99,y+2.32,.18]], [.25,.34,.34,.29,.07],[6,7,8,7,6],7);
-  m.branch([[x+s*.5,y-.65,2.55],[x+s*.93,y-.70,1.42],[x+s*1.08,y-.35,.55],[x+s*1.57,y-.9,.10]],[.24,.31,.26,.045],[6,7,8],6);
-  m.branch([[x+s*.12,y-.90,1.45],[x-s*.15,y-1.48,.64],[x-s*.56,y-2.05,.08]],[.22,.20,.035],[7,6,8],6);
+  let x=s*1.62;
+  m.branch([[x-s*.64,-.45,4.05],[x+s*.27,.72,3.48],[x+s*.57,1.02,2.63],[x+s*.40,1.44,1.56],[x+s*.48,1.79,.73],[x+s*.70,2.36,.12]], [.39,.36,.46,.39,.31,.045],root,8);
+  m.branch([[x+s*.37,1.45,1.54],[x+s*1.07,1.35,.92],[x+s*1.63,1.72,.10]],[.29,.27,.045],root,7);
+  m.branch([[x+s*.22,1.73,.79],[x-s*.35,2.01,.48],[x-s*.78,2.64,.075]],[.22,.16,.025],root,7);
+  m.branch([[x+s*.36,-.93,3.09],[x+s*.95,-1.14,2.00],[x+s*.99,-.52,1.03],[x+s*1.67,-.81,.13]],[.31,.35,.30,.041],root,7);
+  m.branch([[x-.13,-1.18,1.81],[x-.32,-1.62,.81],[x-.78,-2.12,.08]],[.24,.22,.033],root,7);
  }
- // Asymmetric massive upper body and carved armor-like stone plates. Its belly
- // narrows; the huge shoulder span and fists make it a boss, not humanoid armor.
- m.stone([0,-.25,5.20],[4.35,3.3,2.60],[3,1,2,4,5],5,[.15,-.22]);
- m.stone([.12,-.24,7.15],[5.95,3.9,3.3],[1,3,2,4,5],7,[.31,.09]);
- m.stone([-.13,-.23,8.76],[4.50,3.15,1.20],[2,1,3,4,5],3,[-.12,.04]);
- // Pectoral/jagged collar slabs surrounding the dark carved opening.
- m.stone([-1.66,1.32,7.82],[2.17,1.35,1.55],[3,2,1,4,5],2,[-.32,.23]);
- m.stone([1.70,1.26,7.72],[2.12,1.35,1.48],[2,1,3,4,5],4,[.35,.11]);
- m.stone([-.92,1.25,5.92],[1.68,1.25,1.42],[1,2,3,4,5],8,[-.12,.17]);
- m.stone([1.07,1.23,5.85],[1.46,1.18,1.37],[2,3,1,4,5],3,[.18,.1]);
- // Living core: dark stone recess around a small irregular jade crystal,
- // bright but not emissive. Its tapered facets have independent silhouette.
- let shell=[[-.92,7.25],[-.79,7.78],[-.20,8.05],[.50,7.96],[.94,7.44],[.94,6.78],[.47,6.25],[-.26,6.20],[-.81,6.62]];
- // reverse order if needed: clockwise x/z polygon from viewer +Y.
- m.relief(shell.map(([x,z])=>[x*1.08,7.12+(z-7.12)*1.08]).reverse(),2.13,.48,[0,5]);
- let ring=[[-.56,7.24],[-.36,7.64],[.12,7.91],[.53,7.52],[.60,7.01],[.23,6.50],[-.31,6.67],[-.56,7.0]];
- const peak=[.04,2.76,7.28];for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length;
-  m.tri([ring[i][0],2.24,ring[i][1]],[ring[j][0],2.24,ring[j][1]],peak,[11,12,13,12,11,12,13,12][i]);
- }
- // Root tendrils cradle the gem and crawl onto both pectorals, then backside.
- m.branch([[-2.35,1.0,7.60],[-1.70,1.90,7.10],[-.95,2.34,6.73],[-.28,2.28,6.26],[.45,1.82,5.45],[.21,1.12,4.47]], [.42,.36,.28,.30,.27,.12],[6,7,8,7,6],7);
- m.branch([[2.46,1.15,8.35],[1.77,1.97,8.35],[1.00,2.28,7.84],[.54,2.33,7.68]], [.40,.31,.23,.055],[6,7,8],7);
- m.branch([[-.80,2.19,6.48],[-1.46,1.89,5.83],[-1.71,.99,5.02],[-1.84,-.22,4.56]], [.18,.20,.14,.07],[7,8,6],6);
- m.branch([[.65,1.82,5.46],[1.41,1.94,5.90],[2.44,1.28,6.4],[2.54,.32,7.24]], [.18,.23,.19,.07],[7,6,8],6);
- // Head: a bulky ancient carved mask rather than a robotic head. Crooked
- // eyebrows, asymmetrical jaw and luminous narrow eyes give a stern expression.
- m.stone([.03,.02,9.80],[3.15,2.92,2.55],[2,1,3,4,5],6,[.16,.05]);
- m.stone([.08,.42,8.92],[2.56,2.5,1.03],[3,2,1,4,5],2,[.12,.05]);
- m.stone([.04,.05,11.03],[2.68,2.32,.88],[2,3,1,4,5],4,[.33,-.17]);
- // cheekbones, broad brow, upper lids and angular trunklike nose.
- m.stone([-1.10,1.24,9.65],[.91,.83,1.02],[2,4,1,3,5],3,[-.36,.2]);
- m.stone([1.13,1.20,9.61],[.92,.81,1.08],[4,2,1,3,5],6,[.25,.14]);
- m.relief([[-1.28,10.42],[-.36,10.25],[-.16,10.08],[-.28,9.91],[-1.17,10.00]],1.63,.20,[0,5]);
- m.relief([[.24,10.10],[.44,10.30],[1.27,10.44],[1.26,10.02],[.49,9.89]],1.65,.21,[0,5]);
- m.relief([[-1.12,10.25],[-.30,10.11],[-.38,10.00],[-1.06,10.08]],1.71,.08,[13,11]);
- m.relief([[.36,10.09],[1.13,10.26],[1.08,10.08],[.48,10.01]],1.72,.08,[13,11]);
- m.relief([[-1.33,10.65],[-.18,10.33],[-.25,10.17],[-1.26,10.38]],1.83,.39,[2,5]);
- m.relief([[.18,10.35],[1.33,10.65],[1.29,10.38],[.24,10.19]],1.84,.40,[4,5]);
- m.stone([.04,1.46,9.79],[.60,1.15,.97],[2,4,1,3,5],3,[.12,-.1]);
- // Mouth carved as a dark downward grin with stone lower lip.
- m.relief([[-.78,9.35],[-.28,9.42],[.34,9.38],[.80,9.31],[.63,9.04],[-.60,9.02]],1.69,.19,[0,5]);
- m.relief([[-.77,9.10],[-.57,8.91],[.65,8.94],[.81,9.09],[.34,9.16],[-.37,9.15]],1.78,.33,[2,5]);
- m.stone([-.44,1.67,9.24],[.29,.23,.25],[4,2,1,4,5],3);
- m.stone([.42,1.65,9.24],[.31,.23,.24],[4,2,1,4,5],4);
- // Restrained ochre geometric paint motif, not copied from sacred artefacts.
- m.relief([[-.50,10.92],[.57,10.92],[.56,10.70],[-.07,10.70],[-.07,10.52],[-.41,10.52],[-.42,10.72],[-.50,10.72]],1.43,.06,[14,5]);
- m.relief([[-1.32,9.77],[-1.01,9.89],[-.95,9.70],[-1.23,9.58]],1.60,.06,[14,5]);
- m.relief([[.99,9.86],[1.26,9.78],[1.18,9.58],[.93,9.69]],1.58,.06,[14,5]);
- // Broad shoulders form broken stone outcrops. One arm is naturally more
- // crooked and lower, the other slightly forward, both carry powerful fists.
- for(let s of [-1,1]){
-   const sy=s===-1?-.20:.40, dz=s===-1?.0:.35;
-   m.stone([s*3.00,sy,8.08+dz],[2.92,3.0,2.38],[2,1,3,4,5],s+6,[s*.48,-.18]);
-   m.stone([s*3.88,sy+.07,6.70+dz],[2.43,2.7,2.62],[1,3,2,4,5],s+7,[s*.28,.12]);
-   m.stone([s*4.57,sy+.48,4.98+dz],[2.85,2.93,2.82],[3,2,1,4,5],s+8,[s*.47,.36]);
-   m.stone([s*4.95,sy+.91,3.82+dz],[2.77,3.00,1.80],[1,2,3,4,5],s+9,[s*.3,.18]);
-   // Three knuckles and a thumb remain distinct from welded arm boulders.
-   for(let j=0;j<3;j++)m.stone([s*4.95+(j-1)*.80,sy+1.69,3.43+dz],[.77,1.35,1.15],[2,1,4,4,5],s+j+5);
-   m.stone([s*4.12,sy+1.84,4.03+dz],[.97,1.25,1.10],[2,3,1,4,5],s+3);
-   m.branch([[s*2.25,-.55,8.71+dz],[s*3.41,.68,8.76+dz],[s*3.92,1.56,7.65+dz],[s*4.04,1.90,6.39+dz],[s*5.14,1.46,5.23+dz],[s*5.89,1.35,4.36+dz],[s*5.62,1.39,3.75+dz]], [.40,.47,.35,.39,.38,.31,.08],[6,7,8,7,6],8);
-   m.branch([[s*2.61,-1.12,8.39+dz],[s*3.96,-1.31,7.82+dz],[s*4.75,-.93,6.70+dz],[s*5.55,-.47,5.87+dz],[s*5.81,.57,5.1+dz]], [.44,.39,.35,.29,.055],[6,7,8],7);
-   m.branch([[s*4.83,1.21,5.07+dz],[s*4.71,2.02,4.69+dz],[s*4.77,2.57,3.96+dz],[s*4.29,2.30,3.49+dz]], [.20,.25,.19,.045],[7,8,6],6);
-   m.branch([[s*3.94,1.57,7.41+dz],[s*4.81,1.73,7.03+dz],[s*5.03,1.00,6.73+dz]], [.18,.16,.045],[6,8,7],6);
- }
- // A great gnarled trunk at the back ties stone slabs instead of floating
- // roots or metal plates. Visible broken branch stubs define silhouette.
- m.branch([[.0,-1.32,3.60],[.12,-1.95,5.14],[-.32,-2.23,6.70],[-.06,-2.22,8.30],[-.78,-1.90,10.03],[-1.65,-1.55,11.15],[-2.50,-.79,11.33]], [.58,.72,.75,.68,.58,.34,.065],[6,7,8,7,6],8);
- m.branch([[-.21,-2.03,7.13],[1.14,-2.67,8.20],[2.3,-2.21,9.15],[3.55,-1.84,9.52],[3.98,-1.07,10.69]], [.47,.49,.34,.25,.045],[6,7,8],7);
- m.branch([[-.47,-2.12,6.72],[-1.69,-2.54,7.24],[-2.74,-2.38,8.28],[-3.53,-1.87,9.35],[-4.17,-1.37,9.70]], [.47,.47,.36,.24,.04],[6,7,8],7);
- m.branch([[.04,-2.28,5.65],[1.14,-2.13,4.56],[1.75,-1.48,3.77],[2.22,-.92,2.92]],[.40,.36,.30,.09],[6,8,7],7);
- m.branch([[-.19,-2.0,5.60],[-1.19,-1.93,4.70],[-2.05,-1.14,3.76],[-2.31,-.45,2.79]],[.40,.38,.28,.08],[6,7,8],7);
- // Few deliberately asymmetrical leaf fans and living moss pads. All grow
- // from actual root joints and stone crevices, not decorative floating debris.
+ // Huge hunch: one continuous chest/back mass, lower waist drawn in,
+ // rather than repeated joint modules. Its shoulders use different geology.
+ m.rock([.02,-.58,5.08],[4.54,3.67,3.0],9,[.58,.78,1,.72],[.23,.29],MOSS,9);
+ m.rock([-.1,-.39,7.16],[6.45,4.45,4.0],2,[.66,.92,1,.69],[-.22,.34],ROCK,9);
+ m.rock([-.38,-1.09,8.89],[5.67,4.40,3.11],7,[.74,.96,1,.56],[-.34,-.42],MOSS,8);
+ // Fractured pectoral stones opening around the living cavity. Left and right
+ // are not mirror copies, preserving a grown, weathered outline.
+ m.rock([-1.82,1.22,7.68],[2.83,2.18,2.33],1,[.49,.93,1,.60],[-.54,.20],ROCK,8);
+ m.rock([1.83,1.23,7.58],[2.62,2.08,2.04],8,[.63,1,.85,.44],[.45,.38],MOSS,7);
+ m.rock([-.93,1.29,5.90],[1.81,1.99,1.64],6,[.71,1,.82,.47],[-.22,.33],ROCK,8);
+ m.rock([1.05,1.26,5.75],[1.70,2.02,1.83],5,[.50,.86,1,.53],[.39,.32],MOSS,7);
+ // Green living core in deep carved opening, surrounded by curved roots that
+ // loop around its rim and fork into the shoulders. A dark fractured stone
+ // socket makes the nucleus appear genuinely inset instead of a badge.
+ let shell=[[-1.03,7.23],[-.94,7.87],[-.39,8.20],[.44,8.09],[1.08,7.69],[1.12,6.91],[.61,6.16],[-.29,6.02],[-.92,6.50]];
+ m.relief(shell,2.40,.74,[0,5]);
+ let gem=[[-.69,7.28],[-.43,7.75],[.02,8.00],[.58,7.64],[.72,7.08],[.28,6.43],[-.28,6.55],[-.63,6.90]];
+ const gemPeak=[.06,2.98,7.22];
+ for(let i=0;i<gem.length;i++){let j=(i+1)%gem.length;m.tri([gem[i][0],2.48,gem[i][1]],[gem[j][0],2.48,gem[j][1]],gemPeak,[11,12,13,12,11,12,13,12][i]);}
+ // A thick contorted branch grows from the pelvis and curves around each side
+ // of the core, then tapers or merges into the shoulders. All forks attach
+ // at actual root coordinates; no cross-shaped straight pasted planks.
+ const L=[[-.45,.77,4.27],[-1.51,1.60,5.10],[-1.61,2.18,6.06],[-1.24,2.63,6.83],[-1.32,2.73,7.52],[-1.83,2.32,8.15],[-2.50,1.36,8.72],[-3.17,.15,9.01]];
+ m.branch(L,[.37,.46,.40,.35,.30,.35,.42,.21],root,8);
+ const R=[[.47,.82,4.47],[1.33,1.66,5.25],[1.68,2.12,6.08],[1.40,2.68,6.67],[1.39,2.86,7.38],[1.78,2.39,7.98],[2.35,1.70,8.65],[3.17,.66,9.38]];
+ m.branch(R,[.38,.45,.37,.36,.31,.34,.40,.23],root,8);
+ m.branch([L[2],[-.88,2.62,6.17],[-.30,2.66,5.94],[.50,2.58,6.06],R[2]],[.24,.22,.26,.23,.15],root,7);
+ m.branch([L[4],[-.70,2.72,7.96],[-.05,2.82,8.22],[.64,2.67,8.07],R[5]],[.18,.23,.23,.17,.11],root,7);
+ m.branch([L[1],[-2.27,1.82,5.35],[-2.88,1.11,5.95],[-3.69,.93,6.32]],[.34,.28,.22,.065],root,7);
+ m.branch([R[1],[2.04,1.77,5.10],[2.78,1.05,5.47],[3.56,.52,6.15]],[.32,.26,.19,.07],root,7);
+ m.branch([L[5],[-2.01,2.78,7.77],[-2.38,2.99,7.08],[-2.76,2.30,6.62]],[.16,.20,.14,.04],root,6);
+ m.branch([R[4],[1.97,2.65,7.22],[2.40,2.53,7.00],[2.77,2.13,7.18]],[.19,.20,.13,.045],root,6);
+ // Head is sunk between asymmetric shoulders, leaning forward like a weathered
+ // ancestral mask. Irregular jaw and cheeks, separate recessed eye sockets,
+ // and a strong expressive brow (not an even helmet visor).
+ m.rock([-.03,.43,9.20],[2.84,2.72,1.50],3,[.68,1,.87,.57],[.1,.50],ROCK,8);
+ m.rock([.04,.89,10.45],[2.94,2.80,2.72],6,[.63,.91,1,.61],[.33,.46],MOSS,9);
+ m.rock([-.13,1.44,9.48],[2.35,1.99,1.27],5,[.53,.94,1,.65],[-.22,.47],ROCK,8);
+ // Broad, separate cheeks/temple stones are irregular natural recess shape.
+ m.rock([-1.00,1.86,10.00],[.98,1.20,1.38],4,[.55,1,.83,.45],[-.35,.20],ROCK,7);
+ m.rock([1.02,1.78,9.93],[1.10,1.10,1.54],9,[.69,.93,1,.39],[.44,.22],MOSS,7);
+ // Deep dark eye sockets and short, uneven green eyes inside them.
+ m.relief([[-1.10,10.67],[-.78,10.84],[-.31,10.68],[-.22,10.37],[-.54,10.21],[-1.04,10.30]],2.23,.37,[0,5]);
+ m.relief([[.22,10.48],[.59,10.77],[1.14,10.70],[1.09,10.27],[.60,10.16],[.33,10.28]],2.25,.39,[0,5]);
+ m.relief([[-.96,10.59],[-.42,10.47],[-.48,10.31],[-.89,10.37]],2.31,.13,[13,11]);
+ m.relief([[.40,10.44],[.94,10.56],[.88,10.34],[.51,10.30]],2.32,.13,[13,11]);
+ // Carved stone brows protrude from the rough skull as asymmetrical wedges.
+ m.relief([[-1.27,10.97],[-.93,11.14],[-.53,10.95],[-.20,10.79],[-.27,10.55],[-1.10,10.77]],2.36,.48,[2,5]);
+ m.relief([[.23,10.83],[.65,11.10],[1.28,10.91],[1.12,10.69],[.62,10.83],[.31,10.57]],2.39,.48,[2,5]);
+ // Tapered prominent bridge of nose and wide carved jaw.
+ m.rock([.05,2.07,10.04],[.71,1.29,1.23],2,[.80,1,.71,.45],[.13,.44],ROCK,7);
+ m.relief([[-.86,9.79],[-.46,9.92],[.33,9.87],[.76,9.76],[.63,9.39],[-.57,9.27],[-.83,9.44]],2.30,.42,[0,5]);
+ m.rock([-.17,2.03,9.25],[1.96,1.20,.67],9,[.53,1,.94,.77],[-.12,.25],ROCK,8);
+ m.rock([-.47,2.25,9.67],[.36,.34,.36],3,[.52,1,.88,.68],[.1,.1],ROCK,6);
+ m.rock([.40,2.26,9.63],[.30,.33,.31],5,[.68,1,.84,.58],[.1,.1],ROCK,6);
+ // A little ancestral ochre marking in an abstract stair motif. Weathering
+ // chips on it prevent the face reading as uniform metal visor.
+ m.relief([[-.43,11.38],[.51,11.40],[.47,11.19],[.08,11.17],[.06,10.99],[-.25,10.98],[-.24,11.19],[-.43,11.17]],2.06,.10,[14,5]);
+ m.relief([[-1.13,10.02],[-.84,10.03],[-.89,9.84],[-1.09,9.78]],2.15,.07,[14,5]);
+ // LEFT: massive uneven shoulder and almost floor-scraping fist. The arm
+ // is built from different boulder profiles, tied by a substantial root braid.
+ m.rock([-3.28,-.57,9.18],[4.05,4.52,3.18],8,[.62,.93,1,.62],[-.63,-.40],ROCK,9);
+ m.rock([-4.40,-.04,7.08],[2.83,3.35,3.28],3,[.56,1,.92,.59],[-.67,.41],MOSS,8);
+ m.rock([-5.02,.62,4.90],[3.45,3.45,3.74],8,[.61,.97,1,.71],[-.57,.24],ROCK,9);
+ m.rock([-5.08,1.21,2.96],[3.22,3.38,2.24],2,[.71,1,.83,.54],[-.28,.42],MOSS,8);
+ for(let [x,y,z,seed] of [[-6.09,2.26,2.36,3],[-5.25,2.65,2.24,5],[-4.48,2.55,2.37,8]])m.rock([x,y,z],[1.08,1.59,1.27],seed,[.63,1,.88,.53],[-.16,.28],ROCK,7);
+ m.rock([-3.94,2.08,3.08],[1.30,1.58,1.55],6,[.53,1,.83,.55],[.4,.28],ROCK,7);
+ let La=[[-2.07,-1.51,8.95],[-3.22,-1.95,9.38],[-4.40,-1.49,8.82],[-4.83,-.33,8.15],[-4.57,1.34,7.36],[-4.78,1.94,6.14],[-5.50,1.51,5.24],[-6.23,.83,4.16],[-6.03,1.89,3.04]];
+ m.branch(La,[.49,.57,.49,.46,.46,.41,.43,.38,.07],root,8);
+ m.branch([La[3],[-5.52,.21,7.35],[-5.60,.80,6.35],[-5.44,1.52,5.27]],[.34,.37,.27,.23],root,7);
+ m.branch([La[5],[-4.26,2.07,5.18],[-4.29,2.74,4.26],[-4.68,2.56,3.42]],[.28,.33,.30,.05],root,7);
+ m.branch([La[7],[-6.06,-.29,3.67],[-5.57,-.77,3.13],[-5.17,-.41,2.47]],[.28,.32,.21,.055],root,7);
+ // RIGHT: high broken-mesa shoulder, shorter bent arm with knuckles
+ // forward. The left/right silhouettes are deliberately unlike each other.
+ m.rock([3.07,-.51,9.45],[3.72,3.83,3.49],5,[.74,.93,1,.49],[.60,-.34],MOSS,8);
+ m.rock([3.90,.14,7.63],[2.68,3.18,3.03],2,[.70,1,.85,.51],[.41,.39],ROCK,7);
+ m.rock([4.76,1.08,5.91],[3.14,3.52,3.25],4,[.61,.95,1,.57],[.45,.65],MOSS,9);
+ m.rock([5.18,2.02,4.44],[3.28,3.70,2.31],7,[.70,1,.87,.49],[.30,.29],ROCK,8);
+ for(let [x,y,z,seed] of [[4.24,3.28,4.11,2],[5.17,3.56,4.0,8],[6.02,3.18,4.10,6]])m.rock([x,y,z],[1.09,1.46,1.23],seed,[.61,1,.88,.56],[.12,.40],ROCK,7);
+ m.rock([3.93,2.67,4.92],[1.27,1.48,1.42],3,[.56,1,.89,.46],[-.23,.37],ROCK,7);
+ let Ra=[[1.99,-1.38,9.40],[3.03,-1.79,10.01],[4.31,-.98,9.45],[4.74,.56,8.54],[4.56,1.78,7.53],[5.19,2.44,6.46],[5.87,2.41,5.54],[5.98,3.31,4.82]];
+ m.branch(Ra,[.49,.52,.52,.46,.39,.46,.34,.055],root,8);
+ m.branch([Ra[3],[5.45,.19,7.53],[5.68,.80,6.66],[5.37,1.81,5.71]],[.33,.37,.29,.11],root,7);
+ m.branch([Ra[5],[4.58,2.78,5.97],[4.41,3.51,5.16],[4.62,3.59,4.51]],[.27,.32,.24,.055],root,7);
+ m.branch([Ra[6],[6.51,1.72,5.36],[6.58,2.44,4.79],[6.19,2.79,4.10]],[.24,.23,.19,.05],root,7);
+ // Ancient root trunk arches around the enormous back, anchoring stones
+ // down into the hips and up through both shoulders. Fanning branches are
+ // structural and visually continue into their smaller tendrils.
+ let spine=[[.13,-.95,3.21],[.32,-2.02,4.65],[-.28,-2.62,6.08],[-.40,-2.78,7.59],[-.12,-2.63,8.93],[-.52,-2.13,10.22],[-1.12,-1.37,11.45],[-1.86,-.29,12.23],[-2.57,.00,12.36]];
+ m.branch(spine,[.63,.76,.83,.83,.72,.59,.43,.25,.055],root,9);
+ m.branch([spine[3],[-1.61,-2.95,8.32],[-2.61,-2.29,9.12],[-3.58,-1.88,10.35],[-4.13,-1.15,11.55],[-4.90,-.55,11.80]],[.57,.58,.49,.39,.25,.045],root,8);
+ m.branch([spine[4],[1.55,-2.83,9.42],[2.75,-2.15,10.03],[3.89,-1.48,10.89],[4.32,-.34,11.82],[4.86,.17,11.53]],[.62,.55,.49,.34,.23,.045],root,8);
+ m.branch([spine[2],[-1.70,-2.40,5.44],[-2.11,-1.66,4.56],[-2.28,-.80,3.64]],[.48,.43,.31,.09],root,7);
+ m.branch([spine[2],[1.29,-2.32,5.38],[2.04,-1.54,4.63],[2.22,-.93,3.78]],[.44,.43,.33,.07],root,7);
+ m.branch([spine[6],[-.57,-.68,11.65],[.05,.24,11.88],[.32,.79,12.04]],[.25,.23,.13,.035],root,7);
+ // Sparse leaf clusters emerge from actual branch forks; weathered green-gray
+ // moss pads partially coat rock joints, never an ornamental forest on its back.
  for(let [a,ends] of [
- [[-1.78,-1.40,10.98],[[-2.93,-.65,11.72],[-1.86,-.05,11.89],[-2.45,-2.01,11.65]]],
- [[3.46,-1.68,9.60],[[4.62,-.76,10.40],[3.88,-2.16,10.71],[2.89,-.45,10.81]]],
- [[-3.58,-1.60,9.29],[[-4.61,-.54,9.86],[-4.18,-2.10,10.23]]],
- [[-3.6,1.25,8.44],[[-4.22,2.11,9.02],[-2.89,2.10,9.16]]],
- [[2.1,1.43,8.22],[[2.46,2.16,9.03],[1.17,2.12,8.79]]],
- [[-2.32,1.01,1.10],[[-2.72,2.05,1.40],[-3.19,1.39,1.69]]],
- [[2.69,1.28,1.09],[[3.57,1.51,1.61],[2.46,2.13,1.75]]]
- ])for(let b of ends)m.leaf(a,b,.30,[0,1,0],10);
- // Raised irregular moss nuggets rooted in crevices; not spheres or full
- // green armor. Soft, sparse lush accents over the stone facets.
- for(let [x,y,z,w,l,h,seed] of [[-1.72,1.52,8.22,.75,.39,.23,3],[1.5,1.41,8.17,.86,.42,.22,4],[-3.22,.48,9.0,1.00,.78,.32,5],[3.73,-.01,9.48,.89,.72,.27,2],[-5.34,.91,5.81,.82,.39,.3,6],[5.28,1.36,6.01,.92,.42,.27,7],[-1.20,1.42,5.18,.69,.37,.2,4],[1.30,-1.62,7.41,.82,.40,.24,5]]){
-  m.stone([x,y,z],[w,l,h],[9,10,3,10,9],seed);
+  [[-1.86,-.29,12.23],[[-2.88,.09,12.79],[-1.46,.54,12.89],[-2.51,-.83,12.63]]],
+  [[-4.13,-1.15,11.55],[[-5.37,-.28,12.04],[-4.28,-2.10,12.02],[-3.80,-.06,12.36]]],
+  [[4.32,-.34,11.82],[[5.36,.46,12.20],[4.29,-1.63,12.39],[3.72,.62,12.59]]],
+  [[-2.50,1.36,8.72],[[-2.95,2.18,9.32],[-1.93,2.03,9.34]]],
+  [[2.35,1.70,8.65],[[3.04,2.48,9.21],[1.86,2.45,9.22]]],
+  [[-2.09,1.65,1.13],[[-3.06,2.19,1.64],[-2.16,2.46,1.77]]],
+  [[2.32,1.79,1.09],[[3.53,1.88,1.60],[2.22,2.62,1.69]]]
+ ])for(let b of ends)m.leaf(a,b,.27,[0,1,0],10);
+ for(let [x,y,z,w,l,h,seed] of [[-3.47,.37,10.42,1.16,.80,.32,5],[3.50,.20,10.64,1.18,.82,.25,4],[-1.41,1.77,8.38,.79,.48,.22,3],[1.79,1.59,8.29,.85,.51,.26,8],[-5.16,1.39,5.98,.78,.52,.29,7],[5.27,1.80,6.90,1.02,.55,.27,2],[-1.56,1.63,4.73,.81,.57,.21,6],[2.04,-1.47,8.84,1.09,.65,.27,1]]){
+   m.rock([x,y,z],[w,l,h],seed,[.54,.96,.82,.49],[.12,.08],[9,10,3,10,9],7);
  }
  // Authored faux brushwork: stripe material atlas with faceted earthy hues,
  // asymmetrical stone flecks and flowing bark grain. No external image assets.

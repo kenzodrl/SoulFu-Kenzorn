@@ -1,7 +1,7 @@
-name: Ancient Root Guardian native hand-inked contours only
+name: Ancient Root Guardian sculpted silhouette visual only
 on:
   push:
-    branches: ['preview/jungle-guardian-boss-contours']
+    branches: ['preview/jungle-guardian-boss-sculpted']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,9 +23,12 @@ jobs:
           cmp guardian-regenerated/JROOTCOL.PCX datadir/JROOTCOL.PCX
       - name: Stage the previous exact model for comparison only
         run: |
-          git show ca235f8010dc829d0d29ab63b4571b4cbdaf0efa:datadir/JROOTBOS.DDD > datadir/JROOTOLD.DDD
-          git show ca235f8010dc829d0d29ab63b4571b4cbdaf0efa:datadir/JROOTCOL.PCX > datadir/JROOTOC.PCX
-          git add datadir/JROOTOLD.DDD datadir/JROOTOC.PCX
+          git show 37de5cf30c65b4141c9a841119b5cf66e09f4d93:datadir/JROOTBOS.DDD > datadir/JROOTOLD.DDD
+          git show 37de5cf30c65b4141c9a841119b5cf66e09f4d93:datadir/JROOTCOL.PCX > datadir/JROOTOC.PCX
+          git fetch --depth=1 origin d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666
+          git show d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666:datadir/JGGOLEM.DDD > datadir/JGGOLEM.DDD
+          git show d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666:datadir/JGGOLEMT.JPG > datadir/JGGOLEMT.JPG
+          git add datadir/JROOTOLD.DDD datadir/JROOTOC.PCX datadir/JGGOLEM.DDD datadir/JGGOLEMT.JPG
       - name: Prepare native renderer dependencies
         working-directory: tools/asset-pipeline
         run: bash setup.sh engine
@@ -39,6 +42,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-guardian-boss-contours
+          name: jungle-guardian-boss-sculpted
           path: guardian-results
           retention-days: 30
