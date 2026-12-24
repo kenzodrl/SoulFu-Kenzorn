@@ -492,10 +492,10 @@ def create_jungle(r,srf):
         kind=0 if seed==1024 else seed%5
         species_counts[kind]+=1
         paint_tree(x,y,z,h,spread,seed,kind,(8,9,10,11,12,23,13),(q,tr,rod,shell,disk,ring),ground,rad,False,forced)
-    def palm(x,y,z,h,spread,seed):
+    def edge_laurel(x,y,z,h,spread,seed):
         if not clear_grass(x,y,h*.045*1.8):return
         z=ground(x,y)[0]-.05;species_counts[1]+=1
-        paint_tree(x,y,z,h,spread,seed,1,(8,9,10,11,12,23,13),(q,tr,rod,shell,disk,ring),ground,h*.10,False,False)
+        paint_tree(x,y,z,h,spread*1.12,seed,1,(8,9,10,11,12,23,13),(q,tr,rod,shell,disk,ring),ground,h*.045,False,False)
     # The monumental tree has real stone-root contact, trunk and irregular boughs rising from the reclaimed central shrine.
     tx,ty,tz=-7.15,15.4,7.15
     jungle_tree(tx,ty,tz,22.5,9.0,1024,True)
@@ -577,9 +577,9 @@ def create_jungle(r,srf):
     # architecture clearance envelope means only perimeter and clearly unused forest ground can be planted.
     for x,y,h,sp,se in forest:
         if (y>0 and -44<x<43 and -5<y<39) or (y>32 and abs(x-(28-.68*(y-31)))<8.8):continue
-        jungle_tree(x,y,0,h,sp,se)
+        jungle_tree(x,y,0,h,sp*1.10,se)
     for i,(x,y,h,sp) in enumerate([(-47,-27,16,4),(-30,-39,14,4.6),(9,-42,16,4.7),(23,-43,17,4.8),(43,-42,16,4.5),(-46,40,17,4.8),(45,40,18,5.2),(-20,46,15,4.8),(30,46,15,4.7)]):
-        palm(x,y,0,h,sp,i+620)
+        edge_laurel(x,y,0,h,sp,i+620)
     # Natural riverside vegetation, rooted rock and reeds only on actual green/sandy banks, not roads.
     for i in range(18):
         xx=-51+i*6.0
@@ -652,12 +652,3 @@ def create_jungle(r,srf):
     r._species_counts=species_counts
     assert len(r.walls)<128 and r.triangles()<63500 and len(r.verts)<63000
     return r
-
-if __name__=="__main__":
-    from pathlib import Path
-    import argparse
-    from sfpipe import srf
-    from jungle_stone_edges import masonry_edges,encode_edges
-    p=argparse.ArgumentParser();p.add_argument("template",type=Path);p.add_argument("output",type=Path);a=p.parse_args()
-    assert a.template.resolve()!=a.output.resolve()
-    room=create_jungle(srf.decode(a.template.read_bytes(),str(a.template)),srf);a.output.write_bytes(srf.encode(room));(a.output.parent/"ELREDGE0.DAT").write_bytes(encode_edges(masonry_edges(room,True)))

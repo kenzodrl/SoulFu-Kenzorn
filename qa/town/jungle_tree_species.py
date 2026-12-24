@@ -8,7 +8,7 @@ import math
 import random
 import numpy as np
 
-SPECIES=("emergent-ceiba","amazonian-palm","old-twisted-tree","spreading-fig","understory-broadleaf")
+SPECIES=("emergent-ceiba","rainforest-laurel","old-twisted-tree","spreading-fig","understory-broadleaf","desert-palm")
 
 def paint_tree(x,y,z,h,spread,seed,kind,slots,ops,ground,root_radius=None,wall=False,forced=False):
     q,tr,rod,shell,disk,ring=ops
@@ -80,8 +80,8 @@ def paint_tree(x,y,z,h,spread,seed,kind,slots,ops,ground,root_radius=None,wall=F
                 q(thin,[new,(new[0]+side*.17,new[1]-.05,new[2]+.12),(new[0]+side*.42,new[1]-.07,new[2]-.12),(new[0]+side*.19,new[1]-.05,new[2]-.24)],double=True)
             p=new
 
-    if kind==1:
-        # Amazonian PALM: a completely different silhouette; slender curved segmented trunk
+    if kind==5:
+        # PALM (reserved for desert):: a completely different silhouette; slender curved segmented trunk
         # and drooping pinnate fronds with a visible rachis and separate blade tips.
         h*=1.13 if wall else 1.08
         nr=.43*rad;lean=rad*(1.0+gen.random()*.55)
@@ -115,6 +115,21 @@ def paint_tree(x,y,z,h,spread,seed,kind,slots,ops,ground,root_radius=None,wall=F
                         m=p+v*sg*leaflen*.65+u*L*.075+np.array([0,0,-leaflen*.10])
                         tipleaf=p+v*sg*leaflen+u*L*.17+np.array([0,0,-leaflen*.31])
                         q(thin,[tuple(p),tuple(m),tuple(tipleaf),tuple(end)],double=True)
+        return
+
+    if kind==1:
+        # Tall laurel: a stout straight rainforest trunk, high asymmetric branching,
+        # dense domed crowns at ascending heights; expressly not a palm silhouette.
+        h*=1.08; nodes=[point(0,0,0),point(rad*.1,rad*.12,h*.23),point(-rad*.17,rad*.18,h*.53),point(rad*.32,rad*.26,h*.83),point(rad*.51,rad*.19,h*.99)]
+        trunk(nodes,[rad*1.24,rad*.88,rad*.62,rad*.38,rad*.15],9)
+        roots(.89,1.20,5 if not wall else 4)
+        for j in range(3):
+            a=j*math.tau/3+.24; rr=spread*(.61+.11*j);hh=h*(.69+.105*j)
+            m=point(math.cos(a)*rr*.40,math.sin(a)*rr*.40,hh-h*.12)
+            e=point(math.cos(a)*rr,math.sin(a)*rr,hh)
+            branch(nodes[2],m,e,rad*.33,rad*.17,rad*.075,6)
+            crown(*e,spread*(.62-.04*j),spread*.52,spread*.60,ang+j*.81,"oval",86+j)
+        crown(*nodes[-1],spread*.61,spread*.57,spread*.68,ang+.61,"oval",93)
         return
 
     if kind==0:

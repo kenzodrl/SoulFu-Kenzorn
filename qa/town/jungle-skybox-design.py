@@ -57,10 +57,10 @@ def wrapped_crown(dr,x,y,rx,ry,c,phase,depth,seed):
           shape(xx-rx*.21,y-ry*.29,rx*.42,ry*.30,.10,shade(c,1.13),9)
 # Broad overlapping crowns form a horizon of jungle, with progressively nearer larger silhouettes.
 layer_specs=[
-(172,1008,14,25,[(153,172,129),(144,164,119),(161,176,138),(139,160,120)]),
-(134,1012,19,34,[(115,145,100),(124,151,104),(107,138,101),(133,157,112)]),
-(108,1023,24,44,[(81,119,74),(94,132,81),(71,111,72),(100,135,84)]),
-(83,1041,34,60,[(52,90,50),(67,105,59),(74,113,60),(60,101,57),(81,117,64)])]
+(172,948,18,33,[(153,172,129),(144,164,119),(161,176,138),(139,160,120)]),
+(134,970,25,44,[(115,145,100),(124,151,104),(107,138,101),(133,157,112)]),
+(108,993,32,53,[(81,119,74),(94,132,81),(71,111,72),(100,135,84)]),
+(83,1011,45,72,[(52,90,50),(67,105,59),(74,113,60),(60,101,57),(81,117,64)])]
 for depth,(count,ybase,radlo,radhi,cols) in enumerate(layer_specs):
     gen=random.Random(2281+depth*31)
     # Layer base fills under overlapping leaves with one softly graded forest color, not separate vertical tree strips.
@@ -83,24 +83,12 @@ for depth,(count,ybase,radlo,radhi,cols) in enumerate(layer_specs):
         x=(i+gen.uniform(-.48,.48))*PW/(count//2);rx=gen.uniform(radlo*1.25,radhi*1.35);ry=rx*gen.uniform(.50,.78)
         y=ybase+gen.uniform(22,61)
         wrapped_crown(sd,x,y,rx,ry,gen.choice(cols),gen.uniform(0,math.tau),depth,17000+depth*1000+i)
-# Sparse distant emergent palms and occasional big rainforest crown; curved feather-like fronds.
-for i in range(12):
-    a=-math.pi+(i+rng.uniform(-.42,.42))*math.tau/12;h=rng.uniform(.13,.22);bend=rng.uniform(-.028,.028)
-    col=rng.choice([(76,112,72,235),(65,103,68,235),(93,127,82,230),(81,116,77,235)])
-    for wrap in (-math.tau,0,math.tau):
-        aa=a+wrap;p0=xy(aa,-.045);p1=xy(aa+bend*.4,h*.48);p2=xy(aa+bend,h)
-        sd.line([p0,p1,p2],fill=col,width=3)
-        for j in range(7):
-            d=(j-3)*rng.uniform(.009,.018);length=abs(d)+rng.uniform(.016,.025);sign=-1 if d<0 else 1
-            # Curved palm rachis with narrow individual lobes; varied height/angle/length, not arrow-like flags.
-            upper=[];lower=[];arch=rng.uniform(.018,.042);drop=rng.uniform(.019,.042)
-            for k in range(13):
-                t=k/12;az=aa+bend+sign*length*t;el=h+arch*math.sin(math.pi*t)-drop*t*t
-                width=.0062*math.sin(math.pi*t)**.75*(1-.36*t)
-                upper.append(xy(az,el+width));lower.append(xy(az,el-width))
-                if k in (3,5,7,9):
-                    leaf=.008*(1-t);sd.polygon([xy(az,el),xy(az+sign*.006,el+leaf),xy(az+sign*.012,el-.003),xy(az+.001,el-.007)],fill=col)
-            sd.polygon(upper+lower[::-1],fill=col)
+# More emergent broadleaf silhouettes break the misty canopy skyline; no palms.
+for i in range(26):
+    x=(i+rng.uniform(-.4,.4))*PW/26;rx=rng.uniform(28,56);ry=rx*.70;y=rng.uniform(865,949)
+    c=rng.choice([(122,151,111),(127,154,118),(111,144,105),(138,160,123)])
+    for off in (-PW,0,PW):sd.line([(x+off,y+ry),(x+off+rx*.16,1022)],fill=shade(c,.89)+(255,),width=4)
+    wrapped_crown(sd,x,y,rx,ry,c,rng.uniform(0,math.tau),2,2500+i)
 # Distinct broadleaf emergent crowns break the skyline on less palm-heavy aspects.
 for i in range(9):
     x=(i+rng.uniform(-.43,.43))*PW/9;rx=rng.uniform(24,45);ry=rx*.57;y=rng.uniform(929,966);c=rng.choice([(91,128,83),(82,121,76),(106,141,92)])
@@ -126,7 +114,7 @@ def sample_direction(vec):
     tx=np.mod(np.cos(a)*pr*6.3+M*.51,M);ty=np.mod(np.sin(a)*pr*6.3+M*.48,M)
     xi=np.floor(tx).astype(int);yi=np.floor(ty).astype(int);fx=tx-xi;fy=ty-yi
     ground=(field[yi,xi]*(1-fx)[:,:,None]*(1-fy)[:,:,None]+field[yi,(xi+1)%M]*fx[:,:,None]*(1-fy)[:,:,None]+field[(yi+1)%M,xi]*(1-fx)[:,:,None]*fy[:,:,None]+field[(yi+1)%M,(xi+1)%M]*fx[:,:,None]*fy[:,:,None])
-    fog=np.clip((dist-45)/500,0,.83)
+    fog=np.clip((dist-26)/235,0,.90)
     ground=ground*(1-fog[:,:,None])+np.array([120,149,105],float)[None,None,:]*fog[:,:,None]
     img=sky.copy()
     below=e<-.040
@@ -138,6 +126,9 @@ def sample_direction(vec):
     py=np.clip(np.floor((math.pi/2-e)/math.pi*PH).astype(int),0,PH-1)
     p=skyline[py,px];pa=p[:,:,3:4]/255*np.clip((e+.23)/.15,0,1)[:,:,None]
     img=img*(1-pa)+p[:,:,:3]*pa
+    # Thick humid distance mist, strongest near the distant jungle canopy horizon.
+    haze=np.exp(-((e-.015)/.215)**2)*(.46+.07*np.cos(a*3.0+e*4.0))
+    img=img*(1-haze[:,:,None])+np.array([183,201,163],float)[None,None,:]*haze[:,:,None]
     return np.uint8(np.clip(img,0,255))
 def faces():
     u,v=np.meshgrid(np.linspace(0,1,N),np.linspace(0,1,N))

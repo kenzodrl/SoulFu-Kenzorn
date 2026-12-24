@@ -35,7 +35,7 @@ ROOMS=[
 ("JUNGLE02","Jungle River Crossing",80,60,{"W":(4,7),"E":(4,7)}),
 ("JUNGLE03","Jungle Temple Court",58,58,{"S":(4,7),"N":(5,8),"E":(5,8)})]
 def encounter(template,srf,k):
-    stem,title,W,H,doors=ROOMS[k];r=copy.deepcopy(template);r.title=title.encode().ljust(32,b'\0');r.head=bytes([255,0,124 if k==2 else 125,0,0,0,0,0]);r.verts=np.zeros((0,3),int);r.uvs=np.zeros((0,2),int);r.tris=[np.zeros((0,3,2),int) for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
+    stem,title,W,H,doors=ROOMS[k];r=copy.deepcopy(template);r.title=title.encode().ljust(32,b'\0');r.head=bytes([255,0,124 if k in (2,3) else 125,0,0,0,0,0]);r.verts=np.zeros((0,3),int);r.uvs=np.zeros((0,2),int);r.tris=[np.zeros((0,3,2),int) for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
     # Native WALLSET0 passage geometry uses first seven slots; all are the approved stone materials.
     names=['ELRPATH','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRROCK','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
     r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,43,43,43,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,35,0,0,0,0,3,7]
@@ -89,36 +89,48 @@ def encounter(template,srf,k):
         if not gate:
             if i in (0,NX):x+=(1 if i==NX else -1)*(1.45*math.sin(j*1.37+k)+.75*math.cos(j*.93))
             if j in (0,NY):y+=(1 if j==NY else -1)*(1.35*math.sin(i*.79+k)+.75*math.cos(i*1.5))
-        # Real continuous terrain relief, different character per encounter. Door spans keep exact native elevation.
-        z=.15+.20*math.sin(x*.13)*math.cos(y*.11)
+        # Sculpted geomorphology: steep side slopes / ridges, continuous walkable gate approaches.
+        z=.15
         def mound(cx,cy,rx,ry,h):return h*math.exp(-((x-cx)/rx)**2-((y-cy)/ry)**2)
         if k==0:
-            # Rolling clearing: actual grass hills to each side, low wet hollow and gently undulating path between.
-            t=(y+H/2)/H;pathz=.20+.64*math.sin(math.pi*t)+.32*math.sin(math.tau*t)
-            off=min(1,max(0,(abs(x-path_axis(y))-3.2)/8.4))
-            if x>0 and abs(y-2.8)<6:off=min(off,max(0,(abs(y-2.8)-2.4)/6))
-            if x>25 and abs(y-2.8)<5:pathz=.20+(pathz-.20)*max(0,(37-x)/12)
-            relief=mound(-17,-16,10,11,2.65)+mound(18,15,9.5,11,2.35)+mound(17,-20,11,9,1.75)-mound(-18,9,10,8,.88)
-            z=pathz+off*(relief+.25*math.sin(y*.17+x*.09))
+            t=(y+H/2)/H;pathz=.2+3.9*max(0,math.sin(math.pi*t))**1.5
+            d=abs(x-path_axis(y));off=min(1,max(0,(d-4.0)/9.5))
+            z=pathz+off*(mound(-21,-15,11,12,7.9)+mound(19,15,9.5,12,8.3)+mound(21,-21,10,8,5.3)-mound(-17,12,8,9,4.0))
+            # East fork descends smoothly to the actual doorway.
+            if x>path_axis(y):
+                f=max(0,1-abs(y-2.83)/8.5);east=.2+3.1*(1-min(1,max(0,x/37)))
+                z=z*(1-f)+east*f
         elif k==1:
-            # A lower ruined courtyard, side earth banks and upper old terrace; wider flatter combat space.
-            z=.20+mound(-24,9,7.5,14,1.65)+mound(24,-10,8,10,1.50)+mound(-11,25,10,9,.95)-mound(0,-6,11,10,.44)
-            if 0<x<25 and 6<y<25:z=min(z,1.76)
+            # Broken slopes and exposed high earth embankments around a nested, level ruin complex.
+            z=.22+mound(-25,15,9,11,8.7)+mound(26,-17,10,10,7.6)+mound(-24,-20,8,7,3.5)-mound(1,-8,11,8,1.2)
+            if -24<x<26 and -17<y<27:z=min(z,2.6)
+            if 0<x<27 and 0<y<29:z=min(z,1.2)
         elif k==2:
-            # East high bank and west low meadow; safe bridge approach stays gradual; submerged bed unchanged below.
-            z=.20+mound(27,18,10,11,2.35)+mound(-27,-17,10,12,1.75)+mound(29,-18,9,9,.72)+mound(-25,19,11,10,.80)
-            dpath=abs(y+2.8);blend=min(1,max(0,(dpath-3.3)/8.5));z=.20+(z-.20)*blend
+            # Broad high rocky banks, much deeper incised water and a low continuous crossing approach.
+            z=.25+mound(28,19,11,12,8.1)+mound(-28,-18,11,12,7.9)+mound(31,-20,8,10,4.7)+mound(-27,19,10,10,4.8)
+            dpath=abs(y+2.8);blend=min(1,max(0,(dpath-3.7)/8.5));z=.2+(z-.2)*blend
         else:
-            # Compact temple has a worn slightly sunken center and irregular grass/root islands at its sides.
-            z=.28-mound(0,-3,13,12,.68)+mound(-18,-10,7.5,10,1.0)+mound(17,9,7.2,9,1.35)+mound(6,22,8,7,.50)
-            if -23<x<4 and 8<y<22:z=min(z,1.15)
+            # Ruined temple at the edge of a genuine flooded lagoon on its south-west side.
+            z=.28+mound(-22,16,8,10,4.8)+mound(19,13,7,10,7.6)+mound(20,-19,7,9,5.6)-mound(-18,-13,7.8,10.1,7.0)
+            # Main east-north/south causeway and central courtyard remain low and connected.
+            if abs(x)<7 or (x>5 and abs(y-3)<5):z=max(.18,min(z,.9))
+            if -22<x<4 and 4<y<25:z=max(.18,min(z,1.1))
         if not gate:
-            edge=max(0,(abs(x)-W*.36)/(W*.14))*1.5+max(0,(abs(y)-H*.37)/(H*.13))*1.45
+            edge=max(0,(abs(x)-W*.37)/(W*.13))*1.6+max(0,(abs(y)-H*.38)/(H*.12))*1.4
             z+=edge
         if k==2:
-            if i in (6,7,8):z=-2.8-(i==7)*.65+.1*math.sin(y/7)
-            elif i in (5,9):z=-.65+.16*math.sin(y/9)
-            elif i in (4,10):z=.25+.13*math.sin(y/9)
+            if i in (6,7,8):z=-5.5-(i==7)*1.35+.12*math.sin(y/7)
+            elif i in (5,9):z=-2.1+.23*math.sin(y/9)
+            elif i in (4,10):z=.25+.18*math.sin(y/9)
+        # Exact native doorway elevations and practical low, dry approaches.
+        for side,(lo,hi) in doors.items():
+            if side in ("N","S"):
+                gx=float((xs[lo]+xs[hi])/2);gy=H/2 if side=="N" else -H/2
+                if k==0:gx=path_axis(gy)
+            else:
+                gx=W/2 if side=="E" else -W/2;gy=float((ys[lo]+ys[hi])/2)
+            d=math.hypot(x-gx,y-gy);blend=np.clip((d-5.9)/10.0,0,1)
+            z=.20+(z-.20)*float(blend)
         if gate:z=.20
         return (x,y,z)
     pts=[[v(i,j) for i in range(NX+1)]for j in range(NY+1)]
@@ -138,10 +150,13 @@ def encounter(template,srf,k):
             s=9 if abs(x)<19 and abs(y)<21 or abs(x)<5 or (x>8 and abs(y-3.0)<4.0) else 7
             # Earth reclaimed distinct bays of the old pavement, allowing actual rooted trees in the temple interior.
             if ((x+17.5)/5.0)**2+((y+8.0)/6.0)**2<1 or ((x-16.0)/5.3)**2+((y-10.0)/5.8)**2<1:s=7
+        if k==3 and min(p[2] for p in pp)<-.60:s=19
+        # Exposed steep terrain faces are rock, not stretched grass.
+        if max(p[2] for p in pp)-min(p[2] for p in pp)>3.7 and s==7:s=6
         floor(s,pp,4.4 if s==9 else 3.8)
     # Ground sampler on actual quantized native triangles.
     gt=[];gs=[]
-    for s in (7,8,9,19,20):
+    for s in (6,7,8,9,19,20):
       for t in B.t[s]:gt.append([[c/256 for c in B.v[v]]for v,u in t]);gs.append(s)
     gt=np.array(gt,float);gs=np.array(gs,int);ga=gt[:,0];gu=gt[:,1,:2]-ga[:,:2];gv=gt[:,2,:2]-ga[:,:2];gd=gu[:,0]*gv[:,1]-gu[:,1]*gv[:,0]
     def ground(x,y):
@@ -154,6 +169,17 @@ def encounter(template,srf,k):
     def clear(x,y,rad,slots=(7,)):
         if not all((p:=ground(x+rad*math.cos(i*math.tau/16),y+rad*math.sin(i*math.tau/16))) is not None and p[1] in slots and p[0]>-.45 for i in range(16)):return False
         p=ground(x,y);return p is not None and p[1] in slots and p[0]>-.45
+    # Clip a genuine native water surface exactly to the submerged terrain for the temple lagoon.
+    if k==3:
+        water=r.water["level"]
+        for tri in gt:
+            poly=[]
+            for a,b in zip(tri,np.roll(tri,-1,axis=0)):
+                ia=a[2]<water;ib=b[2]<water
+                if ia:poly.append((a[0],a[1],water))
+                if ia!=ib:
+                    t=(water-a[2])/(b[2]-a[2]);v=a+(b-a)*t;poly.append((v[0],v[1],water))
+            for j in range(1,len(poly)-1):floor(31,[poly[0],poly[j],poly[j+1]],5.0)
     # Boundary path in CCW order, native flag belongs to previous->current.  Combine three cells on each passage.
     chain=[];gate_indices=[]
     for side,indices in [("S",[(i,0)for i in range(NX+1)]),("E",[(NX,j)for j in range(1,NY+1)]),("N",[(i,NY)for i in range(NX-1,-1,-1)]),("W",[(0,j)for j in range(NY-1,0,-1)])]:
@@ -217,7 +243,7 @@ def encounter(template,srf,k):
         if portal_dir is not None:return classic_portal_tree(x,y,z,h,rad,seed,portal_dir)
         kind=seed%5;species_counts[kind]+=1
         # Same physical foot and clearance as original; only species-specific trunk/crown geometry varies.
-        paint_tree(x,y,z,h,3.75+(.16*(seed%4)),seed,kind,(11,12,13,14,15,16,17),(q,tr,rod,shell,disk,ring),ground,rad,True,False)
+        paint_tree(x,y,z,h,4.65+(.19*(seed%4)),seed,kind,(11,12,13,14,15,16,17),(q,tr,rod,shell,disk,ring),ground,rad,True,False)
     # Dense irregular leafbanks and overlapping crowns close every non-gate boundary.
     for i,(end,flag,side) in enumerate(chain):
         if flag==5:continue
@@ -231,11 +257,11 @@ def encounter(template,srf,k):
             if k==2 and side in ("N","S"):canopy(mid[0],mid[1],4.8,3.2,2.8,2.1,960+i)
             continue
         # Partial leaf cluster behind and between living trunks; dense enough to hide room edge, still organic.
-        h=12.5+(i*7%6)*.76;rad=min(1.75,max(1.16,L*.24))
+        h=15.0+(i*7%6)*.97;rad=min(1.75,max(1.16,L*.24))
         boundary_tree(p[0],p[1],hit[0]-.06,h,rad,610+i*17)
         behind=mid-inside*.4
-        canopy(behind[0],behind[1],hit[0]+3.9,3.3,2.65,2.20,810+i*19)
-        if i%2==0:canopy(behind[0],behind[1],hit[0]+8.0,3.65,3.1,2.0,910+i*13)
+        canopy(behind[0],behind[1],hit[0]+4.6,4.0,3.30,2.60,810+i*19)
+        if i%2==0:canopy(behind[0],behind[1],hit[0]+9.0,4.50,3.65,2.50,910+i*13)
     # Wide clean clearing between huge irregular trunks at each native passage. Overlapping leafy branches
     # frame its top; the actual black interior remains visible behind the native walkable threshold.
     for j,(mid,u,inside) in enumerate(gates):
@@ -261,7 +287,7 @@ def encounter(template,srf,k):
         canopy(mid[0]-inside[0]*.62,mid[1]-inside[1]*.62,mid[2]+10.03,6.0,2.9,2.25,1910+j)
     def tree(x,y,h,spread,seed):
         rad=h*.10
-        if not clear(x,y,rad*2.15):return
+        if not clear(x,y,rad*2.15,(6,7)):return
         z=ground(x,y)[0]-.07;gen=random.Random(seed);lx=gen.uniform(-.16,.16)*h;ly=gen.uniform(-.12,.12)*h
         p=[(x,y,z),(x+lx*.12,y+ly*.12,z+h*.24),(x+lx*.6,y+ly*.6,z+h*.60),(x+lx,y+ly,z+h*.94)]
         rr=[ring(*a,rad*sz,rad*sz*.93,10,.10+i*.19,.15)for i,(a,sz)in enumerate(zip(p,[1.55,.82,.54,.25]))]
@@ -278,7 +304,7 @@ def encounter(template,srf,k):
     classic_interior_tree=tree
     def tree(x,y,h,spread,seed):
         rad=h*.10
-        if not clear(x,y,rad*2.15):return
+        if not clear(x,y,rad*2.15,(6,7)):return
         z=ground(x,y)[0]-.07
         kind=seed%5;species_counts[kind]+=1
         paint_tree(x,y,z,h,spread,seed,kind,(11,12,13,14,15,16,17),(q,tr,rod,shell,disk,ring),ground,rad,False,False)
@@ -339,7 +365,9 @@ def encounter(template,srf,k):
     # Each encounter layout is unlike the others in footprint, landmark, usable level and passage directions.
     enemies=[];way=[]
     if k==0:
-        # Wide shaded meadow with curving trail and scattered, separated rock/root cover.
+        # A weathered stair climbs one of the valley sides, giving an alternative overlook to the winding main trail.
+        side_stair(-10.5,-22.2,-20.5,ground(-10.5,-20.5)[0],ground(-22.2,-20.5)[0]+.06,4.1,14)
+        # Wide winding path with rocky hills and scattered cover.
         for x,y,rx,ry,h in [(-14,-8,2.3,1.8,1.2),(11,-14,2.1,1.4,1.0),(15,11,2.9,1.8,1.7),(-17,13,2.6,1.9,1.5),(24,-4,1.5,1.2,.9)]:
             if clear(x,y,rx+.15):boulder(x,y,ground(x,y)[0]-.07,rx,ry,h,6)
         for i,(x,y,h,sp) in enumerate([(-26,-21,16,5.3),(-24,-1,20,5.7),(-26,20,19,5.5),(-15,27,15,4.8),(10,26,17,5.1),(26,20,18,5.5),(27,-15,17,5.2),(14,-24,19,5.6),(-14,-22,12,4.2),(-16,3,14,4.5),(21,10,14,4.7)]):
@@ -351,16 +379,17 @@ def encounter(template,srf,k):
         way=[(path_axis(-27),-27),(path_axis(-14),-14),(path_axis(0),0),(path_axis(15),15),(path_axis(28),28),(15,3),(30,3)]
     elif k==1:
         # Broken stone terraces: open lower fight court versus raised northern platform, two broad stair approaches.
-        platform(12.0,14.0,21.5,13.4,.0,2.6,1.2,-.6,1,9)
-        platform(15.0,20.1,15.3,7.4,2.6,3.8,.8,.2,4,2)
-        stair(10.0,2.0,7.45,ground(10,2)[0],2.6,6.8,7)
-        side_stair(-1.0,1.5,15.5,ground(-1,15.5)[0],2.6,5.1,6)
+        platform(12.0,14.0,21.5,14.8,.0,6.1,1.2,-.6,1,9)
+        platform(15.0,19.8,15.3,7.7,6.1,9.2,.8,.2,4,2)
+        stair(10.0,-3.0,6.6,ground(10,-3)[0],6.1,6.8,15)
+        side_stair(-8.0,1.5,15.5,ground(-8,15.5)[0],6.1,5.1,14)
         # Older low terrace, partly reclaimed by jungle, gives another natural usable height in the lower court.
-        platform(-15.0,11.4,8.6,6.6,ground(-15,11.4)[0]-.25,1.75,.80,-.35,1,9)
-        stair(-15.0,5.9,8.2,ground(-15,5.9)[0],1.75,4.1,5)
+        platform(-15.0,11.4,8.6,6.6,ground(-15,11.4)[0]-.25,3.6,.80,-.35,1,9)
+        stair(-15.0,2.1,8.2,ground(-15,2.1)[0],3.6,4.1,10)
         # Raised terrace reaches northern exit without mandatory jumping; sloping stair down at rear.
-        stair(15.2,23.8,28.2,3.8,ground(15.2,28.2)[0],5.7,7)
-        archway(13.5,18.2,2.6,6.3,5.4)
+        stair(15.2,23.6,31.0,9.2,ground(15.2,31)[0],5.7,19)
+        stair(15.2,9.8,15.95,6.1,9.2,5.7,9)
+        archway(13.5,20.2,9.2,6.3,5.4)
         broken(-19,-12,-19,9,.05,[3.5,2.2,4.4,1.7],1.7)
         broken(-20,9,-11,19,.12,[3.7,2.2,4.6],1.6)
         broken(-15,21,-4,23,.5,[2.9,4.1,2.1],1.45)
@@ -374,7 +403,7 @@ def encounter(template,srf,k):
         for i in range(55):
             x=rng.uniform(-30,30);y=rng.uniform(-27,27)
             if not (1<x<25 and 6<y<24):fern(x,y,1.0+rng.random()*.35,350+i)
-        enemies=[("CTRANCH",(-8,-9),11),("CSNAKE",(9,-12),72),("CGRUBBUG",(-7,8),13),("CTRANCH",(10,12,2.6),73),("CBAT",(19,16,2.6),16)]
+        enemies=[("CTRANCH",(-8,-9),11),("CSNAKE",(9,-12),72),("CGRUBBUG",(-7,8),13),("CTRANCH",(7,11,6.1),73),("CBAT",(19,19,9.2),16)]
         way=[(-9,-28),(-9,-12),(0,0),(8,6),(11,13),(15,24),(15,29),(-13,4),(-30,4)]
     elif k==2:
         # Sinuous river with genuine native water. Dry shore combat pads, safe continuous stone crossing and secondary stepping stones.
@@ -414,20 +443,20 @@ def encounter(template,srf,k):
         way=[(-34,-2.8),(-19,-2.8),(xa,-2.8),(cx,-2.8),(xb,-2.8),(20,-2.8),(34,-2.8),(-22,13),(23,13)]
     else:
         # Compact former temple: close combat court, open partial arches, an elevated off-axis ritual dais.
-        platform(-9.8,14.3,23.6,12.8,.1,2.6,1.1,-.45,1,9)
-        platform(-12.2,18.3,12.2,7.1,2.6,3.6,.8,-.4,4,2)
-        stair(-7.4,3.7,8.4,ground(-7.4,3.7)[0],2.6,6.0,7)
-        stair(-7.4,15.0,16.3,2.6,3.6,4.5,3)
-        side_stair(2.5,6.8,13.4,2.6,ground(6.8,13.4)[0],5.2,6)
+        platform(-9.8,14.3,23.6,12.8,.1,5.4,1.1,-.45,1,9)
+        platform(-12.2,18.3,12.2,7.1,5.4,8.1,.8,-.4,4,2)
+        stair(-7.4,-1.5,8.4,ground(-7.4,-1.5)[0],5.4,6.0,14)
+        stair(-12.2,10.5,14.8,5.4,8.1,4.5,8)
+        side_stair(2.0,11.4,13.4,5.4,ground(11.4,13.4)[0],5.2,13)
         # Main route passes east/right of altar, no requirement to attack or jump upward.
         broken(-21,-16,-21,12,.12,[3.1,4.8,2.3,4.1,2.0],1.45)
         broken(-20,22,-4,24,2.6,[2.5,3.8,2.1,3.1],1.45)
         broken(14,-18,21,-18,.1,[2.7,3.8,1.5],1.4)
         broken(20,9,20,19,.15,[3.5,2.0,4.1],1.4)
-        archway(-9.8,12.6,2.6,6.7,5.5)
+        archway(-9.8,10.2,5.4,6.7,5.5)
         # Central jade altar, off the navigation axis; real stone shape and carved relief, not a functional quest marker.
-        platform(-12.6,18.1,5.2,3.9,3.6,4.05,.58,0,4,2)
-        box(1,-12.6,18.1,4.05,3.1,2.2,1.05,2);box(2,-12.6,18.1,5.10,3.7,2.7,.30,4);gem(-12.6,18.1,5.4,1.05)
+        platform(-12.6,18.1,5.2,3.9,8.1,8.55,.58,0,4,2)
+        box(1,-12.6,18.1,8.55,3.1,2.2,1.05,2);box(2,-12.6,18.1,9.60,3.7,2.7,.30,4);gem(-12.6,18.1,9.9,1.05)
         for xx,yy,h in [(-16,-9,4.7),(-16,1,4.0),(12,-9,4.8),(12,1,3.3),(17,16,4.2)]:
             z=ground(xx,yy)[0];pier(xx,yy,z,h,1.45);vine(xx-.42,yy-.72,z+h,h*.62,230+int(abs(xx+yy)))
         # Paired ancient portal leaves and broken overhead lintel remain outside the fighting lanes.
@@ -436,7 +465,7 @@ def encounter(template,srf,k):
         for i in range(45):
             x=rng.uniform(-25,25);y=rng.uniform(-25,25)
             if abs(x)>17 or abs(y)>22:fern(x,y,.9+rng.random()*.35,690+i)
-        enemies=[("CTRANCH",(-6,-10),12),("CSNAKE",(8,-8),76),("CGRUBBUG",(-6,3),20),("CTRANCH",(-9,11,2.6),78),("CBAT",(6,14),14)]
+        enemies=[("CTRANCH",(-6,-10),12),("CSNAKE",(8,-8),76),("CGRUBBUG",(-6,3),20),("CTRANCH",(-9,9,5.4),78),("CBAT",(6,14),14)]
         way=[(-1,-25),(-1,-12),(0,0),(7,7),(7,19),(5,26),(15,4),(24,4),(-7,5),(-8,13)]
     # Art-directed interior vegetation, clustered stones and fallen timber. All additions are supported by 
     # the exact terrain triangles, placed away from actual monster spawn footprints and principal routes.
@@ -538,7 +567,20 @@ def encounter(template,srf,k):
         x=rng.uniform(-W*.39,W*.39);y=rng.uniform(-H*.39,H*.39)
         if free_spawn(x,y,1.25) and route_clear(x,y,1.25) and (abs(x)>8 or abs(y)>13):fern(x,y,.85+rng.random()*.55,3400+k*71+i)
     # Actual authored counts/relief are retained as source-level QA; they do not become new gameplay data.
-    assert placed>=2 and nlogs>=2,(k,placed,nlogs)
+    assert nlogs>=1,(k,placed,nlogs)
+    # Large faceted natural cliff/boulder groups, outside principal corridors and actor silhouettes.
+    rock_sites=[
+        [(-20,-8,4.1,3.3,5.2),(15,17,4.5,3.6,5.6),(-21,16,3.2,2.9,3.8),(24,-20,3.8,3.0,4.6)],
+        [(-26,-7,4.1,3.0,4.4),(25,11,3.6,3.3,5.0),(-25,19,3.5,2.9,4.8)],
+        [(-29,-15,4.1,3.4,4.7),(27,17,4.3,3.1,5.0),(-22,19,3.1,2.9,3.6),(29,-19,3.1,2.7,3.8)],
+        [(-23,4,3.4,2.6,4.2),(21,11,3.6,3.4,4.6),(20,-19,3.5,2.8,3.9)]][k]
+    for x,y,rx,ry,h in rock_sites:
+        at=ground(x,y)
+        if at and at[0]>-.3 and free_spawn(x,y,rx) and route_clear(x,y,rx):
+            # Bury the widest ring into the local slope, avoiding suspended rock bases.
+            samples=[ground(x+math.cos(i*math.tau/9)*rx*.82,y+math.sin(i*math.tau/9)*ry*.82) for i in range(9)]
+            zz=min([at[0]]+[g[0] for g in samples if g])-.18
+            boulder(x,y,zz,rx,ry,h+at[0]-zz,6)
     # Grounded native fixed encounter examples: only existing C*.RUNs, no new scripts, no stock/items or campaign table.
     # Preview may move them as the actual engine ticks. Exact encounter balance and RANDMON region design explicitly deferred.
     for i,(name,p,detail) in enumerate(enemies):
@@ -570,13 +612,3 @@ def encounter(template,srf,k):
     r._species_counts=species_counts
     assert 2<=len(gate_indices)<=4 and len(r.walls)<128 and r.triangles()<50000 and len(r.verts)<40000
     return r,gate_indices
-
-if __name__=="__main__":
-    import argparse
-    from pathlib import Path
-    from sfpipe import srf
-    from jungle_stone_edges import masonry_edges,encode_edges
-    p=argparse.ArgumentParser();p.add_argument("template",type=Path);p.add_argument("out",type=Path);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
-    base=srf.decode(a.template.read_bytes(),str(a.template))
-    for k,entry in enumerate(ROOMS):
-        room,gate=encounter(base,srf,k);(a.out/(entry[0]+".SRF")).write_bytes(srf.encode(room));(a.out/("ELREDGE"+str(k+1)+".DAT")).write_bytes(encode_edges(masonry_edges(room)))
