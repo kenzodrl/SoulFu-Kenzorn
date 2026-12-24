@@ -534,6 +534,103 @@ static void sf_scene_hazard_stage(float x,float y,int phase) {
     }
 }
 
+
+// Focused native Sovereign Jaguar combat fixture; only this preview harness.
+static unsigned char *sf_jag,*sf_jhero,*sf_jother,*sf_jally;
+static void sf_jag_clear(void){
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+}
+static void sf_jag_place(unsigned char *a,float x,float y){
+    sf_hazard_pose(a,x,y);
+    memcpy(a+12,a,8);
+    kz_tame_put16(a+86,65535);
+    kz_tame_put16(a+170,0);
+}
+static void sf_jag_face(unsigned char *a){
+    kz_tame_put16(a+56,0);
+    float m[9]={0,-1,0,1,0,0,0,0,1};
+    memcpy(a+108,m,sizeof(m));
+    character_bone_frame_all();
+}
+static unsigned char *sf_jag_hero(float x,float y,unsigned team){
+    unsigned char *a=sf_hazard_actor("CPLAYER",team,0,x,y);
+    a[78]=team;a[80]=a[82]=60;a[97+DAMAGE_EDGE]=0;a[97+DAMAGE_BASH]=0;
+    kz_tame_put16(a+106,65535);
+    kz_tame_put16(a+164,65535);
+    sf_jag_place(a,x,y);
+    return a;
+}
+static void sf_jag_setup(int mode){
+    sf_jag_clear();
+    // Find actual flat, dry 14x6-unit arena segment. Geometry unchanged.
+    int found=0;
+    for(int y=-22;y<=22&&!found;y+=2)for(int x=-22;x<=14&&!found;x+=2){
+        float h=room_heightmap_height(roombuffer,x,y);
+        if(h<room_water_level+.3f||h>20||h<-10)continue;
+        int pass=1;
+        for(int dy=-3;dy<=3&&pass;dy++)for(int dx=-2;dx<=13;dx++)
+            if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-h)>.35f){pass=0;break;}
+        if(pass){sf_hazard_origin_x=x;sf_hazard_origin_y=y;found=1;}
+    }
+    if(!found)sf_fail("no flat court for Jaguar prototype","JUNGBOS0");
+    sf_jag=sf_hazard_actor("CSOVJAG",TEAM_MONSTER,0,0,0);
+    sf_jag_place(sf_jag,0,0);sf_jag_face(sf_jag);
+    sf_jhero=sf_jag_hero(mode==1?4.0f:8.0f,0,TEAM_GOOD);
+    sf_jother=NULL;sf_jally=NULL;
+    if(mode==3){
+        sf_jother=sf_jag_hero(8.0f,2.5f,TEAM_GOOD);
+        sf_jally=sf_jag_hero(8.0f,-2.5f,TEAM_MONSTER);
+    }
+    sf_tick(2);
+}
+static void sf_jag_wait(int state,int max){
+    while(sf_jag[240]!=state&&max-->0)sf_tick(1);
+    if(sf_jag[240]!=state){fprintf(stderr,"Jaguar state %d wanted %d pos %.2f %.2f hero %.2f %.2f HP %d\n",sf_jag[240],state,((float*)sf_jag)[0],((float*)sf_jag)[1],((float*)sf_jhero)[0],((float*)sf_jhero)[1],sf_jhero[82]);sf_fail("Jaguar state timeout","combat");}
+}
+static void sf_jag_test(const char *path){
+    FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    sf_jag_setup(1);sf_jag_wait(1,60);
+    if(sf_jhero[82]!=60)sf_fail("damage before bite contact","bite");
+    sf_jag_wait(4,10);
+    int hp=sf_jhero[82];fprintf(out,"bite HP %d\n",hp);
+    if(hp>=60||hp<53)sf_fail("bite missing or excessive damage","bite");
+    sf_tick(20);if(sf_jhero[82]!=hp)sf_fail("repeated bite damage","bite");
+    sf_jag_setup(1);sf_jag_wait(1,60);
+    sf_jag_place(sf_jhero,12,2);sf_jag_wait(4,10);
+    if(sf_jhero[82]!=60)sf_fail("bite hit escaped player","bite");
+    fprintf(out,"PASS bite contact, dodge and no repeat\n");
+    sf_jag_setup(3);sf_jag_wait(2,100);
+    if(sf_jhero[82]!=60||sf_jother[82]!=60)sf_fail("leap damage before telegraph","leap");
+    sf_tick(28);if(sf_jag[240]!=2)sf_fail("crouch was too short","leap");
+    sf_jag_wait(3,20);sf_jag_wait(4,70);
+    int h1=sf_jhero[82],h2=sf_jother[82],ha=sf_jally[82];
+    fprintf(out,"leap HP %d %d ally %d landing %.2f %.2f\n",h1,h2,ha,((float*)sf_jag)[0]-sf_hazard_origin_x,((float*)sf_jag)[1]-sf_hazard_origin_y);
+    if(h1>=60||h2>=60||h1<51||h2<51||ha!=60)sf_fail("leap area or friendly fire mismatch","leap");
+    sf_tick(50);if(sf_jhero[82]!=h1||sf_jother[82]!=h2||sf_jag[240]!=4)sf_fail("leap repeat or premature rearm","leap");
+    sf_jag_wait(0,20);
+    sf_jag_setup(2);sf_jag_wait(2,100);
+    sf_jag_place(sf_jhero,8,9);
+    sf_jag_wait(3,50);sf_jag_wait(4,70);
+    if(sf_jhero[82]!=60)sf_fail("leap tracked evading player","leap");
+    fprintf(out,"PASS leap preparation, area hit both heroes once, same-team safe, cooldown and evade\n");
+    sf_jag_setup(1);sf_jag_wait(1,60);
+    sf_jag[82]=0;sf_jag[67]=EVENT_DAMAGED;
+    fast_run_script(main_character_script_start[sf_hazard_index(sf_jag)],FAST_FUNCTION_EVENT,sf_jag);
+    sf_tick(30);
+    if(sf_jhero[82]!=60||sf_jag[82]!=0)sf_fail("dead boss attacked","death");
+    fprintf(out,"PASS death aborts pending damage\n");
+    fclose(out);
+}
+static void sf_jag_scene(int mode,const char *stem){
+    if(mode==0||mode==1){sf_jag_setup(mode==0?1:2);sf_jag_wait(mode==0?1:2,100);}
+    // Capture real simulation frames from a fixed camera looking along the actual leap.
+    float x=sf_hazard_origin_x,y=sf_hazard_origin_y,h=room_heightmap_height(roombuffer,x,y);
+    sf_eye[0]=x+7;sf_eye[1]=y-22;sf_eye[2]=h+15;
+    sf_eye_target[0]=x+4;sf_eye_target[1]=y;sf_eye_target[2]=h+1.8f;
+    sf_view(stem);
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -600,6 +697,10 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"jagtest %1023s",word[0])==1) {
+            sf_jag_test(word[0]);
+        } else if(sscanf(line,"jagscene %d %1023s",&a,word[0])==2) {
+            sf_jag_scene(a,word[0]);
         } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {
             sf_hazard_test(word[0]);
         } else if(sscanf(line,"foresttrapscene %f %f %d",&yaw,&pitch,&a)==3) {

@@ -1,0 +1,32 @@
+name: Sovereign Jaguar isolated native combat
+on:
+  push:
+    branches: ['preview/jungle-sovereign-two-attacks']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  combat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native engine renderer
+        run: python tools/asset-pipeline/native/build.py ../jaguar-combat-build --renderer-only
+      - name: Actual native simulation and combat snapshots
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jaguar-two-attacks.py ../jaguar-combat-build/source-tree combat-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-jaguar-two-attacks
+          path: |
+            combat-results/*.gif
+            combat-results/*.png
+            combat-results/*.txt
+          retention-days: 30

@@ -1,0 +1,273 @@
+// Sovereign Jaguar isolated native prototype. Exactly two damaging moves.
+// Native Wuff 302-frame skeleton/actions; never calls CWUFF attack code.
+#define JAG_IDLE 0
+#define JAG_BITE 1
+#define JAG_CROUCH 2
+#define JAG_LEAP 3
+#define JAG_RECOVER 4
+#define JAG_BITE_RANGE 4.4
+#define JAG_IMPACT_RADIUS 3.4
+#define JAG_BITE_DAMAGE 5
+#define JAG_LEAP_DAMAGE 7
+
+int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JSOVJAG.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JSOVJAT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:JSOVJAT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,"Sovereign Jaguar",256)
+  STANDARD.NameAppendHits()
+
+int Enemy(int self,int target,int i)
+  if(!target)
+    return FALSE
+  if(!target.hits || target.team == self.team || target.team != TEAM_GOOD || target.intimer)
+    return FALSE
+  if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) != "FILE:CPLAYER.RUN")
+    return FALSE
+  return TRUE
+
+int ClearLine(int self,int target)
+  float dx,dy,dz,t
+  int i
+  dx = target.x-self.x
+  dy = target.y-self.y
+  dz = target.z-self.z
+  if(dz < -1.5 || dz > 2.5)
+    return FALSE
+  i = 1
+  while(i < 5)
+    t = i*0.2
+    if(RoomHeightXY(self.x+dx*t,self.y+dy*t) > self.z+dz*t+0.8)
+      return FALSE
+    i++
+  return TRUE
+
+int Nearest(int self)
+  int i,target,best
+  float dx,dy,d2,bd
+  best = 65535
+  bd = 400.0
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(Enemy(self,target,i))
+      if(ClearLine(self,target))
+        dx = target.x-self.x
+        dy = target.y-self.y
+        d2 = dx*dx+dy*dy
+        if(d2 < bd)
+          bd = d2
+          best = i
+    i++
+  return best
+
+int Stop(int self)
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.vx = 0.0
+  self.vy = 0.0
+
+int Recover(int self,int frames)
+  self.eqcol01 = JAG_RECOVER
+  self.timer = frames
+  self.daction = ACTION_STAND
+  Stop(self)
+
+int Bite(int self)
+  int i,target,best,old
+  float dx,dy,d2,bd,dot
+  old = self.target
+  best = 65535
+  bd = JAG_BITE_RANGE*JAG_BITE_RANGE
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(Enemy(self,target,i))
+      if(ClearLine(self,target))
+        dx = target.x-self.x
+        dy = target.y-self.y
+        d2 = dx*dx+dy*dy
+        dot = dx*self.frontx+dy*self.fronty
+        if(d2 < bd && dot > sqrt(d2)*0.65)
+          best = i
+          bd = d2
+    i++
+  if(best < MAX_CHARACTER)
+    self.target = best
+    DamageTarget(DAMAGE_EDGE,JAG_BITE_DAMAGE,0)
+  self.target = old
+  return best
+
+int Impact(int self)
+  int i,target,old,count
+  float dx,dy
+  old = self.target
+  count = 0
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(Enemy(self,target,i))
+      if(ClearLine(self,target) && (target.flags & CHAR_ON_GROUND))
+        dx = target.x-self.x
+        dy = target.y-self.y
+        if(dx*dx+dy*dy <= JAG_IMPACT_RADIUS*JAG_IMPACT_RADIUS)
+          self.target = i
+          DamageTarget(DAMAGE_BASH,JAG_LEAP_DAMAGE,0)
+          count++
+    i++
+  self.target = old
+  PDUST.Effect(20)
+  return count
+
+int Warning(int self,float x,float y)
+  int child
+  child = PSMOKE.Effect(x,y,RoomHeightXY(x,y)+0.12,0.0,0.0,0.0,6.8,0.0,FALSE,11641638,140,36)
+  if(child)
+    child.flags = PART_FLAT_ON
+    child.image = "FILE:LITERING.RGB"
+
+int Refresh()
+  int self,state,target,i
+  float dx,dy,dot,d
+  self = FindSelf()
+  state = self.eqcol01
+  self.timer = 1
+  // Native stun/KO interrupts a windup or airborne attack; cannot hit later.
+  if(!self.hits || self.daction == ACTION_KNOCK_OUT || self.daction == ACTION_STUN || self.pttimer || (self.sflags & SCRIPT_BOSS_DEFEAT))
+    self.eqcol01 = JAG_IDLE
+    if(self.sflags & SCRIPT_BOSS_DEFEAT)
+      self.timer = 1
+      STANDARD.BossDefeatRefresh()
+    return TRUE
+  if(state == JAG_BITE)
+    // Single contact four native ticks into the seven-frame short Wuff action.
+    Recover(self,34)
+    Bite(self)
+    return TRUE
+  if(state == JAG_CROUCH)
+    // Lock the destination at the beginning of crouch, never track a dodging player.
+    dx = self.gotox-self.x
+    dy = self.gotoy-self.y
+    d = sqrt(dx*dx+dy*dy)
+    if(d < 1.0 || RoomHeightXY(self.gotox,self.gotoy) < RoomWaterLevel())
+      Recover(self,66)
+      self.action = ACTION_BLOCK_END
+      return TRUE
+    self.vx = dx*0.046
+    self.vy = dy*0.046
+    self.vz = 0.40
+    self.action = ACTION_BASH_LEFT
+    self.daction = ACTION_STAND
+    self.eqcol01 = JAG_LEAP
+    self.charge = 0
+    self.timer = 1
+    return TRUE
+  if(state == JAG_LEAP)
+    self.charge++
+    if(self.charge > 5 && (self.flags & CHAR_ON_GROUND))
+      Recover(self,66)
+      Impact(self)
+      return TRUE
+    if(self.charge >= 60)
+      // No remote blast if the actor never lands (e.g. terrain or a pit).
+      Recover(self,66)
+    return TRUE
+  if(state == JAG_RECOVER)
+    self.eqcol01 = JAG_IDLE
+    self.timer = 8
+    return TRUE
+  if(!(self.flags & CHAR_ON_GROUND))
+    return TRUE
+  i = Nearest(self)
+  target = FindByIndex(i)
+  if(!target)
+    Stop(self)
+    self.timer = 12
+    return TRUE
+  dx = target.x-self.x
+  dy = target.y-self.y
+  d = sqrt(dx*dx+dy*dy)
+  dot = dx*self.frontx+dy*self.fronty
+  self.target = i
+  self.gotox = target.x
+  self.gotoy = target.y
+  if(dot < d*0.92)
+    self.timer = 4
+    return TRUE
+  if(d <= JAG_BITE_RANGE)
+    Stop(self)
+    self.eqcol01 = JAG_BITE
+    self.action = ACTION_BASH_RIGHT
+    self.daction = ACTION_STAND
+    self.timer = 4
+    return TRUE
+  if(d > 5.0 && d <= 10.0)
+    self.vx = 0.0
+    self.vy = 0.0
+    self.eqcol01 = JAG_CROUCH
+    self.action = ACTION_BLOCK_BEGIN
+    self.daction = ACTION_BLOCK
+    self.timer = 36
+    Warning(self,self.gotox,self.gotoy)
+    return TRUE
+  self.timer = 4
+  return TRUE
+
+int Event()
+  int self
+  self = FindSelf()
+  // Collision does not deal damage. The two timed actions above are exclusive.
+  if(self.event == EVENT_DAMAGED)
+    self.eqcol01 = JAG_IDLE
+    self.timer = 8
+    if(!self.hits)
+      STANDARD.BossDefeatStart()
+      return TRUE
+    STANDARD.Event()
+    return TRUE
+  // Native knock-out/stun timer and floor handling.
+  if(self.sflags & SCRIPT_BOSS_DEFEAT)
+    return TRUE
+  STANDARD.Event()
+  return TRUE
+
+int AIScript()
+  int self
+  self = FindSelf()
+  // Refresh owns the two-attack selector; no inherited Wuff specials/summons.
+  self.aitimer = 65535
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.eqcol01 = JAG_IDLE
+  self.team = TEAM_MONSTER
+  self.flags = CHAR_GRAVITY_ON
+  self.mflags = MORE_FLAG_FAST_TURN
+  self.oflags = OTHER_FLAG_NO_MORPH
+  self.hitsmax = 64
+  self.hits = 64
+  self.str = 28
+  self.dex = 17
+  self.int = 8
+  self.defedge = 2
+  self.defbash = 1
+  self.defacid = 1
+  self.boxsize = 2.3
+  self.height = 3
+  self.theight = 3
+  self.vspin = 1400
+  self.aitimer = 65535
+  self.timer = 8
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  Stop(self)
+  ModelSetup()
