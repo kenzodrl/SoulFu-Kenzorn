@@ -217,47 +217,47 @@ class PoisonFrog(Creature):
         yy,xx=np.mgrid[0:H,0:N]
         theta=TAU*xx/N
         z=np.cos(theta)
-        top=V((72,189,76));side=V((35,141,132));belly=V((197,220,124))
+        top=V((95,145,53));side=V((45,102,78));belly=V((180,177,111))
         w=np.clip((z+.38)/.93,0,1)
         skin=side[None,None,:]*(1-w[:,:,None])+top[None,None,:]*w[:,:,None]
         k=np.clip((-z-.31)/.55,0,1)
         skin=skin*(1-k[:,:,None])+belly[None,None,:]*k[:,:,None]
         # Broad painted tone (not noisy per-face rainbow).
-        shade=0.87+.19*(.5+.5*z)+.035*np.cos((yy/H)*math.pi*2)
+        shade=0.90+.15*(.5+.5*z)+.045*np.cos((yy/H)*math.pi*2)
         skin=np.clip(skin*shade[:,:,None],0,255).astype(np.uint8)
         im=Image.fromarray(skin);from PIL import ImageDraw
         d=ImageDraw.Draw(im)
         # Dorsal poison marks on both sides of the spine, unequal
         # spacing and a long, clean middle ridge. Mirrored seam.
-        marks=[(19,39,10,11),(32,57,9,11),(17,70,12,12),(30,81,8,8)]
+        marks=[(20,22,12,10),(29,42,13,14),(15,58,13,10),(33,74,12,13),(16,91,12,9)]
         for x,y,rx,ry in marks:
             for xx0 in (x,N-x):
                 d.polygon([(xx0-rx,y),(xx0-rx*.66,y-ry*.70),(xx0,y-ry),
                     (xx0+rx*.73,y-ry*.58),(xx0+rx,y+.13*ry),
-                    (xx0+rx*.20,y+ry),(xx0-rx*.64,y+ry*.64)],fill=(42,114,92))
-                d.polygon([(xx0-rx*.48,y),(xx0,y-ry*.67),(xx0+rx*.53,y),(xx0,y+ry*.65)],fill=(31,86,95))
+                    (xx0+rx*.20,y+ry),(xx0-rx*.64,y+ry*.64)],fill=(46,92,49))
+                d.polygon([(xx0-rx*.48,y),(xx0,y-ry*.67),(xx0+rx*.53,y),(xx0,y+ry*.65)],fill=(32,73,46))
         # Tiny yellow warning freckles where the dorsal sides
         # approach the large, attached poison glands.
-        for x,y in ((45,40),(48,77),(208,40),(211,77)):
-            d.ellipse((x-3,y-4,x+3,y+4),fill=(198,204,66))
+        for x,y in ((44,31),(47,59),(39,84),(212,31),(209,59),(217,84)):
+            d.ellipse((x-3,y-4,x+3,y+4),fill=(186,139,56))
         pal.paste(im,(0,64))
         out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0)
         return out.getvalue()
 
 def frog():
     C=PoisonFrog("JGFROG",[
-      (71,188,76),(31,139,132),(19,66,62),(188,216,116),(235,191,48),
-      (231,131,38),(35,83,53),(240,246,187),(239,171,37),(51,77,48),
-      (49,105,88),(39,161,139),(9,21,25),(92,145,69),(157,202,68)])
+      (93,140,56),(53,106,74),(31,62,43),(181,180,114),(204,150,55),
+      (172,104,43),(34,54,35),(222,218,164),(216,156,44),(55,74,42),
+      (55,94,63),(67,123,85),(20,25,20),(134,151,68),(172,153,67)])
     r=C.root
     # One continuous squat head, throat and back: broad frog
     # muzzle, deep hindquarters and soft raised orbital lobes.
     rings=[]
-    profile=[(1.47,.91,.11,.16),(1.26,1.02,.72,.57),
-             (.78,1.08,1.12,.76),(.20,1.08,1.25,.78),
-             (-.38,1.13,1.20,.69),(-.82,1.17,1.16,.58),
-             (-1.17,1.15,1.06,.45),(-1.43,1.08,.82,.32),
-             (-1.57,1.06,.39,.18),(-1.60,1.06,.025,.018)]
+    profile=[(1.47,.84,.10,.13),(1.28,.94,.72,.48),
+             (.82,1.00,1.17,.64),(.25,1.03,1.28,.70),
+             (-.33,1.06,1.16,.63),(-.77,1.10,1.09,.54),
+             (-1.10,1.08,.97,.43),(-1.36,1.02,.79,.30),
+             (-1.51,.99,.42,.18),(-1.55,.99,.025,.018)]
     N=16
     for i,(y,zc,rx,rz) in enumerate(profile):
         row=[]
@@ -265,7 +265,7 @@ def frog():
             theta=TAU*j/N
             # Bulging eye seat is part of the actual silhouette,
             # rather than two spheres sitting on the head.
-            bump=.16*math.exp(-((abs(math.sin(theta))-.71)/.26)**2) if i in (4,5,6) and math.cos(theta)>.15 else 0
+            bump=.20*math.exp(-((abs(math.sin(theta))-.71)/.30)**2) if i in (4,5,6) and math.cos(theta)>.15 else 0
             row.append(V((rx*math.sin(theta),y,zc+rz*math.cos(theta)+bump)))
         rings.append(row)
     for i in range(len(rings)-1):
@@ -281,29 +281,29 @@ def frog():
     C.face(rings[-1],0,r,(0,-1.40,1.06))
     # Wide organic mouth seam and subtle pale lower lip follow
     # the curved actual muzzle, not a separate large tube.
-    line=[(-1.03,-1.10,1.04),(-.85,-1.36,.98),(-.57,-1.52,.93),(-.27,-1.61,.91),(0,-1.63,.91),
-          (.27,-1.61,.91),(.57,-1.52,.93),(.85,-1.36,.98),(1.03,-1.10,1.04)]
+    line=[(-.965,-1.10,1.02),(-.79,-1.35,.96),(-.42,-1.52,.92),(-.19,-1.558,.91),(0,-1.568,.91),
+          (.19,-1.558,.91),(.42,-1.52,.92),(.79,-1.35,.96),(.965,-1.10,1.02)]
     for j in range(len(line)-1):
         a,b=V(line[j]),V(line[j+1])
         q=[a+V((0,-.008,-.022)),b+V((0,-.008,-.022)),b+V((0,-.008,.023)),a+V((0,-.008,.023))]
         C.face(q,6,r,(0,0,1.1),True,1)
     for k in (-1,1):
         # Small nostrils, sitting on rounded muzzle.
-        C.ell((k*.26,-1.566,1.18),(.068,.033,.043),6,r,7,3,detail=True)
+        C.ell((k*.24,-1.512,1.15),(.055,.034,.038),6,r,7,3,detail=True)
         # Integrated eye dome: one closed surface of four bands,
         # including amber iris and vertical dark pupil, no layered
         # intersecting globes and no black shards across iris.
-        c=V((k*.75,-.96,1.75));n=normal((k*.15,-.98,.09))
+        c=V((k*.76,-.90,1.61));n=normal((k*.32,-.94,.12))
         u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
         E=14;eye=[]
-        for depth,rx,rz in [(-.15,.28,.29),(-.015,.405,.385),(.095,.355,.335),
-                            (.168,.267,.267),(.189,.113,.214),(.207,.033,.061)]:
+        for depth,rx,rz in [(-.16,.25,.25),(-.030,.335,.308),(.050,.295,.266),
+                            (.105,.225,.195),(.130,.155,.091),(.145,.050,.040)]:
             q=[]
             for j in range(E):
                 t=TAU*j/E
                 top=max(0,math.sin(t))
                 # Upper eyelid gently narrowed: confident expression.
-                q.append(c+n*depth+u*(rx*math.cos(t))+v*(rz*math.sin(t)-.026*top))
+                q.append(c+n*depth+u*(rx*math.cos(t))+v*(rz*math.sin(t)-.038*top))
             eye.append(q)
         for i,col in enumerate((0,1,4,8,12)):
             for j in range(E):
@@ -312,26 +312,26 @@ def frog():
         C.face(eye[0][::-1],0,r,c,False,1)
         C.face(eye[-1],12,r,c,False,1)
         # One bright specular spot is painted as tiny no-line quad.
-        hi=c+n*.214-u*.045+v*.095
-        C.face([hi-u*.050-v*.045,hi+u*.034-v*.045,hi+u*.034+v*.045,hi-u*.050+v*.045],7,r,c,True,1)
+        hi=c+n*.135-u*.048+v*.055
+        C.face([hi-u*.027-v*.026,hi+u*.027-v*.026,hi+u*.027+v*.026,hi-u*.027+v*.026],7,r,c,True,1)
         # Poison gland: sculpted shallow swelling behind each eye,
         # tucked into the shoulder and drawn without an inner outline.
-        C.ell((k*1.07,-.06,1.44),(.20,.33,.25),4,r,8,4,detail=True)
+        C.ell((k*1.08,-.03,1.35),(.13,.25,.19),4,r,10,4,detail=True)
     # All four feet are part of a single continuous mesh per limb.
     # Each foot has a scalloped, rounded 3-toe web shape; the ankle
     # ring is shared with the leg itself. No individual toe balls
     # or intersecting finger tubes that generate black interior shards.
     def leg(k,fore):
         if fore:
-            bone=C.bone(f"fore{k}",(k*.80,-.52,1.06),(k*.89,-1.20,.20),-k*1.1,(1,0,0),.30)
-            centers=[(k*.81,-.54,1.03,.22,.22),(k*1.00,-.69,.71,.20,.18),
-                     (k*.88,-1.09,.34,.135,.135)]
-            x,y=k*.88,-1.20
-            fp=.94
+            bone=C.bone(f"fore{k}",(k*.81,-.47,1.02),(k*.98,-1.10,.20),-k*1.1,(1,0,0),.30)
+            centers=[(k*.82,-.49,.97,.26,.25),(k*1.04,-.59,.72,.23,.22),(k*1.10,-.79,.49,.16,.18),
+                     (k*.99,-1.03,.32,.13,.13)]
+            x,y=k*.98,-1.13
+            fp=.92
         else:
-            bone=C.bone(f"hind{k}",(k*.75,.65,.99),(k*1.36,.04,.20),k*.9,(1,0,0),.26)
-            centers=[(k*.78,.61,1.00,.31,.38),(k*1.19,.76,.82,.48,.57),
-                     (k*1.47,.84,.53,.32,.38),(k*1.43,.38,.29,.15,.19)]
+            bone=C.bone(f"hind{k}",(k*.78,.61,.97),(k*1.37,.05,.20),k*.9,(1,0,0),.26)
+            centers=[(k*.78,.60,.94,.34,.40),(k*1.20,.82,.75,.47,.56),
+                     (k*1.48,.82,.50,.32,.40),(k*1.51,.52,.37,.22,.29),(k*1.43,.29,.27,.15,.19)]
             x,y=k*1.28,.08
             fp=1.04
         # CCW natural web profile, 16 points from ankle heel
@@ -363,8 +363,8 @@ def frog():
         for j in range(M):
             jj=(j+1)%M
             tip=(outline[j][1]+outline[jj][1])*.5<-.27
-            C.face([ankle[j],ankle[jj],foot[jj],foot[j]],4 if tip else 3,bone,ce)
-            C.face([foot[j],foot[jj],bottom[jj],bottom[j]],4 if tip else 11,bone,ce)
+            C.face([ankle[j],ankle[jj],foot[jj],foot[j]],13 if tip else 1,bone,ce)
+            C.face([foot[j],foot[jj],bottom[jj],bottom[j]],14 if tip else 11,bone,ce)
         for j in range(M):C.tri([bottom[j],bottom[(j+1)%M],V((x,y,.045))],3,bone,ce)
     for k in (-1,1):leg(k,False);leg(k,True)
     return C

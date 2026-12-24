@@ -1,7 +1,7 @@
-name: Jungle poison frog refined visual preview
+name: Jungle frog natural silhouette native refinement
 on:
   push:
-    branches: ['preview/jungle-poison-frog-refined']
+    branches: ['preview/jungle-frog-natural-refined']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -21,21 +23,14 @@ jobs:
           python -m pip install 'scipy>=1.11,<2'
       - name: Build native scene renderer only
         run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
-      - name: Validate native DDD geometry, rigs and texture hashes
+      - name: Verify native model and texture data
         run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jungle-models.py ../jungle-build/source-tree/datafile.sdf
-      - name: Render refined poison frog from actual SoulFu engine
-        run: |
-          set -euo pipefail
-          export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
-          source=../jungle-build/source-tree/datafile.sdf
-          mkdir -p jungle-results
-          python tools/asset-pipeline/sfassets.py preview JGFROG jungle-results --source "$source" --size 768 --texture JGFROGT --texture JGFROGT > jungle-results/JGFROG.json
-      - name: Archive native designs only
+      - name: Capture previous vs revised frog from native motor
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-frog-refinement.py ../jungle-build/source-tree frog-results
+      - name: Archive native views only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-poison-frog-refined
-          path: |
-            jungle-results/*.png
-            jungle-results/*.json
+          name: jungle-frog-natural-refined
+          path: frog-results/*.png
           retention-days: 30
