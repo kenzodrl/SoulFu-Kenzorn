@@ -25,11 +25,16 @@ function authorBreakables(crateBytes){
   lathe(profile,n,color,phase=0,center=[0,0]){let rings=profile.map(([z,r])=>this.ring(z,r,n,phase,center));for(let j=0;j<rings.length-1;j++)for(let k=0;k<n;k++){let t=(k+1)%n,c=typeof color==="function"?color(j,k):color;let cols=Array.isArray(c)?c:[c,c];this.quad(rings[j][k],rings[j][t],rings[j+1][t],rings[j+1][k],cols[0],cols[1])}return rings}
   disk(z,r,n,color,up=true,phase=0,center=[0,0]){let p=this.ring(z,r,n,phase,center),c=[center[0],center[1],z];for(let i=0;i<n;i++){let j=(i+1)%n;this.tri(c,p[up?i:j],p[up?j:i],color)}}
   rod(a,b,ra,rb,c,n=6){let axis=normal(sub(b,a)),t=normal(cross(axis,Math.abs(axis[2])>.80?[0,1,0]:[0,0,1])),u=cross(axis,t);const ring=(p,r)=>Array.from({length:n},(_,k)=>add(p,add(mul(t,r*Math.cos(k*Math.PI*2/n)),mul(u,r*Math.sin(k*Math.PI*2/n)))));let A=ring(a,ra),B=ring(b,rb);for(let j=0;j<n;j++){let k=(j+1)%n;let color=Array.isArray(c)?c[j%c.length]:c;this.quad(A[j],A[k],B[k],B[j],color);this.tri(a,A[k],A[j],color);this.tri(b,B[j],B[k],color)}}
-  tube(points,r,c,n=6){for(let k=0;k<points.length-1;k++)this.rod(points[k],points[k+1],r,r,c,n)}
+  tube(points,r,c,n=6){
+   const rings=points.map((p,k)=>{const tangent=normal(sub(points[Math.min(points.length-1,k+1)],points[Math.max(0,k-1)]));let t=normal(cross(tangent,Math.abs(tangent[2])>.80?[0,1,0]:[0,0,1])),u=cross(tangent,t);return Array.from({length:n},(_,j)=>add(p,add(mul(t,r*Math.cos(j*Math.PI*2/n)),mul(u,r*Math.sin(j*Math.PI*2/n)))))});
+   const color=j=>Array.isArray(c)?c[j%c.length]:c;
+   for(let k=0;k<rings.length-1;k++)for(let j=0;j<n;j++){let v=(j+1)%n;this.quad(rings[k][j],rings[k][v],rings[k+1][v],rings[k+1][j],color(j))}
+   for(let j=0;j<n;j++){let v=(j+1)%n;this.tri(points[0],rings[0][v],rings[0][j],color(j));this.tri(points.at(-1),rings.at(-1)[j],rings.at(-1)[v],color(j))}
+  }
   encode(){const out=Array.from(crateBytes.slice(0,12));u16(out,this.p.length);u16(out,this.uv.length);u16(out,nj);u16(out,nb);
    for(let p of this.p){p.forEach(v=>h16(out,v));out.push(0,0,127)}
    for(let uv of this.uv)uv.forEach(v=>h16(out,v));
-   out.push(1,17,255);u16(out,this.t.length);for(let t of this.t)for(let [v,u] of t){u16(out,v);u16(out,u)}
+   out.push(1,16,255);u16(out,this.t.length);for(let t of this.t)for(let [v,u] of t){u16(out,v);u16(out,u)}
    out.push(0,0,0,...rig,...frames);return Uint8Array.from(out)}
  }
  const m0=new Mesh();
@@ -48,6 +53,13 @@ function authorBreakables(crateBytes){
  m0.tube([[1.06,-1.39,.45],[.56,-1.40,.88],[0,-1.43,1.33],[-.58,-1.40,1.78],[-1.08,-1.39,2.11]],.078,[7,8,9,8,7,8],6);
  m0.tube([[-1.35,-1.27,2.34],[-1.35,1.26,2.34],[1.35,1.26,2.34],[1.35,-1.27,2.34],[-1.35,-1.27,2.34]],.075,[7,8,9,8,7,8],6);
  m0.rod([-.10,-1.45,1.24],[.11,-1.46,1.41],.11,.085,[8,9,7],6);
+ // Complete the lash on the opposite side as well, physically tied around the crate rather than painted.
+ m0.tube([[-1.05,1.39,.46],[-.55,1.40,.88],[0,1.42,1.33],[.56,1.40,1.78],[1.06,1.39,2.11]],.086,[7,8,9,8,7,8],6);
+ m0.tube([[1.06,1.39,.46],[.55,1.40,.88],[0,1.43,1.33],[-.55,1.40,1.78],[-1.06,1.39,2.11]],.078,[7,8,9,8,7,8],6);
+ m0.rod([-.1,1.45,1.24],[.11,1.46,1.41],.11,.085,[8,9,7],6);
+ m0.tube([[1.39,-1.09,.48],[1.40,-.58,.88],[1.42,0,1.34],[1.40,.59,1.79],[1.39,1.09,2.1]],.073,[7,8,9,8,7,8],6);
+ m0.tube([[-1.39,-1.09,.48],[-1.40,-.58,.88],[-1.42,0,1.34],[-1.40,.59,1.79],[-1.39,1.09,2.1]],.073,[7,8,9,8,7,8],6);
+
  // Small attached leaves shaped as broad low-poly wedges rather than painted smudges.
  m0.tri([.53,-1.43,1.75],[.76,-1.45,1.91],[.65,-1.46,1.63],9);
  m0.tri([-.55,-1.42,.85],[-.79,-1.45,.75],[-.74,-1.46,.99],9);

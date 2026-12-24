@@ -43,6 +43,9 @@ for name,tex,title in specs:
         stem=out/f'{name}-{view}'
         im=native.picture(stem).convert('RGBA')
         assert im.getchannel('A').getbbox(),(name,view)
+        if name.startswith('EL'):
+            pixels=np.asarray(im).astype(int); rgb=pixels[pixels[:,:,3]>220,:3]
+            assert len(rgb)>1000 and np.mean(np.ptp(rgb,axis=1)>14)>.22,(name,view,'palette not visible')
         im.save(str(stem)+'.png')
 w,h=460,460
 board=Image.new('RGB',(w*3,(h+28)*2),(64,70,77));draw=ImageDraw.Draw(board)
