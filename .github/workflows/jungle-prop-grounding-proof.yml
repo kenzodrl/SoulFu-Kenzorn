@@ -1,0 +1,34 @@
+name: Jungle prop settling native visual proof
+on:
+  push:
+    branches: ['preview/jungle-prop-grounding-proof']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-ground-build --renderer-only
+      - name: Ground contact at 0, 18, 96 and 180 ticks
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../jungle-ground-build/source-tree/sfpreview)"
+          PYTHONPATH=tools/asset-pipeline python qa/town/render-jungle-prop-grounding.py jungle-ground-results ../jungle-ground-build/source-tree/datafile.sdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jungle-prop-grounding
+          path: |
+            jungle-ground-results/**/*.png
+            jungle-ground-results/**/*.state
+            jungle-ground-results/**/*.json
+          retention-days: 30
