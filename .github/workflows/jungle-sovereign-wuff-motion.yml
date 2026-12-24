@@ -1,0 +1,37 @@
+name: Sovereign Jaguar exact Wuff-skeleton motion visual only
+on:
+  push:
+    branches: ['preview/jungle-sovereign-wuff-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Retarget original Wuff animation and source body weights
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/jaguar-wuff-motion.py datadir/JSOVJAG.DDD motion-assets
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../wuff-motion-build --renderer-only
+      - name: Same native frames and genuine original boss Wuff visual comparisons
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jaguar-wuff-motion.py ../wuff-motion-build/source-tree motion-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-jaguar-wuff-motion
+          path: |
+            motion-assets/*
+            motion-results/*.gif
+            motion-results/*.png
+            motion-results/*.json
+          retention-days: 30
