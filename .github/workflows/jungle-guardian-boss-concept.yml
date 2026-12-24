@@ -1,0 +1,37 @@
+name: Ancient Root Guardian native model concept only
+on:
+  push:
+    branches: ['preview/jungle-guardian-boss-concept']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guardian-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce independent native DDD and PCX exactly
+        run: |
+          node qa/town/jungle-guardian-authoring.mjs datadir guardian-regenerated
+          cmp guardian-regenerated/JROOTBOS.DDD datadir/JROOTBOS.DDD
+          cmp guardian-regenerated/JROOTCOL.PCX datadir/JROOTCOL.PCX
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../guardian-build --renderer-only
+      - name: Render native model and original scale comparisons
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../guardian-build/source-tree/sfpreview)"
+          PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-guardian-concept.py ../guardian-build/source-tree/datafile.sdf guardian-results
+      - name: Archive model proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-guardian-boss-concept
+          path: guardian-results
+          retention-days: 30
