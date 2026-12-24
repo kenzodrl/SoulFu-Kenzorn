@@ -626,8 +626,9 @@ def create_jungle(r,srf):
         # Smaller black silhouette concealed by living low boughs, not a large freestanding panel.
         for side in [-1,1]:
             rod(8,(cx+side*7.8,cy-sg*.4,base+8.7),(cx+side*2.0,cy+sg*.4,base+10.55),.52,.18,7)
-            canopy(cx+side*6.7,cy+sg*.5,base+7.2,1.95,1.65,1.3,2360+j*13+side)
-        canopy(cx,cy+sg*.55,base+10.55,4.9,2.9,2.0,2420+j)
+            canopy(cx+side*6.7,cy+sg*.5,base+6.95,2.15,1.80,1.46,2360+j*13+side)
+            canopy(cx+side*7.0,cy+sg*.83,base+3.9,2.03,1.70,1.42,2390+j*13+side)
+        canopy(cx,cy+sg*.58,base+10.00,6.0,3.05,2.25,2420+j)
     r=B.finish()
     for i,t in enumerate(r.tris):
         if not len(t):r.names[i]=b'\0'*8;r.flags[i]=0

@@ -88,12 +88,31 @@ def encounter(template,srf,k):
         if not gate:
             if i in (0,NX):x+=(1 if i==NX else -1)*(1.45*math.sin(j*1.37+k)+.75*math.cos(j*.93))
             if j in (0,NY):y+=(1 if j==NY else -1)*(1.35*math.sin(i*.79+k)+.75*math.cos(i*1.5))
-        z=.15+.24*math.sin(x*.13)*math.cos(y*.11)
-        if k==0:z+=.40*math.sin(y*.10+x*.08)+.18*math.cos(x*.16)
-        if k==1:z+=.26*math.sin((x+y)*.14)
-        if k==3:z=.10+.12*math.sin(x*.16+y*.11)
+        # Real continuous terrain relief, different character per encounter. Door spans keep exact native elevation.
+        z=.15+.20*math.sin(x*.13)*math.cos(y*.11)
+        def mound(cx,cy,rx,ry,h):return h*math.exp(-((x-cx)/rx)**2-((y-cy)/ry)**2)
+        if k==0:
+            # Rolling clearing: actual grass hills to each side, low wet hollow and gently undulating path between.
+            t=(y+H/2)/H;pathz=.20+.64*math.sin(math.pi*t)+.32*math.sin(math.tau*t)
+            off=min(1,max(0,(abs(x-path_axis(y))-3.2)/8.4))
+            if x>0 and abs(y-2.8)<6:off=min(off,max(0,(abs(y-2.8)-2.4)/6))
+            if x>25 and abs(y-2.8)<5:pathz=.20+(pathz-.20)*max(0,(37-x)/12)
+            relief=mound(-17,-16,10,11,2.65)+mound(18,15,9.5,11,2.35)+mound(17,-20,11,9,1.75)-mound(-18,9,10,8,.88)
+            z=pathz+off*(relief+.25*math.sin(y*.17+x*.09))
+        elif k==1:
+            # A lower ruined courtyard, side earth banks and upper old terrace; wider flatter combat space.
+            z=.20+mound(-24,9,7.5,14,1.65)+mound(24,-10,8,10,1.50)+mound(-11,25,10,9,.95)-mound(0,-6,11,10,.44)
+            if 0<x<25 and 6<y<25:z=min(z,1.76)
+        elif k==2:
+            # East high bank and west low meadow; safe bridge approach stays gradual; submerged bed unchanged below.
+            z=.20+mound(27,18,10,11,2.35)+mound(-27,-17,10,12,1.75)+mound(29,-18,9,9,.72)+mound(-25,19,11,10,.80)
+            dpath=abs(y+2.8);blend=min(1,max(0,(dpath-3.3)/8.5));z=.20+(z-.20)*blend
+        else:
+            # Compact temple has a worn slightly sunken center and irregular grass/root islands at its sides.
+            z=.28-mound(0,-3,13,12,.68)+mound(-18,-10,7.5,10,1.0)+mound(17,9,7.2,9,1.35)+mound(6,22,8,7,.50)
+            if -23<x<4 and 8<y<22:z=min(z,1.15)
         if not gate:
-            edge=max(0,(abs(x)-W*.36)/(W*.14))*1.7+max(0,(abs(y)-H*.37)/(H*.13))*1.7
+            edge=max(0,(abs(x)-W*.36)/(W*.14))*1.5+max(0,(abs(y)-H*.37)/(H*.13))*1.45
             z+=edge
         if k==2:
             if i in (6,7,8):z=-2.8-(i==7)*.65+.1*math.sin(y/7)
@@ -116,6 +135,8 @@ def encounter(template,srf,k):
             else:s=7
         else:
             s=9 if abs(x)<19 and abs(y)<21 or abs(x)<5 or (x>8 and abs(y-3.0)<4.0) else 7
+            # Earth reclaimed distinct bays of the old pavement, allowing actual rooted trees in the temple interior.
+            if ((x+17.5)/5.0)**2+((y+8.0)/6.0)**2<1 or ((x-16.0)/5.3)**2+((y-10.0)/5.8)**2<1:s=7
         floor(s,pp,4.4 if s==9 else 3.8)
     # Ground sampler on actual quantized native triangles.
     gt=[];gs=[]
@@ -226,8 +247,11 @@ def encounter(template,srf,k):
             p=mid[:2]+u*sg*7.1+inside*.35;tip=mid[:2]+u*sg*2.0-inside*.32
             rod(11,(p[0],p[1],mid[2]+8.8),(tip[0],tip[1],mid[2]+10.7),.48,.16,6)
             pp=mid[:2]+u*sg*6.5-inside*.55
-            canopy(pp[0],pp[1],mid[2]+7.4,1.85,1.55,1.25,1800+j*13+sg)
-        canopy(mid[0]-inside[0]*.65,mid[1]-inside[1]*.65,mid[2]+10.75,4.85,2.7,1.9,1910+j)
+            canopy(pp[0],pp[1],mid[2]+7.0,2.12,1.65,1.48,1800+j*13+sg)
+            # Dense side-return leaves hide the backdrop's own edge while remaining physically NOHEIGHT.
+            pp=mid[:2]+u*sg*6.9-inside*.82
+            canopy(pp[0],pp[1],mid[2]+3.9,1.95,1.65,1.42,1880+j*13+sg)
+        canopy(mid[0]-inside[0]*.62,mid[1]-inside[1]*.62,mid[2]+10.03,6.0,2.9,2.25,1910+j)
     def tree(x,y,h,spread,seed):
         rad=h*.10
         if not clear(x,y,rad*2.15):return
@@ -243,6 +267,7 @@ def encounter(template,srf,k):
             mid=((p[2][0]+xx)*.5,(p[2][1]+yy)*.5,zz-h*.13)
             rod(11,p[2],mid,rad*.28,rad*.18,6);rod(11,mid,(xx,yy,zz),rad*.18,rad*.07,6);canopy(xx,yy,zz,spread*.61,spread*.52,spread*.30,seed+i)
         canopy(x+lx,y+ly,z+h*.93,spread*.74,spread*.66,spread*.31,seed+8)
+        return True
     def fern(x,y,sc,seed,z=None):
         if z is None:
           if not clear(x,y,sc*1.06):return
@@ -315,6 +340,9 @@ def encounter(template,srf,k):
         platform(15.0,20.1,15.3,7.4,2.6,3.8,.8,.2,4,2)
         stair(10.0,2.0,7.45,ground(10,2)[0],2.6,6.8,7)
         side_stair(-1.0,1.5,15.5,ground(-1,15.5)[0],2.6,5.1,6)
+        # Older low terrace, partly reclaimed by jungle, gives another natural usable height in the lower court.
+        platform(-15.0,11.4,8.6,6.6,ground(-15,11.4)[0]-.25,1.75,.80,-.35,1,9)
+        stair(-15.0,5.9,8.2,ground(-15,5.9)[0],1.75,4.1,5)
         # Raised terrace reaches northern exit without mandatory jumping; sloping stair down at rear.
         stair(15.2,23.8,28.2,3.8,ground(15.2,28.2)[0],5.7,7)
         archway(13.5,18.2,2.6,6.3,5.4)
@@ -395,6 +423,107 @@ def encounter(template,srf,k):
             if abs(x)>17 or abs(y)>22:fern(x,y,.9+rng.random()*.35,690+i)
         enemies=[("CTRANCH",(-6,-10),12),("CSNAKE",(8,-8),76),("CGRUBBUG",(-6,3),20),("CTRANCH",(-9,11,2.6),78),("CBAT",(6,14),14)]
         way=[(-1,-25),(-1,-12),(0,0),(7,7),(7,19),(5,26),(15,4),(24,4),(-7,5),(-8,13)]
+    # Art-directed interior vegetation, clustered stones and fallen timber. All additions are supported by 
+    # the exact terrain triangles, placed away from actual monster spawn footprints and principal routes.
+    enemy_xy=[tuple(p[:2]) for _,p,_ in enemies]
+    def free_spawn(x,y,rad):
+        return all(math.hypot(x-a,y-b)>rad+1.85 for a,b in enemy_xy)
+    def route_clear(x,y,rad):
+        # Preserve all main waypoints and navigation lanes; optional cover goes along their shoulders.
+        edges=[[(0,1),(1,2),(2,3),(3,4),(2,5),(5,6)],[(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(2,7),(7,8)],[(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(1,7),(5,8)],[(0,1),(1,2),(2,3),(3,4),(4,5),(3,6),(6,7),(2,8),(8,9)]][k]
+        p=np.array([x,y],float)
+        for a,b in edges:
+            aa=np.array(way[a],float);bb=np.array(way[b],float);v=bb-aa;t=np.clip(np.dot(p-aa,v)/max(.001,np.dot(v,v)),0,1)
+            if np.linalg.norm(p-aa-v*t)<rad+.95:return False
+        return True
+    def stone_cluster(x,y,seed,scale=1.0,slots=(7,)):
+        gen=random.Random(seed)
+        for i,(dx,dy,rx,ry,h) in enumerate([(0,0,1.95,1.45,1.15),(1.85,.70,1.00,.84,.69),(-1.35,-.8,.78,.66,.53),(.8,-1.55,.60,.48,.42)]):
+            xx=x+dx*scale;yy=y+dy*scale;rad=rx*scale
+            g=ground(xx,yy)
+            if g and clear(xx,yy,rad*.92,slots) and free_spawn(xx,yy,rad) and route_clear(xx,yy,rad):
+                boulder(xx,yy,g[0]-.075,rx*scale,ry*scale,h*scale*(.88+gen.random()*.30),6 if i%2 else 4)
+                if i==0:
+                    for k in range(3):fern(xx+math.cos(k*2.0)*rad*.82,yy+math.sin(k*2.0)*rad*.82,.72+gen.random()*.24,seed+k+17)
+    def log_cap(center,axis,rad,flip=False):
+        c=np.array(center,float);d=np.array(axis,float);d/=np.linalg.norm(d);u=np.cross(d,[0,0,1])
+        if np.linalg.norm(u)<.03:u=np.cross(d,[0,1,0])
+        u/=np.linalg.norm(u);v=np.cross(d,u);n=12
+        # Visible end grain sandstone-warm native wood texture with two dark concentric rings; native mesh, not a decal billboard.
+        rr=[tuple(c+rad*(math.cos(i*math.tau/n)*u+math.sin(i*math.tau/n)*v))for i in range(n)]
+        for i in range(n):
+            j=(i+1)%n;tr(22,[tuple(c),rr[j],rr[i]] if flip else [tuple(c),rr[i],rr[j]],[(.5,.5),(.5+.49*math.cos(i*math.tau/n),.5+.49*math.sin(i*math.tau/n)),(.5+.49*math.cos(j*math.tau/n),.5+.49*math.sin(j*math.tau/n))])
+        for f in (.42,.70):
+            a=c+d*(.018*(-1 if flip else 1))
+            for i in range(n):
+                j=(i+1)%n
+                def pt(i,r):return tuple(a+rad*r*(math.cos(i*math.tau/n)*u+math.sin(i*math.tau/n)*v))
+                ps=[pt(i,f-.018),pt(i,f+.018),pt(j,f+.018),pt(j,f-.018)]
+                q(21,ps if not flip else ps[::-1],double=True)
+    def fallen_log(a,b,rad,seed,allow_stone=False):
+        a=np.array(a,float);b=np.array(b,float);d=b-a;length=np.linalg.norm(d);u=d/length;v=np.array([-u[1],u[0]])
+        gen=random.Random(seed);pts=[]
+        # Full sampled log footprint (not just its center) must rest on suitable actual land and not clip a spawn/route.
+        for j in range(9):
+            p=a+d*j/8
+            for sg in (0,-1,1):
+                q_=p+v*rad*.78*sg;h=ground(*q_)
+                if not h or h[1] not in ((7,9) if allow_stone else (7,)) or h[0]<-.75 or not free_spawn(*p,rad) or not route_clear(*p,rad):
+                    return False
+        for j in range(4):
+            p=a+d*j/3;g=ground(*p);pts.append((p[0],p[1],g[0]+rad*.84))
+        for j in range(3):rod(11,pts[j],pts[j+1],rad*(1-.08*j),rad*(.94-.08*j),10)
+        axis=np.array(pts[1])-np.array(pts[0]);log_cap(pts[0],axis,rad,True);axis=np.array(pts[-1])-np.array(pts[-2]);log_cap(pts[-1],axis,rad*.78,False)
+        # One broken branch stub gives the lying trunk an unmistakable natural silhouette.
+        p=np.array(pts[1]);tip=p+np.array([v[0]*rad*1.5,v[1]*rad*1.5,rad*.58]);rod(11,tuple(p),tuple(tip),rad*.31,rad*.19,7);log_cap(tuple(tip),tip-p,rad*.19)
+        for i,j in enumerate([0,2]):
+            q_=np.array(pts[j])[:2]+v*rad*1.25*(1 if i==0 else -1);fern(q_[0],q_[1],.75,seed+19+i)
+        return True
+    def stump(x,y,rad,seed):
+        if not clear(x,y,rad*1.72) or not free_spawn(x,y,rad*1.72) or not route_clear(x,y,rad*1.72):return
+        g=ground(x,y);z=g[0]-.04;h=.8+rad*.62;gen=random.Random(seed);n=10
+        low=ring(x,y,z,rad*1.34,rad*1.28,n,.2,.14);mid=ring(x,y,z+h*.35,rad*.87,rad*.84,n,.2,.11);hi=ring(x+.10,y-.05,z+h,rad*.72,rad*.69,n,.2,.10)
+        hi=[(p[0],p[1],p[2]+.13*math.sin(i*1.7))for i,p in enumerate(hi)]
+        shell(11,low,mid);shell(11,mid,hi);disk(22,hi,(x+.10,y-.05,z+h+.01),1.4)
+        for i in range(4):
+            a=i*math.tau/4+.1;xx=x+math.cos(a)*rad*1.65;yy=y+math.sin(a)*rad*1.62;at=ground(xx,yy)
+            rod(12,(x+math.cos(a)*rad*.72,y+math.sin(a)*rad*.72,z+.46),(xx,yy,at[0]+.02),rad*.38,.045,6)
+    # Different interior landmarks and trunks by encounter. Add several deliberately interior trees in each, 
+    # along the main bends instead of another identical perimeter.
+    interior=[
+        [(-12.8,-5.8,12.8,4.3),(-17.2,16.5,15.6,4.6),(16.8,-14.0,14.3,4.5),(20.8,13.8,13.1,4.0),(-11.8,24.0,11.3,3.6)],
+        [(-24.0,-7.0,13.7,4.1),(-16.4,-16.4,12.5,3.9),(-22.6,16.7,14.9,4.4),(25.0,-17.0,13.8,4.1),(20.0,5.0,12.7,3.4)],
+        [(-23.0,7.8,13.6,4.4),(-18.7,-20.2,13.2,4.0),(22.0,16.0,14.9,4.7),(28.0,-8.4,13.5,4.3),(-30.5,2.6,12.2,3.8)],
+        [(-17.5,-8.0,13.7,4.1),(16.0,10.0,13.4,4.1),(-23.0,5.4,12.1,3.6),(21.3,-10.5,12.0,3.6)]][k]
+    placed=0
+    for i,(x,y,h,sp) in enumerate(interior):
+        rad=h*.10*2.15
+        if free_spawn(x,y,rad) and route_clear(x,y,rad):
+            if tree(x,y,h,sp,2050+k*39+i):placed+=1
+    # Carefully selected fallen timber, on separate shoulders and not spanning the main native passage.
+    logs=[
+        [((-22,-12),(-17,-9),.93),((12,17),(18,19),.84),((17,-16),(23,-13),.78),((-19,4),(-24,6),.78)],
+        [((-26,-15),(-20,-13),.82),((21,-16),(27,-14),.85),((-24,13),(-20,16),.78),((-8,24),(-13,27),.72)],
+        [((-26,10),(-22,14),.90),((22,-19),(27,-17),.86),((-28,-16),(-23,-14),.75),((25,9),(29,12),.73)],
+        [((-24,-12),(-21,-7),.83),((18,-16),(24,-14),.79),((-20,7),(-23,11),.72),((17,15),(21,19),.72)]][k]
+    nlogs=0
+    for i,(a,b,rad) in enumerate(logs):
+        if fallen_log(a,b,rad,2500+k*53+i,k in (1,3)):nlogs+=1
+    # Additional smaller stumps, independently supported rather than copied flat decorative shapes.
+    for i,(x,y) in enumerate([(-18,-19),(18,-8),(-20,9),(17,20),(-10,23),(25,-22)]):
+        stump(x,y,.70+(i%3)*.13,2700+k*31+i)
+    groups=[
+        [(-19,-12,.9),(13,-17,1.05),(-19,12,1.0),(17,16,.85),(25,-7,.76),(-11,22,.7)],
+        [(-23,-18,.95),(18,-12,.8),(-21,8,1.05),(26,4,.88),(-12,24,.8)],
+        [(-21,-17,1.0),(-20,10,.8),(22,-15,1.03),(24,15,.93),(30,3,.75)],
+        [(-23,-10,.87),(20,-14,.82),(-20,11,.85),(19,16,1.0),(9,21,.68)]][k]
+    for i,(x,y,sc) in enumerate(groups):stone_cluster(x,y,3100+k*67+i,sc,(7,9) if k in (1,3) else (7,))
+    # Fern islands around genuine low land contours and rocky shoulders.
+    for i in range(64):
+        x=rng.uniform(-W*.39,W*.39);y=rng.uniform(-H*.39,H*.39)
+        if free_spawn(x,y,1.25) and route_clear(x,y,1.25) and (abs(x)>8 or abs(y)>13):fern(x,y,.85+rng.random()*.55,3400+k*71+i)
+    # Actual authored counts/relief are retained as source-level QA; they do not become new gameplay data.
+    assert placed>=2 and nlogs>=2,(k,placed,nlogs)
     # Grounded native fixed encounter examples: only existing C*.RUNs, no new scripts, no stock/items or campaign table.
     # Preview may move them as the actual engine ticks. Exact encounter balance and RANDMON region design explicitly deferred.
     for i,(name,p,detail) in enumerate(enemies):
