@@ -113,8 +113,18 @@ expect far:CNKELF < 25
 pass actual static reading pose
 meet 0 CNKARMOR -70 0
 wait 10
-until npc:CNKARMOR+65 = 18
+expect npc:CNKARMOR+65 != 18
 shot armorer-inspects
-pass armor merchant inspects a shield
+pass armor seller no longer performs shield action
+expect far:CNKGRDN < 25
+expect far:CNKGRDS < 25
+meet 0 CNKGRDN -50 0
+shot castle-guard
+meet 0 CNKGRDS -50 0
+shot arena-guard
+until far:CNKFARM > 1200
+meet 0 CNKFARM -55 0
+shot farmer-work
+pass guards remain fixed and farmer walks into field
 quit
 """)

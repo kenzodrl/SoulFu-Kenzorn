@@ -96,7 +96,7 @@ jobs:
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf "town-results/dialogue-$n" "town-results/scripts/dialogue-$n.txt"
           done
       - name: Render consolidated city (32 campaigns only for full regression)
-        if: ${{ env.KZ_NATIVE_FULL == 'true' || !startsWith(github.ref_name, 'preview/minimap-') }}
+        if: ${{ !cancelled() && (env.KZ_NATIVE_FULL == 'true' || !startsWith(github.ref_name, 'preview/minimap-')) }}
         run: |
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../minimap-build/source-tree/sfpreview)"
