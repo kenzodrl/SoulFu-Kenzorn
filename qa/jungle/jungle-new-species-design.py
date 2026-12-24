@@ -46,12 +46,14 @@ def dragonfly():
         if q[1]<0:
             # Broad paired compound-eye lobes sculpted into the one head.
             z=p[2];x=abs(p[0])
-            p[1]-=.27*math.exp(-((x-.40)/.21)**2-((z-1.71)/.27)**2)*(-q[1])
-            p[1]+=.115*math.exp(-(x/.16)**2-((z-1.70)/.25)**2)*(-q[1])
-            p[1]-=.19*math.exp(-((x-.16)/.13)**2-((z-1.42)/.17)**2)*(-q[1])
-            p[2]-=.055*math.exp(-((x-.17)/.15)**2-((z-1.41)/.18)**2)*(-q[1])
+            p[1]-=.34*math.exp(-((x-.40)/.22)**2-((z-1.72)/.29)**2)*(-q[1])
+            p[1]+=.19*math.exp(-(x/.18)**2-((z-1.70)/.25)**2)*(-q[1])
+            p[0]*=1+.12*math.exp(-((x-.48)/.20)**2-((z-1.73)/.27)**2)*(-q[1])
+            p[2]+=.045*math.exp(-((x-.40)/.20)**2-((z-1.72)/.22)**2)*(-q[1])
+            p[1]-=.31*math.exp(-((x-.16)/.14)**2-((z-1.43)/.19)**2)*(-q[1])
+            p[2]-=.08*math.exp(-((x-.17)/.16)**2-((z-1.43)/.18)**2)*(-q[1])
         return p
-    lib["sculpted_head"](C,(0,-.93,1.61),(.66,.43,.42),15,head,shape_head,n=24,bands=12,fallback=0)
+    lib["sculpted_head"](C,(0,-.93,1.61),(.69,.43,.42),15,head,shape_head,n=24,bands=12,fallback=0)
     # Natural antennae remain physical insect appendages; mouth and
     # compound-eye pigment are part of the single head surface.
     for k in (-1,1):

@@ -55,15 +55,7 @@ def monkey():
                 [.113,.098,.065],5,arm,7,detail=True)
     # Oversize expressive primate head, dark cap and light cheek mask.
     head=C.bone("head",(0,-.43,2.45),(0,-.60,3.23),0,(0,0,1),0)
-    def shape_head(p,q):
-        if q[1]<0:
-            # Rounded broad primate muzzle carved from the same head mesh.
-            p[1]-=.43*math.exp(-(p[0]/.43)**4-((p[2]-2.67)/.28)**4)*(-q[1])
-            p[1]-=.15*math.exp(-(p[0]/.22)**2-((p[2]-2.81)/.11)**2)*(-q[1])
-            p[1]-=.095*math.exp(-((abs(p[0])-.42)/.15)**2-((p[2]-2.76)/.24)**2)*(-q[1])
-            p[1]-=.068*math.exp(-((abs(p[0])-.28)/.20)**2-((p[2]-3.15)/.10)**2)*(-q[1])
-        return p
-    lib["sculpted_head"](C,(0,-.64,2.91),(.735,.65,.70),15,head,shape_head,n=22,bands=12,fallback=1)
+    lib["capuchin_profile"](C,head)
     for k in (-1,1):
         # Large round ears have a defined rim and recessed inner skin.
         ec=V((k*.705,-.68,2.97));n=normal((k*.64,-.77,.03));u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))

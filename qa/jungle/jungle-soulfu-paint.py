@@ -333,3 +333,25 @@ def armadillo_hybrid_skin():
     d.line([(0,42),(7,44),(13,43)],fill=(53,32,23),width=2)
     d.line([(37,43),(43,44),(50,42)],fill=(53,32,23),width=2)
     return im.filter(ImageFilter.GaussianBlur(.24))
+
+def capuchin_profile(C,b,t=15):
+    # Connected head rings; broad cheek, brow and short rounded muzzle
+    # instead of a long pointed projection. One uninterrupted skin.
+    profile=[(.01,2.94,.055,.064),(-.12,2.94,.46,.49),
+      (-.38,2.93,.67,.63),(-.66,2.91,.735,.69),
+      (-.90,2.88,.69,.60),(-1.10,2.83,.57,.48),
+      (-1.28,2.73,.47,.35),(-1.42,2.66,.37,.245),
+      (-1.51,2.67,.30,.19),(-1.56,2.68,.235,.145)]
+    N=22;rings=[]
+    for i,(y,z,rx,rz) in enumerate(profile):
+        rings.append([V((rx*math.cos(TAU*j/N),y,z+rz*math.sin(TAU*j/N)))for j in range(N)])
+    for i in range(len(rings)-1):
+        cen=V((0,(profile[i][0]+profile[i+1][0])*.5,(profile[i][1]+profile[i+1][1])*.5))
+        for j in range(N):
+            k=(j+1)%N;p=[rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]]
+            if i>=3:
+                uv=[(.5+q[0]/1.47,.5-(q[2]-2.91)/1.40)for q in p]
+                C.face_tex(p,t,uv,b,cen)
+            else:C.face(p,1,b,cen)
+    C.face(rings[0],1,b,(0,-.10,2.94))
+    p=rings[-1];C.face_tex(p,t,[(.5+q[0]/1.47,.5-(q[2]-2.91)/1.40)for q in p],b,(0,-1.44,2.68))
