@@ -16,13 +16,13 @@ jobs:
           name: SoulFu-Kenzorn-TOWN-PREVIEW-Windows-x64-PORTABLE
           path: package
           github-token: ${{ github.token }}
-          run-id: 51490038298
+          run-id: 51492829433
       - name: Launch delivered release and click Local Game
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
-          if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne '0c6883546c9fcdc967ae3e6770e9302f18de038a') { throw 'Wrong release' }
+          if ((Get-Content game/BUILD-COMMIT.txt -Raw).Trim() -ne '06ac7368157a8685c80c417d0eca0738a8bf46c3') { throw 'Wrong release' }
           $dir=(Resolve-Path game).Path
           Add-Type -AssemblyName System.Drawing
           Add-Type @'
@@ -102,12 +102,19 @@ jobs:
               [void][KzWin]::PostMessage($h,0x200,[IntPtr]::Zero,$xy)
               Start-Sleep -Milliseconds 700
               Capture $h "trial-$trial-hover"
+              $clickTimer=[Diagnostics.Stopwatch]::StartNew()
               [void][KzWin]::PostMessage($h,0x201,[IntPtr]1,$xy)
               [KzWin]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
               Start-Sleep -Milliseconds 200
               [void][KzWin]::PostMessage($h,0x202,[IntPtr]::Zero,$xy)
               [KzWin]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
-              Start-Sleep -Seconds 12
+              $deadline=(Get-Date).AddSeconds(15)
+              while (!(Select-String "$dir/LOGFILE.TXT" -Pattern 'Large room total:' -Quiet) -and (Get-Date) -lt $deadline -and !$p.HasExited) { Start-Sleep -Milliseconds 100 }
+              $clickTimer.Stop()
+              Write-Host "Local Game click to room ready: $($clickTimer.ElapsedMilliseconds) ms"
+              Select-String "$dir/LOGFILE.TXT" -Pattern 'Map generation started|Initial town loading|Room adjacency:|Room strips:|Large room total:'
+              if (!(Select-String "$dir/LOGFILE.TXT" -Pattern 'Large room total:' -Quiet)) { throw 'Room load did not complete within 15 seconds' }
+              Start-Sleep -Milliseconds 750
               if ($p.HasExited) { throw "Exited after Local Game: $($p.ExitCode)" }
               Capture $h "trial-$trial-after"
               $hang=[KzWin]::IsHungAppWindow($h)
