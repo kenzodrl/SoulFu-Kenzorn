@@ -1,0 +1,50 @@
+name: Targeted town polish presentation proof
+on:
+  push:
+    branches: [diagnostic/town-polish]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  presentation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native build
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build exact delivered game source with QA-only probe
+        run: |
+          git diff --exit-code 2ff9c2dc088b2bb42ae688e572702cb931d3b648 -- datadir source Makefile.mingw64
+          python tools/asset-pipeline/native/build.py ../polish-build
+      - name: Render castle approaches
+        run: |
+          mkdir -p proof
+          export SFPIPE_PREVIEW="$(realpath ../polish-build/source-tree/sfpreview)"
+          python tools/asset-pipeline/sfassets.py preview TOWN000 proof/details --source ../polish-build/source-tree/datafile.sdf --size 960 --camera castle=25,16,46,82,78,25 --camera castle-approach=44,41,7,61.5,57,10 --camera arena-approach=46,-19,7,60.28,-33.6,10 > proof/details.json
+      - name: Verify actual conversations 2 and 4 players
+        run: |
+          mkdir -p proof/scripts
+          python qa/town/make_dialogue_tests.py proof/scripts
+          for n in 2 4; do
+            python tools/asset-pipeline/native/play.py ../polish-build/source-tree/sfplay ../polish-build/source-tree/datafile.sdf "proof/dialogue-$n" "proof/scripts/dialogue-$n.txt"
+          done
+      - name: Archive proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: town-polish-presentation
+          path: |
+            proof/**/*.png
+            proof/**/*.bmp
+            proof/**/*.log
+            proof/*.json
+          retention-days: 30
