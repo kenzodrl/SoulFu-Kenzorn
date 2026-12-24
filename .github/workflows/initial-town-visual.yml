@@ -1,7 +1,7 @@
-name: Initial native storefront road junctions visual only
+name: Initial native pier width and planter clearance visual only
 on:
   push:
-    branches: ['preview/town-initial-storefront-junctions']
+    branches: ['preview/town-initial-pier-final']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../initial-build/source-tree/sfpreview)"
           mkdir -p initial-results
-          python tools/asset-pipeline/sfassets.py preview TOWN000 initial-results --source ../initial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-175,94,0,5,6 --camera general=-8,-29,18,-8,-47,3 --camera weapons=-52,-2,17,-52,-18,3 --camera forge=-36,-1,22,-47,-19,2 --camera armor=30,-15,19,30,-32,3 --camera magic=-28,15,18,-47,15,3 --camera retail=14,-13,29,4,-40,4 --camera generaljoin=-8,-35,9,-8,-42.5,0.3 --camera weaponjoin=-54.5,-6.8,7.5,-53,-11,0.4 --camera armorjoin=37,-19,10,33,-27,0.4 --camera armorplan=32,-25,18,32,-25.1,0 --camera magicjoin=-36,15,9,-42,15,0.3 --camera lake=-13,34,32,-48,66,1 --camera pier=-48,34,12,-48,49,1 --camera pierT=-35,35,20,-48,48,1 --camera pierclose=-45,38,8,-48,48,0.5 --camera pierpath=-39,29,24,-44,40,0.5 --camera pierplan=-43,40,34,-43,40.1,0 --camera plazatop=0,-1,55,0,0,0 --camera castleground=44,41,7,62,57,10 > initial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview TOWN000 initial-results --source ../initial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-175,94,0,5,6 --camera lake=-13,34,32,-48,66,1 --camera pier=-48,34,12,-48,49,1 --camera pierT=-35,35,20,-48,48,1 --camera pierpath=-39,29,24,-44,40,0.5 --camera pierplan=-43,40,34,-43,40.1,0 --camera pierclose=-45,38,8,-48,48,0.5 --camera planterclose=-43,34,14,-35.8,42,1 --camera magicbarrels=-42,38,22,-57,29,2 --camera barrelplan=-56,30,23,-56,30.1,0 --camera magic=-28,15,18,-47,15,3 --camera retail=14,-13,29,4,-40,4 > initial-results/details.json
       - name: Archive prints only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: initial-storefront-junctions-native
+          name: initial-pier-final-native
           path: |
             initial-results/*.png
             initial-results/*.state
