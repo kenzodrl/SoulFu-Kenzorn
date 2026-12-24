@@ -303,7 +303,7 @@ static void sf_view(const char *stem) {
     display_color(color_temp);
     display_look_at(camera_xyz,target_xyz);
     if(outside) {
-        LoadSkyBoxTextures(g_skyTexID,g_skyTexIDs[1]);
+        LoadSkyBoxTextures(g_skyTexID,g_skyTexIDs[kz_skybox_set_for_room(roombuffer)]);
         DrawSkyBox(g_skyTexID);
     }
     drawing_world=TRUE;

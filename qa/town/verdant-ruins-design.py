@@ -595,6 +595,27 @@ def create_jungle(r,srf):
     # Basic route placeholders for visualization only; no campaign or playable behavior.
     coords=[(-6,-45),(-6,-32),(-6,river(-6)-8),(-6,river(-6)+8),(-6,-2),(-6,4),(-30,0),(25,0),(-31,18),(24,19),(14,22),(0,19),(25,37),(17.7,46),(13,54)]
     r.waypoints=np.asarray([[round(x*256),round(y*256)] for x,y in coords],int);n=len(coords);r.routes=np.array([[j for j in range(n)]for i in range(n)],int);r.links=[(0,1),(1,2),(2,3),(3,4),(4,5),(4,6),(4,7),(6,8),(7,9),(9,10),(10,11),(5,11),(8,11),(9,12),(12,13),(13,14)]
+    # Only the two reserved outward forest trails acquire natural dark thresholds; all approved ruin geometry,
+    # paths, masonry gates inside the city and room object/route data remain unchanged.
+    r.names[28]=b'ELRBLACK';r.flags[28]=35
+    for j,(cx,cy,sg) in enumerate([(-6.0,-52.6,-1),(13.0,52.2,1)]):
+        at=ground(cx,cy);base=at[0] if at else 1.2
+        # Pure dark non-height plane behind the open tree gap; does not change collision or campaign linking.
+        yy=cy+sg*2.05
+        P=[(cx-6.1,yy,base-.25),(cx+6.1,yy,base-.25),(cx+6.0,yy,base+8.5),(cx+4.8,yy,base+11.7),(cx+1.0,yy,base+13.1),(cx-3.1,yy,base+12.7),(cx-5.9,yy,base+9.4)]
+        center=(cx,yy,base+5.9)
+        for k in range(len(P)):
+            a,b=P[k],P[(k+1)%len(P)];tr(28,[center,a,b]);tr(28,[center,b,a])
+        for side in [-1,1]:
+            xx=cx+side*8.0;y=cy-sg*.45;g=ground(xx,y);z=(g[0] if g else base)-.08
+            jungle_tree(xx,y,z,15.4+(side>0)*1.2,4.5,1920+j*13+side,True)
+            for k in range(4):
+                a=k*math.tau/4+.20;dv=np.array([math.cos(a),math.sin(a)]); 
+                if dv[0]*side<-.20:continue
+                px=xx+dv[0]*2.3;py=y+dv[1]*2.3;hit=ground(px,py)
+                rod(9,(xx+dv[0]*.8,y+dv[1]*.8,z+1.9),(px,py,(hit[0] if hit else z)+.02),.48,.055,7)
+            rod(8,(xx,y,z+10.5),(cx+side*2.75,cy+sg*.1,base+14.2),.52,.19,7)
+        canopy(cx,cy+sg*.12,base+14.1,5.7,3.55,2.4,1980+j)
     r=B.finish()
     for i,t in enumerate(r.tris):
         if not len(t):r.names[i]=b'\0'*8;r.flags[i]=0
@@ -602,9 +623,8 @@ def create_jungle(r,srf):
     return r
 
 if __name__=="__main__":
-    import argparse
     from pathlib import Path
+    import argparse
     from sfpipe import srf
     p=argparse.ArgumentParser();p.add_argument("template",type=Path);p.add_argument("output",type=Path);a=p.parse_args()
-    assert a.template.resolve()!=a.output.resolve()
-    r=srf.decode(a.template.read_bytes(),str(a.template));a.output.write_bytes(srf.encode(create_jungle(r,srf)))
+    assert a.template.resolve()!=a.output.resolve();a.output.write_bytes(srf.encode(create_jungle(srf.decode(a.template.read_bytes(),str(a.template)),srf)))

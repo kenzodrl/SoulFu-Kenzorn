@@ -29,15 +29,15 @@ class Edit:
         return self.room
 
 ROOMS=[
-("JUNGLE00","Jungle Canopy Path",74,68,{"S":(4,7),"N":(5,8),"E":(5,8)}),
+("JUNGLE00","Jungle Canopy Path",74,68,{"S":(4,8),"N":(4,8),"E":(5,8)}),
 ("JUNGLE01","Jungle Broken Terraces",72,64,{"S":(3,6),"N":(7,10),"W":(5,8)}),
 ("JUNGLE02","Jungle River Crossing",80,60,{"W":(4,7),"E":(4,7)}),
 ("JUNGLE03","Jungle Temple Court",58,58,{"S":(4,7),"N":(5,8),"E":(5,8)})]
 def encounter(template,srf,k):
     stem,title,W,H,doors=ROOMS[k];r=copy.deepcopy(template);r.title=title.encode().ljust(32,b'\0');r.head=bytes([255,0,124 if k==2 else 125,0,0,0,0,0]);r.verts=np.zeros((0,3),int);r.uvs=np.zeros((0,2),int);r.tris=[np.zeros((0,3,2),int) for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
     # Native WALLSET0 passage geometry uses first seven slots; all are the approved stone materials.
-    names=['ELRPAVE','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRROCK','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
-    r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,35,35,35,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,1,0,0,0,0,3,7]
+    names=['ELRPATH','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRROCK','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
+    r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,43,43,43,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,35,0,0,0,0,3,7]
     B=Edit(r);rng=random.Random(721+k*73)
     def q(s,p,uv=None,double=False):B.quad(s,p,uv,double)
     def tr(s,p,uv=None):B.tri(s,p,uv or [(0,0),(1,0),(.5,1)])
@@ -73,10 +73,14 @@ def encounter(template,srf,k):
     # Compact irregular native room envelope; selected three-cell stretches are genuine 15–20ft passage wall segments.
     NX=12 if k!=2 else 14;NY=12
     xs=np.linspace(-W/2,W/2,NX+1);ys=np.linspace(-H/2,H/2,NY+1)
+    def path_axis(y):
+        t=(y+H/2)/H;return -3.082+6.164*t-3.4*math.sin(math.tau*t)
     def river(y):return 1.2+3.7*math.sin(y/13)+.8*math.cos(y/6)
     def river_w(y):return 1+.12*math.sin(y/10)
     def v(i,j):
         y=float(ys[j]);x=float(xs[i])
+        if k==0:
+            c=path_axis(y);x=[-37,-30,-23,-17,c-8,c-3.75,c,c+3.75,c+8,17,23,30,37][i]
         if k==2:
             c=river(y);w=river_w(y);x=[-40,-34,-27,-20,c-10*w,c-6.2*w,c-3.6*w,c,c+3.8*w,c+6.2*w,c+10*w,20,27,34,40][i]
         # Natural irregular edges but keep every native doorway span straight and level.
@@ -102,7 +106,7 @@ def encounter(template,srf,k):
       for i in range(NX):
         pp=[pts[j][i],pts[j][i+1],pts[j+1][i+1],pts[j+1][i]];x=sum(a[0] for a in pp)/4;y=sum(a[1] for a in pp)/4
         if k==0:
-            axis=-3+5*math.sin(y/17);s=8 if abs(x-axis)<4.25 or (x>0 and abs(y-3.3)<4.2) else 7
+            s=8 if i in (5,6) or (j==6 and i>=7) else 7
         elif k==1:
             s=9 if (abs(x)<14 and abs(y)<15) or (abs(x+8)<4 and y<-10) or (x<0 and abs(y-3)<4.2) or (x>5 and abs(x-13)<4.5 and y>7) else 7
         elif k==2:
@@ -148,32 +152,75 @@ def encounter(template,srf,k):
         bh=(b[0]*1.018,b[1]*1.018,b[2]+1.65+.75*math.sin((i+1)*1.17+k))
         q(6,[b,a,ah,bh])
     r.minimap=np.array([[B.vi((0,0,.15)),B.vi(chain[i][0]),B.vi(chain[(i+1)%len(chain)][0])]for i in range(len(chain))],int)
-    # Embed native passage models into natural rock shoulders instead of isolated portals.
-    gate_rocks=[]
+    # Native gate actors/transition flags remain present; only native stone arch *visual* layers 1–3 are hidden.
+    # Build a black, non-blocking natural threshold at each exact native passage midpoint.
+    gates=[]
     for i in gate_indices:
         a=np.array(chain[i-1][0]);b=np.array(chain[i][0]);delta=b[:2]-a[:2];u=delta/np.linalg.norm(delta);inside=np.array([-u[1],u[0]])
-        for end,sg in [(a,-1),(b,1)]:
-            p=end[:2]+u*sg*1.40+inside*2.15;g=ground(*p)
-            if g:
-                boulder(*p,g[0]-.10,3.0,2.7,7.1+(i%3)*.55,6)
-                p2=p+u*sg*2.3+inside*.7;g2=ground(*p2)
-                if g2:boulder(*p2,g2[0]-.08,2.4,2.2,4.6+(i%2)*.7,4)
-                gate_rocks.append((p[0],p[1],g[0]+7.1+(i%3)*.55))
-    # Natural rocks at open edge shoulders; no footprint on a passage or path.
-    for i,(p,flag,side) in enumerate(chain):
-        if i%3!=0 or flag==5 or chain[(i+1)%len(chain)][1]==5:continue
-        a=np.array(chain[i-1][0]);b=np.array(p);delta=b[:2]-a[:2];u=delta/(np.linalg.norm(delta) or 1);inside=np.array([-u[1],u[0]])
-        mid=(a[:2]+b[:2])*.5+inside*2.3;g=ground(*mid)
-        if g and g[1]==7 and clear(mid[0],mid[1],1.6):
-            boulder(mid[0],mid[1],g[0]-.07,1.9,1.65,2.4+(i%3)*.7,6)
-    # Grounded tree trunks, tropical leaf forms and irregular rocks, reusing only the approved region material palette.
+        mid=(a+b)*.5;gates.append((mid,u,inside))
+        # Native walkable passage floor remains layer0; black backdrop is entirely NOHEIGHT scenery.
+        def P(x,z):return tuple(mid[:2]+u*x-inside*2.35)+(mid[2]+z,)
+        ringp=[P(-6.2,-.21),P(6.2,-.21),P(6.0,8.8),P(4.8,11.9),P(1.3,13.1),P(-3.2,12.8),P(-5.9,9.6)]
+        center=P(0,5.9)
+        for j in range(len(ringp)):
+            v,w=ringp[j],ringp[(j+1)%len(ringp)];tr(25,[center,v,w]);tr(25,[center,w,v])
+    # Grounded tree trunks, tropical leaf forms and irregular rocks
     def canopy(x,y,z,rx,ry,h,seed):
         n=9;a=ring(x,y,z-h*.32,rx*.56,ry*.57,n,.16,.12);b=ring(x,y,z,rx,ry,n,.16,.13);c=ring(x+rx*.10,y-ry*.1,z+h*.58,rx*.77,ry*.75,n,.16,.10);d=ring(x,y,z+h,rx*.24,ry*.28,n,.16,.08)
         for ll,uu in [(a,b),(b,c),(c,d)]:
           for i in range(n):
             j=(i+1)%n;slot=[13,13,14,14,15,13,14,15][(i+seed)%8];q(slot,[ll[i],ll[j],uu[j],uu[i]],[(0,0),(1,0),(1,1),(0,1)])
         disk(14,d,(x,y,z+h+.08),2.4)
-    for i,(x,y,z) in enumerate(gate_rocks):canopy(x,y,z+.3,2.2,1.8,1.1,811+i)
+    # Room walls are themselves dense overlapping living forest, not bare terrain edges.
+    # The trunks follow the exact boundary terrain and have independent irregular roots.
+    def boundary_tree(x,y,z,h,rad,seed,portal_dir=None):
+        gen=random.Random(seed);lx=gen.uniform(-.58,.58);ly=gen.uniform(-.50,.50)
+        n=9
+        a=ring(x,y,z,rad*1.45,rad*1.30,n,.11,.13)
+        b=ring(x+lx*.20,y+ly*.20,z+h*.24,rad*.78,rad*.72,n,.31,.11)
+        c=ring(x+lx*.66,y+ly*.66,z+h*.65,rad*.54,rad*.52,n,.48,.10)
+        d=ring(x+lx,y+ly,z+h,rad*.22,rad*.20,n,.62,.08)
+        for lo,hi in [(a,b),(b,c),(c,d)]:shell(11,lo,hi,1,2)
+        for i in range(4):
+            an=i*math.tau/4+gen.uniform(-.14,.14);dv=np.array([math.cos(an),math.sin(an)])
+            if portal_dir is not None and np.dot(dv,portal_dir)<-.22:continue
+            xx=x+dv[0]*rad*1.78;yy=y+dv[1]*rad*1.78;g=ground(xx,yy)
+            end=(xx,yy,(g[0] if g else z-.12)+.03)
+            rod(12,(x+dv[0]*rad*.72,y+dv[1]*rad*.72,z+rad*.94),end,rad*.42,.06,6)
+        canopy(x+lx,y+ly,z+h*.87,3.3+gen.uniform(0,.9),3.0+gen.uniform(0,.7),2.2+gen.uniform(0,.9),seed+1)
+        a1=(x+lx*.3,y+ly*.3,z+h*.63);b1=(x+lx+gen.uniform(-1.4,1.4),y+ly+gen.uniform(-1.2,1.2),z+h*.91)
+        rod(11,a1,b1,rad*.32,rad*.10,6)
+    # Dense irregular leafbanks and overlapping crowns close every non-gate boundary.
+    for i,(end,flag,side) in enumerate(chain):
+        if flag==5:continue
+        a=np.array(chain[i-1][0]);b=np.array(end);d=b[:2]-a[:2];L=np.linalg.norm(d)
+        if L<1:continue
+        u=d/L;inside=np.array([-u[1],u[0]]);mid=(a[:2]+b[:2])*.5
+        if any(np.linalg.norm(mid-g[0][:2])<8.2 for g in gates):continue
+        p=mid+inside*1.05;hit=ground(*p)
+        if not hit or hit[0]<-.70:
+            # The river continues under a dark green canopy at non-door ends, rather than appearing as an extra exit.
+            if k==2 and side in ("N","S"):canopy(mid[0],mid[1],4.8,3.2,2.8,2.1,960+i)
+            continue
+        # Partial leaf cluster behind and between living trunks; dense enough to hide room edge, still organic.
+        h=12.5+(i*7%6)*.76;rad=min(1.75,max(1.16,L*.24))
+        boundary_tree(p[0],p[1],hit[0]-.06,h,rad,610+i*17)
+        behind=mid-inside*.4
+        canopy(behind[0],behind[1],hit[0]+3.9,3.3,2.65,2.20,810+i*19)
+        if i%2==0:canopy(behind[0],behind[1],hit[0]+8.0,3.65,3.1,2.0,910+i*13)
+    # Wide clean clearing between huge irregular trunks at each native passage. Overlapping leafy branches
+    # frame its top; the actual black interior remains visible behind the native walkable threshold.
+    for j,(mid,u,inside) in enumerate(gates):
+        for sg in [-1,1]:
+            p=mid[:2]+u*sg*7.3+inside*.70;g=ground(*p)
+            z=g[0]-.04 if g else mid[2]-.12
+            boundary_tree(p[0],p[1],z,15.2+((j+sg)%3)*.9,1.65,1300+j*13+sg,portal_dir=u*sg)
+            # Branches connect the crown above, never cross playable headroom.
+            a=(p[0],p[1],z+10.8);b=tuple(mid[:2]+u*sg*2.4-inside*.3)+(mid[2]+14.1,)
+            rod(11,a,b,.58,.19,7)
+        canopy(mid[0]-inside[0]*.30,mid[1]-inside[1]*.30,mid[2]+14.4,5.7,3.30,2.7,1500+j)
+        canopy(mid[0]+u[0]*4.7,mid[1]+u[1]*4.7,mid[2]+12.5,3.3,2.8,1.6,1600+j)
+        canopy(mid[0]-u[0]*4.7,mid[1]-u[1]*4.7,mid[2]+12.7,3.3,2.8,1.7,1700+j)
     def tree(x,y,h,spread,seed):
         rad=h*.10
         if not clear(x,y,rad*2.15):return
@@ -254,7 +301,7 @@ def encounter(template,srf,k):
             x=rng.uniform(-32,32);y=rng.uniform(-29,29)
             if math.hypot(x*.9,y*.85)>14:fern(x,y,.85+rng.random()*.45,200+i)
         enemies=[("CSNAKE",(-8,-13),12),("CGRUBBUG",(8,-6),17),("CTRANCH",(-9,12),69),("CSNAKE",(13,9),76),("CGRUBBUG",(3,18),14)]
-        way=[(-4,-27),(-5,-14),(-1,0),(0,15),(5,28),(15,4),(30,4)]
+        way=[(path_axis(-27),-27),(path_axis(-14),-14),(path_axis(0),0),(path_axis(15),15),(path_axis(28),28),(15,3),(30,3)]
     elif k==1:
         # Broken stone terraces: open lower fight court versus raised northern platform, two broad stair approaches.
         platform(12.0,14.0,21.5,13.4,.0,2.6,1.2,-.6,1,9)
@@ -313,7 +360,7 @@ def encounter(template,srf,k):
         for i in range(60):
             x=rng.uniform(-35,35);y=rng.uniform(-26,26)
             if abs(y-yb)>5:fern(x,y,.88+rng.random()*.38,511+i)
-        enemies=[("CSNAKE",(-21,-9),13),("CGRUBBUG",(-17,10),15),("CBAT",(19,9),20),("CSNAKE",(23,-11),74)]
+        enemies=[("CSNAKE",(-21,-9),13),("CGRUBBUG",(-17,10),15),("CBAT",(19,9),20),("CSNAKE",(23,-6.4),74)]
         way=[(-34,-2.8),(-19,-2.8),(xa,-2.8),(cx,-2.8),(xb,-2.8),(20,-2.8),(34,-2.8),(-22,13),(23,13)]
     else:
         # Compact former temple: close combat court, open partial arches, an elevated off-axis ritual dais.
@@ -369,7 +416,7 @@ def encounter(template,srf,k):
     r=B.finish()
     for s,t in enumerate(r.tris):
         if not len(t) and s>6:r.names[s]=b'\0'*8;r.flags[s]=0
-    assert 2<=len(gate_indices)<=4 and len(r.walls)<128 and r.triangles()<30000 and len(r.verts)<30000
+    assert 2<=len(gate_indices)<=4 and len(r.walls)<128 and r.triangles()<50000 and len(r.verts)<40000
     return r,gate_indices
 
 if __name__=="__main__":

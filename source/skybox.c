@@ -24,6 +24,26 @@
 //-----------------------------------------------------------------------------
 
 #include "skybox.h"
+#include <string.h>
+
+// The jungle has its own continuous tropical skybox. Other exterior rooms use the original set.
+static unsigned int kz_skybox_set_for_room(const unsigned char *room)
+{
+    unsigned int i;
+    const unsigned char jungle =
+        memcmp(room, "The Verdant Ruins", sizeof("The Verdant Ruins")) == 0 ||
+        memcmp(room, "Jungle Canopy Path", sizeof("Jungle Canopy Path")) == 0 ||
+        memcmp(room, "Jungle Broken Terraces", sizeof("Jungle Broken Terraces")) == 0 ||
+        memcmp(room, "Jungle River Crossing", sizeof("Jungle River Crossing")) == 0 ||
+        memcmp(room, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0;
+    if(jungle)
+    {
+        for(i = 0; i < 6; i++) if(!g_skyTexIDs[2][i]) return 1;
+        return 2;
+    }
+    return 1;
+}
+
 /* 
 void UploadSkyTextures(unsigned int texIDs[6], SimpImg images[6])
 {

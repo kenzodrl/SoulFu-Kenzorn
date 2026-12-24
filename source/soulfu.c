@@ -237,7 +237,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
             //if (SKYBOX_ON>0) {
                 display_texture_on();
                 //if (SKYBOX_ON<10) {
-                    LoadSkyBoxTextures(g_skyTexID,g_skyTexIDs[1]);
+                    LoadSkyBoxTextures(g_skyTexID,g_skyTexIDs[kz_skybox_set_for_room(roombuffer)]);
                     DrawSkyBox(g_skyTexID);
                 //}
             }
