@@ -1,7 +1,7 @@
-name: Dwarf carved perimeter native visual only
+name: Dwarf natural cavern native visual only
 on:
   push:
-    branches: ['preview/town-dwarf-epic-carvings']
+    branches: ['preview/town-dwarf-natural-cavern']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,12 +28,12 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../dwarf-build/source-tree/sfpreview)"
           mkdir -p dwarf-results
-          python tools/asset-pipeline/sfassets.py preview MINESTN0 dwarf-results --source ../dwarf-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-127,132,5,0,2 --camera fortress=22,-81,70,5,0,4 --camera top=5,1,190,5,2,-12 --camera engraved=7.5,-54,-4,7.5,-36,1 --camera southstatue=19,-46,1,20.8,-56.5,-3 --camera weststatue=-43,-13.3,1,-59.75,-13.3,-4 --camera northstatue=-32,45,1,-37.86,66.45,-4 --camera eaststatue=55,-12,2,64.8,-13,-3 --camera northeast=43,47,1,54,64,-4 --camera northwall=5,43,-4,5,62,0 --camera southwall=8,-43,-5,8,-57,0 --camera perimeterview=5,-35,44,-22,57,3 --camera hall=2,-1,0,34,0,4 > dwarf-results/details.json
+          python tools/asset-pipeline/sfassets.py preview MINESTN0 dwarf-results --source ../dwarf-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-127,132,5,0,2 --camera fortress=22,-81,70,5,0,4 --camera top=5,1,190,5,2,-12 --camera engraved=7.5,-54,-4,7.5,-36,1 --camera southstatue=19,-44,0,21,-56.5,-5 --camera weststatue=-42,2,0,-60,2,-5 --camera northstatue=-27,47,1,-30,65,-5 --camera eaststatue=58,-37,1,70,-34,-5 --camera northeast=47,46,1,60,60,-5 --camera northwall=5,43,-4,5,62,0 --camera southwall=8,-43,-5,8,-57,0 --camera perimeterview=5,-35,44,-22,57,3 --camera hall=2,-1,0,34,0,4 > dwarf-results/details.json
       - name: Archive native prints only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dwarf-carvings-native
+          name: dwarf-natural-cavern-native
           path: |
             dwarf-results/*.png
             dwarf-results/*.state

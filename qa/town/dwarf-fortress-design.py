@@ -45,7 +45,7 @@ def design(room,srf):
         room.names[slot]=name.encode().ljust(8,b"\0");room.flags[slot]=flag
     # The native auto-generated outer cave masonry is a room-local
     # texture choice, not a shared texture edit.
-    for slot,name in ((1,"DWFSTON"),(2,"DWFCAP"),(3,"DWFSTON")):
+    for slot,name in ((1,"DWFROCK"),(2,"MPCP08D"),(3,"DWFROCK")):
         mat(slot,name,old.flags[slot])
     for slot,name,flag in ((STONE,"DWFSTON",0),(CAP,"DWFCAP",0),(DARK,"DWFDARK",0),
         (TRIM,"DWFTRIM",3),(PAVE,"DWFFLOR",1),(BLACK,"DWFBLCK",3),
@@ -513,176 +513,176 @@ def design(room,srf):
         room.groups[0].append(srf.Thing(b"CDWFTOWN.RUN".ljust(13,b"\0"),248+role,2,face,
                     (round(x*256),round(y*256),round((FLOOR+z)*256))))
 
-    # Exterior perimeter: an architectural lining carved out of the
-    # existing cavern boundary, deliberately independent of the city.
-    # All authored outer stone is supported on the native dry ring,
-    # never on the lava or across the original minecart aperture.
-    EXT,EXTCAP,EXTDARK=18,19,23
-    mat(EXT,"DWFSTON",0);mat(EXTCAP,"DWFSCULP",0);mat(EXTDARK,"DWFCUT",0)
+    # Natural cavern envelope. Retain the original cave wall chain
+    # and rock/magma lip. The only authored exterior geometry is a
+    # rough asymmetric rock lining, occasional boulders, and a few
+    # ancestral faces genuinely projecting from the living rock.
+    ROCK,GROUND,CUT=18,19,23
+    mat(ROCK,"DWFROCK",0);mat(GROUND,"DWFGRND",0);mat(CUT,"DWFCUT",0)
     outer=np.asarray([old.verts[i][:2]/256. for i,_ in old.walls])
     molten=old.verts[np.arange(291,388,3),:2]/256.
     def inside_polygon(poly,p):
         x,y=p
         return sum((a[1]>y)!=(b[1]>y) and x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0] for a,b in zip(poly,np.roll(poly,-1,axis=0)))%2==1
     def on_ring(p):return inside_polygon(outer,p) and not inside_polygon(molten,p)
-    def clearance(F,l,r):
-        # Entire width of each motif sampled; preserve 1.5 units of
-        # unobstructed dry mineral floor ahead of the projected carving.
-        for depth in (3.0,2.6,2.2,1.8,1.4,1.0,.65,.35):
-            if all(on_ring(F.P(x,-depth-1.35,0)[:2]) for x in np.linspace(l,r,11)):
-                return depth
-        return 0.23
-    def eb(F,x0,y0,x1,y1,z0,z1,wall=EXT,top=EXTCAP):
-        box(F,x0,y0,x1,y1,z0,z1,wall,top)
-    def ec(F,x0,y0,x1,y1,z0,z1,inset=.15,wall=EXTDARK,top=EXTCAP):
-        crown(F,x0,y0,x1,y1,z0,z1,inset,wall,top)
-    def face(F,x,z,w,h,outline,slot=EXTCAP,depth=.7,thick=.10):
-        # Polygon relief, with beveled side facets recessed back into
-        # the same stone wall. A separate freestanding figurine is
-        # never used for the monumental ancestral sculptures.
-        q=list(outline)
-        if sum(u*v2-u2*v for (u,v),(u2,v2) in zip(q,q[1:]+q[:1]))<0:q.reverse()
-        a=[F.P(x+u*w,-depth,z+v*h) for u,v in q]
-        b=[F.P(x+u*w,min(-.022,-depth+max(thick,.07)),z+v*h) for u,v in q]
-        for j in range(1,len(q)-1):
-            ids=(0,j,j+1);B.tri(slot,[a[k] for k in ids],[(q[k][0]+.5,1-q[k][1])for k in ids])
-        for j in range(len(q)):
-            k=(j+1)%len(q);uvquad(slot,[a[k],a[j],b[j],b[k]])
-    rhomb=[(-.5,.5),(0,0),(.5,.5),(0,1)]
-    hexagon=[(-.48,0),(.48,0),(.58,.57),(.29,1),(-.29,1),(-.58,.57)]
-    def facet(F,x,z,w,h,d=.35):
-        face(F,x,z,w,h,rhomb,EXTDARK,d,.18)
-        face(F,x,z+.15*h,.58*w,.70*h,rhomb,EXTCAP,d+.045,.12)
-    def extpillar(F,x,w,d,h):
-        # Base, tapered tall shaft, heavy chiseled capitals, a
-        # vertical lozenge motif. A column is a genuine solid volume.
-        eb(F,x-w*.60,-d,x+w*.60,-.035,0,1.3,EXTDARK)
-        if d>.50:ec(F,x-w*.54,-d*.88,x+w*.54,-.04,1.3,2.6,min(.16,d*.12))
-        eb(F,x-w*.40,-d*.76,x+w*.40,-.04,2.6,h-3.30)
-        eb(F,x-w*.57,-d*.90,x+w*.57,-.026,h-3.30,h-2.05,EXTDARK)
-        eb(F,x-w*.48,-d*.84,x+w*.48,-.025,h-2.05,h-1.1)
-        if d>.5:ec(F,x-w*.64,-d,x+w*.64,-.022,h-1.1,h,min(.16,d*.12))
-        else:eb(F,x-w*.64,-d,x+w*.64,-.022,h-1.1,h,EXTDARK)
-        facet(F,x,h*.56,w*.65,min(3.8,h*.22),d*.80+.04)
-    def emblems(F,x,z,w,d,variant):
-        # Medieval, stone-carved heraldry: raised lozenges, hammer,
-        # mountain crown, triple forging marks, or sun/ore emblem.
-        face(F,x,z,w,3.1,hexagon,EXTDARK,d,.2)
-        if variant%4==0:
-            face(F,x,z+.35,w*.13,2.2,[(-.5,0),(.5,0),(.5,1),(-.5,1)],EXTCAP,d+.045)
-            face(F,x,z+2.00,w*.77,.45,[(-.5,0),(.50,0),(.5,1),(-.5,1)],EXTCAP,d+.045)
-        elif variant%4==1:
-            for k,hh in [(-.25,1.4),(0,2.15),(.25,1.5)]:
-                face(F,x+k*w,z+.42,w*.28,hh,[(-.5,0),(.5,0),(0,1)],EXTCAP,d+.045)
-        elif variant%4==2:
-            for k in (-.26,0,.26):
-                face(F,x+k*w,z+.65,w*.19,1.7,rhomb,EXTCAP,d+.045)
-        else:
-            face(F,x,z+.46,w*.64,2.3,rhomb,EXTCAP,d+.045)
-            face(F,x,z+.95,w*.28,1.3,rhomb,EXTDARK,d+.09)
-    def extancestor(F,x,w,h,d,variant):
-        # Three professions of ancestral Dwarves rendered in
-        # connected monumental stone: smith, guard and king. The
-        # faceted silhouettes share the architecture but are not clones.
-        w=min(w,8.2);h=min(h,19.0);p=d*.84
-        eb(F,x-w*.52,-d,x+w*.52,-.16,0,1.15,EXTDARK)
-        eb(F,x-w*.48,-d*.90,x+w*.48,-.17,1.15,2.0)
-        for k in (-.22,.22):
-            eb(F,x+k*w-w*.19,-p*.78,x+k*w+w*.19,-.20,2.,h*.28,EXTDARK)
-            eb(F,x+k*w-w*.21,-p*.90,x+k*w+w*.21,-.20,2.,h*.15,EXTCAP)
-        face(F,x,h*.22,w,h*.38,[(-.37,0),(.37,0),(.5,.77),(.34,1),(-.34,1),(-.5,.77)],EXTCAP,p*.76,p*.5)
+    def depth_at(F,x,desired,margin=1.20):
+        for d in np.arange(desired,.18,-.22):
+            if on_ring(F.P(x,-d-margin,0)[:2]):return float(d)
+        return .12
+    def naturalface(F,pts,slot=ROCK,scale=11.0):
+        # Rock texture projected consistently along the strata rather
+        # than repeated with a different origin for each small facet.
+        p=[F.P(x,-d,z) for x,d,z in pts]
+        uv=[(x/scale+.05*z/scale,z/scale) for x,d,z in pts]
+        for i in range(1,len(p)-1):
+            B.tri(slot,[p[0],p[i],p[i+1]],[uv[0],uv[i],uv[i+1]])
+            B.tri(slot,[p[0],p[i+1],p[i]],[uv[0],uv[i+1],uv[i]])
+    # Outer dry floor overlay (native triangles 0..48) is deliberately
+    # below the rail - native collision/rail/moat triangles untouched.
+    # No box-shaped flooring or masonry skirt.
+    for tri in old.tris[0][:49]:
+        q=old.verts[tri[:,0]]/256.;centerq=q.mean(axis=0)
+        # Inset each triangle by sub-pixel clearance from exact edge,
+        # retaining the original dry ring's continuous silhouette.
+        p=[tuple(v*.998+centerq*.002+np.array((0,0,.022))) for v in q]
+        B.tri(GROUND,p,[(x/13,y/13) for x,y,z in p])
+    rng=np.random.default_rng(74091)
+    def rock_strata(F,xl,xr,i):
+        span=xr-xl
+        ns=max(3,int(span/3.9))
+        xs=np.linspace(xl,xr,ns+1)
+        for j in range(1,len(xs)-1):
+            xs[j]+=rng.uniform(-.65,.65)
+        # Tall uneven grooves and rock shelves. Different basal
+        # footprints, fractured chamfered crowns and overhangs, never
+        # a regular masonry-panel or vertical repeating pilaster.
+        cols=[]
+        for j,x in enumerate(xs):
+            H=float(rng.uniform(23.0,32.5))
+            prof=[0.,float(rng.uniform(3.0,7.0)),float(rng.uniform(9.0,13.5)),float(rng.uniform(17.,21.0)),H]
+            push=[rng.uniform(.24,1.0),rng.uniform(.55,2.7),rng.uniform(.35,2.85),rng.uniform(.45,2.65),rng.uniform(.13,1.7)]
+            if j in (0,len(xs)-1):push=[min(t,.50) for t in push]
+            col=[]
+            for z,d in zip(prof,push):col.append((float(x),depth_at(F,x,float(d)),z))
+            cols.append(col)
+        for j in range(len(cols)-1):
+            a,b=cols[j],cols[j+1]
+            for k in range(4):
+                # Silhouette tessellation with differing diagonal
+                # fractured slopes, not extruded square columns.
+                if (i+j+k)%2:naturalface(F,[a[k],b[k],a[k+1]]);naturalface(F,[b[k],b[k+1],a[k+1]])
+                else:naturalface(F,[a[k],b[k],b[k+1]]);naturalface(F,[a[k],b[k+1],a[k+1]])
+            # Continuous wedge at the top ties into native wall plane.
+            naturalface(F,[a[-1],b[-1],(b[-1][0],.04,b[-1][2]+.4),(a[-1][0],.04,a[-1][2]+.48)])
+        for a in (cols[0],cols[-1]):
+            for k in range(4):naturalface(F,[a[k],a[k+1],(a[k+1][0],.04,a[k+1][2]),(a[k][0],.04,a[k][2])])
+    # Sculpted boulders or rock spurs with asymmetric faceted sides
+    # attached to native rock. Low foot and high rugged crest.
+    def rock_mass(F,x,z,w,h,d,variant=0):
+        steps=7
+        angles=np.arange(steps)*2*math.pi/steps+variant*.27
+        rr=rng.uniform(.77,1.20,steps)
+        rings=[]
+        for k,(height,mult,offset) in enumerate([(0.,.78,0.),(.29,1.00,.10),(.70,.84,-.12),(1.,.25,.13)]):
+            q=[]
+            for j,t in enumerate(angles):
+                xx=x+offset*w+w*.5*math.cos(t)*rr[j]*mult
+                # All depth values remain safely on outer dry ring.
+                dd=max(.05,(.48+.40*math.sin(t)*mult)*d)
+                dd=depth_at(F,xx,dd,.85)
+                q.append((float(xx),float(dd),z+h*height+rng.uniform(-.06,.06)*h if k not in (0,3) else z+h*height))
+            rings.append(q)
+        for k in range(3):
+            for j in range(steps):
+                j2=(j+1)%steps;naturalface(F,[rings[k][j],rings[k][j2],rings[k+1][j2],rings[k+1][j]])
+        naturalface(F,rings[-1],ROCK,9.)
+    def ellipsoid(F,x,z,w,h,d,front,scale=9.,slot=ROCK,n=8,phase=0.0):
+        # Rounded low-poly carved volume with true relief depth and
+        # bevelled broad planes. Back extends into the cave rock.
+        rings=[]
+        n=min(n,8)
+        for r,hh in [(0.45,0.),(1.,.36),(.78,.76),(.19,1.)]:
+            ring=[]
+            for j in range(n):
+                t=2*math.pi*j/n+phase
+                px=x+w*.5*r*math.cos(t)
+                dd=max(.09,front-d*.48+d*.49*r*math.sin(t))
+                dd=depth_at(F,px,dd,.70)
+                ring.append((px,dd,z+h*hh))
+            rings.append(ring)
+        for i in range(len(rings)-1):
+            for j in range(n):
+                k=(j+1)%n;naturalface(F,[rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],slot,scale)
+        naturalface(F,rings[-1],slot,scale)
+    def facial_wedge(F,x,z,w,h,d,variant=0,slot=ROCK):
+        # Angular nose, ledged stone brow, sharp beard ridge with
+        # a faceted protruding tip; no decals or blocky flat ink.
+        q=[(x-w*.5,d*.81,z),(x+w*.5,d*.81,z),(x+w*.34,d*.82,z+h),
+           (x-w*.34,d*.82,z+h)]
+        peak=(x+w*.05*variant,d,z+h*.43)
+        for j in range(4):naturalface(F,[q[j],q[(j+1)%4],peak],slot,7.)
+    def carved_ancestor(F,x,w,h,D,variant):
+        # The Dwarf elder is hewn from the same rock as the supporting
+        # buttress: rounded skull, massive sloping cheeks, faceted
+        # nose, deep-set eyes, tapering beard and broad shoulders.
+        # Vary tall and broad silhouettes and beard ridge detail.
+        w=min(w,11.8);h=min(h,17.5)
+        f=D*.95
+        # Rough lower pedestal blends straight into the rock and floor.
+        rock_mass(F,x,0,w*1.08,h*.52,D,variant)
+        ellipsoid(F,x,h*.21,w,h*.39,D*.72,f*.88,10.,ROCK,9,variant*.11)
+        # Skull and thick flanks visibly project out of the cavern.
+        ellipsoid(F,x,h*.54,w*.67,h*.38,D*.76,f,8.5,ROCK,10,variant*.18)
+        # Tapered carved great beard. Four irregular rock-cut ridges
+        # are rounded solid facets with their backs attached.
+        for k in range(3):
+            off=(k-1.0)*w*.16
+            hh=h*(.30+.035*(1.5-abs(k-1.5)))
+            ellipsoid(F,x+off,h*.37+abs(k-1.5)*h*.04,w*.28,hh,D*.48,f*1.04,7.0,ROCK,7,(variant+k)*.13)
         for k in (-1,1):
-            face(F,x+k*w*.36,h*.25,w*.30,h*.29,[(-.42,0),(.42,0),(.53,.65),(.34,1),(-.34,1),(-.53,.65)],EXT,p*.86,.3)
-        face(F,x,h*.29,w*.77,h*.065,[(-.5,0),(.5,0),(.5,1),(-.5,1)],EXTDARK,p*.90,.15)
-        # Distinct dwarven cheeks, helmet, beard and nose facets in
-        # many strata of actual connected stone.
-        face(F,x,h*.53,w*.54,h*.24,[(-.43,0),(.43,0),(.5,.68),(.3,1),(-.3,1),(-.5,.68)],EXTCAP,p*.90,.25)
-        beard=[(-.49,1),(.49,1),(.44,.48),(.24,.15),(0,0),(-.24,.15),(-.44,.48)]
-        face(F,x,h*.40,w*.55,h*.25,beard,EXTDARK,p*.98,.18)
-        for k in (-.27,.0,.27):
-            face(F,x+k*w*.55,h*.47,w*.10,h*.12,[(-.5,1),(.5,1),(.32,.17),(0,0),(-.32,.17)],EXTCAP,p*1.02,.1)
-        for k in (-.15,.15):
-            face(F,x+k*w,h*.657,w*.12,h*.033,[(-.5,0),(.5,0),(.5,1),(-.5,1)],EXTDARK,p*1.03,.09)
-        face(F,x,h*.615,w*.11,h*.085,[(-.5,0),(.5,0),(.35,1),(-.35,1)],EXTCAP,p*1.04,.13)
-        if variant%3==0:
-            helmet=[(-.5,0),(.5,0),(.37,.75),(.2,1),(-.2,1),(-.37,.75)]
-            face(F,x,h*.72,w*.65,h*.16,helmet,EXTCAP,p*.99,.23)
-            # Stone hammer badge across chest (architectural relief).
-            emblems(F,x,h*.36,w*.33,p*1.025,0)
-        elif variant%3==1:
-            face(F,x,h*.72,w*.65,h*.17,[(-.5,0),(.5,0),(.45,.62),(0,1),(-.45,.62)],EXTCAP,p*.98,.23)
-            face(F,x-w*.23,h*.24,w*.41,h*.24,hexagon,EXTDARK,p*1.025,.2)
-            face(F,x-w*.23,h*.28,w*.26,h*.14,rhomb,EXTCAP,p*1.045,.15)
+            facial_wedge(F,x+k*w*.17,h*.677,w*.20,h*.052,f*.98,0,CUT)
+            facial_wedge(F,x+k*w*.17,h*.72,w*.26,h*.065,f*1.04,k,ROCK)
+            ellipsoid(F,x+k*w*.27,h*.585,w*.23,h*.19,D*.52,f*.91,7.,ROCK,7,k*.14)
+        facial_wedge(F,x,h*.62,w*.17,h*.16,f*1.11,0,ROCK)
+        # A chiseled crown of rock with asymmetric shoulders rather
+        # than a separate painted helmet silhouette.
+        if variant==1:
+            rock_mass(F,x,h*.82,w*.52,h*.16,f*.90,3)
+        elif variant==2:
+            for k in (-1,1):
+                rock_mass(F,x+k*w*.21,h*.80,w*.27,h*.20,f*.94,k)
         else:
-            face(F,x,h*.73,w*.69,h*.12,[(-.5,0),(.5,0),(.5,1),(.23,.52),(0,1),(-.23,.52),(-.5,1)],EXTCAP,p*.98,.23)
-            face(F,x,h*.79,w*.19,h*.14,rhomb,EXTCAP,p*1.03,.12)
-            emblems(F,x,h*.34,w*.34,p*1.025,3)
-        # Star incisions high above the full sculpted silhouette.
-        facet(F,x,h*.93,w*.36,1.5,p*.68)
-    def extlamp(F,x,z,d):
-        # Amber recessed torch alcove with stout stone canopy.
-        d=max(.25,d)
-        eb(F,x-.58,-d,x+.58,-.04,z-.20,z+.08,EXTCAP)
-        eb(F,x-.50,-d*.86,x+.50,-.05,z+.08,z+1.7,EXTDARK)
-        inset(F,x,-d*.89,z+.25,.68,1.17,GLOW)
-        eb(F,x-.62,-d,x+.62,-.04,z+1.7,z+1.95,EXTCAP)
-    outerbays=[]
+            ellipsoid(F,x,h*.79,w*.70,h*.15,D*.70,f*.84,8.,ROCK,9,.25)
+    # Preserve the exact native rail openings with a full 14-foot
+    # clear band; irregular walls never cross the portal footprints.
     for i,a in enumerate(outer):
         b=outer[(i+1)%len(outer)]
         length=float(np.linalg.norm(b-a));delta=(b-a)/length;n=np.asarray((-delta[1],delta[0]))
-        middle=(a+b)/2+n*.24;F=Frame(*middle,n)
-        # Split perimeter at the original two rail exits. The native
-        # transition is untouched. No new functional doors are added.
-        ranges=[(-length/2+.52,length/2-.52)]
+        middle=(a+b)/2+n*.20;F=Frame(*middle,n)
+        ranges=[(-length/2+.45,length/2-.45)]
         if i in (0,8):
             railx=7.65 if i==0 else 5.35
             loc=(railx-middle[0])/F.tx
-            ranges=[(-length/2+.52,loc-7.0),(loc+7.0,length/2-.52)]
-            # The outer portal's high stone lintel starts far above
-            # the native rail; no stone intersects the exit opening.
-            g=Frame(*F.P(loc,0,0)[:2],n)
-            eb(g,-7.1,-.30,7.1,-.025,12.8,18.8)
-            eb(g,-7.3,-.40,7.3,-.03,18.8,19.55,EXTDARK)
-            emblems(g,0,14.1,4.2,.34,2 if i==0 else 1)
-        for xl,xr in ranges:
-            if xr-xl<2.7:continue
-            D=clearance(F,xl,xr);H=22.0+(i%3)*2.2;span=xr-xl
-            # Continuous masonry cladding under the original auto
-            # generated cave wall: low skirting, solid wall face,
-            # recessed horizontal cornice connected per bay.
-            eb(F,xl,-min(D,.24),xr,-.02,0,H,EXT)
-            eb(F,xl,-min(D,.40),xr,-.018,0,1.25,EXTDARK)
-            eb(F,xl,-min(D,.37),xr,-.018,H-2.5,H-1.83,EXTDARK)
-            eb(F,xl,-min(D,.31),xr,-.016,H-.72,H,EXTCAP)
-            # The frieze uses actual chiseled angular lozenges.
-            for x in np.linspace(xl+1.8,xr-1.8,max(2,int(span/6.7))):
-                facet(F,x,H-1.78,1.7,1.05,min(D,.26))
-            cnt=max(1,int(span/13.0))
-            step=span/cnt
-            for k in range(cnt+1):
-                x=xl+.57 if k==0 else xr-.57 if k==cnt else xl+k*step
-                pw=min(1.58,step*.22)
-                d=clearance(F,x-pw*.64,x+pw*.64)
-                extpillar(F,x,pw,min(D,d),H-2.8)
-            for k in range(cnt):
-                x=xl+(k+.5)*step;w=min(step-2.25,7.9)
-                if w<2.0:continue
-                D2=clearance(F,x-w*.52,x+w*.52)
-                # The deepest sculpture has grounded footprints and
-                # lies where there is enough dry ring; shallower bays
-                # carry abstract stone insignia and recessed lanterns.
-                if D2>=1.2 and (i+k)%3==0:
-                    extancestor(F,x,w,H-3.4,min(D2,2.7),(i+2*k+int(x>0))%3)
-                else:
-                    face(F,x,4.6,w*.82,min(H-9,11.0),hexagon,EXTDARK,min(D2,.25),.09)
-                    emblems(F,x,9.1,w*.67,min(D2,.30),i+k)
-                    facet(F,x,5.5,w*.32,2.2,min(D2,.33))
-                    if D2>=.65:extlamp(F,x,14.2,min(D2,.70))
-            outerbays.append((i,round(xl,2),round(xr,2),round(D,2),cnt))
-    # Exterior supports checked independently of the retained inner
-    # city. Above-ground bridge lintels remain strictly visual.
-    assert len(outerbays)>=16
-
+            ranges=[(-length/2+.45,loc-7.4),(loc+7.4,length/2-.45)]
+        for j,(xl,xr) in enumerate(ranges):
+            span=xr-xl
+            if span<2.2:continue
+            rock_strata(F,xl,xr,i)
+            # Irregularly distributed rocky shoulders, never a row
+            # of decorative framed panels.
+            for frac in ((.18,.72) if span>20 else (.69,)):
+                x=xl+span*frac;w=min(6.5,span*.28)
+                D=min(depth_at(F,t,2.5) for t in np.linspace(x-w*.63,x+w*.63,8))
+                if D>.50:rock_mass(F,x,0,w,rng.uniform(7,19),D,i+j)
+            # A few giant ancestral reliefs, not a repeated façade.
+            # The chosen broad wall segments have support and a
+            # clear path in front of the total sculpted rock volume.
+            if i in (0,3,6,9,12,15) and (i!=0 or j==0) and span>10:
+                x=(xl+xr)*.5;w=min(11.0,span*.76)
+                D=min(depth_at(F,t,3.4,.85)for t in np.linspace(x-w*.62,x+w*.62,11))
+                if D>=1.15:carved_ancestor(F,x,w,16.+(i%4)*.5,D,(i//3)%3)
+    # No new objects or scripts; the only original wall appearance
+    # changed is the outer auto-generated cavern envelope.
     room=B.finish()
     assert room.head==old.head and room.walls==old.walls
     for i in (0,4,5,14,15,28,31):assert np.array_equal(room.tris[i],old.tris[i])
@@ -758,6 +758,8 @@ def materials():
         o.line([(x+16,32),(x+31,17),(x+46,32),(x+31,47),(x+16,32)],fill=(106,83,47),width=3)
         o.rectangle((x+25,26,x+37,38),outline=(223,180,96),width=3)
     t["DWFENGR.JPG"]=jpg(ornament)
+    t["DWFROCK.JPG"]=tint("MPWL08D.JPG",(23,22,21),(153,143,126),(80,78,75))
+    t["DWFGRND.JPG"]=tint("MPFL03A.JPG",(28,25,23),(139,126,108),(77,69,58))
     # Fine-grained, unjointed carved granite: stone reliefs should
     # not resemble individual little brick blocks. Deep incision
     # bottoms contrast against the original stone masonry.
