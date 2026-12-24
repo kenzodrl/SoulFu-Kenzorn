@@ -7062,6 +7062,7 @@ void room_draw_srf(float x, float y, float z, unsigned char* data, unsigned char
 //-----------------------------------------------------------------------------------------------
 #include "kz_light.h"
 #include "kz_stone.h"
+#include "kz_jungle_tree_occlusion.h"
 // Native, depth-tested masonry crease accents for the five jungle rooms only.
 // Authored DAT pairs index real SRF vertices; no extra triangles, collisions or per-frame mesh search.
 // The room outline preference remains the single gate to this visual pass.
@@ -7146,6 +7147,7 @@ void room_draw(unsigned char* data)
     unsigned char light;
     float vertex_xyz[3];
     float cartoon_line_size;
+    int tree_strip;
 
 
     // Read the header...
@@ -7155,6 +7157,7 @@ void room_draw(unsigned char* data)
     num_tex_vertex = *((unsigned short*) tex_vertex_data);  tex_vertex_data+=2;
     triangle_data = data + (*((unsigned int*) (data+SRF_TRIANGLE_OFFSET)));
     texture_data = data + (*((unsigned int*) (data+SRF_TEXTURE_OFFSET)));
+    kz_jungle_tree_prepare(data, vertex_data, num_vertex);
 
 
     // Setup some basic display stuff...
@@ -7193,6 +7196,12 @@ void room_draw(unsigned char* data)
                 repeat(i, num_strip)
                 {
                     num_vertex = *((unsigned short*) triangle_data);  triangle_data+=2;
+                    tree_strip = kz_jungle_tree_strip_state(texture, num_vertex, triangle_data);
+                    if(tree_strip) {
+                        if(tree_strip==2) kz_jungle_tree_draw_mixed(num_vertex, triangle_data, vertex_data, tex_vertex_data, flags, 0, 0.f);
+                        triangle_data+=(num_vertex<<2);
+                        continue;
+                    }
                     display_start_strip();
                         repeat(j, num_vertex)
                         {
@@ -7258,6 +7267,12 @@ void room_draw(unsigned char* data)
                 repeat(i, num_strip)
                 {
                     num_vertex = *((unsigned short*) triangle_data);  triangle_data+=2;
+                    tree_strip = kz_jungle_tree_strip_state(texture, num_vertex, triangle_data);
+                    if(tree_strip) {
+                        if(tree_strip==2) kz_jungle_tree_draw_mixed(num_vertex, triangle_data, vertex_data, tex_vertex_data, flags, 1, 0.f);
+                        triangle_data+=(num_vertex<<2);
+                        continue;
+                    }
                     display_start_strip();
                         repeat(j, num_vertex)
                         {
@@ -7345,6 +7360,12 @@ void room_draw(unsigned char* data)
                 repeat(i, num_strip)
                 {
                     num_vertex = *((unsigned short*) triangle_data);  triangle_data+=2;
+                    tree_strip = kz_jungle_tree_strip_state(texture, num_vertex, triangle_data);
+                    if(tree_strip) {
+                        if(tree_strip==2) kz_jungle_tree_draw_mixed(num_vertex, triangle_data, vertex_data, tex_vertex_data, flags, 2, cartoon_line_size);
+                        triangle_data+=(num_vertex<<2);
+                        continue;
+                    }
                     display_start_strip();
                         repeat(j, num_vertex)
                         {

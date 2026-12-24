@@ -453,6 +453,13 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"treeocclusion %d",&a)==1) {
+            kz_jungle_tree_occlusion_enabled=(a!=0);
+        } else if(sscanf(line,"treeocclusionstate %1023s",word[0])==1) {
+            FILE *out=fopen(word[0],"w");
+            if(!out) sf_fail("cannot write",word[0]);
+            fprintf(out,"%u %u\n",kz_jungle_tree_count,kz_jungle_tree_hidden_count);
+            fclose(out);
         } else if(sscanf(line,"view %1023s",word[0])==1) {
             sf_view(word[0]);
         } else if(sscanf(line,"state %1023s",word[0])==1) {
