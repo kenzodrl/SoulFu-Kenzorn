@@ -4,7 +4,7 @@ from sfpipe import native,sdf,room_preview
 from PIL import Image
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(exist_ok=True,parents=True)
 src=sdf.open_source(root/'datafile.sdf')
-assert hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest()=='960c373c57f7a72f2cef14ecd15afd3e936c483317b6726fd20b3a8d8843fbc5'
+assert hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest()=='49705069e31a2102feb31796cf44fb005ebbf4bbefcb781420e34487c94ef542'
 # Neck proof: compare only the exact approved old actor mesh with repaired seam, same pose/camera.
 import subprocess
 from sfpipe import patch
@@ -13,27 +13,12 @@ arc=out/'neck-old.sdf'
 sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':old}),arc)
 from sfpipe import ddd
 import numpy as np
-# The defect remains exactly black on white texture, proving contour geometry.
-# Probe a local neckline contour isolation without changing skin positions, frames, or UVs.
-m=ddd.decode(old,'approved');s=m.shapes[0];p=s.verts*m.unit
-layer=s.layers[0];l1=s.layers[1]
-sel=[]
-for i,t in enumerate(layer.tris):
- v=p[t[:,0]];c=v.mean(0)
- if 600<=i<946 and abs(c[0])<1.30 and 1.4<c[1]<3.4 and 2.2<c[2]<3.75:
-  sel.append(i)
-assert len(sel)>20
-selected=layer.tris[sel].copy();mask=np.ones(len(layer.tris),bool);mask[sel]=False
-layer.tris=layer.tris[mask]
-l1.tris=np.concatenate((l1.tris,selected)) if len(l1.tris) else selected
-l1.flags=layer.flags|ddd.NO_LINE|ddd.NOCULL;l1.mode=layer.mode if hasattr(layer,'mode') else 1
-fixed=ddd.encode(m);(out/'neck-candidate.DDD').write_bytes(fixed)
-cand=out/'neck-candidate.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':fixed}),cand)
-print('Contour faces',len(sel),hashlib.sha256(fixed).hexdigest(),flush=True)
-# Control with no silhouette pass to identify a backface issue.
-m2=ddd.decode(old,'approved');m2.shapes[0].layers[0].flags|=ddd.NO_LINE
-nol=out/'neck-nolines.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':ddd.encode(m2)}),nol)
-for tag,source,texture in [('before',arc,'JSOVJAT'),('after',cand,'JSOVJAT'),('nolines',nol,'JSOVJAT')]:
+m=ddd.decode(old,'approved');new=ddd.decode(src.read('JSOVJAG.DDD'),'repaired')
+s=m.shapes[0];n=new.shapes[0]
+assert np.array_equal(s.verts,n.verts) and np.array_equal(s.uvs,n.uvs) and np.array_equal(s.binds,n.binds) and np.array_equal(s.weights,n.weights)
+assert m.runs()==new.runs() and all(np.array_equal(a.joints,b.joints) and np.array_equal(a.fronts,b.fronts) and a.events==b.events and np.array_equal(a.offset,b.offset) for a,b in zip(m.frames,new.frames))
+assert n.layers[1].flags & ddd.NO_LINE and n.layers[1].flags & ddd.NOCULL and len(n.layers[1].tris)==42
+for tag,source,texture in [('before',arc,'JSOVJAT'),('after',src.path,'JSOVJAT')]:
  orders=[];stems=[]
  for frame in (1,257,272):
   for name,yaw in [('profile',90),('threequarter',35)]:

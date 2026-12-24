@@ -10,7 +10,7 @@
 #define JAG_INTRO_LEAP 7
 #define JAG_INTRO_LAND 8
 #define JAG_BITE_RANGE 4.4
-#define JAG_IMPACT_RADIUS 3.4
+#define JAG_IMPACT_RADIUS 4.0
 #define JAG_BITE_DAMAGE 5
 #define JAG_LEAP_DAMAGE 7
 
@@ -133,7 +133,7 @@ int Impact(int self)
 
 int Warning(int self,float x,float y)
   int child
-  child = PSMOKE.Effect(x,y,RoomHeightXY(x,y)+0.12,0.0,0.0,0.0,6.8,0.0,FALSE,11641638,140,36)
+  child = PSMOKE.Effect(x,y,RoomHeightXY(x,y)+0.12,0.0,0.0,0.0,8.0,0.0,FALSE,11641638,140,36)
   if(child)
     child.flags = PART_FLAT_ON
     child.image = "FILE:LITERING.RGB"
@@ -244,6 +244,9 @@ int Refresh()
     self.timer = 4
     return TRUE
   if(d > 5.0 && d <= 10.0)
+    // Land just before the hero, avoiding native body collision before the marked spot.
+    self.gotox = self.x + dx*(d-2.3)/d
+    self.gotoy = self.y + dy*(d-2.3)/d
     self.vx = 0.0
     self.vy = 0.0
     self.eqcol01 = JAG_CROUCH

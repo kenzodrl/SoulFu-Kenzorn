@@ -565,7 +565,8 @@ static void sf_jag_setup(int mode){
     sf_jag_clear();
     // Find actual flat, dry 14x6-unit arena segment. Geometry unchanged.
     int found=0;
-    for(int y=-22;y<=22&&!found;y+=2)for(int x=-22;x<=14&&!found;x+=2){
+    for(int ring=0;ring<=22&&!found;ring+=2)for(int y=-ring;y<=ring&&!found;y+=2)for(int x=-ring;x<=ring&&!found;x+=2){
+        if(abs(x)!=ring&&abs(y)!=ring)continue;
         float h=room_heightmap_height(roombuffer,x,y);
         if(h<room_water_level+.3f||h>20||h<-10)continue;
         int pass=1;
