@@ -214,16 +214,16 @@ def monkey_head_skin():
       (67,31),(58,42),(42,47),(26,42),(17,31)],fill=(224,171,92))
     for k in (-1,1):
         def xy(x,y):return (42+k*x,y)
-        d.polygon([xy(4,24),xy(8,18),xy(21,14),xy(27,15),xy(24,22),xy(22,32),xy(16,36),xy(10,32)],fill=(23,19,18))
-        d.ellipse((min(42+k*12,42+k*19),24,max(42+k*12,42+k*19),31),fill=(250,242,206))
+        d.polygon([xy(5,24),xy(9,18),xy(21,14),xy(26,16),xy(23,22),xy(20,30),xy(16,34),xy(11,31)],fill=(23,19,18))
+        d.ellipse((min(42+k*13,42+k*18),24,max(42+k*13,42+k*18),30),fill=(250,242,206))
         d.polygon([xy(23,38),xy(27,41),xy(30,40),xy(29,46),xy(24,44)],fill=(141,78,38))
     # The triangular dark nose and hard hand-painted black contour
     # are deliberately reminiscent of the way Wuff reads at game scale.
-    d.polygon([(33,36),(39,33),(46,33),(51,36),(48,40),(42,42),(36,40)],fill=(22,18,18))
-    d.polygon([(37,36),(42,34),(47,36),(44,38),(39,39)],fill=(106,65,42))
-    d.line([(36,35),(39,34),(43,34)],fill=(150,104,68),width=1)
-    d.polygon([(24,47),(32,43),(42,44),(52,43),(60,47),(53,52),(42,54),(31,52)],fill=(27,20,18))
-    d.polygon([(30,46),(35,46),(33,50)],fill=(238,222,176));d.polygon([(49,46),(54,46),(51,50)],fill=(238,222,176))
+    d.polygon([(31,36),(38,32),(47,32),(53,36),(49,41),(42,43),(35,41)],fill=(13,12,12))
+    d.polygon([(36,36),(42,34),(48,36),(45,39),(39,40)],fill=(82,52,37))
+    d.line([(36,35),(39,34),(44,34)],fill=(151,108,77),width=1)
+    d.polygon([(24,44),(32,42),(42,43),(52,42),(60,44),(53,49),(42,51),(31,49)],fill=(22,17,16))
+    d.polygon([(30,44),(35,44),(33,48)],fill=(238,222,176));d.polygon([(49,44),(54,44),(51,48)],fill=(238,222,176))
     d.line([(29,55),(42,57),(55,55)],fill=(154,92,43),width=1)
     return im.filter(ImageFilter.GaussianBlur(.34))
 
@@ -238,9 +238,9 @@ def dragonfly_head_skin():
         d.ellipse((min(42+k*14,42+k*23),27,max(42+k*14,42+k*23),37),fill=(248,241,197))
         d.line([xy(15,9),xy(24,7),xy(31,9)],fill=(79,150,91),width=2)
         # Yellow lower jaw pigment, dark interior separation.
-        d.polygon([xy(3,47),xy(12,45),xy(19,52),xy(17,59),xy(10,56),xy(4,52)],fill=(228,184,46))
-        d.line([xy(3,47),xy(12,45),xy(19,52)],fill=(27,25,20),width=2)
-    d.polygon([(32,40),(42,37),(52,40),(46,47),(42,50),(38,47)],fill=(15,37,24))
+        d.polygon([xy(3,39),xy(13,37),xy(22,40),xy(21,47),xy(12,50),xy(4,46)],fill=(237,191,43))
+        d.line([xy(3,39),xy(13,37),xy(22,40)],fill=(18,22,18),width=2)
+    d.polygon([(34,35),(42,33),(50,35),(46,40),(42,44),(38,40)],fill=(15,27,19))
     return im.filter(ImageFilter.GaussianBlur(.35))
 
 def armadillo_head_skin():
@@ -250,8 +250,8 @@ def armadillo_head_skin():
     im=Image.fromarray(np.clip(np.array((177,113,58))[None,None,:]*f[:,:,None],0,255).astype(np.uint8))
     d=ImageDraw.Draw(im)
     for x,k in ((8,1),(34,-1)):
-        d.polygon([(x-6,15),(x+5,12),(x+9,17),(x+6,22),(x+4,28),(x-3,27),(x-7,21)],fill=(28,22,19))
-        d.ellipse((x-3,19,x+3,25),fill=(243,238,203))
+        d.polygon([(x-7,15),(x+6,12),(x+9,17),(x+5,20),(x+3,26),(x-2,26),(x-5,22)],fill=(23,19,18))
+        d.ellipse((x-2,20,x+2,24),fill=(243,238,203))
         d.line([(x-9,29),(x-4,32),(x+1,30)],fill=(107,68,42),width=1)
     # Painted nose cap with very dark contour and cool reflected highlight.
     d.polygon([(0,52),(10,50),(22,48),(32,50),(42,52),(56,50),(70,51),(83,52),(83,63),(0,63)],fill=(22,21,20))
