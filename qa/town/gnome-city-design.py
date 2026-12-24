@@ -173,7 +173,7 @@ def make_city(room,srf):
     B=Builder(room)
     # Room-local slots only; original rock, asphalt, water, bridge/ramp, stalag,
     # doorway, start paint and mailbox texture layers are left byte-identical.
-    mats={8:("KZWALL02",0),9:("KZWALL02",2),10:("KZSMWOOD",0),
+    mats={8:("KZWALL02",0),9:("KZPLAST",2),10:("KZSMWOOD",0),
           11:("KZSMWOOD",2),12:("KZPAVING",5),13:("KZROOF2",2),
           15:("MPROOF00",2),16:("KZPLAST",0),
           22:("GNTOOLS",34),23:("GNTOOLS",0),26:("KZROOF1",2),
@@ -292,14 +292,18 @@ def make_city(room,srf):
         # Opening has a clear 5-foot span; not a solid wall in front of NPC.
         for rect in [(-w,-.38,-2.52,0),(2.52,-.38,w,0)]:
             B.box(8,rect,(.20,2.),frame=F);B.box(16,rect,(2.,5.95),frame=F)
-        B.box(16,(-w,-.38,w,0),(4.65,5.95),frame=F)
+        B.box(9,(-w,-.38,w,0),(4.65,5.95),frame=F)
         for x in (-w+.15,w-.15,-2.45,2.45):
             B.box(10,(x-.18,-.54,x+.18,.17),(.20,5.95),frame=F)
         for y in (-d+.12,-d/2, -.1):
             for x in (-w+.04,w-.04):
                 B.box(10,(x-.15,y-.14,x+.15,y+.14),(.20,6.02),frame=F)
         for z0 in (1.91,4.58,5.81):
-            B.box(10,(-w-.17,-.57,w+.17,.15),(z0,z0+.25),frame=F)
+            # Only jambs carry the low skirt beam. Lintels and overhead
+            # decorative timbers are non-heightmap layers, as with roof planes.
+            if z0<3:
+                for xa,xb in ((-w-.17,-2.54),(2.54,w+.17)):B.box(10,(xa,-.57,xb,.15),(z0,z0+.25),frame=F)
+            else:B.box(11,(-w-.17,-.57,w+.17,.15),(z0,z0+.25),frame=F)
             for x in (-w,w):
                 B.box(10,(x-.14,-d-.14,x+.14,0),(z0,z0+.25),frame=F)
         # Two rustic black-braced cross-timbers, side glass in each wing.
@@ -329,7 +333,7 @@ def make_city(room,srf):
                 B.beam(11,D,C,.18,n=4);B.beam(11,A,B0,.16,n=4)
                 for yy in (ys[0]+.02,ys[1]-.02):
                     P=[F(xx,yy,eave-.47),F(xx2,yy,eave-.47),F(xx2,yy,zz),F(xx,yy,zz)]
-                    B.quad(16,P,double=True)
+                    B.quad(9,P,double=True)
                 # Timber detail on the two gables, independent of roof plates.
                 for yy in (ys[0]-.04,ys[1]+.04):
                     B.beam(11,F(xx,yy,eave-.37),F(xx,yy,zz),.12,n=4)
@@ -534,6 +538,12 @@ def make_city(room,srf):
         assert room.names[slot]==original.names[slot] and room.flags[slot]==original.flags[slot]
     assert np.array_equal(room.minimap,original.minimap)
     assert [o.pack() for o in room.groups[0][:-5]]==[o.pack() for o in original.groups[0] if o.name!="HOUSE01.DDD"]
+    # All four purchasing thresholds must stay beneath the original
+    # elevated native PSHOP. The actual player floor must not be an overhead beam.
+    blocking=tuple(i for i in range(32) if room.blocks(i))
+    for mark in (obj for obj in room.groups[0] if obj.name=="PSHOP.RUN"):
+        xyz=np.asarray(mark.place)/256.;ground=sample(room,[xyz[:2]],blocking)[0][0]
+        assert 2.5<xyz[2]-ground<9.,("blocked shop entrance",mark.detail&15,xyz,ground)
     return room,{"pit":pit,"lamps":marked,"residents":resident_specs,"triangles":room.triangles(),"vertices":len(room.verts),"uvs":len(room.uvs),"added":dict(enumerate(B.added))}
 
 if __name__=="__main__":
