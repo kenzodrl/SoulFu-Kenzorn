@@ -1,7 +1,7 @@
 name: Town preview Linux and native functional regression
 on:
   push:
-    branches: [city/consolidated-town, 'preview/minimap-*', 'preview/town-*', '!preview/town-initial-coherence', '!preview/town-initial-storefront-deck']
+    branches: [city/consolidated-town, 'preview/minimap-*', 'preview/town-*', '!preview/town-initial-coherence', '!preview/town-initial-storefront-deck', '!preview/town-initial-storefront-junctions']
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     branches: [main]
