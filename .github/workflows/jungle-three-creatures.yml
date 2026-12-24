@@ -1,0 +1,55 @@
+name: Jungle new trio visual preview
+on:
+  push:
+    branches: ['preview/jungle-three-new-creatures']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Rebuild authored native files and compare to committed geometry
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-capuchin-design.py /tmp/new-mobs
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-new-species-design.py /tmp/new-mobs
+          for f in /tmp/new-mobs/*.DDD; do cmp "$f" "datadir/$(basename "$f")"; done
+          python - <<'PY'
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          for f in Path("/tmp/new-mobs").glob("*.JPG"):
+              a=np.asarray(Image.open(f)).astype(int);b=np.asarray(Image.open(Path("datadir")/f.name)).astype(int)
+              assert a.shape==b.shape==(256,256,3) and np.mean(abs(a-b))<1.2, f.name
+          PY
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render three original jungle creatures from actual SoulFu engine
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
+          source=../jungle-build/source-tree/datafile.sdf
+          mkdir -p jungle-results
+          python tools/asset-pipeline/sfassets.py preview JGMONKEY jungle-results --source "$source" --size 768 --texture JGMONKT --texture JGMONKT > jungle-results/JGMONKEY.json
+          python tools/asset-pipeline/sfassets.py preview JGDRAGON jungle-results --source "$source" --size 768 --texture JGDRAGT --texture JGDRAGT --texture JGDRAGT > jungle-results/JGDRAGON.json
+          python tools/asset-pipeline/sfassets.py preview JGTATU jungle-results --source "$source" --size 768 --texture JGTATUT --texture JGTATUT > jungle-results/JGTATU.json
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-species-scale.py "$SFPIPE_PREVIEW" "$source" jungle-results
+      - name: Archive native designs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-three-creatures-native
+          path: |
+            jungle-results/*.png
+            jungle-results/*.json
+          retention-days: 30

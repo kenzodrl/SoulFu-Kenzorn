@@ -9,8 +9,30 @@ lib=runpy.run_path(str(Path(__file__).with_name("jungle-mob-design.py")))
 Creature,V,normal,TAU=lib["Creature"],lib["V"],lib["normal"],lib["TAU"]
 import math
 
+class SmoothCreature(Creature):
+    """Transport the ring frame continuously along bent anatomy."""
+    def tube(self,points,radii,col,b=0,n=7,detail=False,paint=None):
+        pts=[V(p)for p in points];rings=[];u=None
+        for i,p in enumerate(pts):
+            t=normal(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)])
+            if u is None:
+                q=V((1,0,0)) if abs(t[0])<.85 else V((0,1,0))
+                u=normal(q-t*np.dot(q,t))
+            else:
+                u=normal(u-t*np.dot(u,t))
+            v=normal(np.cross(t,u))
+            rad=radii[i];rx,ry=(rad,rad) if np.isscalar(rad)else rad
+            rings.append([p+rx*math.cos(TAU*j/n)*u+ry*math.sin(TAU*j/n)*v for j in range(n)])
+        self.face(rings[0],col,b,pts[1],detail)
+        self.face(rings[-1],col,b,pts[-2],detail)
+        for i in range(len(rings)-1):
+            center=(pts[i]+pts[i+1])*.5
+            for j in range(n):
+                k=(j+1)%n
+                self.face([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],paint(j,i) if paint else col,b,center,detail)
+
 def monkey():
-    C=Creature("JGMONKEY",[
+    C=SmoothCreature("JGMONKEY",[
       (113,67,38),(81,45,30),(158,105,63),(216,168,101),
       (235,194,127),(185,129,76),(64,38,30),(38,25,23),
       (248,207,127),(27,20,20),(248,242,204),(143,83,52),
@@ -29,9 +51,9 @@ def monkey():
         leg=C.bone("haunch"+str(k),(k*.43,.58,1.70),(k*.75,.25,.30),k*.6,(1,0,0),0)
         C.tube([(k*.39,.58,1.58),(k*.68,.78,1.25),(k*.82,.72,.88),
                 (k*.82,.44,.63),(k*.78,.27,.34)],
-               [(.46,.46),(.43,.41),(.34,.34),(.25,.25),(.17,.18)],0,leg,10,
+               [(.46,.46),(.41,.39),(.33,.33),(.26,.25),(.17,.18)],0,leg,10,
                paint=lambda j,i:1 if i>=3 else 0)
-        C.ell((k*.82,.07,.20),(.32,.43,.19),6,leg,10,5,angle=k*.25)
+        C.ell((k*.82,.07,.20),(.32,.43,.19),5,leg,10,5,angle=k*.25)
         for j in range(3):
             x=k*(.63+.16*j)
             C.tube([(x,.02,.18),(x+k*.035,-.24-.025*(2-j),.15),(x+k*.055,-.37-.035*(2-j),.12)],
@@ -41,9 +63,9 @@ def monkey():
         arm=C.bone("long_arm"+str(k),(k*.60,-.35,2.36),(k*1.03,-1.02,.44),k*.6,(1,0,0),0)
         C.tube([(k*.52,-.34,2.33),(k*.91,-.42,2.23),(k*1.09,-.55,1.83),
                 (k*1.19,-.65,1.42),(k*1.16,-.93,.96),(k*1.10,-1.06,.49)],
-               [(.32,.34),(.39,.37),(.29,.31),(.31,.30),(.26,.25),(.18,.18)],0,arm,11,
+               [(.39,.39),(.36,.35),(.29,.30),(.30,.29),(.25,.24),(.19,.19)],0,arm,11,
                paint=lambda j,i:1 if i>=3 else 0)
-        C.ell((k*1.11,-1.15,.29),(.28,.29,.26),6,arm,11,5)
+        C.ell((k*1.11,-1.15,.29),(.27,.29,.26),5,arm,11,5)
         # Curled fingers and a distinct opposing thumb. Dark pads are
         # integrated short closed forms; the outline is only at the hand edge.
         for j in range(3):
