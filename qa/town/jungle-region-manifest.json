@@ -2069,7 +2069,7 @@
       "w": 85,
       "h": 79,
       "description": "ancient flooded reservoir with chamfered angular banks, optional island causeway, genuine native water",
-      "sha": "4676266a496c7185a6361c9019b5f43f424ce15fdd6a83ddf7870a2f78f37695",
+      "sha": "3f7c292b492bb88b7b48dae173672c30734cf7b4ac1c5f31b3d2cf77a802ae29",
       "tri": 41621,
       "vert": 26531,
       "gate": 3,
@@ -2270,7 +2270,7 @@
       "props": [
         {
           "name": "CELCHEST.RUN",
-          "detail": 103,
+          "detail": 100,
           "team": 0,
           "facing": 83,
           "pos": [
@@ -2278,12 +2278,13 @@
             -2.5,
             1.50390625
           ],
-          "kind": "special",
+          "kind": "chest",
           "theme": null,
           "main_path_distance": 2.795,
           "gate_distance": 40.59,
           "edge_distance": 18.337,
-          "height_span": 0
+          "height_span": 0,
+          "optional_island_reward": true
         },
         {
           "name": "CELCHEST.RUN",

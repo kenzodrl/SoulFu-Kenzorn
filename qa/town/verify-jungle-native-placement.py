@@ -11,6 +11,10 @@ for s in M["rooms"]:
     assert hashlib.sha256(before).hexdigest()==s["placement_base_sha"] and hashlib.sha256(after).hexdigest()==s["sha"] and A.read(stem+".SRF")==after,stem
     p=int.from_bytes(before[76:80],"big");assert before[:p+2]==after[:p+2] and before[p+4:]==after[p+4:len(before)],stem
     a=srf.decode(before,stem);b=srf.decode(after,stem)
+    # Special chest subtype 7 is exclusively a boss arena reward.
+    native_special=[o for group in b.groups for o in group if o.name in ("CCHEST.RUN","CELCHEST.RUN") and (o.detail&15)==7]
+    assert len(native_special)==(3 if s["role"]=="boss-arena" else 0),(stem,native_special)
+    old=subprocess.check_output(["git","show","5420e89edabdadfdcebb061279df598067015377:"+path]);diff=[(i,x,y) for i,(x,y) in enumerate(zip(old,after)) if x!=y];assert len(old)==len(after) and (diff==[(684093,103,100)] if stem=="JUNGLE05" else not diff),(stem,diff[:5])
     props=s.get("props",[]);res=s.get("reserved_traps",[]);assert len(b.groups)==1 and len(b.groups[0])==len(a.groups[0])+len(props),stem
     assert [o.pack() for o in b.groups[0][:len(a.groups[0])]]==[o.pack() for o in a.groups[0]],stem
     assert all(o.name!="PTRAP.RUN" for o in b.groups[0][len(a.groups[0]):]),(stem,"old traps not allowed")
@@ -19,7 +23,7 @@ for s in M["rooms"]:
         assert all(abs(x/256-y)<.004 for x,y in zip(o.place,q["pos"])),stem
         assert o.name in A.names(),(stem,o.name,"native actor compiled")
         assert o.team==0 and q["gate_distance"]>=9.0-.001 and q["edge_distance"]>=4-.001,stem
-        assert q["main_path_distance"]>=(4.0-.001 if stem=="ELFTWN0" else 4.35-.001) or (stem=="JUNGLE05" and q["kind"]=="special" and q["main_path_distance"]>=2.3),stem
+        assert q["main_path_distance"]>=(4.0-.001 if stem=="ELFTWN0" else 4.35-.001) or (stem=="JUNGLE05" and q.get("optional_island_reward") and q["main_path_distance"]>=2.3),stem
         assert q["height_span"]<=.821 and q["pos"][2]>b.water["level"]+.2,stem
         count[o.name]=count.get(o.name,0)+1
         if o.name=="CELTRAP.RUN":
@@ -43,8 +47,8 @@ for s in M["rooms"]:
     print(stem,len(props),"native props",len(res),"reserved themed traps, exact original geometry and prior records")
 expect=lambda x:(int((x["detail"]&240)*255/240)+1)/256
 breakables=[x for x in normal if x["kind"]=="breakable"];chests=[x for x in normal if x["kind"]=="chest"];special=[x for x in normal if x["kind"]=="special"]
-assert len(breakables)==39 and len(chests)==49 and len(special)==1
+assert len(breakables)==39 and len(chests)==50 and len(special)==0
 assert sum(x["name"] in ("CELCRATE.RUN","CELCLAY.RUN") for x in breakables)==21
-assert abs(sum(map(expect,chests))-43.6875)<1e-9 and abs(sum(map(expect,special))-.40234375)<1e-9
+assert abs(sum(map(expect,chests))-44.08984375)<1e-9 and sum(map(expect,special))==0
 assert len(reserved)==0 and all_rooms==18 and theme_count=={'vine':2,'spore':2,'thorn':2},theme_count
-print("13 normals: 39 native breakables; 49 common chest candidates, expected 43.6875; 1 rare special expected .40234375; six actual themed trap actors, zero old trap actors; all 18 geometry exact.",count)
+print("13 normals: 39 native breakables; 50 common chest candidates, expected 44.08984375; zero special chests outside two boss rooms (three each); six actual themed trap actors, zero old trap actors; all 18 geometry exact.",count)

@@ -97,5 +97,7 @@ function appendObjects(a,placements){
  return out;
 }
 let [input,output,stem,manifestPath,planPath]=process.argv.slice(2);if(!input||!output||input===output)throw Error("separate inputs required");let manifest=JSON.parse(readFileSync(manifestPath)),plan=JSON.parse(readFileSync(planPath))[stem],spec=manifest.rooms.find(s=>s.stem===stem);let a=Uint8Array.from(readFileSync(input)),x=placeInRoom(a,spec,plan);for(let q of spec.placement_adjustments||[]){Object.assign(x.placements[q.index],{pos:q.to,facing:q.facing});}
+ // Keep the previously approved island anchor, geometry and probability; only reward subtype changes.
+ for(let i=0;i<x.placements.length;i++){if(spec.props[i]?.optional_island_reward){x.placements[i].detail=spec.props[i].detail;x.placements[i].kind="chest";}}
  for(let q of spec.themed_traps||[])x.placements.push(q);
  writeFileSync(output,appendObjects(a,x.placements));console.log(JSON.stringify({stem,props:x.placements.length,reserved:x.reserved.length}));

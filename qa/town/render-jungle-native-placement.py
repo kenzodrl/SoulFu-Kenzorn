@@ -7,7 +7,7 @@ root=Path(sys.argv[1]).resolve();root.mkdir(parents=True,exist_ok=True)
 batch=sys.argv[2];source=sdf.open_source(Path(sys.argv[3]));program=os.environ["SFPIPE_PREVIEW"]
 M=json.loads(Path("qa/town/jungle-region-manifest.json").read_text())
 for s in M["rooms"]:
-    if s["batch"]!=batch:continue
+    if s["batch"]!=batch and s["stem"]!=batch:continue
     stem=s["stem"];folder=root/stem;folder.mkdir(exist_ok=True);p=folder/(stem+"-native");props=s.get("props",[])
     initial_order=[room_preview.orders(source,stem+".SRF",p,{},ticks=0)[0]]
     def room_order(seed):
@@ -28,13 +28,14 @@ for s in M["rooms"]:
     picked=7;best=-1
     for seed in seeds:
         chars,particles=read_state(folder/f"seed{seed}.state")
-        score=sum(match(o,chars) is not None for o in props)+sum(100 for o in props if (o["kind"]=="special" or stem=="ELFTWN0" and o["kind"]=="chest") and match(o,chars))
+        score=sum(match(o,chars) is not None for o in props)+sum(100 for o in props if (o["kind"]=="special" or o.get("optional_island_reward") or stem=="ELFTWN0" and o["kind"]=="chest") and match(o,chars))
         if score>best:picked,best=seed,score
     chars,particles=read_state(folder/f"seed{picked}.state")
     for o in props:
         c=match(o,chars)
         assert c or (o["detail"]&240)!=240,(stem,picked,o,"guaranteed native actor missing")
         if c and o["kind"]=="special":assert c["subtype"]>>6==3,(stem,c)
+        if c and o["kind"]=="chest":assert c["subtype"]>>6!=3,(stem,c)
     observed=[c for c in chars if c["name"].startswith("CEL")]
     assert all(any(match(o,[c]) for o in props)for c in observed),(stem,"unexpected props")
     doors=[c for c in chars if c["name"]=="CDOOR.RUN"]
@@ -64,6 +65,8 @@ for s in M["rooms"]:
         if traps:close("trapidle",traps[0])
         if common:close("common",common[0])
         if special:close("special",special[0])
+        island=[o for o in common if o.get("optional_island_reward")]
+        if island:close("island-common",island[0])
         if crates:
             # Choose the densest native prop cluster; this proves distinct models at game scale.
             def cluster(o):return sum(math.dist(o["pos"][:2],q["pos"][:2])<9 for q in visible)

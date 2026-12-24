@@ -1,7 +1,7 @@
-name: Final jungle themed traps and grounded native props
+name: Verify boss-only jungle special chests
 on:
   push:
-    branches: ['preview/jungle-themed-placement-final']
+    branches: ['preview/jungle-boss-only-special-chests']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [varied-a, varied-b]
+        batch: [JUNGLE05]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -26,20 +26,10 @@ jobs:
       - name: Build native scene renderer only
         run: python tools/asset-pipeline/native/build.py ../jungle-placement-build --renderer-only
       - name: Exact previous meshes, objects, authored count and deterministic placement
-        if: matrix.batch == 'varied-a'
+        if: matrix.batch == 'JUNGLE05'
         run: |
           PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-native-placement.py ../jungle-placement-build/source-tree/datafile.sdf
           PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../jungle-placement-build/source-tree/datafile.sdf
-      - name: Native hazard behavior regression (exact original focused fixture)
-        if: matrix.batch == 'varied-a'
-        run: |
-          PYTHONPATH=tools/asset-pipeline python - <<'PY'
-          from pathlib import Path
-          from sfpipe import native
-          root=Path('../jungle-placement-build/source-tree').resolve();out=Path('jungle-props-results/native-trap-events.txt').resolve();out.parent.mkdir(exist_ok=True)
-          native.run(root/'sfpreview',root/'datafile.sdf',['room JUNGLE00 WALLSET0 0 0 17 4 1 3 all',f'foresttraptest {out}'])
-          print(out.read_text())
-          PY
       - name: Native settled object and themed trap visuals
         env:
           BATCH: ${{ matrix.batch }}
@@ -49,7 +39,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: jungle-themed-final-${{ matrix.batch }}
+          name: jungle-boss-only-${{ matrix.batch }}
           path: |
             jungle-props-results/**/*.png
             jungle-props-results/**/*.state

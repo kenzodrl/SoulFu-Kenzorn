@@ -1,7 +1,7 @@
 name: Derive final jungle tree ownership metadata
 on:
   push:
-    branches: ['preview/jungle-themed-placement-final']
+    branches: ['preview/jungle-boss-only-special-chests']
     paths: ['datadir/*.SRF','qa/town/jungle-tree-occlusion-metadata.py','qa/town/verify-jungle-tree-occlusion.py','.github/workflows/jungle-tree-occlusion-metadata.yml']
   workflow_dispatch:
 permissions:
