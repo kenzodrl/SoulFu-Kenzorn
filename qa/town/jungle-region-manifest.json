@@ -1,0 +1,965 @@
+{
+  "existing_base": "821f91a38563e266f0a603593a94569735a82501",
+  "materials_source": "4147293379b0973237aed65553ea1ec6003c4d43",
+  "rooms": [
+    {
+      "stem": "ELFTWN0",
+      "title": "The Verdant Ruins",
+      "batch": "approved",
+      "role": "city",
+      "sha": "e1d998f66386619a2ec9bb01dac12c76829084496896b973b92804026ee059dc",
+      "tri": 55163,
+      "vert": 40357,
+      "gate": 0,
+      "spawns": [],
+      "water": 224,
+      "overview": "0,-100,87,0,4,5",
+      "landmark": "-6,-33,16,-6,-3,2"
+    },
+    {
+      "stem": "JUNGLE00",
+      "title": "Jungle Canopy Path",
+      "batch": "approved",
+      "role": "normal",
+      "sha": "c8bbfde1143a892c2fcefb74e9a453907b0c550bd33d0cf4c4e0af685d51e005",
+      "tri": 36556,
+      "vert": 24225,
+      "gate": 3,
+      "spawns": [
+        3.14453125,
+        4.02734375,
+        1.83984375,
+        5.57421875,
+        2.29296875
+      ],
+      "water": 0,
+      "overview": "0,-61,55,0,0,1",
+      "landmark": "-3,-20,13,2,12,3"
+    },
+    {
+      "stem": "JUNGLE01",
+      "title": "Jungle Broken Terraces",
+      "batch": "approved",
+      "role": "normal",
+      "sha": "97a0f14fa39b46596a65ebb605f8aad1a9da38a5d87039352fd1ec326e042053",
+      "tri": 35407,
+      "vert": 23734,
+      "gate": 3,
+      "spawns": [
+        -0.18359375,
+        0.17578125,
+        0.30859375,
+        6.14453125,
+        9.24609375
+      ],
+      "water": 0,
+      "overview": "0,-61,55,0,0,1",
+      "landmark": "2,-9,12,12,13,5"
+    },
+    {
+      "stem": "JUNGLE02",
+      "title": "Jungle River Crossing",
+      "batch": "approved",
+      "role": "normal",
+      "sha": "75340eeeeb70252d77d65e702cf1297e24e3f293e5b664f0d2a8de8685580044",
+      "tri": 27803,
+      "vert": 18182,
+      "gate": 2,
+      "spawns": [
+        0.90234375,
+        1.25,
+        2.2890625,
+        0.265625
+      ],
+      "water": 96,
+      "overview": "0,-62,58,0,0,1",
+      "landmark": "-18,-2.8,14,16,-2.8,2"
+    },
+    {
+      "stem": "JUNGLE03",
+      "title": "Jungle Temple Court",
+      "batch": "approved",
+      "role": "normal",
+      "sha": "43a85c9d8765aeb70090023b49168944e37918648045d107b1a1f1e89c7be609",
+      "tri": 28448,
+      "vert": 18853,
+      "gate": 3,
+      "spawns": [
+        -0.0625,
+        0.4375,
+        0.34765625,
+        5.4453125,
+        0.3515625
+      ],
+      "water": 56,
+      "overview": "0,-48,46,0,0,1",
+      "landmark": "10,5,12,8,21,1.4"
+    },
+    {
+      "stem": "JUNGLE04",
+      "title": "Jungle Cascade Gorge",
+      "batch": "normal-a",
+      "role": "normal",
+      "w": 82,
+      "h": 64,
+      "description": "deep meandering river, stone bridge, massive steep banks",
+      "sha": "853dd231913e12ac4125fa37214296d97d4132abd456487708654254bfb057f6",
+      "tri": 28297,
+      "vert": 18636,
+      "gate": 3,
+      "actors": [
+        [
+          "CSNAKE.RUN",
+          -20,
+          -12,
+          4.76953125
+        ],
+        [
+          "CGRUBBUG.RUN",
+          -25,
+          12,
+          0.39453125
+        ],
+        [
+          "CTRANCH.RUN",
+          20,
+          -10,
+          1.4765625
+        ],
+        [
+          "CBAT.RUN",
+          19,
+          14,
+          6.4609375
+        ],
+        [
+          "CSNAKE.RUN",
+          -19,
+          24,
+          0.2578125
+        ]
+      ],
+      "spawns": [
+        4.76953125,
+        0.39453125,
+        1.4765625,
+        6.4609375,
+        0.2578125
+      ],
+      "edge": "JNGEDG04.DAT",
+      "edge_sha": "0c1cfadd37b66f9bc5c8c09b498c692e08d46792cf89ba1b4f574e255dc129ce",
+      "edge_count": 56,
+      "water": 129,
+      "relief": [
+        -6.76953125,
+        8.83984375
+      ],
+      "treecounts": [
+        8,
+        12,
+        8,
+        10,
+        8
+      ],
+      "organic": {
+        "edges": 144,
+        "faces_split": 244,
+        "triangles_before": 392,
+        "triangles_after": 3587,
+        "max_shift": 1.0949765028145384,
+        "area_before": 5527.650444030762,
+        "area_after": 5527.6507568359375
+      },
+      "overview": "0,-63,70,0,0,2",
+      "landmark": "0,-22,22,0,14,4"
+    },
+    {
+      "stem": "JUNGLE05",
+      "title": "Jungle Flooded Ruins",
+      "batch": "normal-a",
+      "role": "normal",
+      "w": 70,
+      "h": 72,
+      "description": "ancient drowned court, optional island causeway, genuine lagoon",
+      "sha": "944c73da7db90bdce6b7e555a8786b0929b2325d3304a2b66d10e8bbc013351e",
+      "tri": 25713,
+      "vert": 16920,
+      "gate": 3,
+      "actors": [
+        [
+          "CGRUBBUG.RUN",
+          -20,
+          -17,
+          2.08203125
+        ],
+        [
+          "CTRANCH.RUN",
+          -10,
+          -11,
+          0.2578125
+        ],
+        [
+          "CBAT.RUN",
+          -22,
+          11,
+          0.9453125
+        ],
+        [
+          "CSNAKE.RUN",
+          -10,
+          18,
+          0.3828125
+        ],
+        [
+          "CSNAKE.RUN",
+          -10,
+          -18,
+          0.39453125
+        ]
+      ],
+      "spawns": [
+        2.08203125,
+        0.2578125,
+        0.9453125,
+        0.3828125,
+        0.39453125
+      ],
+      "edge": "JNGEDG05.DAT",
+      "edge_sha": "e07bede07138101a16471e8f111977ca16db4ee8c12bf504c7850d4da87368d7",
+      "edge_count": 240,
+      "water": 186,
+      "relief": [
+        -6.74609375,
+        6.1328125
+      ],
+      "treecounts": [
+        8,
+        10,
+        8,
+        8,
+        11
+      ],
+      "organic": {
+        "edges": 117,
+        "faces_split": 207,
+        "triangles_before": 392,
+        "triangles_after": 3101,
+        "max_shift": 1.0610559670664343,
+        "area_before": 5316.90446472168,
+        "area_after": 5316.902587890625
+      },
+      "overview": "0,-71,61,0,0,2",
+      "landmark": "-15,-17,20,14,3,2"
+    },
+    {
+      "stem": "JUNGLE06",
+      "title": "Jungle Fallen Giant",
+      "batch": "normal-a",
+      "role": "normal",
+      "w": 80,
+      "h": 58,
+      "description": "great fallen trunk as broad walkable bridge over dark ravine",
+      "sha": "b4fe031d6ac825d3f69a86df75a9f91380c5c1cb22d1bad292b61fbfb90f7ba6",
+      "tri": 31313,
+      "vert": 20815,
+      "gate": 2,
+      "actors": [
+        [
+          "CTRANCH.RUN",
+          -21,
+          -13,
+          3.26953125
+        ],
+        [
+          "CBAT.RUN",
+          -18,
+          3,
+          0.3125
+        ],
+        [
+          "CSNAKE.RUN",
+          -24,
+          16,
+          5.5
+        ],
+        [
+          "CSNAKE.RUN",
+          22,
+          -13,
+          2.05859375
+        ],
+        [
+          "CGRUBBUG.RUN",
+          21,
+          8,
+          1.640625
+        ]
+      ],
+      "spawns": [
+        3.26953125,
+        0.3125,
+        5.5,
+        2.05859375,
+        1.640625
+      ],
+      "edge": "JNGEDG06.DAT",
+      "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "edge_count": 0,
+      "water": 0,
+      "relief": [
+        -6.77734375,
+        9.3671875
+      ],
+      "treecounts": [
+        11,
+        11,
+        11,
+        11,
+        9
+      ],
+      "organic": {
+        "edges": 125,
+        "faces_split": 221,
+        "triangles_before": 392,
+        "triangles_after": 3111,
+        "max_shift": 1.1020860569587532,
+        "area_before": 4915.970726013184,
+        "area_after": 4915.970680236816
+      },
+      "overview": "0,-57,68,0,0,2",
+      "landmark": "-21,-14,19,12,-4,2"
+    },
+    {
+      "stem": "JUNGLE07",
+      "title": "Jungle Rocky Switchbacks",
+      "batch": "normal-a",
+      "role": "normal",
+      "w": 70,
+      "h": 78,
+      "description": "winding high trail and steep sculpted rock shoulders",
+      "sha": "1d0514ffd7904eb4498e3ea8be81dd2c71366ab9fc7d92c57ee06099257c2604",
+      "tri": 33013,
+      "vert": 22003,
+      "gate": 3,
+      "actors": [
+        [
+          "CBAT.RUN",
+          -15,
+          -17,
+          2.91796875
+        ],
+        [
+          "CSNAKE.RUN",
+          -12,
+          -4,
+          4.6640625
+        ],
+        [
+          "CSNAKE.RUN",
+          5,
+          2,
+          4.83984375
+        ],
+        [
+          "CGRUBBUG.RUN",
+          16,
+          13,
+          3.86328125
+        ],
+        [
+          "CTRANCH.RUN",
+          24,
+          -7,
+          3.9765625
+        ]
+      ],
+      "spawns": [
+        2.91796875,
+        4.6640625,
+        4.83984375,
+        3.86328125,
+        3.9765625
+      ],
+      "edge": "JNGEDG07.DAT",
+      "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "edge_count": 0,
+      "water": 0,
+      "relief": [
+        0.19921875,
+        11.85546875
+      ],
+      "treecounts": [
+        12,
+        12,
+        12,
+        11,
+        10
+      ],
+      "organic": {
+        "edges": 117,
+        "faces_split": 197,
+        "triangles_before": 392,
+        "triangles_after": 3100,
+        "max_shift": 1.119911372793028,
+        "area_before": 5675.412467956543,
+        "area_after": 5675.412445068359
+      },
+      "overview": "0,-76,66,0,0,2",
+      "landmark": "-12,-25,25,14,10,5"
+    },
+    {
+      "stem": "JUNGLE08",
+      "title": "Jungle Sacred Canopy",
+      "batch": "normal-b",
+      "role": "normal",
+      "w": 76,
+      "h": 68,
+      "description": "giant buttress-rooted tree and spacious divided clearing",
+      "sha": "24029ce9f52baf016963ca6cf81fbf77f00d8669f86aebfd4e969f5df903900a",
+      "tri": 31750,
+      "vert": 21088,
+      "gate": 4,
+      "actors": [
+        [
+          "CSNAKE.RUN",
+          -13,
+          -14,
+          1.37890625
+        ],
+        [
+          "CSNAKE.RUN",
+          7,
+          -9,
+          0.3828125
+        ],
+        [
+          "CGRUBBUG.RUN",
+          -19,
+          4,
+          0.265625
+        ],
+        [
+          "CTRANCH.RUN",
+          13,
+          13,
+          0.76953125
+        ],
+        [
+          "CBAT.RUN",
+          25,
+          -4,
+          0.07421875
+        ]
+      ],
+      "spawns": [
+        1.37890625,
+        0.3828125,
+        0.265625,
+        0.76953125,
+        0.07421875
+      ],
+      "edge": "JNGEDG08.DAT",
+      "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "edge_count": 0,
+      "water": 44,
+      "relief": [
+        -5.39453125,
+        8.4765625
+      ],
+      "treecounts": [
+        12,
+        10,
+        9,
+        12,
+        11
+      ],
+      "organic": {
+        "edges": 120,
+        "faces_split": 214,
+        "triangles_before": 392,
+        "triangles_after": 3104,
+        "max_shift": 1.0801981869765909,
+        "area_before": 5367.476127624512,
+        "area_after": 5367.47297668457
+      },
+      "overview": "0,-67,65,0,0,2",
+      "landmark": "6,-18,20,-15,14,8"
+    },
+    {
+      "stem": "JUNGLE09",
+      "title": "Jungle Root Labyrinth",
+      "batch": "normal-b",
+      "role": "normal",
+      "w": 78,
+      "h": 70,
+      "description": "massive natural root corridors with open combat courts",
+      "sha": "054530a818c4c715915114ad582052aead9ff8a712b8e057fa357e2f45409180",
+      "tri": 35709,
+      "vert": 23802,
+      "gate": 4,
+      "actors": [
+        [
+          "CSNAKE.RUN",
+          -11,
+          -17,
+          0.6015625
+        ],
+        [
+          "CGRUBBUG.RUN",
+          -15,
+          -6,
+          0.2578125
+        ],
+        [
+          "CTRANCH.RUN",
+          0,
+          4,
+          0.3046875
+        ],
+        [
+          "CBAT.RUN",
+          17,
+          12,
+          0.328125
+        ],
+        [
+          "CSNAKE.RUN",
+          22,
+          -5,
+          0.91796875
+        ]
+      ],
+      "spawns": [
+        0.6015625,
+        0.2578125,
+        0.3046875,
+        0.328125,
+        0.91796875
+      ],
+      "edge": "JNGEDG09.DAT",
+      "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "edge_count": 0,
+      "water": 0,
+      "relief": [
+        0.08203125,
+        8.97265625
+      ],
+      "treecounts": [
+        12,
+        13,
+        13,
+        12,
+        10
+      ],
+      "organic": {
+        "edges": 135,
+        "faces_split": 229,
+        "triangles_before": 392,
+        "triangles_after": 3537,
+        "max_shift": 1.10287651659225,
+        "area_before": 5674.554710388184,
+        "area_after": 5674.554573059082
+      },
+      "overview": "0,-69,66,0,0,2",
+      "landmark": "-10,-21,18,18,14,5"
+    },
+    {
+      "stem": "JUNGLE10",
+      "title": "Jungle Forgotten Court",
+      "batch": "normal-b",
+      "role": "normal",
+      "w": 72,
+      "h": 66,
+      "description": "asymmetric fallen temple, broad court and raised ruined wings",
+      "sha": "553c4a1c2a23213dfbdcbbd38ebb54ba11d5155ea5752a099823c30212dbee6a",
+      "tri": 31408,
+      "vert": 21021,
+      "gate": 3,
+      "actors": [
+        [
+          "CGRUBBUG.RUN",
+          -13,
+          -12,
+          0.30078125
+        ],
+        [
+          "CTRANCH.RUN",
+          4,
+          -12,
+          0.3203125
+        ],
+        [
+          "CBAT.RUN",
+          -18,
+          3,
+          0.2421875
+        ],
+        [
+          "CSNAKE.RUN",
+          6,
+          9,
+          0.37109375
+        ],
+        [
+          "CSNAKE.RUN",
+          8,
+          22,
+          0.23828125
+        ]
+      ],
+      "spawns": [
+        0.30078125,
+        0.3203125,
+        0.2421875,
+        0.37109375,
+        0.23828125
+      ],
+      "edge": "JNGEDG10.DAT",
+      "edge_sha": "580608b45c3699468ff0793e4499bcac771bbb3e458f9612a4fcdd99d7254c59",
+      "edge_count": 299,
+      "water": 0,
+      "relief": [
+        0.078125,
+        8.0078125
+      ],
+      "treecounts": [
+        12,
+        10,
+        11,
+        9,
+        13
+      ],
+      "organic": {
+        "edges": 102,
+        "faces_split": 179,
+        "triangles_before": 392,
+        "triangles_after": 2652,
+        "max_shift": 1.0928881744161298,
+        "area_before": 4998.122489929199,
+        "area_after": 4998.123481750488
+      },
+      "overview": "0,-65,61,0,0,2",
+      "landmark": "6,-19,22,17,15,4"
+    },
+    {
+      "stem": "JUNGLE11",
+      "title": "Jungle River Fork",
+      "batch": "normal-b",
+      "role": "normal",
+      "w": 84,
+      "h": 68,
+      "description": "two actual branching streams, island and multiple wide crossings",
+      "sha": "07c14e5656c1838d3eacc88d7cd03964c5c8b2d687a11ad30c6a98a2f6334aec",
+      "tri": 28328,
+      "vert": 18483,
+      "gate": 3,
+      "actors": [
+        [
+          "CTRANCH.RUN",
+          -24,
+          -13,
+          1.171875
+        ],
+        [
+          "CBAT.RUN",
+          -20,
+          13,
+          2.30859375
+        ],
+        [
+          "CSNAKE.RUN",
+          24,
+          -11,
+          0.4296875
+        ],
+        [
+          "CSNAKE.RUN",
+          22,
+          19,
+          -0.22265625
+        ],
+        [
+          "CGRUBBUG.RUN",
+          0,
+          24,
+          0.26171875
+        ]
+      ],
+      "spawns": [
+        1.171875,
+        2.30859375,
+        0.4296875,
+        -0.22265625,
+        0.26171875
+      ],
+      "edge": "JNGEDG11.DAT",
+      "edge_sha": "f5d26b0d422ea795d39d5130e52ec9066aadbdaeec620491ce9c1eed8d28fbf2",
+      "edge_count": 92,
+      "water": 170,
+      "relief": [
+        -6.796875,
+        8.16796875
+      ],
+      "treecounts": [
+        9,
+        8,
+        11,
+        8,
+        9
+      ],
+      "organic": {
+        "edges": 176,
+        "faces_split": 281,
+        "triangles_before": 392,
+        "triangles_after": 4583,
+        "max_shift": 1.1030461824125417,
+        "area_before": 5996.023719787598,
+        "area_after": 5996.021820068359
+      },
+      "overview": "0,-67,71,0,0,2",
+      "landmark": "0,-25,20,0,14,2"
+    },
+    {
+      "stem": "JUNGLE12",
+      "title": "Jungle Ravine Crossing",
+      "batch": "normal-b",
+      "role": "normal",
+      "w": 74,
+      "h": 76,
+      "description": "deep rock cleft with long supported stone traverse",
+      "sha": "71885ea1f04bbcd37a758f1d6b0ed4494fa001c9147a0e6e2d1b4fde994eb107",
+      "tri": 29401,
+      "vert": 19490,
+      "gate": 3,
+      "actors": [
+        [
+          "CBAT.RUN",
+          -18,
+          -18,
+          3.1953125
+        ],
+        [
+          "CSNAKE.RUN",
+          10,
+          -18,
+          0.2109375
+        ],
+        [
+          "CSNAKE.RUN",
+          -23,
+          17,
+          4.61328125
+        ],
+        [
+          "CGRUBBUG.RUN",
+          -8,
+          20,
+          0.41015625
+        ],
+        [
+          "CTRANCH.RUN",
+          23,
+          -7,
+          0.29296875
+        ]
+      ],
+      "spawns": [
+        3.1953125,
+        0.2109375,
+        4.61328125,
+        0.41015625,
+        0.29296875
+      ],
+      "edge": "JNGEDG12.DAT",
+      "edge_sha": "0264ee1384834f56a5ec3433a76592a37a19dc8b7749936ca9783bd265ad1055",
+      "edge_count": 60,
+      "water": 0,
+      "relief": [
+        -6.80078125,
+        8.60546875
+      ],
+      "treecounts": [
+        12,
+        10,
+        11,
+        9,
+        8
+      ],
+      "organic": {
+        "edges": 112,
+        "faces_split": 193,
+        "triangles_before": 392,
+        "triangles_after": 2996,
+        "max_shift": 1.0864744091430538,
+        "area_before": 5885.877899169922,
+        "area_after": 5885.877899169922
+      },
+      "overview": "0,-74,65,0,0,2",
+      "landmark": "-10,-21,22,-10,15,4"
+    },
+    {
+      "stem": "JUNGBOS0",
+      "title": "Jungle Withered Root Arena",
+      "batch": "special",
+      "role": "boss-arena",
+      "w": 90,
+      "h": 84,
+      "description": "open ancient root arena, giant broken roots and high forest walls",
+      "sha": "7f561c071d58ab57ae3cbb0543993f513392c159435f2d60d28a1a8eb674bf2e",
+      "tri": 36384,
+      "vert": 24253,
+      "gate": 2,
+      "actors": [],
+      "spawns": [],
+      "edge": "JNGEDG13.DAT",
+      "edge_sha": "43aa524048f499890a7ef6bd5551fff5e3d266ccc18e8271a65c36ec45b1cedb",
+      "edge_count": 224,
+      "water": 0,
+      "relief": [
+        0.08984375,
+        9.02734375
+      ],
+      "treecounts": [
+        11,
+        13,
+        12,
+        14,
+        13
+      ],
+      "organic": {
+        "edges": 100,
+        "faces_split": 173,
+        "triangles_before": 392,
+        "triangles_after": 3127,
+        "max_shift": 1.119215643578022,
+        "area_before": 7857.441650390625,
+        "area_after": 7857.4416427612305
+      },
+      "overview": "0,-82,77,0,0,2",
+      "landmark": "0,-27,22,0,16,5"
+    },
+    {
+      "stem": "JUNGBOS1",
+      "title": "Jungle Sentinel Courtyard",
+      "batch": "special",
+      "role": "boss-arena",
+      "w": 90,
+      "h": 82,
+      "description": "monumental guardian temple and open broad stone arena",
+      "sha": "e38cfbc25880493df46ab1d22e348c9c83af54aba462ff32474484645062a268",
+      "tri": 30964,
+      "vert": 20623,
+      "gate": 2,
+      "actors": [],
+      "spawns": [],
+      "edge": "JNGEDG14.DAT",
+      "edge_sha": "3da70d026d119f980e10d8f1c7a6444eb5b518108482a7e6c89891a4d6c92ff0",
+      "edge_count": 494,
+      "water": 0,
+      "relief": [
+        0.0859375,
+        8.16015625
+      ],
+      "treecounts": [
+        12,
+        12,
+        11,
+        9,
+        11
+      ],
+      "organic": {
+        "edges": 83,
+        "faces_split": 141,
+        "triangles_before": 392,
+        "triangles_after": 2650,
+        "max_shift": 1.0955453474492856,
+        "area_before": 7665.857437133789,
+        "area_after": 7665.857437133789
+      },
+      "overview": "0,-80,77,0,0,2",
+      "landmark": "0,-30,25,0,22,7"
+    },
+    {
+      "stem": "JUNGSHRN",
+      "title": "Jungle Compassion Shrine",
+      "batch": "special",
+      "role": "shrine",
+      "w": 60,
+      "h": 56,
+      "description": "peaceful sacred tree, spring, moss shrine and offerings",
+      "sha": "cfe49ab097c4da184725cef7690bec4d7e39a24cff815eec711241be9d4d0732",
+      "tri": 33335,
+      "vert": 22367,
+      "gate": 2,
+      "actors": [],
+      "spawns": [],
+      "edge": "JNGEDG15.DAT",
+      "edge_sha": "ab10f1d38abd3005bae6d5bf21a09c7a6816a248b2a2054b2e4c9cb50f074cd0",
+      "edge_count": 55,
+      "water": 80,
+      "relief": [
+        -6.0703125,
+        6.23828125
+      ],
+      "treecounts": [
+        14,
+        8,
+        14,
+        11,
+        13
+      ],
+      "organic": {
+        "edges": 102,
+        "faces_split": 169,
+        "triangles_before": 392,
+        "triangles_after": 2335,
+        "max_shift": 1.0143630431003,
+        "area_before": 3566.536735534668,
+        "area_after": 3566.5367584228516
+      },
+      "overview": "0,-55,51,0,0,2",
+      "landmark": "5,-16,15,-10,12,5"
+    },
+    {
+      "stem": "JUNGCAV0",
+      "title": "Jungle Grotto Passage",
+      "batch": "special",
+      "role": "transition",
+      "w": 66,
+      "h": 62,
+      "description": "forest narrows organically into rock grotto leading onward",
+      "sha": "77370ea5baa4c6356fc1beb203d69df018e9c9fed158b2ceb421d96bba0dd636",
+      "tri": 25826,
+      "vert": 17272,
+      "gate": 2,
+      "actors": [],
+      "spawns": [],
+      "edge": "JNGEDG16.DAT",
+      "edge_sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "edge_count": 0,
+      "water": 0,
+      "relief": [
+        0.13671875,
+        10.5546875
+      ],
+      "treecounts": [
+        11,
+        8,
+        9,
+        7,
+        7
+      ],
+      "organic": {
+        "edges": 91,
+        "faces_split": 157,
+        "triangles_before": 392,
+        "triangles_after": 2251,
+        "max_shift": 1.0718450283072811,
+        "area_before": 4343.840560913086,
+        "area_after": 4343.840919494629
+      },
+      "overview": "0,-61,56,0,0,2",
+      "landmark": "0,-15,16,0,25,7"
+    }
+  ]
+}

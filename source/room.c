@@ -7077,6 +7077,19 @@ static void kz_jungle_masonry_edges(unsigned char *data, unsigned char *vertex_d
     else if(memcmp(data, "Jungle Broken Terraces", sizeof("Jungle Broken Terraces")) == 0) name="ELREDGE2";
     else if(memcmp(data, "Jungle River Crossing", sizeof("Jungle River Crossing")) == 0) name="ELREDGE3";
     else if(memcmp(data, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0) name="ELREDGE4";
+    else if(memcmp(data, "Jungle Cascade Gorge", sizeof("Jungle Cascade Gorge")) == 0) name="JNGEDG04";
+    else if(memcmp(data, "Jungle Flooded Ruins", sizeof("Jungle Flooded Ruins")) == 0) name="JNGEDG05";
+    else if(memcmp(data, "Jungle Fallen Giant", sizeof("Jungle Fallen Giant")) == 0) name="JNGEDG06";
+    else if(memcmp(data, "Jungle Rocky Switchbacks", sizeof("Jungle Rocky Switchbacks")) == 0) name="JNGEDG07";
+    else if(memcmp(data, "Jungle Sacred Canopy", sizeof("Jungle Sacred Canopy")) == 0) name="JNGEDG08";
+    else if(memcmp(data, "Jungle Root Labyrinth", sizeof("Jungle Root Labyrinth")) == 0) name="JNGEDG09";
+    else if(memcmp(data, "Jungle Forgotten Court", sizeof("Jungle Forgotten Court")) == 0) name="JNGEDG10";
+    else if(memcmp(data, "Jungle River Fork", sizeof("Jungle River Fork")) == 0) name="JNGEDG11";
+    else if(memcmp(data, "Jungle Ravine Crossing", sizeof("Jungle Ravine Crossing")) == 0) name="JNGEDG12";
+    else if(memcmp(data, "Jungle Withered Root Arena", sizeof("Jungle Withered Root Arena")) == 0) name="JNGEDG13";
+    else if(memcmp(data, "Jungle Sentinel Courtyard", sizeof("Jungle Sentinel Courtyard")) == 0) name="JNGEDG14";
+    else if(memcmp(data, "Jungle Compassion Shrine", sizeof("Jungle Compassion Shrine")) == 0) name="JNGEDG15";
+    else if(memcmp(data, "Jungle Grotto Passage", sizeof("Jungle Grotto Passage")) == 0) name="JNGEDG16";
     if(!name) return;
     index=sdf_find_filetype((char*)name,SDF_FILE_IS_DAT);
     if(!index) return;
@@ -7283,7 +7296,20 @@ void room_draw(unsigned char* data)
         memcmp(data, "Jungle Canopy Path", sizeof("Jungle Canopy Path")) == 0 ||
         memcmp(data, "Jungle Broken Terraces", sizeof("Jungle Broken Terraces")) == 0 ||
         memcmp(data, "Jungle River Crossing", sizeof("Jungle River Crossing")) == 0 ||
-        memcmp(data, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0;
+        memcmp(data, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0 ||
+        memcmp(data, "Jungle Cascade Gorge", sizeof("Jungle Cascade Gorge")) == 0 ||
+        memcmp(data, "Jungle Flooded Ruins", sizeof("Jungle Flooded Ruins")) == 0 ||
+        memcmp(data, "Jungle Fallen Giant", sizeof("Jungle Fallen Giant")) == 0 ||
+        memcmp(data, "Jungle Rocky Switchbacks", sizeof("Jungle Rocky Switchbacks")) == 0 ||
+        memcmp(data, "Jungle Sacred Canopy", sizeof("Jungle Sacred Canopy")) == 0 ||
+        memcmp(data, "Jungle Root Labyrinth", sizeof("Jungle Root Labyrinth")) == 0 ||
+        memcmp(data, "Jungle Forgotten Court", sizeof("Jungle Forgotten Court")) == 0 ||
+        memcmp(data, "Jungle River Fork", sizeof("Jungle River Fork")) == 0 ||
+        memcmp(data, "Jungle Ravine Crossing", sizeof("Jungle Ravine Crossing")) == 0 ||
+        memcmp(data, "Jungle Withered Root Arena", sizeof("Jungle Withered Root Arena")) == 0 ||
+        memcmp(data, "Jungle Sentinel Courtyard", sizeof("Jungle Sentinel Courtyard")) == 0 ||
+        memcmp(data, "Jungle Compassion Shrine", sizeof("Jungle Compassion Shrine")) == 0 ||
+        memcmp(data, "Jungle Grotto Passage", sizeof("Jungle Grotto Passage")) == 0;
     if((line_mode & 2) || ((line_mode & 1) && jungle_outline))
     {
         // Now draw the backfaces...

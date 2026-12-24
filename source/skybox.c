@@ -34,7 +34,20 @@ static unsigned char kz_is_jungle_visual_room(const unsigned char *room)
         memcmp(room, "Jungle Canopy Path", sizeof("Jungle Canopy Path")) == 0 ||
         memcmp(room, "Jungle Broken Terraces", sizeof("Jungle Broken Terraces")) == 0 ||
         memcmp(room, "Jungle River Crossing", sizeof("Jungle River Crossing")) == 0 ||
-        memcmp(room, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0;
+        memcmp(room, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0 ||
+        memcmp(room, "Jungle Cascade Gorge", sizeof("Jungle Cascade Gorge")) == 0 ||
+        memcmp(room, "Jungle Flooded Ruins", sizeof("Jungle Flooded Ruins")) == 0 ||
+        memcmp(room, "Jungle Fallen Giant", sizeof("Jungle Fallen Giant")) == 0 ||
+        memcmp(room, "Jungle Rocky Switchbacks", sizeof("Jungle Rocky Switchbacks")) == 0 ||
+        memcmp(room, "Jungle Sacred Canopy", sizeof("Jungle Sacred Canopy")) == 0 ||
+        memcmp(room, "Jungle Root Labyrinth", sizeof("Jungle Root Labyrinth")) == 0 ||
+        memcmp(room, "Jungle Forgotten Court", sizeof("Jungle Forgotten Court")) == 0 ||
+        memcmp(room, "Jungle River Fork", sizeof("Jungle River Fork")) == 0 ||
+        memcmp(room, "Jungle Ravine Crossing", sizeof("Jungle Ravine Crossing")) == 0 ||
+        memcmp(room, "Jungle Withered Root Arena", sizeof("Jungle Withered Root Arena")) == 0 ||
+        memcmp(room, "Jungle Sentinel Courtyard", sizeof("Jungle Sentinel Courtyard")) == 0 ||
+        memcmp(room, "Jungle Compassion Shrine", sizeof("Jungle Compassion Shrine")) == 0 ||
+        memcmp(room, "Jungle Grotto Passage", sizeof("Jungle Grotto Passage")) == 0;
 }
 
 static unsigned int kz_skybox_set_for_room(const unsigned char *room)

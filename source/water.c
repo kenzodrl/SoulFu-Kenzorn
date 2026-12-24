@@ -235,7 +235,12 @@ void water_draw_room(unsigned char* data)
     // Verdant Ruins uses a local rainforest water tint; geometry, alpha and physics are unchanged.
     const unsigned char verdant_water = (memcmp(data, "The Verdant Ruins", sizeof("The Verdant Ruins")) == 0 ||
         memcmp(data, "Jungle River Crossing", sizeof("Jungle River Crossing")) == 0 ||
-        memcmp(data, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0);
+        memcmp(data, "Jungle Temple Court", sizeof("Jungle Temple Court")) == 0 ||
+        memcmp(data, "Jungle Cascade Gorge", sizeof("Jungle Cascade Gorge")) == 0 ||
+        memcmp(data, "Jungle Flooded Ruins", sizeof("Jungle Flooded Ruins")) == 0 ||
+        memcmp(data, "Jungle Sacred Canopy", sizeof("Jungle Sacred Canopy")) == 0 ||
+        memcmp(data, "Jungle River Fork", sizeof("Jungle River Fork")) == 0 ||
+        memcmp(data, "Jungle Compassion Shrine", sizeof("Jungle Compassion Shrine")) == 0);
 
 
     // Error check...
