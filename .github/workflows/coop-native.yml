@@ -1,13 +1,21 @@
 name: Linux build and native co-op regression
 on:
   push:
-    branches: [main, migration/consolidated-v0.38.5]
+    branches: [main, migration/consolidated-v0.38.5, 'preview/minimap-*']
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      scope:
+        description: "Full regression or targeted native minimap/town render"
+        type: choice
+        options: [quick, full]
+        default: quick
 permissions:
   contents: read
+env:
+  KZ_NATIVE_FULL: ${{ github.event_name == 'pull_request' || github.ref_name == 'main' || github.ref_name == 'migration/consolidated-v0.38.5' || inputs.scope == 'full' }}
 jobs:
   minimap-native:
     runs-on: ubuntu-24.04
@@ -25,6 +33,7 @@ jobs:
       - name: Validate compiled data
         run: bash build/validate.sh ../minimap-build/source-tree "$GITHUB_REF_NAME"
       - name: Verify canonical paths and additional static regression tools
+        if: ${{ env.KZ_NATIVE_FULL == 'true' }}
         run: |
           test -z "$(git ls-files 'lote-*' native-menu native-save patches migration)"
           python3 -m unittest discover -s qa/balance -p 'test_*.py'
@@ -41,6 +50,11 @@ jobs:
             cat qa/nav/_$word.txt qa/nav/split-minimap$n.txt > minimap-proof/scripts/$n.txt
             python tools/asset-pipeline/native/play.py ../minimap-build/source-tree/sfplay ../minimap-build/source-tree/datafile.sdf minimap-proof/$n minimap-proof/scripts/$n.txt
           done
+      - name: Native full gameplay/co-op regression
+        if: ${{ env.KZ_NATIVE_FULL == 'true' }}
+        run: |
+          set -e
+          mkdir -p minimap-proof/scripts
           cat qa/nav/_play.txt qa/nav/hunger.txt > minimap-proof/scripts/hunger.txt
           cat qa/nav/_two.txt qa/nav/split-hunger.txt > minimap-proof/scripts/split-hunger.txt
           for script in hunger split-hunger; do
