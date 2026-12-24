@@ -287,7 +287,44 @@ static int sf_npc_word(const char *word, const char *rest) {
             float x=samples[i][0],y=samples[i][1],h=room_heightmap_height_slow(roombuffer,c*x-s*y,s*x+c*y);
             if(fabsf(h-samples[i][2])>.55f) qa_nav_fail("native civic terrace height mismatch",rest);
         }
-        fprintf(qa_nav_log,"PASS actual rotated native lower/upper terrace surfaces and 57 ramp floor samples\n");
+        // Verify the whole wider ring in the actual loaded heightmap,
+        // including all original placed model collision, not only SRF mesh.
+        for(int k=0;k<96;k++) {
+            float t=k*6.2831853f/96.f;
+            float out=78.7f+2.f*cosf(2*t)-1.2f*cosf(4*t);
+            for(int j=1;j<=9;j++) {
+                float r=out-18.5f+18.5f*j/10.f,x=r*cosf(t),y=r*sinf(t);
+                float h=room_heightmap_height_slow(roombuffer,c*x-s*y,s*x+c*y);
+                if(fabsf(h-.30f)>.18f) qa_nav_fail("native track width/collision interrupted",rest);
+            }
+        }
+        // Native graded paths across both canals, and access up to the
+        // elevated outside neighborhoods, including the taller north row.
+        for(int b=0;b<2;b++) {
+            float t=b ? -2.53f : -1.57079633f;
+            float start=49.1f+sinf(2*t+.2f)-1.8f;
+            float stop=78.7f+2.f*cosf(2*t)-1.2f*cosf(4*t)-18.5f-.25f;
+            for(int j=1;j<9;j++) {
+                float q=j/10.f,r=start+(stop-start)*q,x=r*cosf(t),y=r*sinf(t);
+                float h=room_heightmap_height_slow(roombuffer,c*x-s*y,s*x+c*y);
+                if(fabsf(h-(2.85f+q*(.32f-2.85f)))>.37f)qa_nav_fail("native canal bridge disconnected",rest);
+            }
+        }
+        for(int b=0;b<3;b++) {
+            float t=b==0?0.f:(b==1?2.59f:-1.57079633f);
+            float stop=89.25f-(78.7f+2.f*cosf(2*t)-1.2f*cosf(4*t))-.75f;
+            for(int j=1;j<9;j++) {
+                float q=j/10.f,r=89.25f-(5.f+(stop-5.f)*q),x=r*cosf(t),y=r*sinf(t);
+                float h=room_heightmap_height_slow(roombuffer,c*x-s*y,s*x+c*y);
+                if(fabsf(h-(2.12f+q*(.32f-2.12f)))>.43f)qa_nav_fail("native outside housing ramp interrupted",rest);
+            }
+        }
+        for(int j=1;j<9;j++) {
+            float q=j/10.f,x=16.f-15.f*q,y=89.25f-7.2f;
+            float h=room_heightmap_height_slow(roombuffer,c*x-s*y,s*x+c*y);
+            if(fabsf(h-(.26f+q*(4.23f-.26f)))>.45f)qa_nav_fail("native north residential ramp interrupted",rest);
+        }
+        fprintf(qa_nav_log,"PASS actual rotated native city terraces, 57 central ramp samples, 864 race lane samples, 48 canal/outer access samples\n");
         return 1;
     }
     if(!strcmp(word,"gnomekartstage")) {
