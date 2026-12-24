@@ -15,8 +15,9 @@ def sculpt(amount):
  changed=[]
  for i in sorted(body):
   x,y,z=p[i]
+  if z<2.15 or abs(x)>1.25:continue
   wy=np.clip((y-1.30)/.75,0,1);wz=np.clip((3.58-z)/1.1,0,1)
-  w=wy*wz
+  w=wy*wz*np.clip((z-2.15)/.32,0,1)*np.clip((1.25-abs(x))/.25,0,1)
   if w<=.025:continue
   p[i,2]+=amount*w
   p[i,1]-=.10*w
