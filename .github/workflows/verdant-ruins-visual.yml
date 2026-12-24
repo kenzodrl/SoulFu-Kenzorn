@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
           mkdir -p jungle-results
-          python tools/asset-pipeline/sfassets.py preview ELFTWN0 jungle-results --source ../jungle-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-100,87,0,4,5 --camera plan=0,-0.1,110,0,0.1,0 --camera arrival=-6,-48,13,-6,-10,4 --camera crossing=-5,-31,13,-6,-9,3 --camera grove=3,-6,17,-7,14,9 --camera shrine=-8,0,19,-7,16,11 --camera west=-15,-3,16,-32,10,6 --camera archery=-16,10,19,-31,26,9 --camera market=7,-8,17,27,8,7 --camera sanctuary=10,10,22,25,28,10 --camera onward=21,34,17,17.7,46,10 --camera river=11,-25,18,13,-14,0 > jungle-results/details.json
+          python tools/asset-pipeline/sfassets.py preview ELFTWN0 jungle-results --source ../jungle-build/source-tree/datafile.sdf --ticks 92 --size 1152 --camera overview=0,-100,87,0,4,5 --camera plan=0,-0.1,110,0,0.1,0 --camera arrival=-6,-37,12,-6,-4,5 --camera gate=-6,-53,11,-6,-42,4 --camera crossing=-5,-31,13,-6,-9,3 --camera grove=3,-6,17,-7,14,9 --camera shrine=-8,0,19,-7,16,11 --camera west=-15,-4,16,-32,6,7 --camera archery=-16,10,19,-31,26,9 --camera market=7,-8,17,27,8,7 --camera sanctuary=11,13,20,25,29,11 --camera onward=21,34,17,17.7,46,10 --camera river=11,-25,17,13,-14,0 > jungle-results/details.json
       - name: Archive native prints only
         if: always()
         uses: actions/upload-artifact@v4

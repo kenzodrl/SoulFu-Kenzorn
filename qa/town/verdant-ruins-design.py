@@ -179,7 +179,7 @@ def create_jungle(r,srf):
             h=ground(x,y);low.append((x,y,min(z0,h[0]-.13) if h and base_ground else z0))
         high=[(x,y,z1) for x,y in poly]
         for i in range(len(poly)):
-            j=(i+1)%len(poly);slot=side if i%3 else 4
+            j=(i+1)%len(poly);slot=side if i%4 else 4
             L=math.hypot(poly[j][0]-poly[i][0],poly[j][1]-poly[i][1])
             q(slot,[low[i],low[j],high[j],high[i]],[(0,0),(L/3.3,0),(L/3.3,max(.30,(z1-z0)/2)),(0,max(.30,(z1-z0)/2))])
         cx=sum(p[0] for p in high)/len(high);cy=sum(p[1] for p in high)/len(high);disk(top,high,(cx,cy,z1),4.6)
@@ -207,6 +207,18 @@ def create_jungle(r,srf):
     steps(-6.5,.5,5.45,1.04,3.0,7.0,7)
     steps(-6.5,5.45,8.0,3.0,5.05,5.7,6)
     steps(-6.5,8.0,10.75,5.05,7.15,4.5,6)
+    # Broader stair cheek stones and continuous ancient side terraces, carved into the earthwork.
+    for sg in [-1,1]:
+        xx=-6.5+sg*4.25
+        for i in range(5):
+            yy=.65+i*.96;zz=1.04+i*.36;box(3,xx,yy,1.02,.72,.90,zz-1.02+.53,6)
+        xx=-6.5+sg*3.33
+        for i in range(4):
+            yy=5.60+i*.66;zz=3.0+i*.47;box(4,xx,yy,3.0,.62,.67,zz-3.0+.46,6)
+    # A secondary preserved earthwork along the shrine's western shoulder; shared masonry and terrace, not a separate house.
+    terrace(rectpoly(-15.1,18.55,9.0,7.8,1.0,-.45),1.55,3.15,3,2,True)
+    terrace(rectpoly(-17.0,20.05,6.3,5.3,.7),3.15,4.78,4,6)
+    box(6,-16.4,17.6,3.15,4.4,.68,.53,4)
     # Weathered stepped decorative pilasters, not a rectangular slab; side platforms reveal earlier ruin layers.
     for xx,yy in [(-17.2,10.5),(4.0,12.1),(-15.3,19.2),(1.4,20.7)]:
         h=ground(xx,yy)[0];terrace(rectpoly(xx,yy,3.2,4.2,.48,.25),h-.08,3.6,4,6,True)
@@ -214,6 +226,12 @@ def create_jungle(r,srf):
     # Vegetation grows atop exposed older tiers, not on the actual stair line.
     for x,y,z,rx,ry,h in [(-15.5,17.5,3.0,.85,.65,.55),(2.0,17.8,3.0,.75,.65,.50),(-11.9,18.5,5.05,.85,.60,.45),(-1.5,17.4,5.05,.85,.75,.48)]:
         boulder(x,y,z,rx,ry,h,4)
+    # Freestanding Druid leaf-stone memorials frame the court and make its gathering role readable.
+    for xx,yy in [(-15.35,-.4),(2.35,-.4)]:
+        gz=ground(xx,yy)[0]
+        terrace(rectpoly(xx,yy,2.8,2.7,.48),gz-.04,gz+.43,4,6,True)
+        box(3,xx,yy,gz+.43,1.5,1.30,2.05,6)
+        box(6,xx,yy,gz+2.48,1.95,1.65,.34,4)
     # A line of carved sandstone reliefs set in the front face, separated by seams.
     def relief(x,y,z,dx,h,motif):
         # south-facing facade: a recessed dark surround and raised stone/green motif geometry.
@@ -249,29 +267,91 @@ def create_jungle(r,srf):
         q(24,[(left,y+1.35,z),(right,y+1.35,z),(right,y+1.35,spring),(left,y+1.35,spring)])
         for i in range(4):tr(24,[(v[i][0],y+1.35,v[i][2]),(v[i+1][0],y+1.35,v[i+1][2]),(cx,y+1.35,spring)])
         floor(22,[(left,y,z),(right,y,z),(right,y+1.35,z),(left,y+1.35,z)],2.6)
+    def carved_pier(x,y,z,w,h,depth=1.0,style=0):
+        # Individual stepped cut-stone buttress with weathered cap, in front of actual wall; does not occupy the doorway.
+        box(4,x,y,z,w*1.30,depth*1.24,.42,6)
+        box(3,x,y,z+.42,w,depth,h-.86,3)
+        box(6,x,y,z+h-.44,w*1.17,depth*1.12,.40,4)
+        for k in range(3):
+            zz=z+.62+(h-1.5)*(k+1)/4
+            box(6,x,y-depth*.44,zz,w*.95,.15,.14,6)
+        if style:
+            relief(x,y-depth*.51,z+h*.36,w*.62,h*.33,style%2)
+    def cornice(cx,cy,z,dx,dy,s=6,thick=.24):
+        # Continuous projecting bands, broken into large real stone courses.
+        for sg in [-1,1]:
+            box(s,cx,cy+sg*dy/2,z,dx+.42,.48,thick,4)
+            box(s,cx+sg*dx/2,cy,z,.42,dy,thick,4)
     def ruin_building(cx,cy,z,dx,dy,h,door=5.0,wing=False,style=0):
         # Full solid plinth and ancient main mass; front arch, surviving side walls/roof levels.
         p=rectpoly(cx,cy,dx+1.0,dy+1.0,.7,.25);terrace(p,z-.9,z,4,22,True)
         yf=cy-dy/2;xr=cx+dx/2;xl=cx-dx/2;yn=cy+dy/2;top=z+h
         arch_face(cx,yf,z,door,min(h-.42,max(5.75,h*.87)),dx,top,3)
-        # Side and back walls preserve contiguous volume, not separate noisy huts.
-        for a,b,slot in [((xr,yf),(xr,yn),4),((xr,yn),(xl,yn),3),((xl,yn),(xl,yf),4)]:
-            q(slot,[(a[0],a[1],z),(b[0],b[1],z),(b[0],b[1],top),(a[0],a[1],top)],[(0,0),(math.dist(a,b)/3.4,0),(math.dist(a,b)/3.4,h/2.5),(0,h/2.5)])
-        roof=rectpoly(cx,cy,dx,dy,.38);terrace(roof,top-.13,top+.24,6,4)
+        # Battered stone rear/side volumes with broad weathered block courses and irregular masonry tone.
+        # The lower facade remains vertical around its recessed doorway; flanks step inward above a solid plinth.
+        outlines=[((xr,yf),(xr,yn)),((xr,yn),(xl,yn)),((xl,yn),(xl,yf))]
+        for k,(a,b) in enumerate(outlines):
+            a=np.asarray(a,float);b=np.asarray(b,float);n=max(3,int(np.linalg.norm(b-a)/2.3));dxy=b-a
+            for m in range(n):
+                p=a+dxy*m/n;qq=a+dxy*(m+1)/n
+                levels=[0,h*.22,h*.49,h*.77,h]
+                for k2 in range(4):
+                    h0,h1=levels[k2],levels[k2+1]
+                    # Alternating larger courses of ash/ochre sandstone; moss concentrated down low and at corners.
+                    slot=4 if (k2==0 and (m+k)%3!=1) or ((m*7+k2*3+k)%8==0) else 3
+                    q(slot,[tuple(p)+(z+h0,),tuple(qq)+(z+h0,),tuple(qq)+(z+h1,),tuple(p)+(z+h1,)],[(0,0),(np.linalg.norm(qq-p)/2.6,0),(np.linalg.norm(qq-p)/2.6,(h1-h0)/1.9),(0,(h1-h0)/1.9)])
+            # shallow stone projection at two heights, following the remaining continuous side walls.
+        # Lower course trim never crosses the dark doorway threshold.
+        box(4,cx,cy+dy/2,z+.65,dx+.42,.48,.22,6)
+        for sg in [-1,1]:
+            box(4,cx+sg*dx/2,cy,z+.65,.42,dy,.22,6)
+            span=max(.32,(dx-door)/2-.16)
+            box(4,cx+sg*(door/2+span/2+.08),yf,z+.65,span,.48,.22,6)
+        cornice(cx,cy,top-.38,dx+.12,dy+.1,6,.25)
+        roof=rectpoly(cx,cy,dx+.85,dy+.85,.62);terrace(roof,top-.13,top+.28,6,4)
         # Secondary staggered stone upper ruin, four nonmatching silhouettes.
         if style==0:
-            pp=rectpoly(cx+.9,cy+.5,dx*.70,dy*.67,.65,.25);terrace(pp,top+.24,top+2.20,4,6)
-            pp=rectpoly(cx+1.1,cy+.8,dx*.46,dy*.43,.42,.12);terrace(pp,top+2.20,top+3.15,3,4)
+            pp=rectpoly(cx+.7,cy+.9,dx*.77,dy*.71,.9,.25);terrace(pp,top+.28,top+1.45,3,4)
+            cornice(cx+.7,cy+.9,top+1.10,dx*.76,dy*.70,6,.19)
+            pp=rectpoly(cx+1.1,cy+1.0,dx*.50,dy*.48,.72,.12);terrace(pp,top+1.45,top+2.63,4,6)
+            pp=rectpoly(cx+1.4,cy+1.2,dx*.32,dy*.30,.42,.1);terrace(pp,top+2.63,top+3.32,3,4)
+            # Two carved stone crowns retain the irregular, reinhabited ancient profile.
+            for sg in [-1,1]:box(6,cx+sg*dx*.22,cy+dy*.18,top+1.45,1.15,1.0,.87,4)
         elif style==1:
-            pp=rectpoly(cx-dx*.25,cy+dy*.14,dx*.42,dy*.58,.42);terrace(pp,top+.24,top+3.1,4,6)
-            pp=rectpoly(cx-dx*.24,cy+dy*.15,dx*.30,dy*.42,.35);terrace(pp,top+3.1,top+4.25,3,4)
+            pp=rectpoly(cx-dx*.24,cy+dy*.13,dx*.48,dy*.63,.72);terrace(pp,top+.28,top+2.2,3,6)
+            cornice(cx-dx*.24,cy+dy*.13,top+1.82,dx*.46,dy*.60,6,.24)
+            pp=rectpoly(cx-dx*.23,cy+dy*.15,dx*.36,dy*.47,.55);terrace(pp,top+2.2,top+4.15,4,6)
+            # Ruined upper chamber intentionally retains three unequal wall fragments, not a solid cubic topper.
+            bx=cx-dx*.23;by=cy+dy*.15
+            box(3,bx-dx*.12,by,top+4.15,.80,dy*.39,1.7,6);box(3,bx+dx*.12,by+.5,top+4.15,.80,dy*.26,1.05,6);box(4,bx,by+dy*.18,top+4.15,dx*.22,.7,1.3,6)
         elif style==2:
-            pp=rectpoly(cx+dx*.21,cy+dy*.15,dx*.51,dy*.57,.6,-.12);terrace(pp,top+.24,top+2.7,3,6)
+            pp=rectpoly(cx+dx*.19,cy+dy*.11,dx*.59,dy*.69,.9,-.12);terrace(pp,top+.28,top+1.45,3,6)
+            pp=rectpoly(cx+dx*.24,cy+dy*.15,dx*.41,dy*.48,.58,-.12);terrace(pp,top+1.45,top+2.80,4,6)
+            cornice(cx+dx*.19,cy+dy*.11,top+1.19,dx*.56,dy*.64,6,.22)
+            # staggered partial surviving upper wall, adds recognisable silhouette
+            box(3,cx+dx*.33,cy+dy*.24,top+2.80,dx*.22,.75,1.6,6)
+            box(4,cx+dx*.16,cy+dy*.32,top+2.80,.76,dy*.18,1.0,6)
+        elif style==4:
+            # Sacred temple itself has a tall recessed stepped central crown and two lateral ruin towers.
+            pp=rectpoly(cx,cy+.35,dx*.80,dy*.69,.9);terrace(pp,top+.28,top+1.75,3,6)
+            pp=rectpoly(cx,cy+.75,dx*.55,dy*.50,.65);terrace(pp,top+1.75,top+3.65,4,6)
+            pp=rectpoly(cx,cy+.84,dx*.34,dy*.34,.43);terrace(pp,top+3.65,top+5.2,3,6)
+            cornice(cx,cy+.75,top+3.35,dx*.54,dy*.48,6,.23)
+            for sg in [-1,1]:
+                box(3,cx+sg*dx*.30,cy+.18,top+1.75,1.6,dy*.28,1.80+(sg>0)*.65,6)
         else:
-            pp=rectpoly(cx,cy+.9,dx*.80,dy*.36,.3);terrace(pp,top+.24,top+1.5,4,6)
-        for xx in [cx-dx*.40,cx+dx*.40]:
-            box(6,xx,yf-.21,z,.44,.65,h+.15,4)
-            box(4,xx,yf-.19,z+h-.2,.90,.92,.35,6)
+            pp=rectpoly(cx,cy+.9,dx*.80,dy*.36,.55);terrace(pp,top+.28,top+1.50,3,6)
+            box(4,cx-dx*.25,cy+.95,top+1.50,dx*.28,.78,.85,6)
+            box(3,cx+dx*.18,cy+.78,top+1.50,dx*.26,.78,1.15,6)
+        # Deep carved stone pilasters with projecting block capitals and horizontal lintel trim.
+        for sg in [-1,1]:
+            xx=cx+sg*(dx*.43);carved_pier(xx,yf-.30,z,.83 if wing else 1.12,h+.05,1.35,style+1)
+            if dx>11:
+                xx=cx+sg*(door*.5+.36);carved_pier(xx,yf-.27,z,.78,h*.88,1.05,style+1)
+        # Large visible relief panel above the doorway (never narrows the actual arch opening).
+        doorh=min(h-.42,max(5.75,h*.87));zz=z+doorh+.10
+        if top-zz>.24:relief(cx,yf-.055,zz,door*.76,top-zz-.09,0)
+        cornice(cx,cy,top+.19,dx+.70,dy+.7,6,.18)
         # tactile lintel decoration on the real stone facade.
         for sign in [-1,1]:
             px=cx+sign*(door/2+.88);relief(px,yf,z+h*.22,1.12,h*.34,0 if style!=1 else 1)
@@ -295,7 +375,7 @@ def create_jungle(r,srf):
     # Northeast druid sanctuary, open upper sacred platform and old masonry room behind it.
     terrace(rectpoly(24.4,26.2,21.0,15.0,2.0,-.9),2.55,5.10,3,2,True)
     terrace(rectpoly(27.4,31.0,15.2,8.4,1.5,-1.0),5.10,6.75,4,22)
-    ruin_building(27.4,31.7,6.75,13.0,7.0,8.0,5.7,False,0)
+    ruin_building(27.4,31.7,6.75,13.0,7.0,8.0,5.7,False,4)
     steps(24.3,15.4,19.05,ground(24.3,15.4)[0],5.10,5.6,8)
     steps(27.0,23.7,26.65,5.10,6.75,5.2,5)
     # Connecting raised stone causeway between central and northeastern precincts (short, not blocked by decorative trees).
@@ -470,12 +550,13 @@ def create_jungle(r,srf):
             for i in range(18):tr(slot,[ps[i],ps[(i+1)%18],(x,y-.012*(1-rad),z+2.4)])
     # Surround the real terrain with lush varied tall forest; all trunks and ferns require grounded non-road footprints.
     forest=[]
-    for i in range(33):
-        a=math.tau*i/33+.08;x=51.0*math.cos(a);y=47.2*math.sin(a)
+    for i in range(37):
+        a=math.tau*i/37+.08;x=51.0*math.cos(a);y=47.2*math.sin(a)
         if (abs(x+6)<9 and y<-35) or (y>34 and abs(x-(28-.68*(y-31)))<8.8):continue
         if abs(y-river(x))<10:continue
         forest.append((x,y,17.0+(i%5)*2.2,4.3+(i%3)*.8,500+i))
     forest += [(-40,-30,22,6.1,821),(-27,-32,17,5.4,822),(-16,-32,19,5.5,823),(15,-34,20,5.4,824),(31,-34,23,6.0,825),(43,-30,18,5.4,826),(-48,2,19,5.4,827),(43,0,21,5.9,828),(-19,39,21,6.2,829),(1,40,24,6.2,830),(13,39,19,5.4,831),(-12,-38,15,4.6,832),(17,1,16,4.5,833)]
+    for xx,yy,h,sp,se in [(-49,-47,23,5.5,1661),(-39,-48,20,5.3,1662),(38,-48,21,5.5,1663),(49,-44,22,5.5,1664),(-48,44,22,5.8,1665),(-40,48,20,5.2,1666),(36,48,22,5.5,1667),(49,43,22,5.8,1668),(-53,-31,20,5.2,1669),(53,-31,19,5.3,1670),(-53,-4,23,5.5,1671),(53,-4,21,5.5,1672),(-54,24,21,5.2,1673),(54,25,21,5.5,1674)]:forest.append((xx,yy,h,sp,se))
     # architecture clearance envelope means only perimeter and clearly unused forest ground can be planted.
     for x,y,h,sp,se in forest:
         if (y>0 and -44<x<43 and -5<y<39) or (y>32 and abs(x-(28-.68*(y-31)))<8.8):continue
@@ -498,13 +579,16 @@ def create_jungle(r,srf):
                 p=ring(xx,yy,water+.055,.55,.42,8,.18)
                 for k in range(7):floor(23,[p[k],p[k+1],(xx,yy,water+.07)],1.4)
     # Dense understory beyond the old stone courtyards.  Avoid architecture footprints and roads.
-    for i in range(155):
+    for i in range(220):
         x=rng.uniform(-52,52);y=rng.uniform(-47,48)
         if y>0 and -44<x<43 and y<40:continue
         if not clear_grass(x,y,1.2):continue
         fern(x,y,0,1.0+rng.random()*.45,i+711)
         if i%4==0:
             h=ground(x,y)[0];boulder(x+.4,y+.6,h-.03,.64,.42,.44,5)
+    # Broader rainforest understory along the ruined stone sides; no green on paths. 
+    for i,(x,y) in enumerate([(-44,-3),(-43,-1),(-45,8),(-43,11),(-22,4),(-22,6),(-20,13),(-22,16),(-39,14),(-40,15),(-45,21),(-44,26),(-18,31),(-13,30),(-12,34),(11,5),(12,8),(16,4),(16,7),(36,-3),(39,3),(41,6),(42,17),(42,24),(42,32),(10,36),(12,40)]):
+        fern(x,y,0,1.3+(.17*(i%4)),i+2210)
     # Mossy shrubs and plant beds restricted to clear soil corners near inhabited ruin walls.
     for i,(x,y,z) in enumerate([(-44,-2,0),(-42,-4,0),(-24,-9,0),(16,-7,0),(37,-4,0),(41,5,0),(-48,17,0),(44,33,0),(-15,38,0),(12,38,0)]):
         fern(x,y,z,1.25,i+811)

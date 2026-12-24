@@ -232,6 +232,8 @@ void water_draw_room(unsigned char* data)
     float tex_vertex_xy[2];
     float tex_scale, offx, offy, angle;
     float z;
+    // Verdant Ruins uses a local rainforest water tint; geometry, alpha and physics are unchanged.
+    const unsigned char verdant_water = (memcmp(data, "The Verdant Ruins", sizeof("The Verdant Ruins")) == 0);
 
 
     // Error check...
@@ -322,9 +324,9 @@ void water_draw_room(unsigned char* data)
         {
             display_pick_texture(texture_water[((main_game_frame+30)/3)&(MAX_WATER_FRAME-1)]);
             display_blend_trans();
-            color_temp[0] = 0;
-            color_temp[1] = 0;
-            color_temp[2] = 200;
+            color_temp[0] = verdant_water ? 11 : 0;
+            color_temp[1] = verdant_water ? 85 : 0;
+            color_temp[2] = verdant_water ? 63 : 200;
             color_temp[3] = alpha;
             display_color_alpha(color_temp);
             angle = (main_game_frame & 1023) * 6.2832f / 1024.0f;
@@ -407,9 +409,9 @@ if(!key_down[SDL_SCANCODE_F5])
     {
         display_pick_texture(texture_water[(main_game_frame>>2)&(MAX_WATER_FRAME-1)]);
         display_blend_trans();
-        color_temp[0] = 0;
-        color_temp[1] = 0;
-        color_temp[2] = 250;
+        color_temp[0] = verdant_water ? 20 : 0;
+        color_temp[1] = verdant_water ? 124 : 0;
+        color_temp[2] = verdant_water ? 91 : 250;
         color_temp[3] = alpha;
         display_color_alpha(color_temp);
         angle = (main_game_frame & 1023) * 6.2832f / 1024.0f;

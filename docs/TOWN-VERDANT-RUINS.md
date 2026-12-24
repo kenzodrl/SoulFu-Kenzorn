@@ -9,3 +9,5 @@ Fictional jungle/ancient earthwork-inspired design. It is not intended as a lite
 - Native renderer uses exterior flags for ELFTWN0 only, because there is not yet a MAPGEN room entry. All captures are native game-engine visual previews.
 
 Source generator: `qa/town/verdant-ruins-design.py`. Renderer-only workflow; no Windows/gameplay build.
+
+Refined native concept adds layered weathered masonry courses, stepped carved pilasters, asymmetric surviving upper chambers, monumental sacred crown, stair cheek stones, perimeter jungle planting and contrasting stone/moss materials. The room's water still uses the original native water shader and all original physics; only the draw RGB constants for the exact copied room title `The Verdant Ruins` receive a muted rainforest tint. All other rooms retain original draw RGB values. This branch-only native C change is exclusively a rendering choice.

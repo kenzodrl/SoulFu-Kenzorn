@@ -3,9 +3,9 @@ import sys, hashlib
 import numpy as np
 from sfpipe import srf,sdf
 archive=sdf.open_source(Path(sys.argv[1]));raw=archive.read("ELFTWN0.SRF")
-assert hashlib.sha256(raw).hexdigest()=="e501bc29dbd8e0788d4b5e8431cf9959833993301bf1861ec0b0d0a2f6dd19f6"
+assert hashlib.sha256(raw).hexdigest()=="1d938e5496b407b6f6cbeb7abc38cefcb1a9c671618ad2c5fce2325bc922862f"
 r=srf.decode(raw,"ELFTWN0.SRF");assert r.label=="The Verdant Ruins"
-assert r.triangles()==36336 and len(r.verts)==27569 and len(r.uvs)==4864
+assert r.triangles()==54695 and len(r.verts)==41796 and len(r.uvs)==7082
 assert not any(r.groups) and len(r.walls)==90 and len(r.waypoints)==15
 assert all(t.max()<65535 for t in r.tris if len(t))
 assert all(max(t[:,:,0].flat)<len(r.verts) and max(t[:,:,1].flat)<len(r.uvs) for t in r.tris if len(t))
