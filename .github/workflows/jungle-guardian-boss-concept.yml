@@ -1,7 +1,7 @@
-name: Ancient Root Guardian native model concept only
+name: Ancient Root Guardian native hand-inked contours only
 on:
   push:
-    branches: ['preview/jungle-guardian-boss-concept']
+    branches: ['preview/jungle-guardian-boss-contours']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -19,6 +21,11 @@ jobs:
           node qa/town/jungle-guardian-authoring.mjs datadir guardian-regenerated
           cmp guardian-regenerated/JROOTBOS.DDD datadir/JROOTBOS.DDD
           cmp guardian-regenerated/JROOTCOL.PCX datadir/JROOTCOL.PCX
+      - name: Stage the previous exact model for comparison only
+        run: |
+          git show ca235f8010dc829d0d29ab63b4571b4cbdaf0efa:datadir/JROOTBOS.DDD > datadir/JROOTOLD.DDD
+          git show ca235f8010dc829d0d29ab63b4571b4cbdaf0efa:datadir/JROOTCOL.PCX > datadir/JROOTOC.PCX
+          git add datadir/JROOTOLD.DDD datadir/JROOTOC.PCX
       - name: Prepare native renderer dependencies
         working-directory: tools/asset-pipeline
         run: bash setup.sh engine
@@ -32,6 +39,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-guardian-boss-concept
+          name: jungle-guardian-boss-contours
           path: guardian-results
           retention-days: 30

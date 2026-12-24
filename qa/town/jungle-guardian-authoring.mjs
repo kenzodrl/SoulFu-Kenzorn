@@ -6,10 +6,10 @@ import {join} from 'node:path';
 function authorGuardian(crateBytes){
  const scale=12,unit=scale/20000;
  const baseColors=[
- [29,35,28],[100,113,92],[129,132,102],[84,104,79],
- [173,173,135],[65,79,61],[65,39,22],[107,67,32],
- [156,111,61],[39,78,30],[88,129,44],[20,86,52],
- [39,169,86],[156,218,72],[182,143,63],[54,46,32]
+ [6,8,6],[111,119,101],[133,137,115],[87,105,82],
+ [160,164,137],[68,80,64],[53,34,20],[102,67,35],
+ [147,104,59],[39,76,31],[88,128,48],[15,79,43],
+ [35,174,87],[168,229,70],[181,142,68],[12,10,6]
  ];
  const add=(a,b)=>a.map((x,k)=>x+b[k]),sub=(a,b)=>a.map((x,k)=>x-b[k]),mul=(a,s)=>a.map(x=>x*s),norm=a=>mul(a,1/Math.hypot(...a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const u16=(o,v)=>o.push(v>>8&255,v&255),d=new DataView(crateBytes.buffer,crateBytes.byteOffset,crateBytes.byteLength);
@@ -22,20 +22,63 @@ function authorGuardian(crateBytes){
   tex(c,j,k=0){let y=[13,118,238][(j+k)%3],x=c*16+[4,12,7][j];let q=[x,y],s=q.join(',');if(!this.um.has(s)){this.um.set(s,this.uv.length);this.uv.push(q)}return this.um.get(s)}
   tri(a,b,c,color,variant=0){let v=[this.vi(a),this.vi(b),this.vi(c)];if(new Set(v).size!==3)return;this.t.push(v.map((i,j)=>[i,this.tex(color,j,variant)]))}
   quad(a,b,c,d,col,col2=col){this.tri(a,b,c,col);this.tri(a,c,d,col2,1)}
+  // Black surface fissures sit directly on a triangular face, just offset
+  // enough to avoid coplanar z-fighting. Draw the designed crack only, never
+  // every tessellation diagonal.
+  ink(a,b,n,width){
+    let side=mul(norm(cross(n,norm(sub(b,a)))),width*.5),off=mul(n,.014);
+    a=add(a,off);b=add(b,off);
+    this.quad(sub(a,side),sub(b,side),add(b,side),add(a,side),0);
+  }
   // A hewn rock asymmetrically bevels off corners, rather than a cuboid.
   stone(center,dimensions,cols=[1,2,3,4,5],seed=0,lean=[0,0]){
     const [rx,ry,h]=dimensions.map((v,k)=>k<2?v*.5:v),shape=[[-.69,-1],[.61,-1],[1,-.63],[1,.61],[.68,1],[-.61,1],[-1,.62],[-1,-.58]];
     let rings=[[-.5,.73],[-.33,1],[.30,.95],[.5,.68]].map(([z,s],j)=>shape.map(([x,y],i)=>{
      let f=1+.095*Math.sin(seed*1.1+i*2.1+j*.4);
      return [center[0]+rx*x*s*f+lean[0]*z,center[1]+ry*y*s*f+lean[1]*z,center[2]+h*z+(j===1||j===2?.07*h*Math.sin(i*2+seed):0)]}));
-    for(let j=0;j<3;j++)for(let k=0;k<8;k++){let n=(k+1)%8,c=j===2?cols[(k+3+seed)%cols.length]:cols[(k+j+seed)%cols.length];this.quad(rings[j][k],rings[j][n],rings[j+1][n],rings[j+1][k],c,cols[(k+j+seed+1)%cols.length]);}
+    const major=Math.min(...dimensions)>.78;
+    const mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
+    const faceCol=k=>k===4?cols[1]:k===3||k===5?cols[0]:k===0?cols[2]:k===1||k===7?cols[4]:cols[2];
+    for(let j=0;j<3;j++)for(let k=0;k<8;k++){
+      let n=(k+1)%8,a=rings[j][k],b=rings[j][n],c=rings[j+1][n],d=rings[j+1][k];
+      // Stable face color: both triangles of one broad stone surface share
+      // material, not checkerboard highlights. Beveled shoulders catch light.
+      const color=j===0?cols[4]:j===2?cols[3]:faceCol(k);
+      if(j!==1||!major){this.quad(a,b,c,d,color);continue;}
+      // Thick graphic rim follows the actual upper/lower cut edges. Bands
+      // replace portions of the original face: no overlaid tubes or wireframe.
+      const frac=Math.min(.095,.065/Math.max(.45,dimensions[2]*.63));
+      let loA=mix(a,d,frac),loB=mix(b,c,frac),hiA=mix(a,d,1-frac),hiB=mix(b,c,1-frac);
+      this.quad(a,b,loB,loA,0);this.quad(hiA,hiB,c,d,0);
+      // Painted vertical contour only at selected real outer/front edges.
+      if(k===1||k===3||k===4||k===6){
+       const sideFrac=Math.min(.14,.06/Math.max(.34,Math.hypot(...sub(loB,loA))));
+       let loI=mix(loA,loB,1-sideFrac),hiI=mix(hiA,hiB,1-sideFrac);
+       this.quad(loA,loI,hiI,hiA,color);this.quad(loI,loB,hiB,hiI,0);
+      }else this.quad(loA,loB,hiB,hiA,color);
+      // One irregular branchlike fissure on some large front-facing stone
+      // slabs; all points are in a real native face, not on top of the core.
+      if(k===4&&dimensions[0]>1.7&&dimensions[2]>1.2&&seed%3!==1){
+       const nrm=norm(cross(sub(loB,loA),sub(hiB,loA)));
+       let U=seed%2?.32:.57;
+       let p0=mix(loA,loB,U),p1=add(add(mul(loA,.38),mul(loB,.26)),mul(hiB,.36)),p2=add(add(mul(loA,.21),mul(loB,.31)),mul(hiB,.48)),p3=add(add(mul(loA,.45),mul(loB,.10)),mul(hiB,.45));
+       this.ink(p0,p1,nrm,.053);this.ink(p1,p2,nrm,.044);this.ink(p1,p3,nrm,.031);
+      }
+    }
     for(let i=1;i<7;i++){this.tri(rings[0][0],rings[0][i+1],rings[0][i],cols[0]);this.tri(rings[3][0],rings[3][i],rings[3][i+1],cols[3%cols.length]);}
   }
   // Roots use continuous tapering tubes, never detached rods. Radius can vary.
   branch(points,radii,colors=[6,7,8],n=7){
     let rings=points.map((p,k)=>{let axis=norm(sub(points[Math.min(points.length-1,k+1)],points[Math.max(0,k-1)])),u=norm(cross(axis,Math.abs(axis[2])>.85?[0,1,0]:[0,0,1])),v=cross(axis,u);
       return Array.from({length:n},(_,i)=>add(p,add(mul(u,radii[k]*Math.cos(i*2*Math.PI/n)),mul(v,radii[k]*Math.sin(i*2*Math.PI/n)))));});
-    for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++){let j=(i+1)%n;this.quad(rings[k][i],rings[k][j],rings[k+1][j],rings[k+1][i],colors[(i+k)%colors.length],colors[(i+k+1)%colors.length]);}
+    for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++){
+      let j=(i+1)%n,a=rings[k][i],b=rings[k][j],c=rings[k+1][j],d=rings[k+1][i],col=colors[i%colors.length];
+      // Deliberate dark longitudinal bark creases, not a triangle wire grid.
+      if((i===1||i===n-2)&&Math.min(radii[k],radii[k+1])>.11){
+       let v=add(mul(a,.87),mul(b,.13)),w=add(mul(d,.87),mul(c,.13));
+       this.quad(a,v,w,d,15);this.quad(v,b,c,w,col);
+      }else this.quad(a,b,c,d,col);
+    }
     for(let i=0;i<n;i++){let j=(i+1)%n;this.tri(points[0],rings[0][j],rings[0][i],colors[0]);this.tri(points.at(-1),rings.at(-1)[i],rings.at(-1)[j],colors[0])}
   }
   leaf(a,b,w,side=[0,1,0],c=10){
@@ -86,7 +129,7 @@ function authorGuardian(crateBytes){
  // bright but not emissive. Its tapered facets have independent silhouette.
  let shell=[[-.92,7.25],[-.79,7.78],[-.20,8.05],[.50,7.96],[.94,7.44],[.94,6.78],[.47,6.25],[-.26,6.20],[-.81,6.62]];
  // reverse order if needed: clockwise x/z polygon from viewer +Y.
- m.relief(shell.slice().reverse(),2.12,.48,[0,5]);
+ m.relief(shell.map(([x,z])=>[x*1.08,7.12+(z-7.12)*1.08]).reverse(),2.13,.48,[0,5]);
  let ring=[[-.56,7.24],[-.36,7.64],[.12,7.91],[.53,7.52],[.60,7.01],[.23,6.50],[-.31,6.67],[-.56,7.0]];
  const peak=[.04,2.76,7.28];for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length;
   m.tri([ring[i][0],2.24,ring[i][1]],[ring[j][0],2.24,ring[j][1]],peak,[11,12,13,12,11,12,13,12][i]);
@@ -164,11 +207,14 @@ function authorGuardian(crateBytes){
  function pcx(){
   const W=128,H=128,head=Array(128).fill(0);head[0]=10;head[1]=5;head[2]=1;head[3]=8;head[8]=W-1;head[10]=H-1;head[12]=W;head[14]=H;head[65]=1;head[66]=W;head[68]=1;
   let out=head;
-  const palette=[];for(let i=0;i<16;i++)for(let j=0;j<8;j++){let k=[.72,.82,.92,1,1.04,1.09,1.17,1.27][j];palette.push(baseColors[i].map(v=>Math.min(255,Math.round(v*k))))}
+  const palette=[];for(let i=0;i<16;i++)for(let j=0;j<8;j++){let k=[.82,.90,.96,1,1.025,1.05,1.09,1.15][j];palette.push(baseColors[i].map(v=>Math.min(255,Math.round(v*k))))}
   function pix(x,y){let c=x>>3,k=x&7;let seed=Math.sin(k*5.13+y*.73+c*3.23)*Math.sin(y*.29+k*1.8+c);let g=Math.sin(y*.19+Math.sin(k*.76+c)*2.2)+.32*seed;
    let shade=3+(g>.70?2:g<-.72?-1:0)+(seed>.70?1:0);
    if(c===6||c===7||c===8){let grain=Math.sin(k*2.6+Math.sin(y*.075+c)*1.2);shade=3+(grain>.55?2:grain<-.55?-2:0)+(seed>.7?1:0)}
-   if(c<=5&&c>0&&Math.abs(Math.sin(y*.105+k*.52+c))<.07&&seed<.2)shade=1;
+   // Subtle brush variation on the large stone surfaces; explicit geometry
+   // supplies the strong contour rather than the previous noisy streaks.
+   if(c<=5&&c>0)shade=3+(seed>.63?1:seed<-.65?-1:0);
+   if(c===0||c===15)shade=3;
    if(c===9||c===10)shade=3+(seed>.16?2:seed<-.2?-2:0);
    if(c===11||c===12||c===13)shade=3+(g>.20?2:g<-.7?-1:0);
    return c*8+Math.max(0,Math.min(7,shade))
