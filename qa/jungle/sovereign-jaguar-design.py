@@ -521,14 +521,8 @@ def sovereign(variant='B',headstyle='A',bodyshape='B',wuff_dir=Path('datadir')):
        (.58,4.23,1.78),(.83,4.60,1.74),(1.11,4.93,1.78),(1.40,5.21,1.90),
        (1.67,5.36,2.08),(1.88,5.35,2.29),(1.98,5.23,2.49)],
        [.29,.275,.25,.23,.205,.18,.155,.13,.103,.078,.025],tail,(156,130,96,44),14)
-    # Restrained thin vine band with a tiny flush jade inlay, integrated into
-    # throat rather than pendulous square armour. Talisman follows collar.
-    collar=[]
-    for j in range(25):
-        t=TAU*j/24;collar.append((.84*math.sin(t),-2.66+.08*math.cos(t),2.70+.77*math.cos(t)))
-    C.tube(collar,[.056]*len(collar),14,r,7)
-    C.ell((0,-2.77,1.95),(.18,.09,.17),17,r,9,5)
-    C.ell((0,-2.85,1.95),(.12,.055,.12),15,r,9,4)
+    # Remove only the protruding decorative vine collar/jade amulet after
+    # visual feedback. All body, face, jaw and tail geometry is unchanged.
     # The original Wuff's connected tuft/hair faces were preserved above.
     # No second cylindrical ruff is placed over the neck.
     # Wuff's original mandibular geometry is separated with bone9 in its

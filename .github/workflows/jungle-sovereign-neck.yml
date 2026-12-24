@@ -1,0 +1,36 @@
+name: Jaguar neck ornament cleanup visual-only
+on:
+  push:
+    branches: ['preview/jungle-sovereign-neck-cleanup']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 8
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Generate target model only
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets B A B
+      - name: Build native renderer only
+        run: python tools/asset-pipeline/native/build.py ../neck-build --renderer-only
+      - name: Verify only ornament and render identical poses
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jaguar-neck.py ../neck-build/source-tree neck-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-jaguar-neck-only
+          path: |
+            boss-assets/*
+            neck-results/*.png
+            neck-results/*.json
+          retention-days: 30
