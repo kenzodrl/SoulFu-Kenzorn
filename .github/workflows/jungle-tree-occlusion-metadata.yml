@@ -1,0 +1,26 @@
+name: Derive jungle tree ownership metadata
+on:
+  push:
+    branches: ['preview/jungle-camera-tree-occlusion']
+    paths: ['qa/town/jungle-tree-occlusion-metadata.py','.github/workflows/jungle-tree-occlusion-metadata.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy pillow
+      - name: Match authored tree groups to exact native room meshes
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/town/jungle-tree-occlusion-metadata.py --data datadir --out tree-metadata
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jungle-tree-ownership-metadata
+          path: tree-metadata
+          retention-days: 30
