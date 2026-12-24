@@ -1,0 +1,1017 @@
+[
+  {
+    "branch": "feature/menu",
+    "sha": "7e4d0ae3ee4f01d4f1a6676f18a453567b854f06",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "fix/camera-right-stick",
+    "sha": "e459026ba62e4ec572fe8dfd4562ce5283c13d78",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "fix/compact-tinker",
+    "sha": "e559c927a26f1172a92977895d0594efe2c9d5b5",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "fix/death-preserve-level",
+    "sha": "b23229cc267485b0371a68da1388ac580264a189",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "fix/druid-landing-swipe",
+    "sha": "38389406bb52bcd9513d72c95f5436fd72d7ad9a",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "fix/elf-tame-dex",
+    "sha": "2539543f680a27d8f8cd28232db09de69a6e1036",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "fix/throwing-weapons-feedback",
+    "sha": "5ac2bb8f68588426f3c67a6fa8b50c56499cd48b",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "integration/v0.37.1",
+    "sha": "3b0b5c9de852940717f2f8ed4f357a33e00e3522",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "integration/v0.38.1-stable",
+    "sha": "ef0b4a19774fa32f0ff82f451770c70762af71be",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "integration/v0.38.3-coop",
+    "sha": "44501abc11ffa6a27a4d5330fd61d2634a137709",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "integration/v0.38.4-progression",
+    "sha": "2a7d2da59216e0cbdad9689b7e9e193be87fefab",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "integration/v0.38.5-hunger",
+    "sha": "becca3ddf5db4ad445a6185353bc909c7ac13952",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-3-gameplay-review",
+    "sha": "8e274d048f030b2d2aac0672c4c14a26ca6a8846",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-4-ai-combat-review",
+    "sha": "1736eed2a7f8df9a782f55b189c52db16cd90196",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-5-stability-audit",
+    "sha": "cc3177950979ce9e3010ac891155e3782cd942f8",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-6-stability",
+    "sha": "ca4df0f59edc925dc3f1f95ecf35244a1a417052",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-6.2-consolidation",
+    "sha": "5f087be7d49e7cd4175f8dd640c410b6db86a048",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-7-runtime-validation",
+    "sha": "f8d0bbf98bbff861253616fa9d1039198ba7aa76",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-7.1-package-validation",
+    "sha": "42873b339f82afc3ebc51c3fb708ba423d2523fc",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-7.2-integration",
+    "sha": "89d0a01bab33051c5cdefb22c66518fff05da2ba",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-7.3-save-recovery",
+    "sha": "8f23636acd44b768c78fd40a99e55fc2f5451919",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-8-companion-navigation",
+    "sha": "c4513b146f0f390c26d7fa7a3e97ef6718982b1f",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-9-special-behaviors",
+    "sha": "0a1cc4b1cc48fd187c6354fe3487cb310dd0b669",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-10-input-vehicles",
+    "sha": "4856104e5a2d067834fb500a08a24c9b771fc9b0",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-11-town-pilot",
+    "sha": "eae9f5a9038d79f90fbb863ea032a8b29cf49f86",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-12-creature-behaviors",
+    "sha": "e23fa3b5a4425a4fe6c07ec2220e02a06ef91a8d",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-13-map-integrity",
+    "sha": "ef3d5bcb7ae56385e54f3f505b444272fa19beab",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-14-books-tinker",
+    "sha": "587386d7a9694abf29d10c30acd5fbd8600d92f0",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-15-shop-integrity",
+    "sha": "e807247b16e3613498941c5de789d7039b4e9d57",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-15.1-traversal",
+    "sha": "1817e2943ab62aa582ee4ebb1dc669bf51d80573",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-15.2-camera-integration",
+    "sha": "c4af402f1287dd696717bff4e839379346f395a0",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-15.2-class-balance",
+    "sha": "45de01ba1ae15e80a7f501229604493c0bbbbb92",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-15.3-town-requests",
+    "sha": "faa74d117abaad2851dec40a4ac77b1369760147",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-16-audio",
+    "sha": "c517b65c891e96363a04591a0c620f7197d86914",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-17-integrated",
+    "sha": "5f2304ab5ead9ec4bc316c50e0f933ad8bb31a2a",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-18-gnome-workshop",
+    "sha": "3510b411cf50d81bd12edba1029d9881525dc491",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-19-gnome-validation",
+    "sha": "f36c58dd13cdb1a0e8780213ef131dfeb359d4e2",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-19-open-progression",
+    "sha": "75ee77f631411d7c6eeefe1acf902df4f997ecbf",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-20-gnome-ammo",
+    "sha": "2bc06e4ab773f718019dded182b1eed4c52a0f0f",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-21-clockwork",
+    "sha": "9ea2d02b97831151527986771eeab5efd874a47f",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-22-tinker-wheel",
+    "sha": "f71eae990699376183944bf17183fc486ee36482",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-23-abyss-campaign",
+    "sha": "636b352e8de86a38cad2bd6f4eaf89f0b2bdf67e",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-24-route-validation",
+    "sha": "5938fd5a909f48933e8d577206d7e570571c68c8",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-25-moving-encounters",
+    "sha": "b1521673f38627d3c297c112b5a83562b979043c",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-26-27-exploration",
+    "sha": "78f2ae27780735437ad667f4a77adfb16e8c6d73",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-28-collector-guardian",
+    "sha": "40eb5670f4ea9f90716dad7ca22f4f0f2f498b62",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-28-gnome-utility",
+    "sha": "856158a090f588b8243e9061a74542519e274ccf",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-29-quick-refill",
+    "sha": "d04d60bd19ac3a412d27ac6bfda2b4ecb8be260a",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-30-class-baseline",
+    "sha": "18112add80ad601b813367b15211b35d5b221a22",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-30-fast-ci",
+    "sha": "0618091719f02b30bc134d03dfa352ccd97da60b",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-30-gnome-candidate",
+    "sha": "8904475f5ffc1e3d8b486a193ab99b54008fb885",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-30-gnome-verified",
+    "sha": "4006a8f8a8606359932c2b19d2354e74dab976f4",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-30-targeted-classes",
+    "sha": "b89c2c9bd4678f983e366ff8a018a6e4244b70a9",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-30-targeted-gnome",
+    "sha": "323082c9037b13de574abddf008fb797e6f16010",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-31-armor-compare",
+    "sha": "6776b8ec7155d4b8a3be32f4c625b43da0638987",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-31-inventory-economy",
+    "sha": "038a567c47f2ae7793a4dbc8bce07bbc7d3c5a7a",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-35-elf-bow-dex",
+    "sha": "0ca592074d6d510d56e990285189aa5b43bf1b52",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-36-gnome-bands-collector",
+    "sha": "312724944d9c38ae48eb6089ea5b8f7550c8ecbd",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-37-druid-foundation",
+    "sha": "73cb2faf4bfaf793ea8ead45d1138c8ab945cdfc",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-38-wildshape-pilot",
+    "sha": "a1245f19eeca19e8d1b0529851950faa1028fddf",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-39-wildshape-motion",
+    "sha": "ddc9d43f373b2e74275f32e1174bc08446c45920",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-40-wildshape-wheel",
+    "sha": "b0a25383858369dcea8475ac0a1ed1c5426a8afc",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-41-wildshape-bear",
+    "sha": "e31083b3463255888bde7ec730642037f2e778ce",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-42-druid-retro-bear",
+    "sha": "24e6d4f61b822c428f49b8b0c426cb0aa93e9785",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-43-druid-polish",
+    "sha": "c10c6652c8c586a3992a4e9df924c817d9e15e0f",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-44-druid-complete",
+    "sha": "9554a55654bdaefec84f2cecf1142b49e7c01fa9",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-45-strength-ranged",
+    "sha": "4599f1be1c55e3637b71ece8cf04be9ffae68f94",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-46-item-id-expansion",
+    "sha": "6afd49bafc3937687b445de3afcf4c013edde792",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-48-menu-inventory-navigation",
+    "sha": "7bbb3cebca8c409de91767ddde273017bb6986ee",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-51-sniper-tuning",
+    "sha": "9758c20d9526292b672f5a27ac4924ef0d65c601",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-52-asset-pipeline",
+    "sha": "e327ff748ff7ff66c3eecfd7405c6879052c9572",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-58-map-asset-pipeline",
+    "sha": "d997977b026168f013ed6f0c1be9775cc28efa99",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "lote-61-npc-authoring-pipeline",
+    "sha": "29410df0833d842be460882734c9202dcdf68438",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-armor-readability",
+    "sha": "6e05b861a2a4fb640d3e19b0668a48bfa9e9551f",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-gnome-bazooka-crates",
+    "sha": "f0ffb6adaf9afed1c33c511c51bf60eeeb6e904b",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-item-tooltip-layout",
+    "sha": "aeb7183019e3cf9f760ca7eccaf0e909fddd2f4c",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-kenzorn-credits",
+    "sha": "bab9cbea7350baa4d610c67218240e5a2a62abaa",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-priest-loadout",
+    "sha": "c344ad797bd2211fa1a4d1c33f59a915e8d5a6e5",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-priest-paladin-hud",
+    "sha": "c6d008558c50b9d723fb1fedf794e391d3e89e0f",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-priest-v0319",
+    "sha": "218c55b29749b0d877dbaa83b399174c291f77aa",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-recruit-board",
+    "sha": "65e461140411d3c3e0923c35bc3180a01cb04d91",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-v0315-unified",
+    "sha": "2e25ae3fa1381a10a3a6dafc2ea222230f851720",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-weapon-comparison",
+    "sha": "118bb3b800a5da21590e64f4084da1b6e767ced5",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "qa-wizard-mana",
+    "sha": "4e7bfdc20a81eb4d46a206bf67c36f442ec24fbb",
+    "category": "mainReach",
+    "result": "deleted and verified",
+    "preserved_by": "main@becca3ddf5db4ad445a6185353bc909c7ac13952"
+  },
+  {
+    "branch": "feature/kenzorn-branding",
+    "sha": "37c934b5f1c544d555fbc8dd9ba8e3168a001670",
+    "category": "archEq",
+    "result": "deleted and verified",
+    "preserved_by": "existing archive branch@37c934b5f1c544d555fbc8dd9ba8e3168a001670"
+  },
+  {
+    "branch": "feature/kenzorn-menu-layout-tune",
+    "sha": "4240ba72b92a07b2dd88faeaa200378e1323f51c",
+    "category": "archEq",
+    "result": "deleted and verified",
+    "preserved_by": "existing archive branch@4240ba72b92a07b2dd88faeaa200378e1323f51c"
+  },
+  {
+    "branch": "feature/kenzorn-menu-rebuild-2",
+    "sha": "a72ef5d2ad36b6a466c4621288493546645b3d5b",
+    "category": "archEq",
+    "result": "deleted and verified",
+    "preserved_by": "existing archive branch@a72ef5d2ad36b6a466c4621288493546645b3d5b"
+  },
+  {
+    "branch": "feature/kenzorn-pixel-art-scene",
+    "sha": "eea70dfec3d862a28fbd518204a8773ef2f9bfae",
+    "category": "archEq",
+    "result": "deleted and verified",
+    "preserved_by": "existing archive branch@eea70dfec3d862a28fbd518204a8773ef2f9bfae"
+  },
+  {
+    "branch": "feature/kenzorn-ui-system-rewrite",
+    "sha": "ba293ab2f85d16d82ab60a1e4d75ecde13df4418",
+    "category": "archEq",
+    "result": "deleted and verified",
+    "preserved_by": "existing archive branch@ba293ab2f85d16d82ab60a1e4d75ecde13df4418"
+  },
+  {
+    "branch": "fix/kenzorn-ci-pillow-compat",
+    "sha": "4a8e084d39f8691d04117e8217e2c551a03ba4b2",
+    "category": "archEq",
+    "result": "deleted and verified",
+    "preserved_by": "existing archive branch@4a8e084d39f8691d04117e8217e2c551a03ba4b2"
+  },
+  {
+    "branch": "fix/kenzorn-ci-retry-trigger",
+    "sha": "4fbfb5713444a76f93e5201e2696c6ac4334fdc6",
+    "category": "archEq",
+    "result": "deleted and verified",
+    "preserved_by": "existing archive branch@4fbfb5713444a76f93e5201e2696c6ac4334fdc6"
+  },
+  {
+    "branch": "fix/kenzorn-menu-root-cause",
+    "sha": "7ed2f219d634069230b0df12be86365881890960",
+    "category": "archEq",
+    "result": "deleted and verified",
+    "preserved_by": "existing archive branch@7ed2f219d634069230b0df12be86365881890960"
+  },
+  {
+    "branch": "integration/v0.37.9",
+    "sha": "8717c777766235f362af79b1ecd82edc427a8b98",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "integration/v0.39.0-city",
+    "sha": "9397397cd7ebb8e7c80779e209e39fffecdb0764",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-bear-polish-lote55",
+    "sha": "f5dfbc7a215aaa6dc1a30ae4ba55cd71d2230fbf",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-bear-swipe",
+    "sha": "bccd99cede47dce063f0c11f4e522a970d6db7e0",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-druid-guardian-lote56",
+    "sha": "16d3758a720978e7d245993017bb08ff41b6d0f9",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-druid-xp-lote53",
+    "sha": "ce592970a2474a79435863543361348505e8dd95",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-split-menu-fix",
+    "sha": "030100b723e23facc137406bf99426b3082ca749",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-split-menu-shadow",
+    "sha": "745eee95dfe8fb6084c13bb982b30717856e4928",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-town-npcs-rev2",
+    "sha": "0c5ca80866d4e138d8c70a3cbff555d85f4bfe9e",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-town-npcs-rev3",
+    "sha": "6054465d5b8db1ce4bb48dbbff4f2e95511c8602",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-30-fast-town-npcs-rev4",
+    "sha": "c475dc6f37c06aaefa38cd2f6a87f41e404770b7",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-55-bear-visual",
+    "sha": "5957e758f7660de698bc00ba7409788cbc4e9685",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-57-druid-ornaments",
+    "sha": "a2bafeeeb9dc9b35e3fb189b8458829ab56564b6",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-59-highscore-bounds",
+    "sha": "7927b29b2a0708426266fafde10db12dee297e1e",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-60-town-npcs",
+    "sha": "a69f4e5f807bf6c14256e402441a2b743315f238",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-69-inn-comparison",
+    "sha": "6e8b5b15e0940c43fd57b78b0e555bfe27e6d49e",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "lote-69-town-identity",
+    "sha": "d450123ec9610e7bab31881eb0b7ee974f1ff226",
+    "category": "cityReach",
+    "result": "deleted and verified",
+    "preserved_by": "lote-75-town-linear-layout@c332ac1c2eb3714c0893058fcb1d4fccacc8a81e"
+  },
+  {
+    "branch": "fix/elf-tame-visual",
+    "sha": "e511104cbfb929712966bc5be6b05dce71e4e228",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/fix/elf-tame-visual"
+  },
+  {
+    "branch": "fix/equipment-control-hints",
+    "sha": "91f6cdf30f6daecb28d3d998b5b47f1192a881ad",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/fix/equipment-control-hints"
+  },
+  {
+    "branch": "fix/split-minimap",
+    "sha": "ae61799ae85ad0abed61b91010cdb0abe5700f55",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/fix/split-minimap"
+  },
+  {
+    "branch": "fix/split-mixed-input-transfer",
+    "sha": "883e033045a8725c3a2098680690a8e79e42f333",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/fix/split-mixed-input-transfer"
+  },
+  {
+    "branch": "godot/soulfu-kenzorn-rebuild",
+    "sha": "4b08c8487540658615bcda331dbee2e9f50711c6",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/godot/soulfu-kenzorn-rebuild"
+  },
+  {
+    "branch": "integration/v0.39.1-city",
+    "sha": "e0c260821522a0d66364258b808f13566e8552ab",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/integration/v0.39.1-city"
+  },
+  {
+    "branch": "integration/v0.39.2-city",
+    "sha": "12c9276641be9a9bb83a9ece858f88a0db5e2ad3",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/integration/v0.39.2-city"
+  },
+  {
+    "branch": "lote-64-town-landscape-pilot",
+    "sha": "02f1637d1024d1fd2a8fce941dad99cfffdf5539",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/lote-64-town-landscape-pilot"
+  },
+  {
+    "branch": "lote-66-town-rebuild",
+    "sha": "a2cc96e5597137d0fb17077c2ab6c83fcd4de8ac",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/lote-66-town-rebuild"
+  },
+  {
+    "branch": "lote-67-town-routines",
+    "sha": "c5c31e2d0a0673a739c514cb1fe2c79ac0653239",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/lote-67-town-routines"
+  },
+  {
+    "branch": "lote-68-town-dialogue-split",
+    "sha": "06b43a6e02be558b7939569536b0ff9984921d84",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/lote-68-town-dialogue-split"
+  },
+  {
+    "branch": "lote-6.1-save-protection",
+    "sha": "e3318c2c7fb424d43f25b509a6b853eae40ce718",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/lote-6.1-save-protection"
+  },
+  {
+    "branch": "lote-56-druid-guardian",
+    "sha": "a78e25e82a33a9784e58c5e5bea63ede88be51ed",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/lote-56-druid-guardian"
+  },
+  {
+    "branch": "qa-campaign-resource-ledger",
+    "sha": "e49df73f1d3ab499e444391cb168b7b24279f34c",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-campaign-resource-ledger"
+  },
+  {
+    "branch": "qa-druid-mobility-0367",
+    "sha": "6ee08886b9d16bcb9f6cf6796e41f6289b48f124",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-druid-mobility-0367"
+  },
+  {
+    "branch": "qa-druid-mobility-0368",
+    "sha": "bb10ee37c9b7766cd4ea7ba9fd1b70f5cf8abb81",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-druid-mobility-0368"
+  },
+  {
+    "branch": "qa-duo-endgame-0367",
+    "sha": "c089ccee5b381c1be264477f784a94b89af10685",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-duo-endgame-0367"
+  },
+  {
+    "branch": "qa-elf-longbow-wizard",
+    "sha": "170715689a7485f448a9ed1d5274a09ea537cfc5",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-elf-longbow-wizard"
+  },
+  {
+    "branch": "qa-elf-priest-integrated",
+    "sha": "857711a9a1fbf9ecfc84bb7063fa2d47578fdb38",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-elf-priest-integrated"
+  },
+  {
+    "branch": "qa-endgame-balance",
+    "sha": "5c25f830fc0f9481356322ca5768b68a29e7de76",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-endgame-balance"
+  },
+  {
+    "branch": "qa-endgame-balance-v0366",
+    "sha": "dccba61bb73458ac41b1cf3808630d4705fcd849",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-endgame-balance-v0366"
+  },
+  {
+    "branch": "qa-endgame-new-kits-0366",
+    "sha": "6e7fe38b2d447ba454c0a54769d2de122fc4a15e",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-endgame-new-kits-0366"
+  },
+  {
+    "branch": "qa-endgame-v0367",
+    "sha": "9a7cc8b160d00786cff5ee22856d4cc9527f7abb",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-endgame-v0367"
+  },
+  {
+    "branch": "qa-priest-int50-slot2",
+    "sha": "459b558e47c2dcc8911c9f3db3ca90c9e6993110",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-priest-int50-slot2"
+  },
+  {
+    "branch": "qa-priest-revamp",
+    "sha": "a8c099d033559f5825af4d822f6a81cdfe67702b",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-priest-revamp"
+  },
+  {
+    "branch": "qa-sniper-guardian-a",
+    "sha": "7b38a4f1b351ba3825408e8f27a969760bbe6271",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-sniper-guardian-a"
+  },
+  {
+    "branch": "qa-sniper-tune-a",
+    "sha": "5824ea57965a535ecbf2a17bf64375830527c760",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-sniper-tune-a"
+  },
+  {
+    "branch": "qa-sniper-tune-b",
+    "sha": "b317eb8517bef241c0163c0b2f52ef3f9306ec63",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-sniper-tune-b"
+  },
+  {
+    "branch": "qa-sniper-wizard-match",
+    "sha": "7feeb313d35bf512cf6fea7b6285a1168e9cebae",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-sniper-wizard-match"
+  },
+  {
+    "branch": "qa-v0318-playtest",
+    "sha": "69c7939f179b1fb1438440b10cb9b5d64cf998d6",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/qa-v0318-playtest"
+  },
+  {
+    "branch": "rebuild/kenzorn-ui-from-zero",
+    "sha": "bd0167eb24c9f8eae19ec8806f027c321352d9f6",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/rebuild/kenzorn-ui-from-zero"
+  },
+  {
+    "branch": "validation/kenzorn-native-visual",
+    "sha": "477ac81f25401948eb7f6ff26b0db5b7056a5bc3",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/validation/kenzorn-native-visual"
+  },
+  {
+    "branch": "validation/kenzorn-ui-rebuild",
+    "sha": "42eacfa50905cfe154313f7e25c89580d3cf6332",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/validation/kenzorn-ui-rebuild"
+  },
+  {
+    "branch": "validation/studio-city-audit",
+    "sha": "032e4d83249dbadfbdf44a04ccfc9d9e5b7fe8b1",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/validation/studio-city-audit"
+  },
+  {
+    "branch": "validation/town-identity-views",
+    "sha": "3bcb8435de54ea7d55ba8c70e4a43ff071d94ae1",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/validation/town-identity-views"
+  },
+  {
+    "branch": "validation/town-reference-camera",
+    "sha": "86af7d53d4e03bf5c516c538b8b82dd8f6ad9838",
+    "category": "diverged",
+    "result": "deleted and verified",
+    "preserved_by": "refs/tags/archive/2026-12-23/validation/town-reference-camera"
+  }
+]

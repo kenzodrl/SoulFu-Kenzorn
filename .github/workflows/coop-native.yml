@@ -1,7 +1,10 @@
-name: Native integrated co-op regression
+name: Linux build and native co-op regression
 on:
   push:
-    branches: [integration/v0.38.5-hunger]
+    branches: [main, migration/consolidated-v0.38.5]
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,8 +20,21 @@ jobs:
       - name: Prepare native game build
         working-directory: tools/asset-pipeline
         run: bash setup.sh engine
-      - name: Build the actual patched source and test driver
+      - name: Build canonical source and test driver
         run: python tools/asset-pipeline/native/build.py ../minimap-build
+      - name: Validate compiled data
+        run: bash build/validate.sh ../minimap-build/source-tree "$GITHUB_REF_NAME"
+      - name: Audit remaining legacy dependencies
+        run: |
+          git grep -n -E 'lote-[0-9]|native-menu|native-save|patches/' -- qa tools world build source packaging .github/workflows ':!*.md' ':!*.json' > legacy-refs.txt || test "$?" = 1
+          cat legacy-refs.txt
+          git ls-files 'lote-*' native-menu native-save patches resources > legacy-files.txt
+      - name: Retain legacy dependency inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-dependency-audit
+          path: legacy-*.txt
+          retention-days: 30
       - name: Play native 2, 3 and 4 player scenarios
         run: |
           set -e

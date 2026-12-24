@@ -4,10 +4,10 @@ name: Asset pipeline
 
 on:
   push:
-    branches: ['lote-52-**', 'lote-58-**', 'lote-61-**', 'integration/v0.38.1-stable', 'main']
-    paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml', '.github/workflows/windows-build.yml']
+    branches: [main, migration/consolidated-v0.38.5]
+    paths: ['tools/asset-pipeline/**', 'source/**', 'datadir/**', 'build/**', '.github/workflows/asset-pipeline.yml']
   pull_request:
-    paths: ['tools/asset-pipeline/**', '.github/workflows/asset-pipeline.yml']
+    paths: ['tools/asset-pipeline/**', 'source/**', 'datadir/**', 'build/**', '.github/workflows/asset-pipeline.yml']
   workflow_dispatch:
 
 permissions:

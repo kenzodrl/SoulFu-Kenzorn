@@ -1,19 +1,15 @@
-name: Windows 64-bit build
+name: Windows build and regression
 
 on:
   workflow_dispatch:
   push:
-    branches: [migration/consolidated-v0.38.5]
+    branches: [main, migration/consolidated-v0.38.5]
     paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
-
-# Only opt-in iteration pushes supersede earlier checks on the same branch.
-# Full and manual runs each keep an independent concurrency group.
-concurrency:
-  group: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && format('{0}-{1}', github.workflow, github.ref) || format('{0}-{1}', github.workflow, github.run_id) }}
-  cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-') }}
 
 jobs:
   windows-portable:
@@ -68,21 +64,22 @@ jobs:
             test -s "datadir/$name.RUN"
           done
 
-      - name: Validate directly compiled canonical data against stable reference
-        run: bash build/validate.sh source-tree
+      - name: Validate compiled game data
+        run: bash build/validate.sh source-tree "$GITHUB_REF_NAME"
 
       - name: Assemble portable package
         working-directory: source-tree
         run: |
           set -euo pipefail
           mkdir -p dist
-          test "$(cat ../qa/VERSION)" = '0.38.5'
+          version=$(tr -d '\r\n' < ../qa/VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           cp ../qa/NOTICES.txt ../qa/VERSION packaging/license.txt dist/
           cp soulfu.exe datafile.sdf soulfu.jpg Chest.ico dist/
           python3 ../qa/manual_credits.py Manual.htm dist/Manual.htm
           cp packaging/win64/SDL2.dll packaging/win64/SDL2_net.dll dist/
           cat > dist/LEIA-ME.txt <<'EOF'
-          SoulFu: Kenzorn v0.38.5 — pacote de teste Windows 64-bit
+          SoulFu: Kenzorn — pacote Windows 64-bit (versão no arquivo VERSION).
 
           Direção de SoulFu: Kenzorn: Kenzo Luckmann.
           SoulFu original criado por Aaron Bishop. Veja os créditos completos
@@ -234,22 +231,20 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > dist/BUILD-COMMIT.txt
           cd dist
           sha256sum soulfu.exe datafile.sdf SDL2.dll SDL2_net.dll Manual.htm soulfu.jpg Chest.ico LEIA-ME.txt BUILD-COMMIT.txt NOTICES.txt VERSION license.txt > SHA256SUMS.txt
-          zip -9 -r ../SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip .
-          unzip -t ../SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip
+          zip -9 -r ../SoulFu-Kenzorn-v${version}-Windows-x64-PORTABLE.zip .
+          unzip -t ../SoulFu-Kenzorn-v${version}-Windows-x64-PORTABLE.zip
 
       - name: Upload Windows portable package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE' }}
-          path: source-tree/SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip
+          name: SoulFu-Kenzorn-Windows-x64-PORTABLE
+          path: source-tree/SoulFu-Kenzorn-v*-Windows-x64-PORTABLE.zip
           if-no-files-found: error
           retention-days: 30
 
       - name: Build isolated regression executable from same sources
-        if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         run: bash qa/probe.sh
       - uses: actions/upload-artifact@v4
-        if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         with:
           name: regression-tools
           path: |
@@ -260,23 +255,28 @@ jobs:
           retention-days: 2
           if-no-files-found: error
 
+
   windows-smoke:
-    name: Verify current Windows portable package
+    name: Verify Windows package and integrated gameplay
     needs: windows-portable
     runs-on: windows-2022
     timeout-minutes: 36
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE' }}
+          name: SoulFu-Kenzorn-Windows-x64-PORTABLE
           path: package
+      - uses: actions/checkout@v4
+        with:
+          path: project
+          persist-credentials: false
       - name: Verify package and build identity
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
           $required = @('soulfu.exe','datafile.sdf','SDL2.dll','SDL2_net.dll','Manual.htm','soulfu.jpg','Chest.ico','LEIA-ME.txt','BUILD-COMMIT.txt','NOTICES.txt','VERSION','license.txt')
-          if ((Get-Content game/VERSION -Raw).Trim() -ne '0.38.5') { throw "Unexpected version" }
+          if ((Get-Content game/VERSION -Raw).Trim() -ne (Get-Content project/qa/VERSION -Raw).Trim()) { throw "Unexpected version" }
           if (@(Get-ChildItem game -Force).Count -ne ($required.Count + 1)) { throw "Unexpected package contents" }
           $seen = @{}
           foreach ($line in Get-Content game/SHA256SUMS.txt) {
@@ -310,101 +310,15 @@ jobs:
           } finally {
             if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
           }
-      - name: Label fast result as not release-ready
-        if: ${{ github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-') }}
-        shell: pwsh
-        run: |
-          '### Smoke only: compile, file integrity and Windows launch/exit passed.' >> $env:GITHUB_STEP_SUMMARY
-          'Full gameplay, progression and regression suites did not run. Do not ship this artifact.' >> $env:GITHUB_STEP_SUMMARY
-      - uses: actions/checkout@v4
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
-        with:
-          path: project
-          persist-credentials: false
       - uses: actions/download-artifact@v4
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) }}
         with:
           name: regression-tools
           path: game
-      - name: Measure class progression in solo and two-player encounters
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-') || (github.event_name == 'workflow_dispatch' && github.ref_name == 'lote-30-targeted-classes')) }}
-        shell: pwsh
-        run: |
-          ./project/qa/runtime.ps1 -ProgressionOnly
-          python ./project/lote-30/analyze.py ./progression
-          if ($LASTEXITCODE -ne 0) { throw "Class progression evidence failed verification" }
-          Get-Content ./progression/summary.md
-      - name: Retain class progression evidence
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && (github.ref_name == 'lote-30-class-baseline' || startsWith(github.ref_name, 'lote-30-fast-') || (github.event_name == 'workflow_dispatch' && github.ref_name == 'lote-30-targeted-classes')) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: class-progression
-          path: |
-            progression/*.log
-            progression/summary.md
-            progression/BUILD-COMMIT.txt
-          if-no-files-found: warn
-      - name: Compare level-10 equipment and duo support
-        if: ${{ github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes' }}
-        shell: pwsh
-        run: |
-          ./project/qa/runtime.ps1 -ClassFocusOnly
-          python ./project/lote-30/focused.py ./class-focus
-          if ($LASTEXITCODE -ne 0) { throw "Focused class evidence failed verification" }
-          Get-Content ./class-focus/summary.md
-      - name: Retain focused class results
-        if: ${{ always() && (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: class-focus
-          path: |
-            class-focus/*.log
-            class-focus/summary.md
-            class-focus/BUILD-COMMIT.txt
-          if-no-files-found: warn
-      - name: Measure Gnome progression with INT 50 and no mana
-        if: ${{ (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') || github.ref_name == 'lote-30-gnome-verified' }}
-        shell: pwsh
-        run: |
-          ./project/qa/runtime.ps1 -GnomeFocusOnly
-      - name: Retain Gnome progression results
-        if: ${{ always() && ((github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') || github.ref_name == 'lote-30-gnome-verified') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gnome-int50
-          path: |
-            gnome-focus/*.log
-            gnome-focus/BUILD-COMMIT.txt
-          if-no-files-found: warn
-      - name: Verify Priest effects and simultaneous input first
-        if: ${{ (github.ref_name == 'qa-priest-loadout' || github.ref_name == 'qa-priest-paladin-hud') }}
-        run: ./project/qa/runtime.ps1 -PriestFocusOnly
-
-      - name: Retain Priest verification traces
-        if: ${{ always() && (github.ref_name == 'qa-priest-loadout' || github.ref_name == 'qa-priest-paladin-hud') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: priest-verification
-          path: priest-focus/*.log
-          if-no-files-found: warn
-
-      - name: Measure Priest solo and support in matched fights
-        if: ${{ github.ref_name == 'qa-priest-paladin-hud' }}
-        run: ./project/qa/runtime.ps1 -PriestBalanceOnly
-      - name: Retain paired Priest trials
-        if: ${{ always() && github.ref_name == 'qa-priest-paladin-hud' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: priest-balance
-          path: priest-balance/*.log
-          if-no-files-found: warn
-
       - name: Run moving encounters in a separate profile
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -MotionOnly
       - name: Retain moving encounter results
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: moving-encounters
@@ -413,26 +327,11 @@ jobs:
             combat/BUILD-COMMIT.txt
             combat/VERSION
           if-no-files-found: warn
-      - name: Compare Sniper endgame encounters (diagnostic)
-        if: ${{ github.ref_name == 'lote-51-sniper-tuning' || github.ref_name == 'integration/v0.37.1' }}
-        shell: pwsh
-        run: ./project/qa/runtime.ps1 -EndgameOnly
-      - name: Retain Sniper endgame results
-        if: ${{ always() && (github.ref_name == 'lote-51-sniper-tuning' || github.ref_name == 'integration/v0.37.1') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: endgame-balance
-          path: |
-            endgame/*.log
-            endgame/BUILD-COMMIT.txt
-            endgame/VERSION
-          if-no-files-found: warn
       - name: Verify items above ID 255 through inventory, shop, loot and saves
-        if: ${{ (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -ItemFocusOnly
       - name: Retain high item evidence
-        if: ${{ always() && ((github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: item-ids
@@ -442,15 +341,13 @@ jobs:
             item-focus/BUILD-COMMIT.txt
           if-no-files-found: warn
       - name: Verify ninth class creation and reload
-        if: ${{ ((github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-39-wildshape-motion' || github.ref_name == 'lote-40-wildshape-wheel' || github.ref_name == 'lote-41-wildshape-bear' || github.ref_name == 'fix/druid-landing-swipe' || github.ref_name == 'lote-42-druid-retro-bear' || github.ref_name == 'lote-43-druid-polish' || github.ref_name == 'lote-44-druid-complete' || github.ref_name == 'lote-45-strength-ranged' || github.ref_name == 'lote-46-item-id-expansion' || github.ref_name == 'lote-48-menu-inventory-navigation' || (github.ref_name == 'integration/v0.37.1' || github.ref_name == 'lote-51-sniper-tuning')) }}
         shell: pwsh
         run: ./project/qa/runtime.ps1 -DruidFocusOnly
       - name: Run integrated gameplay, saves, camera, text and mixer checks
-        if: ${{ !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
         shell: pwsh
         run: ./project/qa/runtime.ps1
       - name: Retain diagnostics
-        if: ${{ always() && !(github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && !(github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && !(github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') }}
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-diagnostics
@@ -463,17 +360,17 @@ jobs:
             game/LOGFILE.TXT
           if-no-files-found: warn
 
-  # Separate job: menus and inventory with virtual pads, keyboard and mouse.
+
+
   windows-navigation:
-    name: Drive menus and inventory without a mouse
+    name: Menu and inventory regression
     needs: windows-portable
-    if: ${{ (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'lote-55-bear-visual' || github.ref_name == 'lote-57-druid-ornaments' || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable')) || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE' }}
+          name: SoulFu-Kenzorn-Windows-x64-PORTABLE
           path: package
       - uses: actions/checkout@v4
         with:
@@ -486,7 +383,7 @@ jobs:
       - name: Unpack game and test driver
         shell: pwsh
         run: |
-          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run every navigation script
         shell: pwsh
@@ -504,16 +401,16 @@ jobs:
             nav/*/BUILD-COMMIT.txt
           if-no-files-found: warn
 
+
   windows-split-screen:
-    name: Split Screen for two, three and four players
+    name: Split Screen regression (2–4 players)
     needs: windows-portable
-    if: ${{ startsWith(github.ref_name, 'lote-30-fast-split-menu-') || (github.ref_name == 'main' || (github.ref_name == 'fix/death-preserve-level' || github.ref_name == 'migration/consolidated-v0.38.5')) || (github.ref_name == 'integration/v0.37.9' || github.ref_name == 'integration/v0.38.1-stable') || github.event_name == 'pull_request' || github.ref_name == 'lote-48-menu-inventory-navigation' || github.ref_name == 'integration/v0.37.1' }}
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'lote-30-fast-')) && 'SMOKE-ONLY-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-targeted-classes') && 'QA-CLASS-FOCUS-Windows-x64' || (github.event_name == 'push' && github.ref_name == 'lote-30-gnome-candidate') && 'QA-GNOME-0.30.0-Windows-x64' || 'SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE' }}
+          name: SoulFu-Kenzorn-Windows-x64-PORTABLE
           path: package
       - uses: actions/checkout@v4
         with:
@@ -526,18 +423,13 @@ jobs:
       - name: Unpack game and test driver
         shell: pwsh
         run: |
-          Expand-Archive package/SoulFu-Kenzorn-v0.38.5-CONSOLIDATED-Windows-x64-PORTABLE.zip -DestinationPath game
+          Expand-Archive (Get-ChildItem package/*.zip).FullName -DestinationPath game
           Copy-Item tools/probe.exe, tools/qa-items.sdf game
       - name: Run the Split Screen scripts and compare the simulations
         shell: pwsh
-        run: |
-          if ($env:GITHUB_REF_NAME -like 'lote-30-fast-split-menu-*') {
-            ./project/qa/navigation.ps1 -Only split-return-menu*
-          } else {
-            ./project/qa/navigation.ps1 -Only split-* -Except split-bench*
-          }
+        run: ./project/qa/navigation.ps1 -Only split-* -Except split-bench*
       - name: Measure frame times, one game at a time
-        if: ${{ !cancelled() && !startsWith(github.ref_name, 'lote-30-fast-split-menu-') }}
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           ./project/qa/navigation.ps1 -Only split-bench* -Together 1
@@ -556,3 +448,4 @@ jobs:
             nav/*/bench.log
             nav/*/BUILD-COMMIT.txt
           if-no-files-found: warn
+
