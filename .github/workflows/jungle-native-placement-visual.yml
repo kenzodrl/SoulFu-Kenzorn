@@ -1,8 +1,7 @@
-name: Jungle native object placement visual proof
+name: Final jungle themed traps and grounded native props
 on:
   push:
-    branches: ['preview/jungle-native-placement']
-    paths: ['datadir/**', 'source/**', 'tools/asset-pipeline/**', 'qa/town/render-jungle-native-placement.py', 'qa/town/jungle-placement-author.mjs', 'qa/town/jungle-placement-plan.json']
+    branches: ['preview/jungle-themed-placement-final']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 6
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -31,7 +30,17 @@ jobs:
         run: |
           PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-native-placement.py ../jungle-placement-build/source-tree/datafile.sdf
           PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../jungle-placement-build/source-tree/datafile.sdf
-      - name: Native object and chest visuals
+      - name: Native hazard behavior regression (exact original focused fixture)
+        if: matrix.batch == 'varied-a'
+        run: |
+          PYTHONPATH=tools/asset-pipeline python - <<'PY'
+          from pathlib import Path
+          from sfpipe import native
+          root=Path('../jungle-placement-build/source-tree').resolve();out=Path('jungle-props-results/native-trap-events.txt').resolve();out.parent.mkdir(exist_ok=True)
+          native.run(root/'sfpreview',root/'datafile.sdf',['room JUNGLE00 WALLSET0 0 0 17 4 1 3 all',f'foresttraptest {out}'])
+          print(out.read_text())
+          PY
+      - name: Native settled object and themed trap visuals
         env:
           BATCH: ${{ matrix.batch }}
         run: |
@@ -40,9 +49,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: jungle-props-${{ matrix.batch }}
+          name: jungle-themed-final-${{ matrix.batch }}
           path: |
             jungle-props-results/**/*.png
             jungle-props-results/**/*.state
             jungle-props-results/**/*.json
+            jungle-props-results/**/*.txt
           retention-days: 30

@@ -1,6 +1,7 @@
 """Native visual-only proof of placed forest containers; no campaign/release."""
 from pathlib import Path
 import math,json,os,sys,statistics
+import numpy as np
 from sfpipe import native,room_preview,sdf
 root=Path(sys.argv[1]).resolve();root.mkdir(parents=True,exist_ok=True)
 batch=sys.argv[2];source=sdf.open_source(Path(sys.argv[3]));program=os.environ["SFPIPE_PREVIEW"]
@@ -41,11 +42,14 @@ for s in M["rooms"]:
     for actor in s["actors"]:
         assert any(c["name"]==actor[0] and math.dist(c["pos"][:2],actor[1:3])<.20 and abs(c["pos"][2]-actor[3])<1.1 for c in chars),(stem,actor)
     assert "PTRAP" not in particles,(stem,"classic trap unexpectedly spawned")
-    assert not any(c["name"]=="CELTRAP.RUN" for c in chars),(stem,"reservations must remain unspawned")
+    themed=[o for o in props if o["kind"]=="themed-trap"]
+    assert len([c for c in observed if c["name"]=="CELTRAP.RUN"])==len(themed),stem
+    for o in themed:
+        c=match(o,chars);assert c and c["subtype"]==((o["detail"]&15)-4)*64,(stem,o,c)
     # Each real native rendered view is from a camera over the actual room.
     def parse(text):return tuple(float(v)for v in text.split(","))
     overview=parse(s["overview"])
-    orders=[room_order(picked),f"state {p}.state","tick 18","eye "+" ".join(map(str,overview)),f"view {p}-overview"]
+    orders=[room_order(picked),f"state {p}.state",f"heights {p}.map","tick 96",f"state {p}-settled.state","eye "+" ".join(map(str,overview)),f"view {p}-overview"]
     visible=[o for o in props if match(o,chars)]
     def close(label,o):
         x,y,z=o["pos"];vx=-x;vy=-y;L=math.hypot(vx,vy) or 1
@@ -56,6 +60,8 @@ for s in M["rooms"]:
         special=[o for o in visible if o["kind"]=="special"]
         common=[o for o in visible if o["kind"]=="chest"]
         crates=[o for o in visible if o["kind"]=="breakable"]
+        traps=[o for o in visible if o["kind"]=="themed-trap"]
+        if traps:close("trapidle",traps[0])
         if common:close("common",common[0])
         if special:close("special",special[0])
         if crates:
@@ -64,9 +70,35 @@ for s in M["rooms"]:
             close("containers",max(crates,key=cluster))
         if stem in ("JUNGLE01","JUNGLE03","JUNGLE10","JUNGBOS0","JUNGBOS1") and len(common)>2:close("treasure",common[-1])
     native.run(program,source.path,orders,(1024,768))
+    # Measure actual native floor contact after normal physics. A small native
+    # model-origin lift exists in original as well; require actor-ground gap <= .23
+    # for static containers, not fake Z offsets or altered collision code.
+    hm=np.fromfile(p.with_suffix(".map"),'<i2').reshape(1024,1024);p.with_suffix(".map").unlink()
+    def floor(x,y):return float(hm[int((y+.125)*4+512)&1023,int((x+.125)*4+512)&1023])*.00244140625
+    sc,_=read_state(Path(f"{p}-settled.state"));support=[]
+    for o in props:
+        initial=match(o,chars)
+        if not initial:continue
+        settled=next((c for c in sc if c["number"]==initial["number"] and c["name"]==initial["name"]),None)
+        if not settled:continue
+        xy=settled["pos"];gap=xy[2]-floor(*xy[:2]);move=math.dist(xy[:2],initial["pos"][:2])
+        support.append(dict(name=o["name"],gap=gap,movement=move,pos=xy))
+        if move<.3:assert gap<.235,(stem,o,gap,"stationary prop left its native floor")
+    print(stem,"settled native support max stationary gap",max([q["gap"]for q in support if q["movement"]<.3]or[0]),flush=True)
+    # Three actual placed actors show their original native idle/warn/active
+    # states, using preview-only calls to the exact original script refresh.
+    if stem in ("JUNGLE01","JUNGLE03","JUNGLE04") and themed:
+        o=themed[0];x,y,z=o["pos"];dest=folder/(stem+"-trap");L=math.hypot(x,y)or 1;ux,uy=-x/L,-y/L
+        view=(x+ux*10-uy*3,y+uy*10+ux*3,z+11.2,x,y,z+1.1)
+        eye="eye "+" ".join(f"{c:.3f}"for c in view)
+        steps=[room_order(picked),eye,f"view {dest}-idle",f"state {dest}-idle.state",f"foresttrapscene {x} {y} 1",eye,f"view {dest}-warning",f"state {dest}-warning.state",f"foresttrapscene {x} {y} 2",eye,f"view {dest}-active",f"state {dest}-active.state",room_order(picked),f"state {dest}-reload.state"]
+        native.run(program,source.path,steps,(1024,768))
+        for phase,state in (("idle",0),("warning",1),("active",2),("reload",0)):
+            c=match(o,read_state(Path(f"{dest}-{phase}.state"))[0])
+            assert c and c["subtype"]&3==state,(stem,phase,c)
     for path in list(folder.glob("*.raw")):
         im=native.picture(path.with_suffix("")).convert("RGB");im.save(path.with_suffix(".png"))
     # Seed probes other than the chosen seed are temporary, not deliverables.
     for p0 in folder.glob("seed*.state"):p0.unlink()
-    (folder/"proof.json").write_text(json.dumps(dict(stem=stem,seed=picked,guaranteed=sum((o["detail"]&240)==240 for o in props),authored=len(props),actual=len(observed),actual_names=[o["name"] for o in observed],reserved_themed_traps=s.get("reserved_traps",[])),indent=2))
-    print(stem,"seed",picked,"actual native props",len(observed),"authored",len(props),"reserved themed traps",len(s.get("reserved_traps",[])),flush=True)
+    (folder/"proof.json").write_text(json.dumps(dict(stem=stem,seed=picked,guaranteed=sum((o["detail"]&240)==240 for o in props),authored=len(props),actual=len(observed),actual_names=[o["name"] for o in observed],themed_traps=s.get("themed_traps",[]),settled_support=support),indent=2))
+    print(stem,"seed",picked,"actual native props",len(observed),"authored",len(props),"actual themed traps",len(themed),flush=True)
