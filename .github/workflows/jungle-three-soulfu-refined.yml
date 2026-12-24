@@ -42,6 +42,9 @@ jobs:
           git show "$old:datadir/JGDRAGT.JPG" > datadir/JGDFLT0.JPG
           git show "$old:datadir/JGTATU.DDD" > datadir/JGTATOLD.DDD
           git show "$old:datadir/JGTATUT.JPG" > datadir/JGTATU0.JPG
+          # Native build stages versioned/indexed paths only; these six
+          # comparison-only aliases exist in the disposable CI worktree.
+          git add -f datadir/JGMONOLD.DDD datadir/JGMONT0.JPG datadir/JGDFLOLD.DDD datadir/JGDFLT0.JPG datadir/JGTATOLD.DDD datadir/JGTATU0.JPG
       - name: Build native scene renderer only
         run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
       - name: Render comparison to the original SoulFu mobs
