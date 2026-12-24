@@ -1,6 +1,7 @@
 import math,random,copy
 from jungle_tree_species import paint_tree
 from jungle_architecture_cleanup import clean_architecture
+from jungle_organic_ground import organic_ground
 import numpy as np
 import copy,math
 import numpy as np
@@ -141,6 +142,7 @@ def create_jungle(r,srf):
             h=ground(x if a is None else x+rad*math.cos(a),y if a is None else y+rad*math.sin(a))
             if h is None or h[1] not in ((0,17) if allow_sand else (0,)) or h[0]<-.5:return False
         return True
+    organic=organic_ground(B,(0,1,2,17,18),{0:3.5,1:3.5,2:5.3,17:3.5,18:3.5},{1},{2},{5},{18})
     water=r.water['level']
     for j in range(5,9):
       for i in range(NX):
@@ -736,6 +738,7 @@ def create_jungle(r,srf):
     cleanup=clean_architecture(B,[22,6,2,3,4,7,25,26,27,29])
     r=B.finish()
     r._cleanup=cleanup
+    r._organic=organic
     for i,t in enumerate(r.tris):
         if not len(t):r.names[i]=b'\0'*8;r.flags[i]=0
     r._species_counts=species_counts

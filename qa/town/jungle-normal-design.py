@@ -1,6 +1,7 @@
 import math,random,copy
 from jungle_tree_species import paint_tree
 from jungle_architecture_cleanup import clean_architecture
+from jungle_organic_ground import organic_ground
 import numpy as np
 import copy,math
 import numpy as np
@@ -201,6 +202,7 @@ def encounter(template,srf,k):
     def clear(x,y,rad,slots=(7,)):
         if not all((p:=ground(x+rad*math.cos(i*math.tau/16),y+rad*math.sin(i*math.tau/16))) is not None and p[1] in slots and p[0]>-.45 for i in range(16)):return False
         p=ground(x,y);return p is not None and p[1] in slots and p[0]>-.45
+    organic=organic_ground(B,(6,7,8,9,19,20),{6:11.5,7:3.8,8:3.8,9:4.4,19:3.8,20:3.8},{8},{9},{6},{20})
     # Physically cut the original quantized terrain beneath the complete mountain stair footprint.
     # This is a mesh partition, not a decal or a floor overlaid on an intersecting slope.
     stair_cut=None
@@ -738,6 +740,7 @@ def encounter(template,srf,k):
     cleanup=clean_architecture(B,[10,27,9,29,26,4,6])
     r=B.finish()
     r._cleanup=cleanup
+    r._organic=organic
     for s,t in enumerate(r.tris):
         if not len(t) and s>6:r.names[s]=b'\0'*8;r.flags[s]=0
     r._species_counts=species_counts
