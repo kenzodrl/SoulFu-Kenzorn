@@ -147,7 +147,7 @@ KZMenu()
   KZSKIN.Caption(u,4.0,133.0,10.0,"Kenzorn Lead: Kenzo Luckmann")
   KZSKIN.Caption(u,4.0,148.0,10.0,"Original SoulFu: Aaron Bishop")
   KZSKIN.Caption(u,4.0,172.0,9.4,"Original Game Copyright 2007")
-  KZSKIN.Caption(u,4.0,205.0,10.3,"SoulFu: Kenzorn v0.38.5")
+  KZSKIN.Caption(u,4.0,205.0,10.3,"SoulFu: Kenzorn v0.38.6")
   KZSKIN.Caption(u,4.0,233.0,9.4,"A Community Edition of SoulFu")
   if(SystemGet(SYS_UINAV, UI_TAKE, ACT_DOWN))
     kzfocus++
