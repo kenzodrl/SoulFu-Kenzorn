@@ -332,7 +332,7 @@ def make_city(room,srf):
                 B.quad(roofslot,[A,B0,C,D],scale=(.76,1.35))
                 B.beam(11,D,C,.18,n=4);B.beam(11,A,B0,.16,n=4)
                 for yy in (ys[0]+.02,ys[1]-.02):
-                    P=[F(xx,yy,eave-.47),F(xx2,yy,eave-.47),F(xx2,yy,zz),F(xx,yy,zz)]
+                    P=[F(xx,yy,eave-.47),F(xx2,yy,eave-.47),F(xx2,yy,zz2),F(xx,yy,zz)]
                     B.quad(9,P,double=True)
                 # Timber detail on the two gables, independent of roof plates.
                 for yy in (ys[0]-.04,ys[1]+.04):
@@ -342,6 +342,19 @@ def make_city(room,srf):
             B.beam(11,F(0,ys[0]-.16,apex+.04),F(0,ys[1]+.16,apex+.04),.18,n=6)
             for yy in ys:
                 B.beam(11,F(-rx,yy,eave-.35),F(rx,yy,eave-.35),.20,n=4)
+            # Distinct functional gable details: vents and diagonal timber
+            # braces are fitted inside the same roof profile, not loose strips.
+            yf=ys[1]+.065
+            if kind==0:
+                for xw in (-1.05,1.05):window(F,xw,yf,eave+.48,.93,1.55,6)
+                for side in (-1,1):
+                    B.beam(11,F(side*2.1,yf,eave-.22),F(side*.22,yf,eave+2.28),.10,n=4)
+                B.beam(11,F(-1.15,yf,eave+2.42),F(1.15,yf,eave+2.42),.14,n=4)
+            else:
+                window(F,0,yf,eave+.52,1.70,1.85,7)
+                for side in (-1,1):
+                    B.beam(11,F(side*2.35,yf,eave-.20),F(side*.88,yf,eave+2.55),.14,n=4)
+                B.beam(11,F(-1.5,yf,eave+2.53),F(1.5,yf,eave+2.53),.17,n=4)
             if kind==2:
                 # Proud black/copper furnace vent and sturdy armoury roof.
                 B.cylinder(22,-w*.71,-d*.67,apex-4.6,apex-1.0,.40,8,2,F)
@@ -462,7 +475,7 @@ def make_city(room,srf):
     F=frame_at(0,0,-28.52,-26.55,4.9375)
     for y0 in np.arange(9.15,22.,1.5):
         y1=y0+1.5
-        for xa,xb in ((-2.15,-.1),(.1,2.15)):
+        for xa,xb in ((-2.15,0),(0,2.15)):
             P=[F(xa,y0,0),F(xb,y0,0),F(xb,y1,0),F(xa,y1,0)]
             zz,mat=sample(original,[v[:2] for v in P])
             if np.all(mat==0) and np.max(abs(zz-4.9375))<.18:
