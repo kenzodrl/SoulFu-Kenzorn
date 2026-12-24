@@ -21,8 +21,8 @@ jobs:
         run: bash setup.sh engine
       - name: Build only boss assets and load exact prior common comparison
         run: |
-          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets A
-          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-candidate B
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets B
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-candidate A
           mkdir -p boss-reference/old
           git show 71efe1347e6befd3681d5267397aafb71e03b852:datadir/JSOVJAG.DDD > boss-reference/old/JSOVJAG.DDD
           git show 71efe1347e6befd3681d5267397aafb71e03b852:datadir/JSOVJAT.PCX > boss-reference/old/JSOVJAT.PCX

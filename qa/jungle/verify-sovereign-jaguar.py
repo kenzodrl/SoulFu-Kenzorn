@@ -69,5 +69,5 @@ native.run(root/'sfpreview',archive,orders,(480,480))
 board=Image.new('RGB',(1440,1020),(57,64,70));d=ImageDraw.Draw(board)
 for i in range(2):
  for j,view in enumerate(('front','threequarter','side')):
-  im=native.picture(out/f'candidate-{i}-{view}');assert im.getchannel('A').getbbox();board.paste(im,(480*j,510*i+24),im);d.text((480*j+8,510*i+6),('A athletic' if i==0 else 'B stalking')+' | '+view,fill='white');im.save(out/f'candidate-{i}-{view}.png')
+  im=native.picture(out/f'candidate-{i}-{view}');assert im.getchannel('A').getbbox();board.paste(im,(480*j,510*i+24),im);d.text((480*j+8,510*i+6),('B stalking | selected' if i==0 else 'A athletic')+' | '+view,fill='white');im.save(out/f'candidate-{i}-{view}.png')
 board.save(out/'native-sovereign-silhouette-candidates.png')

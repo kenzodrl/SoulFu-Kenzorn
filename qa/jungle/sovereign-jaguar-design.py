@@ -193,9 +193,17 @@ class Creature:
 
 class Sovereign(Creature):
     def tube_uv(self,points,radii,b,rect,n=12):
-        pts=[V(p)for p in points];rings=[]
+        pts=[V(p)for p in points];rings=[];previous_u=None
         for i,p in enumerate(pts):
-            tangent=pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)];u,v=basis(tangent);rad=radii[i]
+            tangent=normal(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)])
+            # Minimal-turn transported frame: a change of bone angle must
+            # not flip the ring by 90/180 degrees (old knee self-intersection).
+            if previous_u is None:u,v=basis(tangent)
+            else:
+                u=normal(previous_u-tangent*np.dot(previous_u,tangent))
+                if np.linalg.norm(u)<.2:u,v=basis(tangent)
+                else:v=normal(np.cross(tangent,u))
+            previous_u=u;rad=radii[i]
             rings.append([p+rad*(math.cos(TAU*j/n)*u+math.sin(TAU*j/n)*v)for j in range(n)])
         x,y,w,h=rect
         def uv(j,i):return ((x+w*j/n)/256,(y+h*i/(len(rings)-1))/256)
@@ -303,6 +311,13 @@ class Sovereign(Creature):
         for y in range(0,48,8):g.rectangle((156,y,255,y+2),fill=(44,31,23))
         g.rectangle((156,37,255,47),fill=(35,27,25))
         P.paste(alt,(0,128))
+        # Fine tapered brushwork along the short mane shell, broad dark coat
+        # and warm brush highlights, not a rigid single brown band.
+        fur=Image.new("RGB",(256,16),(119,77,37));g=ImageDraw.Draw(fur)
+        for i in range(37):
+            x=(i*19)%256;g.polygon([(x,1),(x+3,6),(x+7,15),(x+4,11),(x-1,5)],fill=(80,53,30))
+            if i%3==0:g.line([(x+3,1),(x+5,7),(x+8,13)],fill=(151,104,49),width=1)
+        P.paste(fur,(0,240))
         rgb=np.array(P)
         for i,c in enumerate(self.palette):
             for shade,f in enumerate((.85,1.,1.12)):
@@ -428,7 +443,7 @@ def sovereign(variant='A'):
             k=(j+1)%n;up=math.cos(TAU*(j+.5)/n)
             col=7 if up>.12 else (8 if up>-.40 else 1)
             if i==0 and j%5==1:col=12
-            C.face([M[i][j],M[i][k],M[i+1][k],M[i+1][j]],col,r,(0,-2.5,2.73))
+            C.face_uv([M[i][j],M[i][k],M[i+1][k],M[i+1][j]],[(j/n,(241+i/(len(M)-1)*13)/256),((j+1)/n,(241+i/(len(M)-1)*13)/256),((j+1)/n,(241+(i+1)/(len(M)-1)*13)/256),(j/n,(241+(i+1)/(len(M)-1)*13)/256)],r,(0,-2.5,2.73))
     C.face(M[0],7,r,(0,-2.82,2.72));C.face(M[-1],7,r,(0,-1.80,2.67))
     # Three modest sweeping fur ridge tips along the nape, joined to shell
     # and pointed toward the shoulders rather than a crown of rigid spikes.
@@ -451,6 +466,6 @@ def sovereign(variant='A'):
 
 if __name__=="__main__":
     out=Path(__import__('sys').argv[1]);out.mkdir(parents=True,exist_ok=True)
-    variant=__import__("sys").argv[2] if len(__import__("sys").argv)>2 else "A";c=sovereign(variant);m=c.build();raw=ddd.encode(m);tex=c.texture()
+    variant=__import__("sys").argv[2] if len(__import__("sys").argv)>2 else "B";c=sovereign(variant);m=c.build();raw=ddd.encode(m);tex=c.texture()
     (out/"JSOVJAG.DDD").write_bytes(raw);(out/"JSOVJAT.PCX").write_bytes(tex)
     print(json.dumps(dict(vertices=len(m.shapes[0].verts),triangles=m.shapes[0].triangles,bones=len(m.shapes[0].bone_ids),frames=len(m.frames),bounds=[(m.shapes[0].verts.min(0)*m.unit).tolist(),(m.shapes[0].verts.max(0)*m.unit).tolist()],sha=hashlib.sha256(raw).hexdigest(),texture=hashlib.sha256(tex).hexdigest())))
