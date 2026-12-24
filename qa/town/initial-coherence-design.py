@@ -65,7 +65,7 @@ def polish(room,srf):
         backpts=[P(-w/2,-h/2,-depth),P(w/2,-h/2,-depth),P(w/2,h/2,-depth),P(-w/2,h/2,-depth)]
         u0=(256*(k%2)+4)/512.;u1=(256*(k%2)+251)/512.
         v0=(128*(k//2)+26)/512.;v1=(128*(k//2)+101)/512.
-        B.quad(6,frontpts,[(u0,v1),(u1,v1),(u1,v0),(u0,v0)],double=True)
+        B.quad(6,frontpts,[(u1,v1),(u0,v1),(u0,v0),(u1,v0)],double=True)
         # Shallow physical wooden plaque edge, attached to actual lintel.
         uv=[(.016,.016),(.234,.016),(.234,.234),(.016,.234)]
         for i in range(4):
@@ -89,9 +89,9 @@ def polish(room,srf):
                 p=[(xs[i],ys[j],z[j,i]),(xs[i+1],ys[j],z[j,i+1]),
                    (xs[i+1],ys[j+1],z[j+1,i+1]),(xs[i],ys[j+1],z[j+1,i])]
                 # Existing SoulFu paving repeats every 12 native feet.
-                uv=[(v/12.,-u/12.) if heading=="north" else (u/12.,v/12.) for u,v,w in p]
+                uv=[(v/12.+3.5733,-u/12.-.6667) if heading=="general" else ((v/12.,-u/12.) if heading=="north" else (u/12.,v/12.)) for u,v,w in p]
                 B.quad(13,p,uv)
-    path(-10.65,-49.73,-5.35,-41.63,2,6,"north")
+    path(-10.65,-49.73,-5.35,-40.0,2,7,"general")
     path(27.35,-34.50,32.65,-25.80,2,6,"north")
     path(-54.5,-17.90,-34.20,-14.10,10,2,"east")
     # Match the existing stone vault approaches, not grassy strips
@@ -114,6 +114,16 @@ def polish(room,srf):
                 uv=[(v/12.,u/12.) for u,v in [(side*w0,y0),(side*e0,y0),(side*e1,y1),(side*w1,y1)]]
                 if side>0:p=p[::-1];uv=uv[::-1]
                 B.quad(13,p,uv)
+        if gate==7:
+            # Conceal the small leftover grass slit inside the castle
+            # vault with a low non-colliding native stone side plinth.
+            for side in (-1,1):
+                x=side*6.45
+                B.quad(25,[G(x,-4.55,.15),G(x,4.70,.15),G(x,4.70,1.98),G(x,-4.55,1.98)],
+                       [(0,0),(1.15,0),(1.15,.26),(0,.26)],double=True)
+                l,r=sorted((side*5.82,side*7.08))
+                B.quad(25,[G(l,4.70,.15),G(r,4.70,.15),G(r,4.70,1.98),G(l,4.70,1.98)],
+                       [(0,0),(.17,0),(.17,.26),(0,.26)],double=True)
         if gate==3:
             # The existing decorative arena portcullis at outward 7.8
             # has visible sky slits beside its jambs. Fill only sides
