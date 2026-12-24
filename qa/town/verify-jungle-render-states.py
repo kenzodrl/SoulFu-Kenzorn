@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 p=Path(sys.argv[1])
-expected_z=[[3.14453125,4.02734375,1.83984375,5.57421875,2.29296875],[-0.18359375,0.17578125,0.359375,6.14453125,9.24609375],[0.90234375,1.25,2.2890625,0.265625],[-0.0625,0.4375,0.34765625,5.4453125,0.3515625]]
+expected_z=[[3.14453125,4.02734375,1.83984375,5.57421875,2.29296875],[-0.18359375,0.17578125,0.30859375,6.14453125,9.24609375],[0.90234375,1.25,2.2890625,0.265625],[-0.0625,0.4375,0.34765625,5.4453125,0.3515625]]
 for label,stem,monsters,doors in [('canopy','JUNGLE00',5,3),('terraces','JUNGLE01',5,3),('river','JUNGLE02',4,2),('temple','JUNGLE03',5,3)]:
  lines=(p/label/(stem+'-game.state')).read_text().splitlines()
  assert 'skybox 2' in lines,(stem,'native skybox selector')

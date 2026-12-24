@@ -496,7 +496,7 @@ def encounter(template,srf,k):
         for i in range(55):
             x=rng.uniform(-30,30);y=rng.uniform(-27,27)
             if not (1<x<25 and 6<y<24):fern(x,y,1.0+rng.random()*.35,350+i)
-        enemies=[("CTRANCH",(-8,-9),11),("CSNAKE",(9,-12),72),("CGRUBBUG",(-7,8),13),("CTRANCH",(7,11,6.1),73),("CBAT",(19,19,9.2),16)]
+        enemies=[("CTRANCH",(-8,-9),11),("CSNAKE",(9,-12),72),("CGRUBBUG",(-4,5),13),("CTRANCH",(7,11,6.1),73),("CBAT",(19,19,9.2),16)]
         way=[(-9,-28),(-9,-12),(0,0),(8,6),(11,13),(15,24),(15,29),(-13,4),(-30,4)]
     elif k==2:
         # Sinuous river with genuine native water. Dry shore combat pads, safe continuous stone crossing and secondary stepping stones.
