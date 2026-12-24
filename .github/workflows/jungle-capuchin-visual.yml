@@ -1,0 +1,40 @@
+name: Jungle capuchin model visual preview
+on:
+  push:
+    branches: ['preview/jungle-capuchin-concept']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render capuchin monkey from actual SoulFu engine
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../jungle-build/source-tree/sfpreview)"
+          source=../jungle-build/source-tree/datafile.sdf
+          mkdir -p jungle-results
+          python tools/asset-pipeline/sfassets.py preview JGMONKEY jungle-results --source "$source" --size 768 --texture JGMONKT --texture JGMONKT > jungle-results/JGMONKEY.json
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/jungle-species-scale.py "$SFPIPE_PREVIEW" "$source" jungle-results
+      - name: Archive native designs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-capuchin-native
+          path: |
+            jungle-results/*.png
+            jungle-results/*.json
+          retention-days: 30
