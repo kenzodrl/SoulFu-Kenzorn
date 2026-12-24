@@ -6,7 +6,7 @@ data = Path(sys.argv[1])
 version = Path(__file__).with_name('VERSION').read_text().strip()
 src = {p.stem for p in data.glob('*.SRC')}
 run = {p.stem for p in data.glob('*.RUN') if p.stat().st_size}
-assert src == run and len(run) == 291, (len(src), len(run), src ^ run)
+assert src == run and len(run) == 292, (len(src), len(run), src ^ run)
 assert {'KZBAG','KZPRIEST','KZPRITES','KZPBOLT','KZPSANC','KZPGLOW','KZTAME','KZDRUID','KZDWEB','KZDFIRE','KZDAIR','KZDBEARF','KZDSHIFT'} <= run
 assert {'=KPBOLT.PCX','=KPSANC.PCX','=KPWARD.PCX','=KPCLNS.PCX','=KPBLES.PCX','=KPCONS.PCX','=KPLOCK.PCX','=KPFRAME.PCX','=KPFOCUS.PCX','=KPWGLO.PCX','=KPBGLO.PCX'} <= {p.name for p in data.glob('*.PCX')}
 assert len(list(data.glob('*.SRF'))) == 146
@@ -19,7 +19,7 @@ for name, token in [('WMAIN', 'SoulFu: Kenzorn v' + version), ('WSAVE', 'Overwri
                     ('WCONTROL', 'R-Stick'), ('WCONTROL', 'DPadL'),
                     ('WSCREEN', 'FILE:KZINTRO.RUN'), ('WLOADER', 'KZSKIN.PANEL')]:
     assert token.encode() in (data / (name + '.RUN')).read_bytes(), (name, token)
-print(f'Kenzorn {version}: 291 script pairs, 43 Kenzorn JPGs, 146 rooms, 325 models')
+print(f'Kenzorn {version}: 292 script pairs, 43 Kenzorn JPGs, 146 rooms, 325 models')
 assert (data/'CONFIG.DAT').read_bytes()[279]==1
 assert b'AutoAim(1.5, 0.15, self.spin' in (data/'IGONNE.SRC').read_bytes()
 assert b'if((device>>8) != i)' in (data/'WCONTROL.SRC').read_bytes()
@@ -155,3 +155,8 @@ print('PASS exact refined town and compiled resident scripts')
 
 for name, sha in [('KZSMBONE.DDD','493b276679ba3d46dc18c28db43c0b594f1e69059f60fc37dc52b96d60d0c49c'),('KZRDBONE.DDD','86502120953932a6c9a361b6282e8478e84d73b972d27d2417b82820297fe806'),('KZBOOKPR.DDD','6fd0041dbf03a54ee378b6192bcd78a0d2a352cc8e1cef9e5ec9ef8e99e5cd47')]:
     assert hashlib.sha256((data/name).read_bytes()).hexdigest()==sha, name
+
+# Native Gnome city revision and room-local inventor artwork.
+assert hashlib.sha256((data/'CAVESTN0.SRF').read_bytes()).hexdigest()=='7d26f4c884dd5a62d83f18fa18cc2f8800d9be3b3c482a42cf48ced1c903caf9'
+assert hashlib.sha256((data/'GNTOOLS.JPG').read_bytes()).hexdigest()=='9f7893d2a98bbbf6d8c6ab444f1a71f7520cb2a39b645996cf2f20d3afabbb8f'
+assert 'CGNWORK' in src and 'CGNWORK' in run
