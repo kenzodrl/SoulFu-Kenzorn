@@ -1,0 +1,50 @@
+name: Capuchin native attack and lateral fall polish
+on:
+  push:
+    branches: ['preview/jungle-capuchin-attack-fall-polish']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce targeted actions, verify all other native frames and mesh
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/capuchin-old jungle-results
+          git show 2a9c5e5b417d72790f9f6765c6d439ccd3db8a58:datadir/JGMONKEY.DDD > /tmp/capuchin-old/JGMONKEY.DDD
+          git show c20ddf31fdd7e2787a9e66b31fec49b10c15379f:datadir/JGMONKEY.DDD > /tmp/capuchin-old/JGMONOLD.DDD
+          cp datadir/PORCANIM.DDD datadir/JGMONKT.JPG /tmp/capuchin-old/
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/capuchin-native-attack-polish.py --data /tmp/capuchin-old --out /tmp/attack-regenerated
+          cmp /tmp/attack-regenerated/JGMONKEY.DDD datadir/JGMONKEY.DDD
+          cp /tmp/attack-regenerated/attack-polish-report.json jungle-results/
+          cp /tmp/capuchin-old/JGMONKEY.DDD datadir/JGMONOLD.DDD
+          git add -f datadir/JGMONOLD.DDD
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Render before and after attacks and side fall
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/capuchin-attack-polish-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native motion proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-capuchin-attack-fall-polish
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30
