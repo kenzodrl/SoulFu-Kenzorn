@@ -271,34 +271,37 @@ class Sovereign(Creature):
         col=col*(1-lower[:,:,None])+V((210,175,119))[None,None,:]*lower[:,:,None]
         face=Image.fromarray(np.clip(col,0,255).astype(np.uint8));g=ImageDraw.Draw(face)
         dark=(20,17,16);char=(48,34,25);cream=(244,215,156);yellow=(255,195,51)
-        # Dark eyebrow masks descend toward the nose; clean optic line.
+        # Eyes painted on the sculpted brow, narrow but unmistakably feline;
+        # no thick mask from eye to chin. Separate spot clusters, amber pupils,
+        # creamy pads and dark mouth follow the short real muzzle.
         for side in (-1,1):
             def xy(p):return [(56+side*x,y)for x,y in p]
-            g.polygon(xy([(8,41),(18,34),(38,32),(50,43),(43,53),(30,51),(14,54)]),fill=char)
-            g.polygon(xy([(12,45),(22,39),(37,40),(44,45),(33,51),(20,51)]),fill=dark)
-            g.polygon(xy([(16,45),(25,42),(37,43),(40,45),(32,48),(23,49)]),fill=yellow)
-            g.ellipse((56+side*29-3.5,41,56+side*29+3.5,49),fill=(27,24,21))
-            g.ellipse((56+side*28-1.5,42,56+side*28+1.5,44),fill=(255,239,179))
-            # Strong tear stripe from corner and cheek spots characteristic of jaguar.
-            g.polygon(xy([(10,47),(15,50),(13,62),(8,72),(4,70),(7,60)]),fill=dark)
-            g.polygon(xy([(40,57),(49,52),(50,65),(44,75),(36,81),(30,77),(40,69)]),fill=char)
-            g.polygon(xy([(9,71),(20,67),(33,71),(39,79),(34,89),(22,92),(13,86)]),fill=cream)
-            for i in range(3):
-                x=56+side*(12+i*6);y=85+(i%2)*3
-                g.ellipse((x-1.8,y-1.8,x+1.8,y+1.8),fill=dark)
-            for x,y,r in [(24,17,4),(43,21,4),(43,88,3),(38,10,3)]:
+            # Golden upper lids with a strongly defined black slanted rim.
+            g.polygon(xy([(11,42),(20,36),(35,35),(44,41),(38,51),(24,52),(15,48)]),fill=char)
+            g.polygon(xy([(13,44),(24,39),(38,40),(43,43),(37,49),(24,50),(15,47)]),fill=dark)
+            g.polygon(xy([(17,44),(25,41),(36,42),(39,44),(33,47),(25,48)]),fill=yellow)
+            g.ellipse((56+side*29-3.3,40,56+side*29+3.3,49),fill=(25,22,19))
+            g.ellipse((56+side*28-1.3,42,56+side*28+1.3,44),fill=(255,239,179))
+            # Short tear-duct mark and small dots, not cheetah-like black stripes.
+            g.polygon(xy([(11,48),(17,49),(15,56),(10,59),(8,55)]),fill=dark)
+            for x,y,r in [(23,17,3.7),(37,20,4),(49,29,3.4),(48,57,3.4),(43,64,4),
+                          (37,72,3),(15,28,2.5),(47,82,3.3),(33,11,3.1)]:
                 xx=56+side*x;g.ellipse((xx-r,y-r,xx+r,y+r),fill=char)
-        g.polygon([(40,72),(48,68),(64,68),(72,72),(67,82),(56,87),(45,82)],fill=dark)
-        g.polygon([(45,73),(50,70),(63,71),(68,74),(62,78),(50,78)],fill=(78,58,42))
-        g.line([(56,84),(56,92)],fill=dark,width=3)
-        g.line([(24,95),(37,96),(49,94),(56,92),(63,94),(75,96),(88,95)],fill=dark,width=3)
-        # A slight visible ivory lip, painted, not a detached artificial grin.
-        g.line([(41,101),(55,103),(70,101)],fill=(124,91,62),width=2)
-        # Old healed brow scar, an unmistakable asymmetry without gore.
-        g.polygon([(77,18),(82,16),(79,31),(73,40),(70,39),(76,29)],fill=(85,52,35))
-        g.line([(80,19),(77,30),(72,38)],fill=(224,159,91),width=1)
-        # Two tiny ivory fang tips, painted onto the sculpted lip, not separate models.
-        g.polygon([(35,96),(42,96),(39,103)],fill=cream);g.polygon([(70,96),(77,96),(73,103)],fill=cream)
+            # White muzzle pads are painted on broad actual projecting cheeks.
+            g.polygon(xy([(4,76),(13,68),(27,70),(39,81),(36,92),(23,96),(10,92),(5,86)]),fill=cream)
+            for i in range(4):
+                x=56+side*(11+i*6);y=84+(i%2)*4
+                g.ellipse((x-1.6,y-1.6,x+1.6,y+1.6),fill=dark)
+        # The foremost rings are already dark nose geometry; only the little
+        # central philtrum and short mouth seam remain painted on the skin.
+        g.polygon([(49,77),(56,73),(63,77),(61,84),(56,86),(51,84)],fill=dark)
+        g.line([(56,84),(56,95)],fill=dark,width=3)
+        g.line([(24,94),(39,97),(48,95),(56,94),(64,95),(73,97),(88,94)],fill=dark,width=3)
+        g.line([(42,103),(56,105),(70,103)],fill=(139,102,62),width=2)
+        # Fine scar on only one brow, and two very small painted ivory tips.
+        g.polygon([(77,19),(81,18),(78,30),(73,37),(71,36),(76,28)],fill=(99,66,38))
+        g.line([(80,20),(77,30),(73,36)],fill=(225,154,81),width=1)
+        g.polygon([(36,96),(41,96),(39,101)],fill=cream);g.polygon([(71,96),(76,96),(73,101)],fill=cream)
         P.paste(face,(144,0))
         # Legs, paws and tail get distinct painted bands/spot map; lower
         # swatches remain available for solid nose, ears, claws.
@@ -328,7 +331,7 @@ class Sovereign(Creature):
         im=Image.fromarray(rgb).quantize(colors=256,method=Image.Quantize.MEDIANCUT)
         out=io.BytesIO();im.save(out,"PCX");return out.getvalue()
 
-def sovereign(variant='A'):
+def sovereign(variant='B',headstyle='A'):
     C=Sovereign("JSOVJAG",[(176,119,50),(71,49,32),(206,169,103),(225,199,149),
           (39,30,27),(231,184,79),(237,218,166),(129,85,41),(93,67,39),
           (233,215,173),(36,27,25),(111,77,44),(148,93,41),(211,177,121),
@@ -348,48 +351,60 @@ def sovereign(variant='A'):
         for j in range(N):
             k=(j+1)%N;u0=(2+j/N*140)/256;u1=(2+(j+1)/N*140)/256
             C.face_uv([rows[i][j],rows[i][k],rows[i+1][k],rows[i+1][j]],[(u0,v0),(u1,v0),(u1,v1),(u0,v1)],r,ce)
-    # Heavy, integrated feline skull, small ears, flat broad cheeks. A
-    # forward face grid forms a genuine muzzle rather than painted sphere.
+    # A true feline skull lofted in sagittal cross sections. The rounded
+    # forehead, brow/cheekbones, paired muzzle pads and lower jaw are one
+    # coherent skin; eyes and expression are painted on the actual surface.
     head=C.bone("head",(0,-2.35,2.72),(0,-3.58,2.68),0,(0,0,1),.035)
-    # z levels, width, center y, frontal extrusion
-    lev=[(2.10,.20,-3.02,.25),(2.23,.44,-3.03,.57),(2.40,.74,-2.99,.82),
-         (2.60,.91,-2.94,.96),(2.78,.96,-2.94,.85),(2.99,.92,-2.87,.71),
-         (3.18,.85,-2.82,.56),(3.34,.65,-2.75,.43),(3.49,.28,-2.71,.28)]
+    # Profile A: heavy broad jaguar muzzle, short forward projection.
+    # Profile B: more raised brow, subtly fuller jaw and shorter nose.
+    hp=[(-2.42,2.73,.68,.62),(-2.64,2.80,.95,.79),(-2.91,2.81,1.08,.82),
+        (-3.15,2.77,1.12,.76),(-3.35,2.68,.99,.64),(-3.51,2.59,.81,.48),
+        (-3.65,2.58,.61,.36),(-3.74,2.66,.31,.23),(-3.81,2.67,.24,.15)]
+    if headstyle=='B':
+        hp=[(-2.42,2.73,.68,.62),(-2.64,2.84,.98,.82),(-2.91,2.84,1.12,.84),
+            (-3.13,2.79,1.15,.78),(-3.31,2.69,1.05,.67),(-3.46,2.60,.87,.49),
+            (-3.59,2.57,.65,.38),(-3.66,2.66,.33,.23),(-3.72,2.67,.25,.15)]
     R=24;H=[]
-    for z,w,y,dep in lev:
+    for i,(y,z,w,h) in enumerate(hp):
         ring=[]
         for j in range(R):
-            theta=TAU*j/R
-            x=w*math.sin(theta)
-            # flatter front plane, rounded back; muzzle naturally pushes forward
-            f=math.cos(theta)
-            y1=y-dep*(f**.65 if f>=0 else -abs(f)*.8)
-            if f>0:
-                y1-=.105*math.exp(-((abs(x)-.47)/.32)**2-((z-2.58)/.24)**2)*f
-                y1-=.085*math.exp(-((abs(x)-.59)/.24)**2-((z-3.08)/.18)**2)*f
-            ring.append(V((x,y1,z)))
+            t=TAU*j/R;side=math.sin(t);up=math.cos(t);x=w*side
+            # Jaguar is a wide, heavily muscled cat, with distinct whisker
+            # pads; upper cheeks/forehead sloping down into a short muzzle.
+            if i in (3,4,5,6) and up<.40:
+                swell={3:.07,4:.13,5:.16,6:.10}[i]*math.exp(-((abs(side)-.73)/.37)**2)
+                x+=math.copysign(swell,side)
+            yy=y
+            if i in (4,5,6) and -.65<up<.30:
+                yy-=.10*math.exp(-((abs(side)-.72)/.34)**2)
+            zz=z+h*up
+            if i in (4,5,6) and up<-.30:zz-=.05*(1-abs(side))
+            if i in (2,3) and up>.25:
+                zz+=.055*math.exp(-((abs(side)-.55)/.30)**2)
+            ring.append(V((x,yy,zz)))
         H.append(ring)
     def face_uv(q):
-        # exact frontal planar mapping in x and z, UV face features permanently
-        # attached to skeletal head; no eye/nose/mouth overlay geometry.
-        return ((200+q[0]/1.02*54)/256,(2+(3.50-q[2])/1.40*123)/256)
+        return ((200+q[0]/1.20*53)/256,(2+(3.69-q[2])/1.62*123)/256)
     def fur_uv(j,i):
-        return ((26+(j/R)*95)/256,(55+i/(len(lev)-1)*65)/256)
+        return ((12+(j/R)*121)/256,(30+i/(len(hp)-1)*87)/256)
+    C.face(H[0],0,head,(0,-2.55,2.75));C.face(H[-1][::-1],4,head,(0,hp[-2][0],2.66))
     for i in range(len(H)-1):
         for j in range(R):
             k=(j+1)%R;ps=[H[i][j],H[i][k],H[i+1][k],H[i+1][j]]
-            if math.cos(TAU*(j+.5)/R)>.05:
-                C.face_uv(ps,[face_uv(p)for p in ps],head,(0,-2.86,(lev[i][0]+lev[i+1][0])*.5))
+            ce=(0,(hp[i][0]+hp[i+1][0])*.5,(hp[i][1]+hp[i+1][1])*.5)
+            if i==len(H)-2:
+                C.face(ps,4,head,ce)
+            elif i==len(H)-3 and math.cos(TAU*(j+.5)/R)>.15:
+                C.face(ps,4,head,ce)
+            elif i>=2:
+                C.face_uv(ps,[face_uv(p)for p in ps],head,ce)
             else:
-                C.face_uv(ps,[fur_uv(j,i),fur_uv(j+1,i),fur_uv(j+1,i+1),fur_uv(j,i+1)],head,(0,-2.86,(lev[i][0]+lev[i+1][0])*.5))
-    C.face(H[0],3,head,(0,-2.95,2.20));C.face(H[-1],0,head,(0,-2.76,3.38))
+                C.face_uv(ps,[fur_uv(j,i),fur_uv(j+1,i),fur_uv(j+1,i+1),fur_uv(j,i+1)],head,ce)
     for k in (-1,1):
-        C.ell((k*.67,-2.75,3.43),(.27,.22,.29),8,head,12,5)
-        # Inner ear included as dark model-native depression, not detached eye.
-        C.ell((k*.68,-2.92,3.46),(.16,.045,.17),1,head,10,4)
-        # Short feline cheeks and shoulder feathered tuft integrated with body.
-        # Shoulder mass is part of the continuous torso, not a detached patch.
-        # Thick snarling limbs taper to broad heavy paws with actual claws.
+        # Modest rounded cat ears at the rear of the crown, not bear-like
+        # huge circles. Native dark inset gives each real outer rim.
+        C.ell((k*.78,-2.76,3.55),(.30,.25,.30),8,head,12,5)
+        C.ell((k*.79,-2.96,3.57),(.185,.064,.18),1,head,10,4)
         # Slightly staggered sinewy forelimbs; elbow under shoulder, wrist
         # under paw, flatter toes. No broad separated dark boot.
         dy=.15*k
@@ -425,32 +440,33 @@ def sovereign(variant='A'):
     C.tube(collar,[.056]*len(collar),14,r,7)
     C.ell((0,-2.77,1.95),(.18,.09,.17),17,r,9,5)
     C.ell((0,-2.85,1.95),(.12,.055,.12),15,r,9,4)
-    # Natural short nape and cheek ruff. Rings drape BACK toward shoulders;
-    # no alternating giant spikes or star crown. Small uneven tufts are
-    # created by shaped low-amplitude rows in the actual contiguous fur shell.
-    n=24;M=[]
-    for row,(y,rx,rz,zc) in enumerate([(-2.98,.77,.70,2.72),(-2.78,.96,.93,2.73),(-2.44,1.10,1.03,2.73),(-2.02,1.27,1.02,2.69),(-1.61,1.18,1.05,2.65)]):
+    # Broken, natural short nape fur and cheek tufts, not a cylindrical
+    # sleeve. An asymmetric partial shell tapers to the base fur; under-
+    # neck and whisker pad remain unobstructed. Top and sides alone flare.
+    n=18;M=[]
+    rr=[(-3.02,.87,.76,2.77),(-2.78,1.03,.94,2.75),(-2.47,1.05,1.02,2.73),
+        (-2.04,1.27,1.06,2.67),(-1.67,1.24,1.11,2.65),(-1.43,1.12,.95,2.65)]
+    for row,(y,rx,rz,zc) in enumerate(rr):
         ring=[]
-        for j in range(n):
-            t=TAU*j/n;up=math.cos(t);side=abs(math.sin(t))
-            strength=(.035+.075*max(0,up)+.035*side)*(1 if row in (1,2,3) else .32)
-            bump=strength*(.60*math.sin(j*2.9+row*.45)+.40*math.sin(j*1.71-row))
-            shift=.09*side*math.sin(j*2.2+row*.9)*(1 if row in (1,2,3) else 0.35)
-            ring.append(V(((rx+bump)*math.sin(t),y+shift,zc+(rz+bump)*math.cos(t))))
+        for j in range(n+1):
+            t=-1.70+3.40*j/n;up=math.cos(t);side=math.sin(t)
+            taper=math.sin(math.pi*j/n)
+            bump=(.045+.09*max(0,up))*taper*(.7*math.sin(j*2.61+row*.9)+.3*math.cos(j*1.91-row))
+            shift=(.10+.04*row)*taper*math.sin(j*1.8+row*.7)
+            if row in (0,5):bump*=.35;shift*=.35
+            # feathered tips on the nape run backward (never radially out).
+            ring.append(V(((rx+bump)*side,y+shift,zc+(rz+bump)*up)))
         M.append(ring)
     for i in range(len(M)-1):
         for j in range(n):
-            k=(j+1)%n;up=math.cos(TAU*(j+.5)/n)
-            col=7 if up>.12 else (8 if up>-.40 else 1)
-            if i==0 and j%5==1:col=12
-            C.face_uv([M[i][j],M[i][k],M[i+1][k],M[i+1][j]],[(j/n,(241+i/(len(M)-1)*13)/256),((j+1)/n,(241+i/(len(M)-1)*13)/256),((j+1)/n,(241+(i+1)/(len(M)-1)*13)/256),(j/n,(241+(i+1)/(len(M)-1)*13)/256)],r,(0,-2.5,2.73))
-    C.face(M[0],7,r,(0,-2.82,2.72));C.face(M[-1],7,r,(0,-1.80,2.67))
-    # Three modest sweeping fur ridge tips along the nape, joined to shell
-    # and pointed toward the shoulders rather than a crown of rigid spikes.
-    for j in (0,3,21):
-        t=TAU*j/n;A=M[1][j];B=M[2][(j+1)%n];D=M[2][(j-1)%n]
-        tip=M[3][j]+V((.06*math.sin(t),.13,.10*max(0,math.cos(t))))
-        C.tri([A,B,tip],7,r,(0,-2.4,2.7));C.tri([A,tip,D],8,r,(0,-2.4,2.7))
+            # Coat color shifts locally toward muzzle or ochre back.
+            col=7 if (i+j)%5==0 else (8 if j in (0,1,n-2,n-1) else 12)
+            C.face([M[i][j],M[i][j+1],M[i+1][j+1],M[i+1][j]],col,r,(0,-2.48,2.69))
+    # Broad pointed connected short fur locks, no big crown blades.
+    for j in (2,4,7,11,14,16):
+        u=M[2][j];v=M[3][j+1];w=M[3][j-1];t=-1.70+3.40*j/n
+        tip=M[4][j]+V((.085*math.sin(t),.16,.075*max(0,math.cos(t))))
+        C.tri([u,v,tip],7,r,(0,-2.4,2.7));C.tri([u,tip,w],12,r,(0,-2.4,2.7))
     # Increase boss scale ~16%, preserving posture and all bound joints.
     # Candidate B is more low-slung/stalking; same architecture, alternate
     # head/neck/limb proportions judged in game silhouettes before delivery.
@@ -466,6 +482,6 @@ def sovereign(variant='A'):
 
 if __name__=="__main__":
     out=Path(__import__('sys').argv[1]);out.mkdir(parents=True,exist_ok=True)
-    variant=__import__("sys").argv[2] if len(__import__("sys").argv)>2 else "B";c=sovereign(variant);m=c.build();raw=ddd.encode(m);tex=c.texture()
+    variant=__import__("sys").argv[2] if len(__import__("sys").argv)>2 else "B";headstyle=__import__("sys").argv[3] if len(__import__("sys").argv)>3 else "A";c=sovereign(variant,headstyle);m=c.build();raw=ddd.encode(m);tex=c.texture()
     (out/"JSOVJAG.DDD").write_bytes(raw);(out/"JSOVJAT.PCX").write_bytes(tex)
     print(json.dumps(dict(vertices=len(m.shapes[0].verts),triangles=m.shapes[0].triangles,bones=len(m.shapes[0].bone_ids),frames=len(m.frames),bounds=[(m.shapes[0].verts.min(0)*m.unit).tolist(),(m.shapes[0].verts.max(0)*m.unit).tolist()],sha=hashlib.sha256(raw).hexdigest(),texture=hashlib.sha256(tex).hexdigest())))
