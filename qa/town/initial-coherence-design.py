@@ -105,7 +105,7 @@ def polish(room,srf):
             return (float(q[0]),float(q[1]),float(z))
         # Fit side paving to existing actual gate deck edge heights.
         # y -7,-4,-1,0,5. Taper towards interior intersection.
-        cross=[(-7,5.0,5.65),(-4,5.34,6.46),(-1,5.69,6.55),(0,5.8,6.55),(5,5.8,6.55)]
+        cross=[(-7,5.0,5.65),(-4,5.34,6.46),(-1,5.69,6.55),(0,5.8,6.55),(5,5.8,6.55)] if gate==3 else [(-7,5.0,5.65),(-4,5.34,7.18),(-1,5.69,7.18),(0,5.8,7.18),(5,5.8,7.18)]
         h=[(.92,1.29),(1.15,1.36),(1.26,1.38),(1.68,1.68),(1.68,1.68)] if gate==3 else [(.80,.79),(1.04,1.03),(1.17,1.16),(1.68,1.68),(1.68,1.68)]
         for side in (-1,1):
             for k in range(len(cross)-1):
@@ -115,15 +115,24 @@ def polish(room,srf):
                 if side>0:p=p[::-1];uv=uv[::-1]
                 B.quad(13,p,uv)
         if gate==7:
-            # Conceal the small leftover grass slit inside the castle
-            # vault with a low non-colliding native stone side plinth.
+            # Full-width masonry floor in the vault, to exactly the
+            # 7.2ft arch jamb. Close narrow grassy edge with a stone
+            # skirting outside the existing traversable deck.
             for side in (-1,1):
-                x=side*6.45
-                B.quad(25,[G(x,-4.55,.15),G(x,4.70,.15),G(x,4.70,1.98),G(x,-4.55,1.98)],
+                x=side*7.17
+                B.quad(25,[G(x,-4.55,.12),G(x,4.70,.12),G(x,4.70,1.99),G(x,-4.55,1.99)],
                        [(0,0),(1.15,0),(1.15,.26),(0,.26)],double=True)
-                l,r=sorted((side*5.82,side*7.08))
-                B.quad(25,[G(l,4.70,.15),G(r,4.70,.15),G(r,4.70,1.98),G(l,4.70,1.98)],
-                       [(0,0),(.17,0),(.17,.26),(0,.26)],double=True)
+                l,r=sorted((side*6.91,side*7.22))
+                B.quad(25,[G(l,4.70,.12),G(r,4.70,.12),G(r,4.70,1.99),G(l,4.70,1.99)],
+                       [(0,0),(.04,0),(.04,.26),(0,.26)],double=True)
+            # The original cap has vertical front/back fascia at local
+            # y +/-4.95 but the arch walls end at +/-4.6. Its underside
+            # was absent. Fill exactly that narrow ledge so an upward
+            # viewing ray cannot see the sky/tower roof through it.
+            for y0,y1 in ((-4.97,-4.58),(4.58,4.97)):
+                B.quad(25,[G(-13.45,y0,19.79),G(13.45,y0,19.79),
+                           G(13.45,y1,19.79),G(-13.45,y1,19.79)],
+                       [(0,0),(2.69,0),(2.69,.039),(0,.039)],double=True)
         if gate==3:
             # The existing decorative arena portcullis at outward 7.8
             # has visible sky slits beside its jambs. Fill only sides
@@ -183,6 +192,15 @@ def polish(room,srf):
             else:seen.add(key);keep.append(tri)
         room.tris[slot]=np.asarray(keep,dtype=np.int64).reshape(-1,3,2)
     assert duplicates==952,(duplicates,room.triangles())
+    # Three old reed shoots (five triangle cones each) are visibly
+    # intersecting the native pier decking. Remove only these exact
+    # decorative faces; preserve surrounding shoreline vegetation.
+    reeds=room.verts[room.tris[28][1387:1402,:,0]]/256.
+    assert reeds.shape==(15,3,3)
+    assert reeds[:,:,0].min()>-49 and reeds[:,:,0].max()<-47
+    assert reeds[:,:,1].min()>47.5 and reeds[:,:,1].max()<49
+    assert reeds[:,:,2].min()<-1 and reeds[:,:,2].max()>1
+    room.tris[28]=np.concatenate((room.tris[28][:1387],room.tris[28][1402:]),axis=0)
     assert room.triangles()<64600
     return room
 

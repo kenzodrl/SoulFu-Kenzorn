@@ -4,10 +4,10 @@ from collections import Counter
 import hashlib,sys
 a=sdf.open_source(sys.argv[1])
 raw=a.read("TOWN000.SRF")
-assert hashlib.sha256(raw).hexdigest()=="9f74f64d49562367959aac75eb36d09f4cd1904abcdeb225d1b5f117501554ed"
+assert hashlib.sha256(raw).hexdigest()=="7845387fc6db7f37ff2d015d71c1e3fbb743245443f07c0838d5ad399f71c4b4"
 r=srf.decode(raw,"TOWN000.SRF")
-assert r.triangles()==64509 and len(r.verts)==45576
-assert len(r.tris[6])==28 and len(r.tris[13])==156 and len(r.tris[25])==1894 and len(r.tris[26])==16
+assert r.triangles()==64502 and len(r.verts)==45584
+assert len(r.tris[6])==28 and len(r.tris[13])==156 and len(r.tris[25])==1902 and len(r.tris[26])==16 and len(r.tris[28])==1813
 assert r.texture(6)=="KZTSIGN" and r.texture(27)=="KZTPLAZ"
 assert not r.blocks(6) and not r.blocks(13) and not r.blocks(25)
 assert r.water["type"]==0 and abs(r.water["level"]+.980392)<.01
