@@ -1,0 +1,45 @@
+"""Actual native model-only render; no combat/playable/campaign."""
+from pathlib import Path
+import hashlib,json,sys,itertools
+import numpy as np
+from PIL import Image,ImageDraw
+from sfpipe import ddd,sdf,native
+root=Path(sys.argv[1]).resolve(); archive=root/'datafile.sdf'; src=sdf.open_source(str(archive))
+out=Path(sys.argv[2]).resolve(); out.mkdir(parents=True,exist_ok=True)
+def stand(base):
+ m=ddd.decode(src.read(base+'.DDD'),base);ddd.check(m,base)
+ st,n=next((st,n) for act,st,n in m.runs() if act==1);return st+min(3,n-1)
+def revised(model,tex):
+ return native.scene_of_pieces([{'part':'base','model':model+'.DDD','textures':[tex,tex,'-','-'],'colour':0xffffff}],(stand(model),0,0,0,0))
+def original(actor,model):
+ return ['clear','byte 78 1','byte 240 0',f'setup {actor}',native.frame_order((stand(model),0,0,0,0))]
+m=ddd.decode(src.read('JSOVJAG.DDD'),'JSOVJAG');ddd.check(m,'JSOVJAG')
+assert ddd.encode(m)==src.read('JSOVJAG.DDD')
+assert len(m.frames)==7 and len(m.shapes[0].bone_ids)==7
+entries=[('Sovereign Jaguar',revised('JSOVJAG','JSOVJAT')),('Shadow Jaguar',revised('JGJAGUAR','JGJAGUT')),('Hero',original('CPLAYER','PLAYER')),('Ogre',original('COGRE','OGREBOD0'))]
+orders=[]
+for i,(name,setup) in enumerate(entries):
+ orders+=setup+['measure',f'bounds {out}/bounds{i}.txt']
+native.run(root/'sfpreview',archive,orders,(450,450))
+bounds=[np.loadtxt(out/f'bounds{i}.txt').reshape(2,3) for i in range(len(entries))]
+assert all(np.all(np.isfinite(b)) for b in bounds)
+def points(b):
+ lo=np.min([x[0] for x in b],axis=0)-.15;hi=np.max([x[1]for x in b],axis=0)+.15
+ return [f'point {x:.5f} {y:.5f} {z:.5f}'for x,y,z in itertools.product((lo[0],hi[0]),(lo[1],hi[1]),(lo[2],hi[2]))]
+orders=[]
+for i,(_,setup) in enumerate(entries):
+ orders+=setup+['measure']+points(bounds)+['aim 35 18 1',f'shot {out}/compare{i}']
+orders+=entries[0][1]+['measure']+points([bounds[0]])
+for view,a,b in [('front',0,8),('threequarter',30,17),('side',90,10),('rear',155,13)]:
+ orders += [f'aim {a} {b} 1',f'shot {out}/sovereign-{view}']
+native.run(root/'sfpreview',archive,orders,(580,580))
+board=Image.new('RGB',(580*4,620),(57,64,70));d=ImageDraw.Draw(board)
+for i,(title,_) in enumerate(entries):
+ im=native.picture(out/f'compare{i}');assert im.getchannel('A').getbbox()
+ board.paste(im,(580*i,30),im);d.text((580*i+12,10),title,fill='white')
+board.save(out/'native-sovereign-scale.png')
+for view in ('front','threequarter','side','rear'):
+ im=native.picture(out/f'sovereign-{view}');assert im.getchannel('A').getbbox()
+ im.save(out/f'sovereign-{view}.png')
+(out/'native-sovereign.json').write_text(json.dumps(dict(bounds=[b.tolist()for b in bounds],names=[x[0]for x in entries],bones=len(m.shapes[0].bone_ids),frames=len(m.frames),triangles=m.shapes[0].triangles,vertices=len(m.shapes[0].verts),sha=hashlib.sha256(src.read('JSOVJAG.DDD')).hexdigest(),texture=hashlib.sha256(src.read('JSOVJAT.PCX')).hexdigest(),visual_only=True),indent=2))
+print((out/'native-sovereign.json').read_text())

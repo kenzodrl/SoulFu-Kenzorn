@@ -1,0 +1,41 @@
+name: Native Sovereign Jaguar boss art only
+on:
+  push:
+    branches: ['preview/jungle-boss-concepts']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build only boss assets and load exact prior common comparison
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-jaguar-design.py boss-assets
+          cp boss-assets/* datadir/
+          git fetch origin 706cc9dcf1d480a3e43bea7968f9bfc107801fb1
+          git show FETCH_HEAD:datadir/JGJAGUAR.DDD > datadir/JGJAGUAR.DDD
+          git show FETCH_HEAD:datadir/JGJAGUT.JPG > datadir/JGJAGUT.JPG
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../boss-build --renderer-only
+      - name: Native boss model, four views and same-scale comparison
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-sovereign-jaguar.py ../boss-build/source-tree boss-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-sovereign-jaguar
+          path: |
+            boss-assets/*
+            boss-results/*.png
+            boss-results/*.json
+          retention-days: 30
