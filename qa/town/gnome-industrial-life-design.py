@@ -156,7 +156,7 @@ def industrial_textures():
             "GNROOF.JPG":jpg(metal((53,60,64),roof=True)),
             "GNDECK.JPG":jpg(metal((70,70,69),deck=True)),
             "GNGLOW.JPG":jpg(glow),
-            "GNTOOLS.JPG":create_atlas(),"GNSIGNS.JPG":shop_signs()}
+            "GNTOOLS.JPG":create_atlas(),"GNSIGNS.JPG":shop_signs(),"GNDOOR.JPG":jpg(Image.new("RGB",(64,64),(3,3,3)))}
 
 
 def shop_signs():
@@ -319,7 +319,7 @@ def make_layout(room,srf):
           7:("GNSIGNS",98),8:("GNSTONE",0),9:("GNSTONE",2),
           10:("GNIRON",0),11:("GNIRON",2),12:("GNFLOOR",5),
           13:("GNROOF",2),15:("GNDECK",5),16:("GNSTONE",0),
-          18:("BLACK",2),19:("GNROCK",0),
+          18:("GNDOOR",2),19:("GNROCK",0),
           22:("GNTOOLS",34),23:("MPCP05A",0),26:("GNDECK",2),27:("GNGLOW",98)}
     for i,(n,f) in mats.items():room.names[i]=n.encode().ljust(8,b'\0');room.flags[i]=f
     def frame_at(x,y,dx,dy,z):
@@ -427,11 +427,15 @@ def make_layout(room,srf):
             B.quad(8,[P(r0,t,-3),P(r1,t,-3),P(r1,t,h1),P(r0,t,h0)],double=True)
         d=-.009 if t==jump_start else .009;u=t+d
         B.quad(14,[P(road_in(t)+.15,t,h+.035),P(road_out(t)-.15,t,h+.035),P(road_out(u)-.15,u,track_z(u)+.035),P(road_in(u)+.15,u,track_z(u)+.035)],double=True)
+    # Raised deck surfaces make the takeoff and landing copper/iron
+    # engineering pieces immediately distinct from asphalt. Road curbs
+    # remain uncovered on either side.
+    ring(lambda t:road_in(t)+1.0,lambda t:road_out(t)-1.0,lambda t:track_z(t)+.025,lambda t:track_z(t)+.025,15,exclude=lambda t:not (launch_start<t<jump_start or jump_end<t<landing_end))
     for t in (launch_start+.045,launch_start+.095,jump_end+.045):
         mid=(road_in(t)+road_out(t))/2
         for r in (mid-4.,mid+4.):
             pts=[P(r-1.30,t-.012,track_z(t-.012)+.04),P(r,t+.016,track_z(t+.016)+.04),P(r+1.30,t-.012,track_z(t-.012)+.04)]
-            B.tri(14,pts)
+            B.tri(14,pts);B.tri(14,pts[::-1])
     ring(island_r,lambda t:road_in(t)-3.25,-3.0,-3.0,0)
     ring(island_r,lambda t:road_in(t)-2.2,0.0,0.0,31)
     ring(lambda t:island_r(t)-1.0,island_r,2.8,-3.0,8)
@@ -706,7 +710,7 @@ def make_layout(room,srf):
         pts=[F(x+r*math.cos(k*math.pi/8),.25,leg+r*.72*math.sin(k*math.pi/8)) for k in range(9)]
         for p,q in zip(pts,pts[1:]):B.beam(22,p,q,.21,8,6)
         if opened:
-            # Deep matte native-black arched entrance, behind jambs.
+            # Deep matte custom black arched entrance, behind jambs.
             y=-.64
             B.quad(18,[F(x-r+.02,y,.17),F(x+r-.02,y,.17),F(x+r-.02,y,leg),F(x-r+.02,y,leg)],double=True)
             center=F(x,y,leg)
@@ -922,7 +926,7 @@ def make_layout(room,srf):
             gear(0,2,1.85,.65,.20,G,8,teeth=7)
             crate(G,1.85,2.0,.05,.65)
     yard(-10.3,-38.2,0,1,0)
-    yard(-10.6,-5.0,0,1,1,True)
+    yard(-11.3,1.15,0,1,1,True)
     yard(10.3,-38.2,0,1,2)
     yard(30.,.85,-1,0,3)
     G=frame_at(-11.5,18.0,0,1,8.34);table(G,0,0,2.4,1.0);gear(0,0,1.85,.65,.20,G,8,teeth=7)

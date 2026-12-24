@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           export SFPIPE_PREVIEW="$(realpath ../industrial-build/source-tree/sfpreview)"
           mkdir -p industrial-results
-          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-195,164,0,0,13 --camera trackplan=0,-10,232,0,0,5 --camera waterjump=96,93,45,28,61,1 --camera jumpdetail=9,91,23,32,60,1 --camera shopswest=4,-12,12,-13,-12,7 --camera shopseast=-4,-13,12,13,-13,7 --camera mechanics=4,-18,12,-11,-4,4 --camera residents=0,-48,13,0,-33,4 --camera terrace=0,4,19,0,21,12 --camera outerworks=65,-23,17,89,0,5 > industrial-results/details.json
+          python tools/asset-pipeline/sfassets.py preview CAVESTN0 industrial-results --source ../industrial-build/source-tree/datafile.sdf --ticks 112 --size 1152 --camera overview=0,-195,164,0,0,13 --camera trackplan=0,-10,232,0,0,5 --camera waterjump=96,93,45,28,61,1 --camera jumpdetail=9,91,23,32,60,1 --camera shopswest=4,-12,12,-13,-12,7 --camera shopseast=-4,-13,12,13,-13,7 --camera mechanics=-2,-11,12,-11,2,4 --camera residents=0,-48,13,0,-33,4 --camera terrace=0,-2,25,0,20,12 --camera outerworks=65,-23,17,89,0,5 > industrial-results/details.json
       - name: Archive native screenshots and state only
         if: always()
         uses: actions/upload-artifact@v4
