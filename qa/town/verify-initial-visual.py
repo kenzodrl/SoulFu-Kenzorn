@@ -4,10 +4,10 @@ from collections import Counter
 import hashlib,sys
 a=sdf.open_source(sys.argv[1])
 raw=a.read("TOWN000.SRF")
-assert hashlib.sha256(raw).hexdigest()=="4c71ad1ee9d6b518d640f1c3928a0d7a4bee11384e96d07bca04e35d802a117c"
+assert hashlib.sha256(raw).hexdigest()=="fed60ce27c1d011470d136f7b739ca78f407ed3dcac9b7b9ce916fa66ba51bd9"
 r=srf.decode(raw,"TOWN000.SRF")
-assert r.triangles()==64826 and len(r.verts)==46072
-assert len(r.tris[6])==28 and len(r.tris[13])==64 and len(r.tris[25])==1998 and len(r.tris[26])==28 and len(r.tris[28])==1813
+assert r.triangles()==64784 and len(r.verts)==46080
+assert len(r.tris[6])==28 and len(r.tris[13])==64 and len(r.tris[25])==2002 and len(r.tris[26])==28 and len(r.tris[28])==1813
 assert r.texture(6)=="KZTSIGN" and r.texture(27)=="KZTPLAZ"
 assert not r.blocks(6) and not r.blocks(13) and not r.blocks(25)
 assert r.water["type"]==0 and abs(r.water["level"]+.980392)<.01
@@ -17,6 +17,7 @@ assert sum(count.values())==38
 for name,n in {"PSHOP.RUN":6,"CCRATE.RUN":6,"CBARREL.RUN":4,"CCHEST.RUN":1,"CNKMANL.RUN":1,"CNKMANC.RUN":1,"CROWBOAT.RUN":1,"PFLUFF.RUN":7}.items():assert count[name]==n,(name,count[name])
 assert hashlib.sha256(a.read("KZTSIGN.JPG")).hexdigest()=="a50b660b92ab0f622f8916a8ddee0f68cded1b5bad977e175782a96412ee5981"
 assert hashlib.sha256(a.read("KZTPLAZ.JPG")).hexdigest()=="4112fab3688f1b5b06478b153f9a6a0ede5e3de1c4485374bebc57a4b40a5bdd"
+assert len(r.tris[11])==784
 assert len(r.tris[18])==54 and len(r.tris[21])==112 and r.texture(18)=="KZSHAPRV" and r.texture(21)=="KZSHBORD"
 assert r.blocks(18) and r.blocks(21)
 assert hashlib.sha256(b"".join(o.pack() for g in r.groups for o in g)).hexdigest()=="9e8c608a683de40b7ea88814e9b8a7c648f25fcd72c13c2a15b4a8625dfc6b6f"

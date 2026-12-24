@@ -57,15 +57,23 @@ def redesign(room,srf):
     # rectangles; continuous real lawn/path lies under all of them.
     # Remove ONLY those exact upper apron faces and old narrow painted
     # approach strips; preserve actual building foundation surfaces.
-    upper={12,13,14,15,20,21,22,23,28,29,952,953}
-    sides=set(range(0,12))|{16,17,18,19,24,25,26,27,954,955}
+    upper={12,13,14,15,20,21,22,23,28,29,952,953,954,955}
+    old_forge_ramp={956,957}
+    old_apron_skirts=set(range(106,118))|set(range(188,200))|set(range(524,532))|set(range(816,828))
+    sides=set(range(0,12))|{16,17,18,19,24,25,26,27}
     for i in upper:
         p=old.verts[old.tris[7][i,:,0]]/256.
         assert .20<=p[:,2].min()<=p[:,2].max()<=.33
     # Use actual remaining support terrain as a height sampler.
     ground=copy.deepcopy(old)
-    ground.tris[7]=np.asarray([t for i,t in enumerate(old.tris[7]) if i not in upper],dtype=np.int64)
-    B.t[7]=[t for i,t in enumerate(B.t[7]) if i not in upper|sides]
+    ground.tris[7]=np.asarray([t for i,t in enumerate(old.tris[7]) if i not in upper|old_forge_ramp],dtype=np.int64)
+    B.t[7]=[t for i,t in enumerate(B.t[7]) if i not in upper|old_forge_ramp|sides]
+    # Exact vertical faces of removed original aprons. Leaving them
+    # made thin dark lines on the exposed new grassy margins.
+    for i in old_apron_skirts:
+        p=old.verts[old.tris[11][i,:,0]]/256.
+        assert p[:,2].min()<=.02 and p[:,2].max()<=.33
+    B.t[11]=[t for i,t in enumerate(B.t[11]) if i not in old_apron_skirts]
     B.t[13]=[t for i,t in enumerate(B.t[13]) if not 32<=i<124]
     # Retile already-supported adjoining foundation/stock-yard slabs
     # at their exact positions and Z rather than painting over them.
@@ -147,7 +155,15 @@ def redesign(room,srf):
     forecourt("supplies",(-8.,-50.2),(1,0),(0,1),
       [(0,-14.7,14.6,.24),(.6,-14.7,14.6,.24),(3.7,-14.3,14.25,.24),(5.5,-12.5,12.5,.21),(7.2,-7.2,7.2,.08),(7.85,-5.7,5.7,.035),(8.45,-5.7,5.7,.02)],1)
     forecourt("weapons/forge",(-46.2,-18.05),(1,0),(0,1),
-      [(0,-13.2,13.8,.32),(.6,-13.2,13.8,.32),(2.7,-13.0,14.0,.32),(4.7,-11.6,14.0,.32),(6.1,-9.2,14.0,.11),(6.8,-8.8,13.0,.045),(7.4,-8.6,13.0,.02)],0)
+      [(0,-13.2,15.55,.32),(.6,-13.2,15.55,.32),(2.7,-13.0,15.15,.32),(4.7,-11.6,14.0,.32),(6.1,-9.2,14.0,.11),(6.8,-8.8,13.0,.045),(7.4,-8.6,13.0,.02)],0)
+    # Full existing forge deck frontage to matching new stone apron.
+    # Restores the little exposed grass gap without hiding the timber.
+    p=[(-42.78,-19.27,.32),(-30.67,-19.27,.32),(-30.67,-18.05,.32),(-42.78,-18.05,.32)]
+    B.quad(PAVERS,p,[(x/6.,y/6.) for x,y,z in p])
+    for x in (-30.67,-42.78):
+        q=[(x,-19.27,0.),(x,-18.05,0.),(x,-18.05,.32),(x,-19.27,.32)]
+        if x<-40:q=q[::-1]
+        B.quad(25,q,[(0,0),(.15,0),(.15,.06),(0,.06)])
     forecourt("armor",(30.,-34.94),(1,0),(0,1),
       [(0,-9.35,9.55,.24),(.6,-9.35,9.55,.24),(3.9,-9.3,9.3,.24),(5.8,-7.8,7.65,.18),(7.2,-5.7,5.7,.08),(7.9,-5.5,5.5,.035),(8.5,-5.5,5.5,.02)],1)
     forecourt("magic",(-50.19,15.),(0,1),(1,0),
@@ -254,7 +270,7 @@ def redesign(room,srf):
     assert np.array_equal(room.minimap,old.minimap)
     assert [[o.pack() for o in g] for g in room.groups]==[[o.pack() for o in g] for g in old.groups]
     assert len(room.groups[0])==38
-    for i in (0,1,2,4,5,6,8,9,10,11,12,14,15,16,17,19,20,22,23,24,27,28,29,30,31):assert np.array_equal(room.tris[i],old.tris[i]),i
+    for i in (0,1,2,4,5,6,8,9,10,12,14,15,16,17,19,20,22,23,24,27,28,29,30,31):assert np.array_equal(room.tris[i],old.tris[i]),i
     assert room.triangles()<65000,(room.triangles())
     # Check straight physical path from stone road over the new shore
     # deck and down to the original stem's precise retained floor.
