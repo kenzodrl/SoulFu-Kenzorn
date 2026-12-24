@@ -43,6 +43,12 @@ static void qa_druid_select(unsigned id,float direction) {
     qa_druid_finish_shift(id);
     player_device_xy[0][0]=0.f;
 }
+// These deterministic contact fixtures advance the attack clock without
+// running intermediate movement ticks; expire the real collision protection
+// explicitly when a later, distinct attack is being tested.
+static void qa_druid_expire_protection(unsigned char *c){
+    kz_druid_u16put(c+166,0);kz_druid_u16put(c+170,0);
+}
 static void qa_druid_forms(FILE *trace,unsigned id){
     unsigned char *a=main_character_data[id];
     const unsigned hp=a[82],armor=a[247],weapon=a[243],dex=a[87],mana=a[85];
@@ -113,6 +119,7 @@ static void qa_druid_forms(FILE *trace,unsigned id){
     const float none=0.f;
     memcpy(a+24,&none,4);memcpy(a+32,&none,4);
     main_game_frame+=25;a[65]=a[66]=ACTION_STAND;
+    qa_druid_expire_protection(enemy);
     if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT ||
        !a[219] || kz_tame_float(a+24)<.7f)exit(644);
     main_game_frame+=5;
@@ -175,7 +182,7 @@ static void qa_druid_forms(FILE *trace,unsigned id){
        main_character_data[outside][82]!=99 || main_character_data[ally_web][82]!=99 ||
        main_character_data[neutral_web][82]!=99)exit(643);
     for(unsigned j=0;j<5;j++)obj_destroy(main_character_data[targets[j]]);
-    fprintf(trace,"PASS Wildshape web hits both hostile factions; excludes friendly, neutral and outside targets\n");
+    fprintf(trace,"PASS Wildshape web hits both hostile factions; friendly/neutral HP safe, outside targets untouched\n");
     a[65]=a[66]=ACTION_STAND;
     if(!kz_druid_button(id,BUTTON_PRESS,2) || kz_tame_float(a+32)<.86f || a[65]!=ACTION_JUMP_BEGIN)exit(632);
     const float zero=0.f;
@@ -244,7 +251,10 @@ static void qa_druid_bear(FILE *trace,unsigned id){
     main_game_frame++;
     const float fwd=1.f,zero=0.f;
     memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
-    for(unsigned j=0;j<6;j++)main_character_data[targets[j]][82]=99;
+    for(unsigned j=0;j<6;j++){
+        unsigned char *c=main_character_data[targets[j]];
+        c[82]=99;qa_druid_expire_protection(c);
+    }
     if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(656);
     main_game_frame+=KZ_BEAR_SWIPE_CONTACT-1;kz_druid_strike(kz_druid_p,id);
     if(main_character_data[targets[0]][82]!=99)exit(657);
@@ -344,8 +354,18 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
             if(qa_druid_airshot()!=shot)exit(748);
             fprintf(trace,"PASS Draco fireball lifetime extends beyond original range\n");
         }
+        // Ordinary projectile collision must give allies a zero-damage
+        // hit and end this shot. Isolate the ally so Draco splash cannot
+        // reach the hostile damage fixture during this contact.
+        const float ally_x=x+8.5f,ally_y=y+5.f;
+        unsigned char *friend_data=main_character_data[ally];
+        memcpy(friend_data,&ally_x,4);memcpy(friend_data+4,&ally_y,4);
         qa_druid_airhit(shot,ally);
-        if(main_character_data[ally][82]!=99)exit(749);
+        if(friend_data[82]!=99 || !kz_tame_u16(friend_data+170))exit(749);
+        main_game_frame+=60;a[65]=a[66]=ACTION_STAND;
+        if(!kz_druid_button(id,BUTTON_PRESS,1))exit(750);
+        main_game_frame+=form==4?5:6;kz_druid_strike(kz_druid_p,id);
+        shot=qa_druid_airshot();
         qa_druid_airhit(shot,near_id);
         const unsigned hit=main_character_data[near_id][82];
         if(hit>=99 || main_character_data[rear][82]!=99 || main_character_data[ally][82]!=99 || main_character_data[far_id][82]!=99)exit(676);
@@ -354,6 +374,7 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         if(main_character_data[near_id][82]!=hit)exit(678);
         main_game_frame+=60;
         a[65]=a[66]=ACTION_STAND;
+        for(unsigned k=0;k<5;k++)qa_druid_expire_protection(main_character_data[foes[k]]);
         kz_druid_u16put(a+60,kz_tame_u16(a+60)|CHAR_ON_GROUND);
         if(!kz_druid_button(id,BUTTON_PRESS,0) || a[65]!=ACTION_BASH_LEFT)exit(680);
         if(form==4 && kz_tame_float(a+24)<.45f)exit(680); // distinct bite swoop
@@ -363,7 +384,10 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
         if(main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99)exit(682);
         if(form==5){
             // The original fireball explodes on terrain as well as on contact.
-            for(unsigned k=0;k<5;k++)main_character_data[foes[k]][82]=99;
+            for(unsigned k=0;k<5;k++){
+                main_character_data[foes[k]][82]=99;
+                qa_druid_expire_protection(main_character_data[foes[k]]);
+            }
             main_game_frame+=60;a[65]=a[66]=ACTION_STAND;
             if(!kz_druid_button(id,BUTTON_PRESS,1))exit(750);
             main_game_frame+=6;kz_druid_strike(kz_druid_p,id);
@@ -374,8 +398,11 @@ static void qa_druid_late_gates(FILE *trace,unsigned id){
             if(main_character_data[near_id][82]>=99 || main_character_data[side][82]>=99 ||
                main_character_data[ally][82]!=99 || main_character_data[rear][82]!=99 || main_character_data[far_id][82]!=99)exit(751);
             fprintf(trace,"PASS Draco fireball terrain explosion hits clustered hostiles, not allies or distant actors\n");
-            // Neutral scenery also detonates the shot, without friendly damage.
-            for(unsigned k=0;k<5;k++)main_character_data[foes[k]][82]=99;
+            // Neutral scenery also detonates the shot, without neutral actor HP damage.
+            for(unsigned k=0;k<5;k++){
+                main_character_data[foes[k]][82]=99;
+                qa_druid_expire_protection(main_character_data[foes[k]]);
+            }
             const unsigned obstacle=qa_tame_actor("CRAT",x+2.4f,y+.6f,z,TEAM_NEUTRAL);
             unsigned char *ob=main_character_data[obstacle];ob[80]=ob[82]=99;
             main_game_frame+=60;a[65]=a[66]=ACTION_STAND;
@@ -492,3 +519,128 @@ static void qa_druid_armored(FILE *trace,unsigned id){
 }
 
 
+
+// Real native character/particle events for each attack against a native
+// crate + barrel and an actual allied Squire. No fake health/death logic.
+static void qa_druid_world_interactions(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    const float zero=0.f,fwd=1.f;
+    const unsigned contact[5][2]={{5,6},{5,8},{KZ_BEAR_SWIPE_CONTACT,KZ_BEAR_SLAM_CONTACT},{4,5},{13,6}};
+    const char *scripts[]={"CCRATE","CBARREL","CSQUIRE"};
+    unsigned char *web_run=kz_lookup((const KzByte*)"KZDWEB\0",SDF_FILE_IS_RUN);
+    if(!web_run)exit(906);
+    a[86]=50;
+    for(unsigned form=1;form<=5;form++){
+        kz_druid_form(id,form);
+        for(unsigned side=0;side<2;side++){
+            for(unsigned kind=0;kind<3;kind++){
+                main_game_frame+=100;
+                a[65]=a[66]=ACTION_STAND;
+                kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+                memcpy(a+120,&fwd,4);memcpy(a+124,&zero,4);
+                memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+                const float x=kz_tame_float(a),y=kz_tame_float(a+4),z=kz_tame_float(a+8);
+                const unsigned target=qa_tame_actor(scripts[kind],x+1.8f,y+.12f,z,kind==2?TEAM_GOOD:TEAM_NEUTRAL);
+                unsigned char *c=main_character_data[target];
+                qa_druid_expire_protection(c);
+                const unsigned before=c[82],wounds=c[81],serial=kz_tame_damage_serial[target];
+                const unsigned short flags=kz_tame_u16(c+60);
+                kz_druid_u16put(c+60,flags|CHAR_ON_GROUND);
+                if(kz_druid_target_kind(id,target)!=(kind==2?KZ_DRUID_SAFE_HIT:KZ_DRUID_DAMAGE_HIT))exit(907);
+                // Exactly the same native button path as mapped keyboard/controller.
+                character_button_function(id,BUTTON_PRESS,side,0);
+                if(!kz_druid_p[0].attack)exit(908);
+                main_game_frame+=contact[form-1][side];
+                kz_druid_strike(kz_druid_p,id);
+                if(form==KZ_SPIDER && side==1){
+                    unsigned char *web=NULL;
+                    for(unsigned k=0;k<MAX_PARTICLE;k++)
+                        if(main_particle_on[k] && main_particle_script_start[k]==web_run){web=main_particle_data[k];break;}
+                    if(!web)exit(909);
+                    memcpy(web,c,12);kz_druid_u16put(web+62,target);web[67]=EVENT_HIT_CHARACTER;
+                    fast_run_script(web_run,FAST_FUNCTION_EVENT,web);
+                }
+                if(form>=KZ_BAT && side==1)qa_druid_airhit(qa_druid_airshot(),target);
+                if(kind<2){
+                    // Broken subtype and disabled collision prove execution of
+                    // the ordinary crate/barrel event, not merely reduced HP.
+                    if(c[82] || (c[240]>>6)!=3 || c[249]!=255)exit(910);
+                }else{
+                    if(c[82]!=before || c[81]!=wounds || kz_tame_damage_serial[target]!=serial ||
+                       !kz_tame_u16(c+170))exit(911);
+                    int number=0;
+                    for(unsigned k=0;k<MAX_PARTICLE;k++)if(main_particle_on[k] &&
+                        main_particle_script_start[k]==pnumber_file && main_particle_data[k][51]==0 &&
+                        fabsf(kz_tame_float(main_particle_data[k])-kz_tame_float(c))<.01f &&
+                        fabsf(kz_tame_float(main_particle_data[k]+4)-kz_tame_float(c+4))<.01f)number++;
+                    if(!number)exit(912);
+                }
+                fprintf(trace,"PASS Druid natural form=%u hand=%u %s HP=%u->%u native event (ally zero damage)\n",
+                    form,side,scripts[kind],before,c[82]);fflush(trace);
+                obj_destroy(c);
+            }
+        }
+    }
+    main_game_frame+=100;
+    kz_druid_form(id,KZ_BEAR);
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    memcpy(a+24,&zero,4);memcpy(a+28,&zero,4);memcpy(a+32,&zero,4);
+}
+
+// Travel through actual CDOOR event and generated campaign graph, preserving
+// the rig, defenses, HP and all inventory ids for every form.
+static void qa_druid_room_travel(FILE *trace,unsigned id){
+    unsigned char *a=main_character_data[id];
+    const int town=map_current_room;
+    const char rigs[5][9]={"KZDWOLF","KZDSPID","KZDBEAR","KZDBAT","KZDDRACO"};
+    float pos[3],front[2];memcpy(pos,a,sizeof pos);memcpy(front,a+120,sizeof front);
+    const unsigned short old_spin=kz_tame_u16(a+56);
+    a[86]=50;
+    for(unsigned form=1;form<=5;form++){
+        main_game_frame+=100;
+        kz_druid_form(id,form);
+        kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+        a[65]=a[66]=ACTION_STAND;
+        const unsigned hp=a[82],wounds=a[81],strength=a[86],dex=a[87],intel=a[88],mana=a[85];
+        KzItemId items[KZ_ITEM_SLOTS];
+        for(unsigned k=0;k<KZ_ITEM_SLOTS;k++)items[k]=(k==16 || k==17)?0:kz_item_get(a,KZ_ITEM_FIRST+k);
+        unsigned char def[7];memcpy(def,a+97,sizeof def);
+        if(kz_druid_air_form(form)){
+            character_button_function(id,BUTTON_PRESS,2,0);
+            if(!kz_druid_in_flight(a))exit(913);
+        }
+        const int dest=qa_passage(trace,id,-1);
+        if(dest==town)exit(914);
+        for(unsigned leg=0;leg<2;leg++){
+            kz_druid_input(0,id);
+            if(a[218]!=form || !main_character_on[id] || a[82]!=hp || a[81]!=wounds ||
+               a[86]!=strength || a[87]!=dex || a[88]!=intel || a[85]!=mana ||
+               memcmp(def,a+97,sizeof def) || model_slot_get_ptr(a+256)!=kz_lookup((const KzByte*)rigs[form-1],SDF_FILE_IS_RDY) ||
+               kz_druid_in_flight(a) || !(kz_tame_u16(a+60)&CHAR_GRAVITY_ON) ||
+               kz_druid_p[0].flight || kz_druid_p[0].pending || kz_druid_p[0].attack ||
+               kz_druid_p[0].room!=map_current_room)exit(915);
+            for(unsigned k=0;k<KZ_ITEM_SLOTS;k++)
+                if(k!=16 && k!=17 && items[k]!=kz_item_get(a,KZ_ITEM_FIRST+k))exit(916);
+            if(leg==0){
+                if(qa_passage(trace,id,town)!=town)exit(917);
+            }
+        }
+        fprintf(trace,"PASS Druid form=%u real CDOOR travel %d -> %d -> %d; rig, HP, defense, inventory preserved; hover landed\n",
+              form,town,dest,town);fflush(trace);
+    }
+    // A dead character still displays the death rig but does not revive
+    // transformed. Deliberate manual reversion remains independent of travel.
+    const unsigned hp=a[82];a[82]=0;kz_druid_input(0,id);
+    if(a[218]!=KZ_DRACO || !kz_druid_p[0].dead)exit(918);
+    a[82]=hp;kz_druid_input(0,id);
+    if(a[218] || kz_druid_p[0].dead)exit(919);
+    main_game_frame+=KZ_SHAPE_RECOVER+1;
+    kz_druid_form(id,KZ_BEAR);
+    memcpy(a,pos,sizeof pos);memcpy(a+12,pos,8);memcpy(a+120,front,sizeof front);
+    kz_druid_u16put(a+56,old_spin);
+    a[65]=a[66]=ACTION_STAND;
+    kz_druid_u16put(a+60,(kz_tame_u16(a+60)|CHAR_ON_GROUND)&~CHAR_FALL_ON);
+    memset(a+24,0,12);
+    fprintf(trace,"PASS Druid revival still returns to human; door traversal does not\n");fflush(trace);
+}

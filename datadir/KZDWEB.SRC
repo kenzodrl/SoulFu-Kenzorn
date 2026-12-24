@@ -26,7 +26,8 @@ int Spawn()
   return TRUE
 
 int Impact()
-  int self, owner, index, victim, bonus, defense
+  int self, owner, index, victim, n, blocked
+  float k
   float dx, dy, dz
   self = FindSelf()
   owner = FindOwner()
@@ -41,35 +42,33 @@ int Impact()
     victim = FindByIndex(index)
     // SoulFu's logical opcodes evaluate both sides. Check the pointer first.
     if(victim)
-      if((victim.team == TEAM_MONSTER || victim.team == TEAM_EVIL) && victim.team != self.team && victim.hits > 0)
+      if(SystemGet(SYS_DRUIDFORM,FindIndex(owner),DRUID_TARGET_QUERY+index))
         dx = victim.x - self.x
         dy = victim.y - self.y
         dz = victim.z - self.z
         if(dx*dx + dy*dy <= 3.0625 && dz < 3.3 && dz > -3.3)
-          bonus = SystemGet(SYS_DRUIDFORM,FindIndex(owner),5)
-          defense = victim.defbash
-          if(defense > 127)
-            defense = defense - 256
-          defense = defense - 4
-          if(defense < 0)
-            defense = 0
-          if(bonus > defense)
-            bonus = defense
-          if(bonus < 0)
-            bonus = 0
-          SystemSet(SYS_DAMAGECHARACTER, index, (DAMAGE_BASH<<16)|((self.misc4+bonus)<<8), self.owner)
+          blocked = FALSE
+          n = 1
+          while(n < 5)
+            k = n*0.2
+            if(RoomHeightXY(self.x+dx*k,self.y+dy*k) > self.z+dz*k+0.8)
+              blocked = TRUE
+            n++
+          if(!blocked)
+            SystemSet(SYS_DRUIDFORM,index,(DAMAGE_BASH<<16)|(self.misc4<<8),FindIndex(owner))
     index++
   PSPARK.Effect(self.x,self.y,self.z,9,2)
   GoPoof(POOF_SELF)
   return TRUE
 
 int Event()
-  int self, target
+  int self, target, owner
   self = FindSelf()
   if(self.event == EVENT_HIT_CHARACTER)
     target = FindTarget()
-    if(target)
-      if((target.team == TEAM_MONSTER || target.team == TEAM_EVIL) && target.team != self.team)
+    owner = FindOwner()
+    if(target && owner)
+      if(SystemGet(SYS_DRUIDFORM,FindIndex(owner),DRUID_TARGET_QUERY+FindIndex(target)))
         return Impact()
     return FALSE
   if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED)

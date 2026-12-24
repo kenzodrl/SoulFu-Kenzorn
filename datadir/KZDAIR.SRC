@@ -1,5 +1,5 @@
 // Actual moving Druid ranged projectile: Bat sonic wave or Draco native-style fireball.
-// The owner and hostile-faction checks also cover friendly players and Tame pets.
+// Native target classification protects friendly players/pets and handles breakables.
 int Spawn()
   int self, owner, form, strength
   self = FindSelf()
@@ -52,22 +52,8 @@ int Spawn()
   return TRUE
 
 int Hurt(int victim, int kind, int owner, int amount)
-  int defense, pen
-  if(kind == DAMAGE_FIRE)
-    defense = victim.deffire
-  else
-    defense = victim.defbash
-  if(defense > 127)
-    defense = defense-256
-  defense = defense-4
-  if(defense < 0)
-    defense = 0
-  pen = SystemGet(SYS_DRUIDFORM,FindIndex(owner),5)
-  if(pen > defense)
-    pen = defense
-  if(pen < 0)
-    pen = 0
-  SystemSet(SYS_DAMAGECHARACTER,FindIndex(victim),(kind<<16)|((amount+pen)<<8),FindIndex(owner))
+  // Shared native damage path applies armor penetration and friendly zero hits.
+  SystemSet(SYS_DRUIDFORM,FindIndex(victim),(kind<<16)|(amount<<8),FindIndex(owner))
   return TRUE
 
 // Native flame, smoke and sparks are visual only. We own damage exactly once
@@ -88,7 +74,7 @@ int FireballImpact(int self, int owner, int target)
   while(index < MAX_CHARACTER)
     victim = FindByIndex(index)
     if(victim)
-      if(victim != target && (victim.team == TEAM_MONSTER || victim.team == TEAM_EVIL) && victim.team != self.team && victim.hits > 0)
+      if(victim != target && SystemGet(SYS_DRUIDFORM,FindIndex(owner),DRUID_TARGET_QUERY+index))
         dx = victim.x-tx
         dy = victim.y-ty
         dz = victim.z-tz
@@ -142,17 +128,13 @@ int Event()
   if(self.event == EVENT_HIT_CHARACTER)
     target = FindTarget()
     if(target)
-      if((target.team == TEAM_MONSTER || target.team == TEAM_EVIL) && target.team != self.team && target.hits > 0)
+      if(SystemGet(SYS_DRUIDFORM,FindIndex(owner),DRUID_TARGET_QUERY+FindIndex(target)))
         if(form == 5)
           return FireballImpact(self,owner,target)
         Hurt(target,DAMAGE_BASH,owner,self.misc4)
         PSPARK.Effect(self.x,self.y,self.z,8,2)
         GoPoof(POOF_SELF)
         return TRUE
-      // Neutral scenery triggers an explosion, without hurting the object
-      // or turning the projectile into friendly fire.
-      if(form == 5 && target.team == TEAM_NEUTRAL)
-        return FireballImpact(self,owner,NULL)
     return FALSE
   if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || (form == 5 && self.event == EVENT_HIT_WATER))
     if(form == 5)
