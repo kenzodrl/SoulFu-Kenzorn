@@ -1,0 +1,40 @@
+name: Real engine screenshots of three cities
+on:
+  push:
+    branches: [diagnostic/three-cities]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native rendering
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Build exact current game
+        run: |
+          git diff --exit-code 7e38e99364227bb985a8446fd897503910cc6ce3 -- datadir source
+          python tools/asset-pipeline/native/build.py ../cityshots
+      - name: Capture actual Gnome and Dwarf cities
+        run: |
+          mkdir -p proof
+          export SFPIPE_PREVIEW="$(realpath ../cityshots/source-tree/sfpreview)"
+          for room in CAVESTN0 MINESTN0; do
+            python tools/asset-pipeline/sfassets.py preview "$room" "proof/$room" --source ../cityshots/source-tree/datafile.sdf --size 1200 > "proof/$room.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-cities-screenshots
+          path: proof/
+          retention-days: 30
