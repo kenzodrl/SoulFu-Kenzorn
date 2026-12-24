@@ -111,7 +111,7 @@ def encounter(template,srf,k):
             dpath=abs(y+2.8);blend=min(1,max(0,(dpath-3.7)/8.5));z=.2+(z-.2)*blend
         else:
             # Ruined temple at the edge of a genuine flooded lagoon on its south-west side.
-            z=.28+mound(-22,16,8,10,4.8)+mound(19,13,7,10,7.6)+mound(20,-19,7,9,5.6)-mound(-18,-13,7.8,10.1,7.0)
+            z=.28+mound(-22,16,8,10,4.8)+mound(19,13,7,10,7.6)+mound(20,-19,7,9,5.6)-mound(-18,-13,9.1,10.9,7.4)
             # Main east-north/south causeway and central courtyard remain low and connected.
             if abs(x)<7 or (x>5 and abs(y-3)<5):z=max(.18,min(z,.9))
             if -22<x<4 and 4<y<25:z=max(.18,min(z,1.1))
@@ -305,12 +305,14 @@ def encounter(template,srf,k):
     def tree(x,y,h,spread,seed):
         rad=h*.10
         if not clear(x,y,rad*2.15,(6,7)):return
+        if k==0 and -26<x<-7 and abs(y+20.5)<5.2:return
         z=ground(x,y)[0]-.07
         kind=seed%5;species_counts[kind]+=1
         paint_tree(x,y,z,h,spread,seed,kind,(11,12,13,14,15,16,17),(q,tr,rod,shell,disk,ring),ground,rad,False,False)
         return True
     def fern(x,y,sc,seed,z=None):
         if z is None:
+          if k==0 and -24<x<-9 and abs(y+20.5)<2.6:return
           if not clear(x,y,sc*1.06):return
           z=ground(x,y)[0]-.02
         gen=random.Random(seed)
@@ -370,7 +372,7 @@ def encounter(template,srf,k):
         # Wide winding path with rocky hills and scattered cover.
         for x,y,rx,ry,h in [(-14,-8,2.3,1.8,1.2),(11,-14,2.1,1.4,1.0),(15,11,2.9,1.8,1.7),(-17,13,2.6,1.9,1.5),(24,-4,1.5,1.2,.9)]:
             if clear(x,y,rx+.15):boulder(x,y,ground(x,y)[0]-.07,rx,ry,h,6)
-        for i,(x,y,h,sp) in enumerate([(-26,-21,16,5.3),(-24,-1,20,5.7),(-26,20,19,5.5),(-15,27,15,4.8),(10,26,17,5.1),(26,20,18,5.5),(27,-15,17,5.2),(14,-24,19,5.6),(-14,-22,12,4.2),(-16,3,14,4.5),(21,10,14,4.7)]):
+        for i,(x,y,h,sp) in enumerate([(-26,-21,16,5.3),(-24,-1,20,5.7),(-26,20,19,5.5),(-15,27,15,4.8),(10,26,17,5.1),(26,20,18,5.5),(27,-15,17,5.2),(14,-24,19,5.6),(-28,-13,12,4.2),(-16,3,14,4.5),(21,10,14,4.7)]):
             tree(x,y,h,sp,100+i)
         for i in range(85):
             x=rng.uniform(-32,32);y=rng.uniform(-29,29)
@@ -465,7 +467,7 @@ def encounter(template,srf,k):
         for i in range(45):
             x=rng.uniform(-25,25);y=rng.uniform(-25,25)
             if abs(x)>17 or abs(y)>22:fern(x,y,.9+rng.random()*.35,690+i)
-        enemies=[("CTRANCH",(-6,-10),12),("CSNAKE",(8,-8),76),("CGRUBBUG",(-6,3),20),("CTRANCH",(-9,9,5.4),78),("CBAT",(6,14),14)]
+        enemies=[("CTRANCH",(-6,-10),12),("CSNAKE",(8,-8),76),("CGRUBBUG",(-1,-2),20),("CTRANCH",(-9,9,5.4),78),("CBAT",(8,23),14)]
         way=[(-1,-25),(-1,-12),(0,0),(7,7),(7,19),(5,26),(15,4),(24,4),(-7,5),(-8,13)]
     # Art-directed interior vegetation, clustered stones and fallen timber. All additions are supported by 
     # the exact terrain triangles, placed away from actual monster spawn footprints and principal routes.
@@ -570,9 +572,9 @@ def encounter(template,srf,k):
     assert nlogs>=1,(k,placed,nlogs)
     # Large faceted natural cliff/boulder groups, outside principal corridors and actor silhouettes.
     rock_sites=[
-        [(-20,-8,4.1,3.3,5.2),(15,17,4.5,3.6,5.6),(-21,16,3.2,2.9,3.8),(24,-20,3.8,3.0,4.6)],
+        [(-19,-7,4.1,3.3,5.2),(15,17,4.5,3.6,5.6),(-21,16,3.2,2.9,3.8),(24,-20,3.8,3.0,4.6),(-13,-11,3.0,2.2,3.5)],
         [(-26,-7,4.1,3.0,4.4),(25,11,3.6,3.3,5.0),(-25,19,3.5,2.9,4.8)],
-        [(-29,-15,4.1,3.4,4.7),(27,17,4.3,3.1,5.0),(-22,19,3.1,2.9,3.6),(29,-19,3.1,2.7,3.8)],
+        [(-29,-15,4.1,3.4,4.7),(27,17,4.3,3.1,5.0),(-22,19,3.1,2.9,3.6),(29,-19,3.1,2.7,3.8),(14,16,3.2,2.5,4.0)],
         [(-23,4,3.4,2.6,4.2),(21,11,3.6,3.4,4.6),(20,-19,3.5,2.8,3.9)]][k]
     for x,y,rx,ry,h in rock_sites:
         at=ground(x,y)
