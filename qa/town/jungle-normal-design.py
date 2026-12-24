@@ -37,7 +37,7 @@ def encounter(template,srf,k):
     stem,title,W,H,doors=ROOMS[k];r=copy.deepcopy(template);r.title=title.encode().ljust(32,b'\0');r.head=bytes([255,0,124 if k==2 else 125,0,0,0,0,0]);r.verts=np.zeros((0,3),int);r.uvs=np.zeros((0,2),int);r.tris=[np.zeros((0,3,2),int) for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
     # Native WALLSET0 passage geometry uses first seven slots; all are the approved stone materials.
     names=['ELRPAVE','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRROCK','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
-    r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,0,0,0,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,1,0,0,0,0,3,7]
+    r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,35,35,35,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,1,0,0,0,0,3,7]
     B=Edit(r);rng=random.Random(721+k*73)
     def q(s,p,uv=None,double=False):B.quad(s,p,uv,double)
     def tr(s,p,uv=None):B.tri(s,p,uv or [(0,0),(1,0),(.5,1)])
@@ -148,6 +148,24 @@ def encounter(template,srf,k):
         bh=(b[0]*1.018,b[1]*1.018,b[2]+1.65+.75*math.sin((i+1)*1.17+k))
         q(6,[b,a,ah,bh])
     r.minimap=np.array([[B.vi((0,0,.15)),B.vi(chain[i][0]),B.vi(chain[(i+1)%len(chain)][0])]for i in range(len(chain))],int)
+    # Embed native passage models into natural rock shoulders instead of isolated portals.
+    gate_rocks=[]
+    for i in gate_indices:
+        a=np.array(chain[i-1][0]);b=np.array(chain[i][0]);delta=b[:2]-a[:2];u=delta/np.linalg.norm(delta);inside=np.array([-u[1],u[0]])
+        for end,sg in [(a,-1),(b,1)]:
+            p=end[:2]+u*sg*1.40+inside*2.15;g=ground(*p)
+            if g:
+                boulder(*p,g[0]-.10,3.0,2.7,7.1+(i%3)*.55,6)
+                p2=p+u*sg*2.3+inside*.7;g2=ground(*p2)
+                if g2:boulder(*p2,g2[0]-.08,2.4,2.2,4.6+(i%2)*.7,4)
+                gate_rocks.append((p[0],p[1],g[0]+7.1+(i%3)*.55))
+    # Natural rocks at open edge shoulders; no footprint on a passage or path.
+    for i,(p,flag,side) in enumerate(chain):
+        if i%3!=0 or flag==5 or chain[(i+1)%len(chain)][1]==5:continue
+        a=np.array(chain[i-1][0]);b=np.array(p);delta=b[:2]-a[:2];u=delta/(np.linalg.norm(delta) or 1);inside=np.array([-u[1],u[0]])
+        mid=(a[:2]+b[:2])*.5+inside*2.3;g=ground(*mid)
+        if g and g[1]==7 and clear(mid[0],mid[1],1.6):
+            boulder(mid[0],mid[1],g[0]-.07,1.9,1.65,2.4+(i%3)*.7,6)
     # Grounded tree trunks, tropical leaf forms and irregular rocks, reusing only the approved region material palette.
     def canopy(x,y,z,rx,ry,h,seed):
         n=9;a=ring(x,y,z-h*.32,rx*.56,ry*.57,n,.16,.12);b=ring(x,y,z,rx,ry,n,.16,.13);c=ring(x+rx*.10,y-ry*.1,z+h*.58,rx*.77,ry*.75,n,.16,.10);d=ring(x,y,z+h,rx*.24,ry*.28,n,.16,.08)
@@ -155,6 +173,7 @@ def encounter(template,srf,k):
           for i in range(n):
             j=(i+1)%n;slot=[13,13,14,14,15,13,14,15][(i+seed)%8];q(slot,[ll[i],ll[j],uu[j],uu[i]],[(0,0),(1,0),(1,1),(0,1)])
         disk(14,d,(x,y,z+h+.08),2.4)
+    for i,(x,y,z) in enumerate(gate_rocks):canopy(x,y,z+.3,2.2,1.8,1.1,811+i)
     def tree(x,y,h,spread,seed):
         rad=h*.10
         if not clear(x,y,rad*2.15):return
@@ -328,8 +347,25 @@ def encounter(template,srf,k):
         x,y=p[:2];h=ground(x,y);assert h is not None
         z=(p[2] if len(p)>2 else h[0])+.045
         assert name in ("CSNAKE","CGRUBBUG","CTRANCH","CBAT","CROACHIE")
-        r.groups[0].append(srf.Thing((name+".RUN").encode().ljust(13,b'\0'),detail,1,(63+i*51+k*11)%256,tuple(round(c*256)for c in (x,y,z))))
-    r.waypoints=np.array([[round(x*256),round(y*256)]for x,y in way],int);N=len(way);r.routes=np.asarray([[j for j in range(N)]for i in range(N)],int);r.links=[(i,i+1)for i in range(N-1)]
+        r.groups[0].append(srf.Thing((name+".RUN").encode().ljust(13,b'\0'),244+(detail>=64),1,(63+i*51+k*11)%256,tuple(round(c*256)for c in (x,y,z))))
+    r.waypoints=np.array([[round(x*256),round(y*256)]for x,y in way],int);N=len(way)
+    paths=[[(0,1),(1,2),(2,3),(3,4),(2,5),(5,6)],[(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(2,7),(7,8)],[(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(1,7),(5,8)],[(0,1),(1,2),(2,3),(3,4),(4,5),(3,6),(6,7),(2,8),(8,9)]]
+    r.links=paths[k];adj=[[]for _ in range(N)]
+    for a,b in r.links:adj[a].append(b);adj[b].append(a)
+    route=np.zeros((N,N),int)
+    for a in range(N):
+        route[a,a]=a;seen={a};queue=[a]
+        while queue:
+            u=queue.pop(0)
+            for v in adj[u]:
+                if v in seen:continue
+                seen.add(v);route[a,v]=v if u==a else route[a,u];queue.append(v)
+        assert len(seen)==N
+    r.routes=route
+    # Original native rooms reserve wall-model texture layers 1–3 as NOHEIGHT/NOLINE; top arch cannot become collision floor.
+    # Move authored solid masonry to independent layers, keeping those original native gateway flags.
+    for old,new in [(1,26),(2,27),(3,29)]:
+        B.t[new].extend(B.t[old]);B.t[old]=[];r.names[new]=r.names[old];r.flags[new]=0
     r=B.finish()
     for s,t in enumerate(r.tris):
         if not len(t) and s>6:r.names[s]=b'\0'*8;r.flags[s]=0

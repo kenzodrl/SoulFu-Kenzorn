@@ -65,6 +65,8 @@ def orders(source, name, stem, views, group=0, ticks=TICKS, doors='all'):
         use = dict(use, outside=True)
     area = area_number(source, name)
     flags = FOUND | (OUTSIDE | TOWN if use['outside'] else 0)
+    if name in ('JUNGLE00.SRF','JUNGLE01.SRF','JUNGLE02.SRF','JUNGLE03.SRF'):
+        flags = FOUND | OUTSIDE  # independent encounter, not a town
     out = [f'room {name[:-4]} {use["wall_set"][:-4]} {use["rotation"]} '
            f'{group} {SEED} {flags} {area} {int(area > 0)} {doors}',
            f'state {stem}.state', f'heights {stem}.map', f'tick {ticks}']
