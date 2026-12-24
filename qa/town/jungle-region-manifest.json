@@ -42,9 +42,9 @@
       "title": "Jungle Canopy Path",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "53c36a575bdbd107dcb11e6f7940264eb7b0fbdf02aed66929b0b39e9c1ccd12",
-      "tri": 32735,
-      "vert": 21834,
+      "sha": "bcff84d81addcf64cd66146850518f9596b379cd1d3cf8a9b96a99a3c37a635c",
+      "tri": 32975,
+      "vert": 21969,
       "gate": 3,
       "spawns": [
         0.83203125,
@@ -202,7 +202,8 @@
         "area_before": 4639.955390930176,
         "area_after": 4639.952453613281
       },
-      "entry": "0,-20,11,0,-37.3,3.6"
+      "entry": "0,-20,11,0,-37.3,3.6",
+      "portal_frame_triangles": 240
     },
     {
       "stem": "JUNGLE01",

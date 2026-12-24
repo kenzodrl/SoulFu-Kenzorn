@@ -1,0 +1,3 @@
+# Native rooted transition, visual study
+
+Only JUNGLE00 has its three door apertures framed by a contiguous bark tunnel (slot 29, native NOHEIGHT and NOSHADOW material flags to avoid changing collision). The opening is aligned to the existing wall midpoint. The outer flared arch is supported at ground by masses on both sides and joins the surrounding trunks and leafy crown. The dark mask remains recessed, and no outer floor is drawn. Existing indices, terrain, wall flags, routes, objects and all other maps are unchanged. The JS authoring utility is run only offline for asset editing and reproduces the actual SRF deterministically. No campaign or other code changes.

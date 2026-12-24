@@ -1,0 +1,43 @@
+name: Jungle framed transition native study
+on:
+  push:
+    branches: ['preview/jungle-framed-portals-study']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm deterministic native SRF authoring
+        run: |
+          git show 003aac0235c8efb27b593ae6e32e7fc865ae2c62:datadir/JUNGLE00.SRF > /tmp/original-room.srf
+          node qa/town/jungle-portal-frame-author.mjs /tmp/original-room.srf /tmp/study-room.srf
+          cmp /tmp/study-room.srf datadir/JUNGLE00.SRF
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-frame-build --renderer-only
+      - name: Native geometry and exact room integrity
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../jungle-frame-build/source-tree/datafile.sdf
+      - name: Capture framed portal from normal and oblique camera
+        run: |
+          export SFPIPE_PREVIEW="$(realpath ../jungle-frame-build/source-tree/sfpreview)"
+          python tools/asset-pipeline/sfassets.py preview JUNGLE00 jungle-frame-results/JUNGLE00 --source ../jungle-frame-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera "entry=0,-20,11,0,-37.3,3.6" --camera "oblique=11,-23,9,0,-36,3.6" --camera "overview=0,-78,69,0,0,2" --camera "othergate=23,-1,10,38.5,-5.5,3.6" > jungle-frame-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jungle-framed-portal-study
+          path: |
+            jungle-frame-results/**/*.png
+            jungle-frame-results/**/*.state
+            jungle-frame-results.json
+          retention-days: 30
