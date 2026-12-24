@@ -1,7 +1,7 @@
-name: Jungle painted native faces and large stone guardian
+name: Jungle hybrid creature personality and classic native style
 on:
   push:
-    branches: ['preview/jungle-mob-painted-faces']
+    branches: ['preview/jungle-mob-hybrid-personality']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-painted-faces-native
+          name: jungle-hybrid-personality-native
           path: |
             style-results/*.png
             style-results/*.json

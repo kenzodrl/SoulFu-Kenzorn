@@ -13,8 +13,8 @@ expected=[
   {
     "model": "JGFROG.DDD",
     "texture": "JGFROGT.JPG",
-    "vertices": 674,
-    "triangles": 1328,
+    "vertices": 714,
+    "triangles": 1408,
     "bones": 5,
     "frames": 19,
     "bounds": [
@@ -26,11 +26,11 @@ expected=[
       [
         1.791,
         1.562,
-        1.82
+        2.006
       ]
     ],
-    "sha256": "5df0eafe8ec182a2806c0a15fdf2f06cebc10b60822c202c4f931bdc7f0b353f",
-    "texture_sha256": "45a4fb995c1b6f58daede142d3e4dcc5881a56062282e96a887921cb079fc17f"
+    "sha256": "343708565716acb9321e36c3a32823383849d3912c2a26a39c01d60acb5f5f32",
+    "texture_sha256": "a14e7428ea45854c8ea093a1bd9dbc0ebddb54d296753279999b8a84c10eb57d"
   },
   {
     "model": "JGCENTI.DDD",
@@ -47,18 +47,18 @@ expected=[
       ],
       [
         1.95,
-        3.851,
+        3.885,
         1.376
       ]
     ],
-    "sha256": "4e541395e368577e0058673e6559341dfc069d112bb1b5c3e9b905d6947b1a18",
-    "texture_sha256": "2635899f3120418df1906596f44f82007147e95891dbb96abcad8ddcb36cb042"
+    "sha256": "cfda89ce75690964a7a75dc65f4deb6342cdba1d34904b18b6839f798ef76570",
+    "texture_sha256": "b1e1d8e8eb15fb1a3ac0e42b1f5da1ee37dd4706d60c6c48f5f7c1f38853483a"
   },
   {
     "model": "JGJAGUAR.DDD",
     "texture": "JGJAGUT.JPG",
-    "vertices": 614,
-    "triangles": 1144,
+    "vertices": 628,
+    "triangles": 1172,
     "bones": 7,
     "frames": 19,
     "bounds": [
@@ -69,18 +69,18 @@ expected=[
       ],
       [
         0.924,
-        2.32,
+        2.4,
         2.29
       ]
     ],
-    "sha256": "e3f6d21cc4487e6859a3aef55b7ed759e0dfd8a95b1d9c27f433ef3b9d87896b",
-    "texture_sha256": "85fce10b30144062fc11bc42d7078a20771370986c949e9361ea1e26118e9e5a"
+    "sha256": "eae087f61094622a8e9671e194e2aadb68e272efd8e3269cb00473ae573c3733",
+    "texture_sha256": "2d7eaf341192be3cb46173900c70fa8b9e46fa9959b025605013d700785e18c1"
   },
   {
     "model": "JGPLANT.DDD",
     "texture": "JGPLANTT.JPG",
-    "vertices": 725,
-    "triangles": 1278,
+    "vertices": 767,
+    "triangles": 1362,
     "bones": 4,
     "frames": 7,
     "bounds": [
@@ -91,18 +91,18 @@ expected=[
       ],
       [
         1.581,
-        1.672,
+        1.681,
         3.583
       ]
     ],
-    "sha256": "3774fdfdbb17bd0cd84125a0162d5f07808de693a84e6f7167921df4d9d7f605",
+    "sha256": "8569ee56caec54fff9a3339aa18fb0308674283b93f3094afdf07626e51d56e7",
     "texture_sha256": "04ab14b037dd1cf3495757a357efb3a4cc949c5f8c30b9850625a9452f3dbde0"
   },
   {
     "model": "JGGOLEM.DDD",
     "texture": "JGGOLEMT.JPG",
-    "vertices": 720,
-    "triangles": 1328,
+    "vertices": 744,
+    "triangles": 1376,
     "bones": 6,
     "frames": 19,
     "bounds": [
@@ -117,8 +117,8 @@ expected=[
         7.413
       ]
     ],
-    "sha256": "45a13c6f3fe52fa6afabd4d3664b7d3d6a3a0192d9e190a2542b413ada21734c",
-    "texture_sha256": "9b1c33f102ec423f33823d9dbf26d9f374782b63017f72b266454d33feb2db02"
+    "sha256": "d485712e88132c9f19e47848ab53c70511265eae4ad2eb92931e2890611217c3",
+    "texture_sha256": "ff1eea98c1a629cca527c32de82421efdade2f60dc2394c2fbb9d59d3b28b62d"
   }
 ]
 for rec in expected:
@@ -181,22 +181,29 @@ for group,model,tex,label,refs in groups:
     draw.text((12,550),'Native SoulFu renderer | same camera, angle and world scale in all four slots',fill=(210,216,219))
     board.save(out/f'native-{group}-style-comparison.png')
 (out/'native-style-poses.json').write_text(json.dumps(records,indent=2))
-# Independent same-camera old/new art views for the five classic artistic revisions.
-base='3d93c6363dc3f93c2da165458b8d8a3c9624e754'
-before={}
-for group,model,tex,label,refs in groups:
-    for name in [model+'.DDD',tex+'.JPG']:
-        before[name]=subprocess.check_output(['git','show',f'{base}:datadir/{name}'])
+# Three model generations at one measured native camera: earlier sculpted,
+# fully painted flat version, and the current hybrid. All comparison geometry
+# stays private in temporary archives; the canonical game has only current art.
+oldrefs={'before':'3d93c6363dc3f93c2da165458b8d8a3c9624e754','painted':'dee21d3a6fef0d0b0ee5dead09e90a4dbf75f767'}
 with tempfile.TemporaryDirectory() as td:
-    oldarc=Path(td)/'old.sdf';sdf.write_archive(patch.Overlay(source,before),oldarc);old=sdf.open_source(oldarc)
-    orders=[]
-    for group,model,tex,label,refs in groups:
-        orders+=revised(model,tex,old)+['measure',f'bounds {out}/old-{group}-bounds.txt']
-    native.run(root/'sfpreview',oldarc,orders,(400,400))
-    for arc,src,key in [(oldarc,old,'before'),(archive,source,'revised')]:
+    variants={}
+    for label,ref in oldrefs.items():
+        replace={}
+        for group,model,tex,_,_ in groups:
+            for name in [model+'.DDD',tex+'.JPG']:
+                replace[name]=subprocess.check_output(['git','show',f'{ref}:datadir/{name}'])
+        arc=Path(td)/(label+'.sdf');sdf.write_archive(patch.Overlay(source,replace),arc)
+        variants[label]=(arc,sdf.open_source(arc))
+    variants['revised']=(archive,source)
+    for key,(arc,src) in variants.items():
         orders=[]
         for group,model,tex,label,refs in groups:
-            pts,lo,hi=points_from([get_bounds(out/f'{group}-0-bounds.txt'),get_bounds(out/f'old-{group}-bounds.txt')])
+            orders+=revised(model,tex,src)+['measure',f'bounds {out}/{key}-{group}-bounds.txt']
+        native.run(root/'sfpreview',arc,orders,(400,400))
+    for key,(arc,src) in variants.items():
+        orders=[]
+        for group,model,tex,label,refs in groups:
+            pts,lo,hi=points_from([get_bounds(out/f'{variant}-{group}-bounds.txt')for variant in variants])
             orders+=revised(model,tex,src)+['measure']+pts
             for view,a,b in [('front',0,10),('threequarter',35,18),('side',90,10),('back',180,10)]:
                 orders += [f'aim {a} {b} 1',f'shot {out}/{group}-{key}-{view}']
@@ -212,9 +219,14 @@ for group,model,tex,label,refs in groups:
             im=Image.open(out/f'{group}-{key}-{view}.png').convert('RGBA');x=i*500;y=j*530
             board.paste(im,(x,y+28),im);draw.text((x+8,y+8),f'{label} | {key} | {view}',fill='white')
     board.save(out/f'native-{group}-before-after.png')
+    board=Image.new('RGB',(1500,1590),(64,70,77));draw=ImageDraw.Draw(board)
+    for j,key in enumerate(['before','painted','revised']):
+        for i,view in enumerate(['front','threequarter','side']):
+            im=Image.open(out/f'{group}-{key}-{view}.png').convert('RGBA');x=i*500;y=j*530
+            board.paste(im,(x,y+28),im);draw.text((x+8,y+8),f'{label} | {dict(before="sculpted",painted="flat painted",revised="hybrid")[key]} | {view}',fill='white')
+    board.save(out/f'native-{group}-three-variants.png')
 print(json.dumps(records,indent=2))
-print('PASS 5 boards of exactly 1 revised and 3 original native standing poses, same measured camera extents and angle, 5 old/new comparisons.')
-
+print('PASS 5 same-camera 1+3 original native style boards and 5 three-generation comparison sheets.')
 # Special size evidence: real player scale, larger guardian and three native mobs.
 hero_frame=stand_file(source,'PLAYER')
 hero=['clear','byte 78 2','byte 204 0','setup CPLAYER',native.frame_order((hero_frame,0,0,0,0))]
