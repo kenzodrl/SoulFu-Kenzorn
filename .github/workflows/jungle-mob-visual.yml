@@ -1,7 +1,7 @@
-name: Jungle five classic expression and painted texture refinements
+name: Jungle painted native faces and large stone guardian
 on:
   push:
-    branches: ['preview/jungle-mob-classic-expression']
+    branches: ['preview/jungle-mob-painted-faces']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -29,8 +29,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jungle-five-classic-expression-native
+          name: jungle-painted-faces-native
           path: |
             style-results/*.png
-            style-results/native-style-poses.json
+            style-results/*.json
           retention-days: 30

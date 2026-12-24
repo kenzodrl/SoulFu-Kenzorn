@@ -13,8 +13,8 @@ expected=[
   {
     "model": "JGFROG.DDD",
     "texture": "JGFROGT.JPG",
-    "vertices": 976,
-    "triangles": 1828,
+    "vertices": 674,
+    "triangles": 1328,
     "bones": 5,
     "frames": 19,
     "bounds": [
@@ -25,18 +25,18 @@ expected=[
       ],
       [
         1.791,
-        1.578,
-        1.916
+        1.562,
+        1.82
       ]
     ],
-    "sha256": "62745bf5568d1013f0cac8aa694652e3c41742799bead275d8ab292681afa134",
-    "texture_sha256": "6b610d5881c221962e35e5ee13d4c090e5bc2ec20cf5d4a1b84c29cc9cd5db23"
+    "sha256": "5df0eafe8ec182a2806c0a15fdf2f06cebc10b60822c202c4f931bdc7f0b353f",
+    "texture_sha256": "b81c4587a2dbeb7e2b27fb4dce01e01ece88c25e709916ee98c7d4e2b468cb81"
   },
   {
     "model": "JGCENTI.DDD",
     "texture": "JGCENTT.JPG",
-    "vertices": 1258,
-    "triangles": 2282,
+    "vertices": 1224,
+    "triangles": 2260,
     "bones": 25,
     "frames": 19,
     "bounds": [
@@ -51,14 +51,14 @@ expected=[
         1.376
       ]
     ],
-    "sha256": "72a8fd1e8bdef7954d574920221fac8635cbab5e71ff33735935e62bb7580c6d",
-    "texture_sha256": "f9ac128c976cb2ea368feb121d24f2933a0d99dff182b64c9bb6e546a78a61f3"
+    "sha256": "4e541395e368577e0058673e6559341dfc069d112bb1b5c3e9b905d6947b1a18",
+    "texture_sha256": "2635899f3120418df1906596f44f82007147e95891dbb96abcad8ddcb36cb042"
   },
   {
     "model": "JGJAGUAR.DDD",
     "texture": "JGJAGUT.JPG",
-    "vertices": 872,
-    "triangles": 1540,
+    "vertices": 614,
+    "triangles": 1144,
     "bones": 7,
     "frames": 19,
     "bounds": [
@@ -69,12 +69,12 @@ expected=[
       ],
       [
         0.924,
-        2.393,
+        2.32,
         2.29
       ]
     ],
-    "sha256": "9cbd05b5ff7e57f88c99a7afee69d091ab8192231cac415c12a4831eb28dd449",
-    "texture_sha256": "8f776db0a685d11ae49f5759b0b7e214acea72cf5ef122b91b9f1bc496b915e3"
+    "sha256": "e3f6d21cc4487e6859a3aef55b7ed759e0dfd8a95b1d9c27f433ef3b9d87896b",
+    "texture_sha256": "9e13db4ca4ef30353dda47c99e8f1dc129d9d1b5c4b6cc03f1c0c0be713f94b3"
   },
   {
     "model": "JGPLANT.DDD",
@@ -101,24 +101,24 @@ expected=[
   {
     "model": "JGGOLEM.DDD",
     "texture": "JGGOLEMT.JPG",
-    "vertices": 863,
-    "triangles": 1554,
+    "vertices": 720,
+    "triangles": 1328,
     "bones": 6,
     "frames": 19,
     "bounds": [
       [
-        -2.036,
-        -0.629,
-        -0.002
+        -3.258,
+        -1.007,
+        0
       ],
       [
-        2.044,
-        0.75,
-        4.94
+        3.27,
+        1.2,
+        7.907
       ]
     ],
-    "sha256": "eaac1c323b743be75587c35dc1cdbdbca3fb16ff888ad53c5f17787b0e2d40d4",
-    "texture_sha256": "97f9a25a938717ab3da2afc076d5a316d56746623cdc65adb00b51a17a1a6c33"
+    "sha256": "4e6028634013d1c9a9b6e9b0e1756345a3746818b6139c666887a91a8a1f92b3",
+    "texture_sha256": "9b1c33f102ec423f33823d9dbf26d9f374782b63017f72b266454d33feb2db02"
   }
 ]
 for rec in expected:
@@ -214,3 +214,28 @@ for group,model,tex,label,refs in groups:
     board.save(out/f'native-{group}-before-after.png')
 print(json.dumps(records,indent=2))
 print('PASS 5 boards of exactly 1 revised and 3 original native standing poses, same measured camera extents and angle, 5 old/new comparisons.')
+
+# Special size evidence: real player scale, larger guardian and three native mobs.
+hero_frame=stand_file(source,'PLAYER')
+hero=['clear','byte 78 2','byte 204 0','setup CPLAYER',native.frame_order((hero_frame,0,0,0,0))]
+size_entries=[('Stone Guardian | new size',revised('JGGOLEM','JGGOLEMT')),('Soldier | original hero',hero),
+              ('Ogre | original',original('COGRE','OGREBOD0')),('Skulton | original',original('CSKULTON','SKULANIM')),
+              ('Lurker | original',original('CLURKER','LURKER'))]
+orders=[]
+for i,(label,setup) in enumerate(size_entries):orders+=setup+['measure',f'bounds {out}/guardian-size-{i}.txt']
+native.run(root/'sfpreview',archive,orders,(440,440))
+bounds=[get_bounds(out/f'guardian-size-{i}.txt')for i in range(len(size_entries))]
+height=[float(b[1,2]-b[0,2])for b in bounds]
+ratio=height[0]/height[1]
+assert 1.45<=ratio<=1.75,(height,ratio)
+pts,lo,hi=points_from(bounds);orders=[]
+for i,(label,setup) in enumerate(size_entries):orders+=setup+['measure']+pts+['aim 35 18 1',f'shot {out}/guardian-hero-scale-{i}']
+native.run(root/'sfpreview',archive,orders,(520,520))
+board=Image.new('RGB',(520*len(size_entries),566),(64,70,77));draw=ImageDraw.Draw(board)
+for i,(label,setup) in enumerate(size_entries):
+    stem=out/f'guardian-hero-scale-{i}';im=native.picture(stem).convert('RGBA');assert im.getchannel('A').getbbox()
+    im.save(str(stem)+'.png');board.paste(im,(i*520,30),im);draw.text((i*520+11,8),f'{label} | height {height[i]:.2f}',fill='white')
+draw.text((12,550),f'Real native posed height ratio: Guardian / Soldier = {ratio:.2f}x | shared world scale',fill=(210,216,219))
+board.save(out/'native-guardian-hero-scale.png')
+print('PASS native guardian actual model/rig scaled, not camera resize:',height,'ratio',ratio)
+(out/'native-guardian-real-scale.json').write_text(json.dumps({'height':height,'ratio':ratio,'labels':[x[0]for x in size_entries]},indent=2))

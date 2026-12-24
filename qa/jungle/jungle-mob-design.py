@@ -194,6 +194,66 @@ class Creature:
                 p[240-y:256-y,x:x+16]=rgb[::-1]
         img=Image.fromarray(p);b=io.BytesIO();img.save(b,"JPEG",quality=96,subsampling=0);return b.getvalue()
 
+
+def face_uv_coord(p,xbound,zmin,zmax):
+    x,z=float(p[0]),float(p[2])
+    u=.5+.49*min(1.,max(0.,(x+xbound)/(2*xbound)))
+    v=.255+.49*min(1.,max(0.,(zmax-z)/(zmax-zmin)))
+    return (u,v)
+
+def painted_face(top,mid,bottom,xbound,zmin,zmax,style):
+    from PIL import ImageDraw
+    N=128;yy,xx=np.mgrid[0:N,0:N];t=yy/(N-1)
+    base=V(top)[None,None,:]*(1-t[:,:,None])+V(mid)[None,None,:]*t[:,:,None]
+    k=np.clip((t-.55)/.45,0,1);base=base*(1-k[:,:,None])+V(bottom)[None,None,:]*k[:,:,None]
+    light=.94+.085*(1-xx/(N-1))
+    im=Image.fromarray(np.clip(base*light[:,:,None],0,255).astype(np.uint8));d=ImageDraw.Draw(im)
+    def pix(x,z):return ((x+xbound)/(2*xbound)*(N-1),(zmax-z)/(zmax-zmin)*(N-1))
+    def poly(points,col):d.polygon([pix(x,z)for x,z in points],fill=col)
+    def line(points,col,width):d.line([pix(x,z)for x,z in points],fill=col,width=width,joint="curve")
+    def oval(cx,cz,rx,rz,col):
+        a=pix(cx-rx,cz+rz);b=pix(cx+rx,cz-rz);d.ellipse((a,b),fill=col)
+    dark=(19,23,18) if style=="frog" else (21,22,23)
+    cream=(230,223,177)
+    if style=="frog":
+        # Black painted angular brow + small white eye, on the same skin.
+        for k in (-1,1):
+            poly([(k*.98,1.76),(k*.70,1.88),(k*.48,1.70),(k*.55,1.55),(k*.84,1.53),(k*.98,1.61)],dark)
+            oval(k*.73,1.68,.075,.093,cream)
+            oval(k*.70,1.71,.022,.028,(255,247,215))
+            oval(k*.22,1.16,.055,.032,(40,58,38))
+            oval(k*1.04,1.34,.075,.066,(171,132,58))
+        line([(-.82,1.02),(-.52,.92),(0,.90),(.52,.92),(.82,1.02)],(31,44,31),4)
+        line([(-.54,.86),(0,.84),(.54,.86)],(180,180,111),2)
+    elif style=="centipede":
+        for k in (-1,1):
+            poly([(k*.72,1.04),(k*.49,1.09),(k*.33,.94),(k*.43,.80),(k*.65,.83),(k*.75,.92)],(25,25,19))
+            oval(k*.53,.95,.071,.073,cream)
+        line([(-.42,.67),(-.17,.61),(0,.59),(.17,.61),(.42,.67)],(52,32,25),4)
+        poly([(-.40,.78),(0,.72),(.40,.78),(0,.82)],(106,56,31))
+    elif style=="jaguar":
+        # Wuff-like bold angular muzzle and eyebrows, paint follows actual skull.
+        for k in (-1,1):
+            poly([(k*.58,1.89),(k*.35,1.95),(k*.20,1.80),(k*.35,1.70),(k*.56,1.73)],(77,77,76))
+            poly([(k*.56,1.88),(k*.36,1.91),(k*.23,1.77),(k*.35,1.71),(k*.55,1.74)],dark)
+            oval(k*.405,1.80,.062,.071,cream)
+            for j in range(3):oval(k*(.18+j*.065),1.47+.014*j,.020,.018,(32,34,34))
+        # Deep black outline around blunt feline nose, white subtle highlight.
+        poly([(-.19,1.66),(.19,1.66),(.15,1.55),(0,1.48),(-.15,1.55)],(10,12,14))
+        poly([(-.12,1.63),(.12,1.63),(.09,1.57),(-.06,1.57)],(56,61,61))
+        line([(-.32,1.43),(-.13,1.38),(0,1.43),(.13,1.38),(.32,1.43)],(16,18,21),4)
+        poly([(-.25,1.42),(-.16,1.41),(-.21,1.31)],(221,211,173))
+        poly([(.25,1.42),(.16,1.41),(.21,1.31)],(221,211,173))
+    elif style=="guardian":
+        # Strong black mask carved into the same stone plane. No glowing
+        # detached gems or eye blocks; tiny pale pupils and engraved mouth.
+        for k in (-1,1):
+            poly([(k*.54,4.36),(k*.19,4.29),(k*.16,4.15),(k*.46,4.11),(k*.55,4.20)],(42,48,38))
+            oval(k*.34,4.21,.054,.053,(221,217,173))
+        line([(-.30,3.91),(-.15,3.86),(0,3.89),(.15,3.86),(.30,3.91)],(50,58,47),4)
+        line([(-.24,3.82),(.20,3.82)],(166,162,133),2)
+    return im
+
 class PoisonFrog(Creature):
     # Refined frog only: continuous sculpted skin with a dedicated
     # hand-shaped dorsal texture and connected webbed foot geometry.
@@ -247,7 +307,8 @@ class PoisonFrog(Creature):
         # approach the large, attached poison glands.
         for x,y in ((43,19),(46,36),(213,19),(210,36)):
             d.ellipse((x-3,y-4,x+3,y+4),fill=(186,139,56))
-        pal.paste(im,(0,64))
+        pal.paste(im.resize((128,128),Image.Resampling.LANCZOS),(0,64))
+        pal.paste(painted_face((96,148,54),(69,120,67),(178,178,110),1.32,.48,2.04,'frog'),(128,64))
         out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0)
         return out.getvalue()
 
@@ -272,7 +333,7 @@ def frog():
             theta=TAU*j/N
             # Bulging eye seat is part of the actual silhouette,
             # rather than two spheres sitting on the head.
-            bump=.20*math.exp(-((abs(math.sin(theta))-.71)/.30)**2) if i in (4,5,6) and math.cos(theta)>.15 else 0
+            bump=({4:.15,5:.34,6:.20}.get(i,0))*math.exp(-((abs(math.sin(theta))-.69)/.24)**2) if i in (4,5,6) and math.cos(theta)>.15 else 0
             row.append(V((rx*math.sin(theta),y,zc+rz*math.cos(theta)+bump)))
         rings.append(row)
     for i in range(len(rings)-1):
@@ -282,53 +343,15 @@ def frog():
             # Full-body skin UV; native row 64..192 only.
             u0=j/N;u1=(j+1)/N
             v0=.257+(i/(len(rings)-1))*.485;v1=.257+((i+1)/(len(rings)-1))*.485
-            C.face_uv([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],
-                      [(u0,v0),(u1,v0),(u1,v1),(u0,v1)],r,center)
+            pp=[rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]]
+            if i>=5:
+                C.face_uv(pp,[face_uv_coord(q,1.32,.48,2.04)for q in pp],r,center)
+            else:
+                C.face_uv(pp,[(u0*.5,v0),(u1*.5,v0),(u1*.5,v1),(u0*.5,v1)],r,center)
     C.face(rings[0],0,r,(0,1.3,.91))
-    C.face(rings[-1],0,r,(0,-1.40,1.06))
-    # Wide organic mouth seam and subtle pale lower lip follow
-    # the curved actual muzzle, not a separate large tube.
-    line=[(-.965,-1.10,1.02),(-.79,-1.35,.96),(-.42,-1.52,.92),(-.19,-1.558,.91),(0,-1.568,.91),
-          (.19,-1.558,.91),(.42,-1.52,.92),(.79,-1.35,.96),(.965,-1.10,1.02)]
-    for j in range(len(line)-1):
-        a,b=V(line[j]),V(line[j+1])
-        q=[a+V((0,-.010,-.037)),b+V((0,-.008,-.022)),b+V((0,-.010,.035)),a+V((0,-.008,.023))]
-        C.face(q,6,r,(0,0,1.1),True,1)
-    for k in (-1,1):
-        # Small nostrils, sitting on rounded muzzle.
-        C.ell((k*.24,-1.512,1.15),(.055,.034,.038),6,r,7,3,detail=True)
-        # Integrated eye dome: one closed surface of four bands,
-        # including amber iris and vertical dark pupil, no layered
-        # intersecting globes and no black shards across iris.
-        c=V((k*.76,-.90,1.61));n=normal((k*.32,-.94,.12))
-        u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
-        E=14;eye=[]
-        for depth,rx,rz in [(-.16,.25,.25),(-.030,.335,.308),(.050,.295,.266),
-                            (.105,.225,.195),(.130,.155,.091),(.145,.050,.040)]:
-            q=[]
-            for j in range(E):
-                t=TAU*j/E
-                top=max(0,math.sin(t))
-                # Upper eyelid gently narrowed: confident expression.
-                q.append(c+n*depth+u*(rx*math.cos(t))+v*(rz*math.sin(t)-.038*top))
-            eye.append(q)
-        for i,col in enumerate((0,1,6,12,12)):
-            for j in range(E):
-                jj=(j+1)%E
-                C.face([eye[i][j],eye[i][jj],eye[i+1][jj],eye[i+1][j]],col,r,c,False,1)
-        C.face(eye[0][::-1],0,r,c,False,1)
-        C.face(eye[-1],12,r,c,False,1)
-        # Classic SoulFu graphic eye: small ivory shape within a black mask;
-        # heavier inset brow slopes towards the center of the face.
-        ec=c+n*.153+u*(k*.012)+v*.012
-        p=[ec+u*(.073*math.cos(TAU*j/8))+v*(.080*math.sin(TAU*j/8)) for j in range(8)]
-        C.face(p,7,r,c,True,1)
-        brow=c+n*.070+v*.215
-        C.face([brow-u*.25+v*(.025+k*.060),brow+u*.25+v*(.025-k*.060),
-                brow+u*.205+v*(-.073-k*.050),brow-u*.235+v*(-.073+k*.050)],12,r,c,True,1)
-        # Poison gland: sculpted shallow swelling behind each eye,
-        # tucked into the shoulder and drawn without an inner outline.
-        C.ell((k*1.08,-.03,1.35),(.13,.25,.19),4,r,10,4,detail=True)
+    C.face_uv(rings[-1],[face_uv_coord(q,1.32,.48,2.04)for q in rings[-1]],r,(0,-1.40,1.06))
+    # Eyes, mouth, nostrils and warning spots are now painted into the actual
+    # surface. Only the subtle orbital rise in the continuous skull remains.
     # All four feet are part of a single continuous mesh per limb.
     # Each foot has a scalloped, rounded 3-toe web shape; the ankle
     # ring is shared with the leg itself. No individual toe balls
@@ -404,7 +427,9 @@ class PaintedCentipede(PoisonFrog):
             for x in (37+((k*5)%7),219-((k*3)%8)):
                 d.line([(x-7,y-5),(x-2,y-7),(x+5,y-4)],fill=(194,125,65),width=2)
                 d.line([(x-10,y+5),(x-2,y+6),(x+7,y+3)],fill=(87,48,32),width=2)
-        pal.paste(im,(0,64));out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
+        pal.paste(im.resize((128,128),Image.Resampling.LANCZOS),(0,64))
+        pal.paste(painted_face((157,97,47),(139,74,36),(70,40,28),.84,.38,1.27,'centipede'),(128,64))
+        out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
 
 def centipede():
     C=PaintedCentipede("JGCENTI",[
@@ -445,7 +470,7 @@ def centipede():
                 v0=.255+((i+l/(len(rings)-1))/8)*.49
                 v1=.255+((i+(l+1)/(len(rings)-1))/8)*.49
                 C.face_uv([rings[l][j],rings[l][jj],rings[l+1][jj],rings[l+1][j]],
-                    [(j/N,v0),((j+1)/N,v0),((j+1)/N,v1),(j/N,v1)],b,ce)
+                    [(j/N*.5,v0),((j+1)/N*.5,v0),((j+1)/N*.5,v1),(j/N*.5,v1)],b,ce)
         for k in (-1,1):
             # Paired legs emerge from the real lateral seam at lower body;
             # slightly different sweep along body, curved joints and tapered toes.
@@ -467,21 +492,16 @@ def centipede():
     rings=[]
     for dy,w,h in [(.34,.62,.29),(.14,.80,.45),(-.18,.76,.41),(-.43,.57,.33),(-.59,.36,.23)]:
         rings.append([V((w*math.sin(TAU*j/N),y+dy,z+(h if math.cos(TAU*j/N)>0 else .25)*math.cos(TAU*j/N)))for j in range(N)])
-    C.face(rings[0],0,head,(0,y,z));C.face(rings[-1][::-1],3,head,(0,y,z))
+    C.face(rings[0],0,head,(0,y,z));C.face_uv(rings[-1][::-1],[face_uv_coord(q,.84,.38,1.27)for q in rings[-1][::-1]],head,(0,y,z))
     for l in range(len(rings)-1):
         for j in range(N):
             jj=(j+1)%N;up=math.cos(TAU*(j+.5)/N)
             col=2 if up>.5 and l in (1,2) else 1 if up>.0 else 3
-            C.face([rings[l][j],rings[l][jj],rings[l+1][jj],rings[l+1][j]],col,head,(0,y,z))
+            pp=[rings[l][j],rings[l][jj],rings[l+1][jj],rings[l+1][j]]
+            if l>=1:C.face_uv(pp,[face_uv_coord(q,.84,.38,1.27)for q in pp],head,(0,y,z))
+            else:C.face(pp,col,head,(0,y,z))
     for k in (-1,1):
-        # Eyes nestled in head side, black oval with warm amber spot.
-        eye=V((k*.660,-3.075,.940));n=normal((k*.67,-.73,.11));u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
-        q=[(-.20,.075),(-.065,.13),(.135,.075),(.18,-.045),(.05,-.10),(-.13,-.075)]
-        C.face([eye+n*.020+u*x+v*y for x,y in q],11,head,eye-n*.1,True,1)
-        ec=eye+n*.035+u*(k*.015)-v*.008
-        C.face([ec+u*(.079*math.cos(TAU*j/7))+v*(.073*math.sin(TAU*j/7))for j in range(7)],10,head,eye-n*.1,True,2)
-        br=eye+n*.035+v*.10
-        C.face([br-u*.24+v*.020,br+u*.18+v*.032,br+u*.18-v*.048,br-u*.19-v*.050],11,head,eye-n*.1,True,1)
+        # The eye and mouth shapes are painted directly on the head UV.
         C.tube([(k*.39,-3.24,.68),(k*.52,-3.45,.55),(k*.48,-3.68,.51),(k*.22,-3.80,.54)],
           [.16,.13,.09,.025],4,head,7,paint=lambda j,l:5 if l==2 else 7)
         # Long, curved but tapered antennae arise from the forehead; no neon bulbs.
@@ -535,7 +555,9 @@ class ShadowJaguar(Creature):
                 d.polygon(pts,fill=(38,41,45))
                 d.polygon([(cx+(px-cx)*.53,y+(py-y)*.56) for px,py in pts],fill=(55,57,60))
                 d.polygon([pts[2],pts[3],(cx,y)],fill=(60,62,66))
-        pal.paste(im,(0,64));out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
+        pal.paste(im.resize((128,128),Image.Resampling.LANCZOS),(0,64))
+        pal.paste(painted_face((56,58,63),(75,75,73),(111,104,93),.75,1.22,2.24,'jaguar'),(128,64))
+        out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
 
 def jaguar():
     C=ShadowJaguar("JGJAGUAR",[
@@ -558,46 +580,29 @@ def jaguar():
         v0=.255+i/(len(rows)-1)*.49;v1=.255+(i+1)/(len(rows)-1)*.49
         for j in range(N):
             k=(j+1)%N;u0=j/N;u1=(j+1)/N
-            C.face_uv([rows[i][j],rows[i][k],rows[i+1][k],rows[i+1][j]],[(u0,v0),(u1,v0),(u1,v1),(u0,v1)],r,ce)
+            C.face_uv([rows[i][j],rows[i][k],rows[i+1][k],rows[i+1][j]],[(u0*.5,v0),(u1*.5,v0),(u1*.5,v1),(u0*.5,v1)],r,ce)
     head=C.bone("head",(0,-1.13,1.60),(0,-2.04,1.66),0,(0,0,1),.12)
     # Broad, flat feline forehead, compact snout and square jaw.
     hp=[(-1.27,1.64,.40,.37),(-1.51,1.73,.58,.46),(-1.80,1.70,.61,.43),
-        (-2.04,1.58,.48,.32),(-2.22,1.52,.39,.23),(-2.29,1.52,.20,.15)]
+        (-2.04,1.58,.48,.32),(-2.22,1.52,.39,.23),(-2.32,1.55,.20,.14)]
     skull=[]
     for y,z,w,h in hp:skull.append([V((w*math.sin(TAU*j/N),y,z+h*math.cos(TAU*j/N)))for j in range(N)])
-    C.face(skull[0],0,head,(0,-1.4,1.65));C.face(skull[-1][::-1],4,head,(0,-2.18,1.53))
+    C.face(skull[0],0,head,(0,-1.4,1.65));C.face_uv(skull[-1][::-1],[face_uv_coord(q,.75,1.22,2.24)for q in skull[-1][::-1]],head,(0,-2.18,1.53))
     for i in range(len(skull)-1):
         for j in range(N):
             k=(j+1)%N;up=math.cos(TAU*(j+.5)/N)
             col=0 if up>.35 else 12 if up>-.10 else 2
             if i>=3 and up<.1:col=13
-            C.face([skull[i][j],skull[i][k],skull[i+1][k],skull[i+1][j]],col,head,(0,(hp[i][0]+hp[i+1][0])*.5,(hp[i][1]+hp[i+1][1])*.5))
+            pp=[skull[i][j],skull[i][k],skull[i+1][k],skull[i+1][j]]
+            ce=(0,(hp[i][0]+hp[i+1][0])*.5,(hp[i][1]+hp[i+1][1])*.5)
+            if i>=2:C.face_uv(pp,[face_uv_coord(q,.75,1.22,2.24)for q in pp],head,ce)
+            else:C.face(pp,col,head,ce)
     for k in (-1,1):
         # Small rounded ears and painted inner ear patch, unlike big teddy lobes.
         C.ell((k*.435,-1.53,2.10),(.20,.145,.19),0,head,9,4)
         C.ell((k*.44,-1.65,2.11),(.125,.049,.115),7,head,7,3,detail=True)
-        # Eye socket and narrow almond eye placed on the flattened upper cheek.
-        c=V((k*.405,-2.015,1.79));n=normal((k*.48,-.86,.13));u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
-        outline=[(-.18,.01),(-.07,.095),(.10,.065),(.19,-.01),(.06,-.075),(-.10,-.055)]
-        def patch(scale,depth,col):
-            q=[c+n*depth+u*(x*scale)+v*(y*scale)for x,y in outline]
-            C.face(q,col,head,c-n*.1,True,1)
-        patch(1.42,.018,12)
-        patch(1.17,.030,4)
-        pupil=c+n*.048-u*(k*.020)
-        eye=[pupil+u*(.062*math.cos(TAU*j/8))+v*(.062*math.sin(TAU*j/8))for j in range(8)]
-        C.face(eye,9,head,c-n*.1,True,2)
-        # Bold brows and ivory eye spots match the actual Rat/Wuff facial grammar.
-        brow=c+n*.035+v*.089
-        C.face([brow-u*.195+v*(.03+k*.045),brow+u*.19+v*(.03-k*.045),brow+u*.155+v*(-.055-k*.04),brow-u*.17+v*(-.055+k*.04)],4,head,c-n*.1,True,1)
-        # Brow ridge is angled inward, feline rather than toy-round.
-        C.tube([(k*.23,-1.99,1.88),(k*.43,-1.96,1.91),(k*.57,-1.84,1.91)],[.045,.07,.038],1,head,5,True)
-        C.ell((k*.24,-2.20,1.47),(.20,.11,.12),13,head,8,4,detail=True)
-        for j in range(3):
-            C.ell((k*(.21+j*.055),-2.295+.026*j,1.50+.018*j),(.022,.016,.020),4,head,6,3,detail=True)
-        C.spike((k*.22,-2.23,1.39),(k*.22,-2.26,1.28),.045,9,head,5,True)
-    C.ell((0,-2.33,1.56),(.18,.065,.092),4,head,8,4,detail=True)
-    C.tube([(-.32,-2.20,1.40),(0,-2.36,1.39),(.32,-2.20,1.40)],[.027,.032,.027],4,head,5,True)
+    # The eyes, brows, whisker points, mouth and fangs are painted on the skull;
+    # only the continuous muzzle geometry is raised, with a bold black nose.
     for k in (-1,1):
         fore=C.bone(f"foreleg{k}",(k*.53,-.87,1.46),(k*.64,-1.12,.18),k*1.0,(1,0,0),.36)
         C.tube([(k*.52,-.88,1.42),(k*.60,-.82,1.04),(k*.61,-1.03,.56),(k*.63,-1.18,.22)],
@@ -728,7 +733,9 @@ class PaintedGuardian(PoisonFrog):
         # Painted wear marks with one lighter edge on the upper planes.
         for x,y in [(43,22),(89,45),(128,70),(174,43),(237,54)]:
             d.polygon([(x-7,y),(x+10,y-4),(x+6,y+3),(x-4,y+5)],fill=(153,148,122))
-        pal.paste(im,(0,64));out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
+        pal.paste(im.resize((128,128),Image.Resampling.LANCZOS),(0,64))
+        pal.paste(painted_face((144,141,117),(121,122,99),(91,97,78),.74,3.51,4.71,'guardian'),(128,64))
+        out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
 
 def guardian():
     C=PaintedGuardian("JGGOLEM",[
@@ -739,7 +746,7 @@ def guardian():
     r=C.root
     # Carved irregular stone masses. Each octagonal section has varying
     # edge cuts and tapered shoulders: rock sculpture, not modular armor.
-    def stone(c,radius,bone,seed,col,incline=0,taper=1.0):
+    def stone(c,radius,bone,seed,col,incline=0,taper=1.0,face=False):
         c=V(c);rx,ry,rz=radius
         footprint=[(-.72,-1),( .64,-1),(1,-.69),(1,.65),(.69,1),(-.64,1),(-1,.70),(-1,-.65)]
         levels=[(-1.,.77),(-.70,.95),(.62,1.0),(1.,.74)]
@@ -763,8 +770,11 @@ def guardian():
                 phase=int(seed*3)%8
                 u0=((j+phase)%8)/8;u1=u0+.125
                 v0=.255+l*.49/3;v1=.255+(l+1)*.49/3
-                C.face_uv([rings[l][j],rings[l][k],rings[l+1][k],rings[l+1][j]],
-                    [(u0,v0),(u1,v0),(u1,v1),(u0,v1)],bone,c)
+                pp=[rings[l][j],rings[l][k],rings[l+1][k],rings[l+1][j]]
+                if face and j in (0,1,7):
+                    C.face_uv(pp,[face_uv_coord(q,.74,3.51,4.71)for q in pp],bone,c)
+                else:
+                    C.face_uv(pp,[(u0*.5,v0),(u1*.5,v0),(u1*.5,v1),(u0*.5,v1)],bone,c)
         return rings
     # Single massive carved chest, narrower waist and temple guardian posture.
     stone((0,0,3.04),(1.01,.60,.77),r,2.2,0,taper=1.18)
@@ -786,28 +796,26 @@ def guardian():
         stone((k*1.52,-.02,2.13),(.43,.48,.52),arm,9.6+k,0,incline=k*.07,taper=1.15)
         stone((k*1.54,-.08,1.57),(.39,.43,.32),arm,10.2+k,2,incline=-k*.06,taper=.92)
     head=C.bone("head",(0,0,3.62),(0,-.02,4.62),0,(0,0,1),.10)
-    stone((0,-.01,4.12),(.66,.48,.57),head,12.1,0,incline=.02,taper=.95)
+    stone((0,-.01,4.12),(.66,.48,.57),head,12.1,0,incline=.02,taper=.95,face=True)
     # An ancient mask carved in the same stone: heavy brow, angular nose,
     # narrow recessed eyes and squared mouth. No bright helmet electronics.
     C.block((0,-.50,4.42),(.59,.15,.13),2,head,.31)
     C.block((0,-.52,4.11),(.20,.23,.28),2,head,.36)
+    # Dark eye sockets and mouth line are painted on the true front stone.
+    # The nose and brow remain carved structural stone, not floating eyes.
     for k in (-1,1):
-        C.block((k*.33,-.46,4.20),(.25,.10,.13),3,head,.30)
-        # Dark carved mask and tiny pale jade/ivory pupil, like original monster eyes.
-        eye=V((k*.33,-.583,4.20))
-        C.face([eye+V((-.19,0,.065)),eye+V((.17,0,.040)),
-                eye+V((.13,0,-.065)),eye+V((-.13,0,-.065))],8,head,(0,0,4.20),True,1)
-        ec=eye+V((k*.012,-.010,-.004))
-        C.face([ec+V((.056*math.cos(TAU*j/8),0,.052*math.sin(TAU*j/8)))for j in range(8)],11,head,(0,0,4.20),True,2)
-        # Angled heavy brows give the guardian a carved, readable expression.
-        C.face([(k*.13,-.622,4.35),(k*.51,-.620,4.39),(k*.49,-.624,4.29),(k*.14,-.627,4.27)],8,head,(0,0,4.28),True,1)
         C.block((k*.48,-.44,3.94),(.18,.16,.17),12,head,.30)
-    C.block((0,-.47,3.83),(.41,.14,.16),2,head,.31)
-    C.tube([(-.30,-.592,3.86),(0,-.61,3.83),(.30,-.592,3.86)],[.029,.032,.029],3,head,5,True)
     # Single chipped, stepped stone crest with moss accent, no layered crown.
     stone((0,.015,4.77),(.72,.50,.15),head,13.9,2,incline=.03,taper=.9)
     
     C.face([(-.23,-.49,4.53),(0,-.527,4.70),(.23,-.49,4.53),(0,-.53,4.45)],3,head,(0,0,4.55),True,1)
+    # Real large mob, not enlarged camera. Scale every vertex and bone
+    # before native DDD frame encoding; keep original ground contact plane.
+    factor=1.60
+    zmin=min(v[2]for v in C.verts)
+    C.verts=[(int(round(x*factor)),int(round(y*factor)),int(round((z-zmin)*factor)))for x,y,z in C.verts]
+    offset=V((0,0,-zmin*UNIT*factor))
+    C.bones=[(name,a*factor+offset,b*factor+offset,phase,axis,swing)for name,a,b,phase,axis,swing in C.bones]
     return C
 
 def build_all():
