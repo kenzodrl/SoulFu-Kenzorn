@@ -849,10 +849,10 @@
       "role": "normal",
       "w": 85,
       "h": 79,
-      "description": "ancient drowned court, optional island causeway, genuine lagoon",
-      "sha": "2d276f67bb63308a6113d495f629bcc0ca99c87c12d4bf87a3e8d037e944281c",
-      "tri": 33494,
-      "vert": 22128,
+      "description": "ancient flooded reservoir with chamfered angular banks, optional island causeway, genuine native water",
+      "sha": "fdba39e443d79cd76b79ac6a0ce4ba2ad4e94cbae58c4423bf40cd22afcbb6e3",
+      "tri": 33935,
+      "vert": 22460,
       "gate": 3,
       "actors": [
         [
@@ -894,28 +894,28 @@
         0.39453125
       ],
       "edge": "JNGEDG05.DAT",
-      "edge_sha": "31ab81d426bb77f50381d1a36bc25f9015ac9ece6a54180d8568bd421f131945",
+      "edge_sha": "952a5f9f7c3a9af7d6eee878d29462c7ec38e57ecc1da6509dba2219c67a23fc",
       "edge_count": 240,
-      "water": 356,
+      "water": 325,
       "relief": [
-        -6.74609375,
-        6.1328125
+        -6.77734375,
+        5.72265625
       ],
       "treecounts": [
-        12,
+        13,
         11,
         11,
         11,
         11
       ],
       "organic": {
-        "edges": 181,
-        "faces_split": 318,
+        "edges": 175,
+        "faces_split": 315,
         "triangles_before": 1047,
-        "triangles_after": 4297,
-        "max_shift": 1.050007456085041,
+        "triangles_after": 4138,
+        "max_shift": 1.0252209184390042,
         "area_before": 5279.502906799316,
-        "area_after": 5279.502861022949
+        "area_after": 5279.503433227539
       },
       "overview": "-0.5,-78,75,-0.5,-0.5,2",
       "landmark": "-15,-17,20,14,3,2",

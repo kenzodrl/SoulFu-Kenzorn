@@ -1,0 +1,39 @@
+name: Jungle angular lake native visual review
+on:
+  push:
+    branches: ['preview/jungle-angular-lake']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-angular-lake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native scene renderer only
+        run: python tools/asset-pipeline/native/build.py ../lake-build --renderer-only
+      - name: Verify native region resources
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../lake-build/source-tree/datafile.sdf
+      - name: Capture actual native lake and island
+        run: |
+          set -euo pipefail
+          export SFPIPE_PREVIEW="$(realpath ../lake-build/source-tree/sfpreview)"
+          mkdir -p lake-results/JUNGLE05
+          python tools/asset-pipeline/sfassets.py preview JUNGLE05 lake-results/JUNGLE05 --source ../lake-build/source-tree/datafile.sdf --ticks 36 --size 1152 --camera overview=-0.5,-78,75,-0.5,-0.5,2 --camera landmark=-15,-17,20,14,3,2 --camera shoreline=31,35,22,11,2,-1 --camera aerial=15,2,80,15,2,0.1 >lake-results/JUNGLE05/details.json
+          PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-angular-lake.py ../lake-build/source-tree/datafile.sdf lake-results
+      - name: Archive actual native visual proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-angular-lake
+          path: lake-results
+          retention-days: 30

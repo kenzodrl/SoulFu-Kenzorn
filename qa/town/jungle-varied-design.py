@@ -103,7 +103,14 @@ def create_region_room(template,srf,k):
     def water_dist(x,y):
         if style in ("gorge","rivercorr"):return abs(x-(2.7*math.sin(y/11)+1.0*math.cos(y/5)))/6.2
         if style=="templeL":return math.hypot((x+20)/9.5,(y+17)/12.1)
-        if style=="flood":return math.hypot((x-15)/16.0,(y-3)/24.0)
+        if style=="flood":
+            # Relict reservoir rather than a circular pond. The original native
+            # basins UPPER000 and TOWN002 use long opposing banks with short bevels.
+            # Retain minor skew and terrain relief, not a perfect tiled rectangle.
+            sx=(x-15.0-.035*(y-3.0))/14.3
+            sy=(y-3.0+.025*(x-15.0))/20.0
+            qx,qy=abs(sx),abs(sy)
+            return max(qx,qy,(qx+qy)/1.82)
         if style=="fork":
             if y<0:return abs(x-2.5*math.sin(y/11))/5.4
             return min(abs(x-(3.0+min(y,32)*.50)),abs(x+(3.0+min(y,32)*.44)))/4.4
