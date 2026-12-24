@@ -14,14 +14,23 @@ def mesh_proof(r,excluded):
         if len(t):h.update(np.concatenate((r.verts[t[:,:,0]],r.uvs[t[:,:,1]]),axis=2).astype(np.int64).tobytes())
     obj=b"".join(o.pack() for g in r.groups for o in g)
     return dict(nonveg=h.hexdigest(),objects=hashlib.sha256(obj).hexdigest(),walls=hashlib.sha256(np.asarray(r.walls,np.int64).tobytes()).hexdigest(),way=hashlib.sha256(r.waypoints.astype(np.int64).tobytes()+r.routes.astype(np.int64).tobytes()+np.asarray(r.links,np.int64).tobytes()+r.minimap.astype(np.int64).tobytes()).hexdigest())
+def check_duplicates(r,slots):
+    seen=set()
+    for s in slots:
+        if len(r.tris[s]):assert r.flags[s]&1,(r.label,s,"no extruded native shell on masonry")
+        for t in r.tris[s]:
+            key=tuple(sorted(tuple(r.verts[v]) for v,u in t))
+            assert key not in seen,(r.label,s,"duplicate coincident architecture triangle")
+            seen.add(key)
 city=srf.decode(a.read("ELFTWN0.SRF"),"ELFTWN0.SRF")
-assert hashlib.sha256(a.read("ELFTWN0.SRF")).hexdigest()=="5ee942725595696be62a1e4f97a2edc896236733374edcd4fe7e3c99c3eb0dc6"
-assert city.triangles()==50785 and len(city.verts)==37538 and not any(city.groups)
-assert mesh_proof(city,[8,9,10,11,12,13,23])=={"nonveg":"cf05b321d2fa9303ca5b081ca3714dd0a39724e955e2e214648600226ea28ffa","objects":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","walls":"d78fbfac18857dad997a07e2ea632338b4af8ba7ee1a11db2cb54db7f6f68f9c","way":"bb112b6855847d2d985c0755259cf6b0f2848abb918d7b45722b2d45a184daec"}, "city architecture, terrain, UVs, doors and route data changed"
+assert hashlib.sha256(a.read("ELFTWN0.SRF")).hexdigest()=="3c2bae8e6d76ad622dff3335a7d5b550863fbe2bae30841ab37ba763af73d077"
+assert city.triangles()==50624 and len(city.verts)==38084 and not any(city.groups)
+assert mesh_proof(city,[2,3,4,6,7,22,25,26,27,29])=={"nonveg":"0e4e66dc0a90da4cf6a1273b4ddac8cdc8da0d6a406a38df9c3ed59898afd411","objects":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","walls":"d78fbfac18857dad997a07e2ea632338b4af8ba7ee1a11db2cb54db7f6f68f9c","way":"bb112b6855847d2d985c0755259cf6b0f2848abb918d7b45722b2d45a184daec"}, "exact retained vegetation, non-architectural terrain, objects, doors and routes"
+check_duplicates(city,[22,6,2,3,4,7,25,26,27,29])
 assert len(city.walls)==90 and len(city.waypoints)==15 and city.flags[28]==35 and city.texture(28)=="ELRBLACK"
-edge=a.read("ELREDGE0.DAT");assert hashlib.sha256(edge).hexdigest()=="5003142e402cdb2c341ea7b83f92b56400c4f637cf4449d2e93206c951b8146e" and edge==encode_edges(masonry_edges(city,True))
-print("city exact non-vegetative mesh, original route/wall data; ",len(masonry_edges(city,True)),"real authored structural creases")
-specs=[{"n":"JUNGLE00.SRF","sha":"bdde401ddecf21ccc07dadd28be1c844f8a2b84543dcac7de08c03fe789c39f2","tri":34305,"vert":23020,"gate":3,"spawns":5,"edge":"ELREDGE1.DAT","edge_sha":"96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7","water":0},{"n":"JUNGLE01.SRF","sha":"4c79b40811410b8a4d95b0422ef7682b502645edf2c71b6832f9a66ef5f48c81","tri":34326,"vert":22997,"gate":3,"spawns":5,"edge":"ELREDGE2.DAT","edge_sha":"6d9d811b7b3337c4c2ee574d0aea3fc28c7fbfa8d82991987d24bcb633d90111","water":0},{"n":"JUNGLE02.SRF","sha":"6dbafd2d8117a770ff3d7fd36904ce66417449f4d5d51bee426e51b8168c0050","tri":25910,"vert":17206,"gate":2,"spawns":4,"edge":"ELREDGE3.DAT","edge_sha":"96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7","water":96},{"n":"JUNGLE03.SRF","sha":"feb35dc16e075b07cf3a35c443b0d3d1cb44b2bd2d51f1f7cde84cb99a08e0b8","tri":27472,"vert":18210,"gate":3,"spawns":5,"edge":"ELREDGE4.DAT","edge_sha":"026e27f7d91678a220fa28625019ae945245fd93842688924aecb102d759efda","water":56}]
+edge=a.read("ELREDGE0.DAT");assert hashlib.sha256(edge).hexdigest()=="d7526e340f0279d97c185f6eef88433a4350fcec9e2daf69785a3e8ea8e2f846" and edge==encode_edges(masonry_edges(city,True))
+print("city exact retained non-architectural mesh, original route/wall data; ",len(masonry_edges(city,True)),"real authored structural creases")
+specs=[{"n":"JUNGLE00.SRF","sha":"f17348ae1ab8013a630f21bde22523a6e3e305350a54a5786a218426792892d8","tri":34198,"vert":23025,"gate":3,"spawns":5,"edge":"ELREDGE1.DAT","edge_sha":"460e3dad255d05cd24ce5af5151a9522eee3c5faa128bbc00eb69e91f898b988","water":0,"proof":{"nonveg":"8871ec9a227ba2808e7d68fdf43dd6ffa67133c1ca0623624cc527c27e4c065a","objects":"21a10fe89771e46fa87c92e0f2cfbe1764b472489da3b94bf646efd6c2bcad55","walls":"df775980bc949e81ba36c475902d6a07e7d5457fd6100d69e7219ce1e58dfab8","way":"52f5a84ad22449ef82a2ca6ad1161014e86a4229b182073a3e1fad4bea52d022"}},{"n":"JUNGLE01.SRF","sha":"8f8f2bd9deb434d0487a79f1b4fb9694cb2c827fce64cd629dbd6b18bf06fad6","tri":34056,"vert":23058,"gate":3,"spawns":5,"edge":"ELREDGE2.DAT","edge_sha":"2f2ed7e47b7e78b78fecedff4c1d20714e1218852258d7f00d69b9fbd678584a","water":0,"proof":{"nonveg":"2bb9ec2277418d6808cf2b27bc0cb58a9231571dd1451b24ada33017c144f118","objects":"dc258a4413de90a1ac89b7e1e0318c4556dcabb645c0715ff5f0b638cd3aa02a","walls":"5cea2e15a334e43dfb08ace3b3e8b11c7bb77f44b90c77737604713e2fe06daf","way":"d944169053917c19586d1e27d9ee028fdab091c8590261904e5b0c64c432ee86"}},{"n":"JUNGLE02.SRF","sha":"d2d7c1335932a4852aeb68606646e4e9ab819426aa00c64ad589421477f2bbf1","tri":25854,"vert":17206,"gate":2,"spawns":4,"edge":"ELREDGE3.DAT","edge_sha":"36d630c8372179820f1be8582bd67dddce581a8616bbd3338605b65651a1e880","water":96,"proof":{"nonveg":"6b116beee920f04a804eb4cdc09c9d794b1bf7d18677a3afa653b82f761539e5","objects":"9bcb76d5badf23a90e7375d2760d79c6905eb4b436a9844af1015f2732b9a230","walls":"f2a8be728b24d9ddbff059f9f8d5f5539e629e1111499a3f3b439573c9277efe","way":"62b28d3aeecb647bcd3c5d811d807720a0aef9753e675be0816112a6df10f9a8"}},{"n":"JUNGLE03.SRF","sha":"3e4511247f41f76193febc1ff47bdc428adf45cc9f90a3bd63cc19ac521acb48","tri":27194,"vert":18226,"gate":3,"spawns":5,"edge":"ELREDGE4.DAT","edge_sha":"76acf83a61e26d99bdd6e777fbfa5e8d67841f5b03d0d5f520539fd0501e299d","water":56,"proof":{"nonveg":"1d30ef71061ea639e69dd13789ffa4ff6e502d96a836290191816b64fd5d936b","objects":"e0649c1b355b542a26197a79ffee21c186a0d142415003be2b6a9a5ecd609f6d","walls":"42adb4e31d7331a06d9c5fe62178f951c209e6b50633455cd4425f61663294d9","way":"1311c2bbbf3d7c8832d1cb9213131541b0f3ebaaf39187f5c7b188bfe7d2aae1"}}]
 # Sample the real native upward-facing world geometry, not a painted route.
 def walk_surface(r,x,y,slots=(6,7,8,9,19,20,26,27,29,10,1,2,3)):
     best=None
@@ -39,6 +48,8 @@ for spec in specs:
     name=spec["n"];raw=a.read(name);assert hashlib.sha256(raw).hexdigest()==spec["sha"]
     r=srf.decode(raw,name);assert r.triangles()==spec["tri"] and len(r.verts)==spec["vert"]
     assert all(abs(int(r.verts[v,2])/256-.20)<.01 and abs(int(r.verts[r.walls[j-1][0],2])/256-.20)<.01 for j,(v,f) in enumerate(r.walls) if f&15==5), "native doors must stay dry and level"
+    assert mesh_proof(r,[4,6,9,10,26,27,28,29])==spec["proof"],"exact retained paths, vegetation, water, objects and wall metadata"
+    check_duplicates(r,[10,27,9,29,26,4,6])
     ed=a.read(spec["edge"]);assert hashlib.sha256(ed).hexdigest()==spec["edge_sha"] and ed==encode_edges(masonry_edges(r))
     assert sum(1 for _,f in r.walls if f&15==5)==spec["gate"] and len(r.groups[0])==spec["spawns"]
     assert r.flags[1:4]==[43,43,43] and r.flags[25]==35 and r.texture(25)=="ELRBLACK"

@@ -1,5 +1,6 @@
 import math,random,copy
 from jungle_tree_species import paint_tree
+from jungle_architecture_cleanup import clean_architecture
 import numpy as np
 import copy,math
 import numpy as np
@@ -185,22 +186,31 @@ def create_jungle(r,srf):
             q(slot,[low[i],low[j],high[j],high[i]],[(0,0),(L/3.3,0),(L/3.3,max(.30,(z1-z0)/2)),(0,max(.30,(z1-z0)/2))])
         cx=sum(p[0] for p in high)/len(high);cy=sum(p[1] for p in high)/len(high);disk(top,high,(cx,cy,z1),4.6)
         return high
+    def masonry_stair(start,end,z1,z2,width,n,tread,side,wall):
+        a=np.array(start,float);b=np.array(end,float);d=(b-a)/np.linalg.norm(b-a);right=np.array([d[1],-d[0]])*width/2
+        def pt(p,z):return (float(p[0]),float(p[1]),float(z))
+        def base(p):
+            g=ground(*p);return min(z1,z2,g[0] if g else min(z1,z2))-.10
+        for i in range(n):
+            u=a+(b-a)*i/n;v=a+(b-a)*(i+1)/n
+            prev=z1+(z2-z1)*i/n;top=z1+(z2-z1)*(i+1)/n
+            ul,ur=u-right,u+right;vl,vr=v-right,v+right
+            floor(tread,[pt(ul,top),pt(ur,top),pt(vr,top),pt(vl,top)],2.6)
+            lo,hi=sorted((prev,top));p=[pt(ul,lo),pt(ur,lo),pt(ur,hi),pt(ul,hi)]
+            uv=[(0,0),(width/3,0),(width/3,(hi-lo)/2.4),(0,(hi-lo)/2.4)]
+            if z2<z1:p=p[::-1];uv=uv[::-1]
+            q(wall,p,uv)
+            step_len=float(np.linalg.norm(v-u))
+            for isright,p0,p1 in [(False,ul,vl),(True,ur,vr)]:
+                bz0,bz1=base(p0),base(p1)
+                p=[pt(p0,bz0),pt(p1,bz1),pt(p1,top),pt(p0,top)]
+                uv=[(0,bz0/2.5),(step_len/3,bz1/2.5),(step_len/3,top/2.5),(0,top/2.5)]
+                if not isright:p=p[::-1];uv=uv[::-1]
+                q(side,p,uv)
     def steps(x,y1,y2,z1,z2,width,n=7,side=3):
-        # x fixed, y increases or decreases; horizontal treads and solid supporting risers.
-        for i in range(n):
-            ya=y1+(y2-y1)*i/n;yb=y1+(y2-y1)*(i+1)/n;za=z1+(z2-z1)*i/n;zb=z1+(z2-z1)*(i+1)/n
-            low=min(ya,yb);high=max(ya,yb)
-            floor(22,[(x-width/2,low,zb),(x+width/2,low,zb),(x+width/2,high,zb),(x-width/2,high,zb)],2.3)
-            q(side,[(x-width/2,ya,za),(x+width/2,ya,za),(x+width/2,ya,zb),(x-width/2,ya,zb)],[(0,0),(width/3,0),(width/3,1),(0,1)],True)
-            for sg in [-1,1]:
-                xx=x+sg*width/2;q(4,[(xx,ya,z1-.12),(xx,yb,z1-.12),(xx,yb,zb),(xx,ya,zb)],double=True)
+        masonry_stair((x,y1),(x,y2),z1,z2,width,n,22,4,side)
     def side_steps(x1,x2,y,z1,z2,width,n=7):
-        for i in range(n):
-            xa=x1+(x2-x1)*i/n;xb=x1+(x2-x1)*(i+1)/n;za=z1+(z2-z1)*i/n;zb=z1+(z2-z1)*(i+1)/n
-            l,h=sorted([xa,xb]);floor(22,[(l,y-width/2,zb),(h,y-width/2,zb),(h,y+width/2,zb),(l,y+width/2,zb)],2.4)
-            q(3,[(xa,y-width/2,za),(xa,y+width/2,za),(xa,y+width/2,zb),(xa,y-width/2,zb)],double=True)
-            for sg in [-1,1]:
-                yy=y+sg*width/2;q(4,[(xa,yy,z1-.1),(xb,yy,z1-.1),(xb,yy,zb),(xa,yy,zb)],double=True)
+        masonry_stair((x1,y),(x2,y),z1,z2,width,n,22,4,3)
     # Massive central ruin, preserved stair courts and living tree shrine on top; court at south is not obstructed.
     p0=rectpoly(-6.5,13.0,21.8,15.2,1.85,-1.5);terrace(p0,1.0,3.0,3,2,True)
     p1=rectpoly(-6.5,14.0,16.4,12.1,1.50,-.9);terrace(p1,3.0,5.05,4,2)
@@ -261,10 +271,11 @@ def create_jungle(r,srf):
             # Carved keystone band with real thickness.
             u=np.asarray(a);w_=np.asarray(b);delta=(u+w_)*.5-np.array([cx,y,spring]);delta[1]=0;norm=np.linalg.norm(delta)
             out=delta/(norm or 1)*.24
-            q(6,[tuple(u+[0,-.10,0]),tuple(w_+[0,-.10,0]),tuple(w_+out+[0,-.10,0]),tuple(u+out+[0,-.10,0])],double=True)
+            q(6,[tuple(u+[0,-.10,0]),tuple(w_+[0,-.10,0]),tuple(w_+out+[0,-.10,0]),tuple(u+out+[0,-.10,0])])
         for side in [-1,1]:
             xx=cx+side*width/2;box(6,xx-side*.12,y+.10,z,.36,.62,spring-z,4)
-            q(7,[(xx,y,z),(xx,y+1.35,z),(xx,y+1.35,spring),(xx,y,spring)],double=True)
+            face=[(xx,y,z),(xx,y+1.35,z),(xx,y+1.35,spring),(xx,y,spring)]
+            q(7,face if side<0 else face[::-1],[(0,0),(.45,0),(.45,(spring-z)/2.5),(0,(spring-z)/2.5)])
         q(24,[(left,y+1.35,z),(right,y+1.35,z),(right,y+1.35,spring),(left,y+1.35,spring)])
         for i in range(4):tr(24,[(v[i][0],y+1.35,v[i][2]),(v[i+1][0],y+1.35,v[i+1][2]),(cx,y+1.35,spring)])
         floor(22,[(left,y,z),(right,y,z),(right,y+1.35,z),(left,y+1.35,z)],2.6)
@@ -392,15 +403,28 @@ def create_jungle(r,srf):
     box(3,-40.65,-1.9,7.18,4.0,1.0,.65,6)
     box(4,36.35,-.0,7.90,4.0,1.03,.68,6)
     # The remains of thick ancient walls form coherent courtyards, broken masonry at the perimeter rather than repeated houses.
+    def masonry_wall(x1,y1,x2,y2,z,heights,w,slot,opposite,cap,ends):
+        a=np.array([x1,y1],float);b=np.array([x2,y2],float);d=b-a;length=np.linalg.norm(d);u=d/length;v=np.array([-u[1],u[0]])*w/2;n=len(heights)
+        def pt(p,z):return (float(p[0]),float(p[1]),float(z))
+        def base(p):
+            g=ground(*p);return min(z,g[0]-.08 if g else z)
+        def end_face(p,lo,hi,forward):
+            face=[pt(p-v,lo),pt(p+v,lo),pt(p+v,hi),pt(p-v,hi)]
+            uv=[(0,lo/2.5),(w/3,lo/2.5),(w/3,hi/2.5),(0,hi/2.5)]
+            if not forward:face=face[::-1];uv=uv[::-1]
+            q(ends,face,uv)
+        for i,h in enumerate(heights):
+            p=a+d*i/n;p2=a+d*(i+1)/n;za=base(p);zb=base(p2);top=z+h;dx=length/n
+            q(slot,[pt(p-v,za),pt(p2-v,zb),pt(p2-v,top),pt(p-v,top)],[(i*dx/3,za/2.5),((i+1)*dx/3,zb/2.5),((i+1)*dx/3,top/2.5),(i*dx/3,top/2.5)])
+            q(opposite,[pt(p2+v,zb),pt(p+v,za),pt(p+v,top),pt(p2+v,top)], [((i+1)*dx/3,zb/2.5),(i*dx/3,za/2.5),(i*dx/3,top/2.5),((i+1)*dx/3,top/2.5)])
+            floor(cap,[pt(p-v,top),pt(p2-v,top),pt(p2+v,top),pt(p+v,top)],2.8)
+            if i==0:end_face(p,za,top,False)
+            if i==n-1:end_face(p2,zb,top,True)
+            if i+1<n:
+                following=z+heights[i+1]
+                if abs(top-following)>.001:end_face(p2,min(top,following),max(top,following),top>following)
     def broken_wall(x1,y1,x2,y2,z0,levels,width=1.0,slot=4):
-        a=np.array([x1,y1]);b=np.array([x2,y2]);d=b-a;ln=np.linalg.norm(d);u=d/ln;v=np.array([-u[1],u[0]])*width/2;n=len(levels)
-        for i,h in enumerate(levels):
-            p1=a+d*i/n;p2=a+d*(i+1)/n;g1=ground(*p1);g2=ground(*p2);low1=min(z0,g1[0]-.07 if g1 else z0);low2=min(z0,g2[0]-.07 if g2 else z0)
-            face=[tuple(p1-v)+(low1,),tuple(p2-v)+(low2,),tuple(p2-v)+(z0+h,),tuple(p1-v)+(z0+h,)]
-            q(slot,face,[(0,0),(ln/n/3,0),(ln/n/3,h/2),(0,h/2)])
-            q(3,[tuple(p2+v)+(low2,),tuple(p1+v)+(low1,),tuple(p1+v)+(z0+h,),tuple(p2+v)+(z0+h,)])
-            floor(6,[tuple(p1-v)+(z0+h,),tuple(p2-v)+(z0+h,),tuple(p2+v)+(z0+h,),tuple(p1+v)+(z0+h,)],2.6)
-            for p,low in [(p1,low1),(p2,low2)]:q(slot,[tuple(p-v)+(low,),tuple(p+v)+(low,),tuple(p+v)+(z0+h,),tuple(p-v)+(z0+h,)],double=True)
+        masonry_wall(x1,y1,x2,y2,z0,levels,width,slot,3,6,slot)
     broken_wall(-45,13,-44,32,2.20,[3.9,4.4,2.3,3.1,1.7,3.6],1.5)
     broken_wall(-42,35,-18,37,3.15,[4.9,4.2,2.1,3.6,4.6,2.75,3.2],1.65)
     broken_wall(15,39,19.0,39.3,3.75,[3.4,2.2],1.4)
@@ -707,7 +731,11 @@ def create_jungle(r,srf):
             canopy(cx+side*6.7,cy+sg*.5,base+6.95,2.15,1.80,1.46,2360+j*13+side)
             canopy(cx+side*7.0,cy+sg*.83,base+3.9,2.03,1.70,1.42,2390+j*13+side)
         canopy(cx,cy+sg*.58,base+10.00,6.0,3.05,2.25,2420+j)
+    # Architecture uses explicit real depth-tested edges, never the extruded native silhouette shell.
+    for i in (2,3,4,6,7,22,25,26,27,29):r.flags[i]|=1
+    cleanup=clean_architecture(B,[22,6,2,3,4,7,25,26,27,29])
     r=B.finish()
+    r._cleanup=cleanup
     for i,t in enumerate(r.tris):
         if not len(t):r.names[i]=b'\0'*8;r.flags[i]=0
     r._species_counts=species_counts

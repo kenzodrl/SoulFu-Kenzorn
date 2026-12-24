@@ -7092,7 +7092,7 @@ static void kz_jungle_masonry_edges(unsigned char *data, unsigned char *vertex_d
     display_zbuffer_on();
     display_zbuffer_write_off();
     display_color(black);
-    // Stroke width is modest and independent of the existing staircase/tree silhouette shell.
+    // Real architecture uses these depth-tested structural strokes instead of the extruded backface shell.
     display_line_size(screen_x>1500 ? 4.6f : 3.2f);
     display_start_line();
     for(i=0;i<count;i++)
@@ -7105,9 +7105,9 @@ static void kz_jungle_masonry_edges(unsigned char *data, unsigned char *vertex_d
             id=j ? b : a;
             v=vertex_data+id*26;
             x=*((float*)v); y=*((float*)(v+4)); z=*((float*)(v+8));
-            // Move a tiny amount toward the eye to avoid coplanar depth flicker; hidden lines stay occluded.
+            // Tiny eye-directed depth bias avoids rasterization flicker without pulling hidden edges through nearby surfaces.
             dx=camera_xyz[X]-x; dy=camera_xyz[Y]-y; dz=camera_xyz[Z]-z;
-            inv=0.028f/(sqrtf(dx*dx+dy*dy+dz*dz)+0.0001f);
+            inv=0.009f/(sqrtf(dx*dx+dy*dy+dz*dz)+0.0001f);
             display_vertex_xyz(x+dx*inv,y+dy*inv,z+dz*inv);
         }
     }

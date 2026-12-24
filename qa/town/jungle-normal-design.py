@@ -1,5 +1,6 @@
 import math,random,copy
 from jungle_tree_species import paint_tree
+from jungle_architecture_cleanup import clean_architecture
 import numpy as np
 import copy,math
 import numpy as np
@@ -38,7 +39,8 @@ def encounter(template,srf,k):
     stem,title,W,H,doors=ROOMS[k];r=copy.deepcopy(template);r.title=title.encode().ljust(32,b'\0');r.head=bytes([255,0,124 if k in (2,3) else 125,0,0,0,0,0]);r.verts=np.zeros((0,3),int);r.uvs=np.zeros((0,2),int);r.tris=[np.zeros((0,3,2),int) for _ in range(32)];r.walls=[];r.groups=[[]];r.minimap=np.zeros((0,3),int);r.bridges=(255,b'')
     # Native WALLSET0 passage geometry uses first seven slots; all are the approved stone materials.
     names=['ELRPATH','ELRSTONE','ELRCAP','ELRSTONE','ELRMOSS','ELRCAP','ELRNAT','ELRGRASS','ELRPATH','ELRPAVE','ELRSTAIR','ELRBARK','ELRROOT','ELRLEAF','ELRLEAF2','ELRLEAF3','ELRLEAF4','ELRVINE','ELRJADE','ELRSAND','ELRPOND','ELRDARK','ELRWOOD','ELRGLYPH','ELRGOLD','ELRBLACK','','','','','WATER','WATER']
-    r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,43,43,43,0,0,0,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,35,0,0,0,0,3,7]
+    r.names=[n.encode().ljust(8,b'\0') for n in names];r.flags=[5,43,43,43,0,0,1,5,5,5,0,0,0,34,34,34,35,35,34,5,5,0,0,0,0,35,0,0,0,0,3,7]
+    r.names[28]=b'ELRNAT\0\0'
     B=Edit(r);rng=random.Random(721+k*73);species_counts=[0]*5
     # Clear circulation envelopes around genuine door axes and cross-room junctions.
     # These are geometric placement keep-outs only, not new gameplay logic.
@@ -92,8 +94,8 @@ def encounter(template,srf,k):
                 j=(i+1)%len(lo);p=[lo[i],lo[j],hi[j],hi[i]]
                 dist=math.dist(lo[i],lo[j]);height=max(.4,math.dist(lo[i],hi[i]))
                 uu=(x*.073+y*.043+i*.37)%1;vv=(y*.061+x*.039)%1
-                q(6,p,[(uu,vv),(uu+dist/6.8,vv),(uu+dist/6.8,vv+height/6.8),(uu,vv+height/6.8)])
-        disk(6,c,(x,y,z+h+.05),6.5)
+                q(28,p,[(uu,vv),(uu+dist/6.8,vv),(uu+dist/6.8,vv+height/6.8),(uu,vv+height/6.8)])
+        disk(28,c,(x,y,z+h+.05),6.5)
     # Compact irregular native room envelope; selected three-cell stretches are genuine 15–20ft passage wall segments.
     NX=12 if k!=2 else 14;NY=12
     xs=np.linspace(-W/2,W/2,NX+1);ys=np.linspace(-H/2,H/2,NY+1)
@@ -246,17 +248,21 @@ def encounter(template,srf,k):
             xx=cuts(1,y,left,right)
             for a,b in zip(xx,xx[1:]):
                 u=ground(a,y)[0];v=ground(b,y)[0]
-                q(6,[(a,y,u),(b,y,v),(b,y,top),(a,y,top)],[(a/6,u/6),(b/6,v/6),(b/6,top/6),(a/6,top/6)],double=True)
+                face=[(a,y,u),(b,y,v),(b,y,top),(a,y,top)];uv=[(a/6,u/6),(b/6,v/6),(b/6,top/6),(a/6,top/6)]
+                if (y>yc)==(top>(u+v)/2):face=face[::-1];uv=uv[::-1]
+                q(6,face,uv)
         def retain_x(x,top):
             yy=cuts(0,x,ya,yb)
             for a,b in zip(yy,yy[1:]):
                 u=ground(x,a)[0];v=ground(x,b)[0]
-                q(6,[(x,a,u),(x,b,v),(x,b,top),(x,a,top)],[(a/6,u/6),(b/6,v/6),(b/6,top/6),(a/6,top/6)],double=True)
+                face=[(x,a,u),(x,b,v),(x,b,top),(x,a,top)];uv=[(a/6,u/6),(b/6,v/6),(b/6,top/6),(a/6,top/6)]
+                if (x<xb)==(top>(u+v)/2):face=face[::-1];uv=uv[::-1]
+                q(6,face,uv)
         for i in range(n):
             start=xb+(xa-xb)*i/n;end=xb+(xa-xb)*(i+1)/n
             previous=z0+(z1-z0)*i/n;top=z0+(z1-z0)*(i+1)/n
             floor(10,[(end,ya,top),(start,ya,top),(start,yb,top),(end,yb,top)],2.6)
-            q(1,[(start,ya,previous),(start,yb,previous),(start,yb,top),(start,ya,top)],double=True)
+            q(1,[(start,ya,previous),(start,yb,previous),(start,yb,top),(start,ya,top)],[(0,previous/2.5),((yb-ya)/3,previous/2.5),((yb-ya)/3,top/2.5),(0,top/2.5)])
             for y in (ya,yb):retain_y(y,end,start,top)
         retain_x(xb,z0);retain_x(xa,z1)
     # Clip a genuine native water surface exactly to the submerged terrain for the temple lagoon.
@@ -425,29 +431,56 @@ def encounter(template,srf,k):
         for i in range(len(poly)):
             j=(i+1)%len(poly);L=math.dist(poly[i],poly[j]);q(slot if i%3 else 4,[lo[i],lo[j],hi[j],hi[i]],[(0,0),(L/2.8,0),(L/2.8,(z1-z0)/1.8),(0,(z1-z0)/1.8)])
         disk(top,hi,(x,y,z1),3.8)
+    def masonry_stair(start,end,z1,z2,width,n,tread,side,wall):
+        a=np.array(start,float);b=np.array(end,float);d=(b-a)/np.linalg.norm(b-a);right=np.array([d[1],-d[0]])*width/2
+        def pt(p,z):return (float(p[0]),float(p[1]),float(z))
+        def base(p):
+            g=ground(*p);return min(z1,z2,g[0] if g else min(z1,z2))-.10
+        for i in range(n):
+            u=a+(b-a)*i/n;v=a+(b-a)*(i+1)/n
+            prev=z1+(z2-z1)*i/n;top=z1+(z2-z1)*(i+1)/n
+            ul,ur=u-right,u+right;vl,vr=v-right,v+right
+            floor(tread,[pt(ul,top),pt(ur,top),pt(vr,top),pt(vl,top)],2.6)
+            lo,hi=sorted((prev,top));p=[pt(ul,lo),pt(ur,lo),pt(ur,hi),pt(ul,hi)]
+            uv=[(0,0),(width/3,0),(width/3,(hi-lo)/2.4),(0,(hi-lo)/2.4)]
+            if z2<z1:p=p[::-1];uv=uv[::-1]
+            q(wall,p,uv)
+            step_len=float(np.linalg.norm(v-u))
+            for isright,p0,p1 in [(False,ul,vl),(True,ur,vr)]:
+                bz0,bz1=base(p0),base(p1)
+                p=[pt(p0,bz0),pt(p1,bz1),pt(p1,top),pt(p0,top)]
+                uv=[(0,bz0/2.5),(step_len/3,bz1/2.5),(step_len/3,top/2.5),(0,top/2.5)]
+                if not isright:p=p[::-1];uv=uv[::-1]
+                q(side,p,uv)
     def stair(x,y1,y2,z1,z2,width,n=6):
-        for i in range(n):
-            a=y1+(y2-y1)*i/n;b=y1+(y2-y1)*(i+1)/n;za=z1+(z2-z1)*i/n;zb=z1+(z2-z1)*(i+1)/n
-            lo,hi=sorted([a,b]);floor(10,[(x-width/2,lo,zb),(x+width/2,lo,zb),(x+width/2,hi,zb),(x-width/2,hi,zb)],2.6)
-            q(1,[(x-width/2,a,za),(x+width/2,a,za),(x+width/2,a,zb),(x-width/2,a,zb)],double=True)
-            for sg in [-1,1]:
-                xx=x+sg*width/2;q(4,[(xx,a,z1-.08),(xx,b,z1-.08),(xx,b,zb),(xx,a,zb)],double=True)
+        masonry_stair((x,y1),(x,y2),z1,z2,width,n,10,4,1)
     def side_stair(x1,x2,y,z1,z2,width,n=6):
-        for i in range(n):
-            a=x1+(x2-x1)*i/n;b=x1+(x2-x1)*(i+1)/n;za=z1+(z2-z1)*i/n;zb=z1+(z2-z1)*(i+1)/n
-            lo,hi=sorted([a,b]);floor(10,[(lo,y-width/2,zb),(hi,y-width/2,zb),(hi,y+width/2,zb),(lo,y+width/2,zb)],2.6)
-            q(1,[(a,y-width/2,za),(a,y+width/2,za),(a,y+width/2,zb),(a,y-width/2,zb)],double=True)
+        masonry_stair((x1,y),(x2,y),z1,z2,width,n,10,4,1)
     def pier(x,y,z,h=4.2,w=1.65):
         box(4,x,y,z,w*1.25,w*1.25,.34,2);box(1,x,y,z+.34,w,w,h-.61,4);box(2,x,y,z+h-.27,w*1.17,w*1.17,.27,2)
         for i in range(2):box(3,x,y-w*.48,z+h*(.30+i*.28),w*.83,.12,.16,2)
-    def broken(x1,y1,x2,y2,z,heights,w=1.2):
-        a=np.array([x1,y1]);b=np.array([x2,y2]);d=b-a;u=d/np.linalg.norm(d);v=np.array([-u[1],u[0]])*w/2;n=len(heights)
+    def masonry_wall(x1,y1,x2,y2,z,heights,w,slot,opposite,cap,ends):
+        a=np.array([x1,y1],float);b=np.array([x2,y2],float);d=b-a;length=np.linalg.norm(d);u=d/length;v=np.array([-u[1],u[0]])*w/2;n=len(heights)
+        def pt(p,z):return (float(p[0]),float(p[1]),float(z))
+        def base(p):
+            g=ground(*p);return min(z,g[0]-.08 if g else z)
+        def end_face(p,lo,hi,forward):
+            face=[pt(p-v,lo),pt(p+v,lo),pt(p+v,hi),pt(p-v,hi)]
+            uv=[(0,lo/2.5),(w/3,lo/2.5),(w/3,hi/2.5),(0,hi/2.5)]
+            if not forward:face=face[::-1];uv=uv[::-1]
+            q(ends,face,uv)
         for i,h in enumerate(heights):
-            p=a+d*i/n;p2=a+d*(i+1)/n;g=ground(*p);g2=ground(*p2);za=min(z,g[0]-.04 if g else z);zb=min(z,g2[0]-.04 if g2 else z)
-            q(1 if i%3 else 4,[tuple(p-v)+(za,),tuple(p2-v)+(zb,),tuple(p2-v)+(z+h,),tuple(p-v)+(z+h,)])
-            q(4,[tuple(p2+v)+(zb,),tuple(p+v)+(za,),tuple(p+v)+(z+h,),tuple(p2+v)+(z+h,)])
-            floor(2,[tuple(p-v)+(z+h,),tuple(p2-v)+(z+h,),tuple(p2+v)+(z+h,),tuple(p+v)+(z+h,)],2.8)
-            for vv,zz in [(p,za),(p2,zb)]:q(1,[tuple(vv-v)+(zz,),tuple(vv+v)+(zz,),tuple(vv+v)+(z+h,),tuple(vv-v)+(z+h,)],double=True)
+            p=a+d*i/n;p2=a+d*(i+1)/n;za=base(p);zb=base(p2);top=z+h;dx=length/n
+            q(slot,[pt(p-v,za),pt(p2-v,zb),pt(p2-v,top),pt(p-v,top)],[(i*dx/3,za/2.5),((i+1)*dx/3,zb/2.5),((i+1)*dx/3,top/2.5),(i*dx/3,top/2.5)])
+            q(opposite,[pt(p2+v,zb),pt(p+v,za),pt(p+v,top),pt(p2+v,top)], [((i+1)*dx/3,zb/2.5),(i*dx/3,za/2.5),(i*dx/3,top/2.5),((i+1)*dx/3,top/2.5)])
+            floor(cap,[pt(p-v,top),pt(p2-v,top),pt(p2+v,top),pt(p+v,top)],2.8)
+            if i==0:end_face(p,za,top,False)
+            if i==n-1:end_face(p2,zb,top,True)
+            if i+1<n:
+                following=z+heights[i+1]
+                if abs(top-following)>.001:end_face(p2,min(top,following),max(top,following),top>following)
+    def broken(x1,y1,x2,y2,z,heights,w=1.2):
+        masonry_wall(x1,y1,x2,y2,z,heights,w,1,4,2,1)
     def archway(x,y,z,width=6.8,h=5.8):
         for sg in [-1,1]:pier(x+sg*(width/2+.8),y,z,h,1.6)
         box(1,x,y,z+h,width+3.1,1.8,.75,2);box(4,x,y,z+h+.75,width+1.5,1.6,.31,2)
@@ -511,7 +544,8 @@ def encounter(template,srf,k):
             a=xa+(xb-xa)*i/n;b=xa+(xb-xa)*(i+1)/n;za,zb=zz(i),zz(i+1)
             floor(10,[(a,yb-wid/2,za),(b,yb-wid/2,zb),(b,yb+wid/2,zb),(a,yb+wid/2,za)],2.7)
             for sg in [-1,1]:
-                y=yb+sg*wid/2;q(1,[(a,y,za-.70),(b,y,zb-.70),(b,y,zb),(a,y,za)],double=True)
+                y=yb+sg*wid/2;face=[(a,y,za-.70),(b,y,zb-.70),(b,y,zb),(a,y,za)]
+                q(1,face if sg<0 else face[::-1],[(a/3,0),(b/3,0),(b/3,.28),(a/3,.28)])
                 if i%4==0:box(4,a,y-sg*.1,za+.02,.52,.50,.6,2)
         for yy in [-16,13]:
             xx=river(yy)
@@ -700,7 +734,10 @@ def encounter(template,srf,k):
     # Move authored solid masonry to independent layers, keeping those original native gateway flags.
     for old,new in [(1,26),(2,27),(3,29)]:
         B.t[new].extend(B.t[old]);B.t[old]=[];r.names[new]=r.names[old];r.flags[new]=0
+    for i in (4,6,9,10,26,27,29):r.flags[i]|=1
+    cleanup=clean_architecture(B,[10,27,9,29,26,4,6])
     r=B.finish()
+    r._cleanup=cleanup
     for s,t in enumerate(r.tris):
         if not len(t) and s>6:r.names[s]=b'\0'*8;r.flags[s]=0
     r._species_counts=species_counts
