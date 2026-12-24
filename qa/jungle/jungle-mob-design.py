@@ -259,48 +259,117 @@ def centipede():
         C.tube([(k*.20,3.23,.73),(k*.49,3.63,.61),(k*.66,3.95,.57)],[.14,.10,.025],3,tail,6)
     return C
 
+class ShadowJaguar(Creature):
+    def tri_uv(self,p,uv,b=0,center=None):
+        p=[V(q)for q in p];uv=list(uv)
+        n=np.cross(p[1]-p[0],p[2]-p[0])
+        if np.linalg.norm(n)<.000004:return
+        if center is not None and np.dot(n,(p[0]+p[1]+p[2])/3-V(center))<0:
+            p[1],p[2]=p[2],p[1];uv[1],uv[2]=uv[2],uv[1]
+        vi=[self.vi(q,b)for q in p]
+        if len(set(vi))!=3:return
+        ui=[]
+        for q in uv:
+            k=tuple(int(round(v*256))for v in q)
+            if k not in self.umap:self.umap[k]=len(self.uvs);self.uvs.append(k)
+            ui.append(self.umap[k])
+        self.layers[0].append(tuple(zip(vi,ui)))
+    def face_uv(self,p,uv,b=0,center=None):
+        for j in range(1,len(p)-1):
+            self.tri_uv([p[0],p[j],p[j+1]],[uv[0],uv[j],uv[j+1]],b,center)
+    def texture(self):
+        pal=Image.open(io.BytesIO(super().texture())).convert("RGB")
+        # Continuous muted charcoal coat, warm gray cheek and underside tones,
+        # and broad dark painted jaguar rosettes (no extra raised geometry).
+        N=256;H=128
+        yy,xx=np.mgrid[0:H,0:N]
+        theta=TAU*xx/N;z=np.cos(theta)
+        top=V((49,51,58));side=V((63,66,70));belly=V((95,91,83))
+        w=np.clip((z+.2)/1.1,0,1);skin=side[None,None,:]*(1-w[:,:,None])+top[None,None,:]*w[:,:,None]
+        a=np.clip((-z-.3)/.7,0,1);skin=skin*(1-a[:,:,None])+belly[None,None,:]*a[:,:,None]
+        tone=.91+.10*np.sin(yy/H*math.pi)+.04*np.cos(theta*2)
+        skin=np.clip(skin*tone[:,:,None],0,255).astype(np.uint8)
+        from PIL import ImageDraw
+        im=Image.fromarray(skin);d=ImageDraw.Draw(im)
+        # Organic broken rosettes on both flanks; simple hand-painted tonal
+        # patches look like the classic creature markings at game scale.
+        marks=[(35,22,10,9),(59,33,11,9),(22,42,9,9),(43,59,12,11),
+             (68,69,10,9),(29,78,10,10),(55,93,11,12),(33,108,9,8)]
+        for x,y,rx,ry in marks:
+            for cx in (x,N-x):
+                pts=[(cx+rx*math.cos(TAU*i/7)*(1+.12*math.sin(i*2.1)),y+ry*math.sin(TAU*i/7))for i in range(7)]
+                d.polygon(pts,fill=(27,30,35))
+                d.polygon([(cx+(px-cx)*.53,y+(py-y)*.56) for px,py in pts],fill=(54,56,59))
+                d.polygon([pts[2],pts[3],(cx,y)],fill=(56,59,64))
+        pal.paste(im,(0,64));out=io.BytesIO();pal.save(out,"JPEG",quality=96,subsampling=0);return out.getvalue()
+
 def jaguar():
-    C=Creature("JGJAGUAR",[(48,48,66),(31,29,47),(74,65,92),(91,83,105),(18,18,28),(225,159,42),(247,214,106),(116,109,126),(42,39,52),(182,171,154),(12,14,20),(140,103,64)])
+    C=ShadowJaguar("JGJAGUAR",[
+      (54,56,62),(34,36,43),(85,82,79),(106,100,91),(24,26,31),
+      (207,151,55),(230,204,109),(118,110,101),(50,49,51),
+      (183,173,143),(17,19,23),(135,104,64),(68,68,70),(91,88,82)])
     r=C.root
-    coat=(0,.27,1.45);rad=(.74,1.54,.69)
-    C.ell(coat,rad,0,r,12,6,paint=lambda j,k:2 if k==0 else 0)
-    C.ell((0,-.84,1.46),(.83,.72,.80),0,r,12,5)
-    C.ell((0,1.05,1.38),(.77,.80,.70),0,r,12,5)
-    # Dark, broken rosettes on the real body skin, from each flank.
-    for th in [0.12,.54,1.1,1.68,2.28,2.85,3.37,3.92,4.52,5.06,5.62,6.0]:
-        for ph in (.24,.65):
-            C.rosette(coat,rad,th+(.11 if ph>.4 else 0),ph,.12 if ph>.4 else .145,3,1,r)
-    neck=C.bone("head",(0,-.90,1.62),(0,-1.76,1.86),0,(0,0,1),.12)
-    C.ell((0,-1.48,1.72),(.70,.70,.66),0,neck,12,5)
-    # Broad, blunt feline muzzle, cheek pads (not a wolf snout).
+    # Continuous long feline trunk with distinct shoulder ridge, tucked
+    # waist, full hips and low stalking silhouette; not three round lobes.
+    profile=[(1.55,1.23,.05,.07),(1.38,1.36,.61,.53),
+             (.94,1.44,.76,.62),(.37,1.46,.61,.59),
+             (-.12,1.48,.54,.63),(-.64,1.53,.69,.68),
+             (-1.02,1.56,.74,.62),(-1.38,1.52,.49,.47),(-1.50,1.52,.12,.13)]
+    N=14;rows=[]
+    for y,z,xrad,zrad in profile:
+        rows.append([V((xrad*math.sin(TAU*j/N),y,z+zrad*math.cos(TAU*j/N)))for j in range(N)])
+    C.face(rows[0],1,r,(0,1.4,1.3));C.face(rows[-1],0,r,(0,-1.38,1.52))
+    for i in range(len(rows)-1):
+        ce=V((0,(profile[i][0]+profile[i+1][0])*.5,(profile[i][1]+profile[i+1][1])*.5))
+        v0=.255+i/(len(rows)-1)*.49;v1=.255+(i+1)/(len(rows)-1)*.49
+        for j in range(N):
+            k=(j+1)%N;u0=j/N;u1=(j+1)/N
+            C.face_uv([rows[i][j],rows[i][k],rows[i+1][k],rows[i+1][j]],[(u0,v0),(u1,v0),(u1,v1),(u0,v1)],r,ce)
+    head=C.bone("head",(0,-1.13,1.60),(0,-2.04,1.66),0,(0,0,1),.12)
+    # Broad, flat feline forehead, compact snout and square jaw.
+    hp=[(-1.27,1.64,.40,.37),(-1.51,1.73,.58,.46),(-1.80,1.70,.61,.43),
+        (-2.04,1.58,.48,.32),(-2.22,1.52,.39,.23),(-2.29,1.52,.20,.15)]
+    skull=[]
+    for y,z,w,h in hp:skull.append([V((w*math.sin(TAU*j/N),y,z+h*math.cos(TAU*j/N)))for j in range(N)])
+    C.face(skull[0],0,head,(0,-1.4,1.65));C.face(skull[-1][::-1],4,head,(0,-2.18,1.53))
+    for i in range(len(skull)-1):
+        for j in range(N):
+            k=(j+1)%N;up=math.cos(TAU*(j+.5)/N)
+            col=0 if up>.35 else 12 if up>-.10 else 2
+            if i>=3 and up<.1:col=13
+            C.face([skull[i][j],skull[i][k],skull[i+1][k],skull[i+1][j]],col,head,(0,(hp[i][0]+hp[i+1][0])*.5,(hp[i][1]+hp[i+1][1])*.5))
     for k in (-1,1):
-        C.ell((k*.28,-1.99,1.56),(.35,.39,.28),2,neck,10,5)
-        C.ell((k*.53,-1.62,1.74),(.32,.36,.33),0,neck,9,4)
-        C.ell((k*.53,-1.47,2.24),(.28,.22,.27),0,neck,9,4)
-        C.ell((k*.53,-1.63,2.26),(.16,.10,.17),3,neck,8,4,detail=True)
-        # Slanted golden feline eyes under a heavy brow.
-        C.ell((k*.36,-1.97,1.95),(.23,.12,.17),4,neck,9,4)
-        C.ell((k*.36,-2.057,1.95),(.17,.06,.11),5,neck,8,4)
-        C.ell((k*.37,-2.106,1.95),(.046,.028,.09),10,neck,6,3)
-        C.ell((k*.43,-2.12,1.99),(.031,.018,.035),9,neck,6,3,detail=True)
-        for j in range(3):
-            C.ell((k*(.34+j*.10),-2.23+.045*j,1.55+.04*j),(.052,.028,.04),4,neck,6,3,detail=True)
-        C.spike((k*.31,-2.11,1.40),(k*.30,-2.14,1.21),.080,9,neck,5,True)
-    C.ell((0,-2.22,1.63),(.25,.20,.16),4,neck,9,4)
-    C.ell((0,-1.99,1.32),(.47,.39,.15),2,neck,10,4)
-    C.tube([(-.51,-2.04,1.43),(0,-2.30,1.43),(.51,-2.04,1.43)],[.055,.045,.055],4,neck,6,True)
+        # Small rounded ears and painted inner ear patch, unlike big teddy lobes.
+        C.ell((k*.435,-1.53,2.10),(.20,.145,.19),0,head,9,4)
+        C.ell((k*.44,-1.65,2.11),(.125,.049,.115),7,head,7,3,detail=True)
+        # Eye socket and narrow almond eye placed on the flattened upper cheek.
+        c=V((k*.405,-2.015,1.79));n=normal((k*.48,-.86,.13));u=normal(np.cross(n,(0,0,1)));v=normal(np.cross(u,n))
+        outline=[(-.18,.01),(-.07,.095),(.10,.065),(.19,-.01),(.06,-.075),(-.10,-.055)]
+        def patch(scale,depth,col):
+            q=[c+n*depth+u*(x*scale)+v*(y*scale)for x,y in outline]
+            C.face(q,col,head,c-n*.1,True,1)
+        patch(1.12,.024,4);patch(.79,.039,5)
+        pupil=c+n*.049;C.face([pupil-u*.037-v*.063,pupil+u*.035-v*.060,pupil+u*.025+v*.061,pupil-u*.023+v*.063],10,head,c-n*.1,True,1)
+        hi=pupil+n*.006-u*.048+v*.031;C.face([hi-u*.022-v*.016,hi+u*.022-v*.016,hi+u*.022+v*.016,hi-u*.022+v*.016],6,head,c-n*.1,True,1)
+        # Brow ridge is angled inward, feline rather than toy-round.
+        C.tube([(k*.23,-1.99,1.88),(k*.43,-1.96,1.91),(k*.57,-1.84,1.91)],[.045,.07,.038],1,head,5,True)
+        C.ell((k*.24,-2.20,1.47),(.20,.11,.12),13,head,8,4,detail=True)
+        C.spike((k*.22,-2.23,1.39),(k*.22,-2.26,1.28),.045,9,head,5,True)
+    C.ell((0,-2.33,1.56),(.18,.065,.092),4,head,8,4,detail=True)
+    C.tube([(-.32,-2.20,1.40),(0,-2.36,1.39),(.32,-2.20,1.40)],[.027,.032,.027],4,head,5,True)
     for k in (-1,1):
-        front=C.bone(f"foreleg{k}",(k*.58,-.94,1.37),(k*.62,-.95,.16),k*1.0,(1,0,0),.45)
-        C.tube([(k*.56,-.97,1.46),(k*.61,-.97,.72),(k*.62,-1.04,.22)],[.34,.23,.19],0,front,9)
-        C.ell((k*.61,-1.12,.20),(.29,.39,.20),1,front,9,4)
-        for j in range(3):C.spike((k*.61+(j-1)*.13,-1.37,.17),(k*.61+(j-1)*.13,-1.51,.09),.048,9,front,5,True)
-        back=C.bone(f"hindleg{k}",(k*.56,1.13,1.35),(k*.64,1.04,.18),-k*1.0,(1,0,0),.43)
-        C.ell((k*.59,1.11,.91),(.38,.47,.53),0,back,10,5)
-        C.tube([(k*.60,1.17,.90),(k*.67,1.48,.50),(k*.66,1.20,.18)],[.26,.18,.16],0,back,8)
-        C.ell((k*.66,1.09,.16),(.27,.39,.18),1,back,9,4)
-    tail=C.bone("tail",(0,1.52,1.54),(0,2.65,1.43),1.7,(0,0,1),.28)
-    C.tube([(0,1.60,1.52),(0,2.12,1.45),(.22,2.65,1.57),(.43,3.12,1.93),(.59,3.33,2.27),(.76,3.24,2.43)],[.23,.19,.16,.13,.10,.07],0,tail,9,paint=lambda j,k:1 if k%2 else 0)
-    C.ell((.76,3.24,2.43),(.09,.10,.10),1,tail,7,4)
+        fore=C.bone(f"foreleg{k}",(k*.53,-.87,1.46),(k*.64,-1.12,.18),k*1.0,(1,0,0),.36)
+        C.tube([(k*.52,-.88,1.42),(k*.60,-.82,1.04),(k*.61,-1.03,.56),(k*.63,-1.18,.22)],
+              [.31,.24,.16,.19],0,fore,9,paint=lambda j,l:12 if j<3 else 0)
+        C.ell((k*.63,-1.24,.18),(.24,.33,.17),1,fore,9,4)
+        for j in range(3):C.spike((k*.63+(j-1)*.105,-1.48,.14),(k*.63+(j-1)*.105,-1.56,.09),.035,9,fore,5,True)
+        hind=C.bone(f"hindleg{k}",(k*.55,1.01,1.40),(k*.63,1.13,.18),-k*1.0,(1,0,0),.36)
+        C.tube([(k*.55,.98,1.38),(k*.66,.79,.96),(k*.67,1.22,.59),(k*.63,1.10,.23)],
+              [.37,.28,.18,.16],0,hind,9,paint=lambda j,l:12 if j in (2,3) else 0)
+        C.ell((k*.63,1.02,.17),(.24,.32,.17),1,hind,9,4)
+    tail=C.bone("tail",(0,1.40,1.49),(0,2.57,1.25),1.7,(0,0,1),.24)
+    C.tube([(0,1.46,1.48),(.03,1.91,1.33),(.18,2.48,1.14),(.48,2.91,1.18),(.73,3.13,1.37),(.89,3.04,1.56)],
+      [.20,.18,.14,.115,.085,.054],0,tail,9,paint=lambda j,l:1 if l%2 else 0)
     return C
 
 def plant():

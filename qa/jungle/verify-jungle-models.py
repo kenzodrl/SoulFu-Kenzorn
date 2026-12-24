@@ -52,24 +52,24 @@ expected=[
   {
     "model": "JGJAGUAR.DDD",
     "texture": "JGJAGUT.JPG",
-    "v": 1431,
-    "tri": 2402,
+    "v": 780,
+    "tri": 1388,
     "bones": 7,
     "frames": 19,
     "bounds": [
       [
-        -0.952,
-        -3.428,
-        -0.02
+        -0.937,
+        -3.212,
+        0.0
       ],
       [
-        0.952,
-        2.415,
-        2.53
+        0.924,
+        2.393,
+        2.29
       ]
     ],
-    "sha256": "24e3a7ea6eda5e9a51cd936054e5914e37e63535bdc3648a23559a98c047263e",
-    "texture_sha256": "d0f0d2435ce838e25284af2015a3d82b6838eba3b6072c087f8fbde54404b283"
+    "sha256": "f5d566fc99435804e3c20eb38789c148234e7f09f54bbc1ff3ad029aefef4b0a",
+    "texture_sha256": "6dc18d554666ec873989d262b10e77268299b1c9533843b935f63b0c5e3ccb6f"
   },
   {
     "model": "JGPLANT.DDD",
