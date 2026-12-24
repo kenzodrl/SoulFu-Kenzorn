@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """SoulFu: Kenzorn - native prototype beasts of the jungle.
-Original low-poly DDD meshes and room-local colour atlases. No combat,
+Original low-poly DDD meshes and model-local colour atlases. No combat,
 AI, spawn table, scripts or campaign integration. Temporary rig poses only.
 """
 from pathlib import Path
@@ -43,8 +43,8 @@ class Creature:
     def ui(self,col,shade):
         idx=col*3+shade
         assert 0<=idx<64,(self.name,col,shade)
-        # Texture palette rows use native UV top-left convention.
-        p=(int((idx%8+.5)*32),int((idx//8+.5)*32))
+        # Palette is mirrored vertically in the image; explicit UV mode uses the authored colour, independent of orientation.
+        p=(int((idx%16+.5)*16),int((idx//16+.5)*16))
         if p not in self.umap:self.umap[p]=len(self.uvs);self.uvs.append(p)
         return self.umap[p]
     def tri(self,p,col,b=0,center=None,detail=False,shade=None):
@@ -63,6 +63,7 @@ class Creature:
         for k in range(1,len(p)-1):self.tri([p[0],p[k],p[k+1]],col,b,center,detail,shade)
     def ell(self,c,r,col,b=0,n=10,bands=5,angle=0,paint=None,detail=False):
         c=V(c);r=V(r)
+        if max(r)<.48:n=min(n,7);bands=min(bands,4)
         def pt(t,p):
             q=V((r[0]*math.cos(t)*math.cos(p),r[1]*math.sin(t)*math.cos(p),r[2]*math.sin(p)))
             return c+rot(q,(0,0,1),angle)
@@ -136,8 +137,8 @@ class Creature:
         self.face(rings[1],inside,b,c,True,1)
     def build(self):
         n=len(self.verts);binds=np.array([[i,i]for i in self.bind],np.uint8)
-        ls=[ddd.Layer(1,ddd.CARTOON|ddd.ENVIRO,255,np.asarray(self.layers[0],np.uint16).reshape(-1,3,2))]
-        ls.append(ddd.Layer(1,ddd.ENVIRO|ddd.NO_LINE,255,np.asarray(self.layers[1],np.uint16).reshape(-1,3,2)) if self.layers[1] else ddd.Layer())
+        ls=[ddd.Layer(1,ddd.CARTOON,255,np.asarray(self.layers[0],np.uint16).reshape(-1,3,2))]
+        ls.append(ddd.Layer(1,ddd.NO_LINE,255,np.asarray(self.layers[1],np.uint16).reshape(-1,3,2)) if self.layers[1] else ddd.Layer())
         ls+= [ddd.Layer(),ddd.Layer()]
         nj=len(self.bones)*2
         shape=ddd.Shape(np.asarray(self.verts,np.int16),binds,np.full(n,63,np.uint8),np.asarray(self.uvs,np.int16),ls,np.full(nj,5,np.uint8),np.zeros(len(self.bones),np.uint8),np.asarray([[2*i,2*i+1]for i in range(len(self.bones))],np.uint16))
@@ -163,6 +164,12 @@ class Creature:
             return ddd.Frame(action,0,0,np.zeros(2,np.int16),np.asarray(fronts,np.int16),np.rint(np.asarray(joints)/UNIT).astype(np.int16),[(0,None)]*4)
         frames=[frame(0,0)]+[frame(1,TAU*k/6)for k in range(6)]
         if self.style!="rooted":frames += [frame(2,TAU*k/12)for k in range(12)]
+        # Native character forward axis is +Y. Rotate the entire
+        # mesh and rig by 180 degrees, preserving winding.
+        shape.verts[:,:2]*=-1
+        for f in frames:
+            f.joints[:,:2]*=-1
+            f.fronts[:,:2]*=-1
         m=ddd.Model(SCALE,49151,0,b"\0"*4,b"",[shape],frames)
         ddd.check(m,self.name)
         return m
@@ -170,13 +177,14 @@ class Creature:
         # Native 256px art atlas, three tonal variants of each colour.
         # Subtle cell grain is painted into the colour swatch; all
         # colours are authored for the SoulFu cartoon outline shader.
-        p=np.zeros((256,256,3),np.uint8);yy,xx=np.mgrid[0:32,0:32]
+        p=np.zeros((256,256,3),np.uint8);yy,xx=np.mgrid[0:16,0:16]
         grain=1.8*np.sin((xx+yy)*.31)+.9*np.cos(xx*.67-yy*.45)
         for i,c in enumerate(self.palette):
             for shade,f in enumerate((.77,1.,1.17)):
-                j=i*3+shade;x=(j%8)*32;y=(j//8)*32
+                j=i*3+shade;x=(j%16)*16;y=(j//16)*16
                 rgb=np.clip(V(c)[None,None,:]*f+grain[:,:,None],0,255).astype(np.uint8)
-                p[y:y+32,x:x+32]=rgb
+                p[y:y+16,x:x+16]=rgb
+                p[240-y:256-y,x:x+16]=rgb[::-1]
         img=Image.fromarray(p);b=io.BytesIO();img.save(b,"JPEG",quality=96,subsampling=0);return b.getvalue()
 
 def frog():

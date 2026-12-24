@@ -8,68 +8,68 @@ expected=[
   {
     "model": "JGFROG.DDD",
     "texture": "JGFROGT.JPG",
-    "v": 1188,
-    "tri": 2160,
+    "v": 1108,
+    "tri": 2000,
     "bones": 5,
     "frames": 19,
     "bounds": [
       [
         -1.808,
-        -1.712,
+        -1.64,
         -0.01
       ],
       [
         1.808,
-        1.64,
+        1.712,
         2.27
       ]
     ],
-    "sha256": "54863bf45b1e373f627aace66a14076f8831fa32199ea6e6e86fccd7bce99a36",
-    "texture_sha256": "655dfc4d39234c6cf742a2c4290ad75db1be3bddf2c7d6b699e6589c1b5cc806"
+    "sha256": "19edddb9518729fac29d54d6e86a107aec2265e2beae3c564cf3c8ccac9a821a",
+    "texture_sha256": "b695099247c8251b0a0ad23b88ff816a655aa8461cdb6ebcbdfe375e1e555d0d"
   },
   {
     "model": "JGCENTI.DDD",
     "texture": "JGCENTT.JPG",
-    "v": 2232,
-    "tri": 3984,
+    "v": 2202,
+    "tri": 3924,
     "bones": 25,
     "frames": 19,
     "bounds": [
       [
         -2.1,
-        -3.972,
+        -3.962,
         0.003
       ],
       [
         2.1,
-        3.962,
+        3.972,
         1.714
       ]
     ],
-    "sha256": "39853a1e901fb785f52500d16d6852aa5e58dbf1a667a0af722f413a06754bea",
-    "texture_sha256": "9aa76ad9f2ba2236de6d4c698460aaf8b50f6d005761f0ee8a797c7330f26a0e"
+    "sha256": "c452d23781f611df3c7d8cf474d83fad95048afbc0325592701029803ea60e41",
+    "texture_sha256": "a5f0c38392ada898bfe8911292c1aa48149406f4f4743357bc696846fcea3abf"
   },
   {
     "model": "JGJAGUAR.DDD",
     "texture": "JGJAGUT.JPG",
-    "v": 1556,
-    "tri": 2652,
+    "v": 1431,
+    "tri": 2402,
     "bones": 7,
     "frames": 19,
     "bounds": [
       [
         -0.952,
-        -2.417,
+        -3.428,
         -0.02
       ],
       [
         0.952,
-        3.428,
+        2.415,
         2.53
       ]
     ],
-    "sha256": "5ebb64d5b89574bbb661543e4755df6dc478a15cf2a72bb55b4744e1cb475d2f",
-    "texture_sha256": "1a8a63ffd8eba4154d804fcaefec993aa9bf351dc69be8c3d5e519802e3bc5cd"
+    "sha256": "24e3a7ea6eda5e9a51cd936054e5914e37e63535bdc3648a23559a98c047263e",
+    "texture_sha256": "d0f0d2435ce838e25284af2015a3d82b6838eba3b6072c087f8fbde54404b283"
   },
   {
     "model": "JGPLANT.DDD",
@@ -80,18 +80,18 @@ expected=[
     "frames": 7,
     "bounds": [
       [
-        -1.882,
-        -1.637,
+        -1.65,
+        -1.636,
         -0.05
       ],
       [
-        1.65,
-        1.636,
+        1.882,
+        1.637,
         3.918
       ]
     ],
-    "sha256": "39f4363ad0a09995b6a602706657476bf685b3095efbfef509a259fd280a7838",
-    "texture_sha256": "586009be56d32e8f214e76523d3b0212eeeff9cdeb5664dcc24fff606edefb8c"
+    "sha256": "7a42ff2b83c3a1c3f61689bcba321321d4fe6ea876346c9d6dde9edcd9fe42cd",
+    "texture_sha256": "e9d31c5d334c9fd6e1ae53ebd0ac265e125489dec551b104d4d9e2f53c4a75d8"
   },
   {
     "model": "JGGOLEM.DDD",
@@ -103,17 +103,17 @@ expected=[
     "bounds": [
       [
         -2.08,
-        -0.88,
+        -0.68,
         0.01
       ],
       [
         2.08,
-        0.68,
+        0.88,
         5.14
       ]
     ],
-    "sha256": "81b4377df10b587a6649fb5267c2b5ec46b70ffc6fc9df15f8314f4afd1d3af4",
-    "texture_sha256": "ed4e73ea9f1f94015530ffaf64577abc2d914408c9e634dc66da49132e5ece20"
+    "sha256": "9fe8d979520a0b3ef862a4ad01f0ab7289dd36236a96867f3984f00c5d296f73",
+    "texture_sha256": "3a03b7a5ae1f53379a780b98f228806f6d18fe75da60663490ccf4fb04feca70"
   }
 ]
 for x in expected:
