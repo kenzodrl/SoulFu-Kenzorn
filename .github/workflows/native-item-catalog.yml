@@ -1,0 +1,43 @@
+name: Native item registry catalog assets
+on:
+  push:
+    branches: ['preview/item-visual-catalog']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Stage registry-only runtime probe in renderer fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text()
+          anchor='static void sf_preview(void) {'
+          assert anchor in s
+          s=s.replace(anchor,Path('qa/catalog/native-item-registry.h').read_text()+'\n'+anchor,1)
+          anchor='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
+          assert anchor in s
+          s=s.replace(anchor,'        } else if(sscanf(line,"catalogregistry %1023s",word[0])==1) {\n            sf_catalog_registry(word[0]);\n'+anchor,1)
+          p.write_text(s)
+          PY
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../item-catalog-build --renderer-only
+      - name: Actual item registry, original icons and equipment renders
+        run: PYTHONPATH=tools/asset-pipeline python qa/catalog/native-item-catalog.py ../item-catalog-build/source-tree item-catalog
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-item-catalog-assets
+          path: |
+            item-catalog/*.png
+            item-catalog/*.json
+            item-catalog/registry.tsv
+          retention-days: 30
