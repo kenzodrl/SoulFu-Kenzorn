@@ -592,6 +592,14 @@ static void sf_guardian_face(int facing) {
     character_bone_frame_all();
 }
 
+static void sf_guardian_pose(int frame,float bx,float by) {
+    if(sf_guardian_host_index<0)sf_fail("no preview guardian","guardianpose");
+    unsigned char *boss=main_character_data[sf_guardian_host_index];
+    float z=room_heightmap_height(roombuffer,bx,by);
+    *(float*)(boss+0)=bx;*(float*)(boss+4)=by;*(float*)(boss+8)=z;
+    *(unsigned short*)(boss+178)=(unsigned short)frame;
+    character_bone_frame_all();
+}
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -660,6 +668,8 @@ static void sf_preview(void) {
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
         } else if(sscanf(line,"guardianvisual %f %f %f %f %d %1023s",&yaw,&pitch,&hx,&hy,&a,word[0])==6) {
             sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
+        } else if(sscanf(line,"guardianpose %d %f %f",&a,&yaw,&pitch)==3) {
+            sf_guardian_pose(a,yaw,pitch);
         } else if(sscanf(line,"guardianface %d",&a)==1) {
             sf_guardian_face(a);
         } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {

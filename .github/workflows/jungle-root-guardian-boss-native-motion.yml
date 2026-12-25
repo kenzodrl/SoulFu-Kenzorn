@@ -1,0 +1,40 @@
+name: Ancient Root Guardian native boss animation
+on:
+  push:
+    branches: ['preview/jungle-root-guardian-boss-native-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin 4a730cf2460ba760f67b3bc1468504d0dac3d0f7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce animation and temporary approved skin comparison
+        run: |
+          git show 4a730cf2460ba760f67b3bc1468504d0dac3d0f7:datadir/JROOTBOS.DDD > /tmp/root-guardian-original.DDD
+          node qa/jungle/root-guardian-boss-motion.mjs /tmp/root-guardian-original.DDD /tmp/root-guardian-motion.DDD
+          cmp /tmp/root-guardian-motion.DDD datadir/JROOTBOS.DDD
+          cp /tmp/root-guardian-original.DDD datadir/JROOTOLD.DDD
+          git add -f datadir/JROOTOLD.DDD
+      - name: Actual native renderer
+        run: python tools/asset-pipeline/native/build.py ../guardian-boss-motion-build --renderer-only
+      - name: Exact approved arena native awakening, locomotion, strikes, collapse
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-root-guardian-boss-motion.py ../guardian-boss-motion-build/source-tree guardian-boss-motion-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-root-guardian-boss-motion
+          path: |
+            guardian-boss-motion-results/*.gif
+            guardian-boss-motion-results/*.png
+            guardian-boss-motion-results/*.json
+          retention-days: 30
