@@ -9,6 +9,12 @@ changes=subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=Tr
 assert not any(p.endswith(('.PCX','.DDD','.OGG','.MUS','.SRF','.DAT')) for p in changes),changes
 print('PASS all approved art, maps, 40 SFX, 4 musical cues and DAT tables byte-identical',flush=True)
 a=sdf.open_source(root/'datafile.sdf').path
+p=out/'spells.txt'
+try:
+ native.run(root/'sfpreview',a,['room JUNGLE00 WALLSET0 0 0 17 4 11 3 all',f'forestspelltest {p}'],(64,48),timeout=1200)
+finally:
+ if p.exists(): print(p.read_text(),flush=True)
+
 for party in (1,2,4):
  p=out/f'party-{party}.txt'
  try:
@@ -18,8 +24,3 @@ for party in (1,2,4):
  assert 'PASS save/reload and actual door round-trip' in p.read_text()
 print('PASS native Forest shop / equipment / save test for 1, 2 and 4 local players.')
 
-p=out/'spells.txt'
-try:
- native.run(root/'sfpreview',a,['room JUNGLE00 WALLSET0 0 0 17 4 11 3 all',f'forestspelltest {p}'],(64,48),timeout=1200)
-finally:
- if p.exists(): print(p.read_text(),flush=True)

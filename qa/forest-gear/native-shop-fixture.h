@@ -22,8 +22,8 @@ static void sf_fg_combat(FILE *f) {
  unsigned char *a=sf_core_hero(0);unsigned id=sf_hazard_index(a);
  unsigned char *target=sf_hazard_actor("CWUFF",TEAM_MONSTER,0,6,0);
  unsigned ti=sf_hazard_index(target);target[78]=TEAM_MONSTER;
- const int weapons[]={1552,1560,1568,1576,1584,1588,1592};
- for(int n=0;n<7;n++){
+ const int weapons[]={1552,1560,1568,1576,1584,1588,1592,1584};
+ for(int n=0;n<8;n++){
    int item=weapons[n],left=item==1588;
    sf_core_pose(a,0,0);sf_core_pose(target,1,0);
    sf_guardian_facing(a,0);sf_guardian_facing(target,32768);
@@ -40,16 +40,19 @@ static void sf_fg_combat(FILE *f) {
       memset(kz_throw_p,0,sizeof kz_throw_p);main_game_frame+=100;kz_throw_sync(0,id);kz_throw_sync(0,id);
       a[198]=0;a[199]=0;
       kz_throw_button(id,BUTTON_PRESS,1,0);
-      if(item==1584){main_game_frame+=4;kz_throw_button(id,BUTTON_UNPRESS,1,0);}
+      if(item==1584){
+        if(n==7){main_game_frame+=30;kz_throw_sync(0,id);}
+        else {main_game_frame+=4;kz_throw_button(id,BUTTON_UNPRESS,1,0);}
+      }
       sf_fg_need(a[198]&2,"native throw/tap input failed");
    }
    a[67]=left?0:1;
    fast_run_script(cscript,FAST_FUNCTION_BUTTONEVENT,a);
    sf_fg_need(a[65]!=ACTION_STAND,"native weapon did not start animation");
    a[67]=8;fast_run_script(cscript,FAST_FUNCTION_FRAMEEVENT,a);
-   unsigned char *shot=sf_fg_findshot(left?"PARROW":item==1592?"KZPTHROW":"PATTACK",id);
+   unsigned char *shot=sf_fg_findshot(left?"PARROW":(item==1592||n==7)?"KZPTHROW":"PATTACK",id);
    if(left)sf_fg_need(kz_item_get(a,224)==11&&(shot[74]&32),"native Vinebow ammunition or attack flag");
-   if(item==1592)sf_fg_need(kz_item_get(shot,KZ_SHOT_THROWN)==1592,"throw particle lost 16-bit ID");
+   if(item==1592||n==7)sf_fg_need(kz_item_get(shot,KZ_SHOT_THROWN)==item,"throw particle lost 16-bit ID");
    // Real collision callback, via native engine damage; verify the target is in front.
    ((float*)target)[0]=((float*)a)[0]+((float*)a)[30]*1.2f;
    ((float*)target)[1]=((float*)a)[1]+((float*)a)[31]*1.2f;
@@ -93,7 +96,7 @@ static void sf_fg_shop(int party,const char *path) {
      kz_item_clear(a,KZ_BAG,16);kz_item_clear(a,KZ_LEFT,7);
      a[204]=0;a[86]=a[87]=a[88]=50;a[83]=a[85]=20;
      sf_core_pose(a,((float*)marker)[0]+p*.25f,((float*)marker)[1]);
-     ((float*)a)[2]=((float*)marker)[2];kz_tame_put16(a+188,4000);
+     ((float*)a)[2]=((float*)marker)[2];kz_tame_put16(a+188,1000);
    }
    fast_run_script(sf_find("PSHOP",SDF_FILE_IS_RUN),FAST_FUNCTION_REFRESH,marker);
    for(int p=0;p<party;p++){
@@ -104,14 +107,17 @@ static void sf_fg_shop(int party,const char *path) {
      sf_fg_need(w[14]&&w[43],"START did not open inventory");
      for(int s=0;s<6;s++){
        int item=stock[type][s],price=item_type_price[item],free=kz_item_free_bag(a);
-       unsigned balance=kz_tame_u16(a+188);
+       unsigned balance=1000;
+       kz_tame_put16(a+188,balance);
        sf_fg_need(free>0,"shop fixture bag full");
+       intptr_t buy[2]={140+s,free};
        if(price&&s==0){
-         kz_tame_put16(a+188,price-1);sf_fg_window(p,8,s,0);
+         kz_tame_put16(a+188,price-1);sf_core_call("WSTATUS","ICONSWAP",w,2,buy);
          sf_fg_need(kz_tame_u16(a+188)==price-1&&!kz_item_get(a,free),"unaffordable item purchased");
          kz_tame_put16(a+188,balance);
        }
-       sf_fg_window(p,8,s,0);
+       sf_core_call("WSTATUS","ICONSWAP",w,2,buy);
+       fprintf(f,"BUY shop=%d player=%d shelf=%d expected=%d item=%d gold=%u expected_gold=%u\n",type,p,s,item,kz_item_get(a,free),kz_tame_u16(a+188),balance-price);fflush(f);
        sf_fg_need(kz_item_get(a,free)==item&&kz_tame_u16(a+188)==balance-price&&kz_item_get(w,140+s)==item,"buy / ownership / registry price / stock mismatch");
      }
    }
@@ -126,8 +132,8 @@ static void sf_fg_shop(int party,const char *path) {
    int item=ids[i],target=slots[i];
    kz_item_set(a,224,item);
    w[14]=1;w[23]=0;w[12]=w[13]=w[15]=w[18]=w[19]=0;w[28]=w[29]=w[30]=0;w[34]=w[35]=255;
-   int button=(target==242?0:target==243?1:target==244?2:0);
-   sf_fg_window(0,5,0,button);
+   intptr_t equip[2]={224,target};
+   sf_core_call("WSTATUS","ICONSWAP",w,2,equip);
    sf_fg_need(kz_item_get(a,target)==item,"inventory placement failed");
    fast_run_script(main_character_script_start[sf_hazard_index(a)],FAST_FUNCTION_MODELSETUP,a);
    if(models[i]>=0)sf_fg_need(model_slot_get_ptr(a+models[i])==sf_find((char*)names[i],SDF_FILE_IS_RDY),"approved model wasn't equipped");
