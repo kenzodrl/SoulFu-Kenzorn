@@ -21,6 +21,7 @@
 #define CLIMB_HEIGHT 1.75f
 #define WALL_COLLISION_DELAY 20
 #define BOUNCE_SCALE -0.35f
+#include "kz_jungle_creatures.h"
 
 //-----------------------------------------------------------------------------------------------
 unsigned char action_can_turn[ACTION_MAX];
@@ -2071,6 +2072,7 @@ void character_update_all()
 
 
 
+            kz_jungle_locomotion(i,character_data,velocity_xyz,on_ground);
             kz_druid_flight_steer(i);
             // Do frame events and callback...
             if(frame_event_flags&15)
@@ -2446,6 +2448,7 @@ void character_bone_frame_clear()
     repeat(i, MAX_CHARACTER)
     {
         temp_character_bone_frame[i] = NULL;
+        kz_jungle_reset_pose(i);
     }
 }
 
@@ -2470,6 +2473,7 @@ void character_bone_frame_all()
     repeat(i, MAX_CHARACTER)
     {
         temp_character_bone_frame[i] = NULL;
+        if(!main_character_on[i])kz_jungle_reset_pose(i);
         if(main_character_on[i])
         {
             character_data = main_character_data[i];
@@ -2506,6 +2510,7 @@ void character_bone_frame_all()
                     frame = *((unsigned short*) (character_data + 178));
                     temp_character_bone_frame[i] = place_to_stick_bone_frame;
                     place_to_stick_bone_frame = render_generate_model_world_data(model_slot_get_ptr(model_data), frame, script_matrix, place_to_stick_bone_frame);
+                    kz_jungle_centipede_pose(i,character_data,temp_character_bone_frame[i]);
                 }
             }
         }

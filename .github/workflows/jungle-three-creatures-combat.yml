@@ -1,0 +1,31 @@
+name: Forest centipede plant dragonfly native combat
+on:
+  push:
+    branches: ['preview/jungle-three-creatures-combat']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin 08a361312382a5b95fe9a840761d1dadc9a5bdad
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native renderer and SSC build
+        run: python tools/asset-pipeline/native/build.py ../three-mob-build --renderer-only
+      - name: Actual combat, coop targets, avoidance, death and segmented motion
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-three-creatures-combat.py ../three-mob-build/source-tree three-mob-results
+      - name: Verify current room tree ownership
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../three-mob-build/source-tree/datafile.sdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-three-creature-combat
+          path: three-mob-results
+          retention-days: 30

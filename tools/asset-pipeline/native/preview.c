@@ -596,6 +596,107 @@ static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,co
 
 // QA-only native preview markers: inspect actual actors spawned by SRF,
 // never substitute a vanilla hostile or implement any combat.
+
+// Actual native SSC creature QA. No direct attack calls, no fake damage.
+// Fixture players are native CPLAYER and the target behavior is game ticks.
+static unsigned char *sf_jg_actor,*sf_jg_hero[4];
+static int sf_jg_n,sf_jg_kind;
+static float sf_jg_origin_x,sf_jg_origin_y;
+static const char *sf_jg_names[3]={"CJPCENT","CJPPLANT","CJPDRAG"};
+static void sf_jg_wipe(void) {
+ for(unsigned i=0;i<MAX_CHARACTER;i++){if(main_character_on[i])obj_destroy(main_character_data[i]);kz_jungle_reset_pose(i);}
+ for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+}
+static void sf_jg_stage(int kind,int party,int mode) {
+ sf_jg_wipe();sf_jg_kind=kind;sf_jg_n=party;
+ // Actual arena floor, large and dry; find a broad patch with walking room.
+ int found=0;
+ for(int y=-15;y<=15&&!found;y+=2)for(int x=-17;x<=2&&!found;x+=2){
+   float h=room_heightmap_height(roombuffer,x,y);if(h<room_water_level+.2f)continue;
+   int pass=1;for(int xx=-4;xx<=12&&pass;xx++)for(int yy=-4;yy<=5;yy++)if(fabsf(room_heightmap_height(roombuffer,x+xx,y+yy)-h)>.45f){pass=0;break;}
+   if(pass){sf_jg_origin_x=x;sf_jg_origin_y=y;found=1;}
+ }
+ if(!found)sf_fail("no actual arena ground for jungle combat fixture","jgmobstage");
+ sf_hazard_origin_x=sf_jg_origin_x;sf_hazard_origin_y=sf_jg_origin_y;
+ sf_jg_actor=sf_hazard_actor(sf_jg_names[kind],TEAM_MONSTER,0,0,0);
+ sf_guardian_facing(sf_jg_actor,0);
+ float d=mode==2?8.0f:(kind==2?4.6f:3.25f);
+ for(int k=0;k<party;k++){
+  sf_jg_hero[k]=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,d+(k?0.55f:0),k==0?0.f:(k==1?1.8f:k==2?-1.8f:3.2f));
+  unsigned char *h=sf_jg_hero[k];h[78]=TEAM_GOOD;h[80]=h[82]=50;h[97+DAMAGE_EDGE]=0;
+  kz_tame_put16(h+106,65535);kz_tame_put16(h+164,65535);h[205]&=~8;
+  sf_hazard_pose(h,d+(k?0.55f:0),k==0?0.f:(k==1?1.8f:k==2?-1.8f:3.2f));sf_guardian_facing(h,32768);
+ }
+ if(mode==3)for(int k=0;k<party;k++)sf_jg_hero[k][78]=TEAM_NEUTRAL;
+ character_bone_frame_all();
+}
+static int sf_jg_sum(void) { int n=0;for(int i=0;i<sf_jg_n;i++)n+=50-sf_jg_hero[i][82];return n; }
+static int sf_jg_attacking(void) {return sf_jg_actor[65]==(sf_jg_kind==2?ACTION_SLASH_RIGHT:ACTION_BASH_LEFT);}
+static void sf_jg_test(const char *file) {
+ FILE *f=fopen(file,"w");if(!f)sf_fail("jungle creature test report",file);
+ for(int k=0;k<3;k++)for(int p=1;p<=4;p*=2){
+   sf_jg_stage(k,p,0);int attack=-1,contact=-1,prior=0,hit_events=0,first_frame=0;float ax=*(float*)sf_jg_actor,ay=*(float*)(sf_jg_actor+4);
+   for(int t=0;t<150;t++){
+      int before=sf_jg_sum();sf_tick(1);int now=sf_jg_sum();
+      if(sf_jg_attacking()&&attack<0)attack=t;
+      if(now>before){contact=t;first_frame=kz_tame_u16(sf_jg_actor+178);hit_events++;}
+      if(now>0 && prior==0)prior=now;
+      if(attack>=0&&t>attack+40)break;
+   }
+   fprintf(f,"%s party%d attack=%d contact=%d frame=%d HP=%d hit_events=%d travel=%.3f\n",sf_jg_names[k],p,attack,contact,first_frame,sf_jg_sum(),hit_events,hypotf(*(float*)sf_jg_actor-ax,*(float*)(sf_jg_actor+4)-ay));fflush(f);
+   if(attack<0||contact<0||hit_events!=1||sf_jg_sum()!=(k==1?4:3))sf_fail("native attack single contact failed",sf_jg_names[k]);
+   if(k==1&&hypotf(*(float*)sf_jg_actor-ax,*(float*)(sf_jg_actor+4)-ay)>.15f)sf_fail("rooted plant translated","CJPPLANT");
+ }
+ for(int k=0;k<3;k++){
+  sf_jg_stage(k,1,0);int start=0;
+  for(int t=0;t<95;t++){sf_tick(1);if(sf_jg_attacking()){start=1;break;}}
+  if(!start)sf_fail("dodge windup never began",sf_jg_names[k]);
+  sf_hazard_pose(sf_jg_hero[0],11,4);sf_tick(42);
+  fprintf(f,"%s dodge HP=%d\n",sf_jg_sum());fflush(f);if(sf_jg_sum())sf_fail("contact tracked dodging player",sf_jg_names[k]);
+  sf_jg_stage(k,1,3);sf_tick(55);if(sf_jg_sum()||sf_jg_attacking())sf_fail("neutral player attacked",sf_jg_names[k]);
+  sf_jg_stage(k,1,0);
+  for(int t=0;t<95&&!sf_jg_attacking();t++)sf_tick(1);
+  global_attacker=sf_hazard_index(sf_jg_hero[0]);global_attack_spin=0;
+  damage_character(sf_hazard_index(sf_jg_actor),DAMAGE_EDGE,2,0,TEAM_GOOD);sf_tick(40);
+  if(sf_jg_sum())sf_fail("stun failed to cancel attack",sf_jg_names[k]);
+  unsigned int ix=sf_hazard_index(sf_jg_actor);
+  global_attacker=sf_hazard_index(sf_jg_hero[0]);damage_character(ix,DAMAGE_EDGE,100,0,TEAM_GOOD);
+  sf_tick(60);if(main_character_on[ix])sf_fail("native KO did not finish",sf_jg_names[k]);
+  fprintf(f,"%s neutral excluded, windup stun cancelled, KO completed\n",sf_jg_names[k]);fflush(f);
+ }
+ fclose(f);
+}
+static void sf_jg_render(const char *prefix) {
+ float z=room_heightmap_height(roombuffer,sf_jg_origin_x,sf_jg_origin_y);
+ sf_eye[0]=sf_jg_origin_x+6;sf_eye[1]=sf_jg_origin_y-13;sf_eye[2]=z+10;
+ sf_eye_target[0]=sf_jg_origin_x+2.5;sf_eye_target[1]=sf_jg_origin_y;sf_eye_target[2]=z+1.1;
+ char name[1200];
+ for(int t=0;t<72;t++){sf_tick(1);if(t%3==0){snprintf(name,sizeof name,"%s-%02d",prefix,t/3);sf_view(name);}}
+}
+static void sf_jg_turn(const char *prefix) {
+ sf_jg_stage(0,1,2);
+ // Real native centipede chase with a player changing direction around terrain.
+ // No hard-coded bone pose, world history is generated from actual actor motion.
+ char name[1200];float startx=*(float*)sf_jg_actor,starty=*(float*)(sf_jg_actor+4);
+ float z=room_heightmap_height(roombuffer,sf_jg_origin_x,sf_jg_origin_y);
+ sf_eye[0]=sf_jg_origin_x+4;sf_eye[1]=sf_jg_origin_y-16;sf_eye[2]=z+17;
+ sf_eye_target[0]=sf_jg_origin_x+3;sf_eye_target[1]=sf_jg_origin_y+2;sf_eye_target[2]=z+1;
+ float maxbend=0.f;
+ for(int t=0;t<90;t++){
+   if(t==24)sf_hazard_pose(sf_jg_hero[0],9,4);
+   if(t==48)sf_hazard_pose(sf_jg_hero[0],2,5);
+   if(t==70)sf_hazard_pose(sf_jg_hero[0],-3,4);
+   sf_tick(1);
+   unsigned int ix=sf_hazard_index(sf_jg_actor);
+   float *w=(float*)temp_character_bone_frame[ix];
+   if(w){float dot=w[1*6]*w[50*6]+w[1*6+1]*w[50*6+1];if(dot < -1)dot=-1;if(dot>1)dot=1;float bend=acosf(dot);if(bend>maxbend)maxbend=bend;}
+   if(t%3==0){snprintf(name,sizeof name,"%s-%02d",prefix,t/3);sf_view(name);}
+ }
+ snprintf(name,sizeof name,"%s-report.txt",prefix);FILE *f=fopen(name,"w");if(!f)sf_fail("turn report",prefix);
+ fprintf(f,"travel %.5f max bone heading delta %.5f\n",hypotf(*(float*)sf_jg_actor-startx,*(float*)(sf_jg_actor+4)-starty),maxbend);fclose(f);
+ if(hypotf(*(float*)sf_jg_actor-startx,*(float*)(sf_jg_actor+4)-starty)<2.f||maxbend<.17f)sf_fail("actual native segment turn missing","CJPCENT");
+}
+
 static void sf_mob_placement_state(const char *path) {
     const char *names[8]={"CJPFROG","CJPCENT","CJPJAG","CJPPLANT","CJPGOLEM","CJPMONK","CJPDRAG","CJPTATU"};
     const char *models[8]={"JGFROG","JGCENTI","JGJAGUAR","JGPLANT","JGGOLEM","JGMONKEY","JGDRAGON","JGTATU"};
@@ -776,6 +877,14 @@ static void sf_preview(void) {
             sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
         } else if(sscanf(line,"propshadowstage %1023s",word[0])==1) {
             sf_prop_shadow_stage(word[0]);
+        } else if(sscanf(line,"jgmobtest %1023s",word[0])==1) {
+            sf_jg_test(word[0]);
+        } else if(sscanf(line,"jgmobstage %d %d %d",&a,&b,&c)==3) {
+            sf_jg_stage(a,b,c);
+        } else if(sscanf(line,"jgmobrender %1023s",word[0])==1) {
+            sf_jg_render(word[0]);
+        } else if(sscanf(line,"jgmobturn %1023s",word[0])==1) {
+            sf_jg_turn(word[0]);
         } else if(sscanf(line,"mobplacementstate %1023s",word[0])==1) {
             sf_mob_placement_state(word[0]);
         } else if(sscanf(line,"mobplacementhero %f %f %d",&yaw,&pitch,&a)==3) {
