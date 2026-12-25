@@ -60,7 +60,8 @@ static void dz_hit(float x,float y,float radius,int damage,float ceiling){
  for(int k=0;k<4;k++){
   int i=dz_player(k);if(i<0||(dune.hit&(1<<k)))continue;
   float*p=(float*)main_character_data[i];
-  if(hypotf(p[0]-x,p[1]-y)>radius||p[2]-dz_floor(x,y)>ceiling||p[2]<dz_floor(x,y)-2||!dz_path(x,y,p[0],p[1],0))continue;
+  float body=(dune.state==5||(dune.kind&&dune.state==6))?fminf(1.25f,p[40]):0;
+  if(hypotf(p[0]-x,p[1]-y)>radius+body||p[2]-dz_floor(x,y)>ceiling||p[2]<dz_floor(x,y)-2||!dz_path(x,y,p[0],p[1],0))continue;
   global_attacker=dune.id;global_attack_spin=*(unsigned short*)(main_character_data[dune.id]+56);
   damage_character(i,DAMAGE_BASH,damage,0,TEAM_MONSTER);dune.hit|=1<<k;
  }
@@ -143,7 +144,7 @@ static void dunes_update(void){
      if(q>=0)dz_pose(main_character_data[q],s,frame);
     }
    }
-   if(t>=66&&t<78)dz_hit(x,y,3.2f,4,3);
+   if(t>=66&&t<78)dz_hit(x,y,3.55f,4,3);
   }
   if(s==6&&t<105){
    float u=dune.tx,v=dune.ty;
@@ -177,7 +178,7 @@ static void dunes_update(void){
   if(s==5){
    if(t<83)dz_fx(0,"DDUST",x,y,p[2],.04f*t,t<66?124:255);
    else dz_clear();
-   if(t>=66&&t<77)dz_hit(x,y,4.05f,6,.94f);
+   if(t>=66&&t<77)dz_hit(x,y,4.35f,6,.94f);
   }
   if(s==6&&frame>=6&&frame<=7){
    // Hand joints in the plate's local frame, using the same extension as the mesh.

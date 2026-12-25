@@ -23,5 +23,6 @@ for n in [1,2,4]:
   if s==1:continue
   if b and 4<=s<=7:lab=['Charge','Slam','Grasp','Relics'][s-4]
   frames=[get(q.with_suffix('')).convert('RGB') for q in sorted(out.glob(f'test1-{s}-*.raw'))]
+  if s==10:frames[0].save(out/"Idle.gif",save_all=True,append_images=frames[1:6],duration=150,loop=0)
   frames[len(frames)//2].save(out/(lab+'.png'))
   frames[0].save(out/(lab+'.gif'),save_all=True,append_images=frames[1:],duration=150 if s==10 else 100,loop=0)
