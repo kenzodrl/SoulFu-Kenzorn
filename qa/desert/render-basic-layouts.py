@@ -2,14 +2,20 @@
 byte-identical except replacement of the MPPAVE racetrack material.
 Common-scale overview shows the exact polygons and native doorway edges."""
 from pathlib import Path
-import sys,json,hashlib,subprocess,math,struct
+import sys,json,hashlib,subprocess,math,struct,shutil
 from PIL import Image,ImageDraw,ImageFont
 import numpy as np
 from sfpipe import sdf,srf,native
 base='7d0779e4135fcbe55750bb9ee9fc5b1b38a77db6'
+base22='fb066c07518477b85e8e634625ff13f3be480c6e'
+prior=Path(sys.argv[3]).resolve()
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
 src=sdf.open_source(root/'datafile.sdf');manifest=json.loads(Path('qa/desert/basic-layout-manifest.json').read_text())
 old=json.loads(subprocess.check_output(['git','show',base+':qa/desert/basic-layout-manifest.json']))
+old22={m['stem']:m for m in json.loads(subprocess.check_output(['git','show',base22+':qa/desert/basic-layout-manifest.json']))}
+verticals=[m for m in manifest if m.get('vertical')]
+changed2=set(subprocess.check_output(['git','diff','--name-only',base22,'HEAD']).decode().splitlines())
+assert len(verticals)==5 and {p for p in changed2 if p.startswith(('source/','datadir/'))}=={f"datadir/{m['stem']}.SRF" for m in verticals}
 assert len(manifest)==22 and sum(m['kind']=='common' for m in manifest)==17
 assert sum(m['kind']=='boss' for m in manifest)==2
 assert [sum(m['kind']==k for m in manifest) for k in ('town','shrine','transition')]==[1,1,1]
@@ -31,7 +37,10 @@ dt.text((24,12),'SOULFU: KENZORN | DESERTO — 22 contornos em escala comum',fon
 dt.text((24,52),'17 comuns · 2 arenas · cidade-oásis · santuário Faith · transição  |  laranja = passagem real',font=small,fill=(203,206,211))
 dt.text((24,75),'Escala única: 1 unidade nativa = 1 pé; traço de 20 pés no canto inferior de cada quadro.',font=tiny,fill=(203,206,211))
 colors={'common':(171,143,97),'boss':(160,112,96),'town':(89,149,144),'shrine':(120,151,106),'transition':(137,126,168)}
-report=[]
+vertical_sheet=Image.new('RGB',(1500,5*435+80),(20,24,28));dv=ImageDraw.Draw(vertical_sheet)
+dv.text((24,12),'DESERTO | paredes verticais e desafios de altura',font=big,fill='white')
+dv.text((24,51),'Provas no motor com PLAYER e caixa nativa (apenas cenário de teste).',font=small,fill=(203,206,211))
+report=[];vi=0
 for i,m in enumerate(manifest):
  stem=m['stem'];raw=src.read(stem+'.SRF');assert hashlib.sha256(raw).hexdigest()==m['sha256'];r=srf.decode(raw,stem);srf.check(r,stem)
  assert not any(r.groups)
@@ -73,29 +82,60 @@ for i,m in enumerate(manifest):
     assert hashlib.sha256(raw[:off]+b'MPPAVE\0\0'+raw[off+8:]).hexdigest()==old[i]['sha256']
     print('PASS previous 8 geometry byte-identical; only slot9 stone',stem,flush=True)
     report.append({'room':stem,'old_geometry_byte_identical':True,'door_count':len(doors)});continue
- state=out/(stem+'.state');height=out/(stem+'.map');p=out/stem
- cmds=[f'room {stem} WALLSET0 0 0 17 128 0 0 all',f'state {state}',f'heights {height}',f'eye {cx:.3f} {cy-0.08:.3f} {rad*2.65:.3f} {cx:.3f} {cy:.3f} 0',f'view {p}-top',f'eye {cx+rad*.85:.3f} {cy-rad*1.55:.3f} {rad*1.78:.3f} {cx:.3f} {cy:.3f} 1.0',f'view {p}-isometric']
- native.run(root/'sfpreview',src.path,cmds,(1024,768),timeout=900)
- grid=np.fromfile(height,dtype='<i2').reshape(1024,1024)
- def native_z(x,y):
-    ix=int(x*4+512);iy=int(y*4+512);q=grid[iy,ix]
-    assert q!=32767,(stem,'unsupported route',x,y)
-    return q/409.6
- max_step=0.;samples=0
- for a,b in [(a,b) for path in m['paths'] for a,b in zip(path,path[1:])]:
-    a=np.array(a[:2]);b=np.array(b[:2]);L=np.linalg.norm(b-a);n=max(2,int(math.ceil(L/.5)))
-    q=[]
-    for k in range(1,n):
-        pt=a+(b-a)*k/n;q.append(native_z(*pt));samples+=1
-    if len(q)>1:max_step=max(max_step,max(abs(v-u) for u,v in zip(q,q[1:])))
- for g in m['doors']:
-    p0=np.array(g['center']);u=np.array(g['inward']);z=[native_z(*(p0+u*d)) for d in (1,2,3,4.5,6)]
-    assert max(z)-min(z)<.85,(stem,g,z)
- assert max_step<1.1,(stem,'unsafe route step',max_step)
- outrow={'room':stem,'kind':m['kind'],'doors':len(doors),'triangles':r.triangles(),'route_samples':samples,'largest_half_foot_height_change':round(max_step,3),'native_floor_range':[round(float(grid[grid!=32767].min()/409.6),2),round(float(grid[grid!=32767].max()/409.6),2)],'collision':state.read_text().splitlines()[0]}
- report.append(outrow);print('PASS',json.dumps(outrow),flush=True)
- for tag in ('top','isometric'):
-    image=native.picture(out/(stem+'-'+tag)).convert('RGB');image.save(out/(stem+'-'+tag+'.png'))
+ if not m.get('vertical'):
+    assert m['sha256']==old22[stem]['sha256']
+    for tag in ('top','isometric'):
+        shutil.copyfile(prior/(stem+'-'+tag+'.png'),out/(stem+'-'+tag+'.png'))
+    report.append({'room':stem,'exact_previous_native_geometry':True,'door_count':len(doors)})
+    print('PASS reuse exact native rendered unchanged',stem,flush=True)
+ else:
+  # All five new interior changes preserve original footprint and gate flags.
+  prev=srf.decode(subprocess.check_output(['git','show',base22+':datadir/'+stem+'.SRF']),stem)
+  assert [(tuple(prev.verts[v][:2]),f) for v,f in prev.walls]==[(tuple(r.verts[v][:2]),f) for v,f in r.walls],stem
+  assert np.array_equal(prev.verts[prev.minimap][:,:,:2],r.verts[r.minimap][:,:,:2]),stem
+  state=out/(stem+'.state');height=out/(stem+'.map');p=out/stem
+  cmds=[f'room {stem} WALLSET0 0 0 17 128 0 0 all',f'state {state}',f'heights {height}',f'eye {cx:.3f} {cy-0.08:.3f} {rad*2.65:.3f} {cx:.3f} {cy:.3f} 0',f'view {p}-top',f'eye {cx+rad*.85:.3f} {cy-rad*1.55:.3f} {rad*1.78:.3f} {cx:.3f} {cy:.3f} 1.0',f'view {p}-isometric']
+  v=m['vertical'];pp=v['proof'];sx,sy,ex,ey=(0,0,0,0)
+  if pp['type']=='stair':
+     st=v['stairs'][0];sx=(st['x0']+st['x1'])/2;sy=st['y0']-1.2;ex=sx;ey=st['y1']+1.2
+  params=out/(stem+'-vertical-params.txt');proof=out/(stem+'-vertical-proof.txt')
+  values=[int(pp['type']=='crate'),*pp['hero'],*pp.get('crate',[0,0]),*pp['low'],*pp['high'],sx,sy,ex,ey]
+  params.write_text(' '.join(map(str,values)))
+  cmds += [f'desertvertical {params} {proof}','eye '+' '.join(map(str,pp['camera'])),f'view {p}-vertical']
+  try:native.run(root/'sfpreview',src.path,cmds,(1024,768),timeout=900)
+  finally:
+     if proof.exists():print(stem,proof.read_text(),flush=True)
+  assert 'PASS direct ' in proof.read_text() and ('PASS CPLAYER walked' in proof.read_text() if pp['type']=='stair' else 'PASS pushable original CCRATE' in proof.read_text()),stem
+  grid=np.fromfile(height,dtype='<i2').reshape(1024,1024)
+  def native_z(x,y):
+     ix=int(x*4+512);iy=int(y*4+512);q=grid[iy,ix]
+     assert q!=32767,(stem,'unsupported route',x,y)
+     return q/409.6
+  max_step=0.;samples=0
+  for a,b in [(a,b) for path in m['paths'] for a,b in zip(path,path[1:])]:
+     a=np.array(a[:2]);b=np.array(b[:2]);L=np.linalg.norm(b-a);n=max(2,int(math.ceil(L/.5)))
+     q=[]
+     for k in range(1,n):
+         pt=a+(b-a)*k/n;q.append(native_z(*pt));samples+=1
+     if len(q)>1:max_step=max(max_step,max(abs(v-u) for u,v in zip(q,q[1:])))
+  for g in m['doors']:
+     p0=np.array(g['center']);u=np.array(g['inward']);z=[native_z(*(p0+u*d)) for d in (1,2,3,4.5,6)]
+     assert max(z)-min(z)<.85,(stem,g,z)
+  assert max_step<1.1,(stem,'unsafe route step',max_step)
+  outrow={'room':stem,'kind':m['kind'],'doors':len(doors),'triangles':r.triangles(),'route_samples':samples,'largest_half_foot_height_change':round(max_step,3),'native_floor_range':[round(float(grid[grid!=32767].min()/409.6),2),round(float(grid[grid!=32767].max()/409.6),2)],'collision':state.read_text().splitlines()[0]}
+  report.append(outrow);print('PASS',json.dumps(outrow),flush=True)
+  for tag in ('top','isometric','vertical'):
+     image=native.picture(out/(stem+'-'+tag)).convert('RGB');image.save(out/(stem+'-'+tag+'.png'))
+  # Low-angle native player/box photo, labels directly from native measured proof.
+  im=Image.open(out/(stem+'-vertical.png')).convert('RGB');im.thumbnail((870,400),Image.Resampling.LANCZOS)
+  yyv=80+vi*435;dv.rectangle((0,yyv,1500,yyv+434),fill=(30,35,40) if vi%2==0 else (25,30,34))
+  vertical_sheet.paste(im,(610+(870-im.width)//2,yyv+16))
+  dv.text((20,yyv+12),m['pt'],font=mid,fill='white')
+  dv.text((20,yyv+48),'Borda vertical: 8 pés (2,44 m)' if pp['type']=='crate' else 'Borda vertical: 14 pés (4,27 m)',font=small,fill=(242,193,106))
+  dv.text((20,yyv+82),'Caixa real: degrau de 3 pés (0,91 m)' if pp['type']=='crate' else '22 degraus nativos — subida sem salto',font=small,fill=(215,218,223))
+  for j,ln in enumerate(proof.read_text().splitlines()):
+     dv.text((20,yyv+120+j*23),ln[:72],font=tiny,fill=(195,206,190))
+  vi+=1
  sheet,draw,idx=(common,dc,i-8) if i<17 else (special,ds,i-17)
  yy=82+idx*320;draw.rectangle((0,yy,1920,yy+319),fill=(30,35,40) if idx%2==0 else (25,30,34))
  draw.text((24,yy+8),m['pt'],font=mid,fill='white')
@@ -115,7 +155,7 @@ for i,m in enumerate(manifest):
     im=Image.open(out/(stem+'-'+tag+'.png')).convert('RGB')
     im.thumbnail((665,300),Image.Resampling.LANCZOS);sheet.paste(im,(x+(665-im.width)//2,yy+10+(300-im.height)//2))
     draw.text((x+8,yy+7),'MOTOR: topo' if tag=='top' else 'MOTOR: perspectiva',font=tiny,fill='white')
-for im,name in [(common,'Deserto-9-novos-layouts-comuns.png'),(special,'Deserto-5-layouts-especiais.png'),(total,'Deserto-22-visao-geral-escala-comum.png')]:
+for im,name in [(vertical_sheet,'Deserto-desniveis-altos-prova-nativa.png'),(common,'Deserto-9-novos-layouts-comuns.png'),(special,'Deserto-5-layouts-especiais.png'),(total,'Deserto-22-visao-geral-escala-comum.png')]:
  im.save(out/name,optimize=True)
 (out/'native-layout-proof.json').write_text(json.dumps(report,indent=2))
-print('PASS 22 real native SRF: 8 exact old except material, 14 new engine loaded, 28 frames, connected room-internal routes, no campaign or playable build')
+print('PASS 22 real native SRF: 5 vertical geometry tests at actual player/box, 17 exact previous with native proofs, 54 actual doors preserved, no campaign or playable build')

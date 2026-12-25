@@ -1067,7 +1067,7 @@
     "stem": "DESERT08",
     "title": "09 - Crescent Blind Run",
     "pt": "09 Beco em arco",
-    "desc": "Ramo sem saída em curva; subindo até uma pequena cota de recompensa.",
+    "desc": "Ramo morto elevado 14 pés com parede vertical; única subida por escada.",
     "doors": [
       {
         "label": "S",
@@ -1085,12 +1085,12 @@
     ],
     "width": 50,
     "length": 53,
-    "area": 1891.9997695258915,
+    "area": 1891.9941638724677,
     "floor_min": 0,
-    "floor_max": 12.75467491039545,
-    "triangles": 926,
-    "waypoints": 5,
-    "links": 4,
+    "floor_max": 14,
+    "triangles": 2594,
+    "waypoints": 6,
+    "links": 5,
     "paths": [
       [
         [
@@ -1100,35 +1100,94 @@
         ],
         [
           -4,
+          -13,
+          0
+        ],
+        [
+          4,
+          -11,
+          0
+        ],
+        [
+          4,
           -10,
           0
         ],
         [
-          5,
-          2,
-          1.9
-        ],
-        [
-          3,
-          15,
-          4.6
+          4,
+          12,
+          14
         ],
         [
           -10,
           17,
-          5.5
+          14
         ]
       ]
     ],
-    "sha256": "77c74751339ec3f5ebf81ffa636fc1dbb7d678f6c096ee807cc94f731e62ece0",
-    "bytes": 17069
+    "vertical": {
+      "base": [
+        -32,
+        30,
+        -30,
+        35,
+        0
+      ],
+      "plateaus": [
+        {
+          "id": "high-alcove",
+          "x0": -17,
+          "x1": 10,
+          "y0": 12,
+          "y1": 25,
+          "z": 14
+        }
+      ],
+      "stairs": [
+        {
+          "id": "alcove-stairs",
+          "x0": -2,
+          "x1": 10,
+          "y0": -10,
+          "y1": 12,
+          "z0": 0,
+          "z1": 14,
+          "count": 22
+        }
+      ],
+      "proof": {
+        "type": "stair",
+        "hero": [
+          -12,
+          9
+        ],
+        "low": [
+          -12,
+          11.4
+        ],
+        "high": [
+          -12,
+          12.6
+        ],
+        "camera": [
+          -19,
+          -12,
+          17,
+          -5,
+          12,
+          5
+        ]
+      }
+    },
+    "sha256": "b052255d6c12283ee246b7df7be6e03359ad45234a196ce16a239cd8eec9c96c",
+    "bytes": 45322
   },
   {
     "kind": "common",
     "stem": "DESERT09",
     "title": "10 - Sunken Blind Basin",
     "pt": "10 Beco rebaixado",
-    "desc": "Uma única entrada no alto, descida até a câmara escondida.",
+    "desc": "Bacia descendente com nicho opcional de 8 pés; caixa serve de degrau.",
     "doors": [
       {
         "label": "N",
@@ -1146,10 +1205,10 @@
     ],
     "width": 67,
     "length": 61,
-    "area": 3071.495840164352,
+    "area": 3071.494145190626,
     "floor_min": -5.5,
     "floor_max": 9.143466211013989,
-    "triangles": 1416,
+    "triangles": 1662,
     "waypoints": 5,
     "links": 4,
     "paths": [
@@ -1176,20 +1235,67 @@
         ],
         [
           -12,
-          -16,
+          -14,
           -5.5
         ]
       ]
     ],
-    "sha256": "69f8c2ea18e0c9b4dbb2e29e710e961272a74b1f6c20abac0d94a8c05638cdf5",
-    "bytes": 25619
+    "vertical": {
+      "base": [
+        -23,
+        5,
+        -26,
+        -5,
+        -5.5
+      ],
+      "plateaus": [
+        {
+          "id": "optional-cache",
+          "x0": -20,
+          "x1": -6,
+          "y0": -25,
+          "y1": -18,
+          "z": 2.5
+        }
+      ],
+      "stairs": [],
+      "proof": {
+        "type": "crate",
+        "hero": [
+          -10,
+          -13
+        ],
+        "crate": [
+          -12,
+          -16.15
+        ],
+        "low": [
+          -12,
+          -17.4
+        ],
+        "high": [
+          -12,
+          -18.6
+        ],
+        "camera": [
+          -1,
+          -2,
+          11,
+          -12,
+          -18,
+          -1
+        ]
+      }
+    },
+    "sha256": "94f78ea6a9484555d92da95ccee62250daa2ebf58862fe147a32f04685124553",
+    "bytes": 29805
   },
   {
     "kind": "common",
     "stem": "DESERT10",
     "title": "11 - Broken Spur",
     "pt": "11 Nicho elevado",
-    "desc": "Pequena ala lateral de entrada única, com nicho alto no fim.",
+    "desc": "Nicho opcional com borda vertical de 8 pés; acesso com caixa empurrável.",
     "doors": [
       {
         "label": "W",
@@ -1207,12 +1313,12 @@
     ],
     "width": 60,
     "length": 39,
-    "area": 1671.499058449293,
-    "floor_min": -0.022906891689752438,
-    "floor_max": 11.46511613489826,
-    "triangles": 907,
-    "waypoints": 5,
-    "links": 4,
+    "area": 1671.4990584492925,
+    "floor_min": 0,
+    "floor_max": 8,
+    "triangles": 971,
+    "waypoints": 4,
+    "links": 3,
     "paths": [
       [
         [
@@ -1228,22 +1334,64 @@
         [
           -5,
           1,
-          1.7
+          0
         ],
         [
-          10,
-          3,
-          5.5
-        ],
-        [
-          19,
-          8,
-          5.5
+          4,
+          4,
+          0
         ]
       ]
     ],
-    "sha256": "baf9978bda863a2f6371b2bdb99dd6cef4ea1458cf52bf098bb4ea11b52980e7",
-    "bytes": 16707
+    "vertical": {
+      "base": [
+        -35,
+        32,
+        -22,
+        25,
+        0
+      ],
+      "plateaus": [
+        {
+          "id": "optional-cache",
+          "x0": 7,
+          "x1": 24,
+          "y0": -5,
+          "y1": 13,
+          "z": 8
+        }
+      ],
+      "stairs": [],
+      "proof": {
+        "type": "crate",
+        "hero": [
+          1,
+          4
+        ],
+        "crate": [
+          5.15,
+          4
+        ],
+        "low": [
+          6.4,
+          4
+        ],
+        "high": [
+          7.6,
+          4
+        ],
+        "camera": [
+          -12,
+          -15,
+          15,
+          7,
+          4,
+          3
+        ]
+      }
+    },
+    "sha256": "b38dc38f2c3864f14f206b21d200a1f6f56e74ecc61c55c94d1f34e9961c0386",
+    "bytes": 17670
   },
   {
     "kind": "common",
@@ -1869,7 +2017,7 @@
     "stem": "DESERT15",
     "title": "16 - Twin-Level Ravine",
     "pt": "16 Ravina em dois níveis",
-    "desc": "Dois caminhos completos, um baixo e um alto; rampas de reconexão.",
+    "desc": "Rota baixa independente ou plataforma alta de 14 pés; duas escadarias obrigatórias na rota alta.",
     "doors": [
       {
         "label": "S",
@@ -1913,12 +2061,12 @@
     ],
     "width": 100,
     "length": 88,
-    "area": 7074.996060351959,
+    "area": 7074.9789792498905,
     "floor_min": -4.879197656073924,
-    "floor_max": 9.575007382989387,
-    "triangles": 3120,
-    "waypoints": 13,
-    "links": 13,
+    "floor_max": 14,
+    "triangles": 8633,
+    "waypoints": 18,
+    "links": 18,
     "paths": [
       [
         [
@@ -1933,7 +2081,7 @@
         ],
         [
           -8,
-          -13,
+          -14,
           -3
         ],
         [
@@ -1964,19 +2112,44 @@
           0
         ],
         [
-          22,
-          -16,
-          4
+          8,
+          -33,
+          0
         ],
         [
-          24,
-          3,
-          6.5
+          20,
+          -33,
+          0
+        ],
+        [
+          20,
+          -32,
+          0
+        ],
+        [
+          20,
+          -9,
+          14
+        ],
+        [
+          20,
+          13,
+          14
         ],
         [
           16,
-          19,
-          4.5
+          31,
+          0
+        ],
+        [
+          16,
+          33,
+          0
+        ],
+        [
+          1,
+          32,
+          0
         ],
         [
           1,
@@ -2007,8 +2180,72 @@
         ]
       ]
     ],
-    "sha256": "268af2453d2ba7bfb25321cfbdad2cc2f18b3b7561bcec6040291dad10a426c3",
-    "bytes": 55400
+    "vertical": {
+      "base": [
+        7,
+        45,
+        -35,
+        37,
+        0
+      ],
+      "plateaus": [
+        {
+          "id": "high-route",
+          "x0": 8,
+          "x1": 37,
+          "y0": -9,
+          "y1": 13,
+          "z": 14
+        }
+      ],
+      "stairs": [
+        {
+          "id": "south-stairs",
+          "x0": 14,
+          "x1": 26,
+          "y0": -32,
+          "y1": -9,
+          "z0": 0,
+          "z1": 14,
+          "count": 22
+        },
+        {
+          "id": "north-stairs",
+          "x0": 10,
+          "x1": 22,
+          "y0": 13,
+          "y1": 31,
+          "z0": 14,
+          "z1": 0,
+          "count": 22
+        }
+      ],
+      "proof": {
+        "type": "stair",
+        "hero": [
+          31,
+          -12
+        ],
+        "low": [
+          31,
+          -9.6
+        ],
+        "high": [
+          31,
+          -8.4
+        ],
+        "camera": [
+          39,
+          -32,
+          20,
+          19,
+          0,
+          6
+        ]
+      }
+    },
+    "sha256": "553b396954ccdee43f58228c2a77129776775a67086a1cc72d0ff83a0fc65717",
+    "bytes": 148881
   },
   {
     "kind": "common",
@@ -2089,7 +2326,7 @@
     "stem": "DESBOSS0",
     "title": "18 - Tiered Arena",
     "pt": "18 Arena em desníveis",
-    "desc": "Arena escalonada: dois níveis, escadaria central ampla, dois acessos.",
+    "desc": "Arena com plataforma de 14 pés atravessando toda a largura; só as escadas ligam os níveis.",
     "doors": [
       {
         "label": "S",
@@ -2120,12 +2357,12 @@
     ],
     "width": 106,
     "length": 84,
-    "area": 7545.997133171165,
-    "floor_min": -0.2636352544943641,
-    "floor_max": 10.188594522276087,
-    "triangles": 3461,
-    "waypoints": 13,
-    "links": 14,
+    "area": 7545.994600044092,
+    "floor_min": 0,
+    "floor_max": 14,
+    "triangles": 7520,
+    "waypoints": 17,
+    "links": 19,
     "paths": [
       [
         [
@@ -2135,28 +2372,38 @@
         ],
         [
           0,
+          -30,
+          0
+        ],
+        [
+          0,
           -24,
           0
         ],
         [
           0,
-          -7,
+          0,
+          14
+        ],
+        [
+          0,
+          15,
+          14
+        ],
+        [
+          -17,
+          22,
+          14
+        ],
+        [
+          -17,
+          23,
+          14
+        ],
+        [
+          -17,
+          40,
           0
-        ],
-        [
-          0,
-          10,
-          5
-        ],
-        [
-          0,
-          25,
-          5
-        ],
-        [
-          2,
-          34,
-          2
         ],
         [
           -16.5,
@@ -2167,60 +2414,146 @@
       [
         [
           0,
-          -24,
+          -30,
+          0
+        ],
+        [
+          -25,
+          -28,
           0
         ],
         [
           -26,
-          -20,
+          -14,
           0
         ],
         [
-          -29,
-          -6,
-          2.5
+          -12,
+          -13,
+          0
         ],
         [
-          -24,
-          13,
-          5
+          -12,
+          -25,
+          0
         ],
         [
           0,
-          25,
-          5
+          -24,
+          0
         ]
       ],
       [
         [
           0,
+          0,
+          14
+        ],
+        [
           -24,
-          0
+          5,
+          14
         ],
         [
-          26,
-          -20,
-          0
+          -24,
+          18,
+          14
         ],
         [
-          29,
-          -6,
-          2.5
+          -17,
+          23,
+          14
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          14
+        ],
+        [
+          25,
+          5,
+          14
         ],
         [
           24,
-          13,
-          5
+          16,
+          14
         ],
         [
-          0,
-          25,
-          5
+          -17,
+          23,
+          14
         ]
       ]
     ],
-    "sha256": "9c63176100fa687e682b543edb252eba9c9ae29246ff9ed91ab7da1983702491",
-    "bytes": 61398
+    "vertical": {
+      "base": [
+        -60,
+        60,
+        -48,
+        51,
+        0
+      ],
+      "plateaus": [
+        {
+          "id": "arena-upper-tier",
+          "x0": -60,
+          "x1": 60,
+          "y0": 0,
+          "y1": 23,
+          "z": 14
+        }
+      ],
+      "stairs": [
+        {
+          "id": "arena-south",
+          "x0": -8,
+          "x1": 8,
+          "y0": -24,
+          "y1": 0,
+          "z0": 0,
+          "z1": 14,
+          "count": 22
+        },
+        {
+          "id": "arena-north",
+          "x0": -25,
+          "x1": -9,
+          "y0": 23,
+          "y1": 40,
+          "z0": 14,
+          "z1": 0,
+          "count": 22
+        }
+      ],
+      "proof": {
+        "type": "stair",
+        "hero": [
+          -21,
+          -3
+        ],
+        "low": [
+          -21,
+          -0.6
+        ],
+        "high": [
+          -21,
+          0.6
+        ],
+        "camera": [
+          -28,
+          -32,
+          24,
+          -5,
+          2,
+          6
+        ]
+      }
+    },
+    "sha256": "03a23daf652789e6e18976afcc78e326b45511bc87c90ede977e6826548327a1",
+    "bytes": 129574
   },
   {
     "kind": "boss",
