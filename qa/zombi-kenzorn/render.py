@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 root=Path('../stage/source-tree').resolve();out=Path('proof').resolve();out.mkdir(exist_ok=True)
 base=['byte 240 8','setup CZOMBI']
-new=base+['slot 2 KZ3BODY KZ3BODY KZ3BODY KZ3BODY KZ3BODY 16777215','slot 6 KZ3HEAD KZ3FACE KZ3PAL KZ3PAL KZ3PAL 16777215']
+new=base+['slot 2 KZ3BODY KZ3BODY KZ3BODY KZ3BODY KZ3BODY 16777215','slot 6 KZ4HEAD KZ4FACE KZ3PAL KZ3PAL KZ3PAL 16777215']
 def neutral(stem):
  a=stem.with_suffix('.png')
  if a.exists():return Image.open(a).convert('RGB')
@@ -39,3 +39,17 @@ for i in range(2,54,2):
  d.text((12,10),'Original',font=small,fill='#ffe2af');d.text((w+12,10),'Kenzorn - mesma animacao',font=small,fill='#ffe2af')
  ims.append(c)
 ims[0].save(out/'walk-comparison.gif',save_all=True,append_images=ims[1:],duration=34,loop=0)
+
+# Sculpt close-up: preserve identical body bone frame; hide the chest so the native head can fill the image.
+cmd=[]
+for name,head_model,face in [('flat','KZ3HEAD','KZ3FACE'),('sculpt','KZ4HEAD','KZ4FACE')]:
+ for yaw in [0,32,90,328]:
+  cmd+=['clear','slot 0 ZOMBANIM WHITE WHITE WHITE WHITE 16777215',f'slot 6 {head_model} {face} KZ3PAL KZ3PAL KZ3PAL 16777215','frames 1 0 0 0 0','measure',f'aim {yaw} 10 .83',f'shot {out}/head-{name}-{yaw}']
+native.run(root/'sfpreview',root/'datafile.sdf',cmd,(500,500),timeout=240)
+im=Image.new('RGB',(1440,830),(35,31,26));d=ImageDraw.Draw(im)
+d.text((20,12),'Zumbi Kenzorn | rosto anterior e rosto esculpido',font=font,fill='#ffe2af')
+for row,name in enumerate(['flat','sculpt']):
+ for col,yaw in enumerate([0,32,90,328]):
+  a=neutral(out/f'head-{name}-{yaw}');a.thumbnail((345,345));im.paste(a,(col*360+7,65+row*382))
+  d.text((col*360+9,43+row*382),('Anterior' if row==0 else 'Esculpido')+f' | {yaw}°',font=small,fill='#ffe2af')
+im.save(out/'face-compare.png')
