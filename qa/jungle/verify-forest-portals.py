@@ -29,8 +29,10 @@ assert sum(len(r['doors']) for r in report)==49
 def order(n,walls,rot=0):return f'room {n} WALLSET0 {rot} 0 17 4 11 3 {walls}'
 for rot in (0,16384):
  dest=out/f'native-transfer-{rot}.txt'
- native.run(root/'sfpreview',src.path,[order('ELFTWN0','all'),f'portaltest {rot} {dest}'],(64,48),timeout=600)
- print(dest.read_text())
+ try:
+  native.run(root/'sfpreview',src.path,[order('ELFTWN0','all'),f'portaltest {rot} {dest}'],(64,48),timeout=600)
+ finally:
+  if dest.exists(): print(dest.read_text(),flush=True)
 # One selected marker per room; verify exact remaining walls in actual native loader.
 for start in range(0,len(report),3):
  orders=[]

@@ -6166,6 +6166,7 @@ unsigned char room_find_wall_center(unsigned char* data, unsigned short rotation
     unsigned char* exterior_wall_data;
     float x, y, z;
 
+    unsigned short forest_wall = wall;
     // Generate the rotation information...
     angle = rotation * (2.0f * PI / 65536.0f);
     sine = (float) sin(angle);
@@ -6211,7 +6212,16 @@ unsigned char room_find_wall_center(unsigned char* data, unsigned short rotation
             center_xyz[Z] *= 0.5f;
             // Forest paths lie inside the authored boundary; native transfer pushback
             // must land on the trail, not behind the recessed black tunnel.
-            float push_sign=kz_forest_portal_room(data) ? -1.f : 1.f;
+            int forest_kind=kz_forest_portal_room(data);
+            float push_sign=forest_kind ? -1.f : 1.f;
+            // The approved city's north trail has an ancient masonry pier at
+            // x13.65,y46. Land on the open west side of that pier, without
+            // changing the visual portal center or arch or putting heroes on its roof.
+            if(forest_kind==1 && forest_wall==55 && normal_add*distance>1.f) {
+                normal_add=fminf(normal_add,3.5f/distance);
+                center_xyz[X]-=side_xy[Y]*2.8f/distance;
+                center_xyz[Y]+=side_xy[X]*2.8f/distance;
+            }
             center_xyz[X]+=(side_xy[X]*normal_add*push_sign);
             center_xyz[Y]+=(side_xy[Y]*normal_add*push_sign);
             map_room_door_spin = ((unsigned short)(short) (atan2(side_xy[Y], side_xy[X])*10430.37835047f)) + 32768;
