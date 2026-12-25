@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 root=Path('../stage/source-tree').resolve();out=Path('proof').resolve();out.mkdir(exist_ok=True)
 base=['byte 240 8','setup CZOMBI']
-new=base+['slot 2 KZZBODY DMAGENTA RED =ZOMBI =ZOMBI 16776960','slot 6 KZZHEAD DMAGENTA DBLUE =ZOMBI =EYE0 16776960']
+new=base+['slot 2 KZ3BODY KZ3BODY KZ3BODY KZ3BODY KZ3BODY 16777215','slot 6 KZ3HEAD KZ3FACE KZ3PAL KZ3PAL KZ3PAL 16777215']
 def neutral(stem):
  a=stem.with_suffix('.png')
  if a.exists():return Image.open(a).convert('RGB')
@@ -24,8 +24,8 @@ def sheet(cases,title,filename):
  for i,(a,(_,_,label)) in enumerate(zip(ims,cases)):
   a=a.crop((l,t,r,b));a.thumbnail((w-10,h-90));c.paste(a,(i*w+(w-a.width)//2,50));d.text((i*w+10,h-30),label,font=small,fill='#ffe2af')
  c.save(out/filename)
-sheet([('old',32,'Original'),('new',32,'Remaster'),('old',328,'Original'),('new',328,'Remaster')],'Zumbi: remaster a partir da malha original','comparison.png')
-sheet([('new',0,'Frente'),('new',32,'3/4'),('new',90,'Lateral'),('new',180,'Costas')],'Zumbi refinado | 4 vistas nativas','views.png')
+sheet([('old',32,'Original'),('new',32,'Kenzorn'),('old',328,'Original'),('new',328,'Remaster')],'Zumbi Kenzorn: redesign com rig original','comparison.png')
+sheet([('new',0,'Frente'),('new',32,'3/4'),('new',90,'Lateral'),('new',180,'Costas')],'Zumbi Kenzorn | 4 vistas nativas','views.png')
 # Use exactly ZOMBANIM.DDD frames 2..53, no retimed or regenerated motion.
 cmd=[]
 for name,setup in [('old',base),('new',new)]:
@@ -36,6 +36,6 @@ ims=[]
 for i in range(2,54,2):
  a=neutral(out/f'walk-old-{i:02d}');b=neutral(out/f'walk-new-{i:02d}');w,h=a.size
  c=Image.new('RGB',(w*2,h+55),(35,31,26));c.paste(a,(0,45));c.paste(b,(w,45));d=ImageDraw.Draw(c)
- d.text((12,10),'Original',font=small,fill='#ffe2af');d.text((w+12,10),'Refinado - mesma animacao',font=small,fill='#ffe2af')
+ d.text((12,10),'Original',font=small,fill='#ffe2af');d.text((w+12,10),'Kenzorn - mesma animacao',font=small,fill='#ffe2af')
  ims.append(c)
 ims[0].save(out/'walk-comparison.gif',save_all=True,append_images=ims[1:],duration=34,loop=0)
