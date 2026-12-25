@@ -1,0 +1,38 @@
+name: Common Shadow Jaguar four paw walk correction
+on:
+  push:
+    branches: ['preview/jungle-shadow-jaguar-walk-corrected']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin 0a60ed9c41fdf3c40191fe896a2f9a9a0ca2536f
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce walk-only edit
+        run: |
+          git show 0a60ed9c41fdf3c40191fe896a2f9a9a0ca2536f:datadir/JGJAGUAR.DDD > /tmp/shadow-jaguar-base.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/shadow-jaguar-walk-correction.py /tmp/shadow-jaguar-base.DDD /tmp/shadow-jaguar-motion.DDD
+          cmp /tmp/shadow-jaguar-motion.DDD datadir/JGJAGUAR.DDD
+      - name: Actual native renderer
+        run: python tools/asset-pipeline/native/build.py ../shadow-jaguar-walk-build --renderer-only
+      - name: Verify all four planted paws and exact other actions
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-shadow-jaguar-walk.py ../shadow-jaguar-walk-build/source-tree shadow-jaguar-walk-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-shadow-jaguar-walk
+          path: |
+            shadow-jaguar-walk-results/*.gif
+            shadow-jaguar-walk-results/*.png
+            shadow-jaguar-walk-results/*.json
+          retention-days: 30
