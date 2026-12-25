@@ -1,0 +1,74 @@
+name: Consolidated native Forest region
+on:
+  push:
+    branches: ['preview/jungle-functional-consolidated']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native save compatibility and exact unchanged progression
+        run: |
+          set -euo pipefail
+          mkdir -p forest-final-results
+          git diff --exit-code 16866a768422efc87b4d0b90848355ebbdc72107 HEAD -- 'datadir/*.SRF' ':!datadir/ELFTWN0.SRF' ':!datadir/JUNGSHRN.SRF' datadir/MAPGEN.SRC datadir/FORESTGT.SRC datadir/CDOOR.SRC source/kz_forest_campaign.h source/map.c source/experi.c source/store.h source/engine.h datadir/GENERIC.SRC datadir/CPLAYER.SRC datadir/STANDARD.SRC 'datadir/JNGOCC*.DAT' ':!datadir/JNGOCC00.DAT'
+          cc -std=c11 -O2 -I source qa/jungle/test-forest-quest-store.c -o /tmp/compassion-store
+          tmp=$(mktemp -d)
+          (cd "$tmp" && /tmp/compassion-store) | tee forest-final-results/kzs3-store-regression.txt
+          git show 16866a768422efc87b4d0b90848355ebbdc72107:datadir/JUNGSHRN.SRF > /tmp/old-shrine.SRF
+          node qa/jungle/compassion-shrine-author.mjs /tmp/old-shrine.SRF /tmp/shrine.SRF
+          cmp /tmp/shrine.SRF datadir/JUNGSHRN.SRF
+          PYTHONPATH=tools/asset-pipeline python qa/town/elf-town-functional.py --out /tmp/elf-town
+          cmp /tmp/elf-town/ELFTWN0.SRF datadir/ELFTWN0.SRF
+          cmp /tmp/elf-town/JNGOCC00.DAT datadir/JNGOCC00.DAT
+      - name: Staged native QA and exact legacy MAPGEN
+        run: |
+          git show e61b97c37c22d10fe4dbb402950530fb456c79c0:datadir/MAPGEN.SRC > datadir/KZOLDMAP.SRC
+          git add -f datadir/KZOLDMAP.SRC
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/asset-pipeline/native/preview.c')
+          s=p.read_text()
+          s=s.replace('static void sf_view(const char *stem) {','static int sf_city_show_ui=0;\nstatic void sf_city_ui(void);\nstatic void sf_view(const char *stem) {',1)
+          anchor='    if(sf_shrine_show_ui)sf_shrine_windows_draw();'
+          assert anchor in s
+          s=s.replace(anchor,anchor+'\n    if(sf_city_show_ui)sf_city_ui();',1)
+          s=s.replace('static void sf_preview(void) {',Path('qa/town/elf-town-native-fixture.h').read_text()+'\nstatic void sf_preview(void) {',1)
+          anchor='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
+          new='        } else if(sscanf(line,"citytrial %d %d %1023s",&a,&b,word[0])==3) {\n            sf_city_trial(a,b,word[0]);\n        } else if(sscanf(line,"cityold %1023s",word[0])==1) {\n            sf_city_old(word[0]);\n'+anchor
+          assert anchor in s
+          p.write_text(s.replace(anchor,new,1))
+          PY
+      - name: Compile one native renderer with consolidated C and SSC
+        run: python tools/asset-pipeline/native/build.py ../forest-final-build --renderer-only
+      - name: All 18 exact native room and tree ownership checks
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../forest-final-build/source-tree/datafile.sdf | tee forest-final-results/occlusion.txt
+      - name: Actual campaign transitions, gated boss rewards, three cores and legacy saves
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-campaign-route.py ../forest-final-build/source-tree forest-final-results/route
+      - name: City purchases, native residents, shared status UI, old shops 1-2-4
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-elf-town-functional.py ../forest-final-build/source-tree forest-final-results/city
+      - name: Native Compassion optional claim and persistence 1-2-4
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-compassion-achievement.py ../forest-final-build/source-tree forest-final-results/shrine
+      - name: Combined HP, XP, 1-2-3-4, real attacks and repeat prevention
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-integrated-balance.py current ../forest-final-build/source-tree forest-final-results/balance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-functional-consolidation
+          path: |
+            forest-final-results/**/*.txt
+            forest-final-results/**/*.png
+            forest-final-results/**/*.json
+            forest-final-results/**/*.csv
+          retention-days: 30
