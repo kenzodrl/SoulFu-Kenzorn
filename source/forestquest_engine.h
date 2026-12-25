@@ -61,6 +61,11 @@ static int kz_forest_write(int id,int op,int who) {
         if(boss[207]!=9 || !((boss[65]==ACTION_KNOCK_OUT_BEGIN && frame==304)||
            (boss[65]==ACTION_KNOCK_OUT && frame==305)))return 0;
         kz_forest_quest.awakened=2;
+        // Schedule each already-spawned sealed reward's native SSC Refresh
+        // on the next tick. Do not reenter the VM while boss death callback runs.
+        for(int i=0;i<MAX_CHARACTER;i++)if(kz_forest_is_actor(i,"CELCHEST")){
+            unsigned short next=1;memcpy(main_character_data[i]+52,&next,2);
+        }
         return 1;
     }
     if(id<0||id>2||(main_character_data[actor][240]>>6)!=id)return 0;
