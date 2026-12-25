@@ -825,7 +825,7 @@ static void sf_mix_dragon_chase(const char *path){
  }
  FILE *f=fopen(path,"w");if(!f)sf_fail("dragon chase report",path);
  fprintf(f,"initial distance %.3f pursuit movement %.3f hover %.3f dive tick %d distance %.3f impact tick %d HP damage %d\n",initial,moved,hover,wind,at,impact,damage);fflush(f);
- if(initial<8.f||moved<2.4f||hover<1.2f||wind<0||at>5.9f||impact<=wind||damage!=3)
+ if(initial<8.f||moved<3.9f||hover<1.2f||wind<0||at>5.0f||impact<=wind||damage!=3)
    sf_fail("native long dragonfly chase/dive not verified","dragon chase");
  fprintf(f,"PASS native hover chase starts beyond 8u, closes range then attacks and hits once\n");fclose(f);sf_mix_clear();
 }

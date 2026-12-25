@@ -116,7 +116,7 @@ int AIScript()
   dot = dx*self.frontx+dy*self.fronty
   self.target = i
   self.hoverz = self.floorz+1.7
-  if(d <= 5.6 && dot > d*0.92)
+  if(d <= 4.8 && dot > d*0.92)
     JGMOB.Stop(self)
     JGMOB.Begin(self,ACTION_SLASH_RIGHT,92)
     return TRUE
