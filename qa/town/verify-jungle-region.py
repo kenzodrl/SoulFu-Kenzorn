@@ -59,7 +59,7 @@ for spec in m["rooms"]:
     if spec.get("mob_preview"):
         for mark in spec["mob_preview"]:
             o=r.groups[0][mark["recordIndex"]]
-            assert o.name==mark["name"] and o.team==0 and o.detail==mark["detail"] and o.name in a.names(),name
+            assert o.name==mark["name"] and o.team==mark.get("team",0) and o.detail==mark["detail"] and o.name in a.names(),name
             assert all(abs(v/256-z)<.004 for v,z in zip(o.place,mark["pos"])),name
     else:
         for o,actor in zip(r.groups[0],expected):

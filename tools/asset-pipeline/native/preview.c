@@ -596,6 +596,209 @@ static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,co
 
 // QA-only native preview markers: inspect actual actors spawned by SRF,
 // never substitute a vanilla hostile or implement any combat.
+static void sf_hidden_local_slots(unsigned char *a,unsigned char *b) {
+    for(unsigned k=0;k<MAX_LOCAL_PLAYER;k++){local_player_character[k]=65535;player_device_type[k]=0;}
+    if(a){local_player_character[0]=sf_hazard_index(a);player_device_type[0]=PLAYER_DEVICE_KEYBOARD;}
+    if(b){local_player_character[1]=sf_hazard_index(b);player_device_type[1]=PLAYER_DEVICE_KEYBOARD;}
+}
+static void sf_hidden_class(unsigned char *c,unsigned klass,int scanner) {
+    c[204]=klass;c[73]=50;c[88]=50;c[94]=scanner?8:0;c[95]=scanner?8:0;
+    c[78]=TEAM_GOOD;c[80]=c[82]=50;
+    kz_tame_put16(c+106,65535);kz_tame_put16(c+164,65535);
+    fast_run_script(main_character_script_start[sf_hazard_index(c)],FAST_FUNCTION_MODELSETUP,c);
+}
+
+static unsigned char *sf_frog_actor_ptr,*sf_frog_hero[2];
+static int sf_frog_mode,sf_frog_t,sf_frog_shots,sf_frog_first,sf_frog_peak,sf_frog_prev;
+static void sf_frog_hold(unsigned char *p,float x,float y){
+    sf_hazard_pose(p,x,y);
+    float *v=(float*)p;v[3]=v[0];v[4]=v[1];
+    kz_tame_put16(p+176,65535);
+}
+static void sf_frog_flat(void){
+    int found=0;
+    // Seek a wide, continuous walkable patch near the central route, not
+    // actors hidden in shrubbery or standing on a steep height transition.
+    for(int r=0;r<33&&!found;r+=3)for(int y=-r;y<=r&&!found;y+=3)for(int x=-r;x<=r&&!found;x+=3){
+        if(abs(x)!=r&&abs(y)!=r)continue;
+        float h=room_heightmap_height(roombuffer,x,y);
+        if(h<room_water_level+.4f||h>25.f||h< -20.f)continue;
+        int ok=1;
+        for(int dy=-4;dy<=5&&ok;dy++)for(int dx=-2;dx<=10;dx++){
+            float q=room_heightmap_height(roombuffer,x+dx,y+dy);
+            if(fabsf(q-h)>.24f){ok=0;break;}
+        }
+        if(ok){sf_hazard_origin_x=x;sf_hazard_origin_y=y;found=1;}
+    }
+    if(!found)sf_fail("frog test has no broad flat forest route","frog");
+}
+static unsigned char *sf_frog_player(unsigned team,float x,float y){
+    unsigned char *p=sf_hazard_actor("CPLAYER",team,0,x,y);
+    sf_hidden_class(p,0,0);
+    p[78]=team;p[80]=p[82]=50;p[81]=0;
+    p[97+DAMAGE_ACID]=0;p[205]&=~8 /* native sflags poison immunity bit */;
+    kz_tame_put16(p+40,0);kz_tame_put16(p+56,32768);
+    sf_frog_hold(p,x,y);
+    return p;
+}
+static void sf_frog_setup(int mode) {
+    sf_hidden_local_slots(NULL,NULL);
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+    sf_frog_flat();sf_frog_mode=mode;sf_frog_t=0;sf_frog_shots=0;sf_frog_first=-1;sf_frog_peak=0;sf_frog_prev=0;
+    sf_frog_actor_ptr=sf_hazard_actor("CJPFROG",TEAM_MONSTER,0,0,0);
+    sf_frog_hold(sf_frog_actor_ptr,0,0);
+    kz_tame_put16(sf_frog_actor_ptr+56,0);
+    kz_tame_put16(sf_frog_actor_ptr+178,1);
+    sf_frog_hero[0]=sf_frog_player(TEAM_GOOD,7,0);sf_frog_hero[1]=NULL;
+    if(mode==1)sf_frog_hero[1]=sf_frog_player(TEAM_GOOD,7,-3.8f);
+    if(mode==4){
+        sf_frog_hero[1]=sf_hazard_actor("CGRUBBUG",TEAM_MONSTER,0,4.0f,0);
+        sf_frog_hero[1][80]=sf_frog_hero[1][82]=50;
+        sf_frog_hold(sf_frog_hero[1],4.0f,0);
+    }
+    if(mode==3)sf_frog_hero[0][205]|=8 /* native sflags poison immunity bit */;
+    if(mode==5)sf_frog_hero[0][97+DAMAGE_ACID]=8;
+    sf_hidden_local_slots(sf_frog_hero[0],mode==1?sf_frog_hero[1]:NULL);
+    sf_tick(2);
+    // From now on real character_update_all alone starts the AI attack.
+    kz_tame_put16(sf_frog_actor_ptr+176,1);sf_tick(1);
+    if(sf_frog_actor_ptr[65]!=ACTION_MAGIC){
+        fprintf(stderr,"frog begin diag action=%u target=%u pos %.2f %.2f / %.2f %.2f spin=%u flags=%u\n",sf_frog_actor_ptr[65],kz_tame_u16(sf_frog_actor_ptr+106),((float*)sf_frog_actor_ptr)[0],((float*)sf_frog_actor_ptr)[1],((float*)sf_frog_hero[0])[0],((float*)sf_frog_hero[0])[1],kz_tame_u16(sf_frog_actor_ptr+56),kz_tame_u16(sf_frog_actor_ptr+60));
+        sf_fail("native frog AI did not initiate its approved spit action","frog");
+    }
+    character_bone_frame_all();
+}
+static void sf_frog_steps(int n) {
+    while(n-->0){
+        if(sf_frog_mode==2 && sf_frog_t==5){
+            // A real native movement goal makes the hero step aside.
+            // The projectile trajectory is never modified by the fixture.
+            float *p=(float*)sf_frog_hero[0];p[3]=sf_hazard_origin_x+7.f;p[4]=sf_hazard_origin_y+4.4f;
+        }
+        if(sf_frog_mode==6 && sf_frog_t==7){
+            sf_frog_actor_ptr[65]=ACTION_STUN_BEGIN;
+            sf_frog_actor_ptr[66]=ACTION_STAND;
+            kz_tame_put16(sf_frog_actor_ptr+176,65535);
+        }
+        sf_tick(1);sf_frog_t++;
+        int live=sf_hazard_particles("PJGFSPIT");
+        if(live>sf_frog_peak)sf_frog_peak=live;
+        if(live&&!sf_frog_prev){sf_frog_shots++;if(sf_frog_first<0)sf_frog_first=sf_frog_t;}
+        sf_frog_prev=live;
+        if(sf_frog_first<0 && (sf_frog_hero[0][82]!=50||kz_tame_u16(sf_frog_hero[0]+40)))sf_fail("frog hurt hero before native release frame","frog");
+    }
+}
+static void sf_frog_stats(const char *path) {
+    FILE *o=fopen(path,"w");if(!o)sf_fail("cannot write",path);
+    float *p=(float*)sf_frog_hero[0];unsigned char *f=sf_frog_actor_ptr;
+    fprintf(o,"%d %u %u %u %d %d %d %u %u %.3f %.3f\n",sf_frog_t,f[65],kz_tame_u16(f+178),kz_tame_u16(f+200),sf_frog_shots,sf_frog_first,sf_frog_prev,sf_frog_hero[0][82],kz_tame_u16(sf_frog_hero[0]+40),p[0]-sf_hazard_origin_x,p[1]-sf_hazard_origin_y);
+    fclose(o);
+}
+static void sf_frog_view(const char *stem){
+    float h=room_heightmap_height(roombuffer,sf_hazard_origin_x,sf_hazard_origin_y);
+    sf_eye[0]=sf_hazard_origin_x+5.4f;sf_eye[1]=sf_hazard_origin_y-11.8f;sf_eye[2]=h+8.3f;
+    sf_eye_target[0]=sf_hazard_origin_x+3.5f;sf_eye_target[1]=sf_hazard_origin_y+1.2f;sf_eye_target[2]=h+1.1f;
+    sf_view(stem);
+}
+static void sf_frog_test(const char *path){
+    FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    for(int m=0;m<3;m++){
+        int mode=(m==0?0:m==1?4:6);
+        sf_frog_setup(mode);sf_frog_steps(51);
+        unsigned char *p=sf_frog_hero[0];unsigned hp=p[82],poison=kz_tame_u16(p+40);
+        float *v=(float*)p;
+        fprintf(out,"mode=%d origin %.1f %.1f first=%d shots=%d peak=%d heroHP=%u poison=%u dodgeY=%.2f\n",mode,sf_hazard_origin_x,sf_hazard_origin_y,sf_frog_first,sf_frog_shots,sf_frog_peak,hp,poison,v[1]-sf_hazard_origin_y);
+        fflush(out);
+        if(mode==6){
+            if(sf_frog_shots||hp!=50||poison)sf_fail("interrupted warning still shot","frog");
+            fprintf(out,"PASS hit/stun interrupted and canceled before launch\n");continue;
+        }
+        if(sf_frog_shots!=1||sf_frog_peak!=1||sf_frog_first<16||sf_frog_first>21||sf_frog_prev)
+            sf_fail("one native release, single moving projectile, finite lifetime expected","frog");
+        if(mode==2){
+            if(v[1]-sf_hazard_origin_y<2.0f||hp!=50||poison)sf_fail("native sidestep did not miss","frog");
+            fprintf(out,"PASS moving hero sidestepped the fixed line before impact; no poison or damage\n");
+        }else{
+            if(mode==5){
+                if(hp>=50 && poison>0)fprintf(out,"PASS native acid resistance absorbs direct attack, poison follows original independent rules\n");
+                else if(hp>=48&&poison>0)fprintf(out,"PASS native acid resistance changes/limits damage and poison remains native\n");
+                else sf_fail("acid resistance unexpected","frog");
+            }else{
+                if(hp!=48)sf_fail("native unarmored direct acid damage must be two HP","frog");
+                if(mode==3){if(poison)sf_fail("poison immunity ignored","frog");fprintf(out,"PASS poison-immune hero took acid impact only (2 HP)\n");}
+                else if(poison<260||poison>300)sf_fail("native 300 tick poison not applied","frog");
+            }
+            if(mode==1||mode==4){
+                if(!sf_frog_hero[1]||sf_frog_hero[1][82]!=50||kz_tame_u16(sf_frog_hero[1]+40))sf_fail("second hero or ally was incorrectly hit","frog");
+                fprintf(out,mode==1?"PASS two local heroes: one line hit only\n":"PASS friendly actor in the line takes no direct/poison damage\n");
+            }
+        }
+        // Keep ordinary AI active until before cooldown ends; no repeated
+        // frame event or second projectile. Verify actual poison HP tick.
+        sf_frog_steps(30);
+        if(sf_frog_shots!=1)sf_fail("frog shot again before native 90 tick cooldown","frog");
+        if(mode==0||mode==1||mode==4){
+            if(p[82]!=47)sf_fail("native poison did not tick exactly one HP","frog");
+            fprintf(out,"PASS single 2 HP acid impact, actual native poison 1 HP tick, no second shot before 90f cooldown\n");
+        }
+    }
+    fclose(out);sf_hidden_local_slots(NULL,NULL);
+}
+
+
+
+// Integration-only smoke: real native seven distinct combat scripts coexist in
+// one room with 1, 2 or 4 actual CPLAYER instances, not a synthetic damage call.
+static void sf_mix_clear(void){
+ for(unsigned k=0;k<MAX_LOCAL_PLAYER;k++){local_player_character[k]=65535;player_device_type[k]=0;}
+ for(unsigned i=0;i<MAX_CHARACTER;i++){if(main_character_on[i])obj_destroy(main_character_data[i]);kz_jungle_reset_pose(i);}
+ for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+}
+static unsigned char *sf_mix_player(unsigned team,float x,float y){
+ unsigned char *h=sf_hazard_actor("CPLAYER",team,0,x,y);sf_hidden_class(h,0,0);
+ h[78]=team;h[80]=h[82]=100;h[81]=0;h[73]=1;
+ for(unsigned d=0;d<MAX_DAMAGE_TYPE;d++)h[97+d]=0;
+ h[205]&=~8;sf_hazard_pose(h,x,y);kz_tame_put16(h+176,65535);
+ return h;
+}
+static void sf_mix_test(int party,const char *prefix,int capture){
+ sf_mix_clear();int found=0;
+ for(int r=0;r<=16&&!found;r+=2)for(int x=-r;x<=r&&!found;x+=2)for(int y=-r;y<=r&&!found;y+=2){
+   if(abs(x)+abs(y)>r)continue;
+   float h=room_heightmap_height(roombuffer,x,y);if(h<room_water_level+.3f)continue;
+   int ok=1;for(int xx=-8;xx<=8&&ok;xx++)for(int yy=-6;yy<=6;yy++)if(fabsf(room_heightmap_height(roombuffer,x+xx,y+yy)-h)>.6f){ok=0;break;}
+   if(ok){sf_hazard_origin_x=x;sf_hazard_origin_y=y;found=1;}
+ }
+ if(!found)sf_fail("mixed fixture needs broad native arena support",prefix);
+ const char *names[7]={"CJPCENT","CJPPLANT","CJPDRAG","CJPJAG","CJPMONK","CJPTATU","CJPFROG"};
+ float xs[7]={-3.7f,3.1f,-3.8f,0.0f,3.0f,0.f,-6.2f};
+ float ys[7]={0.f,1.5f,3.6f,-3.8f,-2.7f,5.2f,-3.4f};
+ unsigned char *actors[7],*heroes[4];unsigned initial[7];
+ for(int j=0;j<7;j++){
+  actors[j]=sf_hazard_actor(names[j],TEAM_MONSTER,0,xs[j],ys[j]);
+  sf_guardian_facing(actors[j],(unsigned short)(atan2f(-ys[j],-xs[j])*65536.f/(2.f*PI)));
+  initial[j]=actors[j][82];if(initial[j]<2||actors[j][78]!=TEAM_MONSTER)sf_fail("mixed inactive actor",names[j]);
+ }
+ for(int j=0;j<party;j++){float px=j==0?0:j==1?1.4f:j==2?-1.4f:0.f;float py=j==3?1.4f:0.f;heroes[j]=sf_mix_player(TEAM_GOOD,px,py);local_player_character[j]=sf_hazard_index(heroes[j]);player_device_type[j]=PLAYER_DEVICE_KEYBOARD;}
+ unsigned char *npc=sf_mix_player(TEAM_NEUTRAL,5.5f,-4.5f);
+ float z=room_heightmap_height(roombuffer,sf_hazard_origin_x,sf_hazard_origin_y);
+ sf_eye[0]=sf_hazard_origin_x+3;sf_eye[1]=sf_hazard_origin_y-17;sf_eye[2]=z+16;
+ sf_eye_target[0]=sf_hazard_origin_x;sf_eye_target[1]=sf_hazard_origin_y;sf_eye_target[2]=z+1;
+ char path[1200];int shot=0,peak=0,hit_events=0,prev=0;
+ for(int t=0;t<90;t++){
+   sf_tick(1);int pellets=sf_hazard_particles("PJGFSPIT");if(pellets>peak)peak=pellets;
+   if(pellets&&prev==0)shot++;prev=pellets;
+   if(capture&&t%4==0){snprintf(path,sizeof path,"%s-%02d",prefix,t/4);sf_view(path);}
+ }
+ int dmg=0;for(int k=0;k<party;k++)dmg+=100-heroes[k][82];
+ snprintf(path,sizeof path,"%s.txt",prefix);FILE *f=fopen(path,"w");if(!f)sf_fail("mixed native report",prefix);
+ fprintf(f,"party %d total real HP lost %d frog releases %d peak pellets %d neutral HP %u\n",party,dmg,shot,peak,npc[82]);
+ for(int j=0;j<7;j++){fprintf(f,"%s initial HP %u final %u position %.3f %.3f\n",names[j],initial[j],actors[j][82],*(float*)actors[j],*(float*)(actors[j]+4));if(actors[j][82]!=initial[j])sf_fail("forest actors damaged each other",names[j]);}
+ fclose(f);if(dmg<=0||npc[82]!=100)sf_fail("mixed pack no damage or friendly NPC hit",prefix);
+ sf_mix_clear();
+}
+
 static void sf_mob_placement_state(const char *path) {
     const char *names[8]={"CJPFROG","CJPCENT","CJPJAG","CJPPLANT","CJPGOLEM","CJPMONK","CJPDRAG","CJPTATU"};
     const char *models[8]={"JGFROG","JGCENTI","JGJAGUAR","JGPLANT","JGGOLEM","JGMONKEY","JGDRAGON","JGTATU"};
@@ -606,9 +809,10 @@ static void sf_mob_placement_state(const char *path) {
       for(int n=0;n<8;n++)if(main_character_script_start[i]==sf_find((char*)names[n],SDF_FILE_IS_RUN)){
         if(model_slot_get_ptr(c+MODEL_BASE_FILE)!=sf_find((char*)models[n],SDF_FILE_IS_RDY))sf_fail("native SRF mob model mismatch",names[n]);
         if(model_slot_get_ptr(c+MODEL_BASE_FILE+4)!=sf_find((char*)tex[n],SDF_FILE_IS_RGB))sf_fail("native SRF mob texture mismatch",names[n]);
-        if(c[78]!=TEAM_NEUTRAL || !(kz_tame_u16(c+60)&CHAR_NO_COLLISION))sf_fail("preview marker must be passive and neutral",names[n]);
+        if(n==4){if(c[78]!=TEAM_NEUTRAL || !(kz_tame_u16(c+60)&CHAR_NO_COLLISION))sf_fail("seal guardian marker must remain passive",names[n]);}
+        else if(c[78]!=TEAM_MONSTER || (kz_tame_u16(c+60)&CHAR_NO_COLLISION) || c[82]<2)sf_fail("forest combat actor not active",names[n]);
         float *at=(float*)c,z=room_heightmap_height(roombuffer,at[0],at[1]);
-        fprintf(f,"%s %s %.5f %.5f %.5f %.5f %u\n",names[n],models[n],at[0],at[1],at[2],z,(unsigned)c[249]);
+        fprintf(f,"%s %s %.5f %.5f %.5f %.5f %u %u %u\n",names[n],models[n],at[0],at[1],at[2],z,(unsigned)c[249],(unsigned)c[78],(unsigned)c[82]);
       }
     }
     fclose(f);
@@ -776,6 +980,10 @@ static void sf_preview(void) {
             sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
         } else if(sscanf(line,"propshadowstage %1023s",word[0])==1) {
             sf_prop_shadow_stage(word[0]);
+        } else if(sscanf(line,"integrationfrog %1023s",word[0])==1) {
+            sf_frog_test(word[0]);
+        } else if(sscanf(line,"integrationmix %d %d %1023s",&a,&b,word[0])==3) {
+            sf_mix_test(a,word[0],b);
         } else if(sscanf(line,"mobplacementstate %1023s",word[0])==1) {
             sf_mob_placement_state(word[0]);
         } else if(sscanf(line,"mobplacementhero %f %f %d",&yaw,&pitch,&a)==3) {

@@ -1,0 +1,131 @@
+// Shared native SSC combat functions for the three approved jungle creatures.
+// Define no new API/opcode. The existing creature aliases call this file only.
+#define JGMOB_IDLE 0
+#define JGMOB_WINDUP 1
+#define JGMOB_CONTACTED 2
+#define JGMOB_DEAD 3
+
+int PlayerEnemy(int self,int target,int i)
+  if(!target)
+    return FALSE
+  if(!target.hits || target.team != TEAM_GOOD || target.team == self.team || target.intimer)
+    return FALSE
+  if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) != "FILE:CPLAYER.RUN")
+    return FALSE
+  return TRUE
+
+int Visible(int self,int target,float fromz,float toz)
+  int i
+  float dx,dy,t
+  dx = target.x-self.x
+  dy = target.y-self.y
+  i = 1
+  while(i < 8)
+    t = i*0.125
+    if(RoomHeightXY(self.x+dx*t,self.y+dy*t)>fromz+(toz-fromz)*t+0.45)
+      return FALSE
+    i++
+  return TRUE
+
+int Nearest(int self,float range)
+  int i,target,best
+  float dx,dy,d2,bd
+  best = 65535
+  bd = range*range
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(PlayerEnemy(self,target,i))
+      dx = target.x-self.x
+      dy = target.y-self.y
+      d2 = dx*dx+dy*dy
+      if(d2 < bd && Visible(self,target,self.z+1.0,target.z+1.0))
+        best = i
+        bd = d2
+    i++
+  return best
+
+int Stop(int self)
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.vx = 0.0
+  self.vy = 0.0
+  return TRUE
+
+int Strike(int self,float reach,float maxz,int damage,int kind)
+  int i,target,best,old
+  float dx,dy,dz,d2,bd,dot
+  old = self.target
+  best = 65535
+  bd = reach*reach
+  i = 0
+  while(i < MAX_CHARACTER)
+    target = FindByIndex(i)
+    if(PlayerEnemy(self,target,i))
+      dx = target.x-self.x
+      dy = target.y-self.y
+      dz = target.z-self.z
+      d2 = dx*dx+dy*dy
+      dot = dx*self.frontx+dy*self.fronty
+      if(d2 < bd && dot > sqrt(d2)*0.52 && dz > -maxz && dz < maxz)
+        if(Visible(self,target,self.z+0.85,target.z+0.9))
+          best = i
+          bd = d2
+    i++
+  if(best < MAX_CHARACTER)
+    target = FindByIndex(best)
+    if(target.daction == ACTION_BLOCK && target.pttimer == 0)
+      dx = self.x-target.x
+      dy = self.y-target.y
+      if(dx*target.frontx+dy*target.fronty > 0.0)
+        return FALSE
+    self.target = best
+    DamageTarget(kind,damage,0)
+  self.target = old
+  return best < MAX_CHARACTER
+
+int Begin(int self,int action,int cooldown)
+  if(self.eqcol23 || self.setimer || !self.hits || self.pttimer)
+    return FALSE
+  if(self.action != ACTION_STAND && self.action != ACTION_WALK)
+    return FALSE
+  Stop(self)
+  self.eqcol23 = JGMOB_WINDUP
+  self.charge = 0
+  self.action = action
+  self.daction = ACTION_STAND
+  self.setimer = cooldown
+  return TRUE
+
+int Death(int self,int duration)
+  if(self.eqcol23 == JGMOB_DEAD)
+    return TRUE
+  self.eqcol23 = JGMOB_DEAD
+  self.charge = 0
+  self.lasthit = SystemGet(SYS_GLOBALATTACKER,0,0)
+  MapObjectDefeated()
+  self.action = ACTION_KNOCK_OUT_BEGIN
+  self.daction = ACTION_KNOCK_OUT
+  self.flags = CHAR_GRAVITY_ON | CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_FINISH_ACTION
+  self.aitimer = 65535
+  self.evtimer = 65535
+  self.timer = duration
+  self.intimer = 65535
+  Stop(self)
+  return TRUE
+
+int FinishDeath(int self)
+  // One native payout, after the approved KO pose has finished.
+  self.timer = 65535
+  STANDARD.GiveExperience()
+  STANDARD.DeathEffect()
+  GoPoof(POOF_SELF)
+  return TRUE
+
+int Hurt(int self)
+  if(self.eqcol23 == JGMOB_DEAD)
+    return TRUE
+  self.eqcol23 = JGMOB_IDLE
+  self.charge = 0
+  STANDARD.Event()
+  return TRUE

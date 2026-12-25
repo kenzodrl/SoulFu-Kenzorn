@@ -1,55 +1,130 @@
-// Native visual placement marker ONLY. No combat, loot, XP, collision,
-// quest flag or campaign integration. Replace with real approved actor at integration.
+// Real native forest actor. Approved DDD and texture remain exact.
+// One damaging action; no passive bump damage; native damage/XP/drop.
 int ModelSetup()
   int self
   self = FindSelf()
-  ModelAssign(self+MODEL_BASE_FILE, "FILE:JGPLANT.RDY")
-  ModelAssign(self+MODEL_BASE_TEX0, "FILE:JGPLANTT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX1, "FILE:JGPLANTT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX2, "FILE:JGPLANTT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX3, "FILE:JGPLANTT.RGB")
-  ModelAssign(self+MODEL_BASE_COLOR, WHITE)
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JGPLANT.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JGPLANTT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:JGPLANTT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2,"FILE:JGPLANTT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3,"FILE:JGPLANTT.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,"Carnivorous Plant",256)
+  STANDARD.NameAppendHits()
 
 int Spawn()
   int self
   self = FindSelf()
-  self.team = TEAM_NEUTRAL
+  self.team = TEAM_MONSTER
   self.z = RoomHeightXY(self.x,self.y)
   self.gotox = self.x
   self.gotoy = self.y
   self.vx = 0.0
   self.vy = 0.0
   self.vz = 0.0
-  self.height = 3.58
-  self.boxsize = 0.1
-  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
-  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
-  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
-  self.hitsmax = 1
+  self.height = 3.3
+  self.theight = 3.3
+  self.boxsize = 1.42
+  self.flags = CHAR_GRAVITY_ON | CHAR_FINISH_ACTION
+  self.sflags = SCRIPT_NO_KNOCK_OUT
+  self.oflags = OTHER_FLAG_EASY_ENTANGLE
+  self.hitsmax = 14
   self.hits = self.hitsmax
-  self.intimer = 65535
-  self.nctimer = 65535
-  self.aitimer = 65535
+  self.str = 12
+  self.dex = 5
+  self.int = 2
+  self.defedge = 0
+  self.defbash = 1
+  self.defacid = 2
+  self.deffire = -2
   self.action = ACTION_STAND
   self.daction = ACTION_STAND
   self.frame = 1
   self.vspin = 0
-  self.timer = 65535
-  self.evtimer = 65535
+  self.timer = 1
+  self.aitimer = 8
+  self.eqcol23 = 0
+  self.setimer = 0
   self.alpha = 255
+  STANDARD.TreasureSetup(1.75,9,0.0,ITEM_NONE,ITEM_NONE)
   ModelSetup()
-
-int AIScript()
-  int self
-  self = FindSelf()
-  self.aitimer = 65535
   return TRUE
+
+int ButtonEvent()
+  STANDARD.RestrictedButtonEvent()
+  ButtonHandled()
+  return FALSE
 
 int Refresh()
+  int self
+  self = FindSelf()
+  if(self.eqcol23 == 3)
+    return JGMOB.FinishDeath(self)
+  self.timer = 1
+  // Rooted: keep the initial native goto point as its garden anchor.
+  self.x = self.gotox
+  self.y = self.gotoy
+  self.vx = 0.0
+  self.vy = 0.0
+  if(!self.hits || self.pttimer || self.daction == ACTION_STUN || self.daction == ACTION_KNOCK_OUT)
+    self.eqcol23 = 0
+    return TRUE
+  if(self.eqcol23 && self.action != ACTION_BASH_LEFT)
+    self.eqcol23 = 0
+    return TRUE
   return TRUE
+
+int FrameEvent()
+  int self
+  self = FindSelf()
+  if((self.event & 8) && self.eqcol23 == 1 && self.hits && !self.pttimer && self.action == ACTION_BASH_LEFT && self.frame == 72)
+    self.eqcol23 = 2
+    JGMOB.Strike(self,3.9,2.1,4,DAMAGE_EDGE)
+  // No inherited item attack or bump attack: exactly one native contact.
+  return TRUE
+
+int AIScript()
+  int self,target,i
+  float dx,dy,d,dot
+  self = FindSelf()
+  self.aitimer = 6
+  if(!self.hits || self.pttimer || self.eqcol23 || self.daction == ACTION_STUN || self.daction == ACTION_KNOCK_OUT)
+    return TRUE
+  i = JGMOB.Nearest(self,5)
+  target = FindByIndex(i)
+  if(!target)
+    return TRUE
+  dx = target.x-self.x
+  dy = target.y-self.y
+  d = sqrt(dx*dx+dy*dy)
+  dot = dx*self.frontx+dy*self.fronty
+  self.target = i
+  // Face the nearest player without translating the plant.
+  self.spin = SystemGet(SYS_ARCTANANGLE,dy*100.0,-dx*100.0)*65536/360
+  if(d <= 3.9 && dot > d*0.82)
+    JGMOB.Begin(self,ACTION_BASH_LEFT,84)
+  return TRUE
+
 
 int Event()
   int self
   self = FindSelf()
-  self.hits = self.hitsmax
+  if(self.eqcol23 == 3)
+    return TRUE
+  if(self.event == EVENT_DAMAGED)
+    if(!self.hits)
+      return JGMOB.Death(self,44)
+    JGMOB.Hurt(self)
+    self.vx = 0.0
+    self.vy = 0.0
+    return TRUE
+  if(self.event == EVENT_HIT_WALL && self.eqcol23 == 1)
+    self.eqcol23 = 0
+    self.daction = ACTION_STAND
+    JGMOB.Stop(self)
+    return TRUE
+  STANDARD.Event()
   return TRUE

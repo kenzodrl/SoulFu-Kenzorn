@@ -198,7 +198,7 @@
       "title": "Jungle Canopy Path",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "92dba1a82171c7e0c13185145868168c4d3234e6a3214e9f5a7a42bdce21e4cf",
+      "sha": "13f1d0c2bd31ce608494949cb4d095058e77a197004f2674b0e2f57e67264cd9",
       "tri": 41447,
       "vert": 26418,
       "gate": 3,
@@ -560,7 +560,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -571,7 +573,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -582,7 +586,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -593,7 +599,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -604,7 +612,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -615,7 +625,9 @@
           ],
           "detail": 176,
           "recordIndex": 9,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -626,7 +638,9 @@
           ],
           "detail": 144,
           "recordIndex": 10,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "58326f328d8060e4a0dd8fe206e2820c312630fc75b3d32131ab50ce9ec8e5a3",
@@ -637,7 +651,7 @@
       "title": "Jungle Broken Terraces",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "0c8e4a9ce2a8dca4a9afb637b24c4f7279e1d0e6cf3e6e4de9ed8629f561a2aa",
+      "sha": "d8e5c01f2e5a1881a8a87bc53ac8ee4822e0ecb81d6652fb618c438abed752b9",
       "tri": 42942,
       "vert": 27607,
       "gate": 3,
@@ -1148,7 +1162,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -1159,7 +1175,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -1170,7 +1188,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -1181,7 +1201,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1192,7 +1214,9 @@
           ],
           "detail": 240,
           "recordIndex": 17,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1203,7 +1227,9 @@
           ],
           "detail": 144,
           "recordIndex": 18,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -1214,7 +1240,9 @@
           ],
           "detail": 176,
           "recordIndex": 19,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "acb2e76aabcd0191e7c80bca009565ee951a5131ccd5d85df595bbd00953eabf",
@@ -1225,7 +1253,7 @@
       "title": "Jungle River Crossing",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "beb6b1f27dfdd03d5bbc1686309d52d7f0899d145fe8a94630d0170e0b105a77",
+      "sha": "77384d368cbdf177b2ae9732f6efd63006bf72736c83345dcbc2cac053532739",
       "tri": 40384,
       "vert": 25942,
       "gate": 2,
@@ -1485,7 +1513,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -1496,7 +1526,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -1507,7 +1539,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -1518,7 +1552,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -1529,7 +1565,9 @@
           ],
           "detail": 240,
           "recordIndex": 6,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -1540,7 +1578,9 @@
           ],
           "detail": 176,
           "recordIndex": 7,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -1551,7 +1591,9 @@
           ],
           "detail": 144,
           "recordIndex": 8,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "952c9b270869922883ac30344ed50d5657d9e3feae8ec26f3d5dba8f6cb5bbda",
@@ -1562,7 +1604,7 @@
       "title": "Jungle Temple Court",
       "batch": "varied-a",
       "role": "normal",
-      "sha": "a2d90e17ed212bdd5256c6ff2f3b20bbe474af80ec1cc5227118fe26a456e277",
+      "sha": "7d969d967ef0c31642974da54c22c8fdc4b53ffce0ee2b0d64a2168d6dc2958a",
       "tri": 33025,
       "vert": 20947,
       "gate": 3,
@@ -1999,7 +2041,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -2010,7 +2054,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -2021,7 +2067,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -2032,7 +2080,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -2043,7 +2093,9 @@
           ],
           "detail": 176,
           "recordIndex": 16,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -2054,7 +2106,9 @@
           ],
           "detail": 144,
           "recordIndex": 17,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "cee5b09a63c6ea7220a66dc19a8430fd2c0837ddbdc8f431fb78be0d10686ecb",
@@ -2068,7 +2122,7 @@
       "w": 72,
       "h": 103,
       "description": "deep meandering river, stone bridge, massive steep banks",
-      "sha": "c2af67b068fa3e0f7e01ca76e6c019c569aa08ce9ae6e082b0db8699d1f809b2",
+      "sha": "e7bd778ae7c4f4ec5bf6e3862248fa517f432f566129c2b5d86266aef0507070",
       "tri": 50532,
       "vert": 32146,
       "gate": 3,
@@ -2489,7 +2543,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -2500,7 +2556,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -2511,7 +2569,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -2522,7 +2582,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -2533,7 +2595,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -2544,7 +2608,9 @@
           ],
           "detail": 176,
           "recordIndex": 11,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -2555,7 +2621,9 @@
           ],
           "detail": 144,
           "recordIndex": 12,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "465cb9ee3910a902222cd9c39244671f64854406f291ee6851b5a1b8d6eb126c",
@@ -2569,7 +2637,7 @@
       "w": 85,
       "h": 79,
       "description": "ancient flooded reservoir with chamfered angular banks, optional island causeway, genuine native water",
-      "sha": "6380c0eee222ec7e82d5793a2d2e1bc9ed1a6d627887f3f8dadb0e3191476162",
+      "sha": "3b617e11347f2abf3f136b48c8fe94507e4cd6e87abe4b87cfe2891393f7f115",
       "tri": 41621,
       "vert": 26531,
       "gate": 3,
@@ -3191,7 +3259,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -3202,7 +3272,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -3213,7 +3285,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -3224,7 +3298,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -3235,7 +3311,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -3246,7 +3324,9 @@
           ],
           "detail": 176,
           "recordIndex": 17,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -3257,7 +3337,9 @@
           ],
           "detail": 144,
           "recordIndex": 18,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "3f7c292b492bb88b7b48dae173672c30734cf7b4ac1c5f31b3d2cf77a802ae29",
@@ -3271,7 +3353,7 @@
       "w": 128,
       "h": 39,
       "description": "great fallen trunk as broad walkable bridge over dark ravine",
-      "sha": "88dc388a4fc591babe5c8ccc4ab17bd307b22356cf1fd198f0be6b7f80b47b69",
+      "sha": "585c2d52d8c8238ac4263b06935e39bcf142bbe63d5f72b42d510b95f3241b1b",
       "tri": 39048,
       "vert": 25265,
       "gate": 2,
@@ -3593,7 +3675,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -3604,7 +3688,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -3615,7 +3701,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -3626,7 +3714,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -3637,7 +3727,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -3648,7 +3740,9 @@
           ],
           "detail": 176,
           "recordIndex": 8,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -3659,7 +3753,9 @@
           ],
           "detail": 144,
           "recordIndex": 9,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "9d93c1162ec3df7fad8dff3f10de91334a00cfacd33559c66c9e6cce87c38dd1",
@@ -3673,7 +3769,7 @@
       "w": 74,
       "h": 87,
       "description": "winding high trail and steep sculpted rock shoulders",
-      "sha": "3d9f5cddf3a8f9e9e23506a17cad2ec68645f240dd16d04f690a36fd308b950e",
+      "sha": "e08f8462bd555f68f2d1aa5a9c53e8b3e9d38cb9d07c21b9978280c4ea048bcf",
       "tri": 46720,
       "vert": 30049,
       "gate": 3,
@@ -4093,7 +4189,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -4104,7 +4202,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -4115,7 +4215,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -4126,7 +4228,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -4137,7 +4241,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -4148,7 +4254,9 @@
           ],
           "detail": 176,
           "recordIndex": 10,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -4159,7 +4267,9 @@
           ],
           "detail": 144,
           "recordIndex": 11,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "e07f7ed5d93225585dc667c05f79fae34af5958349ffe6051e94912726444468",
@@ -4173,7 +4283,7 @@
       "w": 88,
       "h": 84,
       "description": "giant buttress-rooted tree and spacious divided clearing",
-      "sha": "19cb7317158b2659aa3b181ae980d1beb792e1bbe1ed712c6e8f870fc15775da",
+      "sha": "186276b44e4ddbba186917284e362aba9613804da265f82a356a12d98200ec1c",
       "tri": 47960,
       "vert": 30358,
       "gate": 4,
@@ -4608,7 +4718,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -4619,7 +4731,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -4630,7 +4744,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -4641,7 +4757,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -4652,7 +4770,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -4663,7 +4783,9 @@
           ],
           "detail": 240,
           "recordIndex": 12,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -4674,7 +4796,9 @@
           ],
           "detail": 240,
           "recordIndex": 13,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -4685,7 +4809,9 @@
           ],
           "detail": 176,
           "recordIndex": 14,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -4696,7 +4822,9 @@
           ],
           "detail": 144,
           "recordIndex": 15,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "418f6a81d66338ab634d77efe2fd90c65129fa5cfe2b8a0f2149f465503af3b6",
@@ -4710,7 +4838,7 @@
       "w": 112,
       "h": 84,
       "description": "massive natural root corridors with open combat courts",
-      "sha": "fb52d844d0f5b43d248d329c33b454759ccc365f9bafe73794e651b46f5d485c",
+      "sha": "2b336b42bd377d73965e14c344bd718617b15d02432c6d089facffb0eb283db9",
       "tri": 59097,
       "vert": 38236,
       "gate": 4,
@@ -5430,7 +5558,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -5441,7 +5571,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -5452,7 +5584,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -5463,7 +5597,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -5474,7 +5610,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -5485,7 +5623,9 @@
           ],
           "detail": 240,
           "recordIndex": 16,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -5496,7 +5636,9 @@
           ],
           "detail": 240,
           "recordIndex": 17,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -5507,7 +5649,9 @@
           ],
           "detail": 240,
           "recordIndex": 18,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -5518,7 +5662,9 @@
           ],
           "detail": 144,
           "recordIndex": 19,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -5529,7 +5675,9 @@
           ],
           "detail": 176,
           "recordIndex": 20,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "d94f56dd5a81a09ba8b13536ad5dedfc9e247c77664adc96dcbe5a72901037cf",
@@ -5543,7 +5691,7 @@
       "w": 58,
       "h": 54,
       "description": "asymmetric fallen temple, broad court and raised ruined wings",
-      "sha": "35e0b4175b0af3b2bd5a81e2e0a10ca85272831897003d198c9fd60f0adafe2f",
+      "sha": "da6d82775ec051cf219e0f02dedde6cfeaea0c3669636c754073f0806ad59328",
       "tri": 34549,
       "vert": 22082,
       "gate": 3,
@@ -5984,7 +6132,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -5995,7 +6145,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -6006,7 +6158,9 @@
           ],
           "detail": 176,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -6017,7 +6171,9 @@
           ],
           "detail": 144,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "7c8191ff43ecee9cba27741badb16ab29aaa667421c98d36a5c5606b8bc6316f",
@@ -6031,7 +6187,7 @@
       "w": 99,
       "h": 78,
       "description": "two actual branching streams, island and multiple wide crossings",
-      "sha": "4ae63a2d8aad8ad25520025edfe08c2d1045cfd81f4e9bc5db82cf9825ee2593",
+      "sha": "6faa1c10f6cad3941cfd91183dfc90c40fb301740938977a6351906977e946d8",
       "tri": 48048,
       "vert": 30281,
       "gate": 3,
@@ -6441,7 +6597,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -6452,7 +6610,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -6463,7 +6623,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -6474,7 +6636,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -6485,7 +6649,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -6496,7 +6662,9 @@
           ],
           "detail": 240,
           "recordIndex": 11,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -6507,7 +6675,9 @@
           ],
           "detail": 144,
           "recordIndex": 12,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -6518,7 +6688,9 @@
           ],
           "detail": 176,
           "recordIndex": 13,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "74915afd1bb422454a345f78d2ccbaed1b79fea773443fa9d6c8f1892d6edff6",
@@ -6532,7 +6704,7 @@
       "w": 77,
       "h": 82,
       "description": "deep rock cleft with long supported stone traverse",
-      "sha": "a81fb805433d387dab98cce962cc0f0e7a1503e195c5d456a8db187b6b7b8603",
+      "sha": "1654922b2bce86b52e134e4dc18a39fd2eb98e1a370c722241f5c0b455dd0407",
       "tri": 39159,
       "vert": 24805,
       "gate": 3,
@@ -6930,7 +7102,9 @@
           ],
           "detail": 240,
           "recordIndex": 0,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -6941,7 +7115,9 @@
           ],
           "detail": 240,
           "recordIndex": 1,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -6952,7 +7128,9 @@
           ],
           "detail": 240,
           "recordIndex": 2,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -6963,7 +7141,9 @@
           ],
           "detail": 240,
           "recordIndex": 3,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -6974,7 +7154,9 @@
           ],
           "detail": 240,
           "recordIndex": 4,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -6985,7 +7167,9 @@
           ],
           "detail": 176,
           "recordIndex": 10,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -6996,7 +7180,9 @@
           ],
           "detail": 144,
           "recordIndex": 11,
-          "questSeal": false
+          "questSeal": false,
+          "team": 1,
+          "combat": true
         }
       ],
       "mob_preview_base_sha": "f192f74dea0e410366215d4895bf2eb2205d9c1f058220dff70ab82c24d347be",

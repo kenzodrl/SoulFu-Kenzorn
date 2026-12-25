@@ -16,7 +16,7 @@ function apply(a,room){
  const r=roomInfo(a),n=r.groups[0].length,oldn=room.originalMobs;
  if(room.points.length<oldn||r.groups.length!==1||r.groups[0].slice(0,oldn).some(x=>!x.team))throw Error("unexpected approved room record topology");
  const o=new Uint8Array(a.length+(room.points.length-oldn)*22);o.set(a);const d=new DataView(o.buffer);d.setUint16(r.offsets[9]+2,n+room.points.length-oldn);
- for(let p of room.points){let at=r.offsets[9]+4+22*p.recordIndex;o.fill(0,at,at+22);for(let i=0;i<p.name.length;i++)o[at+i]=p.name.charCodeAt(i);o[at+13]=p.detail;o[at+14]=0;o[at+15]=p.facing;for(let i=0;i<3;i++)d.setInt16(at+16+2*i,Math.round(p.pos[i]*256));}
+ for(let p of room.points){let at=r.offsets[9]+4+22*p.recordIndex;o.fill(0,at,at+22);for(let i=0;i<p.name.length;i++)o[at+i]=p.name.charCodeAt(i);o[at+13]=p.detail;o[at+14]=p.activeCombat?1:0;o[at+15]=p.facing;for(let i=0;i<3;i++)d.setInt16(at+16+2*i,Math.round(p.pos[i]*256));}
  return o;
 }
 import {readFileSync,writeFileSync} from 'node:fs';

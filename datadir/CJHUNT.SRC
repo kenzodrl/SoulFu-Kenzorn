@@ -1,0 +1,191 @@
+// Native jungle common-hunter shared code. Actor-specific scripts own art/stats.
+// No campaign or engine changes. State charge=0 idle,1 armed,2 spent for
+// ordinary hunters; armor roller uses 10 approach,11 stop,12 armed,13 spent.
+int GroundRoute(float x, float y, float maxdrop)
+  int self
+  float dx,dy,d,step,z,prev
+  self=FindSelf()
+  dx=x-self.x
+  dy=y-self.y
+  d=sqrt(dx*dx+dy*dy)
+  if(d < 0.01)
+    return TRUE
+  dx=dx/d
+  dy=dy/d
+  if(d > 6.0)
+    d=6.0
+  step=0.0
+  prev=self.z
+  while(step < d)
+    step=step+0.5
+    if(step > d)
+      step=d
+    z=RoomHeightXY(self.x+dx*step,self.y+dy*step)
+    if(z < prev-maxdrop || z > prev+1.5)
+      return FALSE
+    if(RoomWaterType()==WATER_TYPE_LAVA && z < RoomWaterLevel())
+      return FALSE
+    if(z+self.height*0.4 < RoomWaterLevel())
+      return FALSE
+    prev=z
+  return TRUE
+
+int InReach(int target,float reach)
+  int self
+  float dx,dy,d,limit,z,step
+  self=FindSelf()
+  if(!target)
+    return FALSE
+  if(target.team!=TEAM_GOOD || target.hits==0 || target.daction==ACTION_KNOCK_OUT)
+    return FALSE
+  dx=target.x-self.x
+  dy=target.y-self.y
+  d=sqrt(dx*dx+dy*dy)
+  limit=reach+target.boxsize
+  if(d > limit || target.z > self.z+self.height*0.7 || self.z > target.z+target.height*0.8)
+    return FALSE
+  if(GetDirection(target.x,target.y)!=DIRECTION_FRONT)
+    return FALSE
+  if(d > 0.01)
+    dx=dx/d
+    dy=dy/d
+    step=0.25
+    while(step < d)
+      z=RoomHeightXY(self.x+dx*step,self.y+dy*step)
+      if(z > self.z+self.height*0.55 || z < self.z-4.0)
+        return FALSE
+      step=step+0.25
+  return TRUE
+
+int Strike(float reach,int damage_type,int damage)
+  int self,target
+  float dx,dy,x,y,z
+  self=FindSelf()
+  target=FindTarget()
+  if(!InReach(target,reach))
+    return FALSE
+  if(target.intimer > 0)
+    return FALSE
+  dx=self.x-target.x
+  dy=self.y-target.y
+  if(target.daction==ACTION_BLOCK && target.pttimer==0 && dx*target.frontx+dy*target.fronty > 0.0)
+    if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,FindIndex(target))!="FILE:CWUFF.RUN")
+      PlaySound("FILE:BLOCK.RAW",256,220)
+      return FALSE
+  DamageTarget(damage_type,damage,0)
+  x=(self.x+target.x)*0.5
+  y=(self.y+target.y)*0.5
+  z=self.z+self.height*0.4
+  PSPARK.Effect(x,y,z,8,0)
+  return TRUE
+
+int CommonTarget()
+  int self,target
+  self=FindSelf()
+  self.target=AcquireTarget(ACQUIRE_SEE_BEHIND|ACQUIRE_SEE_ENEMY|ACQUIRE_STANDING_ONLY,NULL,50.0)
+  target=FindTarget()
+  if(target)
+    if(target.team==TEAM_GOOD && target.hits>0)
+      return target
+  self.target=65535
+  return NULL
+
+int Stop()
+  int self
+  self=FindSelf()
+  self.gotox=self.x
+  self.gotoy=self.y
+  self.vx=0.0
+  self.vy=0.0
+  return TRUE
+
+int Hunt(int attack,float reach,int cooldown)
+  int self,target
+  self=FindSelf()
+  self.aitimer=5
+  if(self.hits==0 || self.pttimer>0 || self.daction==ACTION_KNOCK_OUT || self.daction==ACTION_STUN)
+    return TRUE
+  if(self.action==ACTION_BASH_RIGHT || self.action==ACTION_SLASH_RIGHT || self.action==ACTION_SLASH_LEFT || self.action==ACTION_BASH_LEFT)
+    return TRUE
+  target=CommonTarget()
+  if(!target)
+    Stop()
+    self.charge=0
+    return TRUE
+  if(InReach(target,reach))
+    Stop()
+    if(self.rltimer==0)
+      self.action=attack
+      self.daction=ACTION_STAND
+      self.charge=1
+      self.rltimer=cooldown
+      self.vspin=0
+    return TRUE
+  self.vspin=1024
+  self.gotox=target.x
+  self.gotoy=target.y
+  if(!FindPath() || !GroundRoute(self.gotox,self.gotoy,3.0))
+    Stop()
+  return TRUE
+
+int RollHunt()
+  int self,target,remaining
+  float dx,dy,d,reach
+  self=FindSelf()
+  self.aitimer=4
+  if(self.hits==0 || self.pttimer>0 || self.daction==ACTION_KNOCK_OUT || self.daction==ACTION_STUN)
+    return TRUE
+  if(self.action==ACTION_BASH_LEFT || self.action==ACTION_SPECIAL_0 || self.action==ACTION_SPECIAL_1)
+    return TRUE
+  target=CommonTarget()
+  if(!target)
+    if(self.action==ACTION_WALK)
+      self.charge=11
+      self.daction=ACTION_SPECIAL_1
+    else
+      self.charge=0
+    Stop()
+    return TRUE
+  dx=target.x-self.x
+  dy=target.y-self.y
+  d=sqrt(dx*dx+dy*dy)
+  reach=2.15+target.boxsize
+  if(self.action==ACTION_WALK)
+    // Request a stop while preserving the current shell rotation until
+    // the native end-of-cycle marker. Near target, collision keeps the
+    // creature outside its box; no damage is done by locomotion.
+    remaining=38-self.frame
+    if(remaining < 0)
+      remaining=0
+    if(d <= reach+remaining*0.215)
+      self.charge=11
+      self.daction=ACTION_SPECIAL_1
+    else
+      self.charge=10
+      self.daction=ACTION_WALK
+    self.gotox=target.x
+    self.gotoy=target.y
+    if(!FindPath() || !GroundRoute(self.gotox,self.gotoy,2.5))
+      self.charge=11
+      Stop()
+    return TRUE
+  if(InReach(target,2.15))
+    Stop()
+    if(self.rltimer==0)
+      self.action=ACTION_BASH_LEFT
+      self.daction=ACTION_STAND
+      self.charge=12
+      self.rltimer=94
+      self.vspin=0
+    return TRUE
+  // Start curl ahead of any native walking frame.
+  self.vspin=1024
+  self.gotox=target.x
+  self.gotoy=target.y
+  if(FindPath() && GroundRoute(self.gotox,self.gotoy,2.5))
+    self.action=ACTION_SPECIAL_0
+    self.daction=ACTION_WALK
+    self.charge=10
+  else
+    Stop()
+  return TRUE

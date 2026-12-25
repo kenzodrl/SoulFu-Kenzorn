@@ -1,0 +1,31 @@
+name: Forest seven native combat integration
+on:
+  push:
+    branches: ['preview/jungle-seven-combat-consolidated']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin 08a361312382a5b95fe9a840761d1dadc9a5bdad
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native renderer and scripts
+        run: python tools/asset-pipeline/native/build.py ../seven-mob-build --renderer-only
+      - name: Real SRF populations and mixed party native gameplay
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-seven-creatures-integration.py ../seven-mob-build/source-tree seven-mob-results
+      - name: Verify current room tree ownership hashes
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../seven-mob-build/source-tree/datafile.sdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-seven-creature-integration
+          path: seven-mob-results
+          retention-days: 30

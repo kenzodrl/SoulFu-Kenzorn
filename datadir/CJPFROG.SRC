@@ -1,55 +1,17 @@
-// Native visual placement marker ONLY. No combat, loot, XP, collision,
-// quest flag or campaign integration. Replace with real approved actor at integration.
-int ModelSetup()
-  int self
-  self = FindSelf()
-  ModelAssign(self+MODEL_BASE_FILE, "FILE:JGFROG.RDY")
-  ModelAssign(self+MODEL_BASE_TEX0, "FILE:JGFROGT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX1, "FILE:JGFROGT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX2, "FILE:JGFROGT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX3, "FILE:JGFROGT.RGB")
-  ModelAssign(self+MODEL_BASE_COLOR, WHITE)
-
+// SRF alias; exact approved poison spit implementation lives in CJGFROG.
 int Spawn()
-  int self
-  self = FindSelf()
-  self.team = TEAM_NEUTRAL
-  self.z = RoomHeightXY(self.x,self.y)
-  self.gotox = self.x
-  self.gotoy = self.y
-  self.vx = 0.0
-  self.vy = 0.0
-  self.vz = 0.0
-  self.height = 2
-  self.boxsize = 0.1
-  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
-  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
-  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
-  self.hitsmax = 1
-  self.hits = self.hitsmax
-  self.intimer = 65535
-  self.nctimer = 65535
-  self.aitimer = 65535
-  self.action = ACTION_STAND
-  self.daction = ACTION_STAND
-  self.frame = 1
-  self.vspin = 0
-  self.timer = 65535
-  self.evtimer = 65535
-  self.alpha = 255
-  ModelSetup()
-
+  return CJGFROG.Spawn()
+int ModelSetup()
+  return CJGFROG.ModelSetup()
+int GetName()
+  return CJGFROG.GetName()
 int AIScript()
-  int self
-  self = FindSelf()
-  self.aitimer = 65535
-  return TRUE
-
+  return CJGFROG.AIScript()
 int Refresh()
-  return TRUE
-
+  return CJGFROG.Refresh()
+int FrameEvent()
+  return CJGFROG.FrameEvent()
 int Event()
-  int self
-  self = FindSelf()
-  self.hits = self.hitsmax
-  return TRUE
+  return CJGFROG.Event()
+int ButtonEvent()
+  return CJGFROG.ButtonEvent()

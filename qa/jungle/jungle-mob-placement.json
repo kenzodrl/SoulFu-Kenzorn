@@ -1,6 +1,6 @@
 {
   "base": "1e13320c6b0ee7cab090fe9654782c9bb1ba3afc",
-  "scope": "Visual-only native SRF preview actors, neutral/nonblocking; future combat & seals not implemented.",
+  "scope": "Seven native combat species active; three passive seal guardian markers reserved for separate quest. No campaign or Rust integration.",
   "audit": {
     "originalNormalSewers": {
       "rooms": 17,
@@ -72,7 +72,7 @@
       "title": "Jungle Canopy Path",
       "walkCount": 2000,
       "navArea": 3125,
-      "sha": "92dba1a82171c7e0c13185145868168c4d3234e6a3214e9f5a7a42bdce21e4cf",
+      "sha": "13f1d0c2bd31ce608494949cb4d095058e77a197004f2674b0e2f57e67264cd9",
       "originalMobs": 5,
       "points": [
         {
@@ -98,7 +98,8 @@
           "edgeDistance": 23.4802061981396,
           "gateDistance": 24.66779276708802,
           "propDistance": 8.514693182963201,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -123,7 +124,8 @@
           "edgeDistance": 19.75,
           "gateDistance": 20.37308273187934,
           "propDistance": 11.653862020806665,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -148,7 +150,8 @@
           "edgeDistance": 10.705800876152914,
           "gateDistance": 12.48248773281993,
           "propDistance": 6.823672031978091,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -173,7 +176,8 @@
           "edgeDistance": 27.25,
           "gateDistance": 27.957557117888538,
           "propDistance": 5.852349955359813,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -198,7 +202,8 @@
           "edgeDistance": 30.142346524193762,
           "gateDistance": 31.871813566221803,
           "propDistance": 9.168560410446124,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -223,7 +228,8 @@
           "edgeDistance": 14.75,
           "gateDistance": 16.547280743372912,
           "propDistance": 17.257244855422318,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -248,7 +254,8 @@
           "edgeDistance": 20.50547136490083,
           "gateDistance": 21.095023109728984,
           "propDistance": 5.798706752371601,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -257,7 +264,7 @@
       "title": "Jungle Broken Terraces",
       "walkCount": 1698,
       "navArea": 2653.125,
-      "sha": "0c8e4a9ce2a8dca4a9afb637b24c4f7279e1d0e6cf3e6e4de9ed8629f561a2aa",
+      "sha": "d8e5c01f2e5a1881a8a87bc53ac8ee4822e0ecb81d6652fb618c438abed752b9",
       "originalMobs": 5,
       "points": [
         {
@@ -308,7 +315,8 @@
           "edgeDistance": 14.25,
           "gateDistance": 28.993533761858004,
           "propDistance": 4.5069390943299865,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -333,7 +341,8 @@
           "edgeDistance": 6.75,
           "gateDistance": 11.653862020806665,
           "propDistance": 9.519716382329886,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -358,7 +367,8 @@
           "edgeDistance": 10.865656906050365,
           "gateDistance": 30.075945537921168,
           "propDistance": 7.5,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -383,7 +393,8 @@
           "edgeDistance": 10.5,
           "gateDistance": 32.1374003304561,
           "propDistance": 7.288689868556625,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -408,7 +419,8 @@
           "edgeDistance": 5.5,
           "gateDistance": 19.52562418976664,
           "propDistance": 6.878408246098802,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -433,7 +445,8 @@
           "edgeDistance": 13,
           "gateDistance": 20.615528128088304,
           "propDistance": 11.338540470448567,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -458,7 +471,8 @@
           "edgeDistance": 6.75,
           "gateDistance": 29.712160810011785,
           "propDistance": 5.5901699437494745,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -467,7 +481,7 @@
       "title": "Jungle River Crossing",
       "walkCount": 2161,
       "navArea": 3376.5625,
-      "sha": "beb6b1f27dfdd03d5bbc1686309d52d7f0899d145fe8a94630d0170e0b105a77",
+      "sha": "77384d368cbdf177b2ae9732f6efd63006bf72736c83345dcbc2cac053532739",
       "originalMobs": 4,
       "points": [
         {
@@ -493,7 +507,8 @@
           "edgeDistance": 15.75,
           "gateDistance": 31.13378390109368,
           "propDistance": 13.334635353094587,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -518,7 +533,8 @@
           "edgeDistance": 13.25,
           "gateDistance": 48.7910083929406,
           "propDistance": 24.501275477003237,
-          "habitatNearWaterSamples": 4
+          "habitatNearWaterSamples": 4,
+          "activeCombat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -543,7 +559,8 @@
           "edgeDistance": 8.25,
           "gateDistance": 47.29296987925372,
           "propDistance": 32.45188746436792,
-          "habitatNearWaterSamples": 5
+          "habitatNearWaterSamples": 5,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -568,7 +585,8 @@
           "edgeDistance": 13.25,
           "gateDistance": 47.31609134322065,
           "propDistance": 27.139684965010186,
-          "habitatNearWaterSamples": 2
+          "habitatNearWaterSamples": 2,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -593,7 +611,8 @@
           "edgeDistance": 15.75,
           "gateDistance": 17.878059178781122,
           "propDistance": 7.0710678118654755,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -618,7 +637,8 @@
           "edgeDistance": 15.75,
           "gateDistance": 39.74449647435478,
           "propDistance": 19.300259065618782,
-          "habitatNearWaterSamples": 2
+          "habitatNearWaterSamples": 2,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -643,7 +663,8 @@
           "edgeDistance": 14.5,
           "gateDistance": 42.172265767919086,
           "propDistance": 25.81181899828061,
-          "habitatNearWaterSamples": 2
+          "habitatNearWaterSamples": 2,
+          "activeCombat": true
         }
       ]
     },
@@ -652,7 +673,7 @@
       "title": "Jungle Temple Court",
       "walkCount": 1344,
       "navArea": 2100,
-      "sha": "a2d90e17ed212bdd5256c6ff2f3b20bbe474af80ec1cc5227118fe26a456e277",
+      "sha": "7d969d967ef0c31642974da54c22c8fdc4b53ffce0ee2b0d64a2168d6dc2958a",
       "originalMobs": 5,
       "points": [
         {
@@ -703,7 +724,8 @@
           "edgeDistance": 11.939953936259553,
           "gateDistance": 34.569676018152094,
           "propDistance": 12.06751838614717,
-          "habitatNearWaterSamples": 2
+          "habitatNearWaterSamples": 2,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -728,7 +750,8 @@
           "edgeDistance": 14.75,
           "gateDistance": 14.783859441972519,
           "propDistance": 6.25,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -753,7 +776,8 @@
           "edgeDistance": 16,
           "gateDistance": 17.565947170591173,
           "propDistance": 11.792476415070754,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -778,7 +802,8 @@
           "edgeDistance": 7.25,
           "gateDistance": 17.565947170591173,
           "propDistance": 6.051859218455103,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -803,7 +828,8 @@
           "edgeDistance": 7.5,
           "gateDistance": 20.373082731879336,
           "propDistance": 5,
-          "habitatNearWaterSamples": 2
+          "habitatNearWaterSamples": 2,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -828,7 +854,8 @@
           "edgeDistance": 16.920771259017716,
           "gateDistance": 23.607467039053557,
           "propDistance": 14.630874888399532,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -837,7 +864,7 @@
       "title": "Jungle Cascade Gorge",
       "walkCount": 1687,
       "navArea": 2635.9375,
-      "sha": "c2af67b068fa3e0f7e01ca76e6c019c569aa08ce9ae6e082b0db8699d1f809b2",
+      "sha": "e7bd778ae7c4f4ec5bf6e3862248fa517f432f566129c2b5d86266aef0507070",
       "originalMobs": 5,
       "points": [
         {
@@ -863,7 +890,8 @@
           "edgeDistance": 18.73407812047,
           "gateDistance": 23.07866980568854,
           "propDistance": 5.70087712549569,
-          "habitatNearWaterSamples": 3
+          "habitatNearWaterSamples": 3,
+          "activeCombat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -888,7 +916,8 @@
           "edgeDistance": 19.01479686980642,
           "gateDistance": 23.8183227789028,
           "propDistance": 4.5069390943299865,
-          "habitatNearWaterSamples": 5
+          "habitatNearWaterSamples": 5,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -913,7 +942,8 @@
           "edgeDistance": 13.360293540484047,
           "gateDistance": 22.468032846691315,
           "propDistance": 7.504165509901816,
-          "habitatNearWaterSamples": 1
+          "habitatNearWaterSamples": 1,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -938,7 +968,8 @@
           "edgeDistance": 18.874311774748616,
           "gateDistance": 26.870057685088806,
           "propDistance": 6.373774391990981,
-          "habitatNearWaterSamples": 4
+          "habitatNearWaterSamples": 4,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -963,7 +994,8 @@
           "edgeDistance": 10.375432193179535,
           "gateDistance": 25.22027953849838,
           "propDistance": 15.051993223490369,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -988,7 +1020,8 @@
           "edgeDistance": 17.101949711592063,
           "gateDistance": 17.751760476076733,
           "propDistance": 8.838834764831844,
-          "habitatNearWaterSamples": 2
+          "habitatNearWaterSamples": 2,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -1013,7 +1046,8 @@
           "edgeDistance": 5.88802377411106,
           "gateDistance": 16.577469650100404,
           "propDistance": 11.52443057161611,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -1022,7 +1056,7 @@
       "title": "Jungle Flooded Ruins",
       "walkCount": 1648,
       "navArea": 2575,
-      "sha": "6380c0eee222ec7e82d5793a2d2e1bc9ed1a6d627887f3f8dadb0e3191476162",
+      "sha": "3b617e11347f2abf3f136b48c8fe94507e4cd6e87abe4b87cfe2891393f7f115",
       "originalMobs": 5,
       "points": [
         {
@@ -1048,7 +1082,8 @@
           "edgeDistance": 19.274374387847082,
           "gateDistance": 23.05021691871901,
           "propDistance": 5.5,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -1073,7 +1108,8 @@
           "edgeDistance": 16.045979863039054,
           "gateDistance": 16.048753845704034,
           "propDistance": 6.25,
-          "habitatNearWaterSamples": 4
+          "habitatNearWaterSamples": 4,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -1098,7 +1134,8 @@
           "edgeDistance": 16.98964629088106,
           "gateDistance": 17.613914953808536,
           "propDistance": 8.403868156985805,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -1123,7 +1160,8 @@
           "edgeDistance": 21.44439956221492,
           "gateDistance": 22.02980935006021,
           "propDistance": 9.5524865872714,
-          "habitatNearWaterSamples": 3
+          "habitatNearWaterSamples": 3,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -1148,7 +1186,8 @@
           "edgeDistance": 5.008301929300576,
           "gateDistance": 11.6619037896906,
           "propDistance": 5.5901699437494745,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -1173,7 +1212,8 @@
           "edgeDistance": 21.994864955141335,
           "gateDistance": 28.906097972573193,
           "propDistance": 6.864765108872991,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -1198,7 +1238,8 @@
           "edgeDistance": 10.668628072038397,
           "gateDistance": 13.966477723463422,
           "propDistance": 13.975424859373684,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -1207,7 +1248,7 @@
       "title": "Jungle Fallen Giant",
       "walkCount": 1738,
       "navArea": 2715.625,
-      "sha": "88dc388a4fc591babe5c8ccc4ab17bd307b22356cf1fd198f0be6b7f80b47b69",
+      "sha": "585c2d52d8c8238ac4263b06935e39bcf142bbe63d5f72b42d510b95f3241b1b",
       "originalMobs": 5,
       "points": [
         {
@@ -1233,7 +1274,8 @@
           "edgeDistance": 10.028140798383884,
           "gateDistance": 17.67059704707229,
           "propDistance": 7.520804478245661,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -1258,7 +1300,8 @@
           "edgeDistance": 12.089583242745736,
           "gateDistance": 26.740652572441086,
           "propDistance": 11.40175425099138,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1283,7 +1326,8 @@
           "edgeDistance": 11.080450880685808,
           "gateDistance": 28.935272592460574,
           "propDistance": 5.50567888638631,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1308,7 +1352,8 @@
           "edgeDistance": 8.044705673138536,
           "gateDistance": 42.95710069359896,
           "propDistance": 16.203780423098802,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -1333,7 +1378,8 @@
           "edgeDistance": 7.655229793712929,
           "gateDistance": 47.31873307686924,
           "propDistance": 14.188463623662711,
-          "habitatNearWaterSamples": 2
+          "habitatNearWaterSamples": 2,
+          "activeCombat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -1358,7 +1404,8 @@
           "edgeDistance": 12.41219158730641,
           "gateDistance": 38.682198748261456,
           "propDistance": 17.67766952966369,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -1383,7 +1430,8 @@
           "edgeDistance": 11.286998339995511,
           "gateDistance": 53.86383294939194,
           "propDistance": 32.42298567374695,
-          "habitatNearWaterSamples": 4
+          "habitatNearWaterSamples": 4,
+          "activeCombat": true
         }
       ]
     },
@@ -1392,7 +1440,7 @@
       "title": "Jungle Rocky Switchbacks",
       "walkCount": 2010,
       "navArea": 3140.625,
-      "sha": "3d9f5cddf3a8f9e9e23506a17cad2ec68645f240dd16d04f690a36fd308b950e",
+      "sha": "e08f8462bd555f68f2d1aa5a9c53e8b3e9d38cb9d07c21b9978280c4ea048bcf",
       "originalMobs": 5,
       "points": [
         {
@@ -1418,7 +1466,8 @@
           "edgeDistance": 14.15317985471816,
           "gateDistance": 35.55014064669787,
           "propDistance": 9.013878188659973,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -1443,7 +1492,8 @@
           "edgeDistance": 8.73212459828649,
           "gateDistance": 31.10064308016797,
           "propDistance": 7.516648189186455,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -1468,7 +1518,8 @@
           "edgeDistance": 13.482984290750153,
           "gateDistance": 19.55920499406865,
           "propDistance": 11.908505363814553,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -1493,7 +1544,8 @@
           "edgeDistance": 6.294839156007086,
           "gateDistance": 13.752272539475065,
           "propDistance": 12.026013470805694,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -1518,7 +1570,8 @@
           "edgeDistance": 8.580080912295552,
           "gateDistance": 28.30746368009681,
           "propDistance": 6.619101147436863,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1543,7 +1596,8 @@
           "edgeDistance": 15.03329637837291,
           "gateDistance": 29.210443337957063,
           "propDistance": 9.572094859538323,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1568,7 +1622,8 @@
           "edgeDistance": 17.681204710086924,
           "gateDistance": 40.34383472105744,
           "propDistance": 13.975424859373684,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -1577,7 +1632,7 @@
       "title": "Jungle Sacred Canopy",
       "walkCount": 2225,
       "navArea": 3476.5625,
-      "sha": "19cb7317158b2659aa3b181ae980d1beb792e1bbe1ed712c6e8f870fc15775da",
+      "sha": "186276b44e4ddbba186917284e362aba9613804da265f82a356a12d98200ec1c",
       "originalMobs": 5,
       "points": [
         {
@@ -1603,7 +1658,8 @@
           "edgeDistance": 5.129571132170798,
           "gateDistance": 31.572337575795686,
           "propDistance": 6.562202374203344,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -1628,7 +1684,8 @@
           "edgeDistance": 10,
           "gateDistance": 26.23094546523247,
           "propDistance": 18.950593658247225,
-          "habitatNearWaterSamples": 4
+          "habitatNearWaterSamples": 4,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -1653,7 +1710,8 @@
           "edgeDistance": 9.75,
           "gateDistance": 13.088640112708426,
           "propDistance": 15.25,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -1678,7 +1736,8 @@
           "edgeDistance": 9.861541461658009,
           "gateDistance": 34.81738071710737,
           "propDistance": 7.356969484781081,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -1703,7 +1762,8 @@
           "edgeDistance": 9.75,
           "gateDistance": 18.818209266558814,
           "propDistance": 5.006246098625197,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -1728,7 +1788,8 @@
           "edgeDistance": 11.581234821900468,
           "gateDistance": 35.799790502180315,
           "propDistance": 4.5,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1753,7 +1814,8 @@
           "edgeDistance": 11.363318177363514,
           "gateDistance": 33.83230704518981,
           "propDistance": 15.167811312117513,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1778,7 +1840,8 @@
           "edgeDistance": 11,
           "gateDistance": 25.74028943116219,
           "propDistance": 11.349559462816165,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -1803,7 +1866,8 @@
           "edgeDistance": 8.75,
           "gateDistance": 25.284629718467304,
           "propDistance": 8.838834764831844,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -1812,7 +1876,7 @@
       "title": "Jungle Root Labyrinth",
       "walkCount": 2532,
       "navArea": 3956.25,
-      "sha": "fb52d844d0f5b43d248d329c33b454759ccc365f9bafe73794e651b46f5d485c",
+      "sha": "2b336b42bd377d73965e14c344bd718617b15d02432c6d089facffb0eb283db9",
       "originalMobs": 5,
       "points": [
         {
@@ -1838,7 +1902,8 @@
           "edgeDistance": 10.176223105119034,
           "gateDistance": 22.870559678328817,
           "propDistance": 7.403546447480423,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -1863,7 +1928,8 @@
           "edgeDistance": 7.079901129253147,
           "gateDistance": 36.29221679644274,
           "propDistance": 11.138334704972733,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -1888,7 +1954,8 @@
           "edgeDistance": 7.079901129253147,
           "gateDistance": 24.07540238500698,
           "propDistance": 25.84206841566673,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -1913,7 +1980,8 @@
           "edgeDistance": 7.079901129253147,
           "gateDistance": 24.07540238500698,
           "propDistance": 15.380588415272026,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1938,7 +2006,8 @@
           "edgeDistance": 6,
           "gateDistance": 34.860436027106715,
           "propDistance": 5.255949010407159,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -1963,7 +2032,8 @@
           "edgeDistance": 7.9726093595509875,
           "gateDistance": 26.23094546523247,
           "propDistance": 10.359174677550332,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -1988,7 +2058,8 @@
           "edgeDistance": 13.25,
           "gateDistance": 14.162009038268547,
           "propDistance": 6.103277807866851,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -2013,7 +2084,8 @@
           "edgeDistance": 6,
           "gateDistance": 38.575413153976726,
           "propDistance": 13.2688545097156,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -2038,7 +2110,8 @@
           "edgeDistance": 6.7400380628174945,
           "gateDistance": 36.47687623687094,
           "propDistance": 15.051993223490367,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -2063,7 +2136,8 @@
           "edgeDistance": 6.309714732061981,
           "gateDistance": 36.52824249810001,
           "propDistance": 22.534695471649933,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -2072,7 +2146,7 @@
       "title": "Jungle Forgotten Court",
       "walkCount": 1282,
       "navArea": 2003.125,
-      "sha": "35e0b4175b0af3b2bd5a81e2e0a10ca85272831897003d198c9fd60f0adafe2f",
+      "sha": "da6d82775ec051cf219e0f02dedde6cfeaea0c3669636c754073f0806ad59328",
       "originalMobs": 5,
       "points": [
         {
@@ -2123,7 +2197,8 @@
           "edgeDistance": 9.5,
           "gateDistance": 12.103718436910206,
           "propDistance": 7.905694150420949,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPPLANT.RUN",
@@ -2148,7 +2223,8 @@
           "edgeDistance": 9,
           "gateDistance": 12.552390210633192,
           "propDistance": 5.50567888638631,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -2173,7 +2249,8 @@
           "edgeDistance": 7,
           "gateDistance": 14.326548781894404,
           "propDistance": 12.747548783981962,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -2198,7 +2275,8 @@
           "edgeDistance": 20.75,
           "gateDistance": 21.343910138491495,
           "propDistance": 5.5901699437494745,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -2207,7 +2285,7 @@
       "title": "Jungle River Fork",
       "walkCount": 2100,
       "navArea": 3281.25,
-      "sha": "4ae63a2d8aad8ad25520025edfe08c2d1045cfd81f4e9bc5db82cf9825ee2593",
+      "sha": "6faa1c10f6cad3941cfd91183dfc90c40fb301740938977a6351906977e946d8",
       "originalMobs": 5,
       "points": [
         {
@@ -2233,7 +2311,8 @@
           "edgeDistance": 20.683628791873055,
           "gateDistance": 31.89141734072037,
           "propDistance": 5.771698190307599,
-          "habitatNearWaterSamples": 3
+          "habitatNearWaterSamples": 3,
+          "activeCombat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -2258,7 +2337,8 @@
           "edgeDistance": 11.403946685248927,
           "gateDistance": 11.404494727957044,
           "propDistance": 4.5069390943299865,
-          "habitatNearWaterSamples": 5
+          "habitatNearWaterSamples": 5,
+          "activeCombat": true
         },
         {
           "name": "CJPFROG.RUN",
@@ -2283,7 +2363,8 @@
           "edgeDistance": 20.245959508121476,
           "gateDistance": 40.26862922921514,
           "propDistance": 23.717082451262847,
-          "habitatNearWaterSamples": 3
+          "habitatNearWaterSamples": 3,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -2308,7 +2389,8 @@
           "edgeDistance": 22.472205054244228,
           "gateDistance": 33.54101966249684,
           "propDistance": 7.603453162872774,
-          "habitatNearWaterSamples": 3
+          "habitatNearWaterSamples": 3,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -2333,7 +2415,8 @@
           "edgeDistance": 9.291228286772588,
           "gateDistance": 17.792203348658084,
           "propDistance": 6.519202405202649,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -2358,7 +2441,8 @@
           "edgeDistance": 15.081731724346431,
           "gateDistance": 25.240097067959148,
           "propDistance": 7.504165509901817,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -2383,7 +2467,8 @@
           "edgeDistance": 14.512925273699992,
           "gateDistance": 27.58849397846863,
           "propDistance": 5.303300858899107,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -2408,7 +2493,8 @@
           "edgeDistance": 13.157697366940766,
           "gateDistance": 30.259296092275516,
           "propDistance": 21.25,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     },
@@ -2417,7 +2503,7 @@
       "title": "Jungle Ravine Crossing",
       "walkCount": 1850,
       "navArea": 2890.625,
-      "sha": "a81fb805433d387dab98cce962cc0f0e7a1503e195c5d456a8db187b6b7b8603",
+      "sha": "1654922b2bce86b52e134e4dc18a39fd2eb98e1a370c722241f5c0b455dd0407",
       "originalMobs": 5,
       "points": [
         {
@@ -2443,7 +2529,8 @@
           "edgeDistance": 13.75,
           "gateDistance": 18.58258593414813,
           "propDistance": 7.163274390947202,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPCENT.RUN",
@@ -2468,7 +2555,8 @@
           "edgeDistance": 19.961038543445206,
           "gateDistance": 33.489737233964675,
           "propDistance": 7.110731326663947,
-          "habitatNearWaterSamples": 4
+          "habitatNearWaterSamples": 4,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -2493,7 +2581,8 @@
           "edgeDistance": 11.010125150942475,
           "gateDistance": 23.325147373596593,
           "propDistance": 22.68947994115334,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPMONK.RUN",
@@ -2518,7 +2607,8 @@
           "edgeDistance": 11.275504982233327,
           "gateDistance": 11.792476415070755,
           "propDistance": 11.002840542332692,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPTATU.RUN",
@@ -2543,7 +2633,8 @@
           "edgeDistance": 23.116943214530224,
           "gateDistance": 27.95084971874737,
           "propDistance": 16.01951934360079,
-          "habitatNearWaterSamples": 3
+          "habitatNearWaterSamples": 3,
+          "activeCombat": true
         },
         {
           "name": "CJPJAG.RUN",
@@ -2568,7 +2659,8 @@
           "edgeDistance": 9.139256619697996,
           "gateDistance": 27.04163456597992,
           "propDistance": 14.90385856078888,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         },
         {
           "name": "CJPDRAG.RUN",
@@ -2593,7 +2685,8 @@
           "edgeDistance": 18.791620472966137,
           "gateDistance": 20.20210385083692,
           "propDistance": 11.297123527695003,
-          "habitatNearWaterSamples": 0
+          "habitatNearWaterSamples": 0,
+          "activeCombat": true
         }
       ]
     }
