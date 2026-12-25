@@ -23,6 +23,8 @@ jobs:
           git show e1c6526bfdc6d9aa1fdc74de90302680849d2b26:datadir/JUNGBOS1.SRF > /tmp/guardian-original.SRF
           node qa/jungle/guardian-ancestral-sanctuary.mjs /tmp/guardian-original.SRF /tmp/guardian-sanctuary.SRF
           cmp /tmp/guardian-sanctuary.SRF datadir/JUNGBOS1.SRF
+          cp /tmp/guardian-original.SRF datadir/JUNGBOLD.SRF
+          git add -f datadir/JUNGBOLD.SRF
       - name: Actual native renderer
         run: python tools/asset-pipeline/native/build.py ../guardian-sanctuary-build --renderer-only
       - name: Verify original room objects, tree ownership and visual preview

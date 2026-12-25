@@ -45,7 +45,13 @@ orders += ['guardianhero 0 -14 16384','eye -17 -27 20 0 -1 6']
 wake=list(range(306,402,3))
 for i,f in enumerate(wake):orders +=[f'guardianpose {f} 0 -1',f'view {out}/wake-{i:02d}']
 native.run(root/'sfpreview',src.path,orders,(1024,768),timeout=900)
-ground=np.loadtxt(out/'combat-floor.txt');assert np.ptp(ground[:,2])<1.1,np.ptp(ground[:,2])
+ground=np.loadtxt(out/'combat-floor.txt')
+oldfirst=room_preview.orders(src,'JUNGBOLD.SRF',out/'oldroom',{},ticks=0)[0]
+native.run(root/'sfpreview',src.path,[oldfirst,f'guardiangroundprobe {out}/original-combat-floor.txt'],(320,320))
+oldground=np.loadtxt(out/'original-combat-floor.txt');delta=np.abs(ground[:,2]-oldground[:,2]);core=ground[np.hypot(ground[:,0],ground[:,1]+1)<=12]
+print('Native floor delta',float(delta.max()),'original span',float(np.ptp(oldground[:,2])),'new span',float(np.ptp(ground[:,2])),'core span',float(np.ptp(core[:,2])),ground[delta.argmax()].tolist())
+assert delta.max()<.16,(ground[delta.argmax()],oldground[delta.argmax()])
+assert np.ptp(core[:,2])<.7,np.ptp(core[:,2])
 def pic(stem):return native.picture(out/stem).convert('RGB')
 for n in ['arena-overview','arena-plan','arena-arrival','guardian-slumber','guardian-awake','altar-1','altar-2','altar-3']:pic(n).save(out/(n+'.png'))
 # Native arena/altar views are staged concept only, then the existing
@@ -59,5 +65,5 @@ append('altar-2','2/3 - Altar oriental (ativacao futura)',1400)
 append('altar-3','3/3 - Altar do terraco (ativacao futura)',1400)
 for i,f in enumerate(wake):append(f'wake-{i:02d}','CONCEITO VISUAL - despertar do Guardiao',105 if i<len(wake)-1 else 1000)
 frames[0].save(out/'guardian-arena-start-concept.gif',save_all=True,append_images=frames[1:],duration=duration,loop=0,optimize=True)
-report=dict(room=stem,room_sha256=hashlib.sha256(raw).hexdigest(),boss_sha256=hashlib.sha256(boss).hexdigest(),vertices=len(new.verts),triangles=new.triangles(),door_count=sum((f&15)>=3 for _,f in new.walls),exact_other_17_rooms=True,exact_all_object_records=True,object_count=sum(len(g)for g in new.groups),old_floor_area=area0,new_floor_area=area1,central_floor_height_span=float(np.ptp(ground[:,2])),central_probe_count=len(ground),tree_ownership_preserved=True,altars=altars,start_staged_visual_only=True)
+report=dict(room=stem,room_sha256=hashlib.sha256(raw).hexdigest(),boss_sha256=hashlib.sha256(boss).hexdigest(),vertices=len(new.verts),triangles=new.triangles(),door_count=sum((f&15)>=3 for _,f in new.walls),exact_other_17_rooms=True,exact_all_object_records=True,object_count=sum(len(g)for g in new.groups),old_floor_area=area0,new_floor_area=area1,central_floor_height_span=float(np.ptp(core[:,2])),broad_court_height_span=float(np.ptp(ground[:,2])),native_floor_max_delta=float(delta.max()),central_probe_count=len(ground),tree_ownership_preserved=True,altars=altars,start_staged_visual_only=True)
 (out/'native-guardian-arena-report.json').write_text(json.dumps(report,indent=2));print(json.dumps(report))
