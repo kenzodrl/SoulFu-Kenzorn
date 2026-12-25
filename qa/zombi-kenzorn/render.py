@@ -1,35 +1,41 @@
 from sfpipe import native
+from PIL import Image,ImageDraw,ImageFont
 from pathlib import Path
-from PIL import Image, ImageDraw,ImageFont
+import numpy as np
 root=Path('../stage/source-tree').resolve();out=Path('proof').resolve();out.mkdir(exist_ok=True)
-new='slot 0 KZZOMBI KZZOMBI KZZOMBI KZZOMBI KZZOMBI 16777215'
-old='byte 240 8\nsetup CZOMBI'
-mummy='slot 0 DMUMMY DMUMMY DMUMMY DMUMMY DMUMMY 16777215'
+base=['byte 240 8','setup CZOMBI']
+new=base+['slot 2 KZZBODY DMAGENTA RED =ZOMBI =ZOMBI 16776960','slot 6 KZZHEAD DMAGENTA DBLUE =ZOMBI =EYE0 16776960']
 def neutral(stem):
- saved=stem.with_suffix('.png')
- if saved.exists(): return Image.open(saved).convert('RGB')
- a=native.picture(stem).convert('RGBA');bg=Image.new('RGBA',a.size,(116,111,104,255));a=Image.alpha_composite(bg,a).convert('RGB');a.save(saved);return a
+ a=stem.with_suffix('.png')
+ if a.exists():return Image.open(a).convert('RGB')
+ p=native.picture(stem).convert('RGBA');b=Image.new('RGBA',p.size,(116,111,104,255));p=Image.alpha_composite(b,p).convert('RGB');p.save(a);return p
 cmd=[]
-for name,setup in [('new',new),('old',old),('mummy',mummy)]:
- for yaw in [0,32,90,180]:
-  cmd+=['clear',*setup.splitlines(),'frames 1 0 0 0 0','measure',f'bounds {out}/{name}-{yaw}.txt','forget','point -2 -2 -.1','point 2 2 6.2',f'aim {yaw} 12 .98',f'shot {out}/{name}-{yaw}']
-native.run(root/'sfpreview',root/'datafile.sdf',cmd,(800,800),timeout=240)
-font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',25);small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',18)
-def panel(name,yaw,w=350,h=390):
- a=neutral(out/f'{name}-{yaw}');W,H=a.size;a=a.crop((int(.20*W),int(.12*H),int(.80*W),int(.86*H)));a.thumbnail((w,h));return a
-im=Image.new('RGB',(1140,490),(35,31,26));d=ImageDraw.Draw(im)
-d.text((22,14),'SOULFU: KENZORN | Zombi original revisitado',font=font,fill='#ffe2af')
-d.text((22,53),'Captura do motor nativo • mesma câmera e escala',font=small,fill='#f3ddb5')
-for i,(p,name) in enumerate([('old','Original de 2007'),('new','Proposta Kenzorn'),('mummy','Múmia do deserto')]):
- a=panel(p,32,365,390);x=i*380+(380-a.width)//2;im.paste(a,(x,91));d.text((i*380+18,465),name,font=small,fill='#fff0bd')
-im.save(out/'comparison.png')
-im=Image.new('RGB',(1360,455),(35,31,26));d=ImageDraw.Draw(im);d.text((20,12),'Zombi Kenzorn | Vistas nativas',font=font,fill='#ffe2af')
-for i,(ang,label) in enumerate(zip([0,32,90,180],['Frente','3/4','Lateral','Costas'])):
- a=panel('new',ang,320,390);im.paste(a,(i*340+(340-a.width)//2,60));d.text((i*340+12,42),label,font=small,fill='#fff0bd')
-im.save(out/'views.png')
+for name,setup in [('old',base),('new',new)]:
+ for yaw in [0,32,90,180,328]:
+  cmd+=['clear',*setup,'frames 1 0 0 0 0','measure',f'bounds {out}/{name}-{yaw}.txt','forget','point -2.2 -2.2 -.12','point 2.2 2.2 6.4',f'aim {yaw} 12 .95',f'shot {out}/{name}-{yaw}']
+native.run(root/'sfpreview',root/'datafile.sdf',cmd,(780,780),timeout=240)
+font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',27);small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',18)
+def sheet(cases,title,filename):
+ ims=[neutral(out/f'{n}-{a}') for n,a,label in cases];bb=[]
+ for im in ims:
+  pix=np.asarray(im,dtype=np.int16);y,x=np.where(np.max(abs(pix-np.array([116,111,104])),axis=2)>12);bb.append((x.min(),y.min(),x.max(),y.max()))
+ W,H=ims[0].size;l=max(0,min(b[0] for b in bb)-12);t=max(0,min(b[1] for b in bb)-12);r=min(W,max(b[2] for b in bb)+13);b=min(H,max(b[3] for b in bb)+13)
+ w=330;h=465;c=Image.new('RGB',(w*len(ims),h),(35,31,26));d=ImageDraw.Draw(c);d.text((16,13),title,font=font,fill='#ffe2af')
+ for i,(a,(_,_,label)) in enumerate(zip(ims,cases)):
+  a=a.crop((l,t,r,b));a.thumbnail((w-10,h-90));c.paste(a,(i*w+(w-a.width)//2,50));d.text((i*w+10,h-30),label,font=small,fill='#ffe2af')
+ c.save(out/filename)
+sheet([('old',32,'Original'),('new',32,'Remaster'),('old',328,'Original'),('new',328,'Remaster')],'Zumbi: remaster a partir da malha original','comparison.png')
+sheet([('new',0,'Frente'),('new',32,'3/4'),('new',90,'Lateral'),('new',180,'Costas')],'Zumbi refinado | 4 vistas nativas','views.png')
+# Use exactly ZOMBANIM.DDD frames 2..53, no retimed or regenerated motion.
 cmd=[]
-for i,a in enumerate(range(0,360,15)):
- cmd+=['clear',new,'frames 1 0 0 0 0','measure',f'aim {a} 12 .83',f'shot {out}/turn-{i:02d}']
-native.run(root/'sfpreview',root/'datafile.sdf',cmd,(400,400),timeout=240)
-a=[neutral(f.with_suffix('')) for f in sorted(out.glob('turn-*.raw'))]
-a[0].save(out/'rotation.gif',save_all=True,append_images=a[1:],duration=100,loop=0)
+for name,setup in [('old',base),('new',new)]:
+ cmd+=['clear',*setup,'point -2.5 -2.9 -.2','point 2.5 2.9 6.6','aim 90 10 .92']
+ for i in range(2,54,2):cmd += [f'frames {i} 0 0 0 0',f'shot {out}/walk-{name}-{i:02d}']
+native.run(root/'sfpreview',root/'datafile.sdf',cmd,(460,460),timeout=240)
+ims=[]
+for i in range(2,54,2):
+ a=neutral(out/f'walk-old-{i:02d}');b=neutral(out/f'walk-new-{i:02d}');w,h=a.size
+ c=Image.new('RGB',(w*2,h+55),(35,31,26));c.paste(a,(0,45));c.paste(b,(w,45));d=ImageDraw.Draw(c)
+ d.text((12,10),'Original',font=small,fill='#ffe2af');d.text((w+12,10),'Refinado - mesma animacao',font=small,fill='#ffe2af')
+ ims.append(c)
+ims[0].save(out/'walk-comparison.gif',save_all=True,append_images=ims[1:],duration=34,loop=0)
