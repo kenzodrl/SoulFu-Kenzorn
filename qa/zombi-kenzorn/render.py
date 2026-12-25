@@ -6,7 +6,9 @@ new='slot 0 KZZOMBI KZZOMBI KZZOMBI KZZOMBI KZZOMBI 16777215'
 old='byte 240 8\nsetup CZOMBI'
 mummy='slot 0 DMUMMY DMUMMY DMUMMY DMUMMY DMUMMY 16777215'
 def neutral(stem):
- a=native.picture(stem).convert('RGBA');bg=Image.new('RGBA',a.size,(116,111,104,255));return Image.alpha_composite(bg,a).convert('RGB')
+ saved=stem.with_suffix('.png')
+ if saved.exists(): return Image.open(saved).convert('RGB')
+ a=native.picture(stem).convert('RGBA');bg=Image.new('RGBA',a.size,(116,111,104,255));a=Image.alpha_composite(bg,a).convert('RGB');a.save(saved);return a
 cmd=[]
 for name,setup in [('new',new),('old',old),('mummy',mummy)]:
  for yaw in [0,32,90,180]:
