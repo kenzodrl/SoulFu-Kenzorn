@@ -1,0 +1,50 @@
+name: Jungle normal stone guardian native motion
+on:
+  push:
+    branches: ['preview/jungle-guardian-native-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce rig and native motion
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/golem jungle-results
+          git show d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666:datadir/JGGOLEM.DDD > /tmp/golem/JGGOLEM.DDD
+          cp datadir/PORCANIM.DDD datadir/SKULANIM.DDD /tmp/golem/
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/guardian-native-motion.py --data /tmp/golem --out /tmp/golem/regenerated
+          cmp /tmp/golem/regenerated/JGGOLEM.DDD datadir/JGGOLEM.DDD
+          cp /tmp/golem/regenerated/guardian-motion-report.json jungle-results/
+          test "$(sha256sum datadir/JGGOLEMT.JPG | cut -d' ' -f1)" = ff1eea98c1a629cca527c32de82421efdade2f60dc2394c2fbb9d59d3b28b62d
+          cp /tmp/golem/JGGOLEM.DDD datadir/JGGOLLOD.DDD
+          git add -f datadir/JGGOLLOD.DDD
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Native animation previews
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/guardian-native-motion-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native motion proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-guardian-native-motion
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30
