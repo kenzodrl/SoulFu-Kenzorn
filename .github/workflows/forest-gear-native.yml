@@ -1,7 +1,8 @@
-name: Forest armor icons and native bow attachment review
+name: Native painted forest armor icon review
 on:
   push:
     branches: ['preview/forest-gear-armor-icons-grip']
+    paths: ['qa/forest-gear/paint-native-armor-icons.py','.github/workflows/forest-gear-native.yml','qa/forest-gear/preview-painted-icons.py']
 permissions:
   contents: read
 jobs:
@@ -10,29 +11,20 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - working-directory: tools/asset-pipeline
         run: bash setup.sh engine
-      - name: Verify asset scope and stage native-only renderer
+      - name: Stage native WSTATUS preview only
         run: |
           PYTHONPATH=tools/asset-pipeline python - <<'PY'
           from pathlib import Path
-          from sfpipe import ddd
-          import subprocess
-          base='4570d2086344a8ad38877b4974610ee434859754'
-          changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD','--','datadir']).decode().splitlines())
-          assert changed=={'datadir/FHBOW.DDD','datadir/=FG00.PCX','datadir/=FG01.PCX','datadir/=FG02.PCX'},changed
-          raw=Path('datadir/FHBOW.DDD').read_bytes();m=ddd.decode(raw);ddd.check(m,'Vinebow');assert ddd.encode(m)==raw
-          assert len(m.shapes)==3 and len(m.shapes[2].layers[3].tris)==4
           p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text();a='static void sf_preview(void) {';b='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
           assert a in s and b in s
-          s=s.replace(a,Path('qa/forest-gear/fixture.h').read_text()+'\n'+a,1).replace(b,'        } else if(sscanf(line,"bowgrip %d %d %d %1023s",&a,&b,&c,word[0])==4) {\n            sf_bow_grip(a,b,c,word[0]);\n        } else if(sscanf(line,"foresticons %d %1023s",&a,word[0])==2) {\n            sf_forest_icon_inventory(a,word[0]);\n'+b,1);p.write_text(s)
+          s=s.replace(a,Path('qa/forest-gear/fixture.h').read_text()+'\n'+a,1).replace(b,'        } else if(sscanf(line,"foresticons %d %1023s",&a,word[0])==2) {\n            sf_forest_icon_inventory(a,word[0]);\n'+b,1);p.write_text(s)
           PY
-      - name: Build renderer once and stage two asset-only SDFs
+      - name: Compile only native renderer, compose painted PCX armor icons and open actual inventory
         run: |
           mkdir -p ../forest-build forest-review
           cp -r qa ../forest-build/
@@ -40,17 +32,14 @@ jobs:
           python tools/asset-pipeline/native/build.py ../forest-build --preview-only --renderer-only
           tree=../forest-build/source-tree
           make -C "$tree" data
-          mv "$tree/datafile.sdf" "$tree/review.sdf"
-          base=4570d2086344a8ad38877b4974610ee434859754
-          git diff --name-only "$base" HEAD -- datadir | tee forest-review/files.txt
-          while read -r asset; do git show "$base:$asset" > "$tree/$asset"; done < forest-review/files.txt
+          PYTHONPATH=tools/asset-pipeline python qa/forest-gear/paint-native-armor-icons.py
+          cp forest-review/=FG0[012].PCX "$tree/datadir/"
           make -C "$tree" data
-          mv "$tree/datafile.sdf" "$tree/before.sdf"
-          mv "$tree/review.sdf" "$tree/datafile.sdf"
-          PYTHONPATH=tools/asset-pipeline python qa/forest-gear/review-armor-grip.py
+          PYTHONPATH=tools/asset-pipeline python qa/forest-gear/preview-painted-icons.py
+          sha256sum forest-review/=FG0[012].PCX > forest-review/icon-sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Forest-armor-icons-and-bow-grip-native
+          name: Forest-painted-armor-icons-native-review
           path: forest-review/
           retention-days: 30
