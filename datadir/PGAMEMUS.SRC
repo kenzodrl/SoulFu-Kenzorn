@@ -49,6 +49,14 @@ int Music(int cur_room, int next_room)
   // Forest selector is separate; every legacy floor and role remains below.
   if(SystemGet(SYS_MAPROOM,next_room,MAP_ROOM_AREA) == AREA_FOREST)
     return ForestMusic(next_room)
+  // Forest and next Caves share the legacy floor index; explicitly hand
+  // the PCM stream back to the old selector on either boundary.
+  if(SystemGet(SYS_MAPROOM,cur_room,MAP_ROOM_AREA) == AREA_FOREST)
+    if(MAPGEN.GetRoomFlags(next_room) & MAP_ROOM_FLAG_TOWN)
+      PlayMusic("FILE:TOWN.MUS", FileReadByte("FILE:TOWN.MUS", 26), MUSIC_PLAY)
+    else
+      MusicBegin(LegacyLevel(next_room))
+    return TRUE
   cur_level  = LegacyLevel(cur_room)
   next_level = LegacyLevel(next_room)
   cur_flags  = MAPGEN.GetRoomFlags(cur_room)
