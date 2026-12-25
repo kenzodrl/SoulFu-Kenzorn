@@ -88,7 +88,7 @@ static void sf_city_routines(FILE *f,const char *prefix,int capture){
     for(int t=0;t<360;t++){
         sf_tick(1);
         for(int i=0;i<MAX_CHARACTER;i++)if(is[i]){
-            unsigned char *p=main_character_data[i];if(!main_character_on[i]||p[78]!=TEAM_NEUTRAL||p[82]!=255)sf_fail("resident lost after routine","elf city");
+            unsigned char *p=main_character_data[i];if(!main_character_on[i]||p[78]!=TEAM_NEUTRAL||p[82]!=255||p[218]!=0)sf_fail("resident lost after routine","elf city");
             float *v=(float*)p;float floor=room_heightmap_height(roombuffer,v[0],v[1]);
             if(fabsf(v[2]-floor)>1.5f||floor<room_water_level-.1f||floor>18.f)sf_fail("resident routine left supported floor","elf city");
             m[i]=fmaxf(m[i],hypotf(v[0]-x[i],v[1]-y[i]));

@@ -4,6 +4,82 @@
 #define who self.stat00w
 #define after self.stat06l
 
+// Resident post uses bytes 219..222. Byte 218 is reserved for Druid form.
+// Store signed 12-bit world coordinates at 1/16 unit precision.
+int Home(int self)
+  int n,m
+  if(self.aimode)
+    return TRUE
+  n = (self.x*16.0)+2048.0
+  m = (self.y*16.0)+2048.0
+  FileWriteByte(self, 219, n>>4)
+  FileWriteByte(self, 220, ((n&15)<<4)|(m>>8))
+  FileWriteByte(self, 221, m&255)
+  FileWriteByte(self, 218, 0)
+  n = self.spin
+  FileWriteByte(self, 222, ((n+128)>>8)&255)
+  self.aimode = 1
+  return TRUE
+
+float HomeX(int self)
+  int n
+  n = (FileReadByte(self,219)<<4)|(FileReadByte(self,220)>>4)
+  return ((n-2048)*0.0625)
+
+float HomeY(int self)
+  int n
+  n = ((FileReadByte(self,220)&15)<<8)|FileReadByte(self,221)
+  return ((n-2048)*0.0625)
+
+//-----------------------------------------------------------------------
+// Walk to a place, in feet in front of the post and to its right.  Gives up
+// after some ticks, so nobody pushes against a wall forever...
+int Walk(int self, float front, float right, int ticks, int step)
+  float angle, c, s, tx, ty, dx, dy, dist, h
+  angle = FileReadByte(self, 222)*1.40625
+  s = sin(angle)
+  c = sin(angle+90.0)
+  tx = HomeX(self) + (c*front) + (s*right)
+  ty = HomeY(self) + (s*front) - (c*right)
+  dx = tx-self.x
+  dy = ty-self.y
+  dist = dx*dx + dy*dy
+  self.charge = self.charge+1
+  if(dist < 0.6 || self.charge > ticks)
+    KZNPC.Next(self, step)
+    return TRUE
+  // Look one step ahead: no pits, ledges, water or lava...
+  dist = sqrt(dist)
+  h = RoomHeightXY(self.x+(dx/dist*1.5), self.y+(dy/dist*1.5))
+  if(h > self.floorz+1.6 || h < self.floorz-1.6)
+    KZNPC.Next(self, step)
+    return TRUE
+  self.daction = ACTION_STAND
+  self.gotox = tx
+  self.gotoy = ty
+  self.aitimer = 8
+  return TRUE
+
+// Turn on the spot.  0 is the direction of the post, 64 is a quarter left.
+// TRUE when it is done...
+int Turn(int self, int turn, int step)
+  int n
+  n = ((FileReadByte(self, 222)+turn)<<8)-self.spin
+  n = n&65535
+  self.gotox = self.x
+  self.gotoy = self.y
+  if(n < 900 || n > 64636)
+    self.spin = self.spin+n
+    KZNPC.Next(self, step)
+    return TRUE
+  if(n < 32768)
+    self.spin = self.spin+768
+  else
+    self.spin = self.spin-768
+  self.aitimer = 1
+  return FALSE
+
+
 int Woman(int self,int style,int skin,int tint)
   ModelAssign(self+MODEL_HEAD_FILE,"FILE:PLRHEAD8.RDY")
   ModelAssign(self+MODEL_HEAD_TEX0,skin)
@@ -45,7 +121,7 @@ int Book(int self)
   return TRUE
 
 int ModelSetup()
-  int self,role,oldform,room,skin
+  int self,role,room,skin
   float angle,xx,yy,lx,ly
   self=FindSelf()
   role=FileReadByte(self,223)
@@ -54,8 +130,8 @@ int ModelSetup()
   xx=self.x
   yy=self.y
   if(self.aimode)
-    xx=KZNPC.HomeX(self)
-    yy=KZNPC.HomeY(self)
+    xx=HomeX(self)
+    yy=HomeY(self)
   lx=xx*sin(angle+90.0)+yy*sin(angle)
   ly=yy*sin(angle+90.0)-xx*sin(angle)
   self.class=CLASS_ELF
@@ -112,12 +188,9 @@ int ModelSetup()
     if(ly>0.0)
       self.eqcol01=5
       self.eqcol23=98
-  // Byte 218 is KZNPC home storage, while CPLAYER sees it as Druid form.
-  // A resident is always the untransformed class appearance, never a player.
-  oldform=FileReadByte(self,218)
+  // Druid residents keep the real human-form byte clear at all times.
   FileWriteByte(self,218,0)
   CPLAYER.ModelSetup()
-  FileWriteByte(self,218,oldform)
   skin="FILE:FLESH.RGB"
   if(self.eqcol01>=128)
     skin="FILE:DBLUE.RGB"
@@ -154,7 +227,7 @@ int AIScript()
   role=FileReadByte(self,223)
   if(!self.aimode)
     ModelSetup()
-  KZNPC.Home(self)
+  Home(self)
   step=self.aistate
   if(role==7 || role==5)
     // Guards keep their exact post. Reader holds the book, no odd gestures.
@@ -170,7 +243,7 @@ int AIScript()
     self.gotox=self.x
     self.gotoy=self.y
     if(step==0)
-      KZNPC.Turn(self,0,1)
+      Turn(self,0,1)
     if(step==1)
       KZNPC.Act(self,ACTION_BOW_LEFT,74,2,2)
     if(step==2)
@@ -178,11 +251,11 @@ int AIScript()
     return TRUE
   if(role==6)
     if(step==0)
-      KZNPC.Walk(self,1.2,0.0,50,1)
+      Walk(self,1.2,0.0,50,1)
     if(step==1)
       KZNPC.Act(self,ACTION_SPECIAL_1,90,1,2)
     if(step==2)
-      KZNPC.Walk(self,0.0,0.0,50,3)
+      Walk(self,0.0,0.0,50,3)
     if(step==3)
       KZNPC.Wait(self,180,0)
     return TRUE
@@ -190,29 +263,29 @@ int AIScript()
     // Sorting provisions, tending a work bench and tending herbs are
     // short bounded motions in their districts, not merchant collision.
     if(step==0)
-      KZNPC.Walk(self,0.8,0.9,45,1)
+      Walk(self,0.8,0.9,45,1)
     if(step==1)
-      KZNPC.Turn(self,0,2)
+      Turn(self,0,2)
     if(step==2)
       KZNPC.Act(self,ACTION_THRUST_RIGHT,74,2,3)
     if(step==3)
-      KZNPC.Walk(self,0.0,0.0,65,4)
+      Walk(self,0.0,0.0,65,4)
     if(step==4)
       KZNPC.Wait(self,110+RollDice(1,55),0)
     return TRUE
   // Hunters/residents walk a short safe circuit, returning home.
   if(step==0)
-    KZNPC.Walk(self,0.9,1.2,55,1)
+    Walk(self,0.9,1.2,55,1)
   if(step==1)
     KZNPC.Wait(self,60,2)
   if(step==2)
-    KZNPC.Walk(self,-0.9,-1.2,55,3)
+    Walk(self,-0.9,-1.2,55,3)
   if(step==3)
     KZNPC.Wait(self,45,4)
   if(step==4)
-    KZNPC.Walk(self,0.0,0.0,50,5)
+    Walk(self,0.0,0.0,50,5)
   if(step==5)
-    KZNPC.Turn(self,0,6)
+    Turn(self,0,6)
   if(step==6)
     KZNPC.Wait(self,85,0)
   return TRUE
