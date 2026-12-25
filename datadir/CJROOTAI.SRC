@@ -151,7 +151,9 @@ int Start(int self,int kind)
   if(kind==ROOT_STOMP)
     self.action=ACTION_SLASH_RIGHT
     self.rltimer=114
-  self.combo=kind
+  // Native combo is a transient combat counter reset by the engine.
+  // This model uses fixed atlases/color, so its unused color byte owns the attack cursor.
+  self.eqcol23=kind
   Warning(self,kind,FALSE)
   return TRUE
 
@@ -178,7 +180,7 @@ int Hunt()
   dy=q.y-self.y
   d=sqrt(dx*dx+dy*dy)
   f=dx*self.frontx+dy*self.fronty
-  kind=self.combo+1
+  kind=self.eqcol23+1
   if(kind>3)
     kind=1
   // Do not commit the attack merely because its target is near. The

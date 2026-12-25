@@ -174,7 +174,7 @@ int Spawn()
   self.gotoy=self.y
   self.vspin=0
   self.charge=8
-  self.combo=0
+  self.eqcol23=0
   if(!SystemGet(SYS_FORESTCORE,3,0))
     self.action=ACTION_EXTRA
   else

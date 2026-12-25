@@ -172,7 +172,7 @@ static void sf_boss_trial(int players,int kind,const char *mode,const char *stem
             if(boss[65]==ACTION_STAND) sf_core_pose(h,((float*)boss)[0]+5.1f,((float*)boss)[1]);
         }
     }
-    fprintf(f,"RESULT mode=%s players=%d attack=%d firstframe=%d hp=%d,%d,%d,%d hits=%d,%d,%d,%d walkframes=%d moved=%.3f rewardTick=%d captures=%d\n",mode,players,kind,first,old[0],old[1],old[2],old[3],hits[0],hits[1],hits[2],hits[3],walkframes,maxmove,reward,shot);fclose(f);
+    fprintf(f,"RESULT mode=%s players=%d attack=%d firstframe=%d hp=%d,%d,%d,%d hits=%d,%d,%d,%d walkframes=%d moved=%.3f rewardTick=%d captures=%d actualContactMask=%d choiceMask=%d\n",mode,players,kind,first,old[0],old[1],old[2],old[3],hits[0],hits[1],hits[2],hits[3],walkframes,maxmove,reward,shot,mask,attack_mask);fclose(f);
     if(death){
         if(reward<85||reward>98||boss[207]!=10||kz_forest_quest.awakened!=2||!kz_forest_read(6,0))
             sf_fail("terminal disassembly did not grant exactly one real reward","root combat");
