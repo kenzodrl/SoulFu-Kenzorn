@@ -84,8 +84,9 @@ int CommonTarget()
   self=FindSelf()
   self.target=AcquireTarget(ACQUIRE_SEE_BEHIND|ACQUIRE_SEE_ENEMY|ACQUIRE_STANDING_ONLY,NULL,50.0)
   target=FindTarget()
-  if(target && target.team==TEAM_GOOD && target.hits>0)
-    return target
+  if(target)
+    if(target.team==TEAM_GOOD && target.hits>0)
+      return target
   self.target=65535
   return NULL
 
