@@ -2,6 +2,7 @@ name: Native mandatory Forest campaign generation
 on:
   push:
     branches: ['preview/jungle-campaign-integrated']
+    paths: ['source/kz_forest_campaign.h','source/map.c','source/runsrc.c','datadir/MAPGEN.SRC','datadir/DEFINE.TXT','qa/jungle/verify-forest-campaign-graph.py']
   workflow_dispatch:
 permissions:
   contents: read

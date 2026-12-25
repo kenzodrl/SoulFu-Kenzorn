@@ -1,11 +1,29 @@
 //-----------------------------------------------------------------------
 //This sets up the music track...
 //-----------------------------------------------------------------------
+// Keep the legacy selector indexed by the original floor numbering.
+// The saved map itself identifies new campaigns; old saves are not renumbered.
+int LegacyLevel(int room)
+  int level, area, i
+  level = MAPGEN.GetRoomLevel(room)
+  area = SystemGet(SYS_MAPROOM,room,MAP_ROOM_AREA)
+  if(area >= AREA_CAVES && area <= AREA_ABYSS_4)
+    i = 0
+    while(i < MAPGEN.GetNumberOfRooms())
+      if(SystemGet(SYS_MAPROOM,i,MAP_ROOM_AREA) == AREA_FOREST)
+        return level-1
+      i++
+  return level
+
 int Music(int cur_room, int next_room)
   int cur_level, next_level, cur_flags, next_flags
 
-  cur_level  = MAPGEN.GetRoomLevel(cur_room)
-  next_level = MAPGEN.GetRoomLevel(next_room)
+  // No track assigned to the new Forest. Stop the previous track, do not select another.
+  if(SystemGet(SYS_MAPROOM,next_room,MAP_ROOM_AREA) == AREA_FOREST)
+    PlayMusic(NULL, 0, MUSIC_STOP)
+    return TRUE
+  cur_level  = LegacyLevel(cur_room)
+  next_level = LegacyLevel(next_room)
   cur_flags  = MAPGEN.GetRoomFlags(cur_room)
   next_flags = MAPGEN.GetRoomFlags(next_room)
 

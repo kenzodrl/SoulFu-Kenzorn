@@ -291,7 +291,7 @@ static int sf_forest_prop_shadow(unsigned i) {
 }
 static void sf_view(const char *stem) {
     char path[1200];
-    int w=(int)screen_x,h=(int)screen_y,outside=map_room_data[0][13]&4;
+    int w=(int)screen_x,h=(int)screen_y,outside=map_room_data[map_current_room][13]&4;
     sf_with_room(sf_eye,camera_xyz);
     sf_with_room(sf_eye_target,target_xyz);
     float d[3]; for(int k=0;k<3;k++) d[k]=target_xyz[k]-camera_xyz[k];
@@ -315,8 +315,8 @@ static void sf_view(const char *stem) {
     drawing_world=TRUE;
 #ifdef SF_KENZORN
     char name[16]; unsigned char kind;
-    sdf_get_filename(sdf_find_index_by_data(model_slot_get_ptr(map_room_data[0])),name,&kind);
-    kz_region=kz_room_region(map_room_data[0],4);
+    sdf_get_filename(sdf_find_index_by_data(model_slot_get_ptr(map_room_data[map_current_room])),name,&kind);
+    kz_region=kz_room_region(map_room_data[map_current_room],4);
     kz_town_light=!strcmp(name,"TOWN000");
 #endif
     room_draw(roombuffer);
@@ -1729,6 +1729,183 @@ static void sf_campaign_graph(int players,int focused,const char *path){
     fprintf(f,"FALLBACK party=%d ",players);sf_campaign_validate(FALSE,players,f);
     fprintf(f,"PASS native full MAPGEN and %d focused random maps, deterministic fallback, %d distinct vs initial\n",focused,variants);fclose(f);
 }
+
+/* Native campaign route; no fabricated map graph, door, boss or core records. */
+static int sf_campaign_slot(int room,int dest){
+ for(int d=0;d<5;d++)if(kz_tame_u16(map_room_data[room]+14+2*d)==dest)return d;
+ sf_fail("no native edge to requested room","campaign route");return -1;
+}
+static unsigned char *sf_campaign_door(int room,int dest){
+ int slot=sf_campaign_slot(room,dest);
+ unsigned char *door=sf_find("CDOOR",SDF_FILE_IS_RUN),*found=NULL;
+ for(int i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==door&&(main_character_data[i][240]&15)==slot){
+   if(found)sf_fail("duplicate live native door","campaign route");
+   found=main_character_data[i];
+ }
+ if(!found)sf_fail("native CDOOR missing","campaign route");return found;
+}
+static void sf_campaign_step(int dest,int allowed,FILE *f){
+ int before=map_current_room;unsigned char *door=sf_campaign_door(before,dest),*hero=sf_core_hero(0);
+ float *p=(float*)door,*h=(float*)hero,*front=(float*)(door+120);
+ sf_hazard_origin_x=sf_hazard_origin_y=0;sf_jag_place(hero,p[0],p[1]);h[2]=p[2];
+ ((float*)(hero+120))[0]=-front[0];((float*)(hero+120))[1]=-front[1];
+ global_bump_char=sf_hazard_index(hero);door[67]=EVENT_HIT_CHARACTER;
+ fast_run_script(main_character_script_start[sf_hazard_index(door)],FAST_FUNCTION_EVENT,door);
+ if(map_current_room!=(allowed?dest:before))sf_fail(allowed?"permitted CDOOR transition blocked":"premature boss forward exit accepted","campaign route");
+ unsigned char a[9]={0},b[9]={0};kz_name(map_room_data[before],a,SDF_FILE_IS_SRF);kz_name(map_room_data[dest],b,SDF_FILE_IS_SRF);
+ fprintf(f,"%s CDOOR %s(%d) -> %s(%d)\n",allowed?"PASS":"LOCKED",a,before,b,dest);fflush(f);
+ if(!allowed)return;
+ sf_turn=kz_tame_u16(map_room_data[dest]+8)*(2.f*PI/65536.f);
+ sf_core_isolate_other_mobs();character_bone_frame_all();
+ for(int n=0;n<sf_core_players;n++)sf_core_hero(n);
+ (void)sf_campaign_door(dest,before);
+ if(map_room_data[dest][31]==11){
+   float floor=room_heightmap_height(roombuffer,h[0],h[1]);
+   if(floor>25.f||floor<room_water_level-.3f||fabsf(floor-h[2])>4.f){
+     fprintf(f,"bad landing %s pos %f %f %f floor %f\n",b,h[0],h[1],h[2],floor);fflush(f);
+     sf_fail("native forest arrival not on safe terrain","campaign route");
+   }
+ }
+}
+static void sf_campaign_route_to(int dest,FILE *f){
+ while(map_current_room!=dest){
+   int origin=map_current_room,parent[255];unsigned short q[255];int head=0,tail=0;
+   for(int i=0;i<255;i++)parent[i]=-1;
+   parent[origin]=origin;q[tail++]=origin;
+   while(head<tail&&parent[dest]<0){
+     int n=q[head++];for(int d=0;d<5;d++){int p=kz_tame_u16(map_room_data[n]+14+2*d);if(p<num_map_room&&parent[p]<0){parent[p]=n;q[tail++]=p;}}
+   }
+   if(parent[dest]<0)sf_fail("generated route not reachable","campaign route");
+   int next=dest;while(parent[next]!=origin)next=parent[next];
+   sf_campaign_step(next,TRUE,f);
+ }
+}
+static int sf_campaign_side(int id,int forward){
+ for(int d=0;d<5;d++){int p=kz_tame_u16(map_room_data[id]+14+2*d);if(p<num_map_room&&((p>id)==forward))return p;}
+ sf_fail("boss lacks directional route","campaign");return -1;
+}
+static void sf_campaign_spawn_players(int players){
+ sf_core_players=players;sf_hazard_origin_x=sf_hazard_origin_y=0;
+ for(int n=0;n<players;n++){
+   unsigned char *h=sf_jag_hero((n-1)*1.5f,0,TEAM_GOOD);unsigned id=sf_hazard_index(h);
+   main_character_reserve_on[id]=TRUE;local_player_character[n]=id;player_device_type[n]=PLAYER_DEVICE_KEYBOARD;
+   h[80]=h[82]=60;
+ }
+ sf_jhero=sf_core_hero(0);sf_jother=players>1?sf_core_hero(1):NULL;
+}
+static void sf_campaign_capture(const char *stem,int kind){
+ float camera[5][6]={{-6,-40,12,-6,-53,3.8f},{0,-77,66,0,0,2},{18,-29,20,0,-1,5},{0,-46,42,0,0,3},{0,-45,35,0,0,2}};
+ memcpy(sf_eye,camera[kind],3*sizeof(float));memcpy(sf_eye_target,camera[kind]+3,3*sizeof(float));
+ if(kind==0){
+   int prev=sf_campaign_id("SEWERST0"),slot=sf_campaign_slot(map_current_room,prev);
+   if(map_room_data[map_current_room][24+slot]==55){float north[6]={13,39,17,13,52,11};memcpy(sf_eye,north,3*sizeof(float));memcpy(sf_eye_target,north+3,3*sizeof(float));}
+ }
+ sf_view(stem);
+}
+static void sf_campaign_dump_graph(const char *path){
+ FILE *f=fopen(path,"w");if(!f)sf_fail("cannot write graph nodes",path);
+ int first=sf_campaign_id("ELFTWN0"),last=sf_campaign_id("JUNGCAV0");
+ for(int i=first-1;i<=last+1;i++){
+   unsigned char *r=map_room_data[i],name[9]={0};kz_name(r,name,SDF_FILE_IS_SRF);
+   fprintf(f,"%d %s %d %d %u %u",i,name,((int)kz_tame_u16(r+4)-32768)*10,((int)kz_tame_u16(r+6)-32768)*10,r[12],r[13]);
+   for(int d=0;d<5;d++){int p=kz_tame_u16(r+14+2*d);if(p>=first-1&&p<=last+1)fprintf(f," %d",p);}
+   fprintf(f,"\n");
+ }
+ fclose(f);
+}
+static void sf_campaign_actual_route(unsigned int seed,const char *prefix){
+ char path[1200];snprintf(path,sizeof path,"%s-route.txt",prefix);
+ FILE *f=fopen(path,"w");if(!f)sf_fail("campaign route report",path);
+ master_music_volume=0; /* proof has no audio playback */
+ sf_campaign_party(2);sf_campaign_setup(seed,"MAPGEN");sf_campaign_validate(TRUE,2,f);
+ snprintf(path,sizeof path,"%s-graph.txt",prefix);sf_campaign_dump_graph(path);
+ int stair=sf_campaign_id("SEWERST0"),city=sf_campaign_id("ELFTWN0"),jag=sf_campaign_id("JUNGBOS0");
+ int root=sf_campaign_id("JUNGBOS1"),shrine=sf_campaign_id("JUNGSHRN"),transition=sf_campaign_id("JUNGCAV0"),caves=sf_campaign_id("CAVES000");
+ sf_core_clear();intptr_t args[1]={stair};sf_core_call("MAPGEN","SETCURRENTROOM",NULL,1,args);
+ sf_turn=kz_tame_u16(map_room_data[stair]+8)*(2.f*PI/65536.f);
+ sf_campaign_spawn_players(2);sf_campaign_step(city,TRUE,f);
+ if(map_last_town_room!=city)sf_fail("city did not become native last town","campaign");
+ snprintf(path,sizeof path,"%s-city-arrival",prefix);sf_campaign_capture(path,0);
+ // A real native town save; reload must preserve the generated graph byte-for-byte.
+ static unsigned char graph[255][40];unsigned short nmap=num_map_room;
+ memcpy(graph,map_room_data,nmap*40);sf_core_save_restore(1);
+ if(num_map_room!=nmap||memcmp(graph,map_room_data,nmap*40))sf_fail("city save changed the native graph","campaign route");
+ // Same native respawn entry uses the last town, explicitly grounds both heroes.
+ unsigned char *door=sf_campaign_door(city,stair);
+ unsigned int old_door=sf_hazard_index(door);intptr_t respawn[2]={city,TRUE};sf_core_call("CDOOR","CHANGEROOM",door,2,respawn);
+ if(main_character_on[old_door]&&!strncmp((const char*)main_character_script_name[old_door],"CDOOR",8))obj_destroy(main_character_data[old_door]);
+ if(map_current_room!=city||map_last_town_room!=city)sf_fail("forest city respawn failed","campaign route");
+ for(int n=0;n<sf_core_players;n++){float *h=(float*)sf_core_hero(n);if(hypotf(h[0],h[1])>.1f||fabsf(h[2]-room_heightmap_height(roombuffer,h[0],h[1]))>.12f)sf_fail("city respawn not grounded","campaign route");}
+ fprintf(f,"PASS native Forest city last-town, KZS3 graph, and grounded respawn\n");fflush(f);
+ sf_campaign_route_to(jag,f);
+ int forward=sf_campaign_side(jag,TRUE),back=sf_campaign_side(jag,FALSE);
+ sf_campaign_step(forward,FALSE,f);
+ sf_campaign_step(back,TRUE,f);sf_campaign_step(jag,TRUE,f);
+ if(sf_jag_mask()||sf_jag_gate_count()!=1||sf_jag_reward_count(0)!=3)sf_fail("fresh Jaguar encounter missing or reward early","campaign");
+ sf_jhero=sf_core_hero(0);sf_jother=sf_core_hero(1);
+ sf_jag_trigger_real();sf_jag_wait_intro();
+ sf_campaign_step(forward,FALSE,f);
+ int ji=sf_hazard_index(sf_jag);global_attacker=local_player_character[0];global_attack_spin=0;
+ damage_character(ji,DAMAGE_EDGE,255,0,TEAM_GOOD);
+ if(sf_jag[82]||sf_jag_mask())sf_fail("Jaguar lethal damage skipped terminal gate","campaign");
+ sf_campaign_step(forward,FALSE,f);sf_tick(415);
+ if(!sf_jag_mask()||sf_jag_count()||sf_jag_reward_count(1)!=3)sf_fail("Jaguar terminal victory not persisted","campaign");
+ snprintf(path,sizeof path,"%s-jaguar-victory",prefix);sf_campaign_capture(path,1);
+ sf_campaign_step(forward,TRUE,f);
+ // Every authored golem is reached via real bidirectional native doors.
+ for(int i=0;i<3;i++){
+   int id=sf_campaign_id(sf_core_rooms[i]);sf_campaign_route_to(id,f);
+   sf_core_kill(i);sf_core_pickup(i);fprintf(f,"PASS quest core %d native death/drop/collection in %s\n",i,sf_core_rooms[i]);fflush(f);
+ }
+ sf_campaign_route_to(root,f);
+ if(kz_forest_quest.stage[0]!=2||kz_forest_quest.stage[1]!=2||kz_forest_quest.stage[2]!=2)sf_fail("core progress lost through real graph","campaign");
+ sf_core_dormant();sf_campaign_step(shrine,FALSE,f);
+ for(int i=0;i<3;i++)sf_core_deposit(i);
+ if(!kz_forest_complete(&kz_forest_quest)||kz_forest_quest.awakened!=1)sf_fail("ritual did not awaken Guardian","campaign");
+ sf_campaign_step(shrine,FALSE,f);
+ sf_core_safe_heroes(0,-18);sf_tick(110);
+ unsigned char *boss=sf_core_find("CJROOTBS",-1);if(!boss||boss[78]!=TEAM_MONSTER||!boss[82])sf_fail("actual Guardian awakening failed","campaign");
+ snprintf(path,sizeof path,"%s-guardian-awake",prefix);sf_campaign_capture(path,2);
+ int bi=sf_hazard_index(boss);global_attacker=local_player_character[0];global_attack_spin=32768;
+ damage_character(bi,DAMAGE_BASH,255,0,TEAM_GOOD);
+ if(boss[82]||kz_forest_read(6,0))sf_fail("Guardian lethal blow bypassed terminal gate","campaign");
+ sf_campaign_step(shrine,FALSE,f);
+ for(int i=0;i<115&&!kz_forest_read(6,0);i++)sf_tick(1);
+ if(!kz_forest_read(6,0)||kz_forest_quest.awakened!=2||!(map_room_data[jag][33]&8))sf_fail("terminal Guardian/Jaguar state missing","campaign");
+ memcpy(graph,map_room_data,nmap*40);sf_core_save_restore(2);
+ if(num_map_room!=nmap||memcmp(graph,map_room_data,nmap*40)||!kz_forest_read(6,0)||!(map_room_data[jag][33]&8))sf_fail("combined KZS3 quest and graph state changed","campaign");
+ fprintf(f,"PASS real terminal Jaguar and Guardian persistence plus full graph KZS3 save/load\n");fflush(f);
+ sf_campaign_step(shrine,TRUE,f);
+ snprintf(path,sizeof path,"%s-shrine",prefix);sf_campaign_capture(path,3);
+ sf_campaign_step(transition,TRUE,f);sf_campaign_step(caves,TRUE,f);
+ snprintf(path,sizeof path,"%s-caves",prefix);sf_campaign_capture(path,4);
+ if(map_room_data[caves][31]!=3||map_room_data[caves][12]!=4)sf_fail("Caves legacy region after Forest incorrect","campaign");
+ fprintf(f,"PASS actual generated campaign Sewers -> city -> Jaguar -> all 3 cores -> Guardian -> shrine -> transition -> Caves, two local heroes\n");fclose(f);
+}
+static void sf_campaign_legacy(const char *path){
+ FILE *f=fopen(path,"w");if(!f)sf_fail("legacy save proof",path);
+ sf_campaign_party(1);sf_campaign_setup(2017,"KZOLDMAP");
+ unsigned short count=num_map_room;for(int i=0;i<count;i++)if(map_room_data[i][31]==11)sf_fail("old source acquired forest","legacy");
+ static unsigned char graph[255][40];memcpy(graph,map_room_data,count*40);
+ sf_core_clear();intptr_t args[1]={0};sf_core_call("MAPGEN","SETCURRENTROOM",NULL,1,args);sf_campaign_spawn_players(1);
+ if(!kz_save_game(10))sf_fail("native legacy graph staging save failed","legacy");
+ static KzGame2 old2;memcpy(&old2,&kz_staged,offsetof(KzGame2,checksum));memcpy(old2.magic,"KZS2",4);
+ unsigned int crc=kz_crc(&old2,offsetof(KzGame2,checksum));memcpy(old2.checksum,&crc,4);
+ static KzGame1 old1;memset(&old1,0,sizeof old1);memcpy(old1.magic,"KZS1",4);old1.count=kz_staged.count;old1.room=kz_staged.room;
+ memcpy(old1.map,kz_staged.map,sizeof old1.map);memcpy(old1.players,kz_staged.players,sizeof old1.players);
+ for(int i=0;i<128;i++)memcpy(&old1.actor[i],&kz_staged.actor[i],sizeof old1.actor[i]);
+ memcpy(old1.particle,kz_staged.particle,sizeof old1.particle);memcpy(old1.camera,kz_staged.camera,2);
+ crc=kz_crc(&old1,offsetof(KzGame1,checksum));memcpy(old1.checksum,&crc,4);
+ FILE *v=fopen(kz_path(11),"wb");if(!v||fwrite(&old1,sizeof old1,1,v)!=1)sf_fail("cannot stage old KZS1","legacy");fclose(v);
+ v=fopen(kz_path(12),"wb");if(!v||fwrite(&old2,sizeof old2,1,v)!=1)sf_fail("cannot stage old KZS2","legacy");fclose(v);
+ for(int slot=11;slot<=12;slot++){
+   if(kz_version(kz_path(slot))!=slot-10||!kz_load_game(slot)||num_map_room!=count||map_current_room!=0)sf_fail("native old version failed load","legacy");
+   for(int i=0;i<count;i++)if(memcmp(graph[i]+4,map_room_data[i]+4,36)||model_slot_get_ptr(graph[i])!=model_slot_get_ptr(map_room_data[i]))sf_fail("old saved graph regenerated or modified","legacy");
+   if(kz_forest_quest.stage[0]||kz_forest_quest.stage[1]||kz_forest_quest.stage[2]||kz_forest_quest.awakened)sf_fail("old save got new quest state","legacy");
+   fprintf(f,"PASS native KZS%d legacy original MAPGEN world %u rooms, exact saved graph/levels/areas, no new Forest\n",slot-10,count);fflush(f);
+ }
+ fclose(f);
+}
 static void sf_core_state(const char *p){
     FILE *f=fopen(p,"w");if(!f)sf_fail("cannot write",p);
     fprintf(f,"room=%d stages=%u,%u,%u awakened=%u golems=%d cores=%d altars=%d boss=%d dormant=%d\n",kz_forest_current_kind(),kz_forest_quest.stage[0],kz_forest_quest.stage[1],kz_forest_quest.stage[2],kz_forest_quest.awakened,kz_forest_actor_count("CJPGOLEM",-1),kz_forest_actor_count("CJCORE",-1),kz_forest_actor_count("CJALTAR",-1),kz_forest_actor_count("CJROOTBS",-1),kz_forest_actor_count("CJROOTSL",-1));fclose(f);
@@ -2080,6 +2257,10 @@ static void sf_preview(void) {
             sf_guardian_pose(a,yaw,pitch);
         } else if(sscanf(line,"guardianface %d",&a)==1) {
             sf_guardian_face(a);
+        } else if(sscanf(line,"campaignroute %d %1023s",&a,word[0])==2) {
+            sf_campaign_actual_route((unsigned)a,word[0]);
+        } else if(sscanf(line,"campaignlegacy %1023s",word[0])==1) {
+            sf_campaign_legacy(word[0]);
         } else if(sscanf(line,"campaigngraph %d %d %1023s",&a,&b,word[0])==3) {
             sf_campaign_graph(a,b,word[0]);
         } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {

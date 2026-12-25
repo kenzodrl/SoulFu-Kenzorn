@@ -1,0 +1,36 @@
+name: Native Forest campaign route and saved graph
+on:
+  push:
+    branches: ['preview/jungle-campaign-integrated']
+    paths: ['qa/jungle/verify-forest-campaign-route.py','source/kz_forest_campaign.h','source/room.c','source/runsrc.c','datadir/MAPGEN.SRC','datadir/CDOOR.SRC','datadir/FORESTGT.SRC','datadir/PGAMEMUS.SRC','.github/workflows/jungle-campaign-route.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin e61b97c37c22d10fe4dbb402950530fb456c79c0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Stage exact prior MAPGEN in CI-only alias
+        run: |
+          git show e61b97c37c22d10fe4dbb402950530fb456c79c0:datadir/MAPGEN.SRC > datadir/KZOLDMAP.SRC
+          git add -f datadir/KZOLDMAP.SRC
+      - name: Native renderer and SSC
+        run: python tools/asset-pipeline/native/build.py ../forest-route-build --renderer-only
+      - name: Actual generated campaign travel, core quest and both native terminal gates
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-campaign-route.py ../forest-route-build/source-tree forest-route-results
+      - name: Exact tree ownership
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../forest-route-build/source-tree/datafile.sdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-campaign-route
+          path: forest-route-results
+          retention-days: 30
