@@ -18,11 +18,11 @@ static void sf_fgear(int choice, const char *path){
  int slots[]={400,304,328,280,376,slot};
  char *mods[]={"FHHELM","FHBODY","FHARMS","FHLEGS","FHFEET",weps[choice]};
  if(choice!=13)for(int i=0;i<(choice<2?5:6);i++){
-  unsigned char *m=sf_find(mods[i],SDF_FILE_IS_RDY),*t=sf_find(i<5?mods[i]:(char*)"FHCOLOR",SDF_FILE_IS_RGB);
+  unsigned char *m=sf_find(mods[i],SDF_FILE_IS_RDY),*t=sf_find(mods[i],SDF_FILE_IS_RGB);
   if(!m||!t)sf_fail("forest preview resource",mods[i]);
-  model_slot_set_ptr(a+slots[i],m);for(int k=0;k<4;k++)model_slot_set_ptr(a+slots[i]+4+4*k,t);
+  model_slot_set_ptr(a+slots[i],m);for(int k=(i==0||i==2)?1:0;k<4;k++)model_slot_set_ptr(a+slots[i]+4+4*k,t);
  }
  character_bone_frame_all();float z=room_heightmap_height(roombuffer,0,0);
- sf_eye[0]=left?3.0f:-2.7f;sf_eye[1]=-6.9f;sf_eye[2]=z+4.05f;
+ sf_eye[0]=left?4.25f:-3.9f;sf_eye[1]=-6.9f;sf_eye[2]=z+4.05f;
  sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=z+2.3f;sf_view(path);
 }
