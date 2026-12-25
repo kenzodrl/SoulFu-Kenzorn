@@ -167,7 +167,12 @@ int AIScript()
     return TRUE
   self.target = AcquireTarget(ACQUIRE_SEE_BEHIND | ACQUIRE_SEE_ENEMY | ACQUIRE_STANDING_ONLY,NULL,45.0)
   target = FindTarget()
-  if(target && target.hits && target.team != self.team && target.team != TEAM_NEUTRAL)
+  // SSC logical operators evaluate both operands; never dereference an absent target.
+  if(!target)
+    self.gotox = self.x
+    self.gotoy = self.y
+    return FALSE
+  if(target.hits && target.team != self.team && target.team != TEAM_NEUTRAL)
     dx = target.x-self.x
     dy = target.y-self.y
     d = sqrt(dx*dx+dy*dy)
