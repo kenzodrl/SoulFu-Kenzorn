@@ -1,0 +1,33 @@
+name: Sovereign Jaguar precise joint polish
+on:
+  push:
+    branches: ['preview/jungle-sovereign-joint-polish']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Actual native engine renderer
+        run: python tools/asset-pipeline/native/build.py ../joint-polish-build --renderer-only
+      - name: Compare exact same native frames and arena poses
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-sovereign-joint-polish.py ../joint-polish-build/source-tree joint-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-jaguar-joint-polish
+          path: |
+            joint-results/*.png
+            joint-results/*.DDD
+            joint-results/*.json
+            joint-results/*.txt
+          retention-days: 30
