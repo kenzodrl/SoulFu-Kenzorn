@@ -1,0 +1,50 @@
+name: Jungle armadillo native motion
+on:
+  push:
+    branches: ['preview/jungle-armadillo-native-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce rig and native motion
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tatu jungle-results
+          git show 150d3090c4390b194a9d0e1819425725e3e66301:datadir/JGTATU.DDD > /tmp/tatu/JGTATU.DDD
+          cp datadir/KITTANIM.DDD datadir/WUFFANIM.DDD /tmp/tatu/
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/armadillo-native-motion.py --data /tmp/tatu --out /tmp/tatu/regenerated
+          cmp /tmp/tatu/regenerated/JGTATU.DDD datadir/JGTATU.DDD
+          cp /tmp/tatu/regenerated/armadillo-motion-report.json jungle-results/
+          test "$(sha256sum datadir/JGTATUT.JPG | cut -d' ' -f1)" = 6a979e17aa37155d1697fe6db7cfe2876b125e45a7fc34bdd0b24ae54903548a
+          cp /tmp/tatu/JGTATU.DDD datadir/JGTATOLD.DDD
+          git add -f datadir/JGTATOLD.DDD
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Native animation previews
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/armadillo-native-motion-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native motion proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-armadillo-native-motion
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30
