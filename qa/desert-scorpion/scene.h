@@ -17,13 +17,14 @@ static void scorp_stage(const char *stem){
  sf_guardian_hero_index=sf_hazard_index(hero);
  sf_hazard_pose(hero,0,4.2f);sf_guardian_facing(hero,49152);
  sc[79]=255;
- for(int t=0;t<250;t+=4){
+ /* Twice the former foot-cycle frequency with equal distance per complete cycle. */
+ for(int t=0;t<174;t+=2){
    float y=-5.2f;int frame=1;
-   if(t<128){y=-5.2f+(float)t*1.35f/32.f;frame=25+t%32;}
-   else if(t<164){y=.2f;frame=138+(t-128)*33/36;}
-   else if(t<188){y=.2f+(t-164)*1.1f/24.f;frame=25+(t-164)%32;}
-   else if(t<232){y=1.3f;frame=172+(t-188)*39/44;}
-   else {y=1.3f;frame=1+(t-232)%24;}
+   if(t<64){y=-5.2f+(float)t*2.70f/32.f;frame=25+(2*t)%32;}
+   else if(t<100){y=.2f;frame=138+(t-64)*33/36;}
+   else if(t<112){y=.2f+(t-100)*1.1f/12.f;frame=25+(2*(t-100))%32;}
+   else if(t<156){y=1.3f;frame=172+(t-112)*39/44;}
+   else {y=1.3f;frame=1+(t-156)%24;}
    sf_hazard_pose(sc,0,y);sf_guardian_facing(sc,16384);kz_tame_put16(sc+178,frame);
    character_bone_frame_all();character_refresh_items_all();
    sf_eye[0]=13;sf_eye[1]=-9;sf_eye[2]=room_heightmap_height(roombuffer,0,0)+11;
