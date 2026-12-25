@@ -7,8 +7,8 @@ from sovereign_joint_polish import build
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(exist_ok=True,parents=True)
 src=sdf.open_source(root/'datafile.sdf');raw=src.read('JSOVJAG.DDD')
 paths={'before':src.path};report={}
-for k in ('A','B'):
- b,rep=build(raw,k=='B');(out/f'JSOVJAG-{k}.DDD').write_bytes(b);arc=out/f'{k}.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':b}),arc);paths[k]=arc
+for k in ('C','D'):
+ b,rep=build(raw,k=='D');(out/f'JSOVJAG-{k}.DDD').write_bytes(b);arc=out/f'{k}.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':b}),arc);paths[k]=arc
  report[k]=dict(rep,sha=hashlib.sha256(b).hexdigest())
 (out/'joint-report.json').write_text(json.dumps(report,indent=2))
 def setup(f):
