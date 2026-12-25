@@ -222,15 +222,6 @@ void render_fix_model_to_bone_length(unsigned char* data, unsigned short frame, 
     data+=(MAX_DDD_SHADOW_TEXTURE);
 
 
-    // Kenzorn opt-in fine cartoon contour profile for compact detailed assets.
-    // Exact reserved DDD marker: original models keep their unchanged line width.
-    // This prevents inflated backfaces showing through close overlapping surfaces.
-    #define KZ_DDD_FINE_CONTOUR_PROFILE 0xB5A5u
-    if(flags == KZ_DDD_FINE_CONTOUR_PROFILE)
-    {
-        cartoon_line_size *= 0.44f;
-    }
-
     // Go to the current base model
     frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame*BONE_FRAME_ENTRY_SIZE)));
     base_model = *(frame_data + 2);
@@ -2925,6 +2916,15 @@ void render_rdy(unsigned char* data, unsigned short frame, unsigned char mode, u
     }
 
 
+
+    // Kenzorn opt-in fine cartoon contour profile for compact detailed assets.
+    // Exact reserved DDD marker: original models keep their unchanged line width.
+    // This prevents inflated backfaces showing through close overlapping surfaces.
+    #define KZ_DDD_FINE_CONTOUR_PROFILE 0xB5A5u
+    if(flags == KZ_DDD_FINE_CONTOUR_PROFILE)
+    {
+        cartoon_line_size *= 0.44f;
+    }
 
     // Go to the current base model
     frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame*BONE_FRAME_ENTRY_SIZE)));
