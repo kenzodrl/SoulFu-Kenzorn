@@ -56,6 +56,10 @@ static int kz_forest_write(int id,int op,int who) {
         if(id!=3||room!=3||actor!=who||!kz_forest_is_actor(actor,"CJROOTBS")||
            kz_forest_actor_count("CJROOTBS",-1)!=1||main_character_data[actor][82]||
            kz_forest_quest.awakened!=1||!kz_forest_complete(&kz_forest_quest))return 0;
+        unsigned char *boss=main_character_data[actor];
+        unsigned short frame;memcpy(&frame,boss+178,2);
+        if(boss[207]!=9 || !((boss[65]==ACTION_KNOCK_OUT_BEGIN && frame==304)||
+           (boss[65]==ACTION_KNOCK_OUT && frame==305)))return 0;
         kz_forest_quest.awakened=2;
         return 1;
     }

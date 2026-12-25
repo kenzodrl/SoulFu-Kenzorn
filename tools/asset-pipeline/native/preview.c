@@ -713,6 +713,7 @@ static void sf_prop_shadow_stage(const char *path) {
 
 
 
+
 // Native forest quest evidence: four real SRFs in a PRIVATE disconnected
 // staging map. CDOOR.ChangeRoom's respawn path executes normal native
 // MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
@@ -894,6 +895,9 @@ static void sf_core_terminal_gate(int slot){
     // The awakening-only actor cannot die. Emulate the future combat
     // wrapper's verified terminal callback (not a claimed boss fight).
     boss[82]=0;
+    boss[65]=ACTION_KNOCK_OUT_BEGIN;kz_tame_put16(boss+178,215);boss[207]=9;
+    if(kz_forest_write(3,5,i))sf_fail("early collapse granted reward","jade core");
+    kz_tame_put16(boss+178,304);
     if(!kz_forest_write(3,5,i)||kz_forest_write(3,5,i)||!kz_forest_read(6,0))sf_fail("terminal callback gate failed or replay accepted","jade core");
     current_object_data=old;obj_destroy(boss);
     sf_tick(15);
