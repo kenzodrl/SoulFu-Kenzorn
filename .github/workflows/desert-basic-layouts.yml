@@ -1,4 +1,4 @@
-name: Desert 22 basic graybox layouts
+name: Desert native vertical face correction
 on:
   push:
     branches: ['preview/desert-basic-layouts']
@@ -19,18 +19,6 @@ jobs:
           python-version: '3.12'
       - working-directory: tools/asset-pipeline
         run: bash setup.sh engine
-      - uses: actions/download-artifact@v4
-        with:
-          name: desert-22-native-layouts
-          path: desert-base-frames
-          run-id: 51806747393
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: desert-22-native-vertical-layouts
-          path: desert-validated-vertical-frames
-          run-id: 51807946727
-          github-token: ${{ github.token }}
       - name: Stage private native jump and crate/vertical geometry fixture
         run: |
           python - <<'PY'
@@ -48,12 +36,12 @@ jobs:
           PY
       - name: Build native preview and pack 22 fixed SRF rooms
         run: python tools/asset-pipeline/native/build.py ../desert-graybox-native --renderer-only
-      - name: Capture native room top and perspective, validate paths
-        run: PYTHONPATH=tools/asset-pipeline python qa/desert/render-basic-layouts.py ../desert-graybox-native/source-tree desert-basic-results desert-base-frames desert-validated-vertical-frames
+      - name: Verify winding-only geometry, exact collision and native jump/crate
+        run: PYTHONPATH=tools/asset-pipeline python qa/desert/verify-vertical-faces.py ../desert-graybox-native/source-tree desert-basic-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desert-22-native-vertical-layouts
+          name: desert-native-vertical-corrected
           path: |
             desert-basic-results/*.png
             desert-basic-results/*.json

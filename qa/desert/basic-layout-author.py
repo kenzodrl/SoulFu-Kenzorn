@@ -151,10 +151,17 @@ def room(cfg):
                 ap=[tuple(np.array(A[0])+t*(np.array(A[1])-A[0])) for t in (t0,t1)]
                 bp=[tuple(np.array(B[0])+t*(np.array(B[1])-B[0])) for t in (t0,t1)]
                 # Face the lower walkable side; no doubled/coincident wall polygons.
-                low_a=sum(p[2] for p in ap)<sum(p[2] for p in bp)
                 vertical_edge=abs(ap[0][0]-ap[1][0])<1e-7
+                low_a=sum(p[2] for p in ap)<sum(p[2] for p in bp)
+                previous_reverse=(low_a==vertical_edge)
                 wall=[ap[0],ap[1],bp[1],bp[0]]
-                mesh.quad(10,wall[::-1] if low_a==vertical_edge else wall)
+                # Preserve the exact original face triangulation/UVs, reverse
+                # only the winding when the prior face pointed uphill.
+                if previous_reverse:wall=wall[::-1]
+                uv=[(0,0),(1,0),(1,1),(0,1)]
+                for ids in [(0,1,2),(0,2,3)]:
+                    ids=ids[::-1] if previous_reverse!=vertical_edge else ids
+                    mesh.tri(10,[wall[i] for i in ids],[uv[i] for i in ids])
         for (ix,iy),(V,f) in cells.items():
             if (ix+1,iy) in cells:
                 W,g=cells[ix+1,iy]

@@ -89,5 +89,11 @@ static void sf_desert_vertical(const char *params,const char *path){
    fprintf(f,"PASS CPLAYER walked native stairs without jump to raised platform %.3f\n",zmax);fflush(f);
    h=sf_desert_hero(hx,hy,10);
  }
+ // Visual fixture only: dress the native CPLAYER in stock armor/leggings,
+ // bright original dye, after physics measurements, not in the room data.
+ h[240]=0x21;h[241]=0xB5;h[247]=84;h[248]=104;
+ h[KZ_ITEM_HIGH+247-224]=0;h[KZ_ITEM_HIGH+248-224]=0;
+ fast_run_script(main_character_script_start[sf_hazard_index(h)],FAST_FUNCTION_MODELSETUP,h);
+ if(!model_slot_get_ptr(h+MODEL_CHEST_FILE))sf_fail("visual PLAYER chest model missing","vertical preview");
  character_bone_frame_all();fclose(f);
 }
