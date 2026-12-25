@@ -1,0 +1,496 @@
+{
+  "source_commit": "a3c3b9352ee7da4e738df59e6c833059dd17fcff",
+  "source_format": "native SRF BE uint32 exterior wall offset at 52, uint16 count, records (uint16 vertex,uint8 flags), door iff low nibble >=3",
+  "rooms": [
+    {
+      "stem": "DESERT00",
+      "kind": "common",
+      "git_blob": "d660cd5d7ef4112bf01def716058c8e9fbb5aa57",
+      "bytes": 29062,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        },
+        {
+          "wall": 27,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1,
+        27
+      ]
+    },
+    {
+      "stem": "DESERT01",
+      "kind": "common",
+      "git_blob": "dc53503bc1bab3d74f9a472dd309922da6ecc6d0",
+      "bytes": 33908,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        },
+        {
+          "wall": 16,
+          "flag": 5
+        },
+        {
+          "wall": 41,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1,
+        16,
+        41
+      ]
+    },
+    {
+      "stem": "DESERT02",
+      "kind": "common",
+      "git_blob": "421e9cb13672406c87f486d868dd73e2a6791667",
+      "bytes": 48197,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        },
+        {
+          "wall": 16,
+          "flag": 5
+        },
+        {
+          "wall": 33,
+          "flag": 5
+        },
+        {
+          "wall": 44,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1,
+        16,
+        33,
+        44
+      ]
+    },
+    {
+      "stem": "DESERT03",
+      "kind": "common",
+      "git_blob": "8617b94cfda9081c1b62972340e9576d8b861f78",
+      "bytes": 38842,
+      "doors": [
+        {
+          "wall": 2,
+          "flag": 5
+        },
+        {
+          "wall": 14,
+          "flag": 5
+        },
+        {
+          "wall": 26,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        2,
+        14,
+        26
+      ]
+    },
+    {
+      "stem": "DESERT04",
+      "kind": "common",
+      "git_blob": "acc44f0efd2bd7c1fed8d91e6a460ea9a034e7fe",
+      "bytes": 57357,
+      "doors": [
+        {
+          "wall": 6,
+          "flag": 5
+        },
+        {
+          "wall": 19,
+          "flag": 5
+        },
+        {
+          "wall": 30,
+          "flag": 5
+        },
+        {
+          "wall": 47,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        6,
+        19,
+        30,
+        47
+      ]
+    },
+    {
+      "stem": "DESERT05",
+      "kind": "common",
+      "git_blob": "99ae70a24275a6c18af69178962bebb33d0386eb",
+      "bytes": 39868,
+      "doors": [
+        {
+          "wall": 2,
+          "flag": 5
+        },
+        {
+          "wall": 15,
+          "flag": 5
+        },
+        {
+          "wall": 24,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        2,
+        15,
+        24
+      ]
+    },
+    {
+      "stem": "DESERT06",
+      "kind": "common",
+      "git_blob": "673b1f18e683311a154737cfba032b221d4a3ab0",
+      "bytes": 14617,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1
+      ]
+    },
+    {
+      "stem": "DESERT07",
+      "kind": "common",
+      "git_blob": "b4ef944ec398220522b772f6586e4a68247af2ca",
+      "bytes": 63196,
+      "doors": [
+        {
+          "wall": 7,
+          "flag": 5
+        },
+        {
+          "wall": 21,
+          "flag": 5
+        },
+        {
+          "wall": 33,
+          "flag": 5
+        },
+        {
+          "wall": 53,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        7,
+        21,
+        33,
+        53
+      ]
+    },
+    {
+      "stem": "DESERT08",
+      "kind": "common",
+      "git_blob": "993ad2200f6b8da6e5ea5fa49c5698b05b33a8f5",
+      "bytes": 45322,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1
+      ]
+    },
+    {
+      "stem": "DESERT09",
+      "kind": "common",
+      "git_blob": "6b9dae1ab54e472bea1f221e4217c00ce229062b",
+      "bytes": 29805,
+      "doors": [
+        {
+          "wall": 22,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        22
+      ]
+    },
+    {
+      "stem": "DESERT10",
+      "kind": "common",
+      "git_blob": "a088b43e4dcfc17aa85bd1cc5d0be1e3a4fea664",
+      "bytes": 17670,
+      "doors": [
+        {
+          "wall": 28,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        28
+      ]
+    },
+    {
+      "stem": "DESERT11",
+      "kind": "common",
+      "git_blob": "f775b60d585b032f3fa0610531f596837c3930ca",
+      "bytes": 42386,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        },
+        {
+          "wall": 14,
+          "flag": 5
+        },
+        {
+          "wall": 25,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1,
+        14,
+        25
+      ]
+    },
+    {
+      "stem": "DESERT12",
+      "kind": "common",
+      "git_blob": "57e0dfbc1780e744374750a7e8caadec86908b61",
+      "bytes": 63441,
+      "doors": [
+        {
+          "wall": 7,
+          "flag": 5
+        },
+        {
+          "wall": 25,
+          "flag": 5
+        },
+        {
+          "wall": 39,
+          "flag": 5
+        },
+        {
+          "wall": 53,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        7,
+        25,
+        39,
+        53
+      ]
+    },
+    {
+      "stem": "DESERT13",
+      "kind": "common",
+      "git_blob": "e5778b13aafc89879e65b18a9dabf2b8945c0c4c",
+      "bytes": 32042,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        },
+        {
+          "wall": 26,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1,
+        26
+      ]
+    },
+    {
+      "stem": "DESERT14",
+      "kind": "common",
+      "git_blob": "c24dbe5c1c4a088d91511fb3ad6b29ae6c7b583c",
+      "bytes": 50457,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        },
+        {
+          "wall": 13,
+          "flag": 5
+        },
+        {
+          "wall": 28,
+          "flag": 5
+        },
+        {
+          "wall": 47,
+          "flag": 5
+        },
+        {
+          "wall": 61,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1,
+        13,
+        28,
+        47,
+        61
+      ]
+    },
+    {
+      "stem": "DESERT15",
+      "kind": "common",
+      "git_blob": "55b4445336f082ed29dd8e5770dc2ab1e91da99b",
+      "bytes": 583607,
+      "doors": [
+        {
+          "wall": 7,
+          "flag": 5
+        },
+        {
+          "wall": 35,
+          "flag": 5
+        },
+        {
+          "wall": 44,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        7,
+        35,
+        44
+      ]
+    },
+    {
+      "stem": "DESERT16",
+      "kind": "common",
+      "git_blob": "ca7bcfa14a0532e1edd88a131113f4e7d2705463",
+      "bytes": 18799,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        },
+        {
+          "wall": 11,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1,
+        11
+      ]
+    },
+    {
+      "stem": "DESBOSS0",
+      "kind": "boss",
+      "git_blob": "cd95a5d74230116045f2348b904a9f343b7e61e7",
+      "bytes": 132913,
+      "doors": [
+        {
+          "wall": 6,
+          "flag": 5
+        },
+        {
+          "wall": 36,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        6,
+        36
+      ]
+    },
+    {
+      "stem": "DESBOSS1",
+      "kind": "boss",
+      "git_blob": "0cdb1edd0ae878397b0637ea350eabd1d7fed7d2",
+      "bytes": 60880,
+      "doors": [
+        {
+          "wall": 2,
+          "flag": 5
+        },
+        {
+          "wall": 34,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        2,
+        34
+      ]
+    },
+    {
+      "stem": "DESTOWN0",
+      "kind": "town",
+      "git_blob": "46bab8e7c1f330e3a65c85f43dfeb9cc20e5aa0e",
+      "bytes": 65296,
+      "doors": [
+        {
+          "wall": 3,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        3
+      ]
+    },
+    {
+      "stem": "DESSHRN0",
+      "kind": "shrine",
+      "git_blob": "76ba2d197bd57c111063d2b3b441562f1ed94fb0",
+      "bytes": 14593,
+      "doors": [
+        {
+          "wall": 1,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        1
+      ]
+    },
+    {
+      "stem": "DESEXIT0",
+      "kind": "transition",
+      "git_blob": "77a1ed23ecf8ca6c016e599125017dbce654895e",
+      "bytes": 29629,
+      "doors": [
+        {
+          "wall": 2,
+          "flag": 5
+        },
+        {
+          "wall": 24,
+          "flag": 5
+        }
+      ],
+      "manifest_doors": [
+        2,
+        24
+      ]
+    }
+  ]
+}

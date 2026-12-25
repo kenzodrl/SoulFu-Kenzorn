@@ -1,0 +1,51 @@
+name: Native full-world map topology diversity audit
+on:
+  push:
+    branches: ['qa/native-map-diversity-audit']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Stage private graph reader (no legacy music playback)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('source/sound.c');s=p.read_text()
+          anchor='    if(filedata && mode && master_music_volume > 2)'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'    if(filedata&&mode)return; /* QA never plays legacy MUS */\n'+anchor,1)
+          p.write_text(s)
+          p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text()
+          anchor='static void sf_preview(void) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,Path('qa/map-diversity/native-fixture.h').read_text()+'\n'+anchor,1)
+          anchor='        } else if(sscanf(line,"campaignroute %d %1023s",&a,word[0])==2) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'        } else if(sscanf(line,"mapdiversity %d %d %1023s",&a,&b,word[0])==3) {\n                    sf_mapdiversity(a,b,word[0]);\n'+anchor,1)
+          p.write_text(s)
+          PY
+      - name: Assert no production changes
+        run: |
+          test -z "$(git diff --name-only 89ad8e78f244bdd7c90a195998af03b63bec7f02 HEAD -- source datadir)"
+      - name: Native build
+        run: python tools/asset-pipeline/native/build.py ../map-audit-build --renderer-only
+      - name: Generate 128 complete worlds and measure desert abstract prototype
+        run: PYTHONPATH=tools/asset-pipeline python qa/map-diversity/analyze.py ../map-audit-build/source-tree map-diversity-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-map-diversity-audit
+          path: map-diversity-results/
+          retention-days: 30
