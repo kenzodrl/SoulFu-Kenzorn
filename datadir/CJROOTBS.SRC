@@ -1,0 +1,184 @@
+// Guardian of the Roots: native approved 456-frame rig; quest state from authenticated gateway.
+int ModelSetup()
+  int self
+  self=FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JROOTBOS.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JROOTCOL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:JROOTCOL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2,"FILE:JROOTCOL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3,"FILE:JROOTCOL.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,"Guardian of the Roots",256)
+  STANDARD.NameAppendHits()
+
+int Activate(int self)
+  self.team=TEAM_MONSTER
+  self.flags=CHAR_GRAVITY_ON|CHAR_NO_BACKSTAB|CHAR_FINISH_ACTION
+  self.boxsize=3.1
+  self.height=11
+  self.intimer=0
+  self.nctimer=0
+  self.charge=0
+  self.aitimer=5
+  self.rltimer=40
+  self.vspin=420
+  return TRUE
+
+int Collapse(int self)
+  // Never grant quest rewards at first HP=0. Terminal frame 304 is the only normal trigger.
+  if(self.charge>=9)
+    return TRUE
+  self.charge=9
+  CJROOTAI.Stop(self)
+  self.action=ACTION_KNOCK_OUT_BEGIN
+  self.daction=ACTION_KNOCK_OUT
+  self.flags=CHAR_NO_COLLISION|CHAR_NO_BACKSTAB|CHAR_NO_STUCK_PARTS|CHAR_FINISH_ACTION
+  self.intimer=65535
+  self.nctimer=65535
+  self.aitimer=65535
+  self.vspin=0
+  self.team=TEAM_NEUTRAL
+  return TRUE
+
+int Complete(int self)
+  if(self.charge != 9 || self.hits)
+    return FALSE
+  if(SystemSet(SYS_FORESTCORE,3,5,FindIndex(self)))
+    self.charge=10
+    STANDARD.GiveExperience()
+    self.expgive=0
+    self.sflags=self.sflags|SCRIPT_BOSS_DEFEAT
+    LocalMessage("Sanctuary","The Guardian of the Roots has fallen.")
+    return TRUE
+  return FALSE
+
+int FrameEvent()
+  int self
+  self=FindSelf()
+  if((self.event&2) && self.action==ACTION_EXTRA && self.charge==8)
+    Activate(self)
+    return TRUE
+  if((self.event&4) && self.action==ACTION_KNOCK_OUT_BEGIN && self.charge==9)
+    Complete(self)
+    return TRUE
+  if((self.event&8) && self.team==TEAM_MONSTER && self.hits)
+    if(self.action==ACTION_BASH_LEFT && self.charge==1)
+      CJROOTAI.Strike(1)
+    if(self.action==ACTION_BASH_RIGHT && self.charge==2)
+      CJROOTAI.Strike(2)
+    if(self.action==ACTION_SLASH_RIGHT && self.charge==3)
+      CJROOTAI.Strike(3)
+  return TRUE
+
+int Event()
+  int self
+  self=FindSelf()
+  if(self.event==EVENT_FELL_IN_PIT)
+    // A fall never grants a free kill. Return to the supported central court.
+    self.x=0.0
+    self.y=0.0
+    self.z=RoomHeightXY(0.0,0.0)
+    self.vz=0.0
+    CJROOTAI.Stop(self)
+    return TRUE
+  if(self.event==EVENT_DAMAGED)
+    if(self.charge==8)
+      self.hits=self.hitsmax
+      return TRUE
+    if(self.charge>=9)
+      self.hits=0
+      return TRUE
+    self.lasthit=SystemGet(SYS_GLOBALATTACKER,0,0)
+    if(!self.hits)
+      Collapse(self)
+      return TRUE
+    // The stone body resists ordinary stun/knock-out. Only a hit before contact
+    // interrupts an armed attack; cooldown survives the interruption.
+    if(self.charge>=1 && self.charge<=3 && !self.setimer)
+      // Short stone composure window: co-op cannot cancel every windup.
+      self.setimer=220
+      self.charge=0
+      self.action=ACTION_STUN_BEGIN
+      self.daction=ACTION_STAND
+      CJROOTAI.Stop(self)
+      self.intimer=16
+    return TRUE
+  return TRUE
+
+int AIScript()
+  CJROOTAI.Hunt()
+  return TRUE
+
+int ButtonEvent()
+  ButtonHandled()
+  return TRUE
+
+int Refresh()
+  int self
+  self=FindSelf()
+  self.timer=1
+  if(!SystemGet(SYS_FORESTCORE,5,0) || !SystemGet(SYS_FORESTCORE,3,0))
+    GoPoof(POOF_SELF)
+    return TRUE
+  if(self.charge==9)
+    // Retry only AFTER the actual terminal disassembly, should auth be delayed.
+    if(self.action==ACTION_KNOCK_OUT && self.frame==305)
+      Complete(self)
+    return TRUE
+  if(self.charge>=10)
+    return TRUE
+  if(self.charge==8)
+    if(self.action==ACTION_STAND)
+      Activate(self)
+    return TRUE
+  if(!self.hits)
+    Collapse(self)
+    return TRUE
+  if(self.action==ACTION_WALK && !CJROOTAI.RouteSafe(self,self.gotox,self.gotoy))
+    CJROOTAI.Stop(self)
+    self.daction=ACTION_STAND
+  return TRUE
+
+int Spawn()
+  int self,n
+  self=FindSelf()
+  self.team=TEAM_NEUTRAL
+  self.flags=CHAR_NO_COLLISION|CHAR_NO_BACKSTAB|CHAR_NO_STUCK_PARTS|CHAR_FINISH_ACTION
+  self.sflags=SCRIPT_NO_POISON|SCRIPT_NO_PETRIFY|SCRIPT_NO_KNOCK_OUT
+  self.oflags=OTHER_FLAG_NO_MORPH|OTHER_FLAG_NO_HEARTS
+  self.height=11
+  self.boxsize=0.1
+  n=NumLocalPlayer()
+  if(n<1)
+    n=1
+  self.hitsmax=38+(n-1)*12
+  self.hits=self.hitsmax
+  self.str=16
+  self.dex=6
+  self.int=8
+  self.defedge=1
+  self.defbash=0
+  self.defacid=1
+  self.expgive=110
+  self.intimer=65535
+  self.nctimer=65535
+  self.aitimer=65535
+  self.timer=1
+  self.action=ACTION_STAND
+  self.daction=ACTION_STAND
+  self.z=RoomHeightXY(self.x,self.y)
+  self.gotox=self.x
+  self.gotoy=self.y
+  self.vspin=0
+  self.charge=8
+  self.eqcol23=0
+  if(!SystemGet(SYS_FORESTCORE,3,0))
+    self.action=ACTION_EXTRA
+  else
+    Activate(self)
+  ModelSetup()
+  self.frame=SystemGet(SYS_MODELACTIONSTART,NULL,self.action)
+  return TRUE

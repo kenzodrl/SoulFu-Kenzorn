@@ -484,7 +484,7 @@ void character_shadow_draw_all()
     {
         if(main_character_on[i] && (!volumetric_shadows_on ||
            (main_character_data[i][204]==8 && main_character_data[i][218]==3)) &&
-           !(main_character_data[i][79]==0 && (!strncmp((const char*)main_character_script_name[i],"CELTRAP",8) || !strncmp((const char*)main_character_script_name[i],"CJAGGAT",8) || !strncmp((const char*)main_character_script_name[i],"CELCHEST",8))))
+           !(main_character_data[i][79]==0 && (!strncmp((const char*)main_character_script_name[i],"CELTRAP",8) || !strncmp((const char*)main_character_script_name[i],"CJALTAR",8) || !strncmp((const char*)main_character_script_name[i],"CJAGGAT",8) || !strncmp((const char*)main_character_script_name[i],"CELCHEST",8))))
         {
             character_data = main_character_data[i];
             model_data = character_data+256;
@@ -542,7 +542,7 @@ void character_draw_all_prime()
             character_data = main_character_data[i];
             // Invisible thematic hazards never submit geometry (including the
             // cartoon outline and picking data) until their script reveals them.
-            if(character_data[79]==0 && (!strncmp((const char*)main_character_script_name[i],"CELTRAP",8) || !strncmp((const char*)main_character_script_name[i],"CJAGGAT",8) || !strncmp((const char*)main_character_script_name[i],"CELCHEST",8)))
+            if(character_data[79]==0 && (!strncmp((const char*)main_character_script_name[i],"CELTRAP",8) || !strncmp((const char*)main_character_script_name[i],"CJALTAR",8) || !strncmp((const char*)main_character_script_name[i],"CJAGGAT",8) || !strncmp((const char*)main_character_script_name[i],"CELCHEST",8)))
                 continue;
             character_draw_on_pass[i] = (CHAR_FLAGS & CHAR_FUZZY_ON) ? 1 : 0;
             character_draw_on_pass[i] = (character_data[79] < 255) ? 2 : character_draw_on_pass[i];

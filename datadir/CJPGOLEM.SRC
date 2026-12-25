@@ -1,55 +1,256 @@
-// Native visual placement marker ONLY. No combat, loot, XP, collision,
-// quest flag or campaign integration. Replace with real approved actor at integration.
+// Only the three authored forest sentinels use this hostile actor.
+// Jade core progress is authoritative in the native campaign quest state.
+#define CORE_PUNCH_RANGE 4.65
+#define CORE_PUNCH_COOLDOWN 100
+#define CORE_PUNCH_DAMAGE 5
+
 int ModelSetup()
   int self
   self = FindSelf()
-  ModelAssign(self+MODEL_BASE_FILE, "FILE:JGGOLEM.RDY")
-  ModelAssign(self+MODEL_BASE_TEX0, "FILE:JGGOLEMT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX1, "FILE:JGGOLEMT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX2, "FILE:JGGOLEMT.RGB")
-  ModelAssign(self+MODEL_BASE_TEX3, "FILE:JGGOLEMT.RGB")
-  ModelAssign(self+MODEL_BASE_COLOR, WHITE)
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JGGOLEM.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JGGOLEMT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:JGGOLEMT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2,"FILE:JGGOLEMT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3,"FILE:JGGOLEMT.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
 
-int Spawn()
-  int self
+int GetName()
+  int self,id
   self = FindSelf()
-  self.team = TEAM_NEUTRAL
-  self.z = RoomHeightXY(self.x,self.y)
+  id = self.eqcol01>>6
+  StringClear(NAME_STRING)
+  if(id == 0)
+    StringAppend(NAME_STRING,"Terrace Guardian",256)
+  if(id == 1)
+    StringAppend(NAME_STRING,"Temple Guardian",256)
+  if(id == 2)
+    StringAppend(NAME_STRING,"Forgotten Guardian",256)
+  STANDARD.NameAppendHits()
+
+int DropCore(int self)
+  int i,q,id,room,child
+  float x,y,z,ax,ay,angle,ox,oy,oz
+  id = self.eqcol01>>6
+  if(SystemGet(SYS_FORESTCORE,id,0) != 1)
+    return FALSE
+  i = 0
+  while(i < MAX_CHARACTER)
+    q = FindByIndex(i)
+    if(q)
+      if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) == "FILE:CJCORE.RUN")
+        if((q.eqcol01>>6) == id)
+          return TRUE
+    i++
+  x = self.x
+  y = self.y
+  z = RoomHeightXY(x,y)
+  // A living-sized stone body must not cover its unique drop. Try the
+  // front, then side, then back on dry supported terrain. If every
+  // approach is blocked, use the original guaranteed guardian anchor.
+  ox = x+self.frontx*3.25
+  oy = y+self.fronty*3.25
+  oz = RoomHeightXY(ox,oy)
+  if(oz >= RoomWaterLevel() && oz < z+0.7 && oz > z-0.8)
+    x = ox
+    y = oy
+    z = oz
+  else
+    ox = x+self.sidex*3.25
+    oy = y+self.sidey*3.25
+    oz = RoomHeightXY(ox,oy)
+    if(oz >= RoomWaterLevel() && oz < z+0.7 && oz > z-0.8)
+      x = ox
+      y = oy
+      z = oz
+    else
+      ox = x-self.frontx*3.25
+      oy = y-self.fronty*3.25
+      oz = RoomHeightXY(ox,oy)
+      if(oz >= RoomWaterLevel() && oz < z+0.7 && oz > z-0.8)
+        x = ox
+        y = oy
+        z = oz
+  // A pit/water defeat cannot strand the sole required quest item.
+  // Restore at its original, guaranteed dry guardian marker instead.
+  if(self.event == EVENT_FELL_IN_PIT || self.z < z-1.5 || z < RoomWaterLevel() || ((x-self.x)*(x-self.x)+(y-self.y)*(y-self.y)) < 6.25)
+    ax = -8.75
+    ay = -3.75
+    if(id == 1)
+      ax = 10.0
+      ay = 2.5
+    if(id == 2)
+      ax = -7.5
+      ay = -11.25
+    room = SystemGet(SYS_MAPROOM,0,MAP_ROOM_CURRENT)
+    angle = SystemGet(SYS_MAPROOM,room,MAP_ROOM_ROTATION)*360.0/65536.0
+    x = ax*sin(angle+90.0)-ay*sin(angle)
+    y = ax*sin(angle)+ay*sin(angle+90.0)
+    z = RoomHeightXY(x,y)
+  SetSpawnTeam(TEAM_NEUTRAL)
+  SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_SUBTYPE,id<<6)
+  child = Spawn(CHARACTER,x,y,z+0.18,"FILE:CJCORE.RUN")
+  return child != 0
+
+int StartPunch(int self)
+  if(!self.hits || self.setimer || self.pttimer || !(self.flags&CHAR_ON_GROUND))
+    return FALSE
+  if(self.action != ACTION_STAND && self.action != ACTION_WALK)
+    return FALSE
   self.gotox = self.x
   self.gotoy = self.y
   self.vx = 0.0
   self.vy = 0.0
-  self.vz = 0.0
-  self.height = 7.41
-  self.boxsize = 0.1
-  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
-  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
-  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
-  self.hitsmax = 1
-  self.hits = self.hitsmax
-  self.intimer = 65535
-  self.nctimer = 65535
-  self.aitimer = 65535
-  self.action = ACTION_STAND
+  self.eqcol23 = 1
+  self.setimer = CORE_PUNCH_COOLDOWN
+  self.action = ACTION_BASH_RIGHT
   self.daction = ACTION_STAND
-  self.frame = 1
-  self.vspin = 0
-  self.timer = 65535
-  self.evtimer = 65535
-  self.alpha = 255
-  ModelSetup()
-
-int AIScript()
-  int self
-  self = FindSelf()
-  self.aitimer = 65535
   return TRUE
 
-int Refresh()
+int FrameEvent()
+  int self
+  self = FindSelf()
+  if((self.event&8) && self.action == ACTION_BASH_RIGHT && self.eqcol23 == 1 && self.hits)
+    self.eqcol23 = 0
+    // Exact approved DDD contact frame 17 (absolute 148), stone fist
+    // centered near local x=-1.8,y=3.3,z=3.7. Native attack collision
+    // provides blocking, armor, friendly zero and real impact feedback.
+    PATTACK.Effect(self.x+self.frontx*3.3-self.sidex*1.8,self.y+self.fronty*3.3-self.sidey*1.8,self.z+3.4,self.frontx*0.03,self.fronty*0.03,0.0,DAMAGE_BASH,CORE_PUNCH_DAMAGE,0,2.75,0.0,3,0)
   return TRUE
 
 int Event()
-  int self
+  int self,id
   self = FindSelf()
-  self.hits = self.hitsmax
+  id = self.eqcol01>>6
+  if((self.event == EVENT_DAMAGED && self.hits == 0) || self.event == EVENT_FELL_IN_PIT)
+    self.hits = 0
+    if(SystemSet(SYS_FORESTCORE,id,1,FindIndex(self)))
+      MapObjectDefeated()
+      DropCore(self)
+      self.eqcol23 = 0
+      self.action = ACTION_KNOCK_OUT_BEGIN
+      self.daction = ACTION_KNOCK_OUT
+      self.flags = self.flags | CHAR_NO_COLLISION | CHAR_NO_STUCK_PARTS
+      self.gotox = self.x
+      self.gotoy = self.y
+      self.vx = 0.0
+      self.vy = 0.0
+      self.aitimer = 65535
+      self.intimer = 65535
+      self.evtimer = 44
+      self.timer = 4
+    if(self.event == EVENT_FELL_IN_PIT)
+      GoPoof(POOF_SELF)
+    return TRUE
+  if(!self.hits)
+    if(self.event == EVENT_TIMER)
+      GoPoof(POOF_SELF)
+    return TRUE
+  STANDARD.Event()
+  if(self.action != ACTION_BASH_RIGHT || self.daction == ACTION_STUN || self.daction == ACTION_KNOCK_OUT)
+    self.eqcol23 = 0
+  return TRUE
+
+int Refresh()
+  int self,id
+  float dx,dy,dist,step
+  self = FindSelf()
+  id = self.eqcol01>>6
+  self.timer = 1
+  if(!self.hits)
+    self.timer = 4
+    if(SystemGet(SYS_FORESTCORE,id,0) == 1)
+      DropCore(self)
+    return TRUE
+  if(self.action != ACTION_BASH_RIGHT)
+    self.eqcol23 = 0
+  // The approved pose data intentionally has zero root displacement.
+  // Drive its 36-frame gait with slow native collision-resolved velocity,
+  // preserving all original pose bytes and stopping when the strike starts.
+  if(self.action == ACTION_WALK && self.daction == ACTION_WALK && (self.flags&CHAR_ON_GROUND) && !self.pttimer)
+    dx = self.gotox-self.x
+    dy = self.gotoy-self.y
+    dist = sqrt(dx*dx+dy*dy)
+    if(dist > 1.0 && (dx*self.frontx+dy*self.fronty) > dist*0.75)
+      step = RoomHeightXY(self.x+self.frontx*0.65,self.y+self.fronty*0.65)
+      if(step < self.z+0.70 && step > self.z-0.8 && step >= RoomWaterLevel())
+        self.vx = self.frontx*0.085
+        self.vy = self.fronty*0.085
+        return TRUE
+    self.vx = 0.0
+    self.vy = 0.0
+  return TRUE
+
+int AIScript()
+  int self,target
+  float dx,dy,dot,d
+  self = FindSelf()
+  self.aitimer = 10
+  if(!self.hits || self.pttimer || self.daction == ACTION_STUN || self.daction == ACTION_KNOCK_OUT)
+    return FALSE
+  if(self.action == ACTION_BASH_RIGHT)
+    self.gotox = self.x
+    self.gotoy = self.y
+    return TRUE
+  self.target = AcquireTarget(ACQUIRE_SEE_BEHIND | ACQUIRE_SEE_ENEMY | ACQUIRE_STANDING_ONLY,NULL,45.0)
+  target = FindTarget()
+  // SSC logical operators evaluate both operands; never dereference an absent target.
+  if(!target)
+    self.gotox = self.x
+    self.gotoy = self.y
+    return FALSE
+  if(target.hits && target.team != self.team && target.team != TEAM_NEUTRAL)
+    dx = target.x-self.x
+    dy = target.y-self.y
+    d = sqrt(dx*dx+dy*dy)
+    dot = dx*self.frontx+dy*self.fronty
+    if(d <= CORE_PUNCH_RANGE && d > 1.0 && dot > d*0.87 && target.z < self.z+2.5 && target.z > self.z-1.2)
+      self.gotox = self.x
+      self.gotoy = self.y
+      StartPunch(self)
+      return TRUE
+    self.gotox = target.x
+    self.gotoy = target.y
+    if(!FindPath())
+      self.gotox = self.x
+      self.gotoy = self.y
+    return TRUE
+  self.gotox = self.x
+  self.gotoy = self.y
+  return FALSE
+
+int ButtonEvent()
+  STANDARD.RestrictedButtonEvent()
+  ButtonHandled()
+  return FALSE
+
+int Spawn()
+  int self,id
+  self = FindSelf()
+  id = SystemGet(SYS_FORESTCORE,4,0)
+  self.eqcol01 = id<<6
+  self.team = TEAM_MONSTER
+  self.z = RoomHeightXY(self.x,self.y)
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.boxsize = 2.25
+  self.height = 7
+  self.flags = CHAR_GRAVITY_ON | CHAR_FINISH_ACTION | CHAR_NO_BACKSTAB
+  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY | SCRIPT_NO_KNOCK_OUT
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.hitsmax = 20
+  self.hits = 20
+  self.str = 12
+  self.dex = 6
+  self.int = 3
+  self.defedge = 1
+  self.defbash = 0
+  self.defacid = 1
+  self.vspin = 650
+  self.timer = 1
+  self.aitimer = 10
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.frame = 1
+  self.eqcol23 = 0
+  ModelSetup()
   return TRUE

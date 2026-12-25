@@ -1,4 +1,5 @@
 // Private Kenzorn slots. Windows x64, little endian. No native pointers on disk.
+// KZS3 adds an explicit four-byte forest quest after the KZS2 camera.
 // KZS2 adds the high byte of each item slot (actor bytes 224..248). KZS1 files
 // from v0.36.0 and earlier still load: their item IDs all fit in one byte.
 // Included once by runsrc.c and independently by test_store.c.
@@ -10,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
+#include "forestquest.h"
 #ifdef _WIN32
 #include <io.h>
 #include <fcntl.h>
@@ -31,8 +33,19 @@ typedef struct {
     KzByte players[4][2];
     KzActor actor[128];
     KzParticle particle[4096];
-    KzByte camera[2], checksum[4];
+    KzByte camera[2];
+    KzForestQuest forest;
+    KzByte checksum[4];
 } KzGame;
+
+typedef struct {
+    KzByte magic[4], count, room;
+    KzRoom map[255];
+    KzByte players[4][2];
+    KzActor actor[128];
+    KzParticle particle[4096];
+    KzByte camera[2], checksum[4];
+} KzGame2;
 
 typedef struct {
     KzByte magic[4], count, room;
@@ -43,7 +56,8 @@ typedef struct {
     KzByte camera[2], checksum[4];
 } KzGame1;
 // Byte arrays only, so neither layout has padding.
-_Static_assert(sizeof(KzGame1)==508008 && sizeof(KzGame)==508008+128*KZ_ITEM_SLOTS,"save layouts are frozen");
+_Static_assert(sizeof(KzGame1)==508008 && sizeof(KzGame2)==511208 && sizeof(KzGame)==511212 && sizeof(KzForestQuest)==4,"save layouts are frozen");
+_Static_assert(offsetof(KzGame,forest)==offsetof(KzGame2,checksum),"KZS2 prefix unchanged");
 
 static uint16_t kz_word(const KzByte *p) { return p[0] | ((uint16_t)p[1]<<8); }
 
@@ -65,7 +79,7 @@ static uint32_t kz_crc(const void *data,size_t size) {
 static uint32_t kz_checksum(const KzGame *g) { return kz_crc(g,offsetof(KzGame,checksum)); }
 
 static void kz_seal(KzGame *g) {
-    memcpy(g->magic,"KZS2",4);
+    memcpy(g->magic,"KZS3",4);
     uint32_t crc=kz_checksum(g);
     memcpy(g->checksum,&crc,4);
 }
@@ -73,7 +87,16 @@ static void kz_seal(KzGame *g) {
 static int kz_valid(const KzGame *g) {
     uint32_t crc;
     memcpy(&crc,g->checksum,4);
-    if (memcmp(g->magic,"KZS2",4) || g->room>=g->count || crc!=kz_checksum(g)) return 0;
+    if (memcmp(g->magic,"KZS3",4) || g->room>=g->count || crc!=kz_checksum(g) || !kz_forest_valid(&g->forest)) return 0;
+    // An active quest belongs only to a campaign with the four unique
+    // authored rooms. Older/nonforest saves always migrate to zero stages.
+    if(g->forest.stage[0]||g->forest.stage[1]||g->forest.stage[2]||g->forest.awakened){
+        static const char *names[4]={"JUNGLE01","JUNGLE03","JUNGLE10","JUNGBOS1"};
+        for(int k=0;k<4;k++){
+            int found=0;for(int n=0;n<g->count;n++)if(!memcmp(g->map[n].name,names[k],8))found++;
+            if(found!=1)return 0;
+        }
+    }
     for (int n=0;n<g->count;n++) {
         if (!g->map[n].name[0]) return 0;
         for (int d=0;d<5;d++) {
@@ -124,6 +147,17 @@ static int kz_upgrade(KzGame *g,const KzGame1 *old) {
     return 1;
 }
 
+// Import a KZS2 file only after verifying its original CRC. Its complete
+// prefix (map, players, actors, particles, camera) is kept byte-identical.
+static int kz_upgrade2(KzGame *g,const KzGame2 *old) {
+    uint32_t crc;memcpy(&crc,old->checksum,4);
+    if(memcmp(old->magic,"KZS2",4)||crc!=kz_crc(old,offsetof(KzGame2,checksum)))return 0;
+    memset(g,0,sizeof *g);
+    memcpy(g,old,offsetof(KzGame2,checksum));
+    kz_seal(g);
+    return 1;
+}
+
 static int kz_version(const char *path) {
     KzByte magic[4];
     FILE *f=fopen(path,"rb");
@@ -147,6 +181,12 @@ static int kz_read(const char *path,KzGame *g,KzCheck resources) {
         int ok=kz_upgrade(g,old);
         free(old);
         if (!ok) return KZ_DAMAGED;
+    } else if(!more && size==sizeof(KzGame2)) {
+        KzGame2 *old=malloc(sizeof *old);
+        if(!old)return KZ_ERROR;
+        memcpy(old,g,sizeof *old);
+        int ok=kz_upgrade2(g,old);free(old);
+        if(!ok)return KZ_DAMAGED;
     } else if (more || size!=sizeof *g) return KZ_DAMAGED;
     if (!kz_valid(g) || (resources && !resources(g))) return KZ_DAMAGED;
     return KZ_VALID;
@@ -204,21 +244,22 @@ static int kz_replace(const char *path,const KzGame *g) {
     return ok;
 }
 
-// Before the first v2 write, keep the v1 file byte for byte as <slot>.v1, so
-// v0.36.0 can still open it. An existing copy is never replaced.
-static int kz_keep_v1(const char *path) {
+// Before migrating a legacy slot, preserve its original bytes in .v1/.v2.
+// Reading never writes. An existing recovery copy is never replaced.
+static int kz_keep_legacy(const char *path,int version) {
     char keep[1100],tmp[1120];
     if (strlen(path)+4>sizeof keep) return 0;
-    snprintf(keep,sizeof keep,"%s.v1",path);
+    snprintf(keep,sizeof keep,"%s.v%d",path,version);
     FILE *f=fopen(keep,"rb");
     if (f) return fclose(f)==0;
     if (errno!=ENOENT || !(f=fopen(path,"rb"))) return 0;
-    KzGame1 *old=malloc(sizeof *old);
-    int ok=old && fread(old,1,sizeof *old,f)==sizeof *old;
+    size_t size=version==1?sizeof(KzGame1):sizeof(KzGame2);
+    KzByte *old=malloc(size);
+    int ok=old && fread(old,1,size,f)==size && fgetc(f)==EOF;
     fclose(f);
     snprintf(tmp,sizeof tmp,"%s.tmp",keep);
     f=ok ? fopen(tmp,"wb") : NULL;
-    ok=f && fwrite(old,1,sizeof *old,f)==sizeof *old;
+    ok=f && fwrite(old,1,size,f)==size;
     if (f && fclose(f)) ok=0;
     free(old);
     if (ok) ok=rename(tmp,keep)==0;
@@ -235,7 +276,8 @@ static int kz_store(const char *path,const KzGame *g,KzCheck resources) {
     if (!old) return 0;
     int state=kz_read(path,old,resources);
     // Never rotate a truncated or otherwise invalid file over a usable backup.
-    int ok=state!=KZ_ERROR && (state!=KZ_VALID || kz_version(path)!=1 || kz_keep_v1(path)) &&
+    int version=kz_version(path);
+    int ok=state!=KZ_ERROR && (state!=KZ_VALID || (version!=1 && version!=2) || kz_keep_legacy(path,version)) &&
            (state!=KZ_VALID || kz_replace(bak,old));
     free(old);
     return ok && kz_replace(path,g);

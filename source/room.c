@@ -1862,6 +1862,58 @@ void room_set_texture_data(unsigned char* texture_data, unsigned char texture, u
 }
 
 //-----------------------------------------------------------------------------------------------
+// Dedicated forest quest state, separate from native randomized object
+// records (which are recalculated on room departure). It is saved by KZS3.
+#include "forestquest.h"
+static KzForestQuest kz_forest_quest;
+static int kz_forest_kind(unsigned char *srf_file) {
+    if(!srf_file)return -1;
+    unsigned short i=sdf_find_index_by_data(srf_file);
+    if(i==65535)return -1;
+    char name[16];unsigned char type;
+    sdf_get_filename(i,name,&type);
+    if(!strcmp(name,"JUNGLE01"))return 0;
+    if(!strcmp(name,"JUNGLE03"))return 1;
+    if(!strcmp(name,"JUNGLE10"))return 2;
+    if(!strcmp(name,"JUNGBOS1"))return 3;
+    return -1;
+}
+static int kz_forest_actor_count(const char *name,int id) {
+    int n=0;
+    for(int i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&!strncmp((const char*)main_character_script_name[i],name,8)){
+        if(id<0||(main_character_data[i][240]>>6)==id)n++;
+    }
+    return n;
+}
+static unsigned char *kz_forest_spawn_named(const char *name,unsigned char subtype,float x,float y,float z) {
+    unsigned char *entry=sdf_find_filetype((char*)name,SDF_FILE_IS_RUN);
+    if(!entry)return NULL;
+    global_spawn_team=TEAM_NEUTRAL;global_spawn_subtype=subtype;
+    global_spawn_target=MAX_CHARACTER;global_spawn_owner=MAX_CHARACTER;global_spawn_class=255;
+    return obj_spawn(CHARACTER,x,y,z,sdf_index_get_data(entry),MAX_CHARACTER);
+}
+static void kz_forest_spawn_arena(float sine,float cosine) {
+    // The authored altar triangle has center (0,-1), radius 25.
+    // Core 0=North, 1=SW, 2=SE. Keep all original SRFs byte-identical.
+    static const float at[3][2]={{0.f,24.f},{-21.650635f,-13.5f},{21.650635f,-13.5f}};
+    for(int id=0;id<3;id++)if(!kz_forest_actor_count("CJALTAR",id)){
+        float x=cosine*at[id][0]-sine*at[id][1],y=sine*at[id][0]+cosine*at[id][1];
+        kz_forest_spawn_named("CJALTAR",(unsigned char)(id<<6),x,y,5.62f);
+    }
+    // The approved rubble remains visible until the real awakening.
+    // This inert actor is not CJROOTBS and never grants progress/rewards.
+    if(kz_forest_quest.awakened==0 && !kz_forest_actor_count("CJROOTBS",-1) && !kz_forest_actor_count("CJROOTSL",-1)){
+        float x=sine,y=-cosine,z=room_heightmap_height(roombuffer,x,y);
+        kz_forest_spawn_named("CJROOTSL",0,x,y,z);
+    }
+    // After leaving an awakened sanctuary, restore ONE idle guardian.
+    // A freshly completed quest is awakened by an altar only, never here.
+    if(kz_forest_quest.awakened==1 && kz_forest_complete(&kz_forest_quest) && !kz_forest_actor_count("CJROOTBS",-1)){
+        float x=sine,y=-cosine,z=room_heightmap_height(roombuffer,x,y);
+        kz_forest_spawn_named("CJROOTBS",64,x,y,z);
+    }
+}
+
 void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned char* door_wall_list, unsigned char* object_defeated_list, unsigned char difficulty, unsigned short seed, unsigned short object_group)
 {
     // <ZZ> This function spawns all of the characters & particles in the room...
@@ -1889,6 +1941,7 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
     unsigned char door_flags;
     unsigned char object_number;
     unsigned char do_spawn;
+    int forest_kind=kz_forest_kind(srf_file);
 
 
 
@@ -2028,6 +2081,20 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
                                 }
                             }
 
+                            // Exactly the three mandatory guardian records are
+                            // quest-owned, not randomized room-bit-owned. If a core
+                            // was left behind, restore it at the same authored anchor.
+                            if(type==CHARACTER && forest_kind>=0 && forest_kind<3 &&
+                               !strncmp((const char*)object_group_data,"CJPGOLEM",8)){
+                                int stage=kz_forest_quest.stage[forest_kind];
+                                do_spawn=stage<KZ_CORE_COLLECTED;
+                                global_spawn_subtype=(unsigned char)(forest_kind<<6);
+                                if(stage==KZ_CORE_DROPPED){
+                                    unsigned char *core_entry=sdf_find_filetype("CJCORE",SDF_FILE_IS_RUN);
+                                    if(core_entry){script=sdf_index_get_data(core_entry);global_spawn_team=TEAM_NEUTRAL;}
+                                    else do_spawn=FALSE;
+                                }
+                            }
                             if(do_spawn)
                             {
                                 child_data = obj_spawn(type, vertex_xyz[X], vertex_xyz[Y], vertex_xyz[Z], script, 65535);
@@ -2176,6 +2243,8 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
         }
     }
 
+
+    if(forest_kind==3)kz_forest_spawn_arena(sine,cosine);
 
     // Make sure we don't break things...
     current_object_data = old_object_data;

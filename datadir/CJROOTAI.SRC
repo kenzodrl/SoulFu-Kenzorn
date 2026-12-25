@@ -1,0 +1,211 @@
+// Native combat only. Quest authentication and persistent defeat belong to SYS_FORESTCORE.
+// No campaign or chest modifications. All hit geometry is evaluated only at an approved DDD contact.
+#define ROOT_SLAM 1
+#define ROOT_SWEEP 2
+#define ROOT_STOMP 3
+
+int Stop(int self)
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.vx = 0.0
+  self.vy = 0.0
+  return TRUE
+
+int RouteSafe(int self,float x,float y)
+  float dx,dy,d,z,step,xx,yy,h
+  dx=x-self.x
+  dy=y-self.y
+  d=sqrt(dx*dx+dy*dy)
+  if(d < 0.05)
+    return FALSE
+  dx=dx/d
+  dy=dy/d
+  if(d > 5.0)
+    d=5.0
+  step=0.5
+  while(step <= d+0.25)
+    xx=self.x+dx*step
+    yy=self.y+dy*step
+    if(xx*xx+yy*yy > 144.0)
+      return FALSE
+    z=RoomHeightXY(xx,yy)
+    if(z > self.z+0.65 || z < self.z-0.65 || z < RoomWaterLevel())
+      return FALSE
+    h=RoomHeightXY(xx-dy*2.5,yy+dx*2.5)
+    if(h > z+0.8 || h < z-0.8)
+      return FALSE
+    h=RoomHeightXY(xx+dy*2.5,yy-dx*2.5)
+    if(h > z+0.8 || h < z-0.8)
+      return FALSE
+    step=step+0.5
+  return TRUE
+
+int InArea(int self,int target,int attack)
+  float dx,dy,d,f,s,r,h,t,z
+  if(!target)
+    return FALSE
+  if(target.team != TEAM_GOOD || !target.hits || target.daction == ACTION_KNOCK_OUT)
+    return FALSE
+  dx=target.x-self.x
+  dy=target.y-self.y
+  d=sqrt(dx*dx+dy*dy)
+  f=dx*self.frontx+dy*self.fronty
+  s=dx*self.sidex+dy*self.sidey
+  if(target.z < self.z-1.1 || target.z > self.z+3.4)
+    return FALSE
+  if(attack == ROOT_SLAM)
+    // Two raised fists strike two visible circles on the forward floor.
+    r=3.5+target.boxsize*0.45
+    if((f-5.0)*(f-5.0)+(s-3.0)*(s-3.0)>r*r && (f-5.0)*(f-5.0)+(s+3.0)*(s+3.0)>r*r)
+      return FALSE
+  if(attack == ROOT_SWEEP)
+    // Broad front arc, unlike the focused overhead slam.
+    if(d > 8.7+target.boxsize*0.5 || f < -0.8 || d < 1.8)
+      return FALSE
+    if(target.z > self.z+2.9)
+      return FALSE
+  if(attack == ROOT_STOMP)
+    // Low ground pulse: a timely native jump or moving beyond the ring evades.
+    if(d > 8.2+target.boxsize*0.3 || !(target.flags&CHAR_ON_GROUND) || target.z > self.z+1.0)
+      return FALSE
+  if(d > 0.15)
+    dx=dx/d
+    dy=dy/d
+    t=0.5
+    while(t < d)
+      z=RoomHeightXY(self.x+dx*t,self.y+dy*t)
+      if(z > self.z+1.35 || z < self.z-1.4)
+        return FALSE
+      t=t+0.5
+  return TRUE
+
+int Warning(int self,int kind,int impact)
+  int k
+  float x,y,a
+  if(kind==ROOT_SLAM)
+    x=self.x+self.frontx*5.0+self.sidex*3.0
+    y=self.y+self.fronty*5.0+self.sidey*3.0
+    PJROOTFX.Ring(x,y,3.5,kind,impact)
+    x=self.x+self.frontx*5.0-self.sidex*3.0
+    y=self.y+self.fronty*5.0-self.sidey*3.0
+    PJROOTFX.Ring(x,y,3.5,kind,impact)
+  if(kind==ROOT_SWEEP)
+    k=0
+    while(k < 7)
+      a=-90.0+k*30.0
+      x=self.x+8.45*(self.frontx*sin(a+90.0)+self.sidex*sin(a))
+      y=self.y+8.45*(self.fronty*sin(a+90.0)+self.sidey*sin(a))
+      PJROOTFX.Ring(x,y,0.82,kind,impact)
+      k++
+  if(kind==ROOT_STOMP)
+    PJROOTFX.Ring(self.x,self.y,8.2,kind,impact)
+  return TRUE
+
+int Strike(int kind)
+  int self,i,q,old,damage
+  float dx,dy
+  self=FindSelf()
+  // Consume the attack BEFORE any nested damage callback. One pass per event.
+  self.charge=4
+  old=self.target
+  damage=6
+  if(kind==ROOT_SLAM)
+    damage=8
+  if(kind==ROOT_STOMP)
+    damage=5
+  i=0
+  while(i < MAX_CHARACTER)
+    q=FindByIndex(i)
+    if(q)
+      if(!q.intimer && InArea(self,q,kind))
+        dx=self.x-q.x
+        dy=self.y-q.y
+        if(q.daction != ACTION_BLOCK || q.pttimer || dx*q.frontx+dy*q.fronty <= 0.0)
+          self.target=i
+          DamageTarget(DAMAGE_BASH,damage,0)
+    i++
+  self.target=old
+  Warning(self,kind,TRUE)
+  if(kind==ROOT_SLAM)
+    PDUST.FullEffect(self.x+self.frontx*5.0,self.y+self.fronty*5.0,self.z+0.08,0.045,1.8,0.17,12,10060364,36,115,0,FALSE,0)
+    SystemSet(SYS_SCREENSHAKE,0,2,13)
+  if(kind==ROOT_SWEEP)
+    PDUST.FullEffect(self.x+self.frontx*5.0,self.y+self.fronty*5.0,self.z+1.0,0.025,1.0,0.15,7,10060364,25,100,0,FALSE,0)
+  if(kind==ROOT_STOMP)
+    PDUST.FullEffect(self.x,self.y,self.z+0.08,0.035,1.2,0.3,18,10060364,34,105,0,FALSE,0)
+    SystemSet(SYS_SCREENSHAKE,0,2,9)
+  return TRUE
+
+int Start(int self,int kind)
+  Stop(self)
+  self.vspin=0
+  self.daction=ACTION_STAND
+  self.charge=kind
+  self.rltimer=105
+  if(kind==ROOT_SLAM)
+    self.action=ACTION_BASH_LEFT
+    self.rltimer=122
+  if(kind==ROOT_SWEEP)
+    self.action=ACTION_BASH_RIGHT
+    self.rltimer=105
+  if(kind==ROOT_STOMP)
+    self.action=ACTION_SLASH_RIGHT
+    self.rltimer=114
+  // Native combo is a transient combat counter reset by the engine.
+  // This model uses fixed atlases/color, so its unused color byte owns the attack cursor.
+  self.eqcol23=kind
+  Warning(self,kind,FALSE)
+  return TRUE
+
+int Hunt()
+  int self,q,kind
+  float dx,dy,d,f,x,y,r
+  self=FindSelf()
+  self.aitimer=5
+  if(!self.hits || self.team != TEAM_MONSTER || self.charge==8 || self.charge>=9)
+    return FALSE
+  if(self.action != ACTION_STAND && self.action != ACTION_WALK)
+    return FALSE
+  self.charge=0
+  self.vspin=420
+  self.target=AcquireTarget(ACQUIRE_SEE_BEHIND|ACQUIRE_SEE_ENEMY|ACQUIRE_STANDING_ONLY,NULL,44.0)
+  q=FindTarget()
+  if(!q)
+    Stop(self)
+    return FALSE
+  if(q.team != TEAM_GOOD || !q.hits)
+    Stop(self)
+    return FALSE
+  dx=q.x-self.x
+  dy=q.y-self.y
+  d=sqrt(dx*dx+dy*dy)
+  f=dx*self.frontx+dy*self.fronty
+  kind=self.eqcol23+1
+  if(kind>3)
+    kind=1
+  // Do not commit the attack merely because its target is near. The
+  // exact same contact footprint must contain the stationary target at start.
+  // A hero can still leave or jump during the telegraph.
+  if(kind==ROOT_SLAM && d<4.0 && !InArea(self,q,kind))
+    kind=ROOT_SWEEP
+  if(kind==ROOT_SWEEP && d<3.0 && !InArea(self,q,kind))
+    kind=ROOT_STOMP
+  if(d <= 7.8 && (kind==ROOT_STOMP || f > d*0.78) && InArea(self,q,kind))
+    Stop(self)
+    if(!self.rltimer)
+      Start(self,kind)
+    return TRUE
+  x=q.x
+  y=q.y
+  r=sqrt(x*x+y*y)
+  if(r > 10.5)
+    x=x*10.5/r
+    y=y*10.5/r
+  self.gotox=x
+  self.gotoy=y
+  if(!FindPath())
+    Stop(self)
+    return FALSE
+  if(!RouteSafe(self,self.gotox,self.gotoy))
+    Stop(self)
+  return TRUE

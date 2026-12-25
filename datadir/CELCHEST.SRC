@@ -1,9 +1,59 @@
-// Forest chest alias; only the three native special rewards in JUNGBOS0
-// are hidden and untouchable before the terminal Jaguar defeat.
-int Locked()
-  return JAGARENA.Locked(FindSelf())
+// Forest visual alias. Ordinary forest chests retain original CCHEST logic.
+// Both arena gates are isolated: Guardian (255, visible sealed) and
+// Jaguar (254, hidden special rewards). Ordinary forest chests unchanged.
+int GuardianLocked()
+  int arena,permission
+  arena = SystemGet(SYS_FORESTCORE,5,0)
+  permission = SystemGet(SYS_FORESTCORE,6,0)
+  if(arena == 0)
+    return FALSE
+  if(permission != 0)
+    return FALSE
+  return TRUE
 
-int Hold()
+int Locked()
+  if(GuardianLocked())
+    return TRUE
+  if(JAGARENA.Locked(FindSelf()))
+    return TRUE
+  return FALSE
+
+int GuardianHold()
+  int self
+  self = FindSelf()
+  self.eqcol23 = 255  // This alias was sealed (unused stock chest field)
+  self.team = TEAM_NEUTRAL
+  self.hits = self.hitsmax
+  self.intimer = 65535
+  self.aitimer = 65535
+  self.timer = 12
+  self.sflags = self.sflags & (255-SCRIPT_BUMP_DAMAGE)
+  self.mflags = self.mflags & (255-MORE_FLAG_PUSHABLE)
+  self.vx = 0.0
+  self.vy = 0.0
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  if((self.eqcol01>>6) == 1)
+    ModelAssign(self+MODEL_HEAD_FILE,NULL)
+  return TRUE
+
+// Lift only this alias's prior seal, not an opening/defeated chest state.
+int GuardianRelease()
+  int self
+  self = FindSelf()
+  if(self.eqcol23 != 255)
+    return FALSE
+  if(SystemGet(SYS_FORESTCORE,6,0) == 0)
+    return FALSE
+  self.eqcol23 = 0
+  self.intimer = 0
+  self.aitimer = 1
+  self.timer = 1
+  self.mflags = MORE_FLAG_PUSHABLE | MORE_FLAG_FAST_TURN
+  self.sflags = SCRIPT_NO_PETRIFY | SCRIPT_NO_POISON
+  return TRUE
+
+int JaguarHold()
   int self
   self = FindSelf()
   self.eqcol23 = 254
@@ -23,7 +73,7 @@ int Hold()
   self.daction = ACTION_STAND
   return TRUE
 
-int Release()
+int JaguarRelease()
   int self
   self = FindSelf()
   if(self.eqcol23 != 254)
@@ -39,6 +89,22 @@ int Release()
   self.sflags = SCRIPT_NO_PETRIFY | SCRIPT_NO_POISON
   self.alpha = 255
   return TRUE
+
+int Hold()
+  if(GuardianLocked())
+    return GuardianHold()
+  if(JAGARENA.Locked(FindSelf()))
+    return JaguarHold()
+  return FALSE
+
+int Release()
+  int self
+  self = FindSelf()
+  if(self.eqcol23 == 255)
+    return GuardianRelease()
+  if(self.eqcol23 == 254)
+    return JaguarRelease()
+  return FALSE
 
 int Spawn()
   CCHEST.Spawn()
@@ -72,7 +138,11 @@ int Refresh()
   return CCHEST.Refresh()
 
 int GetName()
-  if(Locked())
+  if(GuardianLocked())
+    StringClear(NAME_STRING)
+    StringAppend(NAME_STRING,"Sealed Guardian Reward",256)
+    return TRUE
+  if(JAGARENA.Locked(FindSelf()))
     StringClear(NAME_STRING)
     return FALSE
   return CCHEST.GetName()

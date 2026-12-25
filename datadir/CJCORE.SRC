@@ -1,0 +1,82 @@
+// A real physical jade quest collectible, not an inventory item.
+int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JCORE.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JGGOLEMT.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+
+int GetName()
+  int self,id
+  self = FindSelf()
+  id = self.eqcol01>>6
+  StringClear(NAME_STRING)
+  if(id == 0)
+    StringAppend(NAME_STRING,"Broken Terraces Jade Core",256)
+  if(id == 1)
+    StringAppend(NAME_STRING,"Temple Court Jade Core",256)
+  if(id == 2)
+    StringAppend(NAME_STRING,"Forgotten Court Jade Core",256)
+
+int Refresh()
+  int self,id,k,hero
+  self = FindSelf()
+  id = self.eqcol01>>6
+  if(SystemGet(SYS_FORESTCORE,id,0) != 1 || SystemGet(SYS_FORESTCORE,4,0) != id)
+    GoPoof(POOF_SELF)
+    return FALSE
+  self.timer = 1
+  self.spin = self.spin+500
+  self.z = RoomHeightXY(self.x,self.y)+0.18+0.08*sin((SystemGet(SYS_MAINGAMEFRAME,0,0)%120)*3.0)
+  // Give the physical core a brief visible settling period before pickup.
+  if(self.setimer)
+    return TRUE
+  k = 0
+  while(k < 4)
+    hero = SystemGet(SYS_LOCALPLAYER,k,0)
+    if(SystemSet(SYS_FORESTCORE,id,2,hero))
+      if(id == 0)
+        LocalMessage("Jade Core","Broken Terraces Core acquired. Bring it to the north altar.")
+      if(id == 1)
+        LocalMessage("Jade Core","Temple Court Core acquired. Bring it to the southwest altar.")
+      if(id == 2)
+        LocalMessage("Jade Core","Forgotten Court Core acquired. Bring it to the southeast altar.")
+      MapObjectDefeated()
+      GoPoof(POOF_SELF)
+      return TRUE
+    k++
+  return TRUE
+
+int Event()
+  int self
+  self = FindSelf()
+  self.hits = self.hitsmax
+  return TRUE
+
+int AIScript()
+  int self
+  self = FindSelf()
+  self.aitimer = 65535
+  return TRUE
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.team = TEAM_NEUTRAL
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.height = 2
+  self.boxsize = 0.1
+  self.hitsmax = 1
+  self.hits = 1
+  self.intimer = 65535
+  self.nctimer = 65535
+  self.aitimer = 65535
+  self.timer = 1
+  self.setimer = 12
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.frame = 1
+  ModelSetup()
+  return TRUE

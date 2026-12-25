@@ -291,6 +291,7 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_ITEMVARIANT            234
 #define SYS_UINAV                  236
 #define SYS_THROWKIT               248
+#define SYS_FORESTCORE               249
 #define SYS_DRUIDFORM              247
 #define SYS_PRIESTWHEEL            245
 #define SYS_MODELCHECKHACK          255
@@ -446,6 +447,7 @@ int global_keep_item = 0;
 // Kenzorn storage based on Xuln's save fields
 #include "engine.h"
 #include "kz_jaguar_encounter.h"
+#include "forestquest_engine.h"
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Little function wrapper for doing an enchantment...  Assumes that all of the global
@@ -3243,6 +3245,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             }
                         }
                         break;
+                    case SYS_FORESTCORE:
+                        opcode=kz_forest_write(j,k,m);
+                        break;
                     case SYS_DRUIDFORM:
                         // Natural projectile impact: j = victim, damage type/amount
                         // packed like SYS_DAMAGECHARACTER, m = Druid owner.
@@ -3849,6 +3854,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_THROWKIT:
                         i = kz_throw_read(j,k);
+                        break;
+                    case SYS_FORESTCORE:
+                        i=kz_forest_read(j,k);
                         break;
                     case SYS_DRUIDFORM:
                         i = kz_druid_read(j,k);

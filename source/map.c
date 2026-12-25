@@ -47,6 +47,8 @@ void map_clear()
 {
     // <ZZ> This function clears the map...
     num_map_room = 0;
+    // A new campaign owns its own jade-core progress.
+    memset(&kz_forest_quest,0,sizeof kz_forest_quest);
 }
 
 //-----------------------------------------------------------------------------------------------
