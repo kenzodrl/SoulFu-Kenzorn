@@ -42,8 +42,9 @@ static void sf_forest_armor_test(const char *prefix){
  fast_run_script(main_character_script_start[ix],FAST_FUNCTION_DEFENSERATING,a);
  for(int n=0;n<4;n++){
    sf_forest_armor_press(w,224+n,-1);
-   if(kz_item_get(w,KZ_COMPARE)!=ids[n])sf_fail("wrong high item comparison",names[n]);
+   // Legacy WSTATUS has an armor comparison panel, not a shield comparison panel.
    if(n<3){
+     if(kz_item_get(w,KZ_COMPARE)!=ids[n])sf_fail("wrong high item comparison",names[n]);
      intptr_t arg[]={ids[n]};
      sf_core_call("WSTATUS","ARMORRATINGS",w,1,arg);
      if(return_int!=143165834)sf_fail("defense comparator mismatch",names[n]);
