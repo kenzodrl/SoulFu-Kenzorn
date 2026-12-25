@@ -171,8 +171,10 @@ int UnlockEffect(int self, int target, int cost_key)
 
   // Direct unlock callers (including a future spell) cannot bypass the
   // sanctuary's actual boss-defeat gate by calling shared chest code.
-  if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,FindIndex(self)) == "FILE:CELCHEST.RUN" && SystemGet(SYS_FORESTCORE,5,0) && !SystemGet(SYS_FORESTCORE,6,0))
-    return FALSE
+  if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,FindIndex(self)) == "FILE:CELCHEST.RUN")
+    if(SystemGet(SYS_FORESTCORE,5,0) != 0)
+      if(SystemGet(SYS_FORESTCORE,6,0) == 0)
+        return FALSE
 
   subtype = self.eqcol01 >> 6
   if(cost_key && target.keys == 0 && target.team == TEAM_GOOD && target.aitimer == 0)

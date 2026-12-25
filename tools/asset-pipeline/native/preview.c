@@ -716,6 +716,7 @@ static void sf_prop_shadow_stage(const char *path) {
 
 
 
+
 // Native forest quest evidence: four real SRFs in a PRIVATE disconnected
 // staging map. CDOOR.ChangeRoom's respawn path executes normal native
 // MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
@@ -903,6 +904,8 @@ static void sf_core_terminal_gate(int slot,FILE *f){
     if(!kz_forest_write(3,5,i)||kz_forest_write(3,5,i)||!kz_forest_read(6,0))sf_fail("terminal callback gate failed or replay accepted","jade core");
     current_object_data=old;obj_destroy(boss);
     unsigned char *pre=sf_core_find("CELCHEST",-1);
+    sf_core_call("CELCHEST","LOCKED",pre,0,NULL);
+    fprintf(f,"SSC Locked() after terminal state returns %ld\n",(long)return_int);fflush(f);
     fprintf(f,"reward before refresh eqcol23=%u timer=%u intimer=%u permission=%d\n",pre[241],kz_tame_u16(pre+52),kz_tame_u16(pre+170),kz_forest_read(6,0));fflush(f);
     sf_tick(15);
     unsigned char *ch=sf_core_find("CELCHEST",-1);

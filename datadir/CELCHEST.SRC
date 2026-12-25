@@ -2,7 +2,14 @@
 // Only the exact guardian sanctuary reward chests are sealed in this
 // while the boss is not defeated; their native map records remain alive.
 int Locked()
-  return SystemGet(SYS_FORESTCORE,5,0) && !SystemGet(SYS_FORESTCORE,6,0)
+  int arena,permission
+  arena = SystemGet(SYS_FORESTCORE,5,0)
+  permission = SystemGet(SYS_FORESTCORE,6,0)
+  if(arena == 0)
+    return FALSE
+  if(permission != 0)
+    return FALSE
+  return TRUE
 
 int Hold()
   int self
@@ -27,7 +34,9 @@ int Hold()
 int Release()
   int self
   self = FindSelf()
-  if(self.eqcol23 != 255 || !SystemGet(SYS_FORESTCORE,6,0))
+  if(self.eqcol23 != 255)
+    return FALSE
+  if(SystemGet(SYS_FORESTCORE,6,0) == 0)
     return FALSE
   self.eqcol23 = 0
   self.intimer = 0
