@@ -50,6 +50,8 @@ int StartSpit(int self)
   self.eqcol23 = 1
   self.setimer = FROG_SPIT_COOLDOWN
   self.timer = 1
+  // One anticipatory croak per accepted attack, bounded by the native cooldown.
+  PlaySound("FILE:FROGCROK.RAW",256,160)
   return TRUE
 
 int FrameEvent()
@@ -59,6 +61,8 @@ int FrameEvent()
   if((self.event & 8) && self.action == ACTION_MAGIC && self.eqcol23 == 1 && self.hits && !self.pttimer)
     self.eqcol23 = 0
     child = PJGFSPIT.Shot(self.x+self.frontx*1.48,self.y+self.fronty*1.48,self.z+0.88,self.frontx,self.fronty,FindIndex(self))
+    if(child)
+      PlaySound("FILE:FROGSPIT.RAW",256,205)
   STANDARD.FrameEvent()
 
 int Refresh()

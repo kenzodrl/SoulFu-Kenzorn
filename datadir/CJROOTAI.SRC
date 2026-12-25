@@ -132,6 +132,8 @@ int Strike(int kind)
   if(kind==ROOT_SWEEP)
     PDUST.FullEffect(self.x+self.frontx*5.0,self.y+self.fronty*5.0,self.z+1.0,0.025,1.0,0.15,7,10060364,25,100,0,FALSE,0)
   if(kind==ROOT_STOMP)
+    // Ground stomp contact only; one sound per consumed attack, not per hero.
+    PlaySound("FILE:GOLSTOMP.RAW",256,230)
     PDUST.FullEffect(self.x,self.y,self.z+0.08,0.035,1.2,0.3,18,10060364,34,105,0,FALSE,0)
     SystemSet(SYS_SCREENSHAKE,0,2,9)
   return TRUE

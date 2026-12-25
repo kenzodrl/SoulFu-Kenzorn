@@ -70,6 +70,8 @@ int Event()
         return FALSE
       // Mark consumed before damage invokes any other native callback.
       self.misc7 = 1
+      // At the consumed projectile's actual contact, not at the frog.
+      PlaySound("FILE:FROGSPLH.RAW",256,215)
       DamageTarget(DAMAGE_ACID,SPIT_DAMAGE,0)
       // Standard poison respects SCRIPT_NO_POISON & team rules. Good
       // heroes receive half the supplied amount: cap new exposure at 300.
@@ -83,6 +85,9 @@ int Event()
       return TRUE
   if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || self.event == EVENT_HIT_WATER || self.event == EVENT_SPAWNED_IN_WATER || self.event == EVENT_TIMER)
     self.misc7 = 1
+    // Expiring in empty air has no collision sound. The visual burst is unchanged.
+    if(self.event != EVENT_TIMER)
+      PlaySound("FILE:FROGSPLH.RAW",256,215)
     Burst()
     GoPoof(POOF_SELF)
     return TRUE
