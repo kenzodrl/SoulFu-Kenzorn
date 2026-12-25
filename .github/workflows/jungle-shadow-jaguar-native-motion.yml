@@ -1,0 +1,39 @@
+name: Common Shadow Jaguar native motion
+on:
+  push:
+    branches: ['preview/jungle-shadow-jaguar-native-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce native model and stage approved comparison
+        run: |
+          git show d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666:datadir/JGJAGUAR.DDD > /tmp/shadow-jaguar-base.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/shadow-jaguar-native-motion.py /tmp/shadow-jaguar-base.DDD /tmp/shadow-jaguar-motion.DDD
+          cmp /tmp/shadow-jaguar-motion.DDD datadir/JGJAGUAR.DDD
+          cp /tmp/shadow-jaguar-base.DDD datadir/JGJAGOLD.DDD
+      - name: Actual native renderer
+        run: python tools/asset-pipeline/native/build.py ../shadow-jaguar-native-build --renderer-only
+      - name: Verify native poses and original room staging
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-shadow-jaguar-native-motion.py ../shadow-jaguar-native-build/source-tree shadow-jaguar-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-shadow-jaguar-motion
+          path: |
+            shadow-jaguar-results/*.gif
+            shadow-jaguar-results/*.png
+            shadow-jaguar-results/*.json
+          retention-days: 30

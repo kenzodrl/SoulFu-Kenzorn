@@ -209,7 +209,10 @@ static void sf_aim(float yaw,float pitch,float zoom) {
 static float sf_turn;
 static float sf_eye[3],sf_eye_target[3];
 
+static int sf_fly_host=-1;
+static float sf_fly_x,sf_fly_y,sf_fly_z;
 static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags,int area,int level,char *doors) {
+    sf_fly_host=-1;
     unsigned char *srf=sf_find(name,SDF_FILE_IS_SRF);
     unsigned char *mapgen=sf_find("MAPGEN",SDF_FILE_IS_RUN);
     unsigned char *list=NULL;
@@ -314,7 +317,10 @@ static void sf_view(const char *stem) {
     kz_town_light=!strcmp(name,"TOWN000");
 #endif
     room_draw(roombuffer);
+    // The passive preview host must never contribute its original crate shadow.
+    if(sf_fly_host>=0)main_character_on[sf_fly_host]=FALSE;
     character_shadow_draw_all();
+    if(sf_fly_host>=0)main_character_on[sf_fly_host]=TRUE;
     character_draw_all_prime();
     character_draw_all(FALSE,FALSE);
     if(room_water_type==WATER_TYPE_WATER) particle_draw_below_water();
@@ -386,6 +392,48 @@ static void sf_state(const char *path) {
     if(fclose(out)) sf_fail("cannot write",path);
 }
 
+/* Renderer-only original room staging, not an actual actor implementation. */
+static void sf_fly_room_setup(void) {
+    int found=0;
+    for(int ring=0;ring<=26&&!found;ring+=2)
+    for(int y=-ring;y<=ring&&!found;y+=2)for(int x=-ring;x<=ring&&!found;x+=2){
+        if(abs(x)!=ring&&abs(y)!=ring)continue;
+        float h=room_heightmap_height(roombuffer,x,y);
+        if(h<room_water_level+.3f||h<-12||h>20)continue;
+        int good=1;
+        for(int dy=-4;dy<=4&&good;dy++)for(int dx=-3;dx<=3;dx++)
+            if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-h)>.30f){good=0;break;}
+        if(good){sf_fly_x=x;sf_fly_y=y;sf_fly_z=h;found=1;}
+    }
+    if(!found)sf_fail("No dry flat native floor for the Shadow Jaguar preview","flyroom");
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+    global_spawn_owner=MAX_CHARACTER;global_spawn_subtype=0;global_spawn_team=TEAM_NEUTRAL;
+    unsigned char *host=obj_spawn(CHARACTER,sf_fly_x,sf_fly_y,sf_fly_z,sf_find("CCRATE",SDF_FILE_IS_RUN),MAX_CHARACTER);
+    if(!host)sf_fail("Cannot stage passive Shadow Jaguar model","flyroom");
+    for(int i=0;i<MAX_CHARACTER;i++)if(main_character_data[i]==host){sf_fly_host=i;break;}
+    if(sf_fly_host<0)sf_fail("Preview host index","flyroom");
+    memset(host+MODEL_BASE_FILE,0,15*24);
+    model_slot_set_ptr(host+MODEL_BASE_FILE,sf_find("JGJAGUAR",SDF_FILE_IS_RDY));
+    for(int i=0;i<4;i++)model_slot_set_ptr(host+MODEL_BASE_FILE+4+4*i,sf_find("JGJAGUT",SDF_FILE_IS_RGB));
+    *(unsigned int*)(host+MODEL_BASE_FILE+20)=0xffffff;
+    *(unsigned short*)(host+60)|=CHAR_NO_COLLISION;
+    *(unsigned short*)(host+56)=16384;
+    float m[9]={1,0,0,0,1,0,0,0,1};memcpy(host+108,m,sizeof(m));
+    host[79]=255;
+    sf_eye[0]=sf_fly_x+8;sf_eye[1]=sf_fly_y+12;sf_eye[2]=sf_fly_z+8;
+    sf_eye_target[0]=sf_fly_x;sf_eye_target[1]=sf_fly_y;sf_eye_target[2]=sf_fly_z+1.15f;
+}
+static void sf_fly_room_pose(int frame,float advance,float lift,const char *stem) {
+    if(sf_fly_host<0)sf_fail("No passive sample model","flypose");
+    unsigned char *c=main_character_data[sf_fly_host];
+    float y=sf_fly_y+advance,z=room_heightmap_height(roombuffer,sf_fly_x,y)+lift;
+    memcpy(c,&sf_fly_x,4);memcpy(c+4,&y,4);memcpy(c+8,&z,4);
+    *(unsigned short*)(c+178)=(unsigned short)frame;
+    character_bone_frame_all();
+    sf_view(stem);
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -452,6 +500,10 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(!strncmp(line,"flyroom",7)) {
+            sf_fly_room_setup();
+        } else if(sscanf(line,"flypose %d %f %f %1023s",&a,&yaw,&pitch,word[0])==4) {
+            sf_fly_room_pose(a,yaw,pitch,word[0]);
         } else if(sscanf(line,"view %1023s",word[0])==1) {
             sf_view(word[0]);
         } else if(sscanf(line,"state %1023s",word[0])==1) {
