@@ -625,7 +625,7 @@ static void sf_guardian_hero(float x,float y,int facing) {
 }
 static void sf_guardian_groundprobe(const char *path) {
     FILE *f=fopen(path,"w");if(!f)sf_fail("arena ground samples",path);
-    for(int y=-22;y<=20;y+=2)for(int x=-22;x<=22;x+=2)if(x*x+(y+1)*(y+1)<=19*19)
+    for(int y=-22;y<=20;y+=2)for(int x=-22;x<=22;x+=2)if(x*x+(y+1)*(y+1)<=14*14||(y>=-19&&y<=8&&abs(x)<=17))
         fprintf(f,"%d %d %.6f\n",x,y,room_heightmap_height(roombuffer,x,y));
     fclose(f);
 }

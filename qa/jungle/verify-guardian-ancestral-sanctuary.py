@@ -23,7 +23,7 @@ assert src.read('JNGEDG14.DAT')==subprocess.check_output(['git','show',base+':da
 def area(room,slots):
  n=0.
  for s in slots:
-  x=room.verts[room.tris[s][:,:,0],:2]/256;n+=float(np.abs(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0])).sum()/2)
+  x=room.verts[room.tris[s][:,:,0],:2]/256;a=x[:,1]-x[:,0];b=x[:,2]-x[:,0];n+=float(np.abs(a[:,0]*b[:,1]-a[:,1]*b[:,0]).sum()/2)
  return n
 area0=area(old,[7,8,9]);area1=area(new,[7,8,9,19,20,22]);assert abs(area0-area1)<.03,(area0,area1)
 assert new.triangles()<60000 and len(new.verts)<60000
