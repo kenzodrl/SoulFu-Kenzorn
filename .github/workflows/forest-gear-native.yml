@@ -1,4 +1,4 @@
-name: Guardian Shield isolated visual alternatives
+name: Forest equipment icons and selected shield review
 on:
   push:
     branches: ['preview/forest-gear-tier-native-visual']
@@ -27,19 +27,20 @@ jobs:
           p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text()
           a='static void sf_preview(void) {';b='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
           assert a in s and b in s
-          s=s.replace(a,Path('qa/forest-gear/fixture.h').read_text()+'\n'+a,1).replace(b,'        } else if(sscanf(line,"fgear %d %1023s",&a,word[0])==2) {\n            sf_fgear(a,word[0]);\n'+b,1);p.write_text(s)
+          s=s.replace(a,Path('qa/forest-gear/fixture.h').read_text()+'\n'+a,1).replace(b,'        } else if(sscanf(line,"fgear %d %1023s",&a,word[0])==2) {\n            sf_fgear(a,word[0]);\n        } else if(sscanf(line,"foresticons %d %1023s",&a,word[0])==2) {\n            sf_forest_icon_inventory(a,word[0]);\n'+b,1);p.write_text(s)
           PY
       - run: python tools/asset-pipeline/native/build.py ../forest-build --renderer-only
       - uses: actions/download-artifact@v4
         with:
-          name: Forest-original-weapon-geometry-review
-          run-id: 51788394895
+          name: Forest-guardian-shield-visual-options
+          run-id: 51789053934
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: previous-review
       - run: mkdir -p forest-review
-      - run: PYTHONPATH=tools/asset-pipeline python qa/forest-gear/render-shield.py
+      - run: PYTHONPATH=tools/asset-pipeline python qa/forest-gear/render-icons-final.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: Forest-guardian-shield-visual-options
+          name: Forest-final-shield-and-icon-review
           path: forest-review/
           retention-days: 30
