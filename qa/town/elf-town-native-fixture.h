@@ -184,7 +184,7 @@ static void sf_city_trial(int party,int capture,const char *prefix){
     sf_campaign_step(sewer,TRUE,f);sf_campaign_step(city,TRUE,f);
     sf_tick(3);sf_city_collect(f,party);
     if(map_last_town_room!=city)sf_fail("city last-town changed","elf city");
-    fprintf(f,"PASS unmodified incoming CDOOR and return; 4 stores and 11 citizens restore on reentry; no auto panel\n");if(capture)sf_city_routines(f,prefix,1);
+    fprintf(f,"PASS unmodified incoming CDOOR and return; 4 stores and 11 citizens restore on reentry; no auto panel\n");sf_city_routines(f,prefix,capture);
     fclose(f);
 }
 static void sf_city_old(const char *prefix){
