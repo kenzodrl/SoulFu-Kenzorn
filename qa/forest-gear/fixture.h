@@ -1,6 +1,6 @@
 // Standalone visual fixture; never linked by the production game.
 static void sf_fgear(int choice, const char *path){
- int original=choice>=20&&choice<30,alt=choice>=30;if(original)choice-=20;if(alt)choice-=30;if(choice<2||choice>9)sf_fail("forest weapon choice",path);
+ int second=choice==49;if(second)choice=39;int original=choice>=20&&choice<30,alt=choice>=30;if(original)choice-=20;if(alt)choice-=30;if(choice<2||choice>9)sf_fail("forest weapon choice",path);
  int ids[]={0,0,136,152,216,208,32,56,200,48,0,0,0,152};
  char *weps[]={"","","FHDAGR","FHSWORD","FHAXE","FHMACE","FHSPEAR","FHBOW","FHHATCH","FHSHLD","FHTHORN","FHBRIAR","FHSEED",""};
  for(unsigned j=0;j<MAX_CHARACTER;j++)if(main_character_on[j])obj_destroy(main_character_data[j]);
@@ -16,7 +16,7 @@ static void sf_fgear(int choice, const char *path){
  sf_hazard_pose(a,0,0);sf_guardian_facing(a,choice==1?16384:49152);character_bone_frame_all();sf_tick(2);
  sf_hazard_pose(a,0,0);sf_guardian_facing(a,choice==1?16384:49152);
  int slots[]={400,304,328,280,376,slot};
- char *mods[]={"FHHELM","FHBODY","FHARMS","FHLEGS","FHFEET",weps[choice]};
+ char *mods[]={"FHHELM","FHBODY","FHARMS","FHLEGS","FHFEET",second?"FHSALT":weps[choice]};
  if(choice!=13)for(int i=0;i<(original?5:6);i++){
   unsigned char *m=sf_find(mods[i],SDF_FILE_IS_RDY),*t=sf_find(mods[i],SDF_FILE_IS_RGB);
   if(!m||!t)sf_fail("forest preview resource",mods[i]);
