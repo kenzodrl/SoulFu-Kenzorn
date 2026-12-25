@@ -1,0 +1,41 @@
+name: Common Jaguar native gallop versus Wuff
+on:
+  push:
+    branches: ['preview/jungle-shadow-jaguar-native-gallop']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin 22abfae25d33351b1727facd2d657603cde18ac8
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce gallop-only native DDD
+        run: |
+          git show 22abfae25d33351b1727facd2d657603cde18ac8:datadir/JGJAGUAR.DDD > /tmp/shadow-jaguar-base.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/shadow-jaguar-native-gallop.py /tmp/shadow-jaguar-base.DDD /tmp/shadow-jaguar-motion.DDD
+          cmp /tmp/shadow-jaguar-motion.DDD datadir/JGJAGUAR.DDD
+      - name: Actual native renderer
+        run: python tools/asset-pipeline/native/build.py ../shadow-jaguar-gallop-build --renderer-only
+      - name: Verify native gallop contacts and other frame identity
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-shadow-jaguar-native-gallop.py ../shadow-jaguar-gallop-build/source-tree shadow-jaguar-gallop-results
+      - name: Compare same native physics and DEX against stock Wuff
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-wuff-jaguar-native-gallop.py ../shadow-jaguar-gallop-build/source-tree shadow-jaguar-gallop-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-shadow-jaguar-gallop
+          path: |
+            shadow-jaguar-gallop-results/*.gif
+            shadow-jaguar-gallop-results/*.png
+            shadow-jaguar-gallop-results/*.json
+            shadow-jaguar-gallop-results/*.csv
+          retention-days: 30

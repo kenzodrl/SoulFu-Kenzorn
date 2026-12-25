@@ -434,6 +434,86 @@ static void sf_fly_room_pose(int frame,float advance,float lift,const char *stem
     sf_view(stem);
 }
 
+/* Test-only straight-line comparison: an actual regular CWUFF actor advances
+   through the native update/physics loop to a fixed goal. Jaguar uses a temporary stock CWUFF host at identical DEX11, its own
+   authored native movement offsets and native physics; no Jaguar AI exists. */
+static unsigned char *sf_compare_wuff,*sf_compare_jag;
+static float sf_compare_x,sf_compare_y,sf_compare_wstart,sf_compare_jstart;
+static int sf_compare_ticks;
+static void sf_compare_setup(const char *report) {
+    int found=0;
+    for(int ring=0;ring<=36&&!found;ring+=2)
+    for(int y=-ring;y<=ring&&!found;y+=2)for(int x=-ring;x<=ring&&!found;x+=2){
+        if(abs(x)!=ring&&abs(y)!=ring)continue;
+        float h=room_heightmap_height(roombuffer,x,y);
+        if(h<room_water_level+.3f||h<-12||h>20)continue;
+        int good=1;
+        for(int dy=-3;dy<=23&&good;dy++)for(int dx=-6;dx<=6;dx++)
+            if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-h)>.15f){good=0;break;}
+        if(good){sf_compare_x=x;sf_compare_y=y;found=1;}
+    }
+    if(!found)sf_fail("No dry flat native comparison lanes","comparewuff");
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+    global_spawn_owner=MAX_CHARACTER;global_spawn_subtype=0;global_spawn_team=TEAM_MONSTER;
+    float wx=sf_compare_x-3.2f,jx=sf_compare_x+3.2f,y=sf_compare_y;
+    float wz=room_heightmap_height(roombuffer,wx,y);
+    sf_compare_wuff=obj_spawn(CHARACTER,wx,y,wz,sf_find("CWUFF",SDF_FILE_IS_RUN),MAX_CHARACTER);
+    if(!sf_compare_wuff)sf_fail("Cannot spawn native regular Wuff","comparewuff");
+    if((sf_compare_wuff[240]>>6)!=0)sf_fail("Wuff subtype not regular","comparewuff");
+    global_spawn_owner=MAX_CHARACTER;global_spawn_subtype=0;global_spawn_team=TEAM_MONSTER;
+    sf_compare_jag=obj_spawn(CHARACTER,jx,y,room_heightmap_height(roombuffer,jx,y),sf_find("CWUFF",SDF_FILE_IS_RUN),MAX_CHARACTER);
+    if(!sf_compare_jag)sf_fail("Cannot stage Jaguar","comparewuff");
+    memset(sf_compare_jag+MODEL_BASE_FILE,0,15*24);
+    model_slot_set_ptr(sf_compare_jag+MODEL_BASE_FILE,sf_find("JGJAGUAR",SDF_FILE_IS_RDY));
+    for(int i=0;i<4;i++)model_slot_set_ptr(sf_compare_jag+MODEL_BASE_FILE+4+4*i,sf_find("JGJAGUT",SDF_FILE_IS_RGB));
+    *(unsigned int*)(sf_compare_jag+MODEL_BASE_FILE+20)=0xffffff;
+    *(unsigned short*)(sf_compare_jag+60)|=CHAR_NO_COLLISION;
+    *(unsigned short*)(sf_compare_jag+56)=16384;
+    float matrix[9]={1,0,0,0,1,0,0,0,1};memcpy(sf_compare_jag+108,matrix,sizeof(matrix));
+    sf_compare_jag[79]=255;
+    *(unsigned short*)(sf_compare_jag+176)=0;
+    if(sf_compare_jag[87]!=sf_compare_wuff[87]||sf_compare_jag[87]!=11)sf_fail("Different test actor dexterity","comparewuff");
+    *(float*)(sf_compare_jag+12)=jx;*(float*)(sf_compare_jag+16)=y+25;
+    sf_compare_jag[65]=ACTION_WALK;sf_compare_jag[66]=ACTION_WALK;
+    // Native goal, current facing and initial walk pose; no change to Wuff's
+    // real DEX, native animation offsets, velocity, script or collision flags.
+    *(unsigned short*)(sf_compare_wuff+176)=0;
+    *(unsigned short*)(sf_compare_wuff+56)=16384;
+    memcpy(sf_compare_wuff+108,matrix,sizeof(matrix));
+    *(float*)(sf_compare_wuff+12)=wx;*(float*)(sf_compare_wuff+16)=y+25;
+    sf_compare_wuff[65]=ACTION_WALK;sf_compare_wuff[66]=ACTION_WALK;
+    *(unsigned short*)(sf_compare_wuff+178)=2;
+    *(unsigned short*)(sf_compare_jag+178)=21;
+    sf_compare_wstart=*(float*)(sf_compare_wuff+4);sf_compare_jstart=y;sf_compare_ticks=0;
+    sf_eye[0]=sf_compare_x+8;sf_eye[1]=sf_compare_y+10;sf_eye[2]=wz+36;
+    sf_eye_target[0]=sf_compare_x;sf_eye_target[1]=sf_compare_y+10.0f;sf_eye_target[2]=wz+1.0f;
+    character_bone_frame_all();
+    FILE *f=fopen(report,"w");
+    if(!f)sf_fail("comparison report",report);
+    fprintf(f,"tick,wuffx,wuffy,wuffz,wuffdistance,wuffdx,wuffdy,wuffaction,wuffframe,wuffdex,jagx,jagy,jagz,jagdistance,jagframe\n");
+    fclose(f);
+}
+static void sf_compare_step(int n,const char *report,const char *stem) {
+    if(!sf_compare_wuff||!sf_compare_jag)sf_fail("comparison not initialized","comparestep");
+    if(n<sf_compare_ticks)sf_fail("comparison cannot rewind","comparestep");
+    while(sf_compare_ticks<n){
+        // Solely suppress combat AI/target wandering: movement remains the
+        // real native CWUFF animation, DEX and physics to the fixed waypoint.
+        *(unsigned short*)(sf_compare_wuff+176)=0;
+        *(float*)(sf_compare_wuff+12)=sf_compare_x-3.2f;
+        *(float*)(sf_compare_wuff+16)=sf_compare_y+25;
+        *(unsigned short*)(sf_compare_jag+176)=0;
+        *(float*)(sf_compare_jag+12)=sf_compare_x+3.2f;
+        *(float*)(sf_compare_jag+16)=sf_compare_y+25;
+        sf_tick(1);sf_compare_ticks++;
+    }
+    FILE *f=fopen(report,"a");if(!f)sf_fail("comparison report",report);
+    float *w=(float*)sf_compare_wuff,*j=(float*)sf_compare_jag;
+    fprintf(f,"%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%u,%u,%u,%.6f,%.6f,%.6f,%.6f,%u\n",n,w[0],w[1],w[2],w[1]-sf_compare_wstart,w[6],w[7],sf_compare_wuff[65],*(unsigned short*)(sf_compare_wuff+178),sf_compare_wuff[87],j[0],j[1],j[2],j[1]-sf_compare_jstart,*(unsigned short*)(sf_compare_jag+178));
+    fclose(f);
+    sf_view(stem);
+}
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -500,6 +580,10 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(sscanf(line,"comparewuff %1023s",word[0])==1) {
+            sf_compare_setup(word[0]);
+        } else if(sscanf(line,"comparestep %d %1023s %1023s",&a,word[0],word[1])==3) {
+            sf_compare_step(a,word[0],word[1]);
         } else if(!strncmp(line,"flyoldroom",10)) {
             sf_fly_room_setup();
             model_slot_set_ptr(main_character_data[sf_fly_host]+MODEL_BASE_FILE,sf_find("JGJAGOLD",SDF_FILE_IS_RDY));
