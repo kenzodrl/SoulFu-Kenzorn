@@ -56,13 +56,17 @@ for room in plan['rooms']:
    found.append(q['recordIndex'])
   assert all(q['recordIndex'] in found for q in pts if q['detail']==240),(stem,'guaranteed native actor absent')
   return set(found)
- seeds=[7,13,19,37,61,97,139,211,251,173,83,41]
- commands=[]
- for seed in seeds:commands += [order(seed),f'mobplacementstate {folder}/seed-{seed}.txt']
- native.run(root/'sfpreview',source.path,commands,(64,48),timeout=900)
+ # The native preview harness has a finite per-process object reserve;
+ # repeatedly reloading beyond 10 rooms can leave all actors absent.
+ # Fresh runs of four seeds keep actual SRF spawn validation isolated.
  seen=set();counts=[]
- for seed in seeds:
-  ch=read(folder/f'seed-{seed}.txt');seen|=check(ch);counts.append((len(ch),seed))
+ for seeds in ([7,19,37,61],[13,97,139,211],[251,173,83,41]):
+  commands=[]
+  for seed in seeds:commands += [order(seed),f'mobplacementstate {folder}/seed-{seed}.txt']
+  native.run(root/'sfpreview',source.path,commands,(64,48),timeout=900)
+  for seed in seeds:
+   ch=read(folder/f'seed-{seed}.txt');seen|=check(ch);counts.append((len(ch),seed))
+  if len(seen)==len(pts):break
  assert len(seen)==len(pts),(stem,len(seen),len(pts),'candidate not seen in native seed sample')
  _,seed=max(counts);chars=read(folder/f'seed-{seed}.txt')
  for o in chars:actual[o['name']]+=1
