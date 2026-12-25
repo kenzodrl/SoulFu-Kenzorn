@@ -30,7 +30,7 @@ for i,m in enumerate(manifest):
     assert j==g['wall'] and np.linalg.norm(midp-np.array(g['center']))<.012,(stem,'door offset')
  # Real minimap triangles exactly cover the physical polygon.
  pts=r.verts[r.minimap][:,:,:2]/256
- area=abs(np.cross(pts[:,1]-pts[:,0],pts[:,2]-pts[:,0])).sum()/2
+ u=pts[:,1]-pts[:,0];v=pts[:,2]-pts[:,0];area=abs(u[:,0]*v[:,1]-u[:,1]*v[:,0]).sum()/2
  assert abs(area-m['area'])/m['area']<.008
  # Waypoint graph connected, all routes are native table, no empty object groups.
  reach={0};todo=[0]
