@@ -16,10 +16,17 @@ jobs:
       - run: |
           mkdir -p proof ../stage
           cp -r qa ../stage/
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/asset-pipeline/native/preview.c')
+          s=p.read_text();a='static void sf_preview(void) {';b='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
+          assert a in s and b in s
+          p.write_text(s.replace(a,Path('qa/desert-scorpion/scene.h').read_text()+'\n'+a).replace(b,'        } else if(sscanf(line,"scorpstage %1023s",word[0])==1){scorp_stage(word[0]);\n'+b))
+          PY
           python build/stage.py ../stage/source-tree
           python tools/asset-pipeline/native/build.py ../stage --renderer-only --preview-only || { grep -E "error:|undefined reference" ../stage/build.log; exit 1; }
           make -C ../stage/source-tree data
-          PYTHONPATH=tools/asset-pipeline python qa/desert-scorpion/render.py
+          PYTHONPATH=tools/asset-pipeline python qa/desert-scorpion/animation.py
       - uses: actions/upload-artifact@v4
         with:
           name: desert-scorpion-visual
