@@ -19,7 +19,12 @@ int ButtonEvent()
   return TRUE
 
 int AIScript()
+  int self
+  self=FindSelf()
   CJHUNT.RollHunt()
+  if(self.hits && !self.pttimer && self.action==ACTION_WALK)
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),1))
+      PlaySound("FILE:TATUROLL.RAW",256,115)
   return TRUE
 
 int FrameEvent()
@@ -34,12 +39,16 @@ int FrameEvent()
       return TRUE
   if((self.event & 8) && self.action==ACTION_BASH_LEFT && self.charge==12 && self.hits>0 && self.pttimer==0 && self.daction!=ACTION_STUN && self.daction!=ACTION_KNOCK_OUT)
     self.charge=13
+    PlaySound("FILE:TATUATK.RAW",256,190)
     CJHUNT.Strike(2.0,DAMAGE_BASH,2+(self.str>>3))
   return TRUE
 
 int Event()
   int self
   self=FindSelf()
+  if(self.event == EVENT_FELL_IN_PIT || (self.event == EVENT_DAMAGED && !self.hits))
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),5))
+      PlaySound("FILE:TATUDEAD.RAW",256,200)
   if(self.event==EVENT_HIT_WAYPOINT && self.action==ACTION_WALK)
     self.charge=11
     self.daction=ACTION_SPECIAL_1

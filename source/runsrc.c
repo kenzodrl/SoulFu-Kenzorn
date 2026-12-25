@@ -292,6 +292,7 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_UINAV                  236
 #define SYS_THROWKIT               248
 #define SYS_FORESTCORE               249
+#define SYS_FORESTSFX                250
 #define SYS_DRUIDFORM              247
 #define SYS_PRIESTWHEEL            245
 #define SYS_MODELCHECKHACK          255
@@ -449,6 +450,7 @@ int global_keep_item = 0;
 #include "engine.h"
 #include "kz_jaguar_encounter.h"
 #include "forestquest_engine.h"
+#include "kz_forest_mob_sfx.h"
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Little function wrapper for doing an enchantment...  Assumes that all of the global
@@ -3867,6 +3869,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_FORESTCORE:
                         i=kz_forest_read(j,k);
+                        break;
+                    case SYS_FORESTSFX:
+                        i=kz_mob_sfx_gate(j,k);
                         break;
                     case SYS_DRUIDFORM:
                         i = kz_druid_read(j,k);

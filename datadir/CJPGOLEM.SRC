@@ -111,6 +111,7 @@ int FrameEvent()
   self = FindSelf()
   if((self.event&8) && self.action == ACTION_BASH_RIGHT && self.eqcol23 == 1 && self.hits)
     self.eqcol23 = 0
+    PlaySound("FILE:GLMATK.RAW",256,205)
     // Exact approved DDD contact frame 17 (absolute 148), stone fist
     // centered near local x=-1.8,y=3.3,z=3.7. Native attack collision
     // provides blocking, armor, friendly zero and real impact feedback.
@@ -128,6 +129,8 @@ int Event()
       DropCore(self)
       self.eqcol23 = 0
       self.action = ACTION_KNOCK_OUT_BEGIN
+      if(SystemGet(SYS_FORESTSFX,FindIndex(self),5))
+        PlaySound("FILE:GLMDEAD.RAW",256,205)
       self.daction = ACTION_KNOCK_OUT
       self.flags = self.flags | CHAR_NO_COLLISION | CHAR_NO_STUCK_PARTS
       self.gotox = self.x
@@ -145,6 +148,9 @@ int Event()
     if(self.event == EVENT_TIMER)
       GoPoof(POOF_SELF)
     return TRUE
+  if(self.event == EVENT_DAMAGED)
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),4))
+      PlaySound("FILE:GLMHURT.RAW",256,175)
   STANDARD.Event()
   if(self.action != ACTION_BASH_RIGHT || self.daction == ACTION_STUN || self.daction == ACTION_KNOCK_OUT)
     self.eqcol23 = 0
@@ -175,6 +181,8 @@ int Refresh()
       if(step < self.z+0.70 && step > self.z-0.8 && step >= RoomWaterLevel())
         self.vx = self.frontx*0.085
         self.vy = self.fronty*0.085
+        if(SystemGet(SYS_FORESTSFX,FindIndex(self),1))
+          PlaySound("FILE:GLMSTEP.RAW",256,140)
         return TRUE
     self.vx = 0.0
     self.vy = 0.0

@@ -109,9 +109,15 @@ int Hunt(int attack,float reach,int cooldown)
     return TRUE
   target=CommonTarget()
   if(!target)
+    SystemGet(SYS_FORESTSFX,FindIndex(self),3)
     Stop()
     self.charge=0
     return TRUE
+  if(SystemGet(SYS_FORESTSFX,FindIndex(self),2))
+    if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,FindIndex(self)) == "FILE:CJPMONK.RUN")
+      PlaySound("FILE:MONKALRT.RAW",256,155)
+    else
+      PlaySound("FILE:JGALERT.RAW",256,155)
   if(InReach(target,reach))
     Stop()
     if(self.rltimer==0)
@@ -186,6 +192,8 @@ int RollHunt()
     self.action=ACTION_SPECIAL_0
     self.daction=ACTION_WALK
     self.charge=10
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),6))
+      PlaySound("FILE:TATUCURL.RAW",256,145)
   else
     Stop()
   return TRUE

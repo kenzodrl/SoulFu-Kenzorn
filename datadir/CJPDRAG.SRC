@@ -87,11 +87,15 @@ int Refresh()
       self.vy = self.fronty*0.30
     if(self.frame >= 61 && self.frame <= 63 && self.eqcol23 == 1)
       self.eqcol23 = 2
+      PlaySound("FILE:DRGDASH.RAW",256,190)
       JGMOB.Strike(self,3,2.6,3,DAMAGE_EDGE)
     if(self.frame > 62)
       self.hoverz = self.floorz+1.7
       self.vx = self.vx*0.65
       self.vy = self.vy*0.65
+  if(!self.eqcol23 && self.action == ACTION_WALK)
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),1))
+      PlaySound("FILE:DRGFLY.RAW",256,105)
   return TRUE
 
 int FrameEvent()
@@ -132,6 +136,12 @@ int AIScript()
 int Event()
   int self
   self = FindSelf()
+  if(self.event == EVENT_FELL_IN_PIT || (self.event == EVENT_DAMAGED && !self.hits))
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),5))
+      PlaySound("FILE:DRGDEAD.RAW",256,200)
+  if(self.event == EVENT_DAMAGED && self.hits)
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),4))
+      PlaySound("FILE:DRGHURT.RAW",256,165)
   if(self.eqcol23 == 3)
     return TRUE
   if(self.event == EVENT_DAMAGED)

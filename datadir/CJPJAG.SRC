@@ -27,12 +27,19 @@ int FrameEvent()
   self=FindSelf()
   if((self.event & 8) && self.action==ACTION_BASH_RIGHT && self.charge==1 && self.hits>0 && self.pttimer==0 && self.daction!=ACTION_STUN && self.daction!=ACTION_KNOCK_OUT)
     self.charge=2
+    PlaySound("FILE:JGBITE.RAW",256,195)
     CJHUNT.Strike(2.6,DAMAGE_EDGE,2+(self.str>>3))
   return TRUE
 
 int Event()
   int self
   self=FindSelf()
+  if(self.event == EVENT_FELL_IN_PIT || (self.event == EVENT_DAMAGED && !self.hits))
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),5))
+      PlaySound("FILE:JGDEAD.RAW",256,200)
+  if(self.event == EVENT_DAMAGED && self.hits)
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),4))
+      PlaySound("FILE:JGHURT.RAW",256,165)
   
   if(self.event==EVENT_DAMAGED)
     self.charge=0

@@ -84,6 +84,7 @@ int FrameEvent()
   self = FindSelf()
   if((self.event & 8) && self.eqcol23 == 1 && self.hits && !self.pttimer && self.action == ACTION_BASH_LEFT && self.frame == 72)
     self.eqcol23 = 2
+    PlaySound("FILE:PLNTBITE.RAW",256,195)
     JGMOB.Strike(self,3.9,2.1,4,DAMAGE_EDGE)
   // No inherited item attack or bump attack: exactly one native contact.
   return TRUE
@@ -107,13 +108,20 @@ int AIScript()
   // Face the nearest player without translating the plant.
   self.spin = SystemGet(SYS_ARCTANANGLE,dy*100.0,-dx*100.0)*65536/360
   if(d <= 3.9 && dot > d*0.82)
-    JGMOB.Begin(self,ACTION_BASH_LEFT,84)
+    if(JGMOB.Begin(self,ACTION_BASH_LEFT,84))
+      PlaySound("FILE:PLNTWARN.RAW",256,150)
   return TRUE
 
 
 int Event()
   int self
   self = FindSelf()
+  if(self.event == EVENT_FELL_IN_PIT || (self.event == EVENT_DAMAGED && !self.hits))
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),5))
+      PlaySound("FILE:PLNTDEAD.RAW",256,200)
+  if(self.event == EVENT_DAMAGED && self.hits)
+    if(SystemGet(SYS_FORESTSFX,FindIndex(self),4))
+      PlaySound("FILE:PLNTHURT.RAW",256,165)
   if(self.eqcol23 == 3)
     return TRUE
   if(self.event == EVENT_DAMAGED)

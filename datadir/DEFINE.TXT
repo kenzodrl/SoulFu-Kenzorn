@@ -543,6 +543,7 @@
 #define ACT_ALT                    10
 #define SYS_THROWKIT               248
 #define SYS_FORESTCORE 249  // Dedicated forest quest gateway; no item/room flags
+#define SYS_FORESTSFX 250  // transient per-instance common forest audio gate only
 #define SYS_DRUIDFORM              247
 #define DRUID_TARGET_QUERY         256  // SYS_DRUIDFORM read mode + victim index
 #define SYS_PRIESTWHEEL            245

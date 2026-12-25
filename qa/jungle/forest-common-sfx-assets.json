@@ -1,0 +1,231 @@
+{
+  "source_archive": "soulfu_monstros_28_sfx(1).zip",
+  "source_sha256": "9c6cd96ba6eb0bbaa1093e5720cdcff64f48ab99abbc526555f5893f7be3d0e7",
+  "codec": "Vorbis q6, mono 22050Hz, soxr precision 28, no fades/retiming/pitch",
+  "assets": [
+    {
+      "wav": "centopeia_caminhada.wav",
+      "stem": "CNTWALK",
+      "frames": 44100,
+      "source_sha": "dacf6b7704ee281a3470759bd8585f05b05ab6ba4c34c55a8bb9e9dceecf9674",
+      "ogg_sha": "f8afa2027311629b29052c47c844a3324fc01a48c29f3f379bc82f0d20884e96",
+      "size": 12929
+    },
+    {
+      "wav": "centopeia_ataque.wav",
+      "stem": "CNTATK",
+      "frames": 17640,
+      "source_sha": "e4008b4f8f34239f03e14e3189d573c7030854f2c33061c81751ff1294b5136c",
+      "ogg_sha": "e7a635317ceb941e7a1ac9a2276f5cdc269c28aa434d2f43d07d16ed56d4e21c",
+      "size": 6122
+    },
+    {
+      "wav": "centopeia_dor.wav",
+      "stem": "CNTHURT",
+      "frames": 13230,
+      "source_sha": "848ee9b87c9f8197577e23812f60081fd7609634f8dc04f5374ef60aa814c91f",
+      "ogg_sha": "b3f04d2ea05e986b97433cc492b0f21dea3acec9ef6c5b2657d4f722b00fc995",
+      "size": 6112
+    },
+    {
+      "wav": "centopeia_morte.wav",
+      "stem": "CNTDEAD",
+      "frames": 35280,
+      "source_sha": "fe837ca31a9605898ca35f490999ad4a7c23f70dd5652bf02fec6b5907c902de",
+      "ogg_sha": "1aca7559c0a6f79c99c1ec1947e58950874f10c4999c95db154447bae25c7f5e",
+      "size": 9711
+    },
+    {
+      "wav": "libelula_voo.wav",
+      "stem": "DRGFLY",
+      "frames": 44100,
+      "source_sha": "94230009d5f7e8ae490d7dd7dff725fb29e208ccb77bff6cdc8dfcc6d84209a4",
+      "ogg_sha": "87abe5774b763b25668f36634c81c2b5a313bd6de6f1c631f4db20c607aed73a",
+      "size": 10778
+    },
+    {
+      "wav": "libelula_investida.wav",
+      "stem": "DRGDASH",
+      "frames": 22050,
+      "source_sha": "4246ffc1de8f176c1b6b46c9de8bb1e8eb36a5cbfef4a2ec40eb8701f145ce9c",
+      "ogg_sha": "e7810441ea44af83211535aec115e934662406866db970658ffcd53f9f1214ce",
+      "size": 7555
+    },
+    {
+      "wav": "libelula_dor.wav",
+      "stem": "DRGHURT",
+      "frames": 13230,
+      "source_sha": "f6a120e727ef548ab9e9019881c65f83a3b3dcf19b857457cba74670df4a7b75",
+      "ogg_sha": "2f89099b27422596cca224bdcb1b812ff6184a003d99b28dc907fe2a53736a82",
+      "size": 6174
+    },
+    {
+      "wav": "libelula_morte.wav",
+      "stem": "DRGDEAD",
+      "frames": 30870,
+      "source_sha": "d639bbb4f9f797a093dbff8d5d784fa0cea6d6db14036310a1ac4cb804feef48",
+      "ogg_sha": "c97f4ffb24a7e9a47328d924e64997becdf49d8d389c0a519184c3e3aef5f870",
+      "size": 8782
+    },
+    {
+      "wav": "macaco_prego_alerta.wav",
+      "stem": "MONKALRT",
+      "frames": 26460,
+      "source_sha": "4931e72a160cdf710f0d428ef305c9ea42b2e458b61153a27ad2f264d35aa31c",
+      "ogg_sha": "53cef3e4ca4aafb45b037c626c9edfab2a012047f0542cc6578519ac3dc65fb9",
+      "size": 8196
+    },
+    {
+      "wav": "macaco_prego_ataque.wav",
+      "stem": "MONKATK",
+      "frames": 22050,
+      "source_sha": "da5961bb71699bd0b215648e66d18265a3a7aa1fc1b7f81a5686f55a3674c13e",
+      "ogg_sha": "c819e2c4a6dfb01a8814a7380fb86edb0203a39f9f6adb51879169da89ad031e",
+      "size": 7459
+    },
+    {
+      "wav": "macaco_prego_dor.wav",
+      "stem": "MONKHURT",
+      "frames": 13230,
+      "source_sha": "8cc28e2395f5f448009a7fc31776e15a7d7e135aa122dd06c08e04bed0f71d02",
+      "ogg_sha": "1718c3a27c4816dbb058211823e5c9680fb967fe3edb24b4fd5de3570265c065",
+      "size": 6254
+    },
+    {
+      "wav": "macaco_prego_morte.wav",
+      "stem": "MONKDEAD",
+      "frames": 35280,
+      "source_sha": "c11f290f3a7959957650c26d72d5878c111b2301b43ee257b9d8939f3a9e8ab4",
+      "ogg_sha": "64e7ca523ff71ad7093fb01991048043a99dc725bb72e39beb3b06c995b540e5",
+      "size": 9671
+    },
+    {
+      "wav": "tatu_enrolar.wav",
+      "stem": "TATUCURL",
+      "frames": 22050,
+      "source_sha": "3adff0a034ebb9d53fef272b83555156de138fd1b3ecd042bbc3ebfa6ab039e6",
+      "ogg_sha": "d7558925a169945c584e013b5d6bc9d1e04bb82bc7b0d1d3ffc180f81cc2ffdf",
+      "size": 8063
+    },
+    {
+      "wav": "tatu_rolar.wav",
+      "stem": "TATUROLL",
+      "frames": 44100,
+      "source_sha": "a8f054b397b473561d655e303bd74e968405bc1bc83d06891c85049e367906e1",
+      "ogg_sha": "e09f5a3f22c9c20d35652a0855de58026004b195b71709566e8644d5d3aa058c",
+      "size": 11977
+    },
+    {
+      "wav": "tatu_ataque.wav",
+      "stem": "TATUATK",
+      "frames": 22050,
+      "source_sha": "05340c7ef53fb4b242846369ecb42cb3b249a921ea970f7d4b0c7e1148b63058",
+      "ogg_sha": "700dfa44ab34d0d18fbff7389d03394720301988a9b5dafe0eea81346b06b192",
+      "size": 6333
+    },
+    {
+      "wav": "tatu_morte.wav",
+      "stem": "TATUDEAD",
+      "frames": 35280,
+      "source_sha": "023e5f0bee02210f96038d4eb2ebf73e18b12eec2611a4c1fcc74d08ca291c70",
+      "ogg_sha": "b9c53e099e9d4fea33cf86c8609027c31bdfaf097b7082b1b66ed721f9fb8bf7",
+      "size": 8873
+    },
+    {
+      "wav": "jaguar_alerta.wav",
+      "stem": "JGALERT",
+      "frames": 26460,
+      "source_sha": "e4f7ee460bf51fba0cc9f858f91d3dfe715315d6f70e5df9bff143278608ebe8",
+      "ogg_sha": "772828adbcdcc199c369eb8e9b6cb80745d4e54b45a116801cf6f45037d9c849",
+      "size": 8192
+    },
+    {
+      "wav": "jaguar_mordida.wav",
+      "stem": "JGBITE",
+      "frames": 17640,
+      "source_sha": "ffef58109109a64a4dea9e9a8a94b39bd957056d5a1da2469cf9ba10c9ce5004",
+      "ogg_sha": "0782c28b918bc8bd59b9b0dbdd794d960cfc54bfc489968f74445fb7dab947b2",
+      "size": 6382
+    },
+    {
+      "wav": "jaguar_dor.wav",
+      "stem": "JGHURT",
+      "frames": 13230,
+      "source_sha": "e174fafa16b51ab977d8989727cdcb6601430daf60c6072daf52e743e7522c7b",
+      "ogg_sha": "dd4a19b665afce25f5fd7dedf2615921615e945ac4d206362b980670d88351be",
+      "size": 6141
+    },
+    {
+      "wav": "jaguar_morte.wav",
+      "stem": "JGDEAD",
+      "frames": 35280,
+      "source_sha": "ebbff8ba220ce77450ea7e7a36070e77c5240abe589a2515f2567b72d32f9efd",
+      "ogg_sha": "81373dda026b68ef4936ab79a06cf669875c15055dcb6b224c844477566cb1dd",
+      "size": 9486
+    },
+    {
+      "wav": "planta_preparacao.wav",
+      "stem": "PLNTWARN",
+      "frames": 26460,
+      "source_sha": "3579cc25cbedfa7a9a32e5cc08eb67998668f15475a07244b50be5af8c2022a4",
+      "ogg_sha": "7d9bcc2654f9f2474f1a0878089a5350df489f7d6581eef3808e5175398e8769",
+      "size": 8294
+    },
+    {
+      "wav": "planta_mordida.wav",
+      "stem": "PLNTBITE",
+      "frames": 22050,
+      "source_sha": "5c7f145f8b3d644de035a8c416eda1b35e850af27d826dc75ccc4e420da360d0",
+      "ogg_sha": "92ae7533a952cb77a6555b4fd7ac74bf0a1ecae666aa076f9be5cc4553fe0a52",
+      "size": 7583
+    },
+    {
+      "wav": "planta_dor.wav",
+      "stem": "PLNTHURT",
+      "frames": 13230,
+      "source_sha": "649fcdbf023a309d1f2d7b71a967a68e59954b796038ed3580e61b61b085bb3b",
+      "ogg_sha": "aa2260c6ae8654da58eeef166dc63714935e8094c7ea6a34f7b5c5a9a2acad77",
+      "size": 6192
+    },
+    {
+      "wav": "planta_morte.wav",
+      "stem": "PLNTDEAD",
+      "frames": 39690,
+      "source_sha": "689598e7b4b48d9a0ede170fe80fa0905ee50f168bdff51f02870189e52dc3ab",
+      "ogg_sha": "071b5428d4b17ab597a60251b50cd9a62fba0737a409d231b772a72e9d85cff1",
+      "size": 10697
+    },
+    {
+      "wav": "golem_passo.wav",
+      "stem": "GLMSTEP",
+      "frames": 17640,
+      "source_sha": "e497af1f7757770e89ac8a21f606a9f711f31b5785d3fdd3110c3aca1ecb8377",
+      "ogg_sha": "f7e84c908496602d6664ee237f279b9e6f6162a66cc5f78965d0f7afc5b26004",
+      "size": 6349
+    },
+    {
+      "wav": "golem_ataque.wav",
+      "stem": "GLMATK",
+      "frames": 26460,
+      "source_sha": "d15ca789bd41cb7003428aeb3d33e8b0c112d21285e77d540c7487358cd4bd49",
+      "ogg_sha": "83fec677e4b7be483fac66b049d8e207c2566c59bf69ef63836e66331427cff5",
+      "size": 7720
+    },
+    {
+      "wav": "golem_dor.wav",
+      "stem": "GLMHURT",
+      "frames": 17640,
+      "source_sha": "b42830b154eb6d01188cd2019c1211a5540c9f59456afb523744945d943e45e7",
+      "ogg_sha": "b156f85af6e6a5bf4559a05f69cf2b270f53b2db16095ff0c392a0d8ccf4155e",
+      "size": 6866
+    },
+    {
+      "wav": "golem_morte.wav",
+      "stem": "GLMDEAD",
+      "frames": 52920,
+      "source_sha": "24e320cfd214574d237e56da6bdcdcfea09240251299798be65296a88ee4fc5b",
+      "ogg_sha": "39d2fd172d7251c4a8e0c76efbc6a18c16d41c234d07443ddc5b1130b85cc014",
+      "size": 13094
+    }
+  ]
+}
