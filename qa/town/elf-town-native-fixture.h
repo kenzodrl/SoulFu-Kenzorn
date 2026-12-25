@@ -87,7 +87,7 @@ static void sf_city_routines(FILE *f,const char *prefix,int capture){
             float *v=(float*)p;float floor=room_heightmap_height(roombuffer,v[0],v[1]);
             if(fabsf(v[2]-floor)>1.5f||floor<room_water_level-.1f||floor>18.f)sf_fail("resident routine left supported floor","elf city");
             m[i]=fmaxf(m[i],hypotf(v[0]-x[i],v[1]-y[i]));
-            if(ro[i]==1&&p[65]==ACTION_BOW_LEFT)archer++;
+            if(ro[i]==1&&p[65]==27 /* SSC ACTION_BOW_LEFT, C uses native action index */)archer++;
             if((ro[i]==0||ro[i]==3||ro[i]==4)&&p[65]==ACTION_THRUST_RIGHT)work++;
         }
         arrows+=sf_hazard_particles("PARROW");
