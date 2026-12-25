@@ -48,7 +48,7 @@ int Complete(int self)
     return FALSE
   if(SystemSet(SYS_FORESTCORE,3,5,FindIndex(self)))
     self.charge=10
-    GiveExperience()
+    STANDARD.GiveExperience()
     self.expgive=0
     self.sflags=self.sflags|SCRIPT_BOSS_DEFEAT
     LocalMessage("Sanctuary","The Guardian of the Roots has fallen.")
@@ -91,6 +91,7 @@ int Event()
     if(self.charge>=9)
       self.hits=0
       return TRUE
+    self.lasthit=SystemGet(SYS_GLOBALATTACKER,0,0)
     if(!self.hits)
       Collapse(self)
       return TRUE
