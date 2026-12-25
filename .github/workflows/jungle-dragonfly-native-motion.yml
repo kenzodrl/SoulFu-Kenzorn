@@ -1,0 +1,39 @@
+name: Dragonfly native SoulFu motion
+on:
+  push:
+    branches: ['preview/jungle-dragonfly-native-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact approved hybrid dragonfly
+        run: git fetch --depth=1 origin 150d3090c4390b194a9d0e1819425725e3e66301
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce model authoring from original references
+        run: |
+          git show 150d3090c4390b194a9d0e1819425725e3e66301:datadir/JGDRAGON.DDD > /tmp/dragonfly-base.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/dragonfly-native-motion.py /tmp/dragonfly-base.DDD /tmp/dragonfly-motion.DDD
+          cmp /tmp/dragonfly-motion.DDD datadir/JGDRAGON.DDD
+      - name: Actual native engine renderer
+        run: python tools/asset-pipeline/native/build.py ../dragonfly-native-build --renderer-only
+      - name: Native motion and passive original room staging
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-dragonfly-native-motion.py ../dragonfly-native-build/source-tree dragonfly-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-dragonfly-motion
+          path: |
+            dragonfly-results/*.gif
+            dragonfly-results/*.png
+            dragonfly-results/*.json
+          retention-days: 30
