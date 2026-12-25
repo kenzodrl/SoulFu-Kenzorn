@@ -27,8 +27,9 @@ for n in ['CRATE','BARREL','CHEST','CHESTNRM','CHESTSPC','CHESTBK']:
  assert src.read(n+'.DDD')==subprocess.check_output(['git','show',base+':datadir/'+n+'.DDD'])
 for n in ['ELFTWN0']+['JUNGLE%02d'%i for i in range(13)]+['JUNGBOS0','JUNGBOS1','JUNGSHRN','JUNGCAV0']:
  assert src.read(n+'.SRF')==subprocess.check_output(['git','show',base+':datadir/'+n+'.SRF'])
-oldscript=subprocess.check_output(['git','show',base+':datadir/CCHEST.SRC'])
-assert src.read('CCHEST.SRC')==oldscript.replace(b'ModelAssign(self+MODEL_BASE_FILE, "FILE:CHEST.RDY")',b'ModelAssign(self+MODEL_BASE_FILE, "FILE:CHEST.RDY")\n  if(forest)\n    ModelAssign(self+MODEL_BASE_FILE, "FILE:ELCHBASE.RDY")')
+oldscript=subprocess.check_output(['git','show',base+':datadir/CCHEST.SRC']).decode('latin-1').replace('\r\n','\n')
+actual=Path('datadir/CCHEST.SRC').read_text(encoding='latin-1')
+assert actual==oldscript.replace('ModelAssign(self+MODEL_BASE_FILE, "FILE:CHEST.RDY")','ModelAssign(self+MODEL_BASE_FILE, "FILE:CHEST.RDY")\n  if(forest)\n    ModelAssign(self+MODEL_BASE_FILE, "FILE:ELCHBASE.RDY")')
 first=room_preview.orders(src,'JUNGBOS1.SRF',out/'room',{},ticks=0)[0]
 modes=[('before',0),('after',1),('off',2)]
 orders=[first,f'propshadowstage {out}/native-prop-actors.txt','eye 1 -23 22 0 0 1.0']
