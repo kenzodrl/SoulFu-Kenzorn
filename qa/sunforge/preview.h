@@ -29,7 +29,7 @@ static void dv_fit(int choice, const char *path){
 }
 
 static void dv_icons(int desert,const char *path){
-    static int ids[14]={72,92,112,136,160,216,208,32,60,30,48,244,245,239};
+    static int ids[14]={72,92,112,136,160,216,208,32,60,30,48,144,152,184};
     static char *icons[14]={"=DV00","=DV01","=DV02","=DV03","=DV04","=DV05","=DV06","=DV07","=DV08","=DV09","=DV10","=DV11","=DV12","=DV13"};
     static unsigned char *saved[14];
     sf_core_init(1);
@@ -41,7 +41,7 @@ static void dv_icons(int desert,const char *path){
     sf_hazard_pose(hero,0,0);sf_guardian_facing(hero,49152);character_bone_frame_all();
     sf_core_players=1;sf_shrine_panels();unsigned char *w=sf_shrine_panel(0);intptr_t params[]={ (intptr_t)w };sf_core_call("WSTATUS","CENTERVERTICAL",w,1,params);
     sf_eye[0]=-4;sf_eye[1]=-8;sf_eye[2]=5.0f+room_heightmap_height(roombuffer,0,0);
-    if(choice<2||original){sf_eye[0]=0;sf_eye[1]=-7.9;sf_eye[2]=z+3.1;} sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=2.0f+room_heightmap_height(roombuffer,0,0);
+     sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=2.0f+room_heightmap_height(roombuffer,0,0);
     sf_shrine_show_ui=1;sf_view(path);sf_shrine_show_ui=0;
     for(int j=0;j<14;j++)item_type_icon[ids[j]]=saved[j];
 }
