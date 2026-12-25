@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 root=Path('../stage/source-tree').resolve();out=Path('proof').resolve();out.mkdir(exist_ok=True)
 base=['byte 240 8','setup CZOMBI']
-new=base+['slot 2 KZ5BODY KZ5BODY KZ5BODY KZ5BODY KZ5BODY 16777215','slot 6 KZ4HEAD KZ4FACE KZ3PAL KZ3PAL KZ3PAL 16777215']
+new=base+['slot 2 KZ6BODY KZ5BODY KZ5BODY KZ5BODY KZ5BODY 16777215','slot 6 KZ4HEAD KZ4FACE KZ3PAL KZ3PAL KZ3PAL 16777215']
 def neutral(stem):
  a=stem.with_suffix('.png')
  if a.exists():return Image.open(a).convert('RGB')
@@ -42,11 +42,11 @@ ims[0].save(out/'walk-comparison.gif',save_all=True,append_images=ims[1:],durati
 
 # Close native view of clothing and feet in the same original pose.
 cmd=[]
-for name,mdl,tx in [('before','KZ3BODY','KZ3BODY'),('ragged','KZ5BODY','KZ5BODY')]:
+for name,mdl,tx in [('before','KZ5BODY','KZ5BODY'),('ragged','KZ6BODY','KZ5BODY')]:
  for yaw in [0,32,90,328]:
   cmd+=['clear','slot 0 ZOMBANIM WHITE WHITE WHITE WHITE 16777215',f'slot 2 {mdl} {tx} {tx} {tx} {tx} 16777215','frames 1 0 0 0 0','measure',f'aim {yaw} 12 .86',f'shot {out}/body-{name}-{yaw}']
 native.run(root/'sfpreview',root/'datafile.sdf',cmd,(500,500),timeout=240)
-im=Image.new('RGB',(1440,830),(35,31,26));d=ImageDraw.Draw(im);d.text((20,12),'Zumbi Kenzorn | antes e depois das roupas e dos pes',font=font,fill='#ffe2af')
+im=Image.new('RGB',(1440,830),(35,31,26));d=ImageDraw.Draw(im);d.text((20,12),'Zumbi Kenzorn | tibia integrada a perna',font=font,fill='#ffe2af')
 for row,name in enumerate(['before','ragged']):
  for col,yaw in enumerate([0,32,90,328]):
   a=neutral(out/f'body-{name}-{yaw}');a.thumbnail((345,345));im.paste(a,(col*360+7,65+row*382))
