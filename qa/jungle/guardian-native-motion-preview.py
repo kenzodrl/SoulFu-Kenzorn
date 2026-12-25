@@ -79,7 +79,7 @@ a=native.picture(out/"rest-old");b=native.picture(out/"rest-guardian");im=Image.
 for i,(p,name)in enumerate([(a,"APPROVED MODEL"),(b,"ARTICULATED RIG")]):
     im.paste(p,(448*i,25),p);d.text((448*i+8,4),name,font=font,fill="white")
 im.save(out/"approved-rest-comparison.png")
-for label,acts in [("death",["ko"]),("attack",["bash_left"])]:
+for label,acts in [("death",["ko"]),("attack",["bash_right"])]:
     f=frames("guardian",acts)[-1]if label=="death" else next(f for f in frames("guardian",acts)if ms["guardian"].frames[f].events&8)
     pics[label,"3-4","guardian",f].save(out/(label+"-final-or-contact.png"))
 print("Native guardian motion proof complete.")
