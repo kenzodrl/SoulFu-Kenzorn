@@ -57,6 +57,8 @@ int Refresh()
             boss.action = ACTION_EXTRA
             boss.daction = ACTION_STAND
             boss.timer = 60
+            // Accepted reveal only, once at the encounter gate.
+            PlaySound("FILE:JAGROAR.RAW",256,120)
           else
             // Retry safely if no character slot was available.
             self.eqcol01 = 0

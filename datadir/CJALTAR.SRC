@@ -47,6 +47,8 @@ int TryAwaken()
     boss = Spawn(CHARACTER,x,y,RoomHeightXY(x,y),"FILE:CJROOTBS.RUN")
   if(boss)
     if(SystemSet(SYS_FORESTCORE,3,4,FindIndex(boss)))
+      // Authenticated ritual success only; re-entry skips this transition.
+      PlaySound("FILE:GOLWAKE.RAW",256,195)
       LocalMessage("Sanctuary","All three Jade Cores are placed. The guardian awakens!")
       return TRUE
   return FALSE

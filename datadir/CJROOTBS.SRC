@@ -35,6 +35,8 @@ int Collapse(int self)
   CJROOTAI.Stop(self)
   self.action=ACTION_KNOCK_OUT_BEGIN
   self.daction=ACTION_KNOCK_OUT
+  // Native charge=9 latch prevents a second collapse cue.
+  PlaySound("FILE:GOLCRUMB.RAW",256,210)
   self.flags=CHAR_NO_COLLISION|CHAR_NO_BACKSTAB|CHAR_NO_STUCK_PARTS|CHAR_FINISH_ACTION
   self.intimer=65535
   self.nctimer=65535
