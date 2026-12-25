@@ -175,6 +175,9 @@ int Refresh()
     self.charge++
     if((self.charge > 5 && (self.flags & CHAR_ON_GROUND)) || self.charge >= 60)
       self.eqcol01 = JAG_INTRO_LAND
+      // The theatrical jump is also a real landing; a timeout in air is silent.
+      if(self.charge > 5 && (self.flags & CHAR_ON_GROUND))
+        PlaySound("FILE:JAGLEAP.RAW",256,235)
       self.timer = 45
       Stop(self)
       PDUST.Effect(20)
@@ -186,6 +189,8 @@ int Refresh()
   if(state == JAG_BITE)
     // Single contact on the closing jaw, 14 native ticks into local 28-frame bite.
     Recover(self,34)
+    // Audible jaw closure even when every hero has evaded.
+    PlaySound("FILE:JAGBITE.RAW",256,225)
     Bite(self)
     return TRUE
   if(state == JAG_CROUCH)
@@ -210,6 +215,8 @@ int Refresh()
     self.charge++
     if(self.charge > 5 && (self.flags & CHAR_ON_GROUND))
       Recover(self,66)
+      // Exactly one consumed landing, outside the per-target impact loop.
+      PlaySound("FILE:JAGLEAP.RAW",256,235)
       Impact(self)
       return TRUE
     if(self.charge >= 60)
@@ -277,6 +284,8 @@ int Event()
       STANDARD.BossDefeatStart()
       self.action = ACTION_KNOCK_OUT_BEGIN
       self.daction = ACTION_KNOCK_OUT
+      // BossDefeatStart has armed the native death guard above.
+      PlaySound("FILE:JAGDEATH.RAW",256,170)
       self.intimer = 65535
       Stop(self)
       return TRUE

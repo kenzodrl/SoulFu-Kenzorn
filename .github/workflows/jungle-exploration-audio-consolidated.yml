@@ -1,0 +1,127 @@
+name: Forest exploration and supplied sound consolidation
+on:
+  push:
+    branches: ['preview/jungle-exploration-audio-consolidated']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Verify exact approved source and supplied audio blobs before instrumentation
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-exploration-audio.py --static
+      - name: Stage exact previous native generators for old save regression only
+        run: |
+          git show e61b97c37c22d10fe4dbb402950530fb456c79c0:datadir/MAPGEN.SRC > datadir/KZOLDMAP.SRC
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess,re
+          old=subprocess.check_output(['git','show','22c0d0ba627e01c59003dcff52132657b75cd02a:source/kz_forest_campaign.h']).decode()
+          old=re.sub(r'\bkz_forest_', 'kz_legacy_forest_',old)
+          old=old.replace('kz_map_add_forest','kz_legacy_map_add_forest').replace('KzForestRng','KzLegacyForestRng').replace('KZ_FOREST_CAMPAIGN_H','KZ_LEGACY_FOREST_CAMPAIGN_H')
+          Path('source/kz_legacy_forest_campaign.h').write_text(old)
+          p=Path('source/map.c');s=p.read_text()
+          anchor='#include "kz_forest_campaign.h"'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,anchor+'\n#include "kz_legacy_forest_campaign.h"',1)
+          guard='static int kz_forest_caves_entry_clear(unsigned char area,unsigned char level){'
+          assert s.count(guard)==1
+          s=s.replace(guard,'static int kz_test_old_forest_generation=0;\n'+guard+'\n    if(kz_test_old_forest_generation)return TRUE;',1)
+          p.write_text(s)
+          p=Path('source/runsrc.c');s=p.read_text()
+          anchor='                            kz_map_add_forest((unsigned char)m,(unsigned char)j);'
+          assert s.count(anchor)==1
+          p.write_text(s.replace(anchor,'                            if(kz_test_old_forest_generation)kz_legacy_map_add_forest((unsigned char)m,(unsigned char)j);\n                            else kz_map_add_forest((unsigned char)m,(unsigned char)j);',1))
+          p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text()
+          anchor='static void sf_preview(void) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,Path('qa/jungle/forest-exploration-native-fixture.h').read_text()+'\n'+anchor,1)
+          anchor='        } else if(sscanf(line,"campaignroute %d %1023s",&a,word[0])==2) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'''        } else if(sscanf(line,"exploremap %d %d %1023s",&a,&b,word[0])==3) {
+                      sf_exploration_map((unsigned)a,b,word[0]);
+                  } else if(sscanf(line,"explorelegacy3 %1023s",word[0])==1) {
+                      sf_exploration_legacy3(word[0]);
+          '''+anchor,1)
+          p.write_text(s)
+          PY
+          git add -f datadir/KZOLDMAP.SRC source/kz_legacy_forest_campaign.h
+      - name: Stage existing Jaguar persistence QA bridge only
+        run: |
+          cp qa/jungle/jaguar-encounter-fixture.SRC datadir/JAGQAT.SRC
+          git add -f datadir/JAGQAT.SRC
+      - name: Instrument emitted native PlaySound only in private test build
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('source/runsrc.c')
+          text=p.read_text()
+          anchor='                play_sound(0, call_address, (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), opcode, (unsigned short) i, NULL);'
+          assert text.count(anchor)==1
+          trace='''                {
+                      const char *path=getenv("KZ_MONSTER_SFX_TRACE");
+                      if(path&&call_address){
+                          char *names[]={"FROGCROK","FROGSPIT","FROGSPLH","GOLSTOMP","JAGROAR","JAGBITE","JAGLEAP","JAGDEATH","GOLWAKE","GOLSLAM","GOLSWEEP","GOLCRUMB"};
+                          for(int n=0;n<12;n++){
+                              unsigned char *entry=sdf_find_filetype(names[n],SDF_FILE_IS_RAW);
+                              if(entry&&sdf_index_get_data(entry)==call_address){
+                                  int character=(current_object_data>=main_character_data[0]&&current_object_data<=main_character_data[MAX_CHARACTER-1]);
+                                  char kind=character?'C':'P';
+                                  int action=character?current_object_data[65]:0;
+                                  int frame=character?*((unsigned short*)(current_object_data+178)):0;
+                                  int latch=character?(n==3?current_object_data[207]:current_object_data[241]):current_object_data[75];
+                                  int state=character?current_object_data[240]:-1;
+                                  int charge=character?current_object_data[207]:-1;
+                                  FILE *trace=fopen(path,"a");
+                                  if(trace){
+                                      fprintf(trace,"%s %lu %c %u %d %d %d %d %d %d %d %u\\n",names[n],(unsigned long)main_game_frame,kind,(unsigned)current_object_data[67],action,frame,latch,state,charge,(((unsigned char)j)*master_sfx_volume)>>8,i,*(unsigned int*)call_address);
+                                      fclose(trace);
+                                  }
+                              }
+                          }
+                      }
+                  }
+          '''
+          p.write_text(text.replace(anchor,trace+anchor,1))
+          p=Path('tools/asset-pipeline/native/preview.c')
+          text=p.read_text()
+          begin='static void sf_preview(void) {'
+          assert text.count(begin)==1
+          text=text.replace(begin,Path('qa/jungle/forest-sfx-native-fixture.h').read_text()+'\n'+Path('qa/jungle/forest-boss-sfx-native-fixture.h').read_text()+'\n'+begin,1)
+          anchor='        } else if(sscanf(line,"bosstrial %d %d %15s %1023s",&a,&b,word[0],word[1])==4) {'
+          assert text.count(anchor)==1
+          extra='''        } else if(sscanf(line,"sfxassets %1023s",word[0])==1) {
+                      sf_sfx_assets(word[0]);
+                  } else if(sscanf(line,"sfxfrog %d %1023s",&a,word[0])==2) {
+                      sf_sfx_frog_trial(a,word[0]);
+                  } else if(sscanf(line,"bossfxassets %1023s",word[0])==1) {
+                      sf_boss_sfx_assets(word[0]);
+                  } else if(sscanf(line,"bossfxjag %d %d %d %1023s",&a,&b,&c,word[0])==4) {
+                      sf_boss_sfx_jag(a,b,c,word[0]);
+                  } else if(sscanf(line,"bossfxresume %d %1023s",&a,word[0])==2) {
+                      sf_boss_sfx_resume(a,word[0]);
+          '''
+          p.write_text(text.replace(anchor,extra+anchor,1))
+          PY
+      - name: Compile canonical C and SSC, private native renderer
+        run: python tools/asset-pipeline/native/build.py ../forest-exploration-audio-build --renderer-only
+      - name: Representative generated route with real SFX events, native contact and save smoke
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-exploration-audio.py ../forest-exploration-audio-build/source-tree forest-exploration-audio-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-exploration-audio-consolidated
+          path: |
+            forest-exploration-audio-results/*.txt
+            forest-exploration-audio-results/*.csv
+          retention-days: 30
