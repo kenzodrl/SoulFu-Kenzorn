@@ -1,0 +1,31 @@
+name: Native forest dragonfly long hover chase evidence
+on:
+  push:
+    branches: ['preview/jungle-dragon-long-chase-evidence']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact production parity with consolidated forest
+        run: git diff --exit-code ec832ebe779a9e51b99f7e490f374c5ee5cdc4f1 HEAD -- source datadir
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Compile native proof only
+        run: python tools/asset-pipeline/native/build.py ../dragon-chase-build --renderer-only
+      - name: Native pursuit starts over eight units, closes distance and dives into actual hit
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-dragon-long-chase.py ../dragon-chase-build/source-tree dragon-chase-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dragon-long-chase-native
+          path: dragon-chase-results
