@@ -1,0 +1,33 @@
+name: Desert basic graybox native layouts
+on:
+  push:
+    branches: ['preview/desert-basic-layouts']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build native preview and pack eight fixed SRF rooms
+        run: python tools/asset-pipeline/native/build.py ../desert-graybox-native --renderer-only
+      - name: Capture native room top and perspective, validate paths
+        run: PYTHONPATH=tools/asset-pipeline python qa/desert/render-basic-layouts.py ../desert-graybox-native/source-tree desert-basic-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desert-basic-native-layouts
+          path: |
+            desert-basic-results/*.png
+            desert-basic-results/*.json
+            desert-basic-results/*.state
+          retention-days: 30
