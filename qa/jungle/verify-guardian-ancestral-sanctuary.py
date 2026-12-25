@@ -7,7 +7,7 @@ from PIL import Image,ImageDraw
 from sfpipe import srf,sdf,ddd,native,room_preview
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True);src=sdf.open_source(root/'datafile.sdf')
 base='e1c6526bfdc6d9aa1fdc74de90302680849d2b26';stem='JUNGBOS1';oldraw=subprocess.check_output(['git','show',base+':datadir/'+stem+'.SRF']);raw=src.read(stem+'.SRF');old=srf.decode(oldraw,stem+' old');new=srf.decode(raw,stem+' new');srf.check(new,stem,known=old)
-assert hashlib.sha256(raw).hexdigest()=='137be9b60d6df5e88fd6d6fe2d08a33b602a2ed77a0b0a079e76868f324b6ecc'
+assert hashlib.sha256(raw).hexdigest()=='37fa54a5dcc0bc00b1820e27faaff6d28e52e5a50619977deaf06113d6b35751'
 assert np.array_equal(old.verts,new.verts[:len(old.verts)]) and np.array_equal(old.uvs,new.uvs[:len(old.uvs)])
 assert old.walls==new.walls and np.array_equal(old.waypoints,new.waypoints) and np.array_equal(old.routes,new.routes) and old.links==new.links and np.array_equal(old.minimap,new.minimap)
 assert [[x.pack()for x in g]for g in old.groups]==[[x.pack()for x in g]for g in new.groups]
@@ -58,7 +58,7 @@ for n in ['arena-overview','arena-plan','arena-arrival','guardian-slumber','guar
 # approved awakening. This is not a hidden implemented quest.
 frames=[];duration=[]
 def append(n,caption,ms):
- im=pic(n);im.thumbnail((480,360));bg=Image.new('RGB',(480,394),(32,40,34));bg.paste(im,(0,30));d=ImageDraw.Draw(bg);d.text((8,8),caption,fill='white');frames.append(bg.quantize(colors=112));duration.append(ms)
+ im=Image.open(out/(n+'.png')).convert('RGB') if (out/(n+'.png')).exists() else pic(n);im.thumbnail((480,360));bg=Image.new('RGB',(480,394),(32,40,34));bg.paste(im,(0,30));d=ImageDraw.Draw(bg);d.text((8,8),caption,fill='white');frames.append(bg.quantize(colors=112));duration.append(ms)
 append('arena-arrival','CONCEITO VISUAL - chegada ao santuario',1400)
 append('altar-1','1/3 - Altar ocidental (ativacao futura)',1400)
 append('altar-2','2/3 - Altar oriental (ativacao futura)',1400)

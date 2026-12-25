@@ -6015,9 +6015,9 @@
       "w": 90,
       "h": 82,
       "description": "ancestral circular sanctuary, monumental rooted ruin wings and three visual jade altars",
-      "sha": "137be9b60d6df5e88fd6d6fe2d08a33b602a2ed77a0b0a079e76868f324b6ecc",
-      "tri": 41271,
-      "vert": 26833,
+      "sha": "37fa54a5dcc0bc00b1820e27faaff6d28e52e5a50619977deaf06113d6b35751",
+      "tri": 42238,
+      "vert": 27519,
       "gate": 2,
       "actors": [],
       "spawns": [],
@@ -6312,7 +6312,7 @@
           "y": -6,
           "terrain": 0.3105109370420501,
           "base": 0.6503792021921883,
-          "crystal_z": 3.4003792021921884,
+          "crystal_z": 4.920379202192189,
           "approach": [
             -20.4,
             -6.000000000000001
@@ -6324,7 +6324,7 @@
           "y": -6,
           "terrain": 0.20089072572039882,
           "base": 0.5088304912042497,
-          "crystal_z": 3.25883049120425,
+          "crystal_z": 4.77883049120425,
           "approach": [
             20.4,
             -6
@@ -6336,7 +6336,7 @@
           "y": 20,
           "terrain": 5.999999999999999,
           "base": 6.26,
-          "crystal_z": 9.01,
+          "crystal_z": 10.53,
           "approach": [
             -19,
             16.4

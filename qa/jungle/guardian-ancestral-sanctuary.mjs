@@ -29,7 +29,7 @@ function design(raw){
  function fan(s,poly,orig=false){for(let i=1;i<poly.length-1;i++){let p=[poly[0],poly[i],poly[i+1]];if(Math.abs(area(p[0],p[1],p[2]))<.0001)continue;if(area(p[0],p[1],p[2])<0)p.reverse();tri(s,p.map(x=>x.slice(0,3)),p.map(x=>orig?x.slice(3,5):[x[0]/3.9,x[1]/3.9]))}}
  // Nested convex irregular rings share exact ground interpolation; the old
  // terrain outside them is untouched and no top-surface overlap is introduced.
- const rings=[[29.0,22],[27.8,20],[26.4,22],[25.6,9],[9.1,22],[8.7,19],[8.35,20],[6.9,9],[5.5,20],[5.2,9]].map(([r,s])=>({r:ring(0,-1.0,0,r,r*.94,40,.04,.018),s}));
+ const rings=[[29.0,22],[27.8,19],[27.35,20],[26.4,22],[25.6,9],[9.1,22],[8.7,19],[8.35,20],[6.9,9],[5.5,20],[5.2,9]].map(([r,s])=>({r:ring(0,-1.0,0,r,r*.94,40,.04,.018),s}));
  // slot assigned to outside of next ring, start with original material.
  let changed=0;let originals=[T[7],T[8],T[9]];for(let s of [7,8,9])T[s]=[];for(let s of [7,8,9]){let old=originals[s-7];for(let t of old){let poly=t.map(([v,u])=>[...V[v].map(x=>x/U),...UV[u].map(x=>x/U)]);if(poly.every(p=>Math.hypot(p[0],p[1]+1)>34)||poly.some(p=>p[2]>1.8)||Math.abs(area(poly[0],poly[1],poly[2]))<.001){T[s].push(t);continue}
    let keep=poly,slot=s,orig=true;
@@ -64,9 +64,28 @@ function design(raw){
  }
  // Enter between enormous ruined pillars, away from the central axis and
  // original prop sites. Curved outer rubble wings suggest an earthwork temple.
- const pillars=[[-12.0,-31.0,2.25,2.15,8.5,.12],[12.0,-31.0,2.3,2.0,7.3,.3],[-30.5,-22.8,2.45,2.1,6.8,.23],[31.3,-22.5,2.4,2.0,8.0,.1],[-33.4,-11.5,2.1,2.2,5.1,.38],[33.6,-11.2,2.2,2.0,5.8,.21]];
+ const pillars=[[-8.5,-26.8,2.1,1.9,8.5,.12],[8.5,-26.8,2.15,1.9,7.3,.3],[-30.5,-22.8,2.45,2.1,6.8,.23],[31.3,-22.5,2.4,2.0,8.0,.1],[-33.4,-11.5,2.1,2.2,5.1,.38],[33.6,-11.2,2.2,2.0,5.8,.21]];
  for(let [x,y,rx,ry,h,p]of pillars){let z=stone(x,y,rx,ry,h,p),sg=Math.sign(x);let a=[x-sg*.9,y,z-.9],b=[x-sg*1.35,y-.65,z*.58],c=[x-sg*2.15,y-.10,ground(x-sg*2.15,y-.10)+.18];rod(a,b,.67,.45,8);rod(b,c,.45,.065,8);}
  arcwall(0,-1,34,33,192,223,3.2,4);arcwall(0,-1,34,33,317,348,3.6,4);
+ // Monumental stepped shrine backs occupy the original north terraces,
+ // behind their old arches. Separate worn silhouettes, same ancient masonry.
+ function block(cx,cy,z,dx,dy,h,colour=26){
+   let c=.24,ps=[[-dx/2+c,-dy/2],[dx/2-c,-dy/2],[dx/2,-dy/2+c],[dx/2,dy/2-c],[dx/2-c,dy/2],[-dx/2+c,dy/2],[-dx/2,dy/2-c],[-dx/2,-dy/2+c]];
+   const l=ps.map(p=>[cx+p[0],cy+p[1],z]),t=ps.map(p=>[cx+p[0],cy+p[1],z+h]);shell(colour,l,t,3.1);disk(27,t,[cx,cy,z+h],3.0)
+ }
+ function temple(x,y,kind){
+   block(x,y,6,9.0,4.6,2.9,26);block(x,y,8.9,9.3,4.7,.38,4);
+   if(kind===0){block(x,y,9.28,7.4,3.8,2.35,26);block(x-.7,y,11.63,5.3,3.1,2.0,4);block(x-.7,y,13.63,5.7,3.25,.43,26)}
+   else{block(x+.35,y,9.28,7.6,3.8,1.65,4);block(x+1.0,y,10.93,5.8,3.2,2.1,26);block(x+1.9,y,13.03,2.6,2.0,1.0,4)}
+   let yfront=y-2.32;
+   // A broad stone-carved diamond visibly identifies the sanctuary rather
+   // than a fake dark door; an aged jade inset and black rim at its face.
+   let a=[x,yfront,8.50],r=1.03,diamond=[[x-r,yfront-.025,a[2]],[x,yfront-.025,a[2]+r],[x+r,yfront-.025,a[2]],[x,yfront-.025,a[2]-r]];
+   quad(29,diamond.slice().reverse(),[[.5,0],[1,.5],[.5,1],[0,.5]]);
+   let d=diamond.map(p=>[a[0]+(p[0]-a[0])*.74,yfront-.045,a[2]+(p[2]-a[2])*.74]);quad(18,d.slice().reverse(),[[.5,0],[1,.5],[.5,1],[0,.5]]);
+   let side=x<0?-1:1,root=[x+side*2.2,y+.6,13.0],r1=[x+side*3.7,y-.4,10.9],r2=[x+side*4.5,y-1.2,8.4],r3=[x+side*4.65,y-2.0,6.05];rod(root,r1,.61,.52,8);rod(r1,r2,.52,.41,8);rod(r2,r3,.41,.08,8)
+ }
+ temple(-19,28.25,0);temple(19,28.25,1);
  // Three compact ceremonial pedestals outside the central combat disk.
  // Their repeated jade core language ties each unique ruin to the same quest.
  const altars=[];
@@ -74,18 +93,20 @@ function design(raw){
   let R=2.6,zz=ground(x,y),foot=ring(x,y,0,R,R,10,angle,.025),lo=foot.map(p=>[p[0],p[1],ground(p[0],p[1])-.07]),base=Math.max(...lo.map(p=>p[2]))+.33;
   let a=ring(x,y,base,R*.95,R*.95,10,angle,.025);shell(26,lo,a);disk(27,a,[x,y,base],2.8);
   // upper steps are smaller and physically supported, with a dark stone lip
-  let b=ring(x,y,base+.26,R*.78,R*.78,10,angle,.025),c=ring(x,y,base+.55,R*.66,R*.66,10,angle,.025);
-  let inner0=ring(x,y,base,R*.78,R*.78,10,angle,.025);shell(4,inner0,b);disk(27,b,[x,y,base+.26],2.3);
-  let inner1=ring(x,y,base+.26,R*.66,R*.66,10,angle,.025);shell(26,inner1,c);disk(27,c,[x,y,base+.55],2.3);
+  let b=ring(x,y,base+.42,R*.82,R*.82,10,angle,.025),c=ring(x,y,base+.87,R*.69,R*.69,10,angle,.025);
+  let inner0=ring(x,y,base,R*.82,R*.82,10,angle,.025);shell(4,inner0,b);disk(27,b,[x,y,base+.42],2.3);
+  let inner1=ring(x,y,base+.42,R*.69,R*.69,10,angle,.025);shell(26,inner1,c);disk(27,c,[x,y,base+.87],2.3);
   // Three stone jaws cradle a hewn jade rhombus, each with a distinct
   // number of small side stones, roots and chipped masonry.
-  const z=base+.55,cr=ring(x,y,z+.85,.62,.62,5,angle+.2,.06),peak=[x+.08,y-.05,z+2.20],bottom=[x,y,z+.16];
+  const plinth0=ring(x,y,base+.87,1.28,1.28,8,angle,.025),plinth1=ring(x,y,base+1.62,1.42,1.42,8,angle,.025);shell(26,plinth0,plinth1,2.0);disk(27,plinth1,[x,y,base+1.62],2.0);
+  const band0=ring(x,y,base+1.43,1.40,1.40,8,angle,.025),band1=ring(x,y,base+1.53,1.43,1.43,8,angle,.025);shell(29,band0,band1,2.0);
+  const z=base+1.62,cr=ring(x,y,z+1.05,.87,.87,6,angle+.2,.06),peak=[x+.08,y-.05,z+2.65],bottom=[x,y,z+.18];
   for(let i=0;i<cr.length;i++){let j=(i+1)%cr.length;tri(18,[cr[i],cr[j],peak],[[0,0],[1,0],[.5,1]]);tri(18,[cr[j],cr[i],bottom],[[0,0],[1,0],[.5,1]])}
   for(let k=0;k<3;k++){let t=angle+2*Math.PI*k/3,px=x+Math.cos(t)*1.33,py=y+Math.sin(t)*1.33;
-   let l=ring(px,py,z,.48,.48,6,t,.09),h=ring(px+Math.cos(t)*.10,py+Math.sin(t)*.10,z+.86+.20*((id+k)%2),.38,.38,6,t,.09);shell(26,l,h,2);disk(27,h,[px+Math.cos(t)*.10,py+Math.sin(t)*.10,h[0][2]],2)
-   let br=[px,py,z+.5],mid=[x+Math.cos(t)*1.86,y+Math.sin(t)*1.86,base+.35],end=[x+Math.cos(t)*2.62,y+Math.sin(t)*2.62,ground(x+Math.cos(t)*2.62,y+Math.sin(t)*2.62)+.09];rod(br,mid,.36,.24,6);rod(mid,end,.24,.045,6)
+   let l=ring(px,py,z,.48,.48,6,t,.09),h=ring(px+Math.cos(t)*.10,py+Math.sin(t)*.10,z+1.10+.26*((id+k)%2),.38,.38,6,t,.09);shell(26,l,h,2);disk(27,h,[px+Math.cos(t)*.10,py+Math.sin(t)*.10,h[0][2]],2)
+   let br=[px,py,z+.55],mid=[x+Math.cos(t)*1.86,y+Math.sin(t)*1.86,base+.35],end=[x+Math.cos(t)*2.62,y+Math.sin(t)*2.62,ground(x+Math.cos(t)*2.62,y+Math.sin(t)*2.62)+.09];rod(br,mid,.36,.24,6);rod(mid,end,.24,.045,6)
   }
-  altars.push({id,x,y,terrain:zz,base,crystal_z:z+2.2,approach:[x+Math.cos(angle+Math.PI)*3.6,y+Math.sin(angle+Math.PI)*3.6]})
+  altars.push({id,x,y,terrain:zz,base,crystal_z:z+2.65,approach:[x+Math.cos(angle+Math.PI)*3.6,y+Math.sin(angle+Math.PI)*3.6]})
  }
  altar(1,-24,-6,Math.PI);altar(2,24,-6,0);altar(3,-19,20,Math.PI/2);
  if(V.length>60000||T.reduce((s,t)=>s+t.length,0)>60000)throw Error("native geometry limit");
