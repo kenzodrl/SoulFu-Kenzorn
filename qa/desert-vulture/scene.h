@@ -16,19 +16,30 @@ static void vulture_stage(const char *stem) {
  sf_guardian_host_index=sf_hazard_index(sc);
  sf_guardian_hero_index=sf_hazard_index(hero);
  sc[79]=255;
- for(int t=0;t<244;t+=2) {
-    float y=-7.f, h=0.f; int frame=1;unsigned short facing=16384;
+ /* High cruise, telegraphed dive, exactly 72 ticks of recovery at low
+    altitude, then vertical ascent and flight away. Real actor Z is used
+    (not offsetting the collision mesh); damage/AI are integration work. */
+ for(int t=0;t<242;t+=2) {
+    float y=-7.f,h=3.10f;int frame=1;unsigned short facing=16384;
     if(t<68){y=-7.f+5.8f*t/60.f;frame=41+t%32;}
-    else if(t<124){int k=t-68;frame=73+k;float u=fminf(1.f,fmaxf(0.f,(k-15)/13.f));y=-.43f+3.25f*u;}
-    else if(t<156){int k=t-124;frame=129+k;y=2.82f+.12f*sinf(3.14159f*k/32.f);}
-    else if(t<180){int k=t-156;frame=1+k%40;y=2.82f-3.17f*k/24.f;}
-    else if(t<216){frame=181+t-180;y=-.35f;}
-    else{frame=217;y=-.35f;}
+    else if(t<196){
+      int k=t-68;frame=73+k;
+      float u=fminf(1.f,fmaxf(0.f,(k-15)/13.f));u=u*u*(3.f-2.f*u);
+      y=-.43f+3.25f*u;h=3.1f*(1.f-u);
+      if(k>=101){
+         float c=fminf(1.f,(k-101)/26.f);c=c*c*(3.f-2.f*c);
+         h=3.1f*c;y=2.82f-1.42f*c;
+         facing=(unsigned short)(16384+32768*c);
+      }
+    }
+    else {frame=41+(t-196)%32;y=1.40f-5.8f*(t-196)/60.f;h=3.10f;facing=49152;}
     sf_hazard_pose(hero,0,4.2f);sf_guardian_facing(hero,49152);
-    sf_hazard_pose(sc,0,y);sf_guardian_facing(sc,facing);kz_tame_put16(sc+178,frame);
+    sf_hazard_pose(sc,0,y);((float*)sc)[2]+=h;
+    kz_tame_put16(sc+60,kz_tame_u16(sc+60)&~CHAR_ON_GROUND);
+    sf_guardian_facing(sc,facing);kz_tame_put16(sc+178,frame);
     character_bone_frame_all();character_refresh_items_all();
-    sf_eye[0]=12;sf_eye[1]=-10;sf_eye[2]=room_heightmap_height(roombuffer,0,0)+11;
-    sf_eye_target[0]=0;sf_eye_target[1]=0;sf_eye_target[2]=room_heightmap_height(roombuffer,0,0)+1.5;
+    sf_eye[0]=12;sf_eye[1]=-10;sf_eye[2]=room_heightmap_height(roombuffer,0,0)+13.0f;
+    sf_eye_target[0]=0;sf_eye_target[1]=0;sf_eye_target[2]=room_heightmap_height(roombuffer,0,0)+3.0f;
     snprintf(path,sizeof path,"%s-%03d",stem,t);sf_view(path);
  }
 }

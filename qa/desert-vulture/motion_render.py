@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 root=Path('../stage/source-tree').resolve();out=Path('proof').resolve();out.mkdir(exist_ok=True)
 motion=json.loads(Path('qa/desert-vulture/motion.json').read_text())
-sets=[('flight','walk',42),('dive','bash_right',55),('bite','thrust_right',55),('death','ko_begin',55)]
+sets=[('dive','bash_right',55)]
 def shot(stem):
  a=native.picture(stem).convert('RGBA');bg=Image.new('RGBA',a.size,(116,111,104,255));return Image.alpha_composite(bg,a).convert('RGB')
 cmd=[]
@@ -27,6 +27,6 @@ for label,act,yaw in sets:
 native.run(root/'sfpreview',root/'datafile.sdf',['room DESBOSS1 WALLSET0 0 0 86 0 8 4 all',f'vulturestage {out}/stage'],(720,540),timeout=300)
 files=sorted(out.glob('stage-*.raw'))
 a=[native.picture(f.with_suffix('')).convert('RGB')for f in files]
-a[0].save(out/'battle.gif',save_all=True,append_images=a[1:],duration=45,loop=0)
-for i in [34,46,54,64,100]:
+a[0].save(out/'battle.gif',save_all=True,append_images=a[1:],duration=34,loop=0)
+for i in [12,33,47,68,101,113]:
  if i<len(a):a[i].save(out/f'stage-{i:03}.png')
