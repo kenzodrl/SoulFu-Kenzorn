@@ -4,7 +4,7 @@ root=Path('../stage/source-tree').resolve();out=Path('proof').resolve()
 def run(cmd,size):
  native.run(root/'sfpreview',root/'datafile.sdf',cmd,size,timeout=360)
  for raw in out.glob('*.raw'):
-  native.picture(raw.with_suffix('')).save(raw.with_suffix('.png'));raw.unlink()
+  native.picture(raw.with_suffix('')).save(raw.with_suffix('.png'))
 room='room CELLR003 WALLSET0 0 0 17 0 1 1 all'
 run([room]+[f'fit {j} {out}/fit{j}' for j in [0,30,1,13,2,3,4,5,6,7,37,8,9,39]],(480,480))
 cmd=[]

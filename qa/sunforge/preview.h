@@ -17,14 +17,28 @@ static void dv_fit(int choice, const char *path){
  sf_hazard_pose(a,0,0);sf_guardian_facing(a,choice==1?16384:49152);
  int slots[]={400,304,328,280,376,slot};
  char *mods[]={"DVHELM","DVBODY","DVARMS","DVLEGS","DVFEET",weps[choice]};
- if(!original)model_slot_set_ptr(a+352,NULL);
+ if(!original){model_slot_set_ptr(a+352,NULL);model_slot_set_ptr(a+424,NULL);}
  if(!original)for(int i=0;i<(choice<2?5:6);i++){
   unsigned char *m=sf_find(mods[i],SDF_FILE_IS_RDY),*t=sf_find("DVALLOY",SDF_FILE_IS_RGB);
   if(!m||!t)sf_fail("desert preview resource",mods[i]);
   model_slot_set_ptr(a+slots[i],m); *(unsigned int*)(a+slots[i]+20)=0xffffff;for(int k=(i==0||i==2)?1:0;k<4;k++)model_slot_set_ptr(a+slots[i]+4+4*k,t);
  }
- if(alt&&choice==0)sf_guardian_facing(a,55296);else if(alt){sf_guardian_facing(a,choice==7?32768:8192);if(choice==7){unsigned short *acts=(unsigned short*)(model_slot_get_ptr(a+256)+6);if(acts[ACTION_FIRE_READY]!=65535){a[65]=ACTION_FIRE_READY;kz_tame_put16(a+178,acts[ACTION_FIRE_READY]);}}}character_bone_frame_all();float z=room_heightmap_height(roombuffer,0,0);
- sf_eye[0]=alt?(choice==7?5.6f:4.8f):(left?4.25f:-3.9f);sf_eye[1]=alt?-4.4f:-6.9f;sf_eye[2]=z+4.05f;
+ if(alt&&choice==0)sf_guardian_facing(a,55296);else if(alt){sf_guardian_facing(a,choice==7?0:8192);if(choice==7){unsigned short *acts=(unsigned short*)(model_slot_get_ptr(a+256)+6);if(acts[ACTION_FIRE_READY]!=65535){a[65]=ACTION_FIRE_READY;kz_tame_put16(a+178,acts[ACTION_FIRE_READY]);}}}
+ if(choice>=2&&!original){
+  unsigned char*m=model_slot_get_ptr(a+256);
+  unsigned char*table=m+6+(ACTION_MAX<<1)+MAX_DDD_SHADOW_TEXTURE+m[3]*20*DETAIL_LEVEL_MAX;
+  int best=0;
+  for(int j=0;j<kz_tame_u16(m+4);j++){
+   unsigned char*f=*(unsigned char**)(table+j*BONE_FRAME_ENTRY_SIZE);
+   int score=0;
+   if(choice==7&&alt){
+    if(f[1]&FRAME_EVENT_LEFT)score=f[0]==ACTION_FIRE_READY?5:f[0]==ACTION_FIRE?4:f[0]==ACTION_FIRE_BEGIN?3:0;
+   }else if((f[1]&176)==128)score=f[0]==ACTION_STAND?5:f[0]==ACTION_WALK?4:f[0]==ACTION_BLOCK?2:0;
+   if(score>best){a[65]=f[0];kz_tame_put16(a+178,j);best=score;}
+  }
+ }
+ character_bone_frame_all();float z=room_heightmap_height(roombuffer,0,0);
+ sf_eye[0]=alt?(choice==7?1.4f:4.8f):(left?4.25f:-3.9f);sf_eye[1]=alt?(choice==7?-9.4f:-7.3f):-6.9f;sf_eye[2]=z+4.05f;
  if(choice<2||original){sf_eye[0]=0;sf_eye[1]=-7.9;sf_eye[2]=z+3.1;} sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=z+2.3f;sf_view(path);
 }
 
