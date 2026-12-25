@@ -1,7 +1,7 @@
 name: Forest painted armor icon proof
 on:
   push:
-    branches: ['preview/forest-gear-armor-icons-grip']
+    branches: ['preview/forest-armor-jade-icons-qa']
     paths: ['datadir/=FG00.PCX','datadir/=FG01.PCX','datadir/=FG02.PCX','.github/workflows/forest-gear-native.yml']
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
           from pathlib import Path
           import subprocess
           from PIL import Image
-          base='19fb1dbcbc9f498ec07d8140086f684947354588'
+          base='3a79c4fd87dd165e97e1a6ff70f142b8167f0797'
           changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD','--','datadir']).decode().splitlines())
           assert changed=={'datadir/=FG00.PCX','datadir/=FG01.PCX','datadir/=FG02.PCX'},changed
           for path in changed: assert Image.open(path).size==(64,64)
