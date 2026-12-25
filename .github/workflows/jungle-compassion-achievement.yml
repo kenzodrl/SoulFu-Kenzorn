@@ -1,0 +1,50 @@
+name: Native optional Forest Compassion shrine and permanent campaign achievement
+on:
+  push:
+    branches: ['preview/jungle-compassion-achievement']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact KZS1-2-3 save migration and explicit mask signature
+        run: |
+          set -euo pipefail
+          mkdir -p compassion-results
+          cc -std=c11 -O2 -I source qa/jungle/test-forest-quest-store.c -o /tmp/compassion-store
+          tmp=$(mktemp -d)
+          (cd "$tmp" && /tmp/compassion-store) | tee compassion-results/kzs3-store-regression.txt
+      - name: One reproducible shrine marker, no unrelated geometry or virtue/XP changes
+        run: |
+          set -euo pipefail
+          git diff --exit-code 16866a768422efc87b4d0b90848355ebbdc72107 HEAD -- 'datadir/*.SRF' ':!datadir/JUNGSHRN.SRF' datadir/MAPGEN.SRC source/kz_forest_campaign.h source/experi.c source/store.h source/engine.h datadir/GENERIC.SRC datadir/CPLAYER.SRC datadir/STANDARD.SRC 'datadir/JNGOCC*.DAT'
+          git show 16866a768422efc87b4d0b90848355ebbdc72107:datadir/JUNGSHRN.SRF > /tmp/old-shrine.SRF
+          node qa/jungle/compassion-shrine-author.mjs /tmp/old-shrine.SRF /tmp/shrine.SRF
+          cmp /tmp/shrine.SRF datadir/JUNGSHRN.SRF
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native C and SSC compile, isolated renderer only
+        run: python tools/asset-pipeline/native/build.py ../compassion-build --renderer-only
+      - name: Actual Guardian terminal defeat and deliberate START/Items interaction 1-2-4
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-compassion-achievement.py ../compassion-build/source-tree compassion-results
+      - name: All 18 room geometry ownership unchanged
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../compassion-build/source-tree/datafile.sdf | tee compassion-results/occlusion.txt
+      - name: Native proof only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-forest-compassion-achievement
+          path: |
+            compassion-results/*.png
+            compassion-results/*.txt
+          retention-days: 30

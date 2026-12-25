@@ -289,6 +289,8 @@ static int sf_forest_prop_shadow(unsigned i) {
     const char *s=(const char*)main_character_script_name[i];
     return !strncmp(s,"CELCRATE",8)||!strncmp(s,"CELBARR",7)||!strncmp(s,"CELCLAY",7)||!strncmp(s,"CELURN",6)||!strncmp(s,"CELCHEST",8);
 }
+static int sf_shrine_show_ui;
+static void sf_shrine_windows_draw(void);
 static void sf_view(const char *stem) {
     char path[1200];
     int w=(int)screen_x,h=(int)screen_y,outside=map_room_data[map_current_room][13]&4;
@@ -337,6 +339,7 @@ static void sf_view(const char *stem) {
     particle_draw_above_water();
     character_draw_all(FALSE,TRUE);
     drawing_world=FALSE;
+    if(sf_shrine_show_ui)sf_shrine_windows_draw();
     unsigned char *pixels=sf_pixels();
     snprintf(path,sizeof path,"%s.raw",stem);
     FILE *out=fopen(path,"wb");
@@ -1264,7 +1267,7 @@ static void sf_core_isolate_other_mobs(void){
 }
 static void sf_core_room(int id){
     fprintf(stderr,"core transition begin %d -> %d\n",map_current_room,id);fflush(stderr);
-    if(id<0||id>4)sf_fail("invalid fixture room","jade core");
+    if(id<0||id>5)sf_fail("invalid fixture room","jade core");
     unsigned char *door=sf_core_find("CDOOR",-1);
     // The staging rooms deliberately have no campaign graph. Use the same
     // native ChangeRoom(respawn=TRUE) path as a genuine room transition,
@@ -1278,7 +1281,7 @@ static void sf_core_room(int id){
     sf_core_call("CDOOR","CHANGEROOM",door,2,args);
     fprintf(stderr,"core transition complete %d\n",id);fflush(stderr);
     if(main_character_on[idx]&&!strncmp((const char*)main_character_script_name[idx],"CDOOR",8))obj_destroy(main_character_data[idx]);
-    if(map_current_room!=id || kz_forest_current_kind()!=(id==4?-1:id))sf_fail("real native room transition failed","jade core");
+    if(map_current_room!=id || kz_forest_current_kind()!=(id>=4?-1:id))sf_fail("real native room transition failed","jade core");
     sf_core_isolate_other_mobs();
     sf_turn=(*((unsigned short*)(map_room_data[id]+8)))*(2.0f*PI/65536.0f);
     character_bone_frame_all();
@@ -2137,6 +2140,161 @@ static void sf_boss_trial(int players,int kind,const char *mode,const char *stem
     for(int i=0;i<players;i++)if(hits[i]!=1||old[i]!=50-expect)sf_fail("attack duplicate or missing native damage","root combat");
 }
 
+// Actual native WSTATUS input, not a script-only claim shortcut.
+static void sf_shrine_windows_draw(void){
+    drawing_world=FALSE;glLoadMatrixf(window_camera_matrix);
+    display_zbuffer_off();display_texture_on();display_blend_trans();display_cull_on();
+    promotion_count=0;kz_nav_begin();kz_split_windows_begin();
+    for(int i=0;i<main_used_window_count;i++){
+        int j=main_window_order[i];main_window_poof_count=0;window3d_order=MAX_WINDOW-i;
+        kz_nav_enter_window(main_window_data[j]);kz_split_window_in(j);
+        kz_nav_scale_in(main_window_script_start[j]);
+        fast_run_script(main_window_script_start[j],FAST_FUNCTION_REFRESH,main_window_data[j]);
+        kz_nav_scale_out();kz_split_window_out();i-=main_window_poof_count;
+    }
+    for(int i=0;i<promotion_count;i++)promote_window(promotion_buffer[i]);
+    kz_nav_end();
+}
+static unsigned char *sf_shrine_panel(int n){
+    unsigned char *run=sf_find("WSTATUS",SDF_FILE_IS_RUN);
+    for(int i=0;i<main_used_window_count;i++){
+        int j=main_window_order[i];
+        if(main_window_script_start[j]==run&&main_window_data[j][16]==n)return main_window_data[j];
+    }
+    sf_fail("actual WSTATUS window absent","Compassion");return NULL;
+}
+static void sf_shrine_panels(void){
+    obj_poof_all(WINDOW);
+    for(int n=0;n<sf_core_players;n++){
+        unsigned char *w=obj_spawn(WINDOW,1+n*18,1,n,sf_find("WSTATUS",SDF_FILE_IS_RUN),MAX_CHARACTER);
+        if(!w)sf_fail("native WSTATUS spawn refused","Compassion");
+        w[51]=w[43]=w[23]=0;
+        player_device_controls_active[n]=TRUE;
+        player_device_inventory_toggle[n]=FALSE;
+    }
+}
+static void sf_shrine_position(float x,float y){
+    float sn=sinf(sf_turn),cs=cosf(sf_turn);
+    for(int n=0;n<sf_core_players;n++){
+        float px=x+(n%2)*.55f,py=y+(n/2)*.55f;
+        sf_core_pose(sf_core_hero(n),cs*px-sn*py,sn*px+cs*py);
+    }
+    character_bone_frame_all();
+}
+static void sf_shrine_apply_window(int n,int input){
+    unsigned char *w=sf_shrine_panel(n);
+    int old_type=player_device_type[n],old_pads=num_joystick;
+    player_device_inventory_toggle[n]=FALSE;
+    if(input==1)player_device_inventory_toggle[n]=TRUE; // actual native Items edge, no physical keyboard needed
+    if(input==2){
+        // Actual controller START navigation edge; prove global menu does
+        // not consume it while this native WSTATUS prompt has context.
+        num_joystick=1;player_device_type[n]=PLAYER_DEVICE_JOYSTICK_1;
+        kz_nav.edge[1]=1u<<KZ_UI_MENU;kz_nav.modal=NULL;kz_nav.hold=0;
+        kz_nav_enter_window(w);
+        if(!kz_nav_shop_context(n)||kz_nav_take(KZ_UI_MENU))sf_fail("global menu stole shrine START","Compassion");
+    }
+    drawing_world=FALSE;glLoadMatrixf(window_camera_matrix);display_zbuffer_off();
+    display_texture_on();display_blend_trans();display_cull_on();
+    kz_nav_enter_window(w);
+    fast_run_script(sf_find("WSTATUS",SDF_FILE_IS_RUN),FAST_FUNCTION_REFRESH,w);
+    if(input==2 && (kz_nav.edge[1]&(1u<<KZ_UI_MENU)))sf_fail("native START edge not consumed","Compassion");
+    if(input && player_device_inventory_toggle[n])sf_fail("native Items edge not consumed","Compassion");
+    player_device_type[n]=old_type;num_joystick=old_pads;
+    kz_nav.edge[1]=0;player_device_inventory_toggle[n]=FALSE;
+}
+static void sf_shrine_capture(const char *prefix,const char *name){
+    char path[1200];snprintf(path,sizeof path,"%s-%s",prefix,name);
+    sf_eye[0]=5;sf_eye[1]=-16;sf_eye[2]=15;
+    sf_eye_target[0]=-10;sf_eye_target[1]=12;sf_eye_target[2]=4.4;
+    sf_shrine_show_ui=1;sf_view(path);sf_shrine_show_ui=0;
+}
+static void sf_shrine_test(int players,const char *prefix){
+    char path[1200];snprintf(path,sizeof path,"%s.txt",prefix);
+    FILE *f=fopen(path,"w");if(!f)sf_fail("Compassion report",path);
+    sf_core_init(players);
+    unsigned short turn=players==2?16384:0;
+    if(!map_add_room(sf_find("JUNGSHRN",SDF_FILE_IS_SRF),6500,0,turn,17,0,3,
+         MAP_ROOM_FLAG_OUTSIDE|MAP_ROOM_FLAG_VIRTUE,3,1,65535,FALSE)||num_map_room!=6)sf_fail("actual shrine staging map refused","Compassion");
+    // Simulate a historical save that had visited the old empty shrine.
+    map_room_data[5][32]|=3;sf_core_room(5);
+    unsigned char *marker=sf_core_find("CJSHRINE",-1);
+    if(!marker||kz_forest_actor_count("CJSHRINE",-1)!=1||marker[249]!=0||kz_forest_shrine_claimed())
+        sf_fail("legacy 11 mask falsely claimed or missing marker","Compassion");
+    sf_shrine_panels();sf_shrine_position(-8.5f,9.5f);
+    if(!kz_forest_shrine_near(local_player_character[0]))sf_fail("authored shrine approach is not supported","Compassion");
+    sf_shrine_apply_window(0,0);
+    if(kz_forest_shrine_claimed())sf_fail("proximity alone granted reward","Compassion");
+    if(players==1)sf_shrine_capture(prefix,"locked");
+    sf_shrine_apply_window(0,players==2?2:1);
+    if(kz_forest_shrine_claimed()||kz_forest_quest.awakened)sf_fail("shrine granted before Guardian","Compassion");
+    fprintf(f,"PASS old visited empty mask11 not claimed; actual locked interaction denied, no automatic claim\n");fflush(f);
+    sf_core_room(0);
+    if((map_room_data[5][32]&3)!=0)sf_fail("legacy mask was not normalized on real room exit","Compassion");
+    // Wrong room and unverified caller cannot consume a reward even if
+    // a synthetic native input edge is present.
+    unsigned char *old=current_object_data;current_object_data=sf_core_hero(0);
+    player_device_inventory_toggle[0]=TRUE;
+    if(kz_forest_write(7,6,local_player_character[0]))sf_fail("foreign or wrong-room grant","Compassion");
+    current_object_data=old;player_device_inventory_toggle[0]=FALSE;
+    for(int i=0;i<3;i++){sf_core_room(i);sf_core_kill(i);sf_core_pickup(i);}
+    sf_core_room(3);for(int i=0;i<3;i++)sf_core_deposit(i);
+    sf_core_room(5);sf_shrine_panels();sf_shrine_position(-8.5f,9.5f);
+    sf_shrine_apply_window(0,1);
+    if(kz_forest_shrine_claimed()||kz_forest_quest.awakened!=1)sf_fail("mere awakening granted Compassion","Compassion");
+    sf_core_room(3);unsigned char *boss=sf_core_find("CJROOTBS",-1);
+    if(!boss||boss[78]!=TEAM_MONSTER||!boss[82])sf_fail("actual awakened Guardian missing","Compassion");
+    sf_core_safe_heroes(0,-18);
+    global_attacker=local_player_character[0];global_attack_spin=32768;
+    damage_character(sf_hazard_index(boss),DAMAGE_BASH,255,0,TEAM_GOOD);
+    if(kz_forest_quest.awakened!=1||kz_forest_shrine_claimed())sf_fail("first lethal strike granted achievement","Compassion");
+    int terminal=-1;for(int t=0;t<115;t++){sf_tick(1);if(kz_forest_quest.awakened==2){terminal=t;break;}}
+    if(terminal<85||terminal>95||kz_forest_shrine_claimed())sf_fail("actual terminal callback/optional claim mismatch","Compassion");
+    fprintf(f,"PASS actual terminal Guardian defeat after %d ticks; achievement still unclaimed\n",terminal);fflush(f);
+    // Old KZS3 terminal save, shrine legacy 11; must not falsely grant.
+    map_room_data[5][32]|=3;sf_core_save_restore(9);
+    if(kz_forest_shrine_claimed()||(map_room_data[5][32]&3)!=3)sf_fail("old KZS3 mask migration incorrect","Compassion");
+    sf_core_room(5);sf_shrine_panels();sf_shrine_position(0,-16);
+    old=current_object_data;current_object_data=sf_shrine_panel(0);
+    player_device_inventory_toggle[0]=TRUE;
+    if(kz_forest_write(7,6,local_player_character[0]))sf_fail("far player could claim","Compassion");
+    player_device_inventory_toggle[0]=FALSE;current_object_data=old;
+    sf_shrine_position(-8.5f,9.5f);
+    marker=sf_core_find("CJSHRINE",-1);if(!marker||marker[249]!=0)sf_fail("legacy shrine marker identity missing","Compassion");
+    sf_tick(6);if(marker[79]!=255)sf_fail("defeat did not reveal actual shrine ornament","Compassion");
+    if(players==1)sf_shrine_capture(prefix,"ready");
+    unsigned char stats[4][24];unsigned short goal[4];
+    for(int n=0;n<players;n++){
+        unsigned char *h=sf_core_hero(n);memcpy(stats[n],h+70,24);
+        goal[n]=experience_function_character(local_player_character[n],EXPERIENCE_GET_NEEDED,1,FALSE);
+    }
+    // All local players can press during same frame. The shared state is
+    // atomically committed by the first eligible WSTATUS only.
+    sf_shrine_apply_window(0,players==2?2:1);
+    if(!kz_forest_shrine_claimed()||(map_room_data[5][32]&3)!=1||marker[249]!=255)sf_fail("real input failed native claim","Compassion");
+    for(int n=1;n<players;n++)sf_shrine_apply_window(n,1);
+    sf_shrine_apply_window(0,1);
+    for(int n=0;n<players;n++){
+        unsigned char *h=sf_core_hero(n);
+        if(memcmp(stats[n],h+70,24)||goal[n]!=experience_function_character(local_player_character[n],EXPERIENCE_GET_NEEDED,1,FALSE))
+            sf_fail("Compassion changed XP/level/legacy virtue or actor stats","Compassion");
+    }
+    fprintf(f,"PASS %d local heroes, actual %s interaction, shared one-time claim; unchanged XP, level and personal virtue bytes\n",players,players==2?"START":"Items");fflush(f);
+    sf_tick(7);if(players==1)sf_shrine_capture(prefix,"achieved");
+    sf_core_save_restore(10);
+    if(!kz_forest_shrine_claimed()||(map_room_data[5][32]&3)!=1)sf_fail("achievement lost on native KZS3 load","Compassion");
+    sf_core_room(0);
+    if(!kz_forest_shrine_claimed())sf_fail("global achievement disappeared outside shrine","Compassion");
+    sf_core_room(5);marker=sf_core_find("CJSHRINE",-1);
+    if(!marker||kz_forest_actor_count("CJSHRINE",-1)!=1||marker[249]!=255||!kz_forest_shrine_claimed())sf_fail("claimed marker/revisit lost","Compassion");
+    sf_shrine_panels();sf_shrine_position(-8.5f,9.5f);sf_shrine_apply_window(0,1);
+    if((map_room_data[5][32]&3)!=1||!kz_forest_shrine_claimed())sf_fail("repeat lost claim","Compassion");
+    if(players==1)sf_shrine_capture(prefix,"revisit");
+    sf_core_init(players);
+    if(kz_forest_shrine_claimed())sf_fail("new campaign inherited achievement","Compassion");
+    fprintf(f,"PASS native save/load/revisit, one visible marker, old masks safe, no duplicated claim or new campaign leakage\n");fclose(f);
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -2202,6 +2360,8 @@ static void sf_preview(void) {
             sf_boss_trial(a,b,word[0],word[1]);
         } else if(sscanf(line,"corelook %f %f",&yaw,&pitch)==2) {
             sf_core_look(yaw,pitch);
+        } else if(sscanf(line,"shrinetest %d %1023s",&a,word[0])==2) {
+            sf_shrine_test(a,word[0]);
         } else if(sscanf(line,"coretest %1023s",word[0])==1) {
             sf_core_test(word[0]);
         } else if(sscanf(line,"coreinit %d",&a)==1) {

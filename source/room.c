@@ -1889,7 +1889,7 @@ static int kz_forest_shrine_named(unsigned char *srf_file) {
 }
 static int kz_forest_shrine_mask_claimed(unsigned char mask) {
     // Legacy empty shrine rooms can have all bits set (11), not a claim.
-    return (mask&3)==1 && kz_forest_quest.awakened==2;
+    return kz_forest_compassion_mark(&kz_forest_quest,mask);
 }
 static int kz_forest_actor_count(const char *name,int id) {
     int n=0;

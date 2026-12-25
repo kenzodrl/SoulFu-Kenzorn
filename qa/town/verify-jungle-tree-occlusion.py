@@ -331,7 +331,7 @@ expected=[
     "full_tree_faces": 28794,
     "partial_faces": 0,
     "mean_match": 1,
-    "room_sha256": "b7a02c4a237a698d5d6330716cae5a18f50fd0b9345c006741349d52456fb88f",
+    "room_sha256": "b7da5966b1125c873ea3e52eda15df2019cbd8edba7b009fe0fe3ec339237662",
     "metadata_sha256": "90bbf8e8c38c14e3604bf44128c8fc0ce2d6fa22506d84157a8a9595d620ffb6",
     "protected_vertices": 2714,
     "protected_frame_faces": 5124,

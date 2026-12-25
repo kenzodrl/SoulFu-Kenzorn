@@ -100,6 +100,7 @@ static void forest(void){
     static KzGame2 v2,corrupt;
     remove(slot);remove("slot.dat.bak");remove("slot.dat.v2");
     game=original;
+    game.count=2;memcpy(game.map[1].name,"JUNGSHRN",8);memset(game.map[1].properties+10,255,10);game.map[1].properties[28]|=3;
     memcpy(game.map[0].name,"JUNGBOS0",8);game.map[0].properties[29]|=8; // exact historical Jaguar gate mask
     game.actor[0].item_high[0]=1;game.actor[0].item_high[24]=15;
     game.particle[3].active=1;memcpy(game.particle[3].script,"PDROP",5);game.particle[3].data[85]=9;
@@ -108,6 +109,7 @@ static void forest(void){
     uint32_t crc=kz_crc(&v2,offsetof(KzGame2,checksum));memcpy(v2.checksum,&crc,4);
     put(slot,&v2,sizeof v2);
     assert(kz_version(slot)==2 && kz_read(slot,&loaded,NULL)==KZ_VALID && !memcmp(&loaded,&game,sizeof game));
+    assert(!kz_forest_compassion_mark(&loaded.forest,loaded.map[1].properties[28]));
     assert(same(slot,&v2,sizeof v2) && !same("slot.dat.v2",&v2,sizeof v2));
     corrupt=v2;corrupt.actor[0].data[15]^=1;put(slot,&corrupt,sizeof corrupt);assert(kz_read(slot,&loaded,NULL)==KZ_DAMAGED);
     put(slot,&v2,sizeof v2-1);assert(kz_read(slot,&loaded,NULL)==KZ_DAMAGED);
@@ -115,10 +117,10 @@ static void forest(void){
     kz_fail_replace=1;assert(!kz_store(slot,&game,NULL)&&same(slot,&v2,sizeof v2));kz_fail_replace=0;
     assert(kz_store(slot,&game,NULL)&&kz_version(slot)==3&&same("slot.dat.v2",&v2,sizeof v2));
     assert(kz_read("slot.dat.bak",&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
-    const char *names[]={"JUNGLE01","JUNGLE03","JUNGLE10","JUNGBOS1","JUNGBOS0"};
-    game.count=5;game.room=2;
-    for(int i=0;i<5;i++){memcpy(game.map[i].name,names[i],8);memset(game.map[i].properties+10,255,10);}
-    game.map[4].properties[29]|=8;
+    const char *names[]={"JUNGLE01","JUNGLE03","JUNGLE10","JUNGBOS1","JUNGBOS0","JUNGSHRN"};
+    game.count=6;game.room=2;
+    for(int i=0;i<6;i++){memcpy(game.map[i].name,names[i],8);memset(game.map[i].properties+10,255,10);}
+    game.map[4].properties[29]|=8;game.map[5].properties[28]|=3;
     game.forest.stage[0]=1;game.forest.stage[1]=2;game.forest.stage[2]=3;game.forest.awakened=0;
     kz_seal(&game);assert(kz_store(slot,&game,NULL)&&kz_load(slot,&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
     bad=game;bad.forest.stage[0]=4;kz_seal(&bad);assert(!kz_valid(&bad));
@@ -128,6 +130,12 @@ static void forest(void){
     assert(kz_store(slot,&game,NULL)&&kz_read(slot,&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
     game.forest.awakened=2;kz_seal(&game);
     assert(kz_store(slot,&game,NULL)&&kz_read(slot,&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
+    assert(!kz_forest_compassion_mark(&loaded.forest,loaded.map[5].properties[28])); // old KZS3 visited empty shrine
+    assert(!kz_forest_compassion_mark(&loaded.forest,0) && !kz_forest_compassion_mark(&loaded.forest,2));
+    game.map[5].properties[28]=(game.map[5].properties[28]&~3u)|1u;kz_seal(&game);
+    assert(kz_store(slot,&game,NULL)&&kz_read(slot,&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
+    assert(kz_forest_compassion_mark(&loaded.forest,loaded.map[5].properties[28]));
+    puts("PASS old empty shrine 11 not claimed, explicit 01 survives exact KZS3; old KZS1/2 zero quest cannot claim.");
     bad=game;bad.forest.awakened=3;kz_seal(&bad);assert(!kz_valid(&bad));
     bad=game;bad.forest.stage[1]=2;kz_seal(&bad);assert(!kz_valid(&bad));
     assert(same("slot.dat.v2",&v2,sizeof v2));
