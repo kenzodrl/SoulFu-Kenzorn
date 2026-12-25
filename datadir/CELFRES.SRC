@@ -35,7 +35,7 @@ float HomeY(int self)
 // Walk to a place, in feet in front of the post and to its right.  Gives up
 // after some ticks, so nobody pushes against a wall forever...
 int Walk(int self, float front, float right, int ticks, int step)
-  float angle, c, s, tx, ty, dx, dy, dist, h
+  float angle, c, s, tx, ty, dx, dy, dist, h,forward,side
   angle = FileReadByte(self, 222)*1.40625
   s = sin(angle)
   c = sin(angle+90.0)
@@ -51,13 +51,27 @@ int Walk(int self, float front, float right, int ticks, int step)
   // Look one step ahead: no pits, ledges, water or lava...
   dist = sqrt(dist)
   h = RoomHeightXY(self.x+(dx/dist*1.5), self.y+(dy/dist*1.5))
-  if(h > self.floorz+1.6 || h < self.floorz-1.6)
+  if(h > self.floorz+0.9 || h < self.floorz-0.9)
     KZNPC.Next(self, step)
+    return TRUE
+  // The native engine moves forward while turning; turn in place first to
+  // avoid moving off a terrace when reversing the direction of a patrol.
+  forward = (self.frontx*dx+self.fronty*dy)/dist
+  side = self.frontx*dy-self.fronty*dx
+  if(forward < 0.82)
+    self.gotox = self.x
+    self.gotoy = self.y
+    self.daction = ACTION_STAND
+    if(side < 0.0)
+      self.spin = self.spin-768
+    else
+      self.spin = self.spin+768
+    self.aitimer = 1
     return TRUE
   self.daction = ACTION_STAND
   self.gotox = tx
   self.gotoy = ty
-  self.aitimer = 8
+  self.aitimer = 3
   return TRUE
 
 // Turn on the spot.  0 is the direction of the post, 64 is a quarter left.
@@ -284,11 +298,11 @@ int AIScript()
   if(step==1)
     KZNPC.Wait(self,60,2)
   if(step==2)
-    Walk(self,-0.9,-1.2,55,3)
+    Walk(self,0.0,0.0,80,3)
   if(step==3)
     KZNPC.Wait(self,45,4)
   if(step==4)
-    Walk(self,0.0,0.0,50,5)
+    KZNPC.Wait(self,40,5)
   if(step==5)
     Turn(self,0,6)
   if(step==6)
