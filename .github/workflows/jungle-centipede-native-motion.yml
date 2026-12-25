@@ -18,7 +18,9 @@ jobs:
           python-version: '3.12'
       - name: Native renderer dependencies
         working-directory: tools/asset-pipeline
-        run: bash setup.sh engine
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
       - name: Reproduce rig and native motion
         run: |
           set -euo pipefail
