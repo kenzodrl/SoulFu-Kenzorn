@@ -1,0 +1,33 @@
+name: Stock Wuff versus Jaguar native displacement
+on:
+  push:
+    branches: ['preview/jungle-shadow-jaguar-wuff-displacement']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Actual native renderer
+        run: python tools/asset-pipeline/native/build.py ../wuff-jaguar-build --renderer-only
+      - name: Real native Wuff controlled-goal comparison
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-wuff-jaguar-displacement.py ../wuff-jaguar-build/source-tree wuff-jaguar-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-wuff-jaguar-displacement
+          path: |
+            wuff-jaguar-results/*.gif
+            wuff-jaguar-results/*.png
+            wuff-jaguar-results/*.json
+            wuff-jaguar-results/*.csv
+          retention-days: 30
