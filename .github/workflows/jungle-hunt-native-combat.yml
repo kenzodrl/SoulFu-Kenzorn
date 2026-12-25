@@ -44,6 +44,9 @@ jobs:
       - name: Native forest encounters and multiplayer targeting
         run: |
           PYTHONPATH=tools/asset-pipeline python qa/jungle/hunt-native-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Copy build logs
+        if: always()
+        run: cp ../jungle-build/build.log jungle-results/build.log || true
       - name: Archive logs and native proof
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,5 +57,5 @@ jobs:
             jungle-results/*.csv
             jungle-results/*.txt
             jungle-results/*.gif
-            ../jungle-build/build.log
+            jungle-results/build.log
           retention-days: 30

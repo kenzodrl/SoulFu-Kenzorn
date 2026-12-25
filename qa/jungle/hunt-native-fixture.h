@@ -32,6 +32,7 @@ static int hunt_safe(float x,float y,float z,float dx,float dy,float dist) {
     return 1;
 }
 static void hunt_test(const char *name,int players,const char *mode,const char *stem) {
+    fprintf(stderr,"HUNT START %s %d %s\n",name,players,mode);fflush(stderr);
     unsigned char *run=sf_find((char*)name,SDF_FILE_IS_RUN),*mob=NULL;
     int mid=-1;
     for(int i=0;i<MAX_CHARACTER;i++) if(main_character_on[i] && main_character_script_start[i]==run) { mob=main_character_data[i]; mid=i; break; }
@@ -40,6 +41,7 @@ static void hunt_test(const char *name,int players,const char *mode,const char *
     for(int i=0;i<MAX_CHARACTER;i++) if(i!=mid) main_character_on[i]=FALSE;
     for(int i=0;i<MAX_PARTICLE;i++) main_particle_on[i]=FALSE;
     for(int i=0;i<MAX_LOCAL_PLAYER;i++) local_player_character[i]=MAX_CHARACTER;
+    fprintf(stderr,"HUNT FOUND %s id=%d hp=%d\n",name,mid,mob[82]);fflush(stderr);
     float mx=((float*)mob)[0],my=((float*)mob)[1],mz=((float*)mob)[2],dx=0,dy=0;
     int neutral=!strcmp(mode,"neutral"),dodge=!strcmp(mode,"dodge"),interrupt=!strcmp(mode,"interrupt");
     float startdist=!strcmp(name,"CJPTATU")?10.0f:7.0f;
@@ -55,6 +57,7 @@ static void hunt_test(const char *name,int players,const char *mode,const char *
         float x=mx+dx*(startdist+(p?1.9f:0))-dy*side;
         float y=my+dy*(startdist+(p?1.9f:0))+dx*side;
         hs[p]=hunt_player(x,y,neutral?TEAM_NEUTRAL:TEAM_GOOD);
+        fprintf(stderr,"HUNT HERO %d id=%d\n",p,hunt_index(hs[p]));fflush(stderr);
         if(!neutral) local_player_character[p]=(unsigned short)hunt_index(hs[p]);
     }
     *(unsigned short*)(mob+56)=(unsigned short)(atan2f(dy,dx)*(65536.0f/(2*PI)));
@@ -86,15 +89,17 @@ static void hunt_test(const char *name,int players,const char *mode,const char *
             *(unsigned short*)(hs[p]+176)=0;
             ((float*)hs[p])[3]=((float*)hs[p])[0]; ((float*)hs[p])[4]=((float*)hs[p])[1];
         }
+        if(t%20==0){fprintf(stderr,"HUNT TICK %s %d %d\n",name,t,mob[65]);fflush(stderr);}
         sf_tick(1);
         if(main_character_on[mid]) {
             float *p=(float*)mob; moved=fmaxf(moved,hypotf(p[0]-mx,p[1]-my));
             fprintf(out,"%d,%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",t,p[0],p[1],p[2],mob[65],mob[66],*(unsigned short*)(mob+178),hs[0]?hs[0][82]:-1,hs[1]?hs[1][82]:-1,hs[2]?hs[2][82]:-1,hs[3]?hs[3][82]:-1,mob[82],*(unsigned short*)(mob+62));
         }
+        fflush(out);
         int hit=0;
         for(int p=0;p<players;p++) if(hs[p] && hs[p][82]<prev[p]) { hit++;prev[p]=hs[p][82];}
         if(hit) { if(first<0)first=t;if(t-last<40 || hit>1)bad=1;last=t;number+=hit; }
-        if(!strcmp(mode,"hit") && players==1 && t%5==0 && t<180) {
+        if(!strcmp(mode,"capture") && players==1 && t%5==0 && t<180) {
             sf_eye[0]=mx+dx*4.0f-dy*12.0f;sf_eye[1]=my+dy*4.0f+dx*12.0f;sf_eye[2]=mz+16.0f;
             sf_eye_target[0]=mx+dx*4.0f;sf_eye_target[1]=my+dy*4.0f;sf_eye_target[2]=mz;
             snprintf(path,sizeof path,"%s-%03d",stem,t);sf_view(path);
@@ -103,7 +108,7 @@ static void hunt_test(const char *name,int players,const char *mode,const char *
     }
     fprintf(out,"RESULT actor=%s players=%d mode=%s attacks=%d hit_events=%d first=%d moved=%.3f rolled=%d opened=%d duplicate=%d\n",name,players,mode,attack>=0,number,first,moved,rolled,opened,bad);
     fclose(out);
-    if(!strcmp(mode,"hit")) {
+    if(!strcmp(mode,"hit")||!strcmp(mode,"capture")) {
         if(number==0||bad||moved<.5f) sf_fail("expected real hit/movement, no repeated hits",name);
         if(!strcmp(name,"CJPTATU")&&(!rolled||!opened))sf_fail("roller missing locomotion/open sequence",name);
     }
