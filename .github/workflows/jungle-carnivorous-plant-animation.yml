@@ -1,0 +1,47 @@
+name: Native rooted carnivorous plant motion
+on:
+  push:
+    branches: ['preview/jungle-carnivorous-plant-animation']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-plant:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce native rig frames, verify original mesh, teeth, leaves and rooted ground contact
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/plant plant-results
+          git show d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666:datadir/JGPLANT.DDD > /tmp/plant/approved.DDD
+          git diff --exit-code d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666 HEAD -- datadir/*.JPG datadir/*.SRC datadir/*.SRF source/
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/carnivorous-plant-native-motion.py --src /tmp/plant/approved.DDD --out plant-results
+          cmp datadir/JGPLANT.DDD plant-results/JGPLANT.DDD
+          cp /tmp/plant/approved.DDD datadir/JGPLTOLD.DDD
+          git add -f datadir/JGPLTOLD.DDD
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../plant-build --renderer-only
+      - name: Capture the real native plant jaw, stem and leaf motion and classic references
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/carnivorous-plant-motion-preview.py ../plant-build/source-tree/sfpreview ../plant-build/source-tree/datafile.sdf plant-results
+      - name: Archive native GIFs and validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-carnivorous-plant-native-motion
+          path: |
+            plant-results/*.png
+            plant-results/*.gif
+            plant-results/*.json
+          retention-days: 30
