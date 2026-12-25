@@ -1,0 +1,39 @@
+name: Sovereign Jaguar readable native bite
+on:
+  push:
+    branches: ['preview/jungle-sovereign-bite-readable']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact approved model
+        run: git fetch --depth=1 origin 6b3c146ddb318130bdf0d32ce5db1fe4e6eb2c5a
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Verify native authoring reproducibility
+        run: |
+          git show 6b3c146ddb318130bdf0d32ce5db1fe4e6eb2c5a:datadir/JSOVJAG.DDD > /tmp/jaguar-base.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/sovereign-readable-bite.py /tmp/jaguar-base.DDD /tmp/jaguar-bite.DDD
+          cmp /tmp/jaguar-bite.DDD datadir/JSOVJAG.DDD
+      - name: Actual native engine renderer
+        run: python tools/asset-pipeline/native/build.py ../readable-bite-build --renderer-only
+      - name: Native timing and actual arena combat
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-sovereign-readable-bite.py ../readable-bite-build/source-tree bite-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-readable-bite
+          path: |
+            bite-results/*.gif
+            bite-results/*.png
+            bite-results/combat-report.txt
+          retention-days: 30

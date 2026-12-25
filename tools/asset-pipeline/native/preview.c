@@ -580,11 +580,15 @@ static void sf_jag_setup(int mode){
     fprintf(stderr,"jag actor created\n");fflush(stderr);
     sf_jag_place(sf_jag,0,0);sf_jag_face(sf_jag);
     fprintf(stderr,"jag placed\n");fflush(stderr);
-    sf_jhero=sf_jag_hero(mode==1?4.0f:8.0f,0,TEAM_GOOD);
+    sf_jhero=sf_jag_hero((mode==1||mode==4)?4.0f:8.0f,0,TEAM_GOOD);
     sf_jother=NULL;sf_jally=NULL;
     if(mode==3){
         sf_jother=sf_jag_hero(8.0f,2.5f,TEAM_GOOD);
         sf_jally=sf_jag_hero(8.0f,-2.5f,TEAM_MONSTER);
+    }
+    if(mode==4){
+        sf_jother=sf_jag_hero(3.9f,1.7f,TEAM_GOOD);
+        sf_jally=sf_jag_hero(3.9f,-1.7f,TEAM_MONSTER);
     }
     fprintf(stderr,"jag heroes created, ticking\n");fflush(stderr);
     sf_tick(2);
@@ -599,14 +603,23 @@ static void sf_jag_test(const char *path){
     fprintf(out,"START bite\n");fflush(out);
     sf_jag_setup(1);sf_jag_wait(1,60);
     if(sf_jhero[82]!=60)sf_fail("damage before bite contact","bite");
+    sf_tick(10);
+    if(sf_jhero[82]!=60||sf_jag[240]!=1)sf_fail("bite damaged during readable windup","bite");
     sf_jag_wait(4,10);
+    unsigned contact=kz_tame_u16(sf_jag+178);fprintf(out,"bite contact native frame %u\n",contact);fflush(out);
+    if(contact<314||contact>317)sf_fail("bite damage not synchronized with jaw closing","bite");
     int hp=sf_jhero[82];fprintf(out,"bite HP %d\n",hp);fflush(out);
     if(hp>=60||hp<53)sf_fail("bite missing or excessive damage","bite");
     sf_tick(20);if(sf_jhero[82]!=hp)sf_fail("repeated bite damage","bite");
     sf_jag_setup(1);sf_jag_wait(1,60);
-    sf_jag_place(sf_jhero,12,2);sf_jag_wait(4,10);
+    sf_tick(9);sf_jag_place(sf_jhero,12,2);sf_jag_wait(4,12);
     if(sf_jhero[82]!=60)sf_fail("bite hit escaped player","bite");
-    fprintf(out,"PASS bite contact, dodge and no repeat\n");fflush(out);
+    fprintf(out,"PASS bite 10f windup, synchronized contact, dodge and no repeat\n");fflush(out);
+    sf_jag_setup(4);sf_jag_wait(1,60);sf_jag_wait(4,20);
+    int b1=sf_jhero[82],b2=sf_jother[82],ba=sf_jally[82];
+    if(!((b1==55&&b2==60)||(b2==55&&b1==60))||ba!=60)sf_fail("bite must damage exactly one nearby hero; no ally damage","bite");
+    sf_tick(20);if(sf_jhero[82]!=b1||sf_jother[82]!=b2||sf_jally[82]!=ba)sf_fail("bite repeated multiplayer damage","bite");
+    fprintf(out,"PASS single-target bite in multiplayer, HP %d %d ally %d\n",b1,b2,ba);fflush(out);
     sf_jag_setup(3);sf_jag_wait(2,100);
     if(sf_jhero[82]!=60||sf_jother[82]!=60)sf_fail("leap damage before telegraph","leap");
     sf_tick(28);if(sf_jag[240]!=2)sf_fail("crouch was too short","leap");

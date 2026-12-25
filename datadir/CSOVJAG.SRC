@@ -182,7 +182,7 @@ int Refresh()
     self.timer = 8
     return TRUE
   if(state == JAG_BITE)
-    // Single contact four native ticks into the seven-frame short Wuff action.
+    // Single contact on the closing jaw, 14 native ticks into local 28-frame bite.
     Recover(self,34)
     Bite(self)
     return TRUE
@@ -239,9 +239,9 @@ int Refresh()
   if(d <= JAG_BITE_RANGE)
     Stop(self)
     self.eqcol01 = JAG_BITE
-    self.action = ACTION_BASH_RIGHT
+    self.action = ACTION_SLASH_LEFT
     self.daction = ACTION_STAND
-    self.timer = 4
+    self.timer = 14
     return TRUE
   if(d > 5.0 && d <= 10.0)
     // Land just before the hero, avoiding native body collision before the marked spot.
