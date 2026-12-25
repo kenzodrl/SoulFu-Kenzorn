@@ -30,9 +30,10 @@ orders=["coreinit 1"]
 for i in range(3):
     orders +=[f"coregoto {i}",f"corekill {i}","tick 50",f"corestate {out}/drop-{i}.txt",f"coreview 0 {i} {out}/drop-{i}",
         f"corepickup {i}",f"corestate {out}/pickup-{i}.txt",f"coreview 4 {i} {out}/pickup-{i}"]
-orders +=["coregoto 3",f"corestate {out}/arena-empty.txt",f"coreview 3 0 {out}/arena-empty"]
+orders +=["coregoto 3",f"corestate {out}/arena-empty.txt",f"coreview 3 0 {out}/arena-empty",f"coreview 2 0 {out}/dormant-close"]
 for i in (2,0,1):
     orders +=[f"coredeposit {i}",f"corestate {out}/altar-{i}.txt",f"coreview 1 {i} {out}/altar-{i}",f"coreview 3 0 {out}/arena-{i}"]
+    if i!=1: orders +=[f"coreview 2 0 {out}/dormant-{i}"]
 orders +=[f"coreview 2 0 {out}/awaken-000"]
 for t in range(8,113,8):
     orders +=["tick 8",f"coreview 2 0 {out}/awaken-{t:03}"]
@@ -55,10 +56,10 @@ for i in range(3):
     a.save(out/f"native-core-{i}-drop.png");b.save(out/f"native-core-{i}-pickup.png")
     a.save(out/f"native-core-{i}-pickup.gif",save_all=True,append_images=[b],duration=[1000,1000],loop=0,optimize=True)
 board.save(out/"native-three-core-drops-and-pickup.png")
-a=frame("arena-empty","Sanctuary | Before offerings","Guardian absent; reward chests sealed.")
+a=frame("arena-empty","Sanctuary | Before offerings","One inert stone pile; reward chests sealed.")
 board=Image.new("RGB",(1440,1188),(42,52,46));board.paste(a,(0,0))
 for j,i in enumerate((2,0,1),1):
-    b=frame(f"arena-{i}",titles[i]+" | Deposited",("All three cores placed; guardian awakens." if j==3 else f"{j}/3 cores placed; guardian dormant."))
+    b=frame(f"arena-{i}",titles[i]+" | Deposited",("All three cores placed; guardian awakens." if j==3 else f"{j}/3 cores placed; guardian remains a stone pile."))
     board.paste(b,((j%2)*720,(j//2)*594))
     # Close-up shows the real socket and its dynamic core.
     frame(f"altar-{i}",titles[i]+" | Active altar","Native jade core is visible on the matching altar.").save(out/f"native-altar-{i}-activated.png")
@@ -66,5 +67,11 @@ board.save(out/"native-altar-activation-sequence.png")
 images=[frame(f"awaken-{t:03}","Guardian of the Roots | Awakening",f"Native tick +{t} | no combat or intro damage")for t in range(0,113,8)]
 images[0].save(out/"native-root-guardian-awakening.gif",save_all=True,append_images=images[1:],duration=[133]*(len(images)-1)+[800],loop=0,optimize=True,disposal=2)
 images[-1].save(out/"native-root-guardian-awake.png")
+dormant=frame("dormant-close","Before offerings | Dormant Guardian","Approved rubble pose; inert scenery only.")
+second=frame("dormant-0","Two cores placed | Dormant Guardian","Same exact rubble pose; no active boss.")
+board=Image.new("RGB",(1440,1188),(42,52,46))
+board.paste(dormant,(0,0));board.paste(second,(720,0));board.paste(images[0],(0,594));board.paste(images[-1],(720,594))
+board.save(out/"native-dormant-to-awake.png")
+dormant.save(out/"native-root-guardian-dormant.png")
 print((out/"awaken-end.txt").read_text().strip())
 print("PASS native three core drops, altar states, awakening GIF and actual KZS3 save/load.")

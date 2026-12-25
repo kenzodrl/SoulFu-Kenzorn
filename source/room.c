@@ -1900,6 +1900,12 @@ static void kz_forest_spawn_arena(float sine,float cosine) {
         float x=cosine*at[id][0]-sine*at[id][1],y=sine*at[id][0]+cosine*at[id][1];
         kz_forest_spawn_named("CJALTAR",(unsigned char)(id<<6),x,y,5.62f);
     }
+    // The approved rubble remains visible until the real awakening.
+    // This inert actor is not CJROOTBS and never grants progress/rewards.
+    if(kz_forest_quest.awakened==0 && !kz_forest_actor_count("CJROOTBS",-1) && !kz_forest_actor_count("CJROOTSL",-1)){
+        float x=sine,y=-cosine,z=room_heightmap_height(roombuffer,x,y);
+        kz_forest_spawn_named("CJROOTSL",0,x,y,z);
+    }
     // After leaving an awakened sanctuary, restore ONE idle guardian.
     // A freshly completed quest is awakened by an altar only, never here.
     if(kz_forest_quest.awakened==1 && kz_forest_complete(&kz_forest_quest) && !kz_forest_actor_count("CJROOTBS",-1)){

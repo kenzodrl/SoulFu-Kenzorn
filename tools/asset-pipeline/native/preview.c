@@ -717,6 +717,7 @@ static void sf_prop_shadow_stage(const char *path) {
 
 
 
+
 // Native forest quest evidence: four real SRFs in a PRIVATE disconnected
 // staging map. CDOOR.ChangeRoom's respawn path executes normal native
 // MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
@@ -846,6 +847,13 @@ static void sf_core_pickup(int id){
         if(memcmp(items[n],h+224,25)||memcmp(high[n],h+KZ_ITEM_HIGH,25))sf_fail("quest touched equipment or bag slots","jade core");
     }
 }
+static void sf_core_dormant(void){
+    unsigned char *a=sf_core_find("CJROOTSL",-1);
+    if(!a||kz_forest_actor_count("CJROOTSL",-1)!=1||kz_forest_actor_count("CJROOTBS",-1)||
+       a[78]!=TEAM_NEUTRAL||!(kz_tame_u16(a+60)&CHAR_NO_COLLISION)||
+       kz_tame_u16(a+178)!=305||model_slot_get_ptr(a+MODEL_BASE_FILE)!=sf_find("JROOTBOS",SDF_FILE_IS_RDY))
+        sf_fail("one inert approved guardian pile not preserved","jade core");
+}
 static void sf_core_approach(int id){
     unsigned char *a=sf_core_find("CJALTAR",id);
     if(!a)sf_fail("authored altar absent","jade core");
@@ -862,7 +870,8 @@ static void sf_core_deposit(int id){
     unsigned char *a=sf_core_find("CJALTAR",id);
     if(kz_forest_quest.stage[id]!=3||!a||a[79]!=255)sf_fail("altar failed to activate","jade core");
     int all=kz_forest_complete(&kz_forest_quest);
-    if(kz_forest_quest.awakened!=all||kz_forest_actor_count("CJROOTBS",-1)!=all)sf_fail("early or missing guardian awakening","jade core");
+    if(kz_forest_quest.awakened!=all||kz_forest_actor_count("CJROOTBS",-1)!=all||kz_forest_actor_count("CJROOTSL",-1)!=!all)sf_fail("early or missing guardian awakening/pile transition","jade core");
+    if(!all)sf_core_dormant();
 }
 static void sf_core_chest_lock(void){
     unsigned char *c=sf_core_find("CELCHEST",-1),*h=sf_core_hero(0);
@@ -912,9 +921,9 @@ static void sf_core_terminal_gate(int slot,FILE *f){
     if(ch){fprintf(f,"reward after refresh eqcol23=%u timer=%u intimer=%u permission=%d\n",ch[241],kz_tame_u16(ch+52),kz_tame_u16(ch+170),kz_forest_read(6,0));fflush(f);}
     if(!ch||ch[241]==255||kz_tame_u16(ch+170)==65535)sf_fail("real chest did not release its seal","jade core");
     sf_core_save_restore(slot);
-    if(kz_forest_quest.awakened!=2||!kz_forest_read(6,0)||kz_forest_actor_count("CJROOTBS",-1))sf_fail("terminal reward state lost on load","jade core");
+    if(kz_forest_quest.awakened!=2||!kz_forest_read(6,0)||kz_forest_actor_count("CJROOTBS",-1)||kz_forest_actor_count("CJROOTSL",-1))sf_fail("terminal reward state lost on load","jade core");
     sf_core_room(0);sf_core_room(3);
-    if(kz_forest_actor_count("CJROOTBS",-1)||!kz_forest_read(6,0))sf_fail("defeated boss reappeared","jade core");
+    if(kz_forest_actor_count("CJROOTBS",-1)||kz_forest_actor_count("CJROOTSL",-1)||!kz_forest_read(6,0))sf_fail("defeated boss reappeared","jade core");
     ch=sf_core_find("CELCHEST",-1);unsigned char *hero=sf_core_hero(0);
     intptr_t args[3]={(intptr_t)ch,(intptr_t)hero,FALSE};
     kz_tame_put16(hero+176,0);
@@ -968,6 +977,11 @@ static void sf_core_test(const char *path){
     for(int p=0;p<3;p++){
         sf_core_init(sizes[p]);sf_core_room(3);
         if(kz_forest_actor_count("CJALTAR",-1)!=3||kz_forest_actor_count("CJROOTBS",-1))sf_fail("arena began awake","jade core");
+        sf_core_dormant();
+        unsigned char *pile=sf_core_find("CJROOTSL",-1),*hero=sf_core_hero(0);float *pp=(float*)pile;unsigned oldhp=hero[82];
+        sf_core_pose(hero,pp[0],pp[1]);sf_tick(4);
+        if(hero[82]!=oldhp||kz_forest_actor_count("CJROOTBS",-1))sf_fail("dormant visual interacted with hero","jade core");
+        sf_core_save_restore(6);sf_core_dormant();
         sf_core_approach(1);sf_core_chest_lock();
         if(kz_forest_quest.stage[1])sf_fail("altar accepted nonexistent core","jade core");
         // Invalid input at actual gateway: player is not quest actor, out
@@ -1008,16 +1022,16 @@ static void sf_core_test(const char *path){
         if(boss[65]!=ACTION_EXTRA||model_slot_get_ptr(boss+MODEL_BASE_FILE)!=sf_find("JROOTBOS",SDF_FILE_IS_RDY))sf_fail("wrong native awakening animation/model","jade core");
         unsigned hp[4];for(int n=0;n<sf_core_players;n++)hp[n]=sf_core_hero(n)[82];
         sf_core_save_restore(4);
-        if(kz_forest_actor_count("CJROOTBS",-1)!=1)sf_fail("save load duplicated awakened boss","jade core");
+        if(kz_forest_actor_count("CJROOTBS",-1)!=1||kz_forest_actor_count("CJROOTSL",-1))sf_fail("save load duplicated awakened boss","jade core");
         sf_tick(110);
         for(int n=0;n<sf_core_players;n++)if(sf_core_hero(n)[82]!=hp[n])sf_fail("awakening damaged hero","jade core");
         sf_core_room(0);sf_core_room(3);
         boss=sf_core_find("CJROOTBS",-1);
-        if(!boss||kz_forest_actor_count("CJROOTBS",-1)!=1||boss[65]==ACTION_EXTRA)sf_fail("reentry replayed or duplicated awakening","jade core");
+        if(!boss||kz_forest_actor_count("CJROOTBS",-1)!=1||kz_forest_actor_count("CJROOTSL",-1)||boss[65]==ACTION_EXTRA)sf_fail("reentry replayed or duplicated awakening","jade core");
         for(int id=0;id<3;id++)if(kz_forest_quest.stage[id]!=3||sf_core_find("CJALTAR",id)[79]!=255)sf_fail("placed altar lost on revisit","jade core");
         sf_core_chest_lock();
         sf_core_terminal_gate(5,f);
-        fprintf(f,"PASS %d local heroes, three distinct real deaths/drops/pickups, different order, native room transitions, save/load dropped/carried/placed/awakened, no duplicates, exactly one non-damaging awakening and six sealed chests; terminal callback gate rejects living/foreign/repeated, persists, unlocks native reward\n",sizes[p]);fflush(f);
+        fprintf(f,"PASS %d local heroes, three distinct real deaths/drops/pickups, different order, native room transitions, save/load dropped/carried/placed/awakened, no duplicates, exactly one non-damaging awakening and one dormant pile removed atomically at awakening, six sealed chests; terminal callback gate rejects living/foreign/repeated, persists, unlocks native reward\n",sizes[p]);fflush(f);
     }
     sf_core_init(1);if(kz_forest_quest.awakened||kz_forest_quest.stage[0]||kz_forest_quest.stage[1]||kz_forest_quest.stage[2])sf_fail("fresh campaign quest dirty","jade core");
     fprintf(f,"PASS new campaign resets quest independently of previous slot\n");
@@ -1025,7 +1039,7 @@ static void sf_core_test(const char *path){
 }
 static void sf_core_state(const char *p){
     FILE *f=fopen(p,"w");if(!f)sf_fail("cannot write",p);
-    fprintf(f,"room=%d stages=%u,%u,%u awakened=%u golems=%d cores=%d altars=%d boss=%d\n",kz_forest_current_kind(),kz_forest_quest.stage[0],kz_forest_quest.stage[1],kz_forest_quest.stage[2],kz_forest_quest.awakened,kz_forest_actor_count("CJPGOLEM",-1),kz_forest_actor_count("CJCORE",-1),kz_forest_actor_count("CJALTAR",-1),kz_forest_actor_count("CJROOTBS",-1));fclose(f);
+    fprintf(f,"room=%d stages=%u,%u,%u awakened=%u golems=%d cores=%d altars=%d boss=%d dormant=%d\n",kz_forest_current_kind(),kz_forest_quest.stage[0],kz_forest_quest.stage[1],kz_forest_quest.stage[2],kz_forest_quest.awakened,kz_forest_actor_count("CJPGOLEM",-1),kz_forest_actor_count("CJCORE",-1),kz_forest_actor_count("CJALTAR",-1),kz_forest_actor_count("CJROOTBS",-1),kz_forest_actor_count("CJROOTSL",-1));fclose(f);
 }
 static float sf_core_cam[6];static int sf_core_cam_valid;
 static void sf_core_view(int kind,int id,const char *stem){

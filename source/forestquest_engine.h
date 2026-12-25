@@ -48,6 +48,9 @@ static int kz_forest_write(int id,int op,int who) {
            !kz_forest_is_actor(who,"CJROOTBS")||kz_forest_actor_count("CJROOTBS",-1)!=1||
            kz_forest_quest.awakened||!kz_forest_complete(&kz_forest_quest))return 0;
         kz_forest_quest.awakened=1;
+        // Same native callback, before the next rendered frame: remove
+        // dormant visual only after the real actor exists and state commits.
+        for(int i=0;i<MAX_CHARACTER;i++)if(kz_forest_is_actor(i,"CJROOTSL"))obj_destroy(main_character_data[i]);
         return 1;
     }
     if(op==5) {
