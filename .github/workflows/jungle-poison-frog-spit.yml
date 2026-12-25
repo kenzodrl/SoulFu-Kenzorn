@@ -1,0 +1,35 @@
+name: Forest native poison frog spit prototype
+on:
+  push:
+    branches: ['preview/jungle-poison-frog-spit']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-spit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Compile native script archive and private renderer
+        run: python tools/asset-pipeline/native/build.py ../frog-spit-build --renderer-only
+      - name: Actual AI, release gesture, hit, poison, dodge, multiplayer and protection regression
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-poison-frog-spit.py frog-spit-results ../frog-spit-build/source-tree/datafile.sdf ../frog-spit-build/source-tree/sfpreview
+      - name: Archive native GIFs, screenshots and actual test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-poison-frog-spit-native
+          path: |
+            frog-spit-results/*.gif
+            frog-spit-results/*phases.png
+            frog-spit-results/*.txt
+          retention-days: 30

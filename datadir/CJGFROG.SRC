@@ -1,0 +1,155 @@
+// Forest poison frog prototype. The approved DDD's ACTION_MAGIC has one
+// native frame event (18); the hop is locomotion, never bump damage.
+// No map, campaign, loot table, or existing creature changes.
+#define FROG_SPIT_RANGE 9.0
+#define FROG_SPIT_COOLDOWN 90
+#define FROG_POISON_GREEN 6739001
+
+int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JGFROG.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JGFROGT.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:JGFROGT.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,"Poison Frog",256)
+  STANDARD.NameAppendHits()
+
+int ClearRoute(int self,int target)
+  float dx,dy,dz,k
+  int n
+  dx = target.x-self.x
+  dy = target.y-self.y
+  dz = target.z-self.z
+  if(dz < -1.4 || dz > 1.6)
+    return FALSE
+  n = 1
+  while(n < 6)
+    k = n / 6.0
+    if(RoomHeightXY(self.x+dx*k,self.y+dy*k) > self.z+dz*k+0.75)
+      return FALSE
+    n++
+  return TRUE
+
+int StartSpit(int self)
+  if(self.setimer || self.pttimer || !self.hits || !(self.flags & CHAR_ON_GROUND))
+    return FALSE
+  if(self.action != ACTION_STAND && self.action != ACTION_WALK)
+    return FALSE
+  // Lock the already aligned facing during the physical anticipation.
+  // The shot is not re-aimed at the victim on the release frame.
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.vx = 0.0
+  self.vy = 0.0
+  self.action = ACTION_MAGIC
+  self.daction = ACTION_STAND
+  self.eqcol23 = 1
+  self.setimer = FROG_SPIT_COOLDOWN
+  self.timer = 1
+  return TRUE
+
+int FrameEvent()
+  int self,child
+  self = FindSelf()
+  // A latch, not a repeated charge tick. Damage/stun/death cancel the tell.
+  if((self.event & 8) && self.action == ACTION_MAGIC && self.eqcol23 == 1 && self.hits && !self.pttimer)
+    self.eqcol23 = 0
+    child = PJGFSPIT.Shot(self.x+self.frontx*1.48,self.y+self.fronty*1.48,self.z+0.88,self.frontx,self.fronty,FindIndex(self))
+  STANDARD.FrameEvent()
+
+int Refresh()
+  int self,frame
+  self = FindSelf()
+  self.timer = 1
+  if(self.action == ACTION_MAGIC && self.eqcol23 == 1 && self.hits && !self.pttimer)
+    // Stock native poison art, a restrained visual tell at the muzzle.
+    frame = SystemGet(SYS_MAINGAMEFRAME,0,0)
+    PCHARGE.BallAlphaEffect(self.x+self.frontx*1.25,self.y+self.fronty*1.25,self.z+1.05,0.52,"FILE:POISON0.RGB",170)
+    if((frame%4) == 0)
+      PSMOKE.Effect(self.x+self.frontx*1.23,self.y+self.fronty*1.23,self.z+1.0,0.0,0.0,0.024,0.50,0.025,FALSE,FROG_POISON_GREEN,100,14)
+  else
+    self.eqcol23 = 0
+
+int Event()
+  int self
+  self = FindSelf()
+  STANDARD.Event()
+  // No SCRIPT_BUMP_DAMAGE or alternate melee attack on this frog.
+  if(self.event == EVENT_DAMAGED)
+    if(self.action != ACTION_MAGIC || !self.hits || self.daction == ACTION_STUN || self.daction == ACTION_KNOCK_OUT)
+      self.eqcol23 = 0
+
+int AIScript()
+  int self,target
+  float x,y,d,dot
+  self = FindSelf()
+  self.aitimer = 10
+  if(!self.hits || self.pttimer)
+    return FALSE
+  if(self.action == ACTION_MAGIC)
+    self.gotox = self.x
+    self.gotoy = self.y
+    return TRUE
+  if(self.daction == ACTION_STUN || self.daction == ACTION_KNOCK_OUT)
+    return FALSE
+  self.target = AcquireTarget(ACQUIRE_SEE_BEHIND | ACQUIRE_SEE_ENEMY | ACQUIRE_STANDING_ONLY,NULL,40.0)
+  target = FindTarget()
+  if(target && target.team != self.team && target.team != TEAM_NEUTRAL && target.hits)
+    x = target.x-self.x
+    y = target.y-self.y
+    d = sqrt(x*x+y*y)
+    dot = (x*self.frontx+y*self.fronty)/(d+0.00001)
+    if(d <= FROG_SPIT_RANGE && d > 1.1 && ClearRoute(self,target))
+      if(dot > 0.97)
+        self.gotox = self.x
+        self.gotoy = self.y
+        if(!self.setimer)
+          StartSpit(self)
+        return TRUE
+    self.gotox = target.x
+    self.gotoy = target.y
+    if(!FindPath())
+      self.gotox = self.x
+      self.gotoy = self.y
+    return TRUE
+  self.gotox = self.x
+  self.gotoy = self.y
+  return FALSE
+
+int ButtonEvent()
+  // This is a native creature prototype, not a playable class.
+  STANDARD.RestrictedButtonEvent()
+  ButtonHandled()
+  return FALSE
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.boxsize = 1.25
+  self.height = 2
+  self.flags = CHAR_GRAVITY_ON | CHAR_FINISH_ACTION
+  self.sflags = SCRIPT_NO_KNOCK_OUT
+  self.oflags = OTHER_FLAG_EASY_ENTANGLE
+  // Modest early forest actor defaults; no treasure table changes.
+  self.hitsmax = 9
+  self.hits = 9
+  self.str = 8
+  self.dex = 8
+  self.int = 3
+  self.defacid = 2
+  self.defedge = 0
+  self.defbash = -1
+  self.vspin = 1100
+  self.timer = 1
+  self.aitimer = 10
+  self.eqcol23 = 0
+  self.setimer = 0
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.frame = 1
+  ModelSetup()
+  return TRUE

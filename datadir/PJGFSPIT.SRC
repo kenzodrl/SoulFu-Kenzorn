@@ -1,0 +1,89 @@
+// Native frog spit projectile, isolated from PPSNBALL's persistent
+// poison cloud. One moving pellet -> one impact; cosmetic trail only.
+#define SPIT_SPEED 0.34
+#define SPIT_TICKS 25
+#define SPIT_DAMAGE 2
+#define SPIT_POISON 300
+#define SPIT_COLOR 6739001
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.flags = PART_LIGHT_ON | PART_SPIN_ON | PART_CHAR_COLLISION_ON | PART_WALL_COLLISION_ON
+  self.image = "FILE:POISON0.RGB"
+  self.width = 0.64
+  self.length = 0.64
+  self.colsize = 0.30
+  self.vspin = 1900
+  self.alpha = 255
+  self.evtimer = SPIT_TICKS
+  self.timer = 1
+  self.misc7 = 0
+  return TRUE
+
+int Shot(float x,float y,float z,float dx,float dy,int owner_index)
+  int self,owner,child
+  owner = FindByIndex(owner_index)
+  if(!owner)
+    return 0
+  child = Spawn(PARTICLE,x,y,z,0)
+  if(child)
+    child.owner = owner_index
+    child.team = owner.team
+    child.vx = dx*SPIT_SPEED
+    child.vy = dy*SPIT_SPEED
+    child.vz = 0.0
+    return child
+  return 0
+
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 2
+  // No collision flags on smoke; the damage remains a single pellet.
+  PSMOKE.Effect(self.x,self.y,self.z,0.0,0.0,0.012,0.55,0.018,FALSE,SPIT_COLOR,130,13)
+
+int Burst()
+  int self,i,color
+  float angle
+  self = FindSelf()
+  color = SPIT_COLOR
+  i = 0
+  while(i < 5)
+    angle = i*72.0
+    PSMOKE.Effect(self.x,self.y,self.z,sin(angle)*0.065,sin(angle+90.0)*0.065,0.04,0.70,0.025,FALSE,color,170,15)
+    i++
+  return TRUE
+
+int Event()
+  int self,target,owner,amount
+  self = FindSelf()
+  if(self.misc7)
+    return FALSE
+  if(DEFLECT.Event(40,1.0,TRUE))
+    return TRUE
+  if(self.event == EVENT_HIT_CHARACTER)
+    target = FindTarget()
+    owner = FindOwner()
+    if(target && owner)
+      if(target.team == self.team || target.team == TEAM_NEUTRAL || !target.hits || target.intimer)
+        return FALSE
+      // Mark consumed before damage invokes any other native callback.
+      self.misc7 = 1
+      DamageTarget(DAMAGE_ACID,SPIT_DAMAGE,0)
+      // Standard poison respects SCRIPT_NO_POISON & team rules. Good
+      // heroes receive half the supplied amount: cap new exposure at 300.
+      if(target.hits && target.pstimer < SPIT_POISON && !(target.sflags & SCRIPT_NO_POISON))
+        amount = SPIT_POISON-target.pstimer
+        if(target.team == TEAM_GOOD)
+          amount = amount*2
+        STANDARD.PoisonCharacter(self.target,self.owner,amount)
+      Burst()
+      GoPoof(POOF_SELF)
+      return TRUE
+  if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_BLOCKED || self.event == EVENT_HIT_WATER || self.event == EVENT_SPAWNED_IN_WATER || self.event == EVENT_TIMER)
+    self.misc7 = 1
+    Burst()
+    GoPoof(POOF_SELF)
+    return TRUE
+  return FALSE
