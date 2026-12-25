@@ -18,6 +18,12 @@ jobs:
           cp -r qa ../stage/
           python - <<'PY'
           from pathlib import Path
+          found=[p.name for p in Path('datadir').glob('*.DDD') if p.read_bytes()[2:4]==bytes.fromhex('b5a5')]
+          assert found==['DFENNEC.DDD'],found
+          print('Fine contour profile assigned to DFENNEC only')
+          PY
+          python - <<'PY'
+          from pathlib import Path
           p=Path('tools/asset-pipeline/native/preview.c')
           s=p.read_text();a='static void sf_preview(void) {';b='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
           assert a in s and b in s
@@ -26,7 +32,7 @@ jobs:
           python build/stage.py ../stage/source-tree
           python tools/asset-pipeline/native/build.py ../stage --renderer-only --preview-only || { grep -E "error:|undefined reference" ../stage/build.log; exit 1; }
           make -C ../stage/source-tree data
-          PYTHONPATH=tools/asset-pipeline python qa/desert-fennec/animation.py
+          PYTHONPATH=tools/asset-pipeline python qa/desert-fennec/outline.py
       - uses: actions/upload-artifact@v4
         with:
           name: desert-fennec-visual
