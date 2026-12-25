@@ -27,7 +27,7 @@ static void kz_jungle_locomotion(unsigned int i,unsigned char *c,float *velocity
     if(c[65]!=ACTION_WALK || !c[82]) return;
     float speed=0.f;
     if(kz_jungle_actor(i,"CJPCENT") && on_ground) speed=.165f;
-    else if(kz_jungle_actor(i,"CJPDRAG") && (kz_tame_u16(c+60)&CHAR_HOVER_ON)) speed=.235f;
+    else if(kz_jungle_actor(i,"CJPDRAG") && ((*(unsigned short*)(c+60))&CHAR_HOVER_ON)) speed=.235f;
     if(speed>0.f) {
         velocity[0]=(*(float*)(c+120))*speed;
         velocity[1]=(*(float*)(c+124))*speed;
