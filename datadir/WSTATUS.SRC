@@ -628,6 +628,9 @@ int AddEquipHint(int actor, int need_str, int need_dex, int need_int, int need_m
 
 //-----------------------------------------------------------------------
 int ArmorRatings(int item)
+  // Forest pieces: edge +2, acid +1. Other channels zero.
+  if(item == ITEM_FOREST_HELM || item == ITEM_FOREST_BODY || item == ITEM_FOREST_LEGS)
+    return 143165834
   item = SystemGet(SYS_ITEMFAMILY, item, 0)
   if(item == ITEM_HELM_1)
     return 143235465
