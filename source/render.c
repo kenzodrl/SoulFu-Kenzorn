@@ -222,6 +222,13 @@ void render_fix_model_to_bone_length(unsigned char* data, unsigned short frame, 
     data+=(MAX_DDD_SHADOW_TEXTURE);
 
 
+    // Exact reserved DDD marker, used only by explicitly authored Kenzorn art.
+    // Existing models preserve their original cartoon line width.
+    if(flags == 0xB5A5u)
+    {
+        cartoon_line_size *= 0.44f;
+    }
+
     // Go to the current base model
     frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame*BONE_FRAME_ENTRY_SIZE)));
     base_model = *(frame_data + 2);

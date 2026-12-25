@@ -236,23 +236,29 @@ int ModelSetup()
 
 
   if(subtype == 0)
-    // Zombi
-    ModelAssign(self+MODEL_CHEST_FILE, "FILE:ZOMBBODY.RDY")
-    ModelAssign(self+MODEL_CHEST_TEX0, "FILE:DMAGENTA.RGB")
-    ModelAssign(self+MODEL_CHEST_TEX1, "FILE:RED.RGB")
-    ModelAssign(self+MODEL_CHEST_TEX2, "FILE:=ZOMBI.RGB")
-    ModelAssign(self+MODEL_CHEST_TEX3, "FILE:=ZOMBI.RGB")
-    ModelAssign(self+MODEL_CHEST_COLOR, YELLOW)
+    // Kenzorn redesigned Zombi; use the original ZOMBANIM skeleton and actions.
+    ModelAssign(self+MODEL_CHEST_FILE, "FILE:KZZOMBD.RDY")
+    ModelAssign(self+MODEL_CHEST_TEX0, "FILE:KZZOMBD.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX1, "FILE:KZZOMBD.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX2, "FILE:KZZOMBD.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX3, "FILE:KZZOMBD.RGB")
+    ModelAssign(self+MODEL_CHEST_COLOR, WHITE)
 
     if(head)
-      ModelAssign(self+MODEL_HEAD_FILE, "FILE:ZOMBHEAD.RDY")
+      ModelAssign(self+MODEL_HEAD_FILE, "FILE:KZZOMHD.RDY")
+      ModelAssign(self+MODEL_HEAD_TEX0, "FILE:KZZOMFC.RGB")
+      ModelAssign(self+MODEL_HEAD_TEX1, "FILE:KZZOMPL.RGB")
+      ModelAssign(self+MODEL_HEAD_TEX2, "FILE:KZZOMPL.RGB")
+      ModelAssign(self+MODEL_HEAD_TEX3, "FILE:KZZOMPL.RGB")
+      ModelAssign(self+MODEL_HEAD_COLOR, WHITE)
     else
+      // Preserve the headless Zombi model and its original texture setup.
       ModelAssign(self+MODEL_HEAD_FILE, "FILE:ZOMBDCAP.RDY")
-    ModelAssign(self+MODEL_HEAD_TEX0, "FILE:DMAGENTA.RGB")
-    ModelAssign(self+MODEL_HEAD_TEX1, "FILE:DBLUE.RGB")
-    ModelAssign(self+MODEL_HEAD_TEX2, "FILE:=ZOMBI.RGB")
-    STANDARD.EyeSetup(self+MODEL_HEAD_TEX3, self.team)
-    ModelAssign(self+MODEL_HEAD_COLOR, YELLOW)
+      ModelAssign(self+MODEL_HEAD_TEX0, "FILE:DMAGENTA.RGB")
+      ModelAssign(self+MODEL_HEAD_TEX1, "FILE:DBLUE.RGB")
+      ModelAssign(self+MODEL_HEAD_TEX2, "FILE:=ZOMBI.RGB")
+      STANDARD.EyeSetup(self+MODEL_HEAD_TEX3, self.team)
+      ModelAssign(self+MODEL_HEAD_COLOR, YELLOW)
   if(subtype == 1)
     // Ghoul
     ModelAssign(self+MODEL_CHEST_FILE, "FILE:ZOMBBODY.RDY")
