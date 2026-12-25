@@ -5,14 +5,18 @@
 int InArena()
   int room
   room = SystemGet(SYS_MAPROOM,0,MAP_ROOM_CURRENT)
-  return SystemGet(SYS_MAPROOM,room,MAP_ROOM_SRF) == "FILE:JUNGBOS0.SRF"
+  if(SystemGet(SYS_MAPROOM,room,MAP_ROOM_SRF) == "FILE:JUNGBOS0.SRF")
+    return TRUE
+  return FALSE
 
 int Defeated()
   int room
   if(!InArena())
     return FALSE
   room = SystemGet(SYS_MAPROOM,0,MAP_ROOM_CURRENT)
-  return SystemGet(SYS_MAPROOM,room|(JAG_GATE_RECORD<<16),MAP_ROOM_DEFEATED_CHARACTER)
+  if(SystemGet(SYS_MAPROOM,room|(JAG_GATE_RECORD<<16),MAP_ROOM_DEFEATED_CHARACTER))
+    return TRUE
+  return FALSE
 
 float Rotation()
   int room
@@ -28,7 +32,9 @@ int Locked(int self)
     return FALSE
   if(!InArena())
     return FALSE
-  return !Defeated()
+  if(Defeated())
+    return FALSE
+  return TRUE
 
 int TerminalDefeat()
   int i,gate,self
