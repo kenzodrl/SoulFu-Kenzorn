@@ -2164,7 +2164,12 @@ static unsigned char *sf_shrine_panel(int n){
     sf_fail("actual WSTATUS window absent","Compassion");return NULL;
 }
 static void sf_shrine_panels(void){
-    obj_poof_all(WINDOW);
+    // obj_poof_all intentionally ignores WINDOW in SoulFu. Destroy each
+    // actual window through its native allocator to avoid leaking slots
+    // during repeated private fixture room entries (four-player capacity).
+    current_object_data=sf_object;
+    while(main_used_window_count) obj_destroy(main_window_data[main_window_order[main_used_window_count-1]]);
+    main_window_poof_count=0;promotion_count=0;kz_nav.running=NULL;kz_nav.modal=NULL;kz_nav.hold=0;
     // Exact WLOADER native positions, including the real message window.
     obj_spawn(WINDOW,virtual_x/2.f,150.f,1.f,sf_find("WMESSAGE",SDF_FILE_IS_RUN),MAX_CHARACTER);
     float xadd=virtual_x/sf_core_players,ypos=300.f-3.f*script_window_scale;
