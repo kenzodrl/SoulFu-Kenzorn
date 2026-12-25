@@ -7948,12 +7948,21 @@
       "w": 60,
       "h": 56,
       "description": "peaceful sacred tree, spring, moss shrine and offerings",
-      "sha": "b7a02c4a237a698d5d6330716cae5a18f50fd0b9345c006741349d52456fb88f",
+      "sha": "b7da5966b1125c873ea3e52eda15df2019cbd8edba7b009fe0fe3ec339237662",
       "tri": 38459,
       "vert": 25081,
       "gate": 2,
-      "actors": [],
-      "spawns": [],
+      "actors": [
+        [
+          "CJSHRINE.RUN",
+          -11,
+          12,
+          3.71875
+        ]
+      ],
+      "spawns": [
+        3.71875
+      ],
       "edge": "JNGEDG15.DAT",
       "edge_sha": "ab10f1d38abd3005bae6d5bf21a09c7a6816a248b2a2054b2e4c9cb50f074cd0",
       "edge_count": 55,

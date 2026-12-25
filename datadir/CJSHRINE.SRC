@@ -1,0 +1,70 @@
+// Inert achievement marker at the actual authored shrine pedestal.
+// No legacy virtue rating, combat, item, reward loot or experience.
+int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JCORE.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JGGOLEMT.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+  self.alpha = 0
+  if(SystemGet(SYS_FORESTCORE,9,0))
+    self.alpha = 255
+
+int GetName()
+  StringClear(NAME_STRING)
+  if(SystemGet(SYS_FORESTCORE,7,0))
+    StringAppend(NAME_STRING,"Compassion achieved",256)
+  else
+    StringAppend(NAME_STRING,"Compassion Shrine",256)
+
+int AIScript()
+  int self
+  self = FindSelf()
+  self.aitimer = 65535
+  return FALSE
+
+int Event()
+  int self
+  self = FindSelf()
+  self.hits = self.hitsmax
+  return FALSE
+
+int ButtonEvent()
+  ButtonHandled()
+  return FALSE
+
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 6
+  self.alpha = 0
+  if(SystemGet(SYS_FORESTCORE,9,0))
+    self.alpha = 255
+    self.spin = self.spin+200
+  if(SystemGet(SYS_FORESTCORE,7,0))
+    if(!self.eqcol23)
+      self.eqcol23 = 1
+      PFLASH.FocusEffect(self.x,self.y,self.z+0.45,2.0,"FILE:LITESPRK.RGB",18)
+  return TRUE
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.team = TEAM_NEUTRAL
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.height = 1
+  self.boxsize = 0.1
+  self.hitsmax = 1
+  self.hits = 1
+  self.intimer = 65535
+  self.nctimer = 65535
+  self.aitimer = 65535
+  self.timer = 6
+  self.eqcol23 = SystemGet(SYS_FORESTCORE,7,0)
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.frame = 1
+  ModelSetup()
+  return TRUE

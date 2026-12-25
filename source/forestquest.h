@@ -15,6 +15,11 @@ static inline int kz_forest_valid(const KzForestQuest *q) {
     return q->stage[0]<=3 && q->stage[1]<=3 && q->stage[2]<=3 &&
            q->awakened<=2 && (!q->awakened || kz_forest_complete(q));
 }
+// JUNGSHRN previously had no records. Old visited masks end in 11;
+// only the new explicit 01 signature qualifies, and only after defeat.
+static inline int kz_forest_compassion_mark(const KzForestQuest *q,uint8_t mask) {
+    return (mask&3)==1 && q->awakened==2 && kz_forest_complete(q);
+}
 static inline int kz_forest_advance(KzForestQuest *q,int id,int to) {
     if(id<0||id>2||to<1||to>3||q->stage[id]+1!=to)return 0;
     q->stage[id]=(uint8_t)to;return 1;

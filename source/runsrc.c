@@ -3084,6 +3084,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // Records which room objects have been poof'd
                         if(map_current_room < num_map_room)
                         {
+                            int shrine_here=kz_forest_shrine_named(model_slot_get_ptr(map_room_data[map_current_room]));
+                            int shrine_claim=shrine_here && kz_forest_shrine_claimed();
                             repeat(j, 8)
                             {
                                 map_room_data[map_current_room][32+j] = 255;
@@ -3114,6 +3116,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                     }
                                 }
                             }
+                            // Claim signature is gateway-owned, not generic missing-object state.
+                            // Normalize legacy empty rooms (11) to unclaimed (00).
+                            if(shrine_here)map_room_data[map_current_room][32]=(map_room_data[map_current_room][32]&~3u)|(shrine_claim?1u:0u);
 //log_message("INFO:   Object Record list final...");
                             repeat(j, 8)
                             {

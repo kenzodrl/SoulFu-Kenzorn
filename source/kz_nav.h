@@ -202,6 +202,7 @@ static void kz_nav_drop_escape(void) {
 }
 // A nearby merchant's Menu belongs to the requesting player, not pause.
 // WSTATUS player byte 16, shop_on byte 23, recruit proximity byte 69.
+static int kz_forest_shrine_near(int hero);
 static int kz_nav_shop_context(int p) {
     if(p<0 || p>=MAX_LOCAL_PLAYER || local_player_character[p]>=MAX_CHARACTER) return 0;
     unsigned char *entry=sdf_find_filetype("WSTATUS",SDF_FILE_IS_RUN);
@@ -214,7 +215,7 @@ static int kz_nav_shop_context(int p) {
         memcpy(&actor,win+220,2);
         if(actor!=local_player_character[p] || !main_character_on[actor]) continue;
         if(((kz_nav.hold>>p)&1) && kz_nav.holder[p]!=win) return 0;
-        return win[23] || win[69];
+        return win[23] || win[69] || (!win[43] && !win[51] && kz_forest_shrine_near(actor));
     }
     return 0;
 }

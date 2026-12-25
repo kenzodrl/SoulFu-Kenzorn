@@ -144,7 +144,8 @@ int Spawn()
   self.oflags = OTHER_FLAG_EASY_ENTANGLE
   // Modest early forest actor defaults; no treasure table changes.
   self.hitsmax = 9
-  self.hits = 9
+  self.hitsmax = FORESTBL.ScaleHP(self.hitsmax)
+  self.hits = self.hitsmax
   self.str = 8
   self.dex = 8
   self.int = 3
@@ -160,5 +161,6 @@ int Spawn()
   self.daction = ACTION_STAND
   self.frame = 1
   STANDARD.TreasureSetup(1.75,7,0.0,ITEM_NONE,ITEM_MEAT)
+  self.expgive = 5
   ModelSetup()
   return TRUE

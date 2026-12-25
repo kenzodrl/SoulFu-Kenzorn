@@ -237,8 +237,9 @@ int Spawn()
   self.flags = CHAR_GRAVITY_ON | CHAR_FINISH_ACTION | CHAR_NO_BACKSTAB
   self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY | SCRIPT_NO_KNOCK_OUT
   self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
-  self.hitsmax = 20
-  self.hits = 20
+  self.hitsmax = FORESTBL.ScaleHP(20)
+  self.hits = self.hitsmax
+  self.expgive = 0
   self.str = 12
   self.dex = 6
   self.int = 3

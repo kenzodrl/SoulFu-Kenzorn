@@ -73,11 +73,13 @@ int Spawn()
   self.alpha=255
   self.vspin=1024
   self.hitsmax=(4*difficulty)+5
-  self.hits=self.hitsmax
+  self.hitsmax = FORESTBL.ScaleHP(self.hitsmax)
+  self.hits = self.hitsmax
   self.str=(3*difficulty)+6
   self.dex=(4*difficulty)+4
   self.int=4+difficulty
   self.defedge=0
   self.defbash=0
   STANDARD.TreasureSetup(difficulty,6,0.0,ITEM_NONE,ITEM_MEAT)
+  self.expgive = 6
   ModelSetup()

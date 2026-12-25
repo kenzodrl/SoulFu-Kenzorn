@@ -1882,6 +1882,15 @@ static int kz_forest_kind(unsigned char *srf_file) {
     if(!strcmp(name,"JUNGBOS1"))return 3;
     return -1;
 }
+// Only the authored, named Compassion shrine owns its two mask bits.
+static int kz_forest_shrine_named(unsigned char *srf_file) {
+    unsigned char *entry=sdf_find_filetype("JUNGSHRN",SDF_FILE_IS_SRF);
+    return entry && srf_file && sdf_index_get_data(entry)==srf_file;
+}
+static int kz_forest_shrine_mask_claimed(unsigned char mask) {
+    // Legacy empty shrine rooms can have all bits set (11), not a claim.
+    return kz_forest_compassion_mark(&kz_forest_quest,mask);
+}
 static int kz_forest_actor_count(const char *name,int id) {
     int n=0;
     for(int i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&!strncmp((const char*)main_character_script_name[i],name,8)){
@@ -1946,6 +1955,7 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
     unsigned char object_number;
     unsigned char do_spawn;
     int forest_kind=kz_forest_kind(srf_file);
+    int shrine_kind=kz_forest_shrine_named(srf_file);
 
 
 
@@ -2099,6 +2109,10 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
                                     else do_spawn=FALSE;
                                 }
                             }
+                            // The permanent indicator stays visible even after its one-shot claim.
+                            int shrine_marker=type==CHARACTER && shrine_kind && object_number==0 &&
+                                !strncmp((const char*)object_group_data,"CJSHRINE",8);
+                            if(shrine_marker)do_spawn=TRUE;
                             if(do_spawn)
                             {
                                 child_data = obj_spawn(type, vertex_xyz[X], vertex_xyz[Y], vertex_xyz[Z], script, 65535);
@@ -2118,6 +2132,8 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
 
                                         // Set the object number...
                                         child_data[249] = object_number;
+                                        if(shrine_marker && object_defeated_list && kz_forest_shrine_mask_claimed(object_defeated_list[0]))
+                                            child_data[249]=255;
                                     }
                                     else
                                     {
