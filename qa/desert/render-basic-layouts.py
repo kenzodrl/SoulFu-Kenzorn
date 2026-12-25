@@ -1,23 +1,36 @@
-"""Load all eight basic graybox rooms through the actual SoulFu engine.
-Render their true native geometry, verify the real collision samples along
-designed paths, and create an SRF-exact footprint/door overview."""
+"""Focal visual-only proof: 14 new native SRF, prior eight geometry
+byte-identical except replacement of the MPPAVE racetrack material.
+Common-scale overview shows the exact polygons and native doorway edges."""
 from pathlib import Path
-import sys,json,hashlib,subprocess,math
+import sys,json,hashlib,subprocess,math,struct
 from PIL import Image,ImageDraw,ImageFont
 import numpy as np
 from sfpipe import sdf,srf,native
-
-base='62d0fb4c9774e2f34dd98223ffac37d6a6a1ee95'
+base='7d0779e4135fcbe55750bb9ee9fc5b1b38a77db6'
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
 src=sdf.open_source(root/'datafile.sdf');manifest=json.loads(Path('qa/desert/basic-layout-manifest.json').read_text())
+old=json.loads(subprocess.check_output(['git','show',base+':qa/desert/basic-layout-manifest.json']))
+assert len(manifest)==22 and sum(m['kind']=='common' for m in manifest)==17
+assert sum(m['kind']=='boss' for m in manifest)==2
+assert [sum(m['kind']==k for m in manifest) for k in ('town','shrine','transition')]==[1,1,1]
+assert sum(m['kind']=='common' and len(m['doors'])==1 for m in manifest)>=4
+assert sum(m['kind']=='common' and m['links']-m['waypoints']+1>=1 for m in manifest)>=3
 changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD']).decode().splitlines())
-expected={f"datadir/{m['stem']}.SRF" for m in manifest}
-assert {p for p in changed if p.startswith(('source/','datadir/'))}==expected,changed
+assert {p for p in changed if p.startswith(('source/','datadir/'))}=={f"datadir/{m['stem']}.SRF" for m in manifest}
 font=lambda size:ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",size)
 big,mid,small,tiny=font(32),font(22),font(18),font(15)
-sheet=Image.new('RGB',(1920,8*320+82),(20,24,28));draw=ImageDraw.Draw(sheet)
-draw.text((24,13),'SOULFU: KENZORN | DESERTO — estudos de layout',font=big,fill='white')
-draw.text((24,52),'Graybox nativo • portas reais do SRF • desníveis • sem decoração, inimigos ou campanha',font=small,fill=(203,206,211))
+def new_sheet(n,title):
+    sheet=Image.new('RGB',(1920,n*320+82),(20,24,28));d=ImageDraw.Draw(sheet)
+    d.text((24,13),title,font=big,fill='white')
+    d.text((24,52),'Graybox nativo • portas reais do SRF • desníveis • sem decoração, inimigos ou campanha',font=small,fill=(203,206,211))
+    return sheet,d
+common,dc=new_sheet(9,'SOULFU: KENZORN | DESERTO — 9 novos layouts comuns')
+special,ds=new_sheet(5,'SOULFU: KENZORN | DESERTO — 5 layouts especiais')
+total=Image.new('RGB',(1740,6*280+98),(20,24,28));dt=ImageDraw.Draw(total)
+dt.text((24,12),'SOULFU: KENZORN | DESERTO — 22 contornos em escala comum',font=big,fill='white')
+dt.text((24,52),'17 comuns · 2 arenas · cidade-oásis · santuário Faith · transição  |  laranja = passagem real',font=small,fill=(203,206,211))
+dt.text((24,75),'Escala única: 1 unidade nativa = 1 pé; traço de 20 pés no canto inferior de cada quadro.',font=tiny,fill=(203,206,211))
+colors={'common':(171,143,97),'boss':(160,112,96),'town':(89,149,144),'shrine':(120,151,106),'transition':(137,126,168)}
 report=[]
 for i,m in enumerate(manifest):
  stem=m['stem'];raw=src.read(stem+'.SRF');assert hashlib.sha256(raw).hexdigest()==m['sha256'];r=srf.decode(raw,stem);srf.check(r,stem)
@@ -28,11 +41,9 @@ for i,m in enumerate(manifest):
  for g,(j,v) in zip(m['doors'],doors):
     midp=(r.verts[r.walls[j-1][0]][:2]+r.verts[v][:2])/512
     assert j==g['wall'] and np.linalg.norm(midp-np.array(g['center']))<.012,(stem,'door offset')
- # Real minimap triangles exactly cover the physical polygon.
  pts=r.verts[r.minimap][:,:,:2]/256
  u=pts[:,1]-pts[:,0];v=pts[:,2]-pts[:,0];area=abs(u[:,0]*v[:,1]-u[:,1]*v[:,0]).sum()/2
  assert abs(area-m['area'])/m['area']<.008
- # Waypoint graph connected, all routes are native table, no empty object groups.
  reach={0};todo=[0]
  while todo:
     a=todo.pop()
@@ -40,14 +51,34 @@ for i,m in enumerate(manifest):
       if b==a and c not in reach:reach.add(c);todo.append(c)
       if c==a and b not in reach:reach.add(b);todo.append(b)
  assert len(reach)==len(r.waypoints)
+ # All 22 actual SRF contours at one scale, all doors from actual flagged spans.
+ xx=(i%4)*435; yy=98+(i//4)*280
+ dt.rectangle((xx+5,yy+3,xx+429,yy+275),fill=(32,38,43),outline=(65,71,78))
+ dt.text((xx+12,yy+8),m['pt'],font=mid,fill='white')
+ dt.text((xx+12,yy+37),f"{m['width']:.0f}×{m['length']:.0f} pés | {len(doors)} acesso(s)",font=tiny,fill=(222,219,190))
+ sc=1.76
+ def planxy(v):return(xx+217+(v[0]-cx)*sc,yy+157-(v[1]-cy)*sc)
+ for tri in pts:dt.polygon([planxy(p) for p in tri],fill=colors[m['kind']])
+ dt.line([planxy(v) for v in bounds]+[planxy(bounds[0])],fill=(240,224,186),width=2)
+ for g in m['doors']:
+    j=g['wall'];dt.line((planxy(bounds[j-1]),planxy(bounds[j])),fill=(245,170,59),width=5)
+    x,y=planxy(g['center']);dt.ellipse((x-3,y-3,x+3,y+3),fill='white')
+ dt.line((xx+13,yy+259,xx+13+20*sc,yy+259),fill='white',width=2)
+ dt.text((xx+52,yy+248),'20 pés',font=tiny,fill='white')
+ if i<8:
+    # Exact old asset SHA after reverting only the original material name, including all
+    # walls, floor, native minimap and waypoint bytes. No needless engine rebuild.
+    off=struct.unpack('>I',raw[56:60])[0]+32+8*9
+    assert raw[off:off+8]==b'MPFL00A\0'
+    assert hashlib.sha256(raw[:off]+b'MPPAVE\0\0'+raw[off+8:]).hexdigest()==old[i]['sha256']
+    print('PASS previous 8 geometry byte-identical; only slot9 stone',stem,flush=True)
+    report.append({'room':stem,'old_geometry_byte_identical':True,'door_count':len(doors)});continue
  state=out/(stem+'.state');height=out/(stem+'.map');p=out/stem
  cmds=[f'room {stem} WALLSET0 0 0 17 128 0 0 all',f'state {state}',f'heights {height}',f'eye {cx:.3f} {cy-0.08:.3f} {rad*2.65:.3f} {cx:.3f} {cy:.3f} 0',f'view {p}-top',f'eye {cx+rad*.85:.3f} {cy-rad*1.55:.3f} {rad*1.78:.3f} {cx:.3f} {cy:.3f} 1.0',f'view {p}-isometric']
  native.run(root/'sfpreview',src.path,cmds,(1024,768),timeout=900)
  grid=np.fromfile(height,dtype='<i2').reshape(1024,1024)
  def native_z(x,y):
-    # Real engine heightmap steps: four pixels per foot, 409.6 units per foot.
-    ix=int(x*4+512);iy=int(y*4+512)
-    q=grid[iy,ix]
+    ix=int(x*4+512);iy=int(y*4+512);q=grid[iy,ix]
     assert q!=32767,(stem,'unsupported route',x,y)
     return q/409.6
  max_step=0.;samples=0
@@ -55,41 +86,36 @@ for i,m in enumerate(manifest):
     a=np.array(a[:2]);b=np.array(b[:2]);L=np.linalg.norm(b-a);n=max(2,int(math.ceil(L/.5)))
     q=[]
     for k in range(1,n):
-        pt=a+(b-a)*k/n
-        # Omit only exact outer boundary endpoint (door approaches separately).
-        q.append(native_z(*pt));samples+=1
+        pt=a+(b-a)*k/n;q.append(native_z(*pt));samples+=1
     if len(q)>1:max_step=max(max_step,max(abs(v-u) for u,v in zip(q,q[1:])))
  for g in m['doors']:
-    p0=np.array(g['center']);u=np.array(g['inward'])
-    z=[native_z(*(p0+u*d)) for d in (1.0,2.0,3.0,4.5,6.0)]
+    p0=np.array(g['center']);u=np.array(g['inward']);z=[native_z(*(p0+u*d)) for d in (1,2,3,4.5,6)]
     assert max(z)-min(z)<.85,(stem,g,z)
- # The 0.5-foot samples may cross one real broad stair riser, at most 0.8 ft.
  assert max_step<1.1,(stem,'unsafe route step',max_step)
- outrow={'room':stem,'doors':len(doors),'terrain_vertices':len(r.verts),'triangles':r.triangles(),'route_samples':samples,'largest_half_foot_height_change':round(max_step,3),'native_floor_range':[round(float(grid[grid!=32767].min()/409.6),2),round(float(grid[grid!=32767].max()/409.6),2)],'collision':state.read_text().splitlines()[0]}
+ outrow={'room':stem,'kind':m['kind'],'doors':len(doors),'triangles':r.triangles(),'route_samples':samples,'largest_half_foot_height_change':round(max_step,3),'native_floor_range':[round(float(grid[grid!=32767].min()/409.6),2),round(float(grid[grid!=32767].max()/409.6),2)],'collision':state.read_text().splitlines()[0]}
  report.append(outrow);print('PASS',json.dumps(outrow),flush=True)
  for tag in ('top','isometric'):
     image=native.picture(out/(stem+'-'+tag)).convert('RGB');image.save(out/(stem+'-'+tag+'.png'))
- # Native minimap plan with actual wall vertices and exact flag-5 spans.
- yy=82+i*320;draw.rectangle((0,yy,1920,yy+319),fill=(30,35,40) if i%2==0 else (25,30,34))
+ sheet,draw,idx=(common,dc,i-8) if i<17 else (special,ds,i-17)
+ yy=82+idx*320;draw.rectangle((0,yy,1920,yy+319),fill=(30,35,40) if idx%2==0 else (25,30,34))
  draw.text((24,yy+8),m['pt'],font=mid,fill='white')
- draw.text((24,yy+38),f"{m['width']:.0f} × {m['length']:.0f} pés · {len(doors)} saída(s) · terreno {m['floor_min']:+.1f} a {m['floor_max']:+.1f}",font=small,fill=(226,214,177))
+ draw.text((24,yy+38),f"{m['width']:.0f} × {m['length']:.0f} pés · {len(doors)} acesso(s) · terreno {m['floor_min']:+.1f} a {m['floor_max']:+.1f}",font=small,fill=(226,214,177))
  draw.text((24,yy+62),m['desc'],font=tiny,fill=(194,197,201))
- # Plan (contours not fake abstract graph): scale each room independently.
- sc=min(440/max(m['width'],1),228/max(m['length'],1))
- def xy(v):return(275+(v[0]-cx)*sc,yy+198-(v[1]-cy)*sc)
- for tri in pts:draw.polygon([xy(p) for p in tri],fill=(170,142,98))
+ sc=min(440/max(m['width'],1),202/max(m['length'],1))
+ def xy(v):return(275+(v[0]-cx)*sc,yy+188-(v[1]-cy)*sc)
+ for tri in pts:draw.polygon([xy(p) for p in tri],fill=colors[m['kind']])
  draw.line([xy(v) for v in bounds]+[xy(bounds[0])],fill=(239,221,173),width=2)
  for g in m['doors']:
     j=g['wall'];draw.line((xy(bounds[j-1]),xy(bounds[j])),fill=(245,170,59),width=6)
     x,y=xy(g['center']);draw.ellipse((x-4,y-4,x+4,y+4),fill='white')
- # Actual native route links dotted lightly, do not cover doorway outlines.
  for a,b in r.links:
-    pa,pb=xy(r.waypoints[a]/256),xy(r.waypoints[b]/256);draw.line([pa,pb],fill=(68,58,42),width=2)
- draw.text((24,yy+292),'Contorno e passagens do SRF · laranja = acesso',font=tiny,fill=(203,206,211))
+    draw.line([xy(r.waypoints[a]/256),xy(r.waypoints[b]/256)],fill=(68,58,42),width=2)
+ draw.text((24,yy+298),'Contorno e passagens do SRF · laranja = acesso',font=tiny,fill=(203,206,211))
  for x,tag in [(540,'top'),(1225,'isometric')]:
     im=Image.open(out/(stem+'-'+tag+'.png')).convert('RGB')
     im.thumbnail((665,300),Image.Resampling.LANCZOS);sheet.paste(im,(x+(665-im.width)//2,yy+10+(300-im.height)//2))
     draw.text((x+8,yy+7),'MOTOR: topo' if tag=='top' else 'MOTOR: perspectiva',font=tiny,fill='white')
-sheet.save(out/'Deserto-8-layouts-nativos.png',optimize=True)
+for im,name in [(common,'Deserto-9-novos-layouts-comuns.png'),(special,'Deserto-5-layouts-especiais.png'),(total,'Deserto-22-visao-geral-escala-comum.png')]:
+ im.save(out/name,optimize=True)
 (out/'native-layout-proof.json').write_text(json.dumps(report,indent=2))
-print('PASS 8 native shapes, 24 real access segments, collision samples and native images; no campaign or playable build')
+print('PASS 22 real native SRF: 8 exact old except material, 14 new engine loaded, 28 frames, connected room-internal routes, no campaign or playable build')

@@ -1,5 +1,6 @@
 [
   {
+    "kind": "common",
     "stem": "DESERT00",
     "title": "01 - Winding Canyon",
     "pt": "01 Cânion sinuoso",
@@ -84,10 +85,11 @@
         ]
       ]
     ],
-    "sha256": "91cf39a5235d456ce51b299b9324d55ce026ee316b45a256366ea9903bfcc5d6",
+    "sha256": "ffb8e91f367054c3717621fa1ffe2554da3a5fa51a5c97bc9e59cba9ccc22938",
     "bytes": 29062
   },
   {
+    "kind": "common",
     "stem": "DESERT01",
     "title": "02 - Split Pass",
     "pt": "02 Bifurcação T",
@@ -209,10 +211,11 @@
         ]
       ]
     ],
-    "sha256": "3b157fb4908806a553ac97ee58a3ed74105d1bce39f4b71b31d75f7124b13aff",
+    "sha256": "764982aee68695eac03124888c702e13536f547ccdabcb38e3a30ea489ac7527",
     "bytes": 33908
   },
   {
+    "kind": "common",
     "stem": "DESERT02",
     "title": "03 - Crosswind Basin",
     "pt": "03 Cruzamento assimétrico",
@@ -369,10 +372,11 @@
         ]
       ]
     ],
-    "sha256": "b1393bd18c8bb33b26f53de8f07df8e4e3eb5dd4e64ebb27c226a963003c8243",
+    "sha256": "5c8129ef79b2fdc3ab6eeeee4065f6dcb30197987fc282eef40015c5148361a5",
     "bytes": 48197
   },
   {
+    "kind": "common",
     "stem": "DESERT03",
     "title": "04 - Dry Sinkhole",
     "pt": "04 Poço seco oval",
@@ -511,10 +515,11 @@
         ]
       ]
     ],
-    "sha256": "df49b3673df9b3e1184c9c3585f496a7b6d4f1d20456ff1e252a42bac786c261",
+    "sha256": "748b289c2a32dfb1a2d1d3c26b3978e42f27cc8a3c540cd1f24f650749824f75",
     "bytes": 38842
   },
   {
+    "kind": "common",
     "stem": "DESERT04",
     "title": "05 - Terraced Ruin",
     "pt": "05 Ruína em terraços",
@@ -671,10 +676,11 @@
         ]
       ]
     ],
-    "sha256": "1c00e25294402d6e52e42c043d9fabac5e00d7d251d3c46ab56a336b0047b88c",
+    "sha256": "c52040cb9d2e609c3096c193d430ccb86b114def70d98a3bed52028aeb638d98",
     "bytes": 57357
   },
   {
+    "kind": "common",
     "stem": "DESERT05",
     "title": "06 - Stone Island Loop",
     "pt": "06 Circuito da ilha",
@@ -806,10 +812,11 @@
         ]
       ]
     ],
-    "sha256": "79273c2733497ff1c958673306887448336a47173ad508223dbd200156ad3d4f",
+    "sha256": "54a4e8cdc29a5fc8ecabbb08f29a433e8d43c69567e4a121028d26d6f640ca9b",
     "bytes": 39868
   },
   {
+    "kind": "common",
     "stem": "DESERT06",
     "title": "07 - Lost Alcove",
     "pt": "07 Beco sem saída",
@@ -866,10 +873,11 @@
         ]
       ]
     ],
-    "sha256": "dc6ac3e7599f0e65bbd613a2c94d63b900c23beed6367dd9b1f762615c60029c",
+    "sha256": "eb0229668965feb9b5295784b85a9e17f9c7aa7af8b95f4d7b7d29c472f1f227",
     "bytes": 14617
   },
   {
+    "kind": "common",
     "stem": "DESERT07",
     "title": "08 - High and Low Gorge",
     "pt": "08 Desfiladeiro multinível",
@@ -1051,7 +1059,1606 @@
         ]
       ]
     ],
-    "sha256": "590b80476f2f94b7c6c4089c81d4732b7de49dc11c3f6f0f15e0ec83bab84d00",
+    "sha256": "06a5c794b85facb3b37bc3442653185f581bf0cb4235ff415aa5d6544322c4bf",
     "bytes": 63196
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT08",
+    "title": "09 - Crescent Blind Run",
+    "pt": "09 Beco em arco",
+    "desc": "Ramo sem saída em curva; subindo até uma pequena cota de recompensa.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -8,
+          -23
+        ],
+        "inward": [
+          0,
+          1
+        ],
+        "wall": 1,
+        "span": 17.5
+      }
+    ],
+    "width": 50,
+    "length": 53,
+    "area": 1891.9997695258915,
+    "floor_min": 0,
+    "floor_max": 12.75467491039545,
+    "triangles": 926,
+    "waypoints": 5,
+    "links": 4,
+    "paths": [
+      [
+        [
+          -8,
+          -23,
+          0
+        ],
+        [
+          -4,
+          -10,
+          0
+        ],
+        [
+          5,
+          2,
+          1.9
+        ],
+        [
+          3,
+          15,
+          4.6
+        ],
+        [
+          -10,
+          17,
+          5.5
+        ]
+      ]
+    ],
+    "sha256": "77c74751339ec3f5ebf81ffa636fc1dbb7d678f6c096ee807cc94f731e62ece0",
+    "bytes": 17069
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT09",
+    "title": "10 - Sunken Blind Basin",
+    "pt": "10 Beco rebaixado",
+    "desc": "Uma única entrada no alto, descida até a câmara escondida.",
+    "doors": [
+      {
+        "label": "N",
+        "center": [
+          1.5,
+          29
+        ],
+        "inward": [
+          0,
+          -1
+        ],
+        "wall": 22,
+        "span": 17.5
+      }
+    ],
+    "width": 67,
+    "length": 61,
+    "area": 3071.495840164352,
+    "floor_min": -5.5,
+    "floor_max": 9.143466211013989,
+    "triangles": 1416,
+    "waypoints": 5,
+    "links": 4,
+    "paths": [
+      [
+        [
+          1.5,
+          29,
+          0
+        ],
+        [
+          1,
+          17,
+          0
+        ],
+        [
+          9,
+          7,
+          -2.5
+        ],
+        [
+          4,
+          -7,
+          -5.5
+        ],
+        [
+          -12,
+          -16,
+          -5.5
+        ]
+      ]
+    ],
+    "sha256": "69f8c2ea18e0c9b4dbb2e29e710e961272a74b1f6c20abac0d94a8c05638cdf5",
+    "bytes": 25619
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT10",
+    "title": "11 - Broken Spur",
+    "pt": "11 Nicho elevado",
+    "desc": "Pequena ala lateral de entrada única, com nicho alto no fim.",
+    "doors": [
+      {
+        "label": "W",
+        "center": [
+          -31.5,
+          -1.5
+        ],
+        "inward": [
+          0.9986178293325099,
+          0.05255883312276361
+        ],
+        "wall": 28,
+        "span": 17.5
+      }
+    ],
+    "width": 60,
+    "length": 39,
+    "area": 1671.499058449293,
+    "floor_min": -0.022906891689752438,
+    "floor_max": 11.46511613489826,
+    "triangles": 907,
+    "waypoints": 5,
+    "links": 4,
+    "paths": [
+      [
+        [
+          -31.5,
+          -1.5,
+          0
+        ],
+        [
+          -19,
+          -1,
+          0
+        ],
+        [
+          -5,
+          1,
+          1.7
+        ],
+        [
+          10,
+          3,
+          5.5
+        ],
+        [
+          19,
+          8,
+          5.5
+        ]
+      ]
+    ],
+    "sha256": "baf9978bda863a2f6371b2bdb99dd6cef4ea1458cf52bf098bb4ea11b52980e7",
+    "bytes": 16707
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT11",
+    "title": "12 - Split Canyon Loop",
+    "pt": "12 Cânion de rotas gêmeas",
+    "desc": "Caminhos alongados à volta de maciço, em cotas diferentes; loop interno.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -7.5,
+          -47
+        ],
+        "inward": [
+          0,
+          1
+        ],
+        "wall": 1,
+        "span": 17.5
+      },
+      {
+        "label": "E",
+        "center": [
+          31.5,
+          4
+        ],
+        "inward": [
+          -0.9600000000000001,
+          -0.28000000000000014
+        ],
+        "wall": 14,
+        "span": 17.5
+      },
+      {
+        "label": "N",
+        "center": [
+          -5.5,
+          49
+        ],
+        "inward": [
+          0,
+          -1
+        ],
+        "wall": 25,
+        "span": 17.5
+      }
+    ],
+    "width": 77,
+    "length": 96,
+    "area": 5690.493381991231,
+    "floor_min": 0,
+    "floor_max": 14.10166536595521,
+    "triangles": 2377,
+    "waypoints": 12,
+    "links": 12,
+    "paths": [
+      [
+        [
+          -7.5,
+          -47,
+          0
+        ],
+        [
+          -10,
+          -31,
+          0
+        ],
+        [
+          -22,
+          -14,
+          2.2
+        ],
+        [
+          -24,
+          4,
+          3.2
+        ],
+        [
+          -19,
+          24,
+          2.4
+        ],
+        [
+          -7,
+          34,
+          0
+        ],
+        [
+          -5.5,
+          49,
+          0
+        ]
+      ],
+      [
+        [
+          -10,
+          -31,
+          0
+        ],
+        [
+          12,
+          -23,
+          1.6
+        ],
+        [
+          15,
+          -1,
+          5.2
+        ],
+        [
+          7,
+          18,
+          4.2
+        ],
+        [
+          -7,
+          34,
+          0
+        ]
+      ],
+      [
+        [
+          15,
+          -1,
+          5.2
+        ],
+        [
+          24,
+          5,
+          2.5
+        ],
+        [
+          31.5,
+          4,
+          0
+        ]
+      ]
+    ],
+    "sha256": "0f024cbc7232bacf201ce6ca348d52f624c8acaf2a4083395fddcc474ffd8619",
+    "bytes": 42386
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT12",
+    "title": "13 - Twin Mesa Labyrinth",
+    "pt": "13 Labirinto de duas mesas",
+    "desc": "Dois circuitos reais interligados no centro, 4 acessos e duas massas rochosas.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -4.5,
+          -40
+        ],
+        "inward": [
+          -0.2228248015021409,
+          0.9748585065718673
+        ],
+        "wall": 7,
+        "span": 17.5
+      },
+      {
+        "label": "E",
+        "center": [
+          55,
+          12.5
+        ],
+        "inward": [
+          -0.917070056253235,
+          0.3987261114144498
+        ],
+        "wall": 25,
+        "span": 17.5
+      },
+      {
+        "label": "N",
+        "center": [
+          -1,
+          40
+        ],
+        "inward": [
+          -0.33633639699815654,
+          -0.9417419115948374
+        ],
+        "wall": 39,
+        "span": 17.5
+      },
+      {
+        "label": "W",
+        "center": [
+          -57,
+          7
+        ],
+        "inward": [
+          0.948683298050514,
+          0.31622776601683755
+        ],
+        "wall": 53,
+        "span": 17.499999999999996
+      }
+    ],
+    "width": 121,
+    "length": 89,
+    "area": 8280.994815985463,
+    "floor_min": -0.2192388357742483,
+    "floor_max": 13.617247864203582,
+    "triangles": 3575,
+    "waypoints": 16,
+    "links": 17,
+    "paths": [
+      [
+        [
+          -4.5,
+          -40,
+          0
+        ],
+        [
+          -4,
+          -25,
+          0
+        ],
+        [
+          0,
+          -10,
+          2.5
+        ],
+        [
+          0,
+          14,
+          2.5
+        ],
+        [
+          -3,
+          28,
+          1
+        ],
+        [
+          -1,
+          40,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          -10,
+          2.5
+        ],
+        [
+          -24,
+          -17,
+          4
+        ],
+        [
+          -38,
+          0,
+          4.2
+        ],
+        [
+          -21,
+          17,
+          4
+        ],
+        [
+          0,
+          14,
+          2.5
+        ]
+      ],
+      [
+        [
+          0,
+          -10,
+          2.5
+        ],
+        [
+          24,
+          -18,
+          1.4
+        ],
+        [
+          38,
+          2,
+          3.8
+        ],
+        [
+          22,
+          19,
+          2.1
+        ],
+        [
+          0,
+          14,
+          2.5
+        ]
+      ],
+      [
+        [
+          -38,
+          0,
+          4.2
+        ],
+        [
+          -48,
+          6,
+          2
+        ],
+        [
+          -57,
+          7,
+          0
+        ]
+      ],
+      [
+        [
+          38,
+          2,
+          3.8
+        ],
+        [
+          49,
+          9,
+          1
+        ],
+        [
+          55,
+          12.5,
+          0
+        ]
+      ]
+    ],
+    "sha256": "d6f2aaa4440a79b99fe25b328a53f137bcbca8020988078d3be081481e637524",
+    "bytes": 63441
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT13",
+    "title": "14 - Diagonal Cliff Stair",
+    "pt": "14 Corredor diagonal alto",
+    "desc": "Passagem diagonal longa com subida contínua e retorno por rampa.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -39,
+          -41.5
+        ],
+        "inward": [
+          0.5854905538443584,
+          0.8106792283998809
+        ],
+        "wall": 1,
+        "span": 17.499999999999996
+      },
+      {
+        "label": "N",
+        "center": [
+          39,
+          41.5
+        ],
+        "inward": [
+          -0.6,
+          -0.8
+        ],
+        "wall": 26,
+        "span": 17.5
+      }
+    ],
+    "width": 97,
+    "length": 97,
+    "area": 2828.49973030377,
+    "floor_min": 0,
+    "floor_max": 13.14040866393723,
+    "triangles": 1775,
+    "waypoints": 8,
+    "links": 7,
+    "paths": [
+      [
+        [
+          -39,
+          -41.5,
+          0
+        ],
+        [
+          -29,
+          -29,
+          1
+        ],
+        [
+          -15,
+          -20,
+          4
+        ],
+        [
+          -9,
+          -5,
+          6.5
+        ],
+        [
+          8,
+          6,
+          7.5
+        ],
+        [
+          19,
+          22,
+          5
+        ],
+        [
+          32,
+          32,
+          1.2
+        ],
+        [
+          39,
+          41.5,
+          0
+        ]
+      ]
+    ],
+    "sha256": "7e81be02ec10679b944f03c4af899fd7fa380f46b7feb38c00ad0dd0ec59cd76",
+    "bytes": 32042
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT14",
+    "title": "15 - Five-Way Badlands",
+    "pt": "15 Encruzilhada de cinco braços",
+    "desc": "Encruzilhada irregular de 5 acessos, pensada para conexões imprevisíveis.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          0.5,
+          -44
+        ],
+        "inward": [
+          0,
+          1
+        ],
+        "wall": 1,
+        "span": 17.5
+      },
+      {
+        "label": "SE",
+        "center": [
+          50.5,
+          -22.5
+        ],
+        "inward": [
+          -0.7943578329771962,
+          0.607450107570797
+        ],
+        "wall": 13,
+        "span": 17.499999999999996
+      },
+      {
+        "label": "NE",
+        "center": [
+          39,
+          37
+        ],
+        "inward": [
+          -0.7893522173763261,
+          -0.6139406135149207
+        ],
+        "wall": 28,
+        "span": 17.5
+      },
+      {
+        "label": "NW",
+        "center": [
+          -39,
+          32
+        ],
+        "inward": [
+          0.7592566023652966,
+          -0.6507913734559686
+        ],
+        "wall": 47,
+        "span": 17.500000000000004
+      },
+      {
+        "label": "W",
+        "center": [
+          -53.5,
+          -11.5
+        ],
+        "inward": [
+          0.9990561583550596,
+          0.0434372242763069
+        ],
+        "wall": 61,
+        "span": 17.500000000000004
+      }
+    ],
+    "width": 111,
+    "length": 90,
+    "area": 5929.497969857721,
+    "floor_min": -0.10915214647645655,
+    "floor_max": 12.956799793799595,
+    "triangles": 2807,
+    "waypoints": 16,
+    "links": 15,
+    "paths": [
+      [
+        [
+          0.5,
+          -44,
+          0
+        ],
+        [
+          0,
+          -26,
+          0
+        ],
+        [
+          0,
+          -5,
+          2
+        ],
+        [
+          0,
+          6,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          -5,
+          2
+        ],
+        [
+          25,
+          -14,
+          3.5
+        ],
+        [
+          39,
+          -21,
+          1.5
+        ],
+        [
+          50.5,
+          -22.5,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          6,
+          3
+        ],
+        [
+          23,
+          15,
+          5.5
+        ],
+        [
+          32,
+          28,
+          2
+        ],
+        [
+          39,
+          37,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          6,
+          3
+        ],
+        [
+          -17,
+          18,
+          4
+        ],
+        [
+          -27,
+          27,
+          1.5
+        ],
+        [
+          -39,
+          32,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          -5,
+          2
+        ],
+        [
+          -22,
+          -5,
+          0.5
+        ],
+        [
+          -38,
+          -11,
+          0
+        ],
+        [
+          -53.5,
+          -11.5,
+          0
+        ]
+      ]
+    ],
+    "sha256": "119c7e0ffdc14e028a430ef2725dadc2ac04a7011197a5bff5fda8c4c0d7f03d",
+    "bytes": 50457
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT15",
+    "title": "16 - Twin-Level Ravine",
+    "pt": "16 Ravina em dois níveis",
+    "desc": "Dois caminhos completos, um baixo e um alto; rampas de reconexão.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          5,
+          -40.5
+        ],
+        "inward": [
+          -0.30600918041312103,
+          0.9520285612852643
+        ],
+        "wall": 7,
+        "span": 17.5
+      },
+      {
+        "label": "N",
+        "center": [
+          2.5,
+          38.5
+        ],
+        "inward": [
+          -0.3939192985791676,
+          -0.9191450300180579
+        ],
+        "wall": 35,
+        "span": 17.5
+      },
+      {
+        "label": "W",
+        "center": [
+          -42,
+          23.5
+        ],
+        "inward": [
+          0.8169678632647617,
+          -0.5766831975986553
+        ],
+        "wall": 44,
+        "span": 17.5
+      }
+    ],
+    "width": 100,
+    "length": 88,
+    "area": 7074.996060351959,
+    "floor_min": -4.879197656073924,
+    "floor_max": 9.575007382989387,
+    "triangles": 3120,
+    "waypoints": 13,
+    "links": 13,
+    "paths": [
+      [
+        [
+          5,
+          -40.5,
+          0
+        ],
+        [
+          3,
+          -25,
+          0
+        ],
+        [
+          -8,
+          -13,
+          -3
+        ],
+        [
+          -13,
+          1,
+          -5
+        ],
+        [
+          -7,
+          16,
+          -3
+        ],
+        [
+          1,
+          29,
+          0
+        ],
+        [
+          2.5,
+          38.5,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          -25,
+          0
+        ],
+        [
+          22,
+          -16,
+          4
+        ],
+        [
+          24,
+          3,
+          6.5
+        ],
+        [
+          16,
+          19,
+          4.5
+        ],
+        [
+          1,
+          29,
+          0
+        ]
+      ],
+      [
+        [
+          -13,
+          1,
+          -5
+        ],
+        [
+          -23,
+          12,
+          -2
+        ],
+        [
+          -36,
+          18,
+          0
+        ],
+        [
+          -42,
+          23.5,
+          0
+        ]
+      ]
+    ],
+    "sha256": "268af2453d2ba7bfb25321cfbdad2cc2f18b3b7561bcec6040291dad10a426c3",
+    "bytes": 55400
+  },
+  {
+    "kind": "common",
+    "stem": "DESERT16",
+    "title": "17 - Bent Dry Passage",
+    "pt": "17 Passagem em L",
+    "desc": "Pequeno corredor em L, acesso deslocado e curva fechada.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -2.5,
+          -30
+        ],
+        "inward": [
+          0,
+          1
+        ],
+        "wall": 1,
+        "span": 17.5
+      },
+      {
+        "label": "E",
+        "center": [
+          28,
+          -1
+        ],
+        "inward": [
+          -0.8944271909999157,
+          0.44721359549995804
+        ],
+        "wall": 11,
+        "span": 17.5
+      }
+    ],
+    "width": 55,
+    "length": 52,
+    "area": 1836.9998336740603,
+    "floor_min": 0,
+    "floor_max": 10.472703070661389,
+    "triangles": 1024,
+    "waypoints": 5,
+    "links": 4,
+    "paths": [
+      [
+        [
+          -2.5,
+          -30,
+          0
+        ],
+        [
+          -2,
+          -16,
+          0
+        ],
+        [
+          -2,
+          1,
+          2.3
+        ],
+        [
+          15,
+          4,
+          2.3
+        ],
+        [
+          28,
+          -1,
+          0
+        ]
+      ]
+    ],
+    "sha256": "0351007a0bba7893daacce5cbfb378a53c2dc73f3ee85c694db921a6bd106481",
+    "bytes": 18799
+  },
+  {
+    "kind": "boss",
+    "stem": "DESBOSS0",
+    "title": "18 - Tiered Arena",
+    "pt": "18 Arena em desníveis",
+    "desc": "Arena escalonada: dois níveis, escadaria central ampla, dois acessos.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -0.5,
+          -38
+        ],
+        "inward": [
+          0,
+          1
+        ],
+        "wall": 6,
+        "span": 17.5
+      },
+      {
+        "label": "N",
+        "center": [
+          -16.5,
+          42.5
+        ],
+        "inward": [
+          0.207504208355063,
+          -0.9782341251024411
+        ],
+        "wall": 36,
+        "span": 17.499999999999996
+      }
+    ],
+    "width": 106,
+    "length": 84,
+    "area": 7545.997133171165,
+    "floor_min": -0.2636352544943641,
+    "floor_max": 10.188594522276087,
+    "triangles": 3461,
+    "waypoints": 13,
+    "links": 14,
+    "paths": [
+      [
+        [
+          -0.5,
+          -38,
+          0
+        ],
+        [
+          0,
+          -24,
+          0
+        ],
+        [
+          0,
+          -7,
+          0
+        ],
+        [
+          0,
+          10,
+          5
+        ],
+        [
+          0,
+          25,
+          5
+        ],
+        [
+          2,
+          34,
+          2
+        ],
+        [
+          -16.5,
+          42.5,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          -24,
+          0
+        ],
+        [
+          -26,
+          -20,
+          0
+        ],
+        [
+          -29,
+          -6,
+          2.5
+        ],
+        [
+          -24,
+          13,
+          5
+        ],
+        [
+          0,
+          25,
+          5
+        ]
+      ],
+      [
+        [
+          0,
+          -24,
+          0
+        ],
+        [
+          26,
+          -20,
+          0
+        ],
+        [
+          29,
+          -6,
+          2.5
+        ],
+        [
+          24,
+          13,
+          5
+        ],
+        [
+          0,
+          25,
+          5
+        ]
+      ]
+    ],
+    "sha256": "9c63176100fa687e682b543edb252eba9c9ae29246ff9ed91ab7da1983702491",
+    "bytes": 61398
+  },
+  {
+    "kind": "boss",
+    "stem": "DESBOSS1",
+    "title": "19 - Sand Colosseum",
+    "pt": "19 Arena aberta",
+    "desc": "Arena ampla de combate futuro, piso central aberto e passagem oposta.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          2,
+          -50
+        ],
+        "inward": [
+          -0.052558833122763604,
+          0.9986178293325096
+        ],
+        "wall": 2,
+        "span": 17.500000000000004
+      },
+      {
+        "label": "N",
+        "center": [
+          -4,
+          52
+        ],
+        "inward": [
+          0.06237828615518067,
+          -0.9980525784828884
+        ],
+        "wall": 34,
+        "span": 17.5
+      }
+    ],
+    "width": 117,
+    "length": 104,
+    "area": 9352.497303439324,
+    "floor_min": -0.2515000264479573,
+    "floor_max": 9.531055074682849,
+    "triangles": 3441,
+    "waypoints": 12,
+    "links": 13,
+    "paths": [
+      [
+        [
+          2,
+          -50,
+          0
+        ],
+        [
+          0,
+          -34,
+          0
+        ],
+        [
+          0,
+          -14,
+          0
+        ],
+        [
+          0,
+          13,
+          0
+        ],
+        [
+          0,
+          34,
+          0
+        ],
+        [
+          -4,
+          52,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          -14,
+          0
+        ],
+        [
+          -25,
+          -8,
+          0
+        ],
+        [
+          -30,
+          11,
+          0
+        ],
+        [
+          -12,
+          25,
+          0
+        ],
+        [
+          0,
+          34,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          -14,
+          0
+        ],
+        [
+          25,
+          -8,
+          0
+        ],
+        [
+          30,
+          11,
+          0
+        ],
+        [
+          12,
+          25,
+          0
+        ],
+        [
+          0,
+          34,
+          0
+        ]
+      ]
+    ],
+    "sha256": "a7951761201ef88348218d60dfb75addd0622da983bf0b05bea4e4965a560f34",
+    "bytes": 60880
+  },
+  {
+    "kind": "town",
+    "stem": "DESTOWN0",
+    "title": "20 - Faith Oasis",
+    "pt": "20 Cidade-oásis (Faith)",
+    "desc": "Folha no mapa, centro elevado +4,5 e alas em volta; sem água e sem edifícios ainda.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -2,
+          -54
+        ],
+        "inward": [
+          0,
+          1
+        ],
+        "wall": 3,
+        "span": 17.5
+      }
+    ],
+    "width": 120,
+    "length": 111,
+    "area": 10491.993162073675,
+    "floor_min": -0.25966107019600526,
+    "floor_max": 9.344925639732725,
+    "triangles": 3700,
+    "waypoints": 14,
+    "links": 17,
+    "paths": [
+      [
+        [
+          -2,
+          -54,
+          0
+        ],
+        [
+          -2,
+          -36,
+          0
+        ],
+        [
+          0,
+          -22,
+          1.2
+        ],
+        [
+          0,
+          -6,
+          4.5
+        ],
+        [
+          0,
+          12,
+          4.5
+        ]
+      ],
+      [
+        [
+          0,
+          -22,
+          1.2
+        ],
+        [
+          -25,
+          -14,
+          0
+        ],
+        [
+          -34,
+          6,
+          0
+        ],
+        [
+          -25,
+          27,
+          1
+        ],
+        [
+          0,
+          33,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          -22,
+          1.2
+        ],
+        [
+          25,
+          -14,
+          0
+        ],
+        [
+          34,
+          6,
+          0
+        ],
+        [
+          25,
+          27,
+          1
+        ],
+        [
+          0,
+          33,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          12,
+          4.5
+        ],
+        [
+          0,
+          33,
+          2
+        ]
+      ],
+      [
+        [
+          -34,
+          6,
+          0
+        ],
+        [
+          -15,
+          6,
+          3
+        ],
+        [
+          0,
+          12,
+          4.5
+        ]
+      ],
+      [
+        [
+          34,
+          6,
+          0
+        ],
+        [
+          15,
+          6,
+          3
+        ],
+        [
+          0,
+          12,
+          4.5
+        ]
+      ]
+    ],
+    "sha256": "5517b9ee05853b0c59acc0c6bf90cf17525b722f8efc94fab7c1870f0f3c8043",
+    "bytes": 65296
+  },
+  {
+    "kind": "shrine",
+    "stem": "DESSHRN0",
+    "title": "21 - Shrine of Faith",
+    "pt": "21 Santuário Faith",
+    "desc": "Pequena sala de virtude, acesso único e plataforma central alcançada por rampa.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -0.5,
+          -19
+        ],
+        "inward": [
+          0,
+          1
+        ],
+        "wall": 1,
+        "span": 17.5
+      }
+    ],
+    "width": 47,
+    "length": 40,
+    "area": 1528.9996589284956,
+    "floor_min": 0,
+    "floor_max": 8.200678175797119,
+    "triangles": 789,
+    "waypoints": 5,
+    "links": 4,
+    "paths": [
+      [
+        [
+          -0.5,
+          -19,
+          0
+        ],
+        [
+          0,
+          -10,
+          0
+        ],
+        [
+          0,
+          1,
+          2.2
+        ],
+        [
+          0,
+          10,
+          4.2
+        ],
+        [
+          0,
+          16,
+          4.2
+        ]
+      ]
+    ],
+    "sha256": "b16bcf9b8261bae0e26792fc5f16ae7208ac245dd416cb03c0b1910483ca7df9",
+    "bytes": 14593
+  },
+  {
+    "kind": "transition",
+    "stem": "DESEXIT0",
+    "title": "22 - Desert Last Pass",
+    "pt": "22 Transição de região",
+    "desc": "Último corredor de cânion, sobe até a passagem seguinte; região de destino ainda indefinida.",
+    "doors": [
+      {
+        "label": "S",
+        "center": [
+          -0.5,
+          -44
+        ],
+        "inward": [
+          0,
+          1
+        ],
+        "wall": 2,
+        "span": 17.5
+      },
+      {
+        "label": "N",
+        "center": [
+          5,
+          43
+        ],
+        "inward": [
+          0,
+          -1
+        ],
+        "wall": 24,
+        "span": 17.5
+      }
+    ],
+    "width": 59,
+    "length": 87,
+    "area": 3437.998138366055,
+    "floor_min": -0.14075146736457136,
+    "floor_max": 9.46618723906719,
+    "triangles": 1641,
+    "waypoints": 7,
+    "links": 6,
+    "paths": [
+      [
+        [
+          -0.5,
+          -44,
+          0
+        ],
+        [
+          0,
+          -28,
+          0
+        ],
+        [
+          2,
+          -15,
+          2.2
+        ],
+        [
+          14,
+          0,
+          5
+        ],
+        [
+          19,
+          15,
+          5.5
+        ],
+        [
+          7,
+          28,
+          2.6
+        ],
+        [
+          5,
+          43,
+          0
+        ]
+      ]
+    ],
+    "sha256": "301dda37738b9b8a1afb118b98a25a578ff199d7d68f56135185565e0bfd1cbd",
+    "bytes": 29629
   }
 ]

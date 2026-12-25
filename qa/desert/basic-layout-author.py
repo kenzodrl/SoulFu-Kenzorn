@@ -51,25 +51,34 @@ def room(cfg):
         if cfg['stem']=='DESERT03':
             q=math.hypot(x/31,y/29);bg=-5.7+8*smooth((q-.35)/.72)+6.5*math.exp(-((x-10)/8)**2-((y-3)/8)**2)
         if cfg['stem']=='DESERT04':bg+=5.0*smooth((y+8)/19)
+        if cfg['stem']=='DESERT09':bg-=4.5*math.exp(-((x+4)/22)**2-((y+10)/18)**2)
         if cfg['stem']=='DESERT07':bg-=2.2*math.exp(-((x+7)/30)**2-((y+3)/11)**2)
         bg+=sum(h*math.exp(-((x-cx)/rx)**2-((y-cy)/ry)**2) for cx,cy,rx,ry,h in cfg['hills'])
         ed=min(distseg(x,y,a,b)[0] for a,b in boundary)
         # low rocky ridges at the cut-away edges, varying height naturally
         bg+= (5.2+1.1*math.sin(x/7+y/11))*(1-smooth(ed/7.0))
+        if 'open_area' in cfg:
+            cx,cy,rx,ry=cfg['open_area'];q=math.hypot((x-cx)/rx,(y-cy)/ry)
+            flat=1-smooth((q-.70)/.35)
+            target=5*smooth((y+7)/17) if cfg['stem']=='DESBOSS0' else 4.5*(1-smooth((q-.20)/.45)) if cfg['stem']=='DESTOWN0' else 0.
+            bg=bg*(1-flat)+target*flat
         z=z+(bg-z)*smooth((d-3.6)/6.8)
         return z*smooth((gd(x,y)-6.3)/8.2)
     xs=np.linspace(min(p[0] for p in P),max(p[0] for p in P),int(math.ceil((max(p[0] for p in P)-min(p[0] for p in P))/3.0))+1)
     ys=np.linspace(min(p[1] for p in P),max(p[1] for p in P),int(math.ceil((max(p[1] for p in P)-min(p[1] for p in P))/3.0))+1)
-    step_edges=np.linspace(-7,10,9);stair=cfg['stem']=='DESERT04'
+    st=cfg.get('stairs',{'x0':-10.,'x1':-2.,'y0':-7.,'y1':10.,'rise':5.,'count':8} if cfg['stem']=='DESERT04' else None)
+    stair=st is not None
     if stair:
-        xs=np.unique(np.r_[xs,-10.,-2.]);ys=np.unique(np.r_[ys,step_edges])
-    def step_z(y):return float((np.clip(np.searchsorted(step_edges,y,side='right')-1,0,7)+1)*5/8)
+        sx0,sx1,sy0,sy1,rise,count=(st[k] for k in ('x0','x1','y0','y1','rise','count'))
+        step_edges=np.linspace(sy0,sy1,count+1)
+        xs=np.unique(np.r_[xs,sx0,sx1]);ys=np.unique(np.r_[ys,step_edges])
+    def step_z(y):return float((np.clip(np.searchsorted(step_edges,y,side='right')-1,0,count-1)+1)*rise/count)
     ears_info=[(ear,np.min(ear,axis=0),np.max(ear,axis=0)) for ear in ears]
     floor_area=0;heights=[]
     for iy in range(len(ys)-1):
       for ix in range(len(xs)-1):
         x0,x1=xs[ix:ix+2];y0,y1=ys[iy:iy+2];mx=(x0+x1)/2;my=(y0+y1)/2
-        staircell=stair and -10<=mx<=-2 and -7<=my<=10
+        staircell=stair and sx0<=mx<=sx1 and sy0<=my<=sy1
         corners=[(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
         z=step_z(my) if staircell else None
         V=[(x,y,z if staircell else height(x,y)) for x,y in corners]
@@ -82,7 +91,7 @@ def room(cfg):
                 cx,cy,_=np.mean(piece,axis=0);d,h=nearest(cx,cy)
                 # Sand routes, stone for rocky slopes and the ruin's platforms.
                 grade=max(v[2] for v in p)-min(v[2] for v in p)
-                slot=9 if staircell or (cfg['stem'] in ['DESERT03','DESERT04','DESERT06'] and h>1.7 and d<5.5) else 8 if d>6 and (grade>1.0 or height(cx,cy)>5.0) else 7
+                slot=9 if staircell or (cfg['stem'] in ['DESERT03','DESERT04','DESERT06','DESBOSS0','DESTOWN0','DESSHRN0'] and h>1.7 and d<5.5) else 8 if d>6 and (grade>1.0 or height(cx,cy)>5.0) else 7
                 for n in range(1,len(piece)-1):
                     tri=[tuple(piece[0]),tuple(piece[n]),tuple(piece[n+1])]
                     mesh.tri(slot,tri)
@@ -90,11 +99,11 @@ def room(cfg):
     assert abs(floor_area-signed_area(P))<.006*signed_area(P),(cfg['stem'],floor_area,signed_area(P))
     if stair:
         for k,y in enumerate(step_edges[:-1]):
-            z0=k*5/8;z1=(k+1)*5/8
-            mesh.quad(10,[(-10,y,z0),(-2,y,z0),(-2,y,z1),(-10,y,z1)])
+            z0=k*rise/count;z1=(k+1)*rise/count
+            mesh.quad(10,[(sx0,y,z0),(sx1,y,z0),(sx1,y,z1),(sx0,y,z1)])
             # Close both lateral side gaps from stair tread to continuous terrace grade.
             y1=step_edges[k+1]
-            for x in [-10,-2]:
+            for x in [sx0,sx1]:
                 mesh.quad(10,[(x,y,height(x,y)),(x,y1,height(x,y1)),(x,y1,z1),(x,y,z1)])
     chain=[];gate_data=[]
     for a,b,flag,label in segments(P,D,6.0):
@@ -138,7 +147,7 @@ def room(cfg):
             if a!=b and (a,b) not in links and (b,a) not in links:links.append((a,b))
     wp=np.rint(np.asarray(way)*256).astype(int)
     routes=srf.build_routes(wp,links)
-    names=['MPSAND','MPFL00A','MPFL00A','MPFL00A','','','','MPSAND','MPFL00A','MPPAVE','MPFL00A','MPFL00A','MPFL00A']+['']*19
+    names=['MPSAND','MPFL00A','MPFL00A','MPFL00A','','','','MPSAND','MPFL00A','MPFL00A','MPFL00A','MPFL00A','MPFL00A']+['']*19
     names[25]='GBLACK'
     flags=[13,43,43,43,0,0,0,5,5,5,1,35,35]+[0]*19;flags[25]=35
     r=srf.Room(title=cfg['title'].encode().ljust(32,b'\0'),head=bytes([255,0,0,0,0,0,0,0]),
@@ -150,7 +159,7 @@ def room(cfg):
     srf.check(r,cfg['stem'])
     assert srf.encode(srf.decode(srf.encode(r),cfg['stem']))==srf.encode(r)
     zmin,zmax=min(heights),max(heights)
-    return r,{'stem':cfg['stem'],'title':cfg['title'],'pt':cfg['pt'],'desc':cfg['desc'],'doors':gate_data,'width':max(x for x,y in P)-min(x for x,y in P),'length':max(y for x,y in P)-min(y for x,y in P),'area':floor_area,'floor_min':zmin,'floor_max':zmax,'triangles':r.triangles(),'waypoints':len(wp),'links':len(links),'paths':paths}
+    return r,{'kind':cfg.get('kind','common'),'stem':cfg['stem'],'title':cfg['title'],'pt':cfg['pt'],'desc':cfg['desc'],'doors':gate_data,'width':max(x for x,y in P)-min(x for x,y in P),'length':max(y for x,y in P)-min(y for x,y in P),'area':floor_area,'floor_min':zmin,'floor_max':zmax,'triangles':r.triangles(),'waypoints':len(wp),'links':len(links),'paths':paths}
 
 
 if __name__=='__main__':
