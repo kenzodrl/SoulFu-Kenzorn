@@ -1,0 +1,52 @@
+name: Poison frog native hop and attack motion
+on:
+  push:
+    branches: ['preview/jungle-poison-frog-animation']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Generate native frame data and preserve the exact approved skin
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/frog frog-results
+          git show d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666:datadir/JGFROG.DDD > /tmp/frog/approved.DDD
+          git diff --exit-code d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666 HEAD -- datadir/JGFROGT.JPG datadir/*.SRC source/
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/poison-frog-native-motion.py --src /tmp/frog/approved.DDD --out frog-results
+          if ! cmp -s datadir/JGFROG.DDD /tmp/frog/approved.DDD; then
+            cmp datadir/JGFROG.DDD frog-results/JGFROG.DDD
+          fi
+          cp frog-results/JGFROG.DDD datadir/JGFROG.DDD
+          cp /tmp/frog/approved.DDD datadir/JGFROLD.DDD
+          git add -f datadir/JGFROLD.DDD datadir/JGFROG.DDD
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../frog-build --renderer-only
+      - name: Capture real native animation and comparison
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/poison-frog-motion-preview.py ../frog-build/source-tree/sfpreview ../frog-build/source-tree/datafile.sdf frog-results
+      - name: Archive native motion proof and candidate only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-poison-frog-native-motion
+          path: |
+            frog-results/*.png
+            frog-results/*.gif
+            frog-results/*.json
+            frog-results/JGFROG.DDD
+          retention-days: 30
