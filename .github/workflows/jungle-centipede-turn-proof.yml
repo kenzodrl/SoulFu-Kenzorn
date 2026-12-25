@@ -1,0 +1,42 @@
+name: Centipede turns native room proof
+on:
+  push:
+    branches: ['preview/jungle-centipede-turn-proof']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  renderer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Generate disposable native pose aliases
+        run: |
+          mkdir -p jungle-results
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/centipede-turn-proof.py --data datadir --out /tmp/turn
+          cp /tmp/turn/*.DDD datadir/
+          git add -f datadir/JCT*.DDD
+          cp /tmp/turn/centipede-turn-report.json jungle-results/
+          test "$(sha256sum datadir/JGCENTI.DDD | cut -d' ' -f1)" = 0fc7464f7debef9130dd6749fc4b1b1182ca9ddb1eaa7877c3b4afac7ad60119
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Capture fixed cameras on actual game floor
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/centipede-turn-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-centipede-turn-proof
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30

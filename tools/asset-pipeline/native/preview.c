@@ -206,6 +206,7 @@ static void sf_aim(float yaw,float pitch,float zoom) {
 
 // ---- rooms
 
+static int sf_roommodel;
 static float sf_turn;
 static float sf_eye[3],sf_eye_target[3];
 
@@ -314,6 +315,7 @@ static void sf_view(const char *stem) {
     kz_town_light=!strcmp(name,"TOWN000");
 #endif
     room_draw(roombuffer);
+    if(sf_roommodel) { drawing_world=FALSE; sf_draw(NULL,0); drawing_world=TRUE; }
     character_shadow_draw_all();
     character_draw_all_prime();
     character_draw_all(FALSE,FALSE);
@@ -449,6 +451,9 @@ static void sf_preview(void) {
             fclose(out);
         } else if(sscanf(line,"room %15s %15s %d %d %d %d %d %d %63s",word[0],word[1],&a,&b,&c,&d,&e,&f,word[2])==9) {
             sf_room(word[0],word[1],a,b,c,d,e,f,word[2]);
+        } else if(sscanf(line,"roommodel %d",&a)==1) {
+            sf_roommodel=a;
+            if(a) { for(int i=0;i<MAX_CHARACTER;i++) main_character_on[i]=FALSE; for(int i=0;i<MAX_PARTICLE;i++) main_particle_on[i]=FALSE; }
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
