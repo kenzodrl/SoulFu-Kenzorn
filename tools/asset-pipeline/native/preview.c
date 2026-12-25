@@ -315,7 +315,17 @@ static void sf_view(const char *stem) {
     kz_town_light=!strcmp(name,"TOWN000");
 #endif
     room_draw(roombuffer);
-    if(sf_roommodel) { drawing_world=FALSE; sf_draw(NULL,0); drawing_world=TRUE; }
+    if(sf_roommodel) {
+        drawing_world=FALSE;
+        global_render_light_color_rgb[0]=global_render_light_color_rgb[1]=global_render_light_color_rgb[2]=255;
+        global_render_light_offset_xy[X]=0.75f;
+        global_render_light_offset_xy[Y]=0.60f;
+        onscreen_joint_active=FALSE;
+        display_zbuffer_on(); display_depth_scene(); display_blend_trans(); display_cull_on(); display_texture_on();
+        display_look_at(camera_xyz,target_xyz);
+        sf_draw(NULL,0);
+        drawing_world=TRUE;
+    }
     character_shadow_draw_all();
     character_draw_all_prime();
     character_draw_all(FALSE,FALSE);
