@@ -5,16 +5,7 @@ import numpy as np
 from sfpipe import sdf,srf,native
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
 src=sdf.open_source(root/'datafile.sdf')
-regions=[
- ('02-Cellar',1,1,['CELLR003','CELLR007']),
- ('03-Sewers',2,2,['SEWER004','SEWER010']),
- ('04-Forest',11,3,['JUNGLE00','JUNGLE01']),
- ('05-Caves',3,4,['CAVES003','CAVES008']),
- ('09-Upper-Dungeon',4,5,['UPPER004','UPPER010']),
- ('10-Lower-Dungeon',5,6,['LOWER004','LOWER008']),
- ('11-Dwarven-Mines',6,7,['MINES003','MINES009']),
- ('12-Abyss',7,8,['ABYSS004','ABYSS010']),
-]
+regions=[('10-Lower-Dungeon',5,6,['LOWER000','LOWER002','LOWER010','LOWER012'])]
 reports=[]
 for label,area,level,rooms in regions:
  for stem in rooms:
@@ -37,7 +28,7 @@ for label,area,level,rooms in regions:
    mask=nz&(uu>=-1e-6)&(vv>=-1e-6)&(uu+vv<=1+1e-6)
    if not np.any(mask):return -100.0
    return float(np.max((a[:,2]+uu*ab[:,2]+vv*ac[:,2])[mask]))
-  candidates=[p for p in way if floor(p)>max(water+.2,-20)]
+  candidates=[p for p in way if floor(p)>max(water+.4,-20)]
   if not candidates:candidates=[p for p in way if floor(p)>-20]
   if not candidates:candidates=[mid]
   score=lambda p:float(np.linalg.norm(p-center))+.15*abs(floor(p))
