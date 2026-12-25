@@ -13,13 +13,15 @@ src=sdf.open_source(archive)
 subprocess.run(["git","diff","--exit-code",base,"HEAD","--","datadir/*.SRF","datadir/MAPGEN.SRC","datadir/CELTRAP.SRC","datadir/PELTHRN.SRC","datadir/JGGOLEM.DDD","datadir/JGGOLEMT.JPG","datadir/JROOTCOL.JPG"],check=True)
 plan=json.loads(Path("qa/jungle/jungle-mob-placement.json").read_text())
 scripts=sorted({p["name"].replace(".RUN",".SRC")for r in plan["rooms"]for p in r["points"]if p["name"]!="CJPGOLEM.RUN"})
-subprocess.run(["git","diff","--exit-code",base,"HEAD","--",*["datadir/"+p for p in scripts]],check=True)
+subprocess.run(["git","diff","--exit-code",base,"HEAD","--",*["datadir/"+p for p in scripts if p!="CJPDRAG.SRC"]],check=True)
+old=subprocess.check_output(["git","show",base+":datadir/CJPDRAG.SRC"]).decode()
+assert Path("datadir/CJPDRAG.SRC").read_text()==old.replace("  if(d <= 5.6 && dot > d*0.92)","  if(d <= 4.8 && dot > d*0.92)")
 assert len(scripts)==7
 go=src.read("JGGOLEM.DDD");bo=src.read("JROOTBOS.DDD")
 assert go==subprocess.check_output(["git","show","2f81562bbca0711f14c8eda69dd3ff3d862b421d:datadir/JGGOLEM.DDD"])
 assert bo==subprocess.check_output(["git","show","9bc0a851c6f9a25b08546ae4aa429ba92bc31db2:datadir/JROOTBOS.DDD"])
 m=ddd.decode(src.read("JCORE.DDD"));ddd.check(m,"jade core")
-print("Exact guardian combat assets; 13 normal and all arena SRFs unchanged from Jaguar base; seven hostile actor scripts unchanged.")
+print("Exact guardian combat assets; 13 normal and all arena SRFs unchanged from Jaguar base; six other hostile actor scripts unchanged; only measured dragon initiation threshold adjusted.")
 try:
     native.run(program,archive,[f"coretest {out}/native-core-quest-tests.txt"],(440,330),timeout=900)
 except subprocess.TimeoutExpired as exc:

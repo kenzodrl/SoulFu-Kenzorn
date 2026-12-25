@@ -799,6 +799,36 @@ static void sf_mix_test(int party,const char *prefix,int capture){
  sf_mix_clear();
 }
 
+static void sf_mix_dragon_chase(const char *path){
+ sf_mix_clear();int found=0;float x0=0,y0=0;
+ for(int r=0;r<=16&&!found;r+=2)for(int y=-r;y<=r&&!found;y+=2)for(int x=-r;x<=r&&!found;x+=2){
+   float h=room_heightmap_height(roombuffer,x,y);if(h<room_water_level+.3f)continue;
+   int ok=1;for(int xx=-2;xx<=12&&ok;xx++)for(int yy=-3;yy<=3;yy++)if(fabsf(room_heightmap_height(roombuffer,x+xx,y+yy)-h)>.45f){ok=0;break;}
+   if(ok){x0=x;y0=y;found=1;}
+ }
+ if(!found)sf_fail("no broad flat long-flight path","dragon chase");
+ sf_hazard_origin_x=x0;sf_hazard_origin_y=y0;
+ unsigned char *d=sf_hazard_actor("CJPDRAG",TEAM_MONSTER,0,0,0),*h=sf_mix_player(TEAM_GOOD,9.2f,0);
+ local_player_character[0]=sf_hazard_index(h);player_device_type[0]=PLAYER_DEVICE_KEYBOARD;
+ sf_guardian_facing(d,0);sf_guardian_facing(h,32768);kz_tame_put16(d+176,1);
+ float initial=hypotf(*(float*)h-*(float*)d,*(float*)(h+4)-*(float*)(d+4)),at=0,moved=0,hover=0;
+ int wind=-1,impact=-1,damage=0;
+ for(int t=0;t<150;t++){
+   sf_tick(1);
+   float *dp=(float*)d,*hp=(float*)h;
+   if(wind<0){
+      moved=fmaxf(moved,hypotf(dp[0]-x0,dp[1]-y0));
+      hover=fmaxf(hover,dp[2]-room_heightmap_height(roombuffer,dp[0],dp[1]));
+      if(d[65]==ACTION_SLASH_RIGHT){wind=t;at=hypotf(hp[0]-dp[0],hp[1]-dp[1]);}
+   }
+   if(h[82]<100){impact=t;damage=100-h[82];break;}
+ }
+ FILE *f=fopen(path,"w");if(!f)sf_fail("dragon chase report",path);
+ fprintf(f,"initial distance %.3f pursuit movement %.3f hover %.3f dive tick %d distance %.3f impact tick %d HP damage %d\n",initial,moved,hover,wind,at,impact,damage);fflush(f);
+ if(initial<8.f||moved<3.9f||hover<1.2f||wind<0||at>5.0f||impact<=wind||damage!=3)
+   sf_fail("native long dragonfly chase/dive not verified","dragon chase");
+ fprintf(f,"PASS native hover chase starts beyond 8u, closes range then attacks and hits once\n");fclose(f);sf_mix_clear();
+}
 static unsigned char *sf_jag,*sf_jhero,*sf_jother,*sf_jally;
 static void sf_jag_clear(void){
     obj_poof_all(CHARACTER);obj_poof_all(PARTICLE);
@@ -1881,6 +1911,8 @@ static void sf_preview(void) {
             sf_prop_shadow_stage(word[0]);
         } else if(sscanf(line,"integrationfrog %1023s",word[0])==1) {
             sf_frog_test(word[0]);
+        } else if(sscanf(line,"integrationdragon %1023s",word[0])==1) {
+            sf_mix_dragon_chase(word[0]);
         } else if(sscanf(line,"integrationmix %d %d %1023s",&a,&b,word[0])==3) {
             sf_mix_test(a,word[0],b);
         } else if(sscanf(line,"jagpersistent %1023s",word[0])==1) {

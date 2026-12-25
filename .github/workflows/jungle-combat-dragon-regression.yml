@@ -1,0 +1,35 @@
+name: Integrated forest dragonfly range and mixed combat smoke
+on:
+  push:
+    branches: ['preview/jungle-combat-quest-consolidated']
+    paths: ['datadir/CJPDRAG.SRC','.github/workflows/jungle-combat-dragon-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact production difference is just one dragonfly AI range line
+        run: |
+          git diff --exit-code ec832ebe779a9e51b99f7e490f374c5ee5cdc4f1 HEAD -- source datadir ':!datadir/CJPDRAG.SRC'
+          test "$(git diff --numstat ec832ebe779a9e51b99f7e490f374c5ee5cdc4f1 HEAD -- datadir/CJPDRAG.SRC | cut -f1-2)" = "$(printf '1\t1')"
+          git diff ec832ebe779a9e51b99f7e490f374c5ee5cdc4f1 HEAD -- datadir/CJPDRAG.SRC
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Compile integrated native scripts and renderer
+        run: python tools/asset-pipeline/native/build.py ../dragon-integrated-build --renderer-only
+      - name: Native long chase plus mixed party 1-2-4
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-consolidated-dragon-smoke.py ../dragon-integrated-build/source-tree integrated-dragon-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-dragonfly-range-and-mixed-smoke
+          path: integrated-dragon-results

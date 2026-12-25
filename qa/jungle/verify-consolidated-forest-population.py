@@ -82,6 +82,8 @@ first=room_preview.orders(src,'JUNGLE00.SRF',out/'frog',{},ticks=0)[0]
 native.run(root/'sfpreview',src.path,[first,f'integrationfrog {out}/native-frog-compatibility.txt'],(64,48),timeout=900)
 print((out/'native-frog-compatibility.txt').read_text())
 first=room_preview.orders(src,'JUNGBOS1.SRF',out/'mixed',{},ticks=0)[0]
+native.run(root/'sfpreview',src.path,[first,f'integrationdragon {out}/native-dragon-long-chase.txt'],(64,48),timeout=900)
+print((out/'native-dragon-long-chase.txt').read_text())
 for party in [1,2,4]:
  native.run(root/'sfpreview',src.path,[first,f'integrationmix {party} {int(party==4)} {out}/mixed-party{party}'],(800,600),timeout=900)
  print((out/f'mixed-party{party}.txt').read_text())
