@@ -41,7 +41,11 @@ static void sf_city_windows(int party){
 static void sf_city_collect(FILE *f,int party){
     memset(sf_city_shop,0,sizeof sf_city_shop);
     int npc=0,elf=0,druid=0,guards=0;
-    for(int i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i]&&!strncmp((const char*)main_particle_script_name[i],"PSHOP",8)){
+    unsigned char *shoprun=sf_find("PSHOP",SDF_FILE_IS_RUN);
+    int particle_count=0;
+    for(int i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i]){
+        particle_count++;
+        if(main_particle_script_start[i]!=shoprun)continue;
         unsigned char *p=main_particle_data[i];int kind=p[75];
         if(kind<0||kind>3||sf_city_shop[kind])sf_fail("duplicate/foreign forest shop id","elf city");
         sf_city_shop[kind]=p;float *v=(float*)p;
@@ -49,6 +53,7 @@ static void sf_city_collect(FILE *f,int party){
         fprintf(f,"shop %d world %.3f %.3f z %.3f floor %.3f flags %u\n",kind,v[0],v[1],v[2],floor,kz_tame_u16(p+60));fflush(f);
         if(fabsf(v[2]-floor)>1.0f||floor<room_water_level-.1f||floor>17.f)sf_fail("shop marker not on supported doorway floor","elf city");
     }
+    fprintf(f,"active native particles %d, PSHOP script pointer %p\n",particle_count,(void*)shoprun);fflush(f);
     for(int n=0;n<4;n++)if(!sf_city_shop[n])sf_fail("mandatory shop marker missing","elf city");
     unsigned char *player=sf_find("PLAYER",SDF_FILE_IS_RDY);
     for(int i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&!strncmp((const char*)main_character_script_name[i],"CELFRES",8)){
@@ -124,6 +129,7 @@ static void sf_city_trial(int party,int capture,const char *prefix){
     sf_turn=kz_tame_u16(map_room_data[sewer]+8)*(2.f*PI/65536.f);
     sf_campaign_spawn_players(party);sf_campaign_step(city,TRUE,f);
     if(map_last_town_room!=city)sf_fail("native last town","elf city");
+    {int total=0,shops=0;unsigned char *p=sf_find("PSHOP",SDF_FILE_IS_RUN);for(int i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i]){total++;if(main_particle_script_start[i]==p)shops++;}fprintf(f,"arrival before native tick: particles=%d shops=%d\n",total,shops);fflush(f);}
     sf_tick(3);sf_city_collect(f,party);
     if(capture)sf_city_routines(f,prefix,1);
     sf_city_windows(party);sf_city_away(party);
@@ -186,6 +192,7 @@ static void sf_city_old(const char *prefix){
     const int base[5][6]={{34,35,124,131,46,47},{56,10,48,136,144,152},{64,84,104,68,88,108},{232,236,237,239,241,240},{60,10,48,192,200,216}};
     for(int k=0;k<5;k++){
         w[on]=0;intptr_t args[2]={(intptr_t)w,k==4?5:k};sf_core_call("PSHOP","SETUPSHOPINVENTORY",NULL,2,args);
+        fprintf(f,"old shop %d actual",k);for(int j=0;j<6;j++)fprintf(f," %d",kz_item_get(w,140+j));fprintf(f,"\n");fflush(f);
         for(int j=0;j<6;j++)if(kz_item_get(w,140+j)!=base[k][j])sf_fail("existing shop stock altered outside forest","elf city");
         fprintf(f,"PASS original %s stock exact\n",k==4?"Gnome Long Bow":"Castle");
     }
