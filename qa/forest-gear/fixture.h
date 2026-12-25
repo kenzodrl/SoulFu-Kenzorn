@@ -1,6 +1,6 @@
 // Standalone visual fixture; never linked by the production game.
 static void sf_fgear(int choice, const char *path){
- if(choice<0||choice>13||(choice>=10&&choice<=12))sf_fail("forest gear choice",path);
+ int original=choice>=20&&choice<30,alt=choice>=30;if(original)choice-=20;if(alt)choice-=30;if(choice<2||choice>9)sf_fail("forest weapon choice",path);
  int ids[]={0,0,136,152,216,208,32,56,200,48,0,0,0,152};
  char *weps[]={"","","FHDAGR","FHSWORD","FHAXE","FHMACE","FHSPEAR","FHBOW","FHHATCH","FHSHLD","FHTHORN","FHBRIAR","FHSEED",""};
  for(unsigned j=0;j<MAX_CHARACTER;j++)if(main_character_on[j])obj_destroy(main_character_data[j]);
@@ -17,12 +17,12 @@ static void sf_fgear(int choice, const char *path){
  sf_hazard_pose(a,0,0);sf_guardian_facing(a,choice==1?16384:49152);
  int slots[]={400,304,328,280,376,slot};
  char *mods[]={"FHHELM","FHBODY","FHARMS","FHLEGS","FHFEET",weps[choice]};
- if(choice!=13)for(int i=0;i<(choice<2?5:6);i++){
+ if(choice!=13)for(int i=0;i<(original?5:6);i++){
   unsigned char *m=sf_find(mods[i],SDF_FILE_IS_RDY),*t=sf_find(mods[i],SDF_FILE_IS_RGB);
   if(!m||!t)sf_fail("forest preview resource",mods[i]);
   model_slot_set_ptr(a+slots[i],m);for(int k=(i==0||i==2)?1:0;k<4;k++)model_slot_set_ptr(a+slots[i]+4+4*k,t);
  }
- character_bone_frame_all();float z=room_heightmap_height(roombuffer,0,0);
- sf_eye[0]=left?4.25f:-3.9f;sf_eye[1]=-6.9f;sf_eye[2]=z+4.05f;
+ if(alt){sf_guardian_facing(a,choice==7?32768:8192);if(choice==7){unsigned short *acts=(unsigned short*)(model_slot_get_ptr(a+256)+6);if(acts[ACTION_FIRE_READY]!=65535){a[65]=ACTION_FIRE_READY;kz_tame_put16(a+178,acts[ACTION_FIRE_READY]);}}}character_bone_frame_all();float z=room_heightmap_height(roombuffer,0,0);
+ sf_eye[0]=alt?(choice==7?5.6f:4.8f):(left?4.25f:-3.9f);sf_eye[1]=alt?-4.4f:-6.9f;sf_eye[2]=z+4.05f;
  sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=z+2.3f;sf_view(path);
 }

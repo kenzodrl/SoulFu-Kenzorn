@@ -1,4 +1,4 @@
-name: Forest magic native visual review
+name: Forest weapon and magic native visual review
 on:
   push:
     branches: ['preview/forest-gear-tier-native-visual']
@@ -26,12 +26,13 @@ jobs:
           p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text()
           a='static void sf_preview(void) {';b='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
           assert a in s and b in s
-          s=s.replace(a,Path('qa/forest-gear/magic-fixture.h').read_text()+'\n'+a,1).replace(b,'        } else if(sscanf(line,"forestmagic %d %d %1023s",&a,&b,word[0])==3) {\n            sf_magic_preview(a,b,word[0]);\n'+b,1);p.write_text(s)
+          s=s.replace(a,Path('qa/forest-gear/magic-fixture.h').read_text()+'\n'+Path('qa/forest-gear/fixture.h').read_text()+'\n'+a,1).replace(b,'        } else if(sscanf(line,"forestmagic %d %d %1023s",&a,&b,word[0])==3) {\n            sf_magic_preview(a,b,word[0]);\n        } else if(sscanf(line,"fgear %d %1023s",&a,word[0])==2) {\n            sf_fgear(a,word[0]);\n'+b,1);p.write_text(s)
           PY
       - run: python tools/asset-pipeline/native/build.py ../forest-build --renderer-only
       - run: PYTHONPATH=tools/asset-pipeline python qa/forest-gear/render-magic.py
+      - run: PYTHONPATH=tools/asset-pipeline python qa/forest-gear/render-weapons.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Forest-magic-native-effect-review
+          name: Forest-weapons-and-magic-native-review
           path: forest-review/
           retention-days: 30
