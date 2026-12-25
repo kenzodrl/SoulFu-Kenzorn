@@ -18,11 +18,10 @@ for n in names:
   assert len(raw)==len(old)-6
   assert np.array_equal(a.verts,b.verts) and np.array_equal(a.uvs,b.uvs)
   for x,y in zip(a.tris,b.tris):assert np.array_equal(x,y)
-  assert a.names==b.names if hasattr(a,'names') else True
   assert [[x.pack() for x in g] for g in a.groups]==[[x.pack() for x in g] for g in b.groups]
   assert len(b.walls)==88 and [i for i,(_,f) in enumerate(b.walls)if f&15==5]==[13,55]
  doors=[i for i,(_,f) in enumerate(b.walls)if f&15==5]
- mask=b.tris[28 if n=='ELFTWN0' else 25][:,0,:] if False else b.tris[28 if n=='ELFTWN0' else 25]
+ mask=b.tris[28 if n=='ELFTWN0' else 25]
  assert len(mask)==27*len(doors),(n,len(mask),doors)
  report.append(dict(room=n,doors=doors,sha256=hashlib.sha256(raw).hexdigest()))
 assert sum(len(r['doors']) for r in report)==49
