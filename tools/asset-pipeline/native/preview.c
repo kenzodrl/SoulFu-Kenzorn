@@ -593,6 +593,33 @@ static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,co
     fclose(out);
 }
 
+
+// QA-only native preview markers: inspect actual actors spawned by SRF,
+// never substitute a vanilla hostile or implement any combat.
+static void sf_mob_placement_state(const char *path) {
+    const char *names[8]={"CJPFROG","CJPCENT","CJPJAG","CJPPLANT","CJPGOLEM","CJPMONK","CJPDRAG","CJPTATU"};
+    const char *models[8]={"JGFROG","JGCENTI","JGJAGUAR","JGPLANT","JGGOLEM","JGMONKEY","JGDRAGON","JGTATU"};
+    const char *tex[8]={"JGFROGT","JGCENTT","JGJAGUT","JGPLANTT","JGGOLEMT","JGMONKT","JGDRAGT","JGTATUT"};
+    FILE *f=fopen(path,"w");if(!f)sf_fail("mob placement report",path);
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]){
+      unsigned char *c=main_character_data[i];
+      for(int n=0;n<8;n++)if(main_character_script_start[i]==sf_find((char*)names[n],SDF_FILE_IS_RUN)){
+        if(model_slot_get_ptr(c+MODEL_BASE_FILE)!=sf_find((char*)models[n],SDF_FILE_IS_RDY))sf_fail("native SRF mob model mismatch",names[n]);
+        if(model_slot_get_ptr(c+MODEL_BASE_FILE+4)!=sf_find((char*)tex[n],SDF_FILE_IS_RGB))sf_fail("native SRF mob texture mismatch",names[n]);
+        if(c[78]!=TEAM_NEUTRAL || !(kz_tame_u16(c+60)&CHAR_NO_COLLISION))sf_fail("preview marker must be passive and neutral",names[n]);
+        float *at=(float*)c,z=room_heightmap_height(roombuffer,at[0],at[1]);
+        fprintf(f,"%s %s %.5f %.5f %.5f %.5f %u\n",names[n],models[n],at[0],at[1],at[2],z,(unsigned)c[249]);
+      }
+    }
+    fclose(f);
+}
+static void sf_mob_placement_hero(float x,float y,int facing) {
+    sf_hazard_origin_x=sf_hazard_origin_y=0;
+    unsigned char *hero=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,x,y);
+    sf_hazard_pose(hero,x,y);sf_guardian_facing(hero,(unsigned short)facing);
+    character_bone_frame_all();
+}
+
 static void sf_guardian_face(int facing) {
     if(sf_guardian_host_index<0)sf_fail("no preview guardian","guardianface");
     unsigned char *boss=main_character_data[sf_guardian_host_index];sf_guardian_facing(boss,(unsigned short)facing);
@@ -749,6 +776,10 @@ static void sf_preview(void) {
             sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
         } else if(sscanf(line,"propshadowstage %1023s",word[0])==1) {
             sf_prop_shadow_stage(word[0]);
+        } else if(sscanf(line,"mobplacementstate %1023s",word[0])==1) {
+            sf_mob_placement_state(word[0]);
+        } else if(sscanf(line,"mobplacementhero %f %f %d",&yaw,&pitch,&a)==3) {
+            sf_mob_placement_hero(yaw,pitch,a);
         } else if(sscanf(line,"propshadowmode %d",&a)==1) {
             sf_prop_shadow_switch(a);
         } else if(sscanf(line,"guardianrewardlayout %d",&a)==1) {

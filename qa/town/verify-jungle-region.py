@@ -56,9 +56,15 @@ for spec in m["rooms"]:
     assert aperture.max() < (12.55 if name=="JUNGCAV0.SRF" else 8.95 if spec.get("black_tunnel_triangles_per_gate") else 7.44),(name,"black aperture height")
     assert all(abs(int(r.verts[v,2])/256-.20)<.01 and abs(int(r.verts[r.walls[j-1][0],2])/256-.20)<.01 for j,(v,f) in enumerate(r.walls)if f&15==5),name
     expected=spec["actors"]
-    for o,actor in zip(r.groups[0],expected):
-        assert o.name==actor[0] and o.team==1 and o.detail&240==240 and o.name in a.names(),name
-        assert all(abs(v/256-z)<.004 for v,z in zip(o.place,actor[1:])),name
+    if spec.get("mob_preview"):
+        for mark in spec["mob_preview"]:
+            o=r.groups[0][mark["recordIndex"]]
+            assert o.name==mark["name"] and o.team==0 and o.detail==mark["detail"] and o.name in a.names(),name
+            assert all(abs(v/256-z)<.004 for v,z in zip(o.place,mark["pos"])),name
+    else:
+        for o,actor in zip(r.groups[0],expected):
+            assert o.name==actor[0] and o.team==1 and o.detail&240==240 and o.name in a.names(),name
+            assert all(abs(v/256-z)<.004 for v,z in zip(o.place,actor[1:])),name
     ed=a.read(spec["edge"]);assert hashlib.sha256(ed).hexdigest()==spec["edge_sha"] and ed==encode_edges(masonry_edges(r)),name
     seen=set()
     for s in (4,6,9,10,26,27):

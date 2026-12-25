@@ -1,0 +1,2601 @@
+{
+  "base": "1e13320c6b0ee7cab090fe9654782c9bb1ba3afc",
+  "scope": "Visual-only native SRF preview actors, neutral/nonblocking; future combat & seals not implemented.",
+  "audit": {
+    "originalNormalSewers": {
+      "rooms": 17,
+      "mean": 6.46,
+      "min": 4,
+      "max": 9.32
+    },
+    "originalNormalCaves": {
+      "rooms": 17,
+      "mean": 9.85,
+      "median": 8,
+      "withoutOutlier": 8.65
+    },
+    "sampleSeeds": 256
+  },
+  "models": [
+    {
+      "name": "JGFROG",
+      "texture": "JGFROGT",
+      "ref": "2b6027d7b5e2363949cdde13144f6c1c4fb5a501",
+      "alias": "CJPFROG"
+    },
+    {
+      "name": "JGCENTI",
+      "texture": "JGCENTT",
+      "ref": "08f3628179a2c4092c5a29d40dee39cae3795bec",
+      "alias": "CJPCENT"
+    },
+    {
+      "name": "JGJAGUAR",
+      "texture": "JGJAGUT",
+      "ref": "2d2f1d481287604f7c070e3c13b030db9ab82cf5",
+      "alias": "CJPJAG"
+    },
+    {
+      "name": "JGPLANT",
+      "texture": "JGPLANTT",
+      "ref": "ba61c3be9bccd627bab00b34c0b4507f4667a5da",
+      "alias": "CJPPLANT"
+    },
+    {
+      "name": "JGGOLEM",
+      "texture": "JGGOLEMT",
+      "ref": "2f81562bbca0711f14c8eda69dd3ff3d862b421d",
+      "alias": "CJPGOLEM"
+    },
+    {
+      "name": "JGMONKEY",
+      "texture": "JGMONKT",
+      "ref": "279d4c141bcd5dcf3dbf87b959ccc31b5cdc2cc6",
+      "alias": "CJPMONK"
+    },
+    {
+      "name": "JGDRAGON",
+      "texture": "JGDRAGT",
+      "ref": "f87d42688cebb09b7277dc4f534913198acf4984",
+      "alias": "CJPDRAG"
+    },
+    {
+      "name": "JGTATU",
+      "texture": "JGTATUT",
+      "ref": "7c4a16af48c9911cd436fbc2e9f598198e6c3b4d",
+      "alias": "CJPTATU"
+    }
+  ],
+  "rooms": [
+    {
+      "stem": "JUNGLE00",
+      "title": "Jungle Canopy Path",
+      "walkCount": 2000,
+      "navArea": 3125,
+      "sha": "92dba1a82171c7e0c13185145868168c4d3234e6a3214e9f5a7a42bdce21e4cf",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -7.5,
+            -12.5,
+            0.73828125
+          ],
+          "facing": 42,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.38819826622507414,
+            1.5934430307880523
+          ],
+          "pathDistance": 5.342967087424112,
+          "edgeDistance": 23.4802061981396,
+          "gateDistance": 24.66779276708802,
+          "propDistance": 8.514693182963201,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            5,
+            -16.25,
+            0.36328125
+          ],
+          "facing": 76,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.2896178983876554,
+            0.6747245998187968
+          ],
+          "pathDistance": 7.603453162872774,
+          "edgeDistance": 19.75,
+          "gateDistance": 20.37308273187934,
+          "propDistance": 11.653862020806665,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPJAG.RUN",
+          "model": "JGJAGUAR",
+          "texture": "JGJAGUT",
+          "pos": [
+            -3.75,
+            25,
+            0.36328125
+          ],
+          "facing": 198,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 3.4,
+          "footprintRange": [
+            0.23096817476514864,
+            1.3372729688419889
+          ],
+          "pathDistance": 6.139983706707457,
+          "edgeDistance": 10.705800876152914,
+          "gateDistance": 12.48248773281993,
+          "propDistance": 6.823672031978091,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPJAG.RUN",
+          "model": "JGJAGUAR",
+          "texture": "JGJAGUT",
+          "pos": [
+            6.25,
+            -8.75,
+            0.3828125
+          ],
+          "facing": 89,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 3.4,
+          "footprintRange": [
+            0.30893824162318934,
+            0.4673634433209279
+          ],
+          "pathDistance": 7.603453162872774,
+          "edgeDistance": 27.25,
+          "gateDistance": 27.957557117888538,
+          "propDistance": 5.852349955359813,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -6.25,
+            5,
+            0.36328125
+          ],
+          "facing": 229,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.16810350288623047,
+            0.9940456447951241
+          ],
+          "pathDistance": 6.763930972084351,
+          "edgeDistance": 30.142346524193762,
+          "gateDistance": 31.871813566221803,
+          "propDistance": 9.168560410446124,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            -7.5,
+            -21.25,
+            0.734375
+          ],
+          "facing": 50,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 9,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.44025403939811464,
+            1.024640085554209
+          ],
+          "pathDistance": 4.973069365987058,
+          "edgeDistance": 14.75,
+          "gateDistance": 16.547280743372912,
+          "propDistance": 17.257244855422318,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            17.5,
+            -7.5,
+            0.51953125
+          ],
+          "facing": 112,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 10,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.30579015962070516,
+            0.751592165213946
+          ],
+          "pathDistance": 4.82106472023295,
+          "edgeDistance": 20.50547136490083,
+          "gateDistance": 21.095023109728984,
+          "propDistance": 5.798706752371601,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE01",
+      "title": "Jungle Broken Terraces",
+      "walkCount": 1698,
+      "navArea": 2653.125,
+      "sha": "0c8e4a9ce2a8dca4a9afb637b24c4f7279e1d0e6cf3e6e4de9ed8629f561a2aa",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPGOLEM.RUN",
+          "model": "JGGOLEM",
+          "texture": "JGGOLEMT",
+          "pos": [
+            -8.75,
+            -3.75,
+            0.15234375
+          ],
+          "facing": 16,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": true,
+          "radius": 3.5,
+          "footprintRange": [
+            0.09458894251916859,
+            0.1690489799591754
+          ],
+          "pathDistance": 8.75,
+          "edgeDistance": 9.334077351297235,
+          "gateDistance": 37.29108472544074,
+          "propDistance": 11.52443057161611,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            -3.75,
+            -11.25,
+            0.30078125
+          ],
+          "facing": 51,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.22535044011375302,
+            0.3086770546463967
+          ],
+          "pathDistance": 3.75,
+          "edgeDistance": 14.25,
+          "gateDistance": 28.993533761858004,
+          "propDistance": 4.5069390943299865,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            -36.25,
+            2.5,
+            0.2890625
+          ],
+          "facing": 253,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.21780323368169185,
+            0.30516882199180895
+          ],
+          "pathDistance": 9.5,
+          "edgeDistance": 6.75,
+          "gateDistance": 11.653862020806665,
+          "propDistance": 9.519716382329886,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -13.75,
+            5,
+            0.16796875
+          ],
+          "facing": 242,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.10018034584112696,
+            0.2046643965332641
+          ],
+          "pathDistance": 7,
+          "edgeDistance": 10.865656906050365,
+          "gateDistance": 30.075945537921168,
+          "propDistance": 7.5,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            7.5,
+            -8.75,
+            0.44140625
+          ],
+          "facing": 93,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.30559044298751326,
+            0.6952465202166813
+          ],
+          "pathDistance": 7.5,
+          "edgeDistance": 10.5,
+          "gateDistance": 32.1374003304561,
+          "propDistance": 7.288689868556625,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -12.5,
+            -25,
+            4.01953125
+          ],
+          "facing": 45,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 17,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            2.8766430837232693,
+            3.9913566465060684
+          ],
+          "pathDistance": 12.5,
+          "edgeDistance": 5.5,
+          "gateDistance": 19.52562418976664,
+          "propDistance": 6.878408246098802,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            5,
+            -20,
+            0.54296875
+          ],
+          "facing": 74,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 18,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.2768562273699803,
+            0.7448740940559512
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 13,
+          "gateDistance": 20.615528128088304,
+          "propDistance": 11.338540470448567,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            -11.25,
+            -12.5,
+            0.484375
+          ],
+          "facing": 34,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 19,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.23518375885034637,
+            0.6896271388801721
+          ],
+          "pathDistance": 11.25,
+          "edgeDistance": 6.75,
+          "gateDistance": 29.712160810011785,
+          "propDistance": 5.5901699437494745,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE02",
+      "title": "Jungle River Crossing",
+      "walkCount": 2161,
+      "navArea": 3376.5625,
+      "sha": "beb6b1f27dfdd03d5bbc1686309d52d7f0899d145fe8a94630d0170e0b105a77",
+      "originalMobs": 4,
+      "points": [
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -27.5,
+            -6.25,
+            0.75
+          ],
+          "facing": 9,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            0.5522284913594427,
+            1.1781467341973
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 15.75,
+          "gateDistance": 31.13378390109368,
+          "propDistance": 13.334635353094587,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -10,
+            8.75,
+            0.0625
+          ],
+          "facing": 227,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            -0.3164621557406405,
+            0.4843470820477751
+          ],
+          "pathDistance": 8.75,
+          "edgeDistance": 13.25,
+          "gateDistance": 48.7910083929406,
+          "propDistance": 24.501275477003237,
+          "habitatNearWaterSamples": 4
+        },
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            13.75,
+            13.75,
+            0.3984375
+          ],
+          "facing": 160,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            -0.5131733591088645,
+            0.5089203298514623
+          ],
+          "pathDistance": 13.75,
+          "edgeDistance": 8.25,
+          "gateDistance": 47.29296987925372,
+          "propDistance": 32.45188746436792,
+          "habitatNearWaterSamples": 5
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            12.5,
+            -8.75,
+            1.8515625
+          ],
+          "facing": 103,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.41153252155978,
+            1.2352810910152865
+          ],
+          "pathDistance": 8.75,
+          "edgeDistance": 13.25,
+          "gateDistance": 47.31609134322065,
+          "propDistance": 27.139684965010186,
+          "habitatNearWaterSamples": 2
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            -41.25,
+            6.25,
+            1.6015625
+          ],
+          "facing": 250,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 6,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.22353203509001437,
+            0.5861907664396381
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 15.75,
+          "gateDistance": 17.878059178781122,
+          "propDistance": 7.0710678118654755,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -18.75,
+            -6.25,
+            0.30078125
+          ],
+          "facing": 13,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 7,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.15765243667299267,
+            0.4926130652979376
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 15.75,
+          "gateDistance": 39.74449647435478,
+          "propDistance": 19.300259065618782,
+          "habitatNearWaterSamples": 2
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            17.5,
+            7.5,
+            0.4453125
+          ],
+          "facing": 144,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 8,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.37496259059480175,
+            0.8257652107970637
+          ],
+          "pathDistance": 7.5,
+          "edgeDistance": 14.5,
+          "gateDistance": 42.172265767919086,
+          "propDistance": 25.81181899828061,
+          "habitatNearWaterSamples": 2
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE03",
+      "title": "Jungle Temple Court",
+      "walkCount": 1344,
+      "navArea": 2100,
+      "sha": "a2d90e17ed212bdd5256c6ff2f3b20bbe474af80ec1cc5227118fe26a456e277",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPGOLEM.RUN",
+          "model": "JGGOLEM",
+          "texture": "JGGOLEMT",
+          "pos": [
+            10,
+            2.5,
+            0.453125
+          ],
+          "facing": 138,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": true,
+          "radius": 3.5,
+          "footprintRange": [
+            0.3838620605767682,
+            0.43430865368400645
+          ],
+          "pathDistance": 6.017733356846111,
+          "edgeDistance": 6.5,
+          "gateDistance": 26.925824035672523,
+          "propDistance": 7.905694150420949,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            -6.25,
+            0,
+            0.16015625
+          ],
+          "facing": 0,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.10667222484868585,
+            0.15444996211587256
+          ],
+          "pathDistance": 5.060197965324663,
+          "edgeDistance": 11.939953936259553,
+          "gateDistance": 34.569676018152094,
+          "propDistance": 12.06751838614717,
+          "habitatNearWaterSamples": 2
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            0,
+            21.25,
+            0.26953125
+          ],
+          "facing": 192,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.21538631495217364,
+            0.2637462536611947
+          ],
+          "pathDistance": 7.357490407356276,
+          "edgeDistance": 14.75,
+          "gateDistance": 14.783859441972519,
+          "propDistance": 6.25,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            6.25,
+            20,
+            0.1953125
+          ],
+          "facing": 180,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            0.14099046438143237,
+            0.19292942302085958
+          ],
+          "pathDistance": 5.414918682641748,
+          "edgeDistance": 16,
+          "gateDistance": 17.565947170591173,
+          "propDistance": 11.792476415070754,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            15,
+            28.75,
+            0.171875
+          ],
+          "facing": 172,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.12821124269330697,
+            0.310124695856114
+          ],
+          "pathDistance": 6.483333131234739,
+          "edgeDistance": 7.25,
+          "gateDistance": 17.565947170591173,
+          "propDistance": 6.051859218455103,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -2.5,
+            -16.25,
+            0.3125
+          ],
+          "facing": 58,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 16,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.2630741919867207,
+            0.3010083974256172
+          ],
+          "pathDistance": 4.456688116249245,
+          "edgeDistance": 7.5,
+          "gateDistance": 20.373082731879336,
+          "propDistance": 5,
+          "habitatNearWaterSamples": 2
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            1.25,
+            12.5,
+            1.5546875
+          ],
+          "facing": 188,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 17,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.23627389903298432,
+            0.2877711830780519
+          ],
+          "pathDistance": 7.266092936191846,
+          "edgeDistance": 16.920771259017716,
+          "gateDistance": 23.607467039053557,
+          "propDistance": 14.630874888399532,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE04",
+      "title": "Jungle Cascade Gorge",
+      "walkCount": 1687,
+      "navArea": 2635.9375,
+      "sha": "c2af67b068fa3e0f7e01ca76e6c019c569aa08ce9ae6e082b0db8699d1f809b2",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -13.75,
+            -6.25,
+            0.703125
+          ],
+          "facing": 17,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            0.1860808846995532,
+            1.1303667288152748
+          ],
+          "pathDistance": 6.294839156007086,
+          "edgeDistance": 18.73407812047,
+          "gateDistance": 23.07866980568854,
+          "propDistance": 5.70087712549569,
+          "habitatNearWaterSamples": 3
+        },
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -10,
+            18.75,
+            0.71484375
+          ],
+          "facing": 212,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            -0.3633444152379962,
+            0.7318911858699716
+          ],
+          "pathDistance": 10.348918683830128,
+          "edgeDistance": 19.01479686980642,
+          "gateDistance": 23.8183227789028,
+          "propDistance": 4.5069390943299865,
+          "habitatNearWaterSamples": 5
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            16.25,
+            -7.5,
+            1.9609375
+          ],
+          "facing": 110,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.38902612764256866,
+            1.7122226152467896
+          ],
+          "pathDistance": 8.173891362135908,
+          "edgeDistance": 13.360293540484047,
+          "gateDistance": 22.468032846691315,
+          "propDistance": 7.504165509901816,
+          "habitatNearWaterSamples": 1
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            -12.5,
+            27.5,
+            1.78125
+          ],
+          "facing": 209,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.038326315991186126,
+            0.6730349858095526
+          ],
+          "pathDistance": 5.700000000000001,
+          "edgeDistance": 18.874311774748616,
+          "gateDistance": 26.870057685088806,
+          "propDistance": 6.373774391990981,
+          "habitatNearWaterSamples": 4
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -23.75,
+            32.5,
+            0.81640625
+          ],
+          "facing": 218,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.4827417169924771,
+            1.1044403737074597
+          ],
+          "pathDistance": 6.3,
+          "edgeDistance": 10.375432193179535,
+          "gateDistance": 25.22027953849838,
+          "propDistance": 15.051993223490369,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -13.75,
+            8.75,
+            0.296875
+          ],
+          "facing": 233,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 11,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            -0.25743041123362675,
+            0.38019393239344496
+          ],
+          "pathDistance": 7.036830332761723,
+          "edgeDistance": 17.101949711592063,
+          "gateDistance": 17.751760476076733,
+          "propDistance": 8.838834764831844,
+          "habitatNearWaterSamples": 2
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            -25,
+            23.75,
+            0.71875
+          ],
+          "facing": 225,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 12,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.4281143447258089,
+            1.2146785483387224
+          ],
+          "pathDistance": 4.8541098128773,
+          "edgeDistance": 5.88802377411106,
+          "gateDistance": 16.577469650100404,
+          "propDistance": 11.52443057161611,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE05",
+      "title": "Jungle Flooded Ruins",
+      "walkCount": 1648,
+      "navArea": 2575,
+      "sha": "6380c0eee222ec7e82d5793a2d2e1bc9ed1a6d627887f3f8dadb0e3191476162",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -16.25,
+            -20,
+            1.140625
+          ],
+          "facing": 36,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            0.6842051528820872,
+            1.5392603433382834
+          ],
+          "pathDistance": 6.562202374203344,
+          "edgeDistance": 19.274374387847082,
+          "gateDistance": 23.05021691871901,
+          "propDistance": 5.5,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -3.75,
+            -22.5,
+            -0.421875
+          ],
+          "facing": 57,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            -0.9299626102306139,
+            0.03373243805341357
+          ],
+          "pathDistance": 4.323400935066112,
+          "edgeDistance": 16.045979863039054,
+          "gateDistance": 16.048753845704034,
+          "propDistance": 6.25,
+          "habitatNearWaterSamples": 4
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            -25,
+            5,
+            1.65234375
+          ],
+          "facing": 248,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.2792143038617886,
+            0.4422328930313015
+          ],
+          "pathDistance": 6.04551266231854,
+          "edgeDistance": 16.98964629088106,
+          "gateDistance": 17.613914953808536,
+          "propDistance": 8.403868156985805,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            -7.5,
+            16.25,
+            0.32421875
+          ],
+          "facing": 210,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            -0.1887163068911727,
+            0.3448735070282088
+          ],
+          "pathDistance": 4.279221635400304,
+          "edgeDistance": 21.44439956221492,
+          "gateDistance": 22.02980935006021,
+          "propDistance": 9.5524865872714,
+          "habitatNearWaterSamples": 3
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            7.5,
+            -32.5,
+            0.2109375
+          ],
+          "facing": 73,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.1656912793387941,
+            0.19098660441310977
+          ],
+          "pathDistance": 11.452717708784403,
+          "edgeDistance": 5.008301929300576,
+          "gateDistance": 11.6619037896906,
+          "propDistance": 5.5901699437494745,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -17.5,
+            -3.75,
+            0.24609375
+          ],
+          "facing": 9,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 17,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.12100707524895415,
+            0.6626703387690601
+          ],
+          "pathDistance": 7.5,
+          "edgeDistance": 21.994864955141335,
+          "gateDistance": 28.906097972573193,
+          "propDistance": 6.864765108872991,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            -12.5,
+            -28.75,
+            1.68359375
+          ],
+          "facing": 47,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 18,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.23620085669185148,
+            1.4190448000599087
+          ],
+          "pathDistance": 6.041308591383772,
+          "edgeDistance": 10.668628072038397,
+          "gateDistance": 13.966477723463422,
+          "propDistance": 13.975424859373684,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE06",
+      "title": "Jungle Fallen Giant",
+      "walkCount": 1738,
+      "navArea": 2715.625,
+      "sha": "88dc388a4fc591babe5c8ccc4ab17bd307b22356cf1fd198f0be6b7f80b47b69",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -47.5,
+            -7.5,
+            0.24609375
+          ],
+          "facing": 6,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.1539709695473735,
+            0.47345282901811625
+          ],
+          "pathDistance": 7.5,
+          "edgeDistance": 10.028140798383884,
+          "gateDistance": 17.67059704707229,
+          "propDistance": 7.520804478245661,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -37.5,
+            6.25,
+            0.5390625
+          ],
+          "facing": 249,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.27849123355229677,
+            1.0775958909655634
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 12.089583242745736,
+          "gateDistance": 26.740652572441086,
+          "propDistance": 11.40175425099138,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -35,
+            -5,
+            0.52734375
+          ],
+          "facing": 6,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.36202649572149087,
+            1.0149961708696755
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 11.080450880685808,
+          "gateDistance": 28.935272592460574,
+          "propDistance": 5.50567888638631,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            20,
+            -8.75,
+            0.51953125
+          ],
+          "facing": 111,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.33228612987818124,
+            1.1049839274832414
+          ],
+          "pathDistance": 5.925580140374442,
+          "edgeDistance": 8.044705673138536,
+          "gateDistance": 42.95710069359896,
+          "propDistance": 16.203780423098802,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            16.25,
+            7.5,
+            1.0390625
+          ],
+          "facing": 146,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.48449147569988205,
+            1.5721873412877918
+          ],
+          "pathDistance": 10.73312629199899,
+          "edgeDistance": 7.655229793712929,
+          "gateDistance": 47.31873307686924,
+          "propDistance": 14.188463623662711,
+          "habitatNearWaterSamples": 2
+        },
+        {
+          "name": "CJPJAG.RUN",
+          "model": "JGJAGUAR",
+          "texture": "JGJAGUT",
+          "pos": [
+            -25,
+            3.75,
+            0.55859375
+          ],
+          "facing": 250,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 8,
+          "questSeal": false,
+          "radius": 3.4,
+          "footprintRange": [
+            0.3231906865194344,
+            1.2337089708139066
+          ],
+          "pathDistance": 5.367778595094237,
+          "edgeDistance": 12.41219158730641,
+          "gateDistance": 38.682198748261456,
+          "propDistance": 17.67766952966369,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            -10,
+            6.25,
+            0.234375
+          ],
+          "facing": 233,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 9,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            -0.45495282930602793,
+            0.39829976316812254
+          ],
+          "pathDistance": 10.25,
+          "edgeDistance": 11.286998339995511,
+          "gateDistance": 53.86383294939194,
+          "propDistance": 32.42298567374695,
+          "habitatNearWaterSamples": 4
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE07",
+      "title": "Jungle Rocky Switchbacks",
+      "walkCount": 2010,
+      "navArea": 3140.625,
+      "sha": "3d9f5cddf3a8f9e9e23506a17cad2ec68645f240dd16d04f690a36fd308b950e",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -3.75,
+            2.5,
+            4.86328125
+          ],
+          "facing": 232,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            4.6148218979972935,
+            4.951069628956434
+          ],
+          "pathDistance": 7.674561685127271,
+          "edgeDistance": 14.15317985471816,
+          "gateDistance": 35.55014064669787,
+          "propDistance": 9.013878188659973,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            0,
+            12.5,
+            4.015625
+          ],
+          "facing": 192,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            3.4347837839308815,
+            4.440464598621991
+          ],
+          "pathDistance": 13.334800031942434,
+          "edgeDistance": 8.73212459828649,
+          "gateDistance": 31.10064308016797,
+          "propDistance": 7.516648189186455,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            15,
+            -1.25,
+            4.62890625
+          ],
+          "facing": 125,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            4.026856463499864,
+            5.365890989374534
+          ],
+          "pathDistance": 5.019351239085971,
+          "edgeDistance": 13.482984290750153,
+          "gateDistance": 19.55920499406865,
+          "propDistance": 11.908505363814553,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            18.75,
+            16.25,
+            2.08984375
+          ],
+          "facing": 157,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            1.539610658410627,
+            2.7805449630886083
+          ],
+          "pathDistance": 4.600895917453822,
+          "edgeDistance": 6.294839156007086,
+          "gateDistance": 13.752272539475065,
+          "propDistance": 12.026013470805694,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPJAG.RUN",
+          "model": "JGJAGUAR",
+          "texture": "JGJAGUT",
+          "pos": [
+            8.75,
+            -7.5,
+            4.734375
+          ],
+          "facing": 99,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 3.4,
+          "footprintRange": [
+            4.287658285798843,
+            5.552709634516778
+          ],
+          "pathDistance": 7.331564514842253,
+          "edgeDistance": 8.580080912295552,
+          "gateDistance": 28.30746368009681,
+          "propDistance": 6.619101147436863,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -5,
+            -15,
+            3.23828125
+          ],
+          "facing": 51,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 10,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            2.8540466919004204,
+            3.553948682783779
+          ],
+          "pathDistance": 4.65308989292077,
+          "edgeDistance": 15.03329637837291,
+          "gateDistance": 29.210443337957063,
+          "propDistance": 9.572094859538323,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -11.25,
+            -3.75,
+            5.00390625
+          ],
+          "facing": 13,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 11,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            4.508766035420852,
+            5.614325972495586
+          ],
+          "pathDistance": 6.174544517614234,
+          "edgeDistance": 17.681204710086924,
+          "gateDistance": 40.34383472105744,
+          "propDistance": 13.975424859373684,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE08",
+      "title": "Jungle Sacred Canopy",
+      "walkCount": 2225,
+      "navArea": 3476.5625,
+      "sha": "19cb7317158b2659aa3b181ae980d1beb792e1bbe1ed712c6e8f870fc15775da",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -11.25,
+            -12.5,
+            0.7890625
+          ],
+          "facing": 34,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            0.46506361315512434,
+            1.06801627912118
+          ],
+          "pathDistance": 7.882407813680821,
+          "edgeDistance": 5.129571132170798,
+          "gateDistance": 31.572337575795686,
+          "propDistance": 6.562202374203344,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            5,
+            -16.25,
+            0.23828125
+          ],
+          "facing": 76,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            -0.2129689396072192,
+            0.34205004460139077
+          ],
+          "pathDistance": 8.79191640756707,
+          "edgeDistance": 10,
+          "gateDistance": 26.23094546523247,
+          "propDistance": 18.950593658247225,
+          "habitatNearWaterSamples": 4
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            -32.5,
+            -6.25,
+            1.69140625
+          ],
+          "facing": 8,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.22035784129917646,
+            1.2434658561696734
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 9.75,
+          "gateDistance": 13.088640112708426,
+          "propDistance": 15.25,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            10,
+            7.5,
+            1.6953125
+          ],
+          "facing": 154,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.3363482199063881,
+            0.6642766108239274
+          ],
+          "pathDistance": 7.5,
+          "edgeDistance": 9.861541461658009,
+          "gateDistance": 34.81738071710737,
+          "propDistance": 7.356969484781081,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            26.25,
+            -6.25,
+            0.328125
+          ],
+          "facing": 118,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.2213272124709343,
+            0.48213371898400237
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 9.75,
+          "gateDistance": 18.818209266558814,
+          "propDistance": 5.006246098625197,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            -8.75,
+            -6.25,
+            0.23046875
+          ],
+          "facing": 25,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 12,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.14954216034849202,
+            0.3261667133179524
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 11.581234821900468,
+          "gateDistance": 35.799790502180315,
+          "propDistance": 4.5,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            6.25,
+            -8.75,
+            0.37109375
+          ],
+          "facing": 89,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 13,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.3087197456203444,
+            0.4028513554426372
+          ],
+          "pathDistance": 8.185577344976238,
+          "edgeDistance": 11.363318177363514,
+          "gateDistance": 33.83230704518981,
+          "propDistance": 15.167811312117513,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -18.75,
+            5,
+            0.65625
+          ],
+          "facing": 245,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 14,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.2674519516893895,
+            1.0375786231854964
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 11,
+          "gateDistance": 25.74028943116219,
+          "propDistance": 11.349559462816165,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPJAG.RUN",
+          "model": "JGJAGUAR",
+          "texture": "JGJAGUT",
+          "pos": [
+            6.25,
+            17.5,
+            0.328125
+          ],
+          "facing": 178,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 15,
+          "questSeal": false,
+          "radius": 3.4,
+          "footprintRange": [
+            0.23730769825559817,
+            0.7664182087085547
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 8.75,
+          "gateDistance": 25.284629718467304,
+          "propDistance": 8.838834764831844,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE09",
+      "title": "Jungle Root Labyrinth",
+      "walkCount": 2532,
+      "navArea": 3956.25,
+      "sha": "fb52d844d0f5b43d248d329c33b454759ccc365f9bafe73794e651b46f5d485c",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -6.25,
+            -20,
+            0.74609375
+          ],
+          "facing": 52,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.2981659335558997,
+            1.69060739135194
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 10.176223105119034,
+          "gateDistance": 22.870559678328817,
+          "propDistance": 7.403546447480423,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -6.25,
+            6.25,
+            0.24609375
+          ],
+          "facing": 224,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.1531010151672308,
+            0.2568012537146161
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 7.079901129253147,
+          "gateDistance": 36.29221679644274,
+          "propDistance": 11.138334704972733,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPJAG.RUN",
+          "model": "JGJAGUAR",
+          "texture": "JGJAGUT",
+          "pos": [
+            6.25,
+            18.75,
+            0.50390625
+          ],
+          "facing": 179,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 3.4,
+          "footprintRange": [
+            0.19316494332289436,
+            0.8657063256726995
+          ],
+          "pathDistance": 5.75,
+          "edgeDistance": 7.079901129253147,
+          "gateDistance": 24.07540238500698,
+          "propDistance": 25.84206841566673,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPJAG.RUN",
+          "model": "JGJAGUAR",
+          "texture": "JGJAGUT",
+          "pos": [
+            -6.25,
+            18.75,
+            0.40234375
+          ],
+          "facing": 205,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 3.4,
+          "footprintRange": [
+            0.2907867810826532,
+            0.9176673191988625
+          ],
+          "pathDistance": 5.75,
+          "edgeDistance": 7.079901129253147,
+          "gateDistance": 24.07540238500698,
+          "propDistance": 15.380588415272026,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -5,
+            -7.5,
+            0.22265625
+          ],
+          "facing": 40,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.1738657185024456,
+            0.33141003949966286
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 6,
+          "gateDistance": 34.860436027106715,
+          "propDistance": 5.255949010407159,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            5,
+            -16.25,
+            0.29296875
+          ],
+          "facing": 76,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 16,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.2562102748423398,
+            0.8440307634060846
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 7.9726093595509875,
+          "gateDistance": 26.23094546523247,
+          "propDistance": 10.359174677550332,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            5,
+            -28.75,
+            0.2421875
+          ],
+          "facing": 71,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 17,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.20132440248994332,
+            0.9635036998547978
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 13.25,
+          "gateDistance": 14.162009038268547,
+          "propDistance": 6.103277807866851,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            5,
+            -3.75,
+            0.40234375
+          ],
+          "facing": 102,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 18,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.31276110083095565,
+            0.48059500775621194
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 6,
+          "gateDistance": 38.575413153976726,
+          "propDistance": 13.2688545097156,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            15,
+            8.75,
+            0.48046875
+          ],
+          "facing": 150,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 19,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.3591796145702529,
+            0.5570474644207232
+          ],
+          "pathDistance": 4.25,
+          "edgeDistance": 6.7400380628174945,
+          "gateDistance": 36.47687623687094,
+          "propDistance": 15.051993223490367,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            7.5,
+            6.25,
+            1.703125
+          ],
+          "facing": 156,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 20,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.3290664187586841,
+            0.5114098061762349
+          ],
+          "pathDistance": 6.75,
+          "edgeDistance": 6.309714732061981,
+          "gateDistance": 36.52824249810001,
+          "propDistance": 22.534695471649933,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE10",
+      "title": "Jungle Forgotten Court",
+      "walkCount": 1282,
+      "navArea": 2003.125,
+      "sha": "35e0b4175b0af3b2bd5a81e2e0a10ca85272831897003d198c9fd60f0adafe2f",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPGOLEM.RUN",
+          "model": "JGGOLEM",
+          "texture": "JGGOLEMT",
+          "pos": [
+            -7.5,
+            -11.25,
+            0.25390625
+          ],
+          "facing": 40,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": true,
+          "radius": 3.5,
+          "footprintRange": [
+            0.16959569570363076,
+            0.2526262756365962
+          ],
+          "pathDistance": 7.5,
+          "edgeDistance": 15.75,
+          "gateDistance": 17.44455502441951,
+          "propDistance": 6.25,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            7.5,
+            -17.5,
+            0.2265625
+          ],
+          "facing": 80,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.19266072557629127,
+            0.21694348016282994
+          ],
+          "pathDistance": 7.5,
+          "edgeDistance": 9.5,
+          "gateDistance": 12.103718436910206,
+          "propDistance": 7.905694150420949,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPPLANT.RUN",
+          "model": "JGPLANT",
+          "texture": "JGPLANTT",
+          "pos": [
+            -20,
+            8.75,
+            0.34375
+          ],
+          "facing": 239,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 1.95,
+          "footprintRange": [
+            0.20834439884153333,
+            0.42480610990719503
+          ],
+          "pathDistance": 8.75,
+          "edgeDistance": 9,
+          "gateDistance": 12.552390210633192,
+          "propDistance": 5.50567888638631,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            -12.5,
+            -20,
+            0.38671875
+          ],
+          "facing": 41,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.2288905729372036,
+            0.9378711542547256
+          ],
+          "pathDistance": 12.5,
+          "edgeDistance": 7,
+          "gateDistance": 14.326548781894404,
+          "propDistance": 12.747548783981962,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            -5,
+            6.25,
+            0.203125
+          ],
+          "facing": 219,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.1366515459595709,
+            0.21837646200569918
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 20.75,
+          "gateDistance": 21.343910138491495,
+          "propDistance": 5.5901699437494745,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE11",
+      "title": "Jungle River Fork",
+      "walkCount": 2100,
+      "navArea": 3281.25,
+      "sha": "4ae63a2d8aad8ad25520025edfe08c2d1045cfd81f4e9bc5db82cf9825ee2593",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -16.25,
+            -2.5,
+            0.1953125
+          ],
+          "facing": 6,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            0.13094719873128258,
+            0.24477785231921367
+          ],
+          "pathDistance": 5.5,
+          "edgeDistance": 20.683628791873055,
+          "gateDistance": 31.89141734072037,
+          "propDistance": 5.771698190307599,
+          "habitatNearWaterSamples": 3
+        },
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            -5,
+            23.75,
+            -0.171875
+          ],
+          "facing": 200,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            -0.7549448452757141,
+            0.2396168680728653
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 11.403946685248927,
+          "gateDistance": 11.404494727957044,
+          "propDistance": 4.5069390943299865,
+          "habitatNearWaterSamples": 5
+        },
+        {
+          "name": "CJPFROG.RUN",
+          "model": "JGFROG",
+          "texture": "JGFROGT",
+          "pos": [
+            8.75,
+            -15,
+            0.26171875
+          ],
+          "facing": 86,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 2.1,
+          "footprintRange": [
+            0.20619726525752552,
+            0.2666542542876842
+          ],
+          "pathDistance": 7,
+          "edgeDistance": 20.245959508121476,
+          "gateDistance": 40.26862922921514,
+          "propDistance": 23.717082451262847,
+          "habitatNearWaterSamples": 3
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            15,
+            0,
+            1.6875
+          ],
+          "facing": 128,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.17010617679871257,
+            0.42174919365243557
+          ],
+          "pathDistance": 7.6284870343331965,
+          "edgeDistance": 22.472205054244228,
+          "gateDistance": 33.54101966249684,
+          "propDistance": 7.603453162872774,
+          "habitatNearWaterSamples": 3
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            31.25,
+            0,
+            1.46875
+          ],
+          "facing": 128,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.11413911371574421,
+            0.3887550527419221
+          ],
+          "pathDistance": 7.316624144455158,
+          "edgeDistance": 9.291228286772588,
+          "gateDistance": 17.792203348658084,
+          "propDistance": 6.519202405202649,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -23.75,
+            -12.5,
+            0.88671875
+          ],
+          "facing": 20,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 11,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.5446517514642741,
+            1.635435292166736
+          ],
+          "pathDistance": 4.646837342578715,
+          "edgeDistance": 15.081731724346431,
+          "gateDistance": 25.240097067959148,
+          "propDistance": 7.504165509901817,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -21.25,
+            1.25,
+            0.5546875
+          ],
+          "facing": 254,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 12,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.3311026130207121,
+            0.8137264627057533
+          ],
+          "pathDistance": 9.25,
+          "edgeDistance": 14.512925273699992,
+          "gateDistance": 27.58849397846863,
+          "propDistance": 5.303300858899107,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            18.75,
+            -13.75,
+            0.4765625
+          ],
+          "facing": 102,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 13,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            0.28577887273541963,
+            0.8933501287435547
+          ],
+          "pathDistance": 5.75,
+          "edgeDistance": 13.157697366940766,
+          "gateDistance": 30.259296092275516,
+          "propDistance": 21.25,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    },
+    {
+      "stem": "JUNGLE12",
+      "title": "Jungle Ravine Crossing",
+      "walkCount": 1850,
+      "navArea": 2890.625,
+      "sha": "a81fb805433d387dab98cce962cc0f0e7a1503e195c5d456a8db187b6b7b8603",
+      "originalMobs": 5,
+      "points": [
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            0,
+            -26.25,
+            0.28515625
+          ],
+          "facing": 64,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 0,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            0.1717327870674843,
+            0.33009348384342974
+          ],
+          "pathDistance": 6.25,
+          "edgeDistance": 13.75,
+          "gateDistance": 18.58258593414813,
+          "propDistance": 7.163274390947202,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPCENT.RUN",
+          "model": "JGCENTI",
+          "texture": "JGCENTT",
+          "pos": [
+            8.75,
+            -12.5,
+            0.26953125
+          ],
+          "facing": 89,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 1,
+          "questSeal": false,
+          "radius": 4.4,
+          "footprintRange": [
+            -0.941759316673979,
+            0.35982122793524673
+          ],
+          "pathDistance": 6.56658408346371,
+          "edgeDistance": 19.961038543445206,
+          "gateDistance": 33.489737233964675,
+          "propDistance": 7.110731326663947,
+          "habitatNearWaterSamples": 4
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -15,
+            18.75,
+            1.0625
+          ],
+          "facing": 219,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 2,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.5340398172499607,
+            1.690965961230398
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 11.010125150942475,
+          "gateDistance": 23.325147373596593,
+          "propDistance": 22.68947994115334,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPMONK.RUN",
+          "model": "JGMONKEY",
+          "texture": "JGMONKT",
+          "pos": [
+            -3.75,
+            30,
+            0.28515625
+          ],
+          "facing": 197,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 3,
+          "questSeal": false,
+          "radius": 2.3,
+          "footprintRange": [
+            0.21204927964023765,
+            0.28979638331583396
+          ],
+          "pathDistance": 5.273755777432246,
+          "edgeDistance": 11.275504982233327,
+          "gateDistance": 11.792476415070755,
+          "propDistance": 11.002840542332692,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPTATU.RUN",
+          "model": "JGTATU",
+          "texture": "JGTATUT",
+          "pos": [
+            0,
+            -15,
+            0.30859375
+          ],
+          "facing": 64,
+          "detail": 240,
+          "probability": 1,
+          "recordIndex": 4,
+          "questSeal": false,
+          "radius": 2.9,
+          "footprintRange": [
+            -0.3739419930640774,
+            0.2902192194862637
+          ],
+          "pathDistance": 5,
+          "edgeDistance": 23.116943214530224,
+          "gateDistance": 27.95084971874737,
+          "propDistance": 16.01951934360079,
+          "habitatNearWaterSamples": 3
+        },
+        {
+          "name": "CJPJAG.RUN",
+          "model": "JGJAGUAR",
+          "texture": "JGJAGUT",
+          "pos": [
+            10,
+            -25,
+            0.54296875
+          ],
+          "facing": 80,
+          "detail": 176,
+          "probability": 0.7333333333333333,
+          "recordIndex": 10,
+          "questSeal": false,
+          "radius": 3.4,
+          "footprintRange": [
+            0.17682009876383342,
+            1.353141101935554
+          ],
+          "pathDistance": 5.922801330182954,
+          "edgeDistance": 9.139256619697996,
+          "gateDistance": 27.04163456597992,
+          "propDistance": 14.90385856078888,
+          "habitatNearWaterSamples": 0
+        },
+        {
+          "name": "CJPDRAG.RUN",
+          "model": "JGDRAGON",
+          "texture": "JGDRAGT",
+          "pos": [
+            -3.75,
+            21.25,
+            1.640625
+          ],
+          "facing": 199,
+          "detail": 144,
+          "probability": 0.6,
+          "recordIndex": 11,
+          "questSeal": false,
+          "radius": 4,
+          "footprintRange": [
+            0.297691017657725,
+            0.3881744991202809
+          ],
+          "pathDistance": 6.103335337927207,
+          "edgeDistance": 18.791620472966137,
+          "gateDistance": 20.20210385083692,
+          "propDistance": 11.297123527695003,
+          "habitatNearWaterSamples": 0
+        }
+      ]
+    }
+  ]
+}

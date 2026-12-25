@@ -1,0 +1,60 @@
+name: Forest common native visual spawn placement
+on:
+  push:
+    branches: ['preview/jungle-native-common-spawns']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin 1e13320c6b0ee7cab090fe9654782c9bb1ba3afc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Exact approved model hashes and reproducible object-only placement
+        run: |
+          test "$(git hash-object datadir/JGFROG.DDD)" = "e435b1e69522918f8dd2ca6aaae0706a95e34512"
+          test "$(git hash-object datadir/JGFROGT.JPG)" = "53dae25b26189a5d23534613c532266c90aeeb43"
+          test "$(git hash-object datadir/JGCENTI.DDD)" = "52aa6bddb1effdf8fd09b21ae0101f6c24c58546"
+          test "$(git hash-object datadir/JGCENTT.JPG)" = "314fb03d853b645e3507bf0d033a33656be84ed9"
+          test "$(git hash-object datadir/JGJAGUAR.DDD)" = "31fed72a0e938bb0ad63960064e41a4a28375222"
+          test "$(git hash-object datadir/JGJAGUT.JPG)" = "6f112e18456e360ee123158092f578d797b8f812"
+          test "$(git hash-object datadir/JGPLANT.DDD)" = "ad4bb811b24c55c63122ae12d9344d967ebc1068"
+          test "$(git hash-object datadir/JGPLANTT.JPG)" = "88f90fc7388e92a78f49db926061710ce255b705"
+          test "$(git hash-object datadir/JGGOLEM.DDD)" = "2c00cc5b12f83bd098e47d7235b579b953ebb51a"
+          test "$(git hash-object datadir/JGGOLEMT.JPG)" = "61ad360ea59e46396dc271062233f0b5563a916a"
+          test "$(git hash-object datadir/JGMONKEY.DDD)" = "6be6c2bd4ea5a5d3110042182f0548132fe39d98"
+          test "$(git hash-object datadir/JGMONKT.JPG)" = "da73f1d17ab53caa64d05fd7a150c3ae73315da2"
+          test "$(git hash-object datadir/JGDRAGON.DDD)" = "aa417531b08a92d0fea019dae4c534ed96cb82f5"
+          test "$(git hash-object datadir/JGDRAGT.JPG)" = "7f6034a67f0f2c2899aaac36dc802548b6882573"
+          test "$(git hash-object datadir/JGTATU.DDD)" = "9516f845359d4d2a3a5a0559020d5080e57e3b32"
+          test "$(git hash-object datadir/JGTATUT.JPG)" = "258c68f906b7ac5fde14a648863a51db4938bf40"
+          for index in $(seq -w 0 12); do
+            stem=JUNGLE$index
+            git show 1e13320c6b0ee7cab090fe9654782c9bb1ba3afc:datadir/$stem.SRF > /tmp/$stem-base.SRF
+            node qa/jungle/jungle-mob-placement.mjs /tmp/$stem-base.SRF /tmp/$stem-new.SRF "$stem" qa/jungle/jungle-mob-placement.json
+            cmp /tmp/$stem-new.SRF datadir/$stem.SRF
+          done
+      - name: Metadata identical after object-only edit
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/town/jungle-tree-occlusion-metadata.py --data datadir --out mob-tree-metadata
+          for f in mob-tree-metadata/JNGOCC*.DAT; do cmp "$f" "datadir/$(basename "$f")"; done
+      - name: Build actual native scripts and renderer only
+        run: python tools/asset-pipeline/native/build.py ../forest-mob-build --renderer-only
+      - name: All thirteen native SRF populations and screenshots
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jungle-mob-placement.py ../forest-mob-build/source-tree forest-mob-results
+      - name: Verify current room tree ownership hashes
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../forest-mob-build/source-tree/datafile.sdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-common-spawns
+          path: forest-mob-results
+          retention-days: 30
