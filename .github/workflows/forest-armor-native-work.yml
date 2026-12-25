@@ -1,0 +1,50 @@
+name: Native Forest armour and shield focused diagnostic
+on:
+  push:
+    branches: ['preview/forest-armor-native-work']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Stage isolated native UI fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text()
+          anchor='static void sf_preview(void) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,Path('qa/forest-gear/native-armor-fixture.h').read_text()+'\n'+anchor,1)
+          anchor='        } else if(sscanf(line,"campaignroute %d %1023s",&a,word[0])==2) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'        } else if(sscanf(line,"forestarmor %1023s",word[0])==1) {\n            sf_forest_armor_test(word[0]);\n'+anchor,1)
+          p.write_text(s)
+          PY
+      - name: Compile canonical source and item scripts
+        run: python tools/asset-pipeline/native/build.py ../forest-armor-built --renderer-only
+      - name: Execute native gear UI and shield action
+        run: |
+          mkdir -p forest-armor-results
+          PYTHONPATH=tools/asset-pipeline python - <<'PY'
+          from pathlib import Path
+          from sfpipe import native
+          root=Path('../forest-armor-built/source-tree').resolve()
+          out=Path('forest-armor-results/gear').resolve()
+          native.run(root/'sfpreview',root/'datafile.sdf',['room ELFTWN0 WALLSET0 0 0 17 36 11 3 all',f'forestarmor {out}'],(1024,768),timeout=180)
+          print(out.with_suffix('.txt').read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-armour
+          path: forest-armor-results
+          retention-days: 30
