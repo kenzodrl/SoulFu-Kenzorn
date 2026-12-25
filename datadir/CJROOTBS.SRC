@@ -1,0 +1,59 @@
+// Exact approved Root Guardian visual. This prototype only awakens; it
+// has no combat, collision damage, defeat, reward or campaign insertion.
+int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JROOTBOS.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JROOTCOL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:JROOTCOL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2,"FILE:JROOTCOL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3,"FILE:JROOTCOL.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,"Guardian of the Roots",256)
+
+int Event()
+  int self
+  self = FindSelf()
+  self.hits = self.hitsmax
+  return TRUE
+
+int AIScript()
+  int self
+  self = FindSelf()
+  self.aitimer = 65535
+  return TRUE
+
+int Refresh()
+  int self
+  self = FindSelf()
+  self.timer = 12
+  if(!SystemGet(SYS_FORESTCORE,3,0))
+    // A directly spawned or out-of-order actor cannot remain in the world.
+    GoPoof(POOF_SELF)
+  return TRUE
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.team = TEAM_NEUTRAL
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.height = 10
+  self.boxsize = 0.1
+  self.hitsmax = 1
+  self.hits = 1
+  self.intimer = 65535
+  self.nctimer = 65535
+  self.aitimer = 65535
+  self.timer = 12
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  if(!SystemGet(SYS_FORESTCORE,3,0))
+    self.action = ACTION_EXTRA
+  ModelSetup()
+  self.frame = SystemGet(SYS_MODELACTIONSTART,NULL,self.action)
+  return TRUE

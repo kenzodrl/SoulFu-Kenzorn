@@ -1,22 +1,63 @@
-// Forest visual alias. All chest logic (key, loot, mimic, special) is the original.
+// Forest visual alias. Ordinary forest chests retain original CCHEST logic.
+// Only the exact guardian sanctuary reward chests are sealed in this
+// awakening-only prototype; their native map records remain alive.
+int Locked()
+  return SystemGet(SYS_FORESTCORE,5,0) && !SystemGet(SYS_FORESTCORE,6,0)
+
+int Hold()
+  int self
+  self = FindSelf()
+  self.team = TEAM_NEUTRAL
+  self.hits = self.hitsmax
+  self.intimer = 65535
+  self.aitimer = 65535
+  self.timer = 12
+  self.sflags = self.sflags & (255-SCRIPT_BUMP_DAMAGE)
+  self.mflags = self.mflags & (255-MORE_FLAG_PUSHABLE)
+  self.vx = 0.0
+  self.vy = 0.0
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  if((self.eqcol01>>6) == 1)
+    ModelAssign(self+MODEL_HEAD_FILE,NULL)
+  return TRUE
 
 int Spawn()
-  return CCHEST.Spawn()
+  CCHEST.Spawn()
+  if(Locked())
+    return Hold()
+  return TRUE
 
 int ModelSetup()
-  return CCHEST.ModelSetup()
+  CCHEST.ModelSetup()
+  if(Locked())
+    return Hold()
+  return TRUE
 
 int Event()
+  if(Locked())
+    return Hold()
   return CCHEST.Event()
 
 int AIScript()
+  if(Locked())
+    return Hold()
   return CCHEST.AIScript()
 
 int Refresh()
+  if(Locked())
+    return Hold()
   return CCHEST.Refresh()
 
 int GetName()
+  if(Locked())
+    StringClear(NAME_STRING)
+    StringAppend(NAME_STRING,"Sealed Guardian Reward",256)
+    return TRUE
   return CCHEST.GetName()
 
 int ButtonEvent()
+  if(Locked())
+    ButtonHandled()
+    return TRUE
   return CCHEST.ButtonEvent()

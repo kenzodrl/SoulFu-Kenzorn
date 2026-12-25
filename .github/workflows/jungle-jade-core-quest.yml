@@ -1,0 +1,46 @@
+name: Native forest jade core quest and KZS3 persistence prototype
+on:
+  push:
+    branches: ['preview/jungle-jade-core-quest']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-quest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: KZS1 and KZS2 legacy fixtures; explicit KZS3 campaign state
+        run: |
+          set -euo pipefail
+          mkdir -p core-results
+          cc -std=c11 -O2 -I source qa/jungle/test-forest-quest-store.c -o /tmp/forest-quest-save-test
+          tmp=$(mktemp -d)
+          (cd "$tmp" && /tmp/forest-quest-save-test) | tee core-results/kzs3-store-regression.txt
+      - name: Reproduce the original native jade core mesh
+        run: |
+          node qa/jungle/jade-core-asset.mjs /tmp/JCORE.DDD
+          cmp /tmp/JCORE.DDD datadir/JCORE.DDD
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Compile native game and script archive, private renderer only
+        run: python tools/asset-pipeline/native/build.py ../core-build --renderer-only
+      - name: Actual native guardian, room transitions, pickup/deposit 1-2-4 heroes and save/load
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jade-core-quest.py ../core-build/source-tree core-results
+      - name: Archive proof only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-jade-core-quest-native
+          path: |
+            core-results/*.png
+            core-results/*.gif
+            core-results/*.txt
+          retention-days: 30

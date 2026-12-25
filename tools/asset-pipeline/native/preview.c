@@ -706,6 +706,287 @@ static void sf_prop_shadow_stage(const char *path) {
     }
     fclose(f);sf_prop_shadow_switch(1);
 }
+
+
+// Native forest quest evidence: four real SRFs in a PRIVATE disconnected
+// staging map. CDOOR.ChangeRoom's respawn path executes normal native
+// MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
+static const char *sf_core_rooms[4]={"JUNGLE01","JUNGLE03","JUNGLE10","JUNGBOS1"};
+static int sf_core_players;
+static unsigned char *sf_core_find(const char *name,int id){
+    for(int i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&!strncmp((const char*)main_character_script_name[i],name,8) &&
+       (id<0||(main_character_data[i][240]>>6)==id))return main_character_data[i];
+    return NULL;
+}
+static void sf_core_call(const char *name,const char *function,unsigned char *actor,int argc,intptr_t *arg){
+    unsigned char *run=sf_find((char*)name,SDF_FILE_IS_RUN);
+    int entry=src_find_function_entry(run,(char*)function);
+    if(!entry)sf_fail("missing native quest function",function);
+    unsigned char *old=current_object_data;unsigned short item=current_object_item;
+    current_object_data=actor?actor:sf_object;
+    run_script(run+sdf_read_unsigned_short(run+entry),run,argc,arg,0,NULL);
+    current_object_data=old;current_object_item=item;
+}
+static void sf_core_pose(unsigned char *a,float x,float y){
+    sf_hazard_origin_x=sf_hazard_origin_y=0;
+    sf_hazard_pose(a,x,y);
+    float *p=(float*)a;p[3]=p[0];p[4]=p[1];
+    kz_tame_put16(a+176,0);kz_tame_put16(a+166,0);kz_tame_put16(a+170,0);
+}
+static unsigned char *sf_core_hero(int n){
+    int i=local_player_character[n];
+    if(i<0||i>=MAX_CHARACTER||!main_character_on[i]||!kz_forest_is_actor(i,"CPLAYER"))sf_fail("local hero not restored","jade core");
+    return main_character_data[i];
+}
+static void sf_core_clear(void){
+    for(int i=0;i<MAX_LOCAL_PLAYER;i++){local_player_character[i]=65535;player_device_type[i]=0;}
+    for(int i=0;i<MAX_CHARACTER;i++){main_character_on[i]=FALSE;main_character_reserve_on[i]=FALSE;}
+    for(int i=0;i<MAX_PARTICLE;i++)main_particle_on[i]=FALSE;
+    main_unused_character_count=MAX_CHARACTER;main_unused_particle_count=MAX_PARTICLE;
+}
+static void sf_core_room(int id){
+    if(id<0||id>3)sf_fail("invalid fixture room","jade core");
+    unsigned char *door=sf_core_find("CDOOR",-1);
+    // The staging rooms deliberately have no campaign graph. Use the same
+    // native ChangeRoom(respawn=TRUE) path as a genuine room transition,
+    // avoiding a fabricated door connection.
+    if(!door){
+        global_spawn_team=TEAM_NEUTRAL;global_spawn_subtype=0;
+        door=obj_spawn(CHARACTER,0,0,room_heightmap_height(roombuffer,0,0),sf_find("CDOOR",SDF_FILE_IS_RUN),MAX_CHARACTER);
+    }
+    if(!door)sf_fail("missing temporary native transition door","jade core");
+    unsigned idx=sf_hazard_index(door);intptr_t args[2]={id,TRUE};
+    sf_core_call("CDOOR","CHANGEROOM",door,2,args);
+    if(main_character_on[idx]&&!strncmp((const char*)main_character_script_name[idx],"CDOOR",8))obj_destroy(main_character_data[idx]);
+    if(map_current_room!=id || kz_forest_current_kind()!=id)sf_fail("real native room transition failed","jade core");
+    sf_turn=(*((unsigned short*)(map_room_data[id]+8)))*(2.0f*PI/65536.0f);
+    character_bone_frame_all();
+    for(int n=0;n<sf_core_players;n++){
+        unsigned char *h=sf_core_hero(n);sf_core_pose(h,(n-1)*1.3f,0);
+    }
+    character_bone_frame_all();
+}
+static void sf_core_init(int players){
+    if(players!=1&&players!=2&&players!=4)sf_fail("invalid party size","jade core");
+    sf_core_clear();map_clear();map_current_room=0;sf_core_players=players;
+    for(int i=0;i<4;i++){
+        // Test second co-op party with the arena actually rotated.
+        unsigned short turn=(players==2&&i==3)?16384:0;
+        if(!map_add_room(sf_find((char*)sf_core_rooms[i],SDF_FILE_IS_SRF),i*1300.f,0,turn,17,0,3,
+             MAP_ROOM_FLAG_OUTSIDE|(i==3?MAP_ROOM_FLAG_BOSS:0),3,1,65535,FALSE))sf_fail("private quest room refused",sf_core_rooms[i]);
+    }
+    intptr_t first[1]={0};sf_core_call("MAPGEN","SETCURRENTROOM",NULL,1,first);sf_turn=0;
+    for(int n=0;n<players;n++){
+        global_spawn_class=0;global_spawn_team=TEAM_GOOD;global_spawn_subtype=0;
+        unsigned char *h=obj_spawn(CHARACTER,0,0,room_heightmap_height(roombuffer,0,0),sf_find("CPLAYER",SDF_FILE_IS_RUN),MAX_CHARACTER);
+        if(!h)sf_fail("native hero spawn refused","jade core");
+        unsigned i=sf_hazard_index(h);h[204]=0;h[78]=TEAM_GOOD;h[80]=h[82]=50;h[81]=0;
+        h[97+DAMAGE_BASH]=0;h[85]=15;
+        fast_run_script(main_character_script_start[i],FAST_FUNCTION_MODELSETUP,h);
+        main_character_reserve_on[i]=TRUE;local_player_character[n]=i;player_device_type[n]=PLAYER_DEVICE_KEYBOARD;
+        sf_core_pose(h,(n-1)*1.4f,0);
+    }
+    global_room_changed=TRUE;pause_active=FALSE;play_game_active=TRUE;
+    character_bone_frame_all();
+    if(num_map_room!=4||kz_forest_quest.stage[0]||kz_forest_quest.stage[1]||kz_forest_quest.stage[2]||kz_forest_quest.awakened)
+        sf_fail("new campaign did not reset forest quest","jade core");
+}
+static void sf_core_safe_heroes(float x,float y){
+    for(int n=0;n<sf_core_players;n++)sf_core_pose(sf_core_hero(n),x+(n-1)*1.2f,y);
+}
+static void sf_core_kill(int id){
+    if(kz_forest_current_kind()!=id||kz_forest_quest.stage[id]!=0)sf_fail("guardian must be alive in its room","jade core");
+    unsigned char *g=sf_core_find("CJPGOLEM",id);
+    if(!g||g[78]!=TEAM_MONSTER||g[82]!=20)sf_fail("mandatory hostile guardian missing","jade core");
+    float *p=(float*)g;float x=p[0],y=p[1];
+    // Keep the party away for an observable physical drop before pickup.
+    sf_core_safe_heroes(x+8,y+3);
+    unsigned gi=sf_hazard_index(g);global_attacker=local_player_character[0];
+    damage_character(gi,DAMAGE_BASH,80,0,TEAM_GOOD);
+    if(kz_forest_quest.stage[id]!=1||kz_forest_actor_count("CJCORE",id)!=1)sf_fail("actual native defeat did not create one core","jade core");
+    // Repeated death notifications must never produce another core.
+    if(main_character_on[gi]){g[67]=EVENT_DAMAGED;fast_run_script(main_character_script_start[gi],FAST_FUNCTION_EVENT,g);}
+    if(kz_forest_actor_count("CJCORE",id)!=1)sf_fail("duplicate core from death callback","jade core");
+    sf_tick(3);
+    character_bone_frame_all();
+}
+static void sf_core_pickup(int id){
+    unsigned char *c=sf_core_find("CJCORE",id);
+    if(!c||kz_forest_quest.stage[id]!=1)sf_fail("physical core absent","jade core");
+    float *p=(float*)c;float x=p[0],y=p[1];
+    unsigned char items[4][25],high[4][25];
+    for(int n=0;n<sf_core_players;n++){
+        unsigned char *h=sf_core_hero(n);
+        memcpy(items[n],h+224,25);memcpy(high[n],h+KZ_ITEM_HIGH,25);
+        sf_core_pose(h,x+(n%2?.35f:-.35f),y+(n/2?.35f:-.35f));
+    }
+    sf_tick(4);
+    if(kz_forest_quest.stage[id]!=2||kz_forest_actor_count("CJCORE",id))sf_fail("shared pickup not unique","jade core");
+    for(int n=0;n<sf_core_players;n++){
+        unsigned char *h=sf_core_hero(n);
+        if(memcmp(items[n],h+224,25)||memcmp(high[n],h+KZ_ITEM_HIGH,25))sf_fail("quest touched equipment or bag slots","jade core");
+    }
+}
+static void sf_core_approach(int id){
+    unsigned char *a=sf_core_find("CJALTAR",id);
+    if(!a)sf_fail("authored altar absent","jade core");
+    float *p=(float*)a;
+    float rot=sf_turn,cx=sinf(rot),cy=-cosf(rot);
+    float dx=cx-p[0],dy=cy-p[1],d=sqrtf(dx*dx+dy*dy);
+    float x=p[0]+dx*3.5f/d,y=p[1]+dy*3.5f/d;
+    for(int n=0;n<sf_core_players;n++)sf_core_pose(sf_core_hero(n),x+(n%2?.22f:-.22f),y+(n/2?.22f:-.22f));
+    sf_tick(9);
+}
+static void sf_core_deposit(int id){
+    if(kz_forest_quest.stage[id]!=2)sf_fail("deposit requires the matching carried core","jade core");
+    sf_core_approach(id);
+    unsigned char *a=sf_core_find("CJALTAR",id);
+    if(kz_forest_quest.stage[id]!=3||!a||a[79]!=255)sf_fail("altar failed to activate","jade core");
+    int all=kz_forest_complete(&kz_forest_quest);
+    if(kz_forest_quest.awakened!=all||kz_forest_actor_count("CJROOTBS",-1)!=all)sf_fail("early or missing guardian awakening","jade core");
+}
+static void sf_core_chest_lock(void){
+    unsigned char *c=sf_core_find("CELCHEST",-1),*h=sf_core_hero(0);
+    if(!c||kz_forest_actor_count("CELCHEST",-1)!=6)sf_fail("authored sealed rewards absent","jade core");
+    unsigned char inv[25],high[25];memcpy(inv,h+224,25);memcpy(high,h+KZ_ITEM_HIGH,25);
+    unsigned hp=c[82];intptr_t args[3]={(intptr_t)c,(intptr_t)h,FALSE};
+    // The native shared unlock path is also sealed, even without a key.
+    sf_core_call("CCHEST","UNLOCKEFFECT",c,3,args);
+    if(c[82]!=hp||memcmp(inv,h+224,25)||memcmp(high,h+KZ_ITEM_HIGH,25)||c[65]!=ACTION_STAND)
+        sf_fail("premature chest reward bypass","jade core");
+}
+static void sf_core_save_restore(int slot){
+    KzForestQuest before=kz_forest_quest;
+    unsigned short room=map_current_room;
+    if(!kz_save_game(slot))sf_fail("native KZS3 save failed in isolated HOME","jade core");
+    const char *file=kz_path(slot);
+    if(kz_version(file)!=3)sf_fail("wrong native on-disk format","jade core");
+    memset(&kz_forest_quest,0,sizeof kz_forest_quest); // simulate empty process memory
+    if(!kz_load_game(slot)||memcmp(&before,&kz_forest_quest,sizeof before)||map_current_room!=room)
+        sf_fail("native KZS3 quest not restored","jade core");
+    for(int n=0;n<sf_core_players;n++)sf_core_hero(n);
+    character_bone_frame_all();
+}
+static void sf_core_combat(FILE *f){
+    // The exact real spawned actor, positioned on a broad native terrain
+    // patch for repeatable approach and contact. This is fixture only.
+    sf_core_init(1);
+    unsigned char *g=sf_core_find("CJPGOLEM",0),*h=sf_core_hero(0);
+    int found=0;float x0=0,y0=0;
+    for(int r=0;r<30&&!found;r+=3)for(int y=-r;y<=r&&!found;y+=3)for(int x=-r;x<=r&&!found;x+=3){
+        if(abs(x)!=r&&abs(y)!=r)continue;
+        float z=room_heightmap_height(roombuffer,x,y);
+        if(z<room_water_level+.12f||z>20)continue;
+        int ok=1;for(int dx=-3;dx<=10&&ok;dx++)for(int dy=-4;dy<=4;dy++)if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-z)>.4f){ok=0;break;}
+        if(ok){found=1;x0=x;y0=y;}
+    }
+    if(!found)sf_fail("no flat native guardian combat fixture","jade core");
+    sf_core_pose(g,x0,y0);sf_guardian_facing(g,0);sf_core_pose(h,x0+7.0f,y0);
+    sf_guardian_facing(h,32768);kz_tame_put16(g+176,1);
+    int first=-1,act=-1,shots=0,previous=0,peak=0;
+    for(int t=0;t<100;t++){
+        sf_tick(1);int live=sf_hazard_particles("PATTACK");
+        if(g[65]==ACTION_BASH_RIGHT&&act<0)act=t;
+        if(live&&!previous){shots++;if(first<0)first=t;}
+        if(live>peak)peak=live;previous=live;
+        if(first>=0 && !live && h[82]<50)break;
+    }
+    float move=((float*)g)[0]-x0;
+    fprintf(f,"combat x %.2f y %.2f movement %.3f attack=%d firstParticle=%d HP=%u shots=%d peak=%d\n",x0,y0,move,act,first,h[82],shots,peak);fflush(f);
+    if(move<.5f||act<0||first-act<15||first-act>21||shots!=1||peak!=1||h[82]>=50)
+        sf_fail("native guardian approach/contact damage not proven","jade core");
+    fprintf(f,"PASS real heavy walk, native frame17 punch, one physical collision damage\n");
+    // Freeze-position evasion: leave the actual fist's collision volume
+    // before its sole frame event. No forced mock damage.
+    sf_core_init(1);g=sf_core_find("CJPGOLEM",0);h=sf_core_hero(0);
+    sf_core_pose(g,x0,y0);sf_guardian_facing(g,0);sf_core_pose(h,x0+4.6f,y0);kz_tame_put16(g+176,1);
+    sf_tick(7);
+    if(g[65]!=ACTION_BASH_RIGHT)sf_fail("guardian dodge fixture did not start punch","jade core");
+    sf_core_pose(h,x0+4.6f,y0+5.f);sf_tick(25);
+    if(h[82]!=50)sf_fail("native guardian fist hit outside its reach","jade core");
+    fprintf(f,"PASS hero moved out of strike volume before contact, no damage\n");
+}
+static void sf_core_test(const char *path){
+    FILE *f=fopen(path,"w");if(!f)sf_fail("cannot write",path);
+    sf_core_combat(f);
+    const int sizes[3]={1,2,4};
+    for(int p=0;p<3;p++){
+        sf_core_init(sizes[p]);sf_core_room(3);
+        if(kz_forest_actor_count("CJALTAR",-1)!=3||kz_forest_actor_count("CJROOTBS",-1))sf_fail("arena began awake","jade core");
+        sf_core_approach(1);sf_core_chest_lock();
+        if(kz_forest_quest.stage[1])sf_fail("altar accepted nonexistent core","jade core");
+        // Invalid input at actual gateway: player is not quest actor, out
+        // of range and cannot skip a stage or awaken out of order.
+        unsigned char *old=current_object_data;current_object_data=sf_core_hero(0);
+        if(kz_forest_write(0,3,local_player_character[0])||kz_forest_write(-1,1,0)||kz_forest_write(3,4,0))
+            sf_fail("invalid quest request accepted","jade core");
+        current_object_data=old;
+        const int collect_order[3]={1,0,2};
+        for(int k=0;k<3;k++){
+            int id=collect_order[(k+p)%3];
+            sf_core_room(id);sf_core_kill(id);
+            if(k==0){
+                sf_core_save_restore(1);
+                if(kz_forest_actor_count("CJCORE",id)!=1)sf_fail("dropped physical core lost on save load","jade core");
+                sf_core_room(3);sf_core_room(id);
+                if(kz_forest_actor_count("CJCORE",id)!=1||kz_forest_actor_count("CJPGOLEM",id))
+                    sf_fail("uncollected core not restored on actual room reentry","jade core");
+            }
+            sf_core_pickup(id);
+            sf_core_room(3);
+            if(k==0){int wrong=(id+1)%3;sf_core_approach(wrong);if(kz_forest_quest.stage[id]!=2||kz_forest_quest.stage[wrong]!=0||kz_forest_quest.awakened)sf_fail("wrong altar consumed a core","jade core");}
+            sf_core_room(id);
+            if(kz_forest_actor_count("CJCORE",id)||kz_forest_actor_count("CJPGOLEM",id)||kz_forest_quest.stage[id]!=2)
+                sf_fail("collected core or dead guardian duplicated on revisit","jade core");
+        }
+        sf_core_save_restore(2);
+        sf_core_room(3);sf_core_chest_lock();
+        const int order[3]={2,0,1};
+        for(int k=0;k<3;k++){
+            int id=order[(k+p)%3];
+            sf_core_deposit(id);sf_core_approach(id); // same altar on simultaneous return
+            if(k==0){sf_core_save_restore(3);if(sf_core_find("CJALTAR",id)[79]!=255)sf_fail("placed altar visual lost on load","jade core");}
+        }
+        if(!kz_forest_quest.awakened||!kz_forest_complete(&kz_forest_quest)||kz_forest_actor_count("CJROOTBS",-1)!=1)
+            sf_fail("third offering did not awaken exactly one boss","jade core");
+        unsigned char *boss=sf_core_find("CJROOTBS",-1);
+        if(boss[65]!=ACTION_EXTRA||model_slot_get_ptr(boss+MODEL_BASE_FILE)!=sf_find("JROOTBOS",SDF_FILE_IS_RDY))sf_fail("wrong native awakening animation/model","jade core");
+        unsigned hp[4];for(int n=0;n<sf_core_players;n++)hp[n]=sf_core_hero(n)[82];
+        sf_core_save_restore(4);
+        if(kz_forest_actor_count("CJROOTBS",-1)!=1)sf_fail("save load duplicated awakened boss","jade core");
+        sf_tick(110);
+        for(int n=0;n<sf_core_players;n++)if(sf_core_hero(n)[82]!=hp[n])sf_fail("awakening damaged hero","jade core");
+        sf_core_room(0);sf_core_room(3);
+        boss=sf_core_find("CJROOTBS",-1);
+        if(!boss||kz_forest_actor_count("CJROOTBS",-1)!=1||boss[65]==ACTION_EXTRA)sf_fail("reentry replayed or duplicated awakening","jade core");
+        for(int id=0;id<3;id++)if(kz_forest_quest.stage[id]!=3||sf_core_find("CJALTAR",id)[79]!=255)sf_fail("placed altar lost on revisit","jade core");
+        sf_core_chest_lock();
+        fprintf(f,"PASS %d local heroes, three distinct real deaths/drops/pickups, different order, native room transitions, save/load dropped/carried/placed/awakened, no duplicates, exactly one non-damaging awakening and six sealed chests\n",sizes[p]);fflush(f);
+    }
+    sf_core_init(1);if(kz_forest_quest.awakened||kz_forest_quest.stage[0]||kz_forest_quest.stage[1]||kz_forest_quest.stage[2])sf_fail("fresh campaign quest dirty","jade core");
+    fprintf(f,"PASS new campaign resets quest independently of previous slot\n");
+    fclose(f);
+}
+static void sf_core_state(const char *p){
+    FILE *f=fopen(p,"w");if(!f)sf_fail("cannot write",p);
+    fprintf(f,"room=%d stages=%u,%u,%u awakened=%u golems=%d cores=%d altars=%d boss=%d\n",kz_forest_current_kind(),kz_forest_quest.stage[0],kz_forest_quest.stage[1],kz_forest_quest.stage[2],kz_forest_quest.awakened,kz_forest_actor_count("CJPGOLEM",-1),kz_forest_actor_count("CJCORE",-1),kz_forest_actor_count("CJALTAR",-1),kz_forest_actor_count("CJROOTBS",-1));fclose(f);
+}
+static void sf_core_view(int kind,int id,const char *stem){
+    if(kind==2){
+        sf_eye[0]=0;sf_eye[1]=-26;sf_eye[2]=17;sf_eye_target[0]=0;sf_eye_target[1]=-1;sf_eye_target[2]=5;
+    }else if(kind==3){
+        sf_eye[0]=0;sf_eye[1]=-80;sf_eye[2]=77;sf_eye_target[0]=0;sf_eye_target[1]=0;sf_eye_target[2]=2;
+    }else{
+        unsigned char *a=kind==1?sf_core_find("CJALTAR",id):sf_core_find("CJCORE",id);
+        if(!a)a=sf_core_hero(0);
+        float *p=(float*)a,x=p[0],y=p[1],z=room_heightmap_height(roombuffer,x,y);
+        float dx=-x,dy=-y,d=sqrtf(dx*dx+dy*dy)+.0001f;dx/=d;dy/=d;
+        sf_eye[0]=x+dx*10-dy*3;sf_eye[1]=y+dy*10+dx*3;sf_eye[2]=z+(kind==1?10:7);
+        sf_eye_target[0]=x;sf_eye_target[1]=y;sf_eye_target[2]=z+(kind==1?3.8f:1.0f);
+    }
+    sf_view(stem);
+}
+
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -767,6 +1048,22 @@ static void sf_preview(void) {
             if(!out) sf_fail("cannot write",word[0]);
             sf_scene(0); sf_draw(out,0);
             fclose(out);
+        } else if(sscanf(line,"coretest %1023s",word[0])==1) {
+            sf_core_test(word[0]);
+        } else if(sscanf(line,"coreinit %d",&a)==1) {
+            sf_core_init(a);
+        } else if(sscanf(line,"coregoto %d",&a)==1) {
+            sf_core_room(a);
+        } else if(sscanf(line,"corekill %d",&a)==1) {
+            sf_core_kill(a);
+        } else if(sscanf(line,"corepickup %d",&a)==1) {
+            sf_core_pickup(a);
+        } else if(sscanf(line,"coredeposit %d",&a)==1) {
+            sf_core_deposit(a);
+        } else if(sscanf(line,"corestate %1023s",word[0])==1) {
+            sf_core_state(word[0]);
+        } else if(sscanf(line,"coreview %d %d %1023s",&a,&b,word[0])==3) {
+            sf_core_view(a,b,word[0]);
         } else if(sscanf(line,"room %15s %15s %d %d %d %d %d %d %63s",word[0],word[1],&a,&b,&c,&d,&e,&f,word[2])==9) {
             sf_room(word[0],word[1],a,b,c,d,e,f,word[2]);
         } else if(sscanf(line,"tick %d",&a)==1) {

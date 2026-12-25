@@ -1,0 +1,113 @@
+// Invisible quest socket until its matching physical core has been collected
+// and deposited. Locations are placed at the native authored altar centers.
+int ModelSetup()
+  int self,id
+  self = FindSelf()
+  id = self.eqcol01>>6
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:JCORE.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:JGGOLEMT.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+  self.alpha = 0
+  if(SystemGet(SYS_FORESTCORE,id,0) == 3)
+    self.alpha = 255
+
+int GetName()
+  int self,id
+  self = FindSelf()
+  id = self.eqcol01>>6
+  StringClear(NAME_STRING)
+  if(id == 0)
+    StringAppend(NAME_STRING,"North Altar - Broken Terraces",256)
+  if(id == 1)
+    StringAppend(NAME_STRING,"Southwest Altar - Temple Court",256)
+  if(id == 2)
+    StringAppend(NAME_STRING,"Southeast Altar - Forgotten Court",256)
+
+int TryAwaken()
+  int self,room,boss,i,q
+  float angle,x,y
+  if(SystemGet(SYS_FORESTCORE,3,0) || SystemGet(SYS_FORESTCORE,0,0) != 3 || SystemGet(SYS_FORESTCORE,1,0) != 3 || SystemGet(SYS_FORESTCORE,2,0) != 3)
+    return FALSE
+  self = FindSelf()
+  boss = 0
+  i = 0
+  while(i < MAX_CHARACTER)
+    q = FindByIndex(i)
+    if(q)
+      if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) == "FILE:CJROOTBS.RUN")
+        boss = q
+    i++
+  if(!boss)
+    room = SystemGet(SYS_MAPROOM,0,MAP_ROOM_CURRENT)
+    angle = SystemGet(SYS_MAPROOM,room,MAP_ROOM_ROTATION)*360.0/65536.0
+    x = sin(angle)
+    y = -sin(angle+90.0)
+    SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_SUBTYPE,0)
+    SetSpawnTeam(TEAM_NEUTRAL)
+    boss = Spawn(CHARACTER,x,y,RoomHeightXY(x,y),"FILE:CJROOTBS.RUN")
+  if(boss)
+    if(SystemSet(SYS_FORESTCORE,3,4,FindIndex(boss)))
+      LocalMessage("Sanctuary","All three Jade Cores are placed. The guardian awakens!")
+      return TRUE
+  return FALSE
+
+int Refresh()
+  int self,id,k,hero
+  self = FindSelf()
+  id = self.eqcol01>>6
+  self.timer = 6
+  if(SystemGet(SYS_FORESTCORE,id,0) == 2)
+    k = 0
+    while(k < 4)
+      hero = SystemGet(SYS_LOCALPLAYER,k,0)
+      if(SystemSet(SYS_FORESTCORE,id,3,hero))
+        self.alpha = 255
+        PFLASH.FocusEffect(self.x,self.y,self.z+0.45,2.0,"FILE:LITESPRK.RGB",18)
+        if(id == 0)
+          LocalMessage("North Altar","Broken Terraces Core placed.")
+        if(id == 1)
+          LocalMessage("Southwest Altar","Temple Court Core placed.")
+        if(id == 2)
+          LocalMessage("Southeast Altar","Forgotten Court Core placed.")
+        k = 4
+      else
+        k++
+  if(SystemGet(SYS_FORESTCORE,id,0) == 3)
+    self.alpha = 255
+  else
+    self.alpha = 0
+  TryAwaken()
+  return TRUE
+
+int Event()
+  int self
+  self = FindSelf()
+  self.hits = self.hitsmax
+  return TRUE
+
+int AIScript()
+  int self
+  self = FindSelf()
+  self.aitimer = 65535
+  return TRUE
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.team = TEAM_NEUTRAL
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.height = 2
+  self.boxsize = 0.1
+  self.hitsmax = 1
+  self.hits = 1
+  self.intimer = 65535
+  self.nctimer = 65535
+  self.aitimer = 65535
+  self.timer = 6
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.frame = 1
+  ModelSetup()
+  return TRUE

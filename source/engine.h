@@ -1,7 +1,7 @@
 // Kenzorn adapter for the pinned SoulFu engine. The VM remains single threaded.
 #include "store.h"
 _Static_assert(MAX_LOCAL_PLAYER==4 && MAX_CHARACTER==128 && MAX_PARTICLE==4096 &&
-               PARTICLE_SIZE==88 && CHARACTER_SIZE==648 && sizeof(KzGame)==511208 &&
+               PARTICLE_SIZE==88 && CHARACTER_SIZE==648 && sizeof(KzGame)==511212 &&
                KZ_ITEM_FIRST==KZ_BAG && KZ_ITEM_FIRST+KZ_ITEM_SLOTS==KZ_LEGS+1,
                "Review the save format before changing engine limits");
 static int kz_save_result, kz_prepared_slot, kz_last_load;
@@ -79,6 +79,7 @@ static int kz_save_game(int number) {
     memset(g,0,sizeof *g);
     g->count=num_map_room;
     g->room=map_current_room;
+    g->forest=kz_forest_quest;
     for (int i=0;i<g->count;i++) {
         if (!kz_name(map_room_data[i],g->map[i].name,SDF_FILE_IS_SRF)) return 0;
         memcpy(g->map[i].properties,map_room_data[i]+4,36);
@@ -141,6 +142,7 @@ static int kz_load_game(int number) {
     const KzGame *g=&kz_staged;
     num_map_room=g->count;
     map_current_room=g->room;
+    kz_forest_quest=g->forest;
     for (int i=0;i<g->count;i++) {
         model_slot_set_ptr(map_room_data[i],kz_lookup(g->map[i].name,SDF_FILE_IS_SRF));
         memcpy(map_room_data[i]+4,g->map[i].properties,36);

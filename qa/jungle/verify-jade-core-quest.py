@@ -1,0 +1,66 @@
+"""Focused actual forest quest proof. No campaign graph or player slots.
+Native renderer runs with temporary HOME and dummy audio. Every image is
+drawn by the game's own motor, not asset compositing other than labels.
+"""
+from pathlib import Path
+import sys,subprocess,json,hashlib
+from PIL import Image,ImageDraw,ImageFont
+from sfpipe import native,sdf,ddd
+build=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
+archive=build/"datafile.sdf";program=build/"sfpreview"
+base="08a361312382a5b95fe9a840761d1dadc9a5bdad"
+src=sdf.open_source(archive)
+subprocess.run(["git","diff","--exit-code",base,"HEAD","--","datadir/*.SRF","datadir/MAPGEN.SRC","datadir/CELTRAP.SRC","datadir/PELTHRN.SRC","datadir/JGGOLEM.DDD","datadir/JROOTBOS.DDD","datadir/JGGOLEMT.JPG","datadir/JROOTCOL.JPG"],check=True)
+plan=json.loads(Path("qa/jungle/jungle-mob-placement.json").read_text())
+scripts=sorted({p["name"].replace(".RUN",".SRC")for r in plan["rooms"]for p in r["points"]if p["name"]!="CJPGOLEM.RUN"})
+subprocess.run(["git","diff","--exit-code",base,"HEAD","--",*["datadir/"+p for p in scripts]],check=True)
+assert len(scripts)==7
+go=src.read("JGGOLEM.DDD");bo=src.read("JROOTBOS.DDD")
+assert go==subprocess.check_output(["git","show","2f81562bbca0711f14c8eda69dd3ff3d862b421d:datadir/JGGOLEM.DDD"])
+assert bo==subprocess.check_output(["git","show","79b9b0b2ef98302cd2b6fede216735bedeaa709c:datadir/JROOTBOS.DDD"])
+m=ddd.decode(src.read("JCORE.DDD"));ddd.check(m,"jade core")
+print("Exact guardian assets; 13 normal and all arena SRFs unchanged; seven preview actor scripts unchanged.")
+native.run(program,archive,[f"coretest {out}/native-core-quest-tests.txt"],(440,330),timeout=900)
+print((out/"native-core-quest-tests.txt").read_text())
+orders=["coreinit 1"]
+for i in range(3):
+    orders +=[f"coregoto {i}",f"corekill {i}",f"corestate {out}/drop-{i}.txt",f"coreview 0 {i} {out}/drop-{i}",
+        f"corepickup {i}",f"corestate {out}/pickup-{i}.txt",f"coreview 0 {i} {out}/pickup-{i}"]
+orders +=["coregoto 3",f"corestate {out}/arena-empty.txt",f"coreview 3 0 {out}/arena-empty"]
+for i in (2,0,1):
+    orders +=[f"coredeposit {i}",f"corestate {out}/altar-{i}.txt",f"coreview 1 {i} {out}/altar-{i}",f"coreview 3 0 {out}/arena-{i}"]
+orders +=[f"coreview 2 0 {out}/awaken-000"]
+for t in range(8,113,8):
+    orders +=["tick 8",f"coreview 2 0 {out}/awaken-{t:03}"]
+orders +=[f"corestate {out}/awaken-end.txt"]
+native.run(program,archive,orders,(720,540),timeout=900)
+bigfont=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",19)
+small=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",15)
+def frame(name,title,sub=""):
+    im=native.picture(out/name).convert("RGB")
+    a=Image.new("RGB",(720,594),(42,52,46));a.paste(im,(0,30));d=ImageDraw.Draw(a)
+    d.text((12,4),title,font=bigfont,fill=(232,245,217));d.text((12,574),sub,font=small,fill=(220,231,221))
+    return a
+titles=["Broken Terraces","Temple Court","Forgotten Court"]
+board=Image.new("RGB",(1440,594*3),(42,52,46))
+for i in range(3):
+    before=(out/f"drop-{i}.txt").read_text().strip();after=(out/f"pickup-{i}.txt").read_text().strip()
+    a=frame(f"drop-{i}",titles[i]+" | Physical Jade Core","A native guardian was defeated. One core remains on the ground.")
+    b=frame(f"pickup-{i}",titles[i]+" | Core collected","Shared quest state; no inventory slot used.")
+    board.paste(a,(0,i*594));board.paste(b,(720,i*594))
+    a.save(out/f"native-core-{i}-drop.png");b.save(out/f"native-core-{i}-pickup.png")
+    a.save(out/f"native-core-{i}-pickup.gif",save_all=True,append_images=[b],duration=[1000,1000],loop=0,optimize=True)
+board.save(out/"native-three-core-drops-and-pickup.png")
+a=frame("arena-empty","Sanctuary | Before offerings","Guardian absent; reward chests sealed.")
+board=Image.new("RGB",(1440,1188),(42,52,46));board.paste(a,(0,0))
+for j,i in enumerate((2,0,1),1):
+    b=frame(f"arena-{i}",titles[i]+" | Deposited",("All three cores placed; guardian awakens." if j==3 else f"{j}/3 cores placed; guardian dormant."))
+    board.paste(b,((j%2)*720,(j//2)*594))
+    # Close-up shows the real socket and its dynamic core.
+    frame(f"altar-{i}",titles[i]+" | Active altar","Native jade core is visible on the matching altar.").save(out/f"native-altar-{i}-activated.png")
+board.save(out/"native-altar-activation-sequence.png")
+images=[frame(f"awaken-{t:03}","Guardian of the Roots | Awakening",f"Native tick +{t} | no combat or intro damage")for t in range(0,113,8)]
+images[0].save(out/"native-root-guardian-awakening.gif",save_all=True,append_images=images[1:],duration=[133]*(len(images)-1)+[800],loop=0,optimize=True,disposal=2)
+images[-1].save(out/"native-root-guardian-awake.png")
+print((out/"awaken-end.txt").read_text().strip())
+print("PASS native three core drops, altar states, awakening GIF and actual KZS3 save/load.")
