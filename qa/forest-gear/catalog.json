@@ -1,0 +1,82 @@
+[
+  [
+    "FHHELM",
+    "PLRHELM2",
+    "Canopy Helm"
+  ],
+  [
+    "FHBODY",
+    "PLRBODY2",
+    "Barkscale Cuirass"
+  ],
+  [
+    "FHLEGS",
+    "PLRLEGS2",
+    "Trailguard Greaves"
+  ],
+  [
+    "FHDAGR",
+    "DAGGER",
+    "Jaguar Fang"
+  ],
+  [
+    "FHSWORD",
+    "SWORD",
+    "Leafsteel Sword"
+  ],
+  [
+    "FHAXE",
+    "BAXE",
+    "Copperroot Axe"
+  ],
+  [
+    "FHMACE",
+    "MACE",
+    "Knotted Stone Mace"
+  ],
+  [
+    "FHSPEAR",
+    "KZSPEAR",
+    "Glassleaf Spear"
+  ],
+  [
+    "FHBOW",
+    "BOW",
+    "Vinebow"
+  ],
+  [
+    "FHHATCH",
+    "HATCHET",
+    "Splitseed Hatchet"
+  ],
+  [
+    "FHSHLD",
+    "SHIELD",
+    "Guardian Shield"
+  ],
+  [
+    "FHTHORN",
+    "JCORE",
+    "Thorn Volley"
+  ],
+  [
+    "FHBRIAR",
+    "JCORE",
+    "Briar Ring"
+  ],
+  [
+    "FHSEED",
+    "JCORE",
+    "Seed Burst"
+  ],
+  [
+    "FHARMS",
+    "PLRARMS2",
+    "Cuirass arms"
+  ],
+  [
+    "FHFEET",
+    "PLRFEET2",
+    "Greave boots"
+  ]
+]
