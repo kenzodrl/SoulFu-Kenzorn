@@ -28,9 +28,12 @@ print((out/'native-combat-report.txt').read_text())
 for i,name in enumerate(['centipede','plant','dragonfly']):
  native.run(root/'sfpreview',source.path,[first,f'jgmobstage {i} 1 0',f'jgmobrender {out}/{name}'],(800,600),timeout=900)
  images=[native.picture(out/f'{name}-{j:02d}').convert('RGB')for j in range(24)]
- images[0].save(out/f'{name}-native-combat.gif',save_all=True,append_images=images[1:],duration=50,loop=0,optimize=True)
+ gif=[im.resize((480,360),Image.Resampling.LANCZOS).quantize(colors=128) for im in images]
+ gif[0].save(out/f'{name}-native-combat.gif',save_all=True,append_images=gif[1:],duration=50,loop=0,optimize=True)
  for j in (3,8,15):images[j].save(out/f'{name}-{j:02d}.png')
 native.run(root/'sfpreview',source.path,[first,f'jgmobturn {out}/turn'],(800,600),timeout=900)
-images=[native.picture(out/f'turn-{j:02d}').convert('RGB')for j in range(30)]
-images[0].save(out/'centipede-native-turn.gif',save_all=True,append_images=images[1:],duration=50,loop=0,optimize=True)
+images=[native.picture(out/f'turn-{j:02d}').convert('RGB')for j in range(40)]
+gif=[im.resize((480,360),Image.Resampling.LANCZOS).quantize(colors=128) for im in images]
+gif[0].save(out/'centipede-native-turn.gif',save_all=True,append_images=gif[1:],duration=50,loop=0,optimize=True)
+for q in out.glob("*.gif"):assert q.stat().st_size<5_000_000,q
 print((out/'turn-report.txt').read_text())

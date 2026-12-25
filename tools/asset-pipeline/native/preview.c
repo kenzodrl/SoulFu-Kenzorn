@@ -623,7 +623,7 @@ static void sf_jg_stage(int kind,int party,int mode) {
  float d=mode==2?8.0f:(kind==2?4.6f:3.25f);
  for(int k=0;k<party;k++){
   sf_jg_hero[k]=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,d+(k?0.55f:0),k==0?0.f:(k==1?1.8f:k==2?-1.8f:3.2f));
-  unsigned char *h=sf_jg_hero[k];h[78]=TEAM_GOOD;h[80]=h[82]=50;h[97+DAMAGE_EDGE]=0;
+  unsigned char *h=sf_jg_hero[k];h[78]=TEAM_GOOD;h[80]=h[82]=50;h[97+DAMAGE_EDGE]=0;h[73]=1;kz_tame_put16(h+70,0);
   kz_tame_put16(h+106,65535);kz_tame_put16(h+164,65535);h[205]&=~8;
   sf_hazard_pose(h,d+(k?0.55f:0),k==0?0.f:(k==1?1.8f:k==2?-1.8f:3.2f));sf_guardian_facing(h,32768);
  }
@@ -652,17 +652,19 @@ static void sf_jg_test(const char *file) {
   for(int t=0;t<95;t++){sf_tick(1);if(sf_jg_attacking()){start=1;break;}}
   if(!start)sf_fail("dodge windup never began",sf_jg_names[k]);
   sf_hazard_pose(sf_jg_hero[0],11,4);sf_tick(42);
-  fprintf(f,"%s dodge HP=%d\n",sf_jg_sum());fflush(f);if(sf_jg_sum())sf_fail("contact tracked dodging player",sf_jg_names[k]);
+  fprintf(f,"%s dodge HP=%d\n",sf_jg_names[k],sf_jg_sum());fflush(f);if(sf_jg_sum())sf_fail("contact tracked dodging player",sf_jg_names[k]);
   sf_jg_stage(k,1,3);sf_tick(55);if(sf_jg_sum()||sf_jg_attacking())sf_fail("neutral player attacked",sf_jg_names[k]);
   sf_jg_stage(k,1,0);
   for(int t=0;t<95&&!sf_jg_attacking();t++)sf_tick(1);
   global_attacker=sf_hazard_index(sf_jg_hero[0]);global_attack_spin=0;
   damage_character(sf_hazard_index(sf_jg_actor),DAMAGE_EDGE,2,0,TEAM_GOOD);sf_tick(40);
   if(sf_jg_sum())sf_fail("stun failed to cancel attack",sf_jg_names[k]);
-  unsigned int ix=sf_hazard_index(sf_jg_actor);
+  unsigned int ix=sf_hazard_index(sf_jg_actor);unsigned int xp_before=kz_tame_u16(sf_jg_hero[0]+70);
   global_attacker=sf_hazard_index(sf_jg_hero[0]);damage_character(ix,DAMAGE_EDGE,100,0,TEAM_GOOD);
   sf_tick(60);if(main_character_on[ix])sf_fail("native KO did not finish",sf_jg_names[k]);
-  fprintf(f,"%s neutral excluded, windup stun cancelled, KO completed\n",sf_jg_names[k]);fflush(f);
+  unsigned int xp_after=kz_tame_u16(sf_jg_hero[0]+70);if(xp_after<=xp_before)sf_fail("native XP reward missing",sf_jg_names[k]);
+  sf_tick(16);if(kz_tame_u16(sf_jg_hero[0]+70)!=xp_after)sf_fail("duplicate native XP payout",sf_jg_names[k]);
+  fprintf(f,"%s neutral excluded, windup stun cancelled, KO completed, XP +%u once\n",sf_jg_names[k],xp_after-xp_before);fflush(f);
  }
  fclose(f);
 }
@@ -675,28 +677,40 @@ static void sf_jg_render(const char *prefix) {
 }
 static void sf_jg_turn(const char *prefix) {
  sf_jg_stage(0,1,2);
- // Real native centipede chase with a player changing direction around terrain.
- // No hard-coded bone pose, world history is generated from actual actor motion.
+ // Native chase around an increasingly curved player route. Only fixture hero
+ // moves; actor AI, heading, sweep history, footsteps and pose are real.
  char name[1200];float startx=*(float*)sf_jg_actor,starty=*(float*)(sf_jg_actor+4);
- float z=room_heightmap_height(roombuffer,sf_jg_origin_x,sf_jg_origin_y);
- sf_eye[0]=sf_jg_origin_x+4;sf_eye[1]=sf_jg_origin_y-16;sf_eye[2]=z+17;
- sf_eye_target[0]=sf_jg_origin_x+3;sf_eye_target[1]=sf_jg_origin_y+2;sf_eye_target[2]=z+1;
- float maxbend=0.f;
- for(int t=0;t<90;t++){
-   if(t==24)sf_hazard_pose(sf_jg_hero[0],9,4);
-   if(t==48)sf_hazard_pose(sf_jg_hero[0],2,5);
-   if(t==70)sf_hazard_pose(sf_jg_hero[0],-3,4);
-   sf_tick(1);
+ float z=room_heightmap_height(roombuffer,startx,starty);
+ sf_eye[0]=startx+6;sf_eye[1]=starty-10;sf_eye[2]=z+20;
+ sf_eye_target[0]=startx+5;sf_eye_target[1]=starty+5;sf_eye_target[2]=z+1;
+ float maxbend=0.f,travel=0.f;
+ for(int t=0;t<120;t++){
+   float theta=(t<25?0.f:(t>90?1.570796f:(t-25)*1.570796f/65.f));
+   if(t%6==0){
+     float x=*(float*)sf_jg_actor-sf_jg_origin_x+7.5f*cosf(theta);
+     float y=*(float*)(sf_jg_actor+4)-sf_jg_origin_y+7.5f*sinf(theta);
+     sf_hazard_pose(sf_jg_hero[0],x,y);
+   }
+   float px=*(float*)sf_jg_actor,py=*(float*)(sf_jg_actor+4);
+   sf_tick(1);travel+=hypotf(*(float*)sf_jg_actor-px,*(float*)(sf_jg_actor+4)-py);
    unsigned int ix=sf_hazard_index(sf_jg_actor);
    float *w=(float*)temp_character_bone_frame[ix];
-   if(w){float dot=w[1*6]*w[50*6]+w[1*6+1]*w[50*6+1];if(dot < -1)dot=-1;if(dot>1)dot=1;float bend=acosf(dot);if(bend>maxbend)maxbend=bend;}
+   if(w){
+     // Shell spine AXIS from actual endpoint joint positions, not the
+     // bone's vertical front normal. Quantify head/tail XY heading difference.
+     float *j=w+61*6;
+     float hx=j[2*3]-j[3*3],hy=j[2*3+1]-j[3*3+1];
+     float tx=j[100*3]-j[101*3],ty=j[100*3+1]-j[101*3+1];
+     float denom=hypotf(hx,hy)*hypotf(tx,ty);
+     if(denom>.001f){float dot=(hx*tx+hy*ty)/denom;if(dot<-1)dot=-1;if(dot>1)dot=1;
+       float bend=acosf(dot);if(bend>maxbend)maxbend=bend;}
+   }
    if(t%3==0){snprintf(name,sizeof name,"%s-%02d",prefix,t/3);sf_view(name);}
  }
  snprintf(name,sizeof name,"%s-report.txt",prefix);FILE *f=fopen(name,"w");if(!f)sf_fail("turn report",prefix);
- fprintf(f,"travel %.5f max bone heading delta %.5f\n",hypotf(*(float*)sf_jg_actor-startx,*(float*)(sf_jg_actor+4)-starty),maxbend);fclose(f);
- if(hypotf(*(float*)sf_jg_actor-startx,*(float*)(sf_jg_actor+4)-starty)<2.f||maxbend<.17f)sf_fail("actual native segment turn missing","CJPCENT");
+ fprintf(f,"travel %.5f max shell-axis yaw delta %.5f degrees %.3f\n",travel,maxbend,maxbend*57.29578f);fclose(f);
+ if(travel<5.f||maxbend<.22f)sf_fail("actual native segment turn missing","CJPCENT");
 }
-
 static void sf_mob_placement_state(const char *path) {
     const char *names[8]={"CJPFROG","CJPCENT","CJPJAG","CJPPLANT","CJPGOLEM","CJPMONK","CJPDRAG","CJPTATU"};
     const char *models[8]={"JGFROG","JGCENTI","JGJAGUAR","JGPLANT","JGGOLEM","JGMONKEY","JGDRAGON","JGTATU"};
