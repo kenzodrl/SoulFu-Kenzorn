@@ -1,0 +1,40 @@
+name: Native Forest balance and prior-build comparison
+on:
+  push:
+    branches: ['preview/jungle-combat-balance']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin 16866a768422efc87b4d0b90848355ebbdc72107
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native balanced renderer and SSC
+        run: python tools/asset-pipeline/native/build.py ../balance-current --renderer-only
+      - name: Native current stats, single payouts, attacks, quest and real route
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-combat-balance.py current ../balance-current/source-tree forest-balance-results
+      - name: Stage exact prior actor scripts for isolated comparison
+        run: |
+          for n in CJGFROG CJPCENT CJPPLANT CJPDRAG CJPJAG CJPMONK CJPTATU CJPGOLEM CSOVJAG CJROOTBS; do
+            git show 16866a768422efc87b4d0b90848355ebbdc72107:datadir/$n.SRC > datadir/$n.SRC
+          done
+      - name: Native prior-build comparison (same fixture, prior production scripts)
+        run: python tools/asset-pipeline/native/build.py ../balance-baseline --renderer-only
+      - name: Actual prior stats and controlled mixed combat
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-combat-balance.py baseline ../balance-baseline/source-tree forest-balance-results
+      - name: Compare actual results and weighted native XP budget
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-combat-balance.py compare - forest-balance-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-combat-balance
+          path: forest-balance-results
+          retention-days: 30

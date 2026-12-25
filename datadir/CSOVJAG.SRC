@@ -13,6 +13,7 @@
 #define JAG_IMPACT_RADIUS 4.0
 #define JAG_BITE_DAMAGE 5
 #define JAG_LEAP_DAMAGE 7
+#define JAG_STAGGER_REARM 220
 
 int ModelSetup()
   int self
@@ -260,7 +261,7 @@ int Refresh()
   return TRUE
 
 int Event()
-  int self
+  int self,state
   self = FindSelf()
   // Collision does not deal damage. The two timed actions above are exclusive.
   if(self.sflags & SCRIPT_BOSS_DEFEAT)
@@ -269,9 +270,9 @@ int Event()
     if(self.eqcol01 >= JAG_INTRO_ROAR && self.eqcol01 <= JAG_INTRO_LAND)
       self.hits = self.hitsmax
       return TRUE
-    self.eqcol01 = JAG_IDLE
-    self.timer = 8
     if(!self.hits)
+      self.eqcol01 = JAG_IDLE
+      self.timer = 8
       self.lasthit = SystemGet(SYS_GLOBALATTACKER,0,0)
       STANDARD.BossDefeatStart()
       self.action = ACTION_KNOCK_OUT_BEGIN
@@ -279,7 +280,25 @@ int Event()
       self.intimer = 65535
       Stop(self)
       return TRUE
-    STANDARD.Event()
+    // Native damage has already reduced HP. A zero-damage/ally hit must not
+    // interrupt the attack. One real armed hit can stagger, then 220 native
+    // ticks of composure prevent a co-op stun lock without invulnerability.
+    if(SystemGet(SYS_DAMAGEAMOUNT,0,0) <= 0)
+      return TRUE
+    self.lasthit = SystemGet(SYS_GLOBALATTACKER,0,0)
+    self.dmtimer = 20
+    if(self.eaction == 0)
+      self.eaction = 1
+    PlaySound("FILE:HIT.RAW",225+RollDice(1,50),255)
+    state = self.eqcol01
+    if(state >= JAG_BITE && state <= JAG_LEAP && !self.setimer)
+      self.setimer = JAG_STAGGER_REARM
+      if(state == JAG_BITE)
+        Recover(self,34)
+      else
+        Recover(self,66)
+      self.action = ACTION_STUN_BEGIN
+      self.daction = ACTION_STAND
     return TRUE
   // Native knock-out/stun timer and floor handling.
   if(self.sflags & SCRIPT_BOSS_DEFEAT)
@@ -301,8 +320,10 @@ int Spawn()
   self.flags = CHAR_GRAVITY_ON
   self.mflags = MORE_FLAG_FAST_TURN
   self.oflags = OTHER_FLAG_NO_MORPH
-  self.hitsmax = 64
-  self.hits = 64
+  self.sflags = SCRIPT_NO_KNOCK_OUT | SCRIPT_NO_PETRIFY
+  self.hitsmax = 52+(FORESTBL.PartyCount()-1)*14
+  self.hits = self.hitsmax
+  self.setimer = 0
   self.str = 28
   self.dex = 17
   self.int = 8
@@ -318,6 +339,7 @@ int Spawn()
   self.action = ACTION_STAND
   self.daction = ACTION_STAND
   STANDARD.TreasureSetup(2.6,22,0.0,ITEM_NONE,ITEM_NONE)
+  self.expgive = 75
   self.keys = 0
   self.money = 0
   Stop(self)

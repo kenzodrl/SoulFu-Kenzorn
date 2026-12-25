@@ -1288,7 +1288,7 @@ static void sf_core_room(int id){
     character_bone_frame_all();
 }
 static void sf_core_init(int players){
-    if(players!=1&&players!=2&&players!=4)sf_fail("invalid party size","jade core");
+    if(players<1||players>4)sf_fail("invalid party size","jade core");
     fprintf(stderr,"core init begin party %d\n",players);fflush(stderr);
     sf_core_clear();map_clear();map_current_room=0;sf_core_players=players;
     for(int i=0;i<5;i++){
@@ -1324,7 +1324,7 @@ static void sf_core_kill(int id){
     fprintf(stderr,"core kill begin %d\n",id);fflush(stderr);
     if(kz_forest_current_kind()!=id||kz_forest_quest.stage[id]!=0)sf_fail("guardian must be alive in its room","jade core");
     unsigned char *g=sf_core_find("CJPGOLEM",id);
-    if(!g||g[78]!=TEAM_MONSTER||g[82]!=20)sf_fail("mandatory hostile guardian missing","jade core");
+    if(!g||g[78]!=TEAM_MONSTER||g[82]!=(20*(100+15*(sf_core_players-1))+50)/100)sf_fail("mandatory hostile guardian missing","jade core");
     float *p=(float*)g;float x=p[0],y=p[1];
     // Keep the party away for an observable physical drop before pickup.
     sf_core_safe_heroes(x+8,y+3);
@@ -1910,6 +1910,175 @@ static void sf_campaign_legacy(const char *path){
  }
  fclose(f);
 }
+
+/* Forest balance proof-only helpers; actual native actors, damage, XP and room state. */
+static int sf_balance_scaled(int base,int party){return (base*(100+15*(party-1))+50)/100;}
+static const char *sf_balance_names[8]={"CJPFROG","CJPDRAG","CJPMONK","CJPTATU","CJPJAG","CJPCENT","CJPPLANT","CJPGOLEM"};
+static const int sf_balance_xp[8]={5,6,6,6,7,7,8,0};
+static void sf_balance_statistics(int party,const char *path){
+ FILE *f=fopen(path,"w");if(!f)sf_fail("balance stats report",path);
+ sf_core_init(party);sf_core_room(0);
+ unsigned char *g=sf_core_find("CJPGOLEM",0);
+ if(!g)sf_fail("actual golem missing","balance");
+ fprintf(f,"%s %u %u\n","CJPGOLEM",g[80],kz_tame_u16(g+210));
+ for(int i=0;i<7;i++){
+    next_random=(unsigned short)(131+i*197);
+    unsigned char *a=sf_hazard_actor(sf_balance_names[i],TEAM_MONSTER,0,0,0);
+    if(a[82]!=a[80]||a[78]!=TEAM_MONSTER)sf_fail("invalid native spawn HP/team",sf_balance_names[i]);
+    fprintf(f,"%s %u %u\n",sf_balance_names[i],a[80],kz_tame_u16(a+210));
+    obj_destroy(a);
+ }
+ sf_core_room(4);if(sf_jag_gate_count()!=1)sf_fail("actual Jaguar gate missing","balance stats");
+ sf_jhero=sf_core_hero(0);sf_jother=party>1?sf_core_hero(1):NULL;
+ for(int n=0;n<party;n++){unsigned char *h=sf_core_hero(n);h[80]=h[82]=60;}
+ sf_jag_trigger_real();sf_jag_wait_intro();
+ if(sf_jag[82]!=sf_jag[80])sf_fail("intro changed stats","balance");
+ fprintf(f,"CSOVJAG %u %u\n",sf_jag[80],kz_tame_u16(sf_jag+210));
+ // Controlled starting quest state; actual native three altar deposits spawn Guardian.
+ sf_core_room(3);sf_core_dormant();
+ for(int id=0;id<3;id++)kz_forest_quest.stage[id]=KZ_CORE_COLLECTED;
+ for(int id=0;id<3;id++)sf_core_deposit(id);
+ unsigned char *b=sf_core_find("CJROOTBS",-1);
+ if(!b||b[82]!=b[80])sf_fail("actual awakened guardian missing","balance");
+ fprintf(f,"CJROOTBS %u %u\n",b[80],kz_tame_u16(b+210));fclose(f);
+}
+static void sf_balance_party_on_floor(int party,float x,float y){
+ sf_mix_clear();sf_core_clear();sf_hazard_origin_x=x;sf_hazard_origin_y=y;
+ for(int n=0;n<party;n++){
+   unsigned char *h=sf_mix_player(TEAM_GOOD,n?12.f+n*1.1f:4.f,n?6.f:0.f);
+   unsigned id=sf_hazard_index(h);local_player_character[n]=id;main_character_reserve_on[id]=TRUE;player_device_type[n]=PLAYER_DEVICE_KEYBOARD;
+   h[88]=15;h[73]=1;kz_tame_put16(h+70,0);
+ }
+ sf_core_players=party;sf_jhero=sf_core_hero(0);sf_jother=party>1?sf_core_hero(1):NULL;
+}
+static void sf_balance_set_exp(int party){
+ for(int n=0;n<party;n++){unsigned char *h=sf_core_hero(n);h[88]=15;h[73]=1;kz_tame_put16(h+70,0);}
+}
+static void sf_balance_assert_exp(int party,int amount,const char *name,FILE *f){
+ for(int n=0;n<party;n++){
+   unsigned char *h=sf_core_hero(n);int xp=kz_tame_u16(h+70),want=n?(amount>>1):amount;
+   fprintf(f,"%s party%d hero%d XP %d expected %d\n",name,party,n+1,xp,want);
+   if(xp!=want)sf_fail("native XP split or duplicate payout mismatch",name);
+ }fflush(f);
+}
+static void sf_balance_common_deaths(int party,const char *path){
+ FILE *f=fopen(path,"w");if(!f)sf_fail("balance XP report",path);
+ // Native normal terrain, heroes and each actual actor in isolation.
+ for(int j=0;j<7;j++){
+   sf_balance_party_on_floor(party,0,0);
+   unsigned char *a=sf_hazard_actor(sf_balance_names[j],TEAM_MONSTER,0,0,0);unsigned ai=sf_hazard_index(a);
+   if(kz_tame_u16(a+210)!=sf_balance_xp[j])sf_fail("native reward metadata incorrect",sf_balance_names[j]);
+   global_attacker=local_player_character[0];global_attack_spin=0;
+   damage_character(ai,DAMAGE_EDGE,255,0,TEAM_GOOD);
+   if(main_character_on[ai]&&a[82])sf_fail("lethal hit failed",sf_balance_names[j]);
+   for(int t=0;t<180&&main_character_on[ai];t++)sf_tick(1);
+   if(main_character_on[ai])sf_fail("native death did not finish",sf_balance_names[j]);
+   sf_balance_assert_exp(party,sf_balance_xp[j],sf_balance_names[j],f);
+   sf_tick(25);sf_balance_assert_exp(party,sf_balance_xp[j],sf_balance_names[j],f);
+ }
+ fprintf(f,"PASS native seven common single XP payouts, no duplicate, party %d\n",party);fclose(f);
+}
+static void sf_balance_boss_deaths(int party,const char *path){
+ FILE *f=fopen(path,"w");if(!f)sf_fail("balance boss and core XP report",path);
+ sf_core_init(party);sf_core_room(4);
+ if(sf_jag_gate_count()!=1||sf_jag_reward_count(0)!=3)sf_fail("actual sealed Jaguar encounter missing","balance");
+ sf_jhero=sf_core_hero(0);sf_jother=party>1?sf_core_hero(1):NULL;
+ for(int n=0;n<party;n++){unsigned char *h=sf_core_hero(n);h[80]=h[82]=60;}
+ sf_jag_trigger_real();sf_jag_wait_intro();sf_balance_set_exp(party);
+ unsigned ji=sf_hazard_index(sf_jag);
+ global_attacker=local_player_character[0];global_attack_spin=0;damage_character(ji,DAMAGE_EDGE,255,0,TEAM_GOOD);
+ if(sf_jag[82]||sf_jag_mask())sf_fail("Jaguar premature terminal state","balance");
+ sf_balance_assert_exp(party,0,"Jaguar pre-terminal",f);
+ sf_tick(415);
+ if(!sf_jag_mask()||sf_jag_count()||sf_jag_reward_count(1)!=3)sf_fail("Jaguar terminal gate regression","balance");
+ sf_balance_assert_exp(party,75,"Jaguar terminal",f);sf_tick(25);sf_balance_assert_exp(party,75,"Jaguar terminal",f);
+ // All three hostile native golems, exact unique drops and zero XP.
+ for(int id=0;id<3;id++){
+   sf_core_room(id);sf_balance_set_exp(party);sf_core_kill(id);sf_core_pickup(id);
+   sf_balance_assert_exp(party,0,"Quest golem",f);
+ }
+ sf_core_room(3);sf_core_dormant();sf_core_chest_lock();
+ for(int id=0;id<3;id++)sf_core_deposit(id);
+ sf_core_safe_heroes(0,-18);sf_tick(110);
+ unsigned char *boss=sf_core_find("CJROOTBS",-1);
+ if(!boss||boss[78]!=TEAM_MONSTER||boss[80]!=55+(party-1)*15)sf_fail("native guardian scaled HP mismatch","balance");
+ sf_balance_set_exp(party);int bi=sf_hazard_index(boss);
+ global_attacker=local_player_character[0];global_attack_spin=32768;damage_character(bi,DAMAGE_BASH,255,0,TEAM_GOOD);
+ if(boss[82]||kz_forest_read(6,0))sf_fail("Guardian premature terminal state","balance");
+ sf_balance_assert_exp(party,0,"Guardian pre-terminal",f);
+ for(int t=0;t<115&&!kz_forest_read(6,0);t++)sf_tick(1);
+ if(!kz_forest_read(6,0)||kz_forest_quest.awakened!=2)sf_fail("Guardian terminal gate regression","balance");
+ sf_balance_assert_exp(party,90,"Guardian terminal",f);sf_tick(25);sf_balance_assert_exp(party,90,"Guardian terminal",f);
+ fprintf(f,"PASS two native boss terminal rewards and three unique zero-XP quest cores party %d\n",party);fclose(f);
+}
+static void sf_balance_jag_stagger(int party,const char *path){
+ FILE *f=fopen(path,"w");if(!f)sf_fail("Jaguar stagger proof",path);
+ // Find a native dry flat 14x6 region, no other actors participate.
+ int found=0;float x0=0,y0=0;
+ for(int r=0;r<=22&&!found;r+=2)for(int y=-r;y<=r&&!found;y+=2)for(int x=-r;x<=r&&!found;x+=2){
+    float h=room_heightmap_height(roombuffer,x,y);if(h<room_water_level+.3f||h>20)continue;
+    int ok=1;for(int dx=-2;dx<=13&&ok;dx++)for(int dy=-3;dy<=3;dy++)if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-h)>.35f){ok=0;break;}
+    if(ok){x0=x;y0=y;found=1;}
+ }
+ if(!found)sf_fail("no valid native stagger court","Jaguar");
+ sf_balance_party_on_floor(party,x0,y0);
+ sf_jag=sf_hazard_actor("CSOVJAG",TEAM_MONSTER,0,0,0);sf_jag_place(sf_jag,0,0);sf_jag_face(sf_jag);
+ unsigned bi=sf_hazard_index(sf_jag);
+ sf_jag_wait(1,60);unsigned initial=sf_jag[82],before_hp=sf_jhero[82];
+ // Same-team zero hit cannot interrupt/waste the stagger window.
+ global_attacker=local_player_character[0];damage_character(bi,DAMAGE_EDGE,8,0,TEAM_MONSTER);
+ if(sf_jag[82]!=initial||sf_jag[240]!=1||kz_tame_u16(sf_jag+200))sf_fail("friendly zero hit consumed stagger","Jaguar");
+ damage_character(bi,DAMAGE_EDGE,3,0,TEAM_GOOD);
+ if(sf_jag[82]!=initial-1||sf_jag[240]!=4||kz_tame_u16(sf_jag+200)!=220||sf_jag[65]!=ACTION_STUN_BEGIN)sf_fail("first armed hit did not cancel with real damage","Jaguar");
+ sf_tick(12);if(sf_jhero[82]!=before_hp)sf_fail("cancelled attack later damaged hero","Jaguar");
+ sf_jag_wait(1,100);unsigned window=kz_tame_u16(sf_jag+200),hp=sf_jag[82];
+ if(!window||window>=220)sf_fail("native composure countdown missing","Jaguar");
+ unsigned timer=kz_tame_u16(sf_jag+52);
+ for(int n=0;n<party;n++){
+   global_attacker=local_player_character[n];damage_character(bi,DAMAGE_EDGE,3,0,TEAM_GOOD);
+   if(sf_jag[82]!=hp-n-1||sf_jag[240]!=1||kz_tame_u16(sf_jag+200)!=window||kz_tame_u16(sf_jag+52)!=timer)sf_fail("within-window damage interrupted attack or was ignored","Jaguar");
+ }
+ sf_jag_wait(4,25);
+ if(sf_jhero[82]!=before_hp-5)sf_fail("composure hit changed native bite contact","Jaguar");
+ fprintf(f,"PASS party%d first hit cancels and 220t window; %d real damage events in window lost %d HP, bite still dealt 5 once\n",party,party,party);fflush(f);
+ // Let the exact native timer expire with players outside acquire range.
+ for(int n=0;n<party;n++)sf_jag_place(sf_core_hero(n),22.f,12.f+n*1.2f);
+ sf_tick(221);if(kz_tame_u16(sf_jag+200))sf_fail("stagger window failed to expire","Jaguar");
+ sf_jag_place(sf_jag,0,0);sf_jag_face(sf_jag);sf_jag_place(sf_jhero,4,0);kz_tame_put16(sf_jhero+170,0);
+ sf_jag_wait(1,100);global_attacker=local_player_character[0];damage_character(bi,DAMAGE_EDGE,3,0,TEAM_GOOD);
+ if(sf_jag[240]!=4||kz_tame_u16(sf_jag+200)!=220)sf_fail("second stagger after timer did not rearm","Jaguar");
+ fprintf(f,"PASS native 220t expiry and rearm, no permanent immunity\n");fclose(f);
+}
+static void sf_balance_mixed(int party,const char *prefix){
+ sf_mix_clear();int found=0;
+ for(int r=0;r<=16&&!found;r+=2)for(int x=-r;x<=r&&!found;x+=2)for(int y=-r;y<=r&&!found;y+=2){
+   if(abs(x)+abs(y)>r)continue;
+   float h=room_heightmap_height(roombuffer,x,y);if(h<room_water_level+.3f)continue;
+   int ok=1;for(int xx=-8;xx<=8&&ok;xx++)for(int yy=-6;yy<=6;yy++)if(fabsf(room_heightmap_height(roombuffer,x+xx,y+yy)-h)>.6f){ok=0;break;}
+   if(ok){sf_hazard_origin_x=x;sf_hazard_origin_y=y;found=1;}
+ }
+ if(!found)sf_fail("mixed fixture needs broad native arena support",prefix);
+ const char *names[7]={"CJPCENT","CJPPLANT","CJPDRAG","CJPJAG","CJPMONK","CJPTATU","CJPFROG"};
+ float xs[7]={-3.7f,3.1f,-3.8f,0.0f,3.0f,0.f,-6.2f};
+ float ys[7]={0.f,1.5f,3.6f,-3.8f,-2.7f,5.2f,-3.4f};
+ unsigned char *actors[7],*heroes[4];unsigned initial[7],total=0;
+ // Players must exist before monster Spawn so real local party size applies.
+ for(int j=0;j<party;j++){float px=j==0?0:j==1?1.4f:j==2?-1.4f:0.f;float py=j==3?1.4f:0.f;heroes[j]=sf_mix_player(TEAM_GOOD,px,py);local_player_character[j]=sf_hazard_index(heroes[j]);player_device_type[j]=PLAYER_DEVICE_KEYBOARD;}
+ for(int j=0;j<7;j++){
+   next_random=(unsigned short)(1181+j*213);
+   actors[j]=sf_hazard_actor(names[j],TEAM_MONSTER,0,xs[j],ys[j]);
+   sf_guardian_facing(actors[j],(unsigned short)(atan2f(-ys[j],-xs[j])*65536.f/(2.f*PI)));
+   initial[j]=actors[j][82];total+=initial[j];
+ }
+ unsigned char *npc=sf_mix_player(TEAM_NEUTRAL,5.5f,-4.5f);
+ next_random=2345;sf_tick(90);
+ int dmg=0;for(int n=0;n<party;n++)dmg+=100-heroes[n][82];
+ FILE *f=fopen(prefix,"w");if(!f)sf_fail("balance mixed report",prefix);
+ fprintf(f,"party %d enemy_HP %u aggregate_player_damage %d neutral_HP %u\n",party,total,dmg,npc[82]);
+ for(int n=0;n<7;n++){fprintf(f,"%s HP %u final %u XP %u\n",names[n],initial[n],actors[n][82],kz_tame_u16(actors[n]+210));if(initial[n]!=actors[n][82])sf_fail("same-team damage",names[n]);}
+ if(dmg<=0||npc[82]!=100)sf_fail("native mixed no combat or neutral damage","balance");fclose(f);
+ sf_mix_clear();
+}
 static void sf_core_state(const char *p){
     FILE *f=fopen(p,"w");if(!f)sf_fail("cannot write",p);
     fprintf(f,"room=%d stages=%u,%u,%u awakened=%u golems=%d cores=%d altars=%d boss=%d dormant=%d\n",kz_forest_current_kind(),kz_forest_quest.stage[0],kz_forest_quest.stage[1],kz_forest_quest.stage[2],kz_forest_quest.awakened,kz_forest_actor_count("CJPGOLEM",-1),kz_forest_actor_count("CJCORE",-1),kz_forest_actor_count("CJALTAR",-1),kz_forest_actor_count("CJROOTBS",-1),kz_forest_actor_count("CJROOTSL",-1));fclose(f);
@@ -2265,6 +2434,16 @@ static void sf_preview(void) {
             sf_campaign_actual_route((unsigned)a,word[0]);
         } else if(sscanf(line,"campaignlegacy %1023s",word[0])==1) {
             sf_campaign_legacy(word[0]);
+        } else if(sscanf(line,"balancestats %d %1023s",&a,word[0])==2) {
+            sf_balance_statistics(a,word[0]);
+        } else if(sscanf(line,"balancecommon %d %1023s",&a,word[0])==2) {
+            sf_balance_common_deaths(a,word[0]);
+        } else if(sscanf(line,"balanceboss %d %1023s",&a,word[0])==2) {
+            sf_balance_boss_deaths(a,word[0]);
+        } else if(sscanf(line,"balancestagger %d %1023s",&a,word[0])==2) {
+            sf_balance_jag_stagger(a,word[0]);
+        } else if(sscanf(line,"balancemixed %d %1023s",&a,word[0])==2) {
+            sf_balance_mixed(a,word[0]);
         } else if(sscanf(line,"campaigngraph %d %d %1023s",&a,&b,word[0])==3) {
             sf_campaign_graph(a,b,word[0]);
         } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {

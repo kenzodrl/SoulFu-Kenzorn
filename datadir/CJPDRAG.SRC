@@ -32,6 +32,7 @@ int Spawn()
   self.sflags = SCRIPT_NO_KNOCK_OUT
   self.oflags = OTHER_FLAG_EASY_ENTANGLE
   self.hitsmax = 9
+  self.hitsmax = FORESTBL.ScaleHP(self.hitsmax)
   self.hits = self.hitsmax
   self.str = 8
   self.dex = 13
@@ -52,6 +53,7 @@ int Spawn()
   self.hoverz = self.z
   self.flyfric = 0.995
   STANDARD.TreasureSetup(1.75,7,0.0,ITEM_NONE,ITEM_NONE)
+  self.expgive = 6
   ModelSetup()
   return TRUE
 
