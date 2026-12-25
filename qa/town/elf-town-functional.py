@@ -42,7 +42,7 @@ def signs(raw):
     return buf.getvalue()
 
 BASE="16866a768422efc87b4d0b90848355ebbdc72107"
-SHOPS=[{"kind":0,"name":"SUPPLIES","pos":[-31.4,-1.8,1.85],"facing":128,"sign":[-36.1,-0.65,6.4,3.6,1.8]},{"kind":1,"name":"ARCHERY","pos":[-32.5,19.5,4],"facing":128,"sign":[-26.9,21.15,8.4,4,2]},{"kind":2,"name":"ARMOR","pos":[25.8,1,2.352],"facing":128,"sign":[30.3,2.55,6.55,3.6,1.8]},{"kind":3,"name":"SANCTUARY","pos":[27.4,26.6,6.75],"facing":128,"sign":[22.7,27.95,11.2,3.4,1.7]}]
+SHOPS=[{"kind":0,"name":"SUPPLIES","pos":[-31.4,-1.8,1.85],"facing":128,"sign":[-35.4,-0.7,6.4,2.3,1.15]},{"kind":1,"name":"ARCHERY","pos":[-32.5,19.5,4],"facing":128,"sign":[-27.85,21.1,8.4,2.8,1.4]},{"kind":2,"name":"ARMOR","pos":[25.8,1,2.352],"facing":128,"sign":[29.6,2.5,6.55,1.9,0.95]},{"kind":3,"name":"SANCTUARY","pos":[27.4,26.6,6.75],"facing":128,"sign":[23.42,27.9,11.2,1.96,0.98]}]
 RESIDENTS=[{"role":0,"name":"Provisioner","pos":[-37,-4.5,0.646],"facing":0},{"role":1,"name":"Archery Instructor","pos":[-36.7,19,4],"facing":156},{"role":2,"name":"Forest Scout","pos":[-23.5,18.5,4],"facing":192},{"role":3,"name":"Armorer","pos":[34,-2.5,1.062],"facing":0},{"role":4,"name":"Herbalist","pos":[18.5,26,5.102],"facing":192},{"role":5,"name":"Druid Reader","pos":[31,24,5.102],"facing":128},{"role":6,"name":"Grove Elder","pos":[-14,12,5.051],"facing":128},{"role":7,"name":"Grove Guard","pos":[-11,-34,0.171],"facing":192},{"role":0,"name":"Provisioner","pos":[-18,5,0.886],"facing":192},{"role":2,"name":"Forest Scout","pos":[17,5,2.352],"facing":0},{"role":7,"name":"Grove Guard","pos":[10,39,4.523],"facing":192}]
 def q(v):return math.floor(v*256+.5)
 def git(path):return subprocess.check_output(["git","show",BASE+":"+path])
@@ -55,7 +55,7 @@ def gen(out,assets):
         for p in [(x-w/2,y,z-h/2),(x+w/2,y,z-h/2),(x+w/2,y,z+h/2),(x-w/2,y,z+h/2)]:
             verts.append([q(v)for v in p])
         x0=(i%2)*.5+.008;y0=(i//2)*.5+.008;x1=x0+.484;y1=y0+.484
-        for p in [(x0,y1),(x1,y1),(x1,y0),(x0,y0)]:uv.append([q(v)for v in p])
+        for p in [(x1,y1),(x0,y1),(x0,y0),(x1,y0)]:uv.append([q(v)for v in p])
         for t in [(0,1,2),(0,2,3)]:tri.append([(oldverts+i*4+j,olduvs+i*4+j)for j in t])
     r.verts=np.concatenate((r.verts,np.array(verts,np.int64)))
     r.uvs=np.concatenate((r.uvs,np.array(uv,np.int64)))
