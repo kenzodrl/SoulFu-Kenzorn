@@ -1,0 +1,37 @@
+name: Dunes native encounter
+on:
+  push:
+    branches: ['preview/desert-bosses-astra63']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash tools/asset-pipeline/setup.sh engine
+      - run: |
+          mkdir -p proof ../stage
+          cp -r qa ../stage/
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/asset-pipeline/native/preview.c')
+          s=p.read_text();a='static void sf_preview(void) {';b='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
+          assert a in s and b in s
+          p.write_text(s.replace(a,Path('qa/dunes/test.h').read_text()+'\n'+a).replace(b,'        } else if(sscanf(line,"dunes %d %d %1023s",&a,&b,word[0])==3){ dunes_review(a,b,word[0]);\n'+b))
+          PY
+          python build/stage.py ../stage/source-tree
+          python tools/asset-pipeline/native/build.py ../stage --renderer-only --preview-only
+          make -C ../stage/source-tree data
+          PYTHONPATH=tools/asset-pipeline python qa/dunes/render.py 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dunes
+          path: |
+            proof/*.png
+            proof/*.gif
+            proof/*.csv

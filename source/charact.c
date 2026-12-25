@@ -992,6 +992,7 @@ void char_floor_point(float* position_xyz)
 #include "kz_tame_engine.h"
 static void kz_druid_flight_tick(unsigned id);
 static void kz_druid_flight_steer(unsigned id);
+#include "kz_dunes.h"
 void character_update_all()
 {
     // <ZZ> This function moves the characters around and stuff.
@@ -2450,6 +2451,7 @@ void character_update_all()
             }
         }
     }
+    dunes_update();
 }
 
 //-----------------------------------------------------------------------------------------------

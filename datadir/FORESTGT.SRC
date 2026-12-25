@@ -3,6 +3,12 @@ int Allowed(int current_room,int next_room,int respawn)
   int file
   if(respawn)
     return TRUE
+  file = SystemGet(SYS_MAPROOM,current_room,MAP_ROOM_SRF)
+  if(file == "FILE:DESBOSS0.SRF" || file == "FILE:DESBOSS1.SRF")
+    if(next_room > current_room)
+      if(!SystemGet(SYS_MAPROOM,current_room|(63<<16),MAP_ROOM_DEFEATED_CHARACTER))
+        return FALSE
+    return TRUE
   if(SystemGet(SYS_MAPROOM,current_room,MAP_ROOM_AREA) != AREA_FOREST)
     return TRUE
   if(next_room <= current_room)
