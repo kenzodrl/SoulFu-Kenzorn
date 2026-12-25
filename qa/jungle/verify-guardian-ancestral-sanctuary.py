@@ -76,13 +76,18 @@ rewardorders=[first,'guardianrewardlayout 1',f'guardianvisual 0 -1 -19 16.5 4915
 native.run(root/'sfpreview',src.path,rewardorders,(1024,768),timeout=900)
 for n in ['reward-west','reward-east']:pic(n).save(out/(n+'.png'))
 state=(out/'reward-layout.state').read_text()
-chests=[l for l in state.splitlines() if l.startswith('character CELCHEST ') and 'subtype 192' in l]
+chests=[]
+for l in state.splitlines():
+ if l.startswith('character CELCHEST ') or l.startswith('character CCHEST '):
+  fields=l.split();px,py,pz=map(float,fields[3:6]);
+  if pz>5.8:chests.append([px,py,pz])
+print('native elevated chest actors',chests, state)
 assert len(chests)==3,chests
-for l in chests:assert float(l.split()[5])>5.8,l
+for x,y,z in special:assert any(abs(px-x)<.2 and abs(py-y)<.2 and abs(pz-z)<.5 for px,py,pz in chests),(x,y,z,chests)
 # A native overhead print with non-gameplay labels around the three altars.
 im=Image.open(out/'arena-plan.png').convert('RGB');w,h=im.size;d=ImageDraw.Draw(im)
 # Approximate screen projection of the visible world positions from the fixed overhead camera.
-pts=[(w*.5+(a['x'])*8.35,h*.5-(a['y']+1)*8.35)for a in plan['altars']]
+pts=[(w*.5+(a['x'])*6.85,h*.5-(a['y']+1)*6.85)for a in plan['altars']]
 d.line(pts+[pts[0]],fill=(215,235,158),width=3)
 for i,(x,y)in enumerate(pts):
  d.ellipse((x-10,y-10,x+10,y+10),outline=(247,249,205),width=3)
