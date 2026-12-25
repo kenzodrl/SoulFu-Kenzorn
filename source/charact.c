@@ -531,6 +531,15 @@ void character_draw_all_prime()
     // <ZZ> This function sets up the array that tells us the order in which to draw our characters...
     unsigned short i;
     unsigned char* character_data;
+    /* DESERT15 has an authored sandstone aperture. Hide only its redundant
+       stock OPEN_DOOR model during draw scheduling; actor, collision, scripts,
+       selected wall IDs, and all closed/locked door models stay untouched. */
+    unsigned char kz_desert_arch=FALSE;
+    if(map_current_room<num_map_room && !memcmp(roombuffer,"16 - Twin-Level Ravine",23))
+    {
+        unsigned char *entry=sdf_find_filetype("DESERT15",SDF_FILE_IS_SRF);
+        kz_desert_arch=(entry && model_slot_get_ptr(map_room_data[map_current_room])==sdf_index_get_data(entry));
+    }
     repeat(i, MAX_CHARACTER)
     {
         character_draw_on_pass[i] = 255;
@@ -548,6 +557,9 @@ void character_draw_all_prime()
             character_draw_on_pass[i] = (character_data[79] < 255) ? 2 : character_draw_on_pass[i];
             character_draw_on_pass[i] = (character_data[105] & VIRTUE_FLAG_AFTER_WATER) ? (character_draw_on_pass[i]+3) : character_draw_on_pass[i];
             character_draw_on_pass[i] = (character_data[104] & MORE_FLAG_DOOR) ? 7 : character_draw_on_pass[i];
+            if(kz_desert_arch && character_draw_on_pass[i]==7 && (character_data[240]>>6)==0 &&
+               !strncmp((const char*)main_character_script_name[i],"CDOOR",8))
+                character_draw_on_pass[i]=255;
             if(character_draw_on_pass[i]==7 && (character_data[240]>>6)==0 &&
                (character_data[79]<=64 || (kz_town_light && character_data[79]<192)) && map_current_room<num_map_room &&
                (map_room_data[map_current_room][13]&MAP_ROOM_FLAG_OUTSIDE))
