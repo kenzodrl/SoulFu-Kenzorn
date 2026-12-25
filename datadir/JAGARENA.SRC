@@ -1,0 +1,54 @@
+// Native Jaguar encounter backed by the existing 64-bit room defeated mask.
+// All eleven preceding JUNGBOS0 records are guaranteed, so gate record 11
+// is stable for every seed and room rotation. No new save fields.
+#define JAG_GATE_RECORD 11
+int InArena()
+  int room
+  room = SystemGet(SYS_MAPROOM,0,MAP_ROOM_CURRENT)
+  return SystemGet(SYS_MAPROOM,room,MAP_ROOM_SRF) == "FILE:JUNGBOS0.SRF"
+
+int Defeated()
+  int room
+  if(!InArena())
+    return FALSE
+  room = SystemGet(SYS_MAPROOM,0,MAP_ROOM_CURRENT)
+  return SystemGet(SYS_MAPROOM,room|(JAG_GATE_RECORD<<16),MAP_ROOM_DEFEATED_CHARACTER)
+
+float Rotation()
+  int room
+  room = SystemGet(SYS_MAPROOM,0,MAP_ROOM_CURRENT)
+  return SystemGet(SYS_MAPROOM,room,MAP_ROOM_ROTATION)*360.0/65536.0
+
+int Locked(int self)
+  if(!self)
+    return FALSE
+  if((self.eqcol01>>6) != 3)
+    return FALSE
+  if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,FindIndex(self)) != "FILE:CELCHEST.RUN")
+    return FALSE
+  if(!InArena())
+    return FALSE
+  return !Defeated()
+
+int TerminalDefeat()
+  int i,gate,self
+  self = FindSelf()
+  if(!InArena() || self.hits || !(self.sflags & SCRIPT_BOSS_DEFEAT) || self.nctimer)
+    return FALSE
+  if(Defeated())
+    return TRUE
+  i = 0
+  while(i < MAX_CHARACTER)
+    gate = FindByIndex(i)
+    if(gate)
+      if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) == "FILE:CJAGGAT.RUN")
+        if(gate.eqcol01 == 1)
+          // Native setter verifies terminal CSOVJAG and exact gate identity
+          // before writing only its persisted room bit.
+          SystemSet(SYS_MAPOBJECTDEFEATED,0,0,i)
+          if(Defeated())
+            gate.eqcol01 = 2
+            gate.timer = 0
+            return TRUE
+    i++
+  return FALSE

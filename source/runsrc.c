@@ -445,6 +445,7 @@ int global_keep_item = 0;
 
 // Kenzorn storage based on Xuln's save fields
 #include "engine.h"
+#include "kz_jaguar_encounter.h"
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Little function wrapper for doing an enchantment...  Assumes that all of the global
@@ -3117,7 +3118,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // m is the character to remove from map...  Usually not needed, unless it's to be removed without poofing (or poof comes later)...
                         if(m < MAX_CHARACTER && m >= 0)
                         {
-                            main_character_data[m][249] = 255;
+                            if(!kz_jaguar_gate_name((unsigned short)m) || kz_jaguar_mark_gate((unsigned short)m))
+                                main_character_data[m][249] = 255;
                         }
                         break;
                     case SYS_MAPDOOROPEN:
@@ -4181,9 +4183,12 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         // Top 16 bits of j is sometimes used as additional parameter...
                         m = j >> 16;
                         j = j&65535;
+                        if(k == MAP_ROOM_DEFEATED_CHARACTER) i = FALSE;
                         if(j < num_map_room)
                         {
                             if(k == MAP_ROOM_TWINS) i = (map_room_data[j][29] >> 5) & 3;
+                            if(k == MAP_ROOM_DEFEATED_CHARACTER && m >= 0 && m < 64)
+                                i = (map_room_data[j][32+(m>>3)]>>(m&7))&1;
                             if(k == MAP_ROOM_SRF)
                             {
                                 i = (intptr_t) model_slot_get_ptr(map_room_data[j]);

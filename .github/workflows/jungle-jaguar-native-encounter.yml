@@ -1,0 +1,35 @@
+name: Native Sovereign Jaguar arena encounter and saved reward gate
+on:
+  push:
+    branches: ['preview/jungle-jaguar-native-encounter']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin 75f6d52bfd79d6810fb457f69294378bc78984ed ccc334215b9256e186df6f91531ef6b434bcc4d3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Stage CI only native bridge
+        run: |
+          cp qa/jungle/jaguar-encounter-fixture.SRC datadir/JAGQAT.SRC
+          git add -f datadir/JAGQAT.SRC
+      - name: Native renderer and SSC build
+        run: python tools/asset-pipeline/native/build.py ../jaguar-encounter-build --renderer-only
+      - name: Actual SRF trigger, combat, KZS3 roundtrip and reward gates
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jaguar-native-encounter.py ../jaguar-encounter-build/source-tree jaguar-encounter-results
+      - name: Verify room tree metadata
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../jaguar-encounter-build/source-tree/datafile.sdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-jaguar-arena-encounter
+          path: jaguar-encounter-results
+          retention-days: 30

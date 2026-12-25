@@ -7196,12 +7196,21 @@
       "w": 90,
       "h": 84,
       "description": "open ancient root arena, giant broken roots and high forest walls",
-      "sha": "f8457e67b2fcecf9c1efe09d18e284016e7890414f197e4b94b0f735a1bfc83d",
+      "sha": "d0e7611de1403302860d056f5d813aab636aba8af6e29debd77c91ab17d5f7a7",
       "tri": 41508,
       "vert": 26967,
       "gate": 2,
-      "actors": [],
-      "spawns": [],
+      "actors": [
+        [
+          "CJAGGAT.RUN",
+          0,
+          -13,
+          0.2890625
+        ]
+      ],
+      "spawns": [
+        0.2890625
+      ],
       "edge": "JNGEDG13.DAT",
       "edge_sha": "43aa524048f499890a7ef6bd5551fff5e3d266ccc18e8271a65c36ec45b1cedb",
       "edge_count": 224,
@@ -7523,7 +7532,30 @@
           "native_rise": 0.01708984375,
           "native_span": 0.048828125
         }
-      ]
+      ],
+      "encounter_gate": {
+        "name": "CJAGGAT.RUN",
+        "pos": [
+          0,
+          -13,
+          0.2890625
+        ],
+        "recordIndex": 11,
+        "detail": 244,
+        "team": 0,
+        "triggerRadius": 2.5,
+        "bossSpawn": [
+          0,
+          12,
+          0.25712680732658877
+        ],
+        "introLanding": [
+          0,
+          4,
+          0.25956630023786376
+        ],
+        "persistentRoomBit": 11
+      }
     },
     {
       "stem": "JUNGBOS1",

@@ -1,0 +1,18 @@
+// CI-only native call bridge. Never shipped with production game.
+int Record()
+  SystemSet(SYS_MAPOBJECTRECORD,0,0,0)
+  return TRUE
+
+int Keys(int hero,int n)
+  hero.keys = n
+  hero.aitimer = 0
+  return hero.keys
+
+int GetKeys(int hero)
+  return hero.keys
+
+int Open(int chest,int hero,int key)
+  return CCHEST.UnlockEffect(chest,hero,key)
+
+int Defeated()
+  return JAGARENA.Defeated()

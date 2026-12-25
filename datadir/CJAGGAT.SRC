@@ -1,0 +1,94 @@
+// Native JUNGBOS0 encounter gate. One-shot per live encounter, persisted on defeat.
+// No damage, projectile, root effect, loot, or hero movement.
+int ModelSetup()
+  int self
+  self = FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:ELROOT0.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:ELTRAPCL.RGB")
+  ModelAssign(self+MODEL_BASE_TEX1,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX2,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_TEX3,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+  self.frame = 1
+
+int GetName()
+  StringClear(NAME_STRING)
+  return FALSE
+
+int Event()
+  int self
+  self = FindSelf()
+  if(self.event == EVENT_DAMAGED)
+    self.hits = self.hitsmax
+  return TRUE
+
+int Refresh()
+  int self,hero,i,boss
+  float dx,dy,angle,x,y
+  self = FindSelf()
+  if(self.eqcol01 || !JAGARENA.InArena() || JAGARENA.Defeated())
+    self.timer = 0
+    return TRUE
+  self.timer = 6
+  i = 0
+  while(i < MAX_CHARACTER)
+    hero = FindByIndex(i)
+    if(hero)
+      if(hero.hits && hero.team == TEAM_GOOD && SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) == "FILE:CPLAYER.RUN")
+        dx = hero.x-self.x
+        dy = hero.y-self.y
+        if(dx*dx+dy*dy <= 6.25 && (hero.flags & CHAR_ON_GROUND))
+          // Stop before spawning; never duplicated on simultaneous heroes.
+          self.eqcol01 = 1
+          self.timer = 0
+          SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_TEAM,TEAM_MONSTER)
+          SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_SUBTYPE,0)
+          SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_OWNER,65535)
+          angle = JAGARENA.Rotation()
+          x = -sin(angle)*12.0
+          y = sin(angle+90.0)*12.0
+          boss = Spawn(CHARACTER,x,y,RoomHeightXY(x,y),"FILE:CSOVJAG.RUN")
+          if(boss)
+            PBACKSTB.Effect("FILE:=TRAP.RGB",DAMAGE_EDGE,self.x,self.y,self.z+2.8)
+            boss.eqcol01 = 5
+            boss.spin = 49152+angle*65536.0/360.0
+            boss.intimer = 150
+            boss.action = ACTION_EXTRA
+            boss.daction = ACTION_STAND
+            boss.timer = 60
+          else
+            // Retry safely if no character slot was available.
+            self.eqcol01 = 0
+            self.timer = 6
+          return TRUE
+    i++
+  return TRUE
+
+int AIScript()
+  int self
+  self = FindSelf()
+  self.aitimer = 65535
+
+int Spawn()
+  int self
+  self = FindSelf()
+  self.team = TEAM_NEUTRAL
+  self.eqcol01 = 0
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
+  self.boxsize = 0.1
+  self.height = 1
+  self.hitsmax = 1
+  self.hits = 1
+  self.intimer = 65535
+  self.aitimer = 65535
+  self.timer = 6
+  self.gotox = self.x
+  self.gotoy = self.y
+  self.alpha = 0
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  self.nctimer = 65535
+  self.vspin = 0
+  ModelSetup()

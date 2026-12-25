@@ -1,22 +1,85 @@
-// Forest visual alias. All chest logic (key, loot, mimic, special) is the original.
+// Forest chest alias; only the three native special rewards in JUNGBOS0
+// are hidden and untouchable before the terminal Jaguar defeat.
+int Locked()
+  return JAGARENA.Locked(FindSelf())
+
+int Hold()
+  int self
+  self = FindSelf()
+  self.eqcol23 = 254
+  self.team = TEAM_NEUTRAL
+  self.hits = self.hitsmax
+  self.intimer = 65535
+  self.aitimer = 65535
+  self.timer = 6
+  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.sflags = SCRIPT_NO_PETRIFY | SCRIPT_NO_POISON
+  self.mflags = 0
+  self.alpha = 0
+  self.vx = 0.0
+  self.vy = 0.0
+  self.vz = 0.0
+  self.action = ACTION_STAND
+  self.daction = ACTION_STAND
+  return TRUE
+
+int Release()
+  int self
+  self = FindSelf()
+  if(self.eqcol23 != 254)
+    return FALSE
+  if(!JAGARENA.Defeated())
+    return FALSE
+  self.eqcol23 = 0
+  self.intimer = 0
+  self.aitimer = 1
+  self.timer = 1
+  self.flags = CHAR_GRAVITY_ON | CHAR_PLATFORM_ON | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
+  self.mflags = MORE_FLAG_PUSHABLE | MORE_FLAG_FAST_TURN
+  self.sflags = SCRIPT_NO_PETRIFY | SCRIPT_NO_POISON
+  self.alpha = 255
+  return TRUE
 
 int Spawn()
-  return CCHEST.Spawn()
+  CCHEST.Spawn()
+  if(Locked())
+    return Hold()
+  return TRUE
 
 int ModelSetup()
-  return CCHEST.ModelSetup()
+  CCHEST.ModelSetup()
+  if(Locked())
+    return Hold()
+  Release()
+  return TRUE
 
 int Event()
+  if(Locked())
+    return Hold()
+  Release()
   return CCHEST.Event()
 
 int AIScript()
+  if(Locked())
+    return Hold()
+  Release()
   return CCHEST.AIScript()
 
 int Refresh()
+  if(Locked())
+    return Hold()
+  Release()
   return CCHEST.Refresh()
 
 int GetName()
+  if(Locked())
+    StringClear(NAME_STRING)
+    return FALSE
   return CCHEST.GetName()
 
 int ButtonEvent()
+  if(Locked())
+    ButtonHandled()
+    return TRUE
+  Release()
   return CCHEST.ButtonEvent()

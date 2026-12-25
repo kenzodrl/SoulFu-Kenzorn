@@ -56,7 +56,11 @@ for spec in m["rooms"]:
     assert aperture.max() < (12.55 if name=="JUNGCAV0.SRF" else 8.95 if spec.get("black_tunnel_triangles_per_gate") else 7.44),(name,"black aperture height")
     assert all(abs(int(r.verts[v,2])/256-.20)<.01 and abs(int(r.verts[r.walls[j-1][0],2])/256-.20)<.01 for j,(v,f) in enumerate(r.walls)if f&15==5),name
     expected=spec["actors"]
-    if spec.get("mob_preview"):
+    if spec.get("encounter_gate"):
+        g=spec["encounter_gate"];o=r.groups[0][g["recordIndex"]]
+        assert o.name==g["name"] and o.team==0 and o.detail==g["detail"],name
+        assert all(abs(v/256-z)<.004 for v,z in zip(o.place,g["pos"])),name
+    elif spec.get("mob_preview"):
         for mark in spec["mob_preview"]:
             o=r.groups[0][mark["recordIndex"]]
             assert o.name==mark["name"] and o.team==mark.get("team",0) and o.detail==mark["detail"] and o.name in a.names(),name

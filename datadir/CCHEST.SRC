@@ -169,6 +169,10 @@ int UnlockEffect(int self, int target, int cost_key)
   int item, level, metal_box_item, area, roll
   int subtype
 
+  // Direct native callers cannot open the hidden Jaguar reward before defeat.
+  if(JAGARENA.Locked(self))
+    return FALSE
+
 
 
   subtype = self.eqcol01 >> 6

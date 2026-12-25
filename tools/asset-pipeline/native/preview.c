@@ -799,6 +799,281 @@ static void sf_mix_test(int party,const char *prefix,int capture){
  sf_mix_clear();
 }
 
+static unsigned char *sf_jag,*sf_jhero,*sf_jother,*sf_jally;
+static void sf_jag_clear(void){
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+}
+static void sf_jag_place(unsigned char *a,float x,float y){
+    sf_hazard_pose(a,x,y);
+    memcpy(a+12,a,8);
+    kz_tame_put16(a+170,0);
+}
+static void sf_jag_face(unsigned char *a){
+    kz_tame_put16(a+56,0);
+    float m[9]={0,-1,0,1,0,0,0,0,1};
+    memcpy(a+108,m,sizeof(m));
+    character_bone_frame_all();
+}
+static unsigned char *sf_jag_hero(float x,float y,unsigned team){
+    unsigned char *a=sf_hazard_actor("CPLAYER",team,0,x,y);
+    a[78]=team;a[80]=a[82]=60;a[97+DAMAGE_EDGE]=0;a[97+DAMAGE_BASH]=0;
+    kz_tame_put16(a+106,65535);
+    kz_tame_put16(a+164,65535);
+    sf_jag_place(a,x,y);
+    return a;
+}
+static void sf_jag_setup(int mode){
+    sf_jag_clear();
+    // Find actual flat, dry 14x6-unit arena segment. Geometry unchanged.
+    int found=0;
+    for(int ring=0;ring<=22&&!found;ring+=2)for(int y=-ring;y<=ring&&!found;y+=2)for(int x=-ring;x<=ring&&!found;x+=2){
+        if(abs(x)!=ring&&abs(y)!=ring)continue;
+        float h=room_heightmap_height(roombuffer,x,y);
+        if(h<room_water_level+.3f||h>20||h<-10)continue;
+        int pass=1;
+        for(int dy=-3;dy<=3&&pass;dy++)for(int dx=-2;dx<=13;dx++)
+            if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-h)>.35f){pass=0;break;}
+        if(pass){sf_hazard_origin_x=x;sf_hazard_origin_y=y;found=1;}
+    }
+    if(!found)sf_fail("no flat court for Jaguar prototype","JUNGBOS0");
+    fprintf(stderr,"jag setup spawn mode %d\n",mode);fflush(stderr);
+    sf_jag=sf_hazard_actor("CSOVJAG",TEAM_MONSTER,0,0,0);
+    fprintf(stderr,"jag actor created\n");fflush(stderr);
+    sf_jag_place(sf_jag,0,0);sf_jag_face(sf_jag);
+    if(sf_jag[87]!=17)sf_fail("fixture must preserve production Jaguar dexterity","bite");
+    fprintf(stderr,"jag placed\n");fflush(stderr);
+    sf_jhero=sf_jag_hero((mode==1||mode==4)?4.0f:8.0f,0,TEAM_GOOD);
+    sf_jother=NULL;sf_jally=NULL;
+    if(mode==3){
+        sf_jother=sf_jag_hero(8.0f,2.5f,TEAM_GOOD);
+        sf_jally=sf_jag_hero(8.0f,-2.5f,TEAM_MONSTER);
+    }
+    if(mode==4){
+        sf_jother=sf_jag_hero(3.9f,1.7f,TEAM_GOOD);
+        sf_jally=sf_jag_hero(3.9f,-1.7f,TEAM_MONSTER);
+    }
+    fprintf(stderr,"jag heroes created, ticking\n");fflush(stderr);
+    sf_tick(2);
+    fprintf(stderr,"jag initial ticks done\n");fflush(stderr);
+}
+static void sf_jag_wait(int state,int max){
+    while(sf_jag[240]!=state&&max-->0)sf_tick(1);
+    if(sf_jag[240]!=state){fprintf(stderr,"Jaguar state %d wanted %d pos %.2f %.2f hero %.2f %.2f HP %d\n",sf_jag[240],state,((float*)sf_jag)[0],((float*)sf_jag)[1],((float*)sf_jhero)[0],((float*)sf_jhero)[1],sf_jhero[82]);sf_fail("Jaguar state timeout","combat");}
+}
+static void sf_jag_test(const char *path){
+    FILE *out=fopen(path,"w");if(!out)sf_fail("cannot write",path);
+    fprintf(out,"START bite\n");fflush(out);
+    sf_jag_setup(1);sf_jag_wait(1,60);
+    if(sf_jhero[82]!=60)sf_fail("damage before bite contact","bite");
+    sf_tick(10);
+    if(sf_jhero[82]!=60||sf_jag[240]!=1)sf_fail("bite damaged during readable windup","bite");
+    sf_jag_wait(4,10);
+    unsigned contact=kz_tame_u16(sf_jag+178);fprintf(out,"bite contact native frame %u, actual DEX %u\n",contact,sf_jag[87]);fflush(out);
+    if(contact<314||contact>317)sf_fail("bite damage not synchronized with jaw closing","bite");
+    int hp=sf_jhero[82];fprintf(out,"bite HP %d\n",hp);fflush(out);
+    if(hp>=60||hp<53)sf_fail("bite missing or excessive damage","bite");
+    sf_tick(20);if(sf_jhero[82]!=hp)sf_fail("repeated bite damage","bite");
+    sf_jag_setup(1);sf_jag_wait(1,60);
+    sf_tick(9);sf_jag_place(sf_jhero,12,2);sf_jag_wait(4,12);
+    if(sf_jhero[82]!=60)sf_fail("bite hit escaped player","bite");
+    fprintf(out,"PASS bite 10f windup, synchronized contact, dodge and no repeat\n");fflush(out);
+    sf_jag_setup(4);sf_jag_wait(1,60);sf_jag_wait(4,20);
+    int b1=sf_jhero[82],b2=sf_jother[82],ba=sf_jally[82];
+    if(!((b1==55&&b2==60)||(b2==55&&b1==60))||ba!=60)sf_fail("bite must damage exactly one nearby hero; no ally damage","bite");
+    sf_tick(20);if(sf_jhero[82]!=b1||sf_jother[82]!=b2||sf_jally[82]!=ba)sf_fail("bite repeated multiplayer damage","bite");
+    fprintf(out,"PASS single-target bite in multiplayer, HP %d %d ally %d\n",b1,b2,ba);fflush(out);
+    sf_jag_setup(3);sf_jag_wait(2,100);
+    if(sf_jhero[82]!=60||sf_jother[82]!=60)sf_fail("leap damage before telegraph","leap");
+    sf_tick(28);if(sf_jag[240]!=2)sf_fail("crouch was too short","leap");
+    sf_jag_wait(3,20);sf_jag_wait(4,70);
+    int h1=sf_jhero[82],h2=sf_jother[82],ha=sf_jally[82];
+    fprintf(out,"leap HP %d %d ally %d landing %.2f %.2f heroes %.2f %.2f / %.2f %.2f\n",h1,h2,ha,((float*)sf_jag)[0]-sf_hazard_origin_x,((float*)sf_jag)[1]-sf_hazard_origin_y,((float*)sf_jhero)[0]-sf_hazard_origin_x,((float*)sf_jhero)[1]-sf_hazard_origin_y,((float*)sf_jother)[0]-sf_hazard_origin_x,((float*)sf_jother)[1]-sf_hazard_origin_y);fflush(out);
+    if(h1>=60||h2>=60||h1<51||h2<51||ha!=60)sf_fail("leap area or friendly fire mismatch","leap");
+    sf_tick(50);if(sf_jhero[82]!=h1||sf_jother[82]!=h2||sf_jag[240]!=4)sf_fail("leap repeat or premature rearm","leap");
+    sf_jag_wait(0,20);
+    sf_jag_setup(2);sf_jag_wait(2,100);
+    sf_jag_place(sf_jhero,8,9);
+    sf_jag_wait(3,50);sf_jag_wait(4,70);
+    if(sf_jhero[82]!=60)sf_fail("leap tracked evading player","leap");
+    fprintf(out,"PASS leap preparation, area hit both heroes once, same-team safe, cooldown and evade\n");fflush(out);
+    fprintf(out,"START lethal interruption\n");fflush(out);
+    sf_jag_setup(1);sf_jag_wait(1,60);
+    sf_jag[82]=0;sf_jag[67]=EVENT_DAMAGED;
+    fast_run_script(main_character_script_start[sf_hazard_index(sf_jag)],FAST_FUNCTION_EVENT,sf_jag);
+    sf_tick(30);
+    if(sf_jhero[82]!=60||sf_jag[82]!=0)sf_fail("dead boss attacked","death");
+    fprintf(out,"PASS death aborts pending damage\n");
+    fclose(out);
+}
+static void sf_jag_scene(int mode,const char *stem){
+    if(mode==0||mode==1){sf_jag_setup(mode==0?1:2);sf_jag_wait(mode==0?1:2,100);}
+    // Capture real simulation frames from a fixed camera looking along the actual leap.
+    float x=sf_hazard_origin_x,y=sf_hazard_origin_y,h=room_heightmap_height(roombuffer,x,y);
+    sf_eye[0]=x+6;sf_eye[1]=y-16;sf_eye[2]=h+11;
+    sf_eye_target[0]=x+4;sf_eye_target[1]=y;sf_eye_target[2]=h+1.8f;
+    sf_view(stem);
+}
+
+
+/* Actual JUNGBOS0 native encounter, save/load and re-entry fixture.
+ * Room SRF spawns the gate and all rewards. The only synthetic inputs are
+ * two/4 native CPLAYER movement goals, a native damage call and save action. */
+static unsigned char *sf_jgate;
+static int sf_jag_reward_count(int visible) {
+ int n=0;unsigned char *run=sf_find("CELCHEST",SDF_FILE_IS_RUN);
+ for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==run){
+   unsigned char *c=main_character_data[i];
+   if((c[240]>>6)==3 && !!c[79]==visible)n++;
+ }
+ return n;
+}
+static unsigned char *sf_jag_reward(int visible) {
+ unsigned char *run=sf_find("CELCHEST",SDF_FILE_IS_RUN);
+ for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==run){
+  unsigned char *c=main_character_data[i];if((c[240]>>6)==3&&!!c[79]==visible)return c;
+ }
+ return NULL;
+}
+static int sf_jag_gate_count(void){
+ int n=0;sf_jgate=NULL;unsigned char *run=sf_find("CJAGGAT",SDF_FILE_IS_RUN);
+ for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==run){sf_jgate=main_character_data[i];n++;}
+ return n;
+}
+static int sf_jag_count(void){
+ int n=0;sf_jag=NULL;unsigned char *run=sf_find("CSOVJAG",SDF_FILE_IS_RUN);
+ for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==run){sf_jag=main_character_data[i];n++;}
+ return n;
+}
+static int sf_jag_mask(void){return (map_room_data[map_current_room][33]>>3)&1;}
+static intptr_t sf_jag_bridge(const char *name,unsigned argc,intptr_t *args,unsigned char *self){
+ unsigned char *run=sf_find("JAGQAT",SDF_FILE_IS_RUN);int entry=src_find_function_entry(run,(char*)name);
+ if(!entry)sf_fail("missing Jaguar CI bridge",name);
+ current_object_data=self?self:sf_object;current_object_item=0;
+ if(!run_script(run+sdf_read_unsigned_short(run+entry),run,argc,args,0,NULL))sf_fail("native fixture returned non-int",name);
+ return return_int;
+}
+static void sf_jag_set_locals(void){
+ for(unsigned k=0;k<MAX_LOCAL_PLAYER;k++){local_player_character[k]=65535;player_device_type[k]=0;}
+ if(sf_jhero){local_player_character[0]=sf_hazard_index(sf_jhero);player_device_type[0]=PLAYER_DEVICE_KEYBOARD;}
+ if(sf_jother){local_player_character[1]=sf_hazard_index(sf_jother);player_device_type[1]=PLAYER_DEVICE_KEYBOARD;}
+}
+static void sf_jag_initial(int party){
+ if(sf_jag_gate_count()!=1||sf_jag_count()!=0||sf_jag_mask())sf_fail("actual arena gate not live exactly once","JUNGBOS0");
+ if(sf_jgate[249]!=11||sf_jgate[79]||sf_jag_reward_count(0)!=3||sf_jag_reward_count(1)!=0)sf_fail("initial reward gate or stable record wrong","JUNGBOS0");
+ sf_hazard_origin_x=sf_hazard_origin_y=0;
+ float gx=*(float*)sf_jgate,gy=*(float*)(sf_jgate+4);
+ unsigned short rot=kz_tame_u16(map_room_data[map_current_room]+8);
+ float sn=sine_table[rot>>4],cs=cosine_table[rot>>4];
+ sf_jhero=sf_jag_hero(gx+sn*5,gy-cs*5,TEAM_GOOD);sf_jother=NULL;
+ if(party>=2)sf_jother=sf_jag_hero(gx+sn*5+cs*2.4f,gy-cs*5+sn*2.4f,TEAM_GOOD);
+ sf_jag_set_locals();
+ sf_tick(10);if(sf_jag_count()!=0)sf_fail("premature arena trigger","JUNGBOS0");
+ // Invisible gate and rewards must not submit native geometry or shadow.
+ character_draw_all_prime();
+ unsigned int k=sf_hazard_index(sf_jgate);
+ if(character_draw_on_pass[k]!=255)sf_fail("gate was submitted for visible draw","CJAGGAT");
+ unsigned char *chest=sf_jag_reward(0);
+ if(!chest||character_draw_on_pass[sf_hazard_index(chest)]!=255)sf_fail("sealed chest drew before death","CELCHEST");
+}
+static void sf_jag_trigger_real(void){
+ if(sf_jag_gate_count()!=1)sf_fail("no real SRF gate","trigger");
+ float gx=*(float*)sf_jgate,gy=*(float*)(sf_jgate+4);
+ unsigned short rot=kz_tame_u16(map_room_data[map_current_room]+8);
+ float sn=sine_table[rot>>4],cs=cosine_table[rot>>4];
+ sf_jag_place(sf_jhero,gx,gy);
+ if(sf_jother)sf_jag_place(sf_jother,gx+cs*1.5f,gy+sn*1.5f);
+ for(int t=0;t<16&&!sf_jag_count();t++)sf_tick(1);
+ if(sf_jag_count()!=1||sf_jag[240]!=5||sf_jgate[240]!=1)sf_fail("real gate did not trigger one boss","intro");
+}
+static void sf_jag_wait_intro(void){
+ sf_jag_wait(6,85);sf_jag_wait(7,40);sf_jag_wait(8,80);
+ unsigned short rot=kz_tame_u16(map_room_data[map_current_room]+8);
+ float sn=sine_table[rot>>4],cs=cosine_table[rot>>4];
+ float x=*(float*)sf_jag,y=*(float*)(sf_jag+4);
+ if(hypotf(x+sn*4.f,y-cs*4.f)>3.5f||sf_jhero[82]!=60||(sf_jother&&sf_jother[82]!=60)||sf_jag_count()!=1)sf_fail("rotated native intro landing or premature damage","JUNGBOS0");
+ sf_jag_wait(0,70);if(sf_jag_count()!=1)sf_fail("duplicate boss after intro","JUNGBOS0");
+}
+static void sf_jag_reenter(void) {
+ sf_jag_bridge("RECORD",0,NULL,sf_jhero);
+ for(unsigned k=0;k<MAX_LOCAL_PLAYER;k++){local_player_character[k]=65535;player_device_type[k]=0;}
+ sf_jag_clear();sf_jhero=sf_jother=NULL;
+ // Same native load as room transition, using its existing object mask;
+ // do not re-create the map or reset its stored seed/rotation.
+ unsigned char *room=map_room_data[map_current_room];
+ unsigned char *srf=model_slot_get_ptr(room);
+ unsigned short rot=kz_tame_u16(room+8);
+ if(!room_uncompress(srf,roombuffer,sf_find(room[11]?"WALLSET1":"WALLSET0",SDF_FILE_IS_DDD),rot,NULL,room+32,0,(unsigned short)room[10],0))sf_fail("native arena re-entry refused","JUNGBOS0");
+ global_room_changed=TRUE;character_bone_frame_all();
+}
+static void sf_jag_save_roundtrip(int slot,int expected) {
+ if(!kz_save_game(slot))sf_fail("native KZS3 save rejected fixture","JUNGBOS0");
+ // Prove the value comes back from actual serialized room properties.
+ map_room_data[map_current_room][33]^=8;
+ if(!kz_prepare(slot,0)||!kz_load_game(slot))sf_fail("native KZS3 load rejected fixture","JUNGBOS0");
+ if(sf_jag_mask()!=expected||sf_jag_bridge("DEFEATED",0,NULL,sf_object)!=expected)sf_fail("native save did not restore Jaguar bit","JUNGBOS0");
+ sf_jhero=local_player_character[0]<MAX_CHARACTER?main_character_data[local_player_character[0]]:NULL;
+ sf_jother=local_player_character[1]<MAX_CHARACTER?main_character_data[local_player_character[1]]:NULL;
+ character_bone_frame_all();
+}
+static void sf_jag_persist_test(const char *path){
+ FILE *f=fopen(path,"w");if(!f)sf_fail("cannot write Jaguar integration proof",path);
+ sf_jag_initial(2);
+ unsigned char *q=sf_jag_reward(0);
+ char shot[1200];float qx=*(float*)q,qy=*(float*)(q+4),qz=*(float*)(q+8);
+ sf_eye[0]=qx*.53f;sf_eye[1]=qy*.53f;sf_eye[2]=qz+10.f;sf_eye_target[0]=qx;sf_eye_target[1]=qy;sf_eye_target[2]=qz+1.2f;
+ snprintf(shot,sizeof shot,"%s-sealed",path);sf_view(shot);
+ intptr_t keyargs[2]={(intptr_t)sf_jhero,3};
+ sf_jag_bridge("KEYS",2,keyargs,sf_jhero);
+ intptr_t openargs[3]={(intptr_t)q,(intptr_t)sf_jhero,0};
+ if(sf_jag_bridge("OPEN",3,openargs,q)||sf_jag_reward_count(0)!=3||sf_jag_mask())sf_fail("direct free unlock bypassed native Jaguar gate","CELCHEST");
+ openargs[2]=1;if(sf_jag_bridge("OPEN",3,openargs,q))sf_fail("direct key unlock bypassed native Jaguar gate","CELCHEST");
+ intptr_t harg[1]={(intptr_t)sf_jhero};if(sf_jag_bridge("GETKEYS",1,harg,sf_jhero)!=3)sf_fail("hidden chest consumed key","CELCHEST");
+ fprintf(f,"PASS real SRF gate record11; 3 special chests invisible/noncolliding, common intact; free/key bypass denied\n");fflush(f);
+ sf_jag_trigger_real();sf_jag_wait_intro();
+ fprintf(f,"PASS actual SRF gate, 2 simultaneous native players, harmless howl/crouch/jump/landing. Exactly one boss\n");fflush(f);
+ // Mid-fight save preserves the live gate and boss exactly; no duplicate or reward.
+ sf_jag_save_roundtrip(12,0);
+ if(sf_jag_count()!=1||sf_jag_gate_count()!=1||sf_jgate[240]!=1||sf_jag_reward_count(0)!=3)sf_fail("mid-fight reload duplicated or skipped gate","JUNGBOS0");
+ fprintf(f,"PASS actual KZS3 save/load before defeat: one live boss, one spent-this-visit gate, rewards hidden\n");fflush(f);
+ sf_jag_reenter();sf_jag_initial(2);sf_jag_trigger_real();sf_jag_wait_intro();
+ fprintf(f,"PASS pre-defeat reentry re-arms one encounter; no chest visible, no duplicate\n");fflush(f);
+ unsigned int ix=sf_hazard_index(sf_jag);global_attacker=sf_hazard_index(sf_jhero);global_attack_spin=0;
+ damage_character(ix,DAMAGE_EDGE,255,0,TEAM_GOOD);
+ if(sf_jag[82]||sf_jag_mask()||sf_jag_reward_count(0)!=3)sf_fail("lethal blow prematurely released rewards","JUNGBOS0");
+ sf_tick(80);if(sf_jag_mask()||sf_jag_reward_count(0)!=3)sf_fail("reward released during death sequence","JUNGBOS0");
+ sf_tick(335);if(sf_jag_count()!=0||!sf_jag_mask()||sf_jag_reward_count(1)!=3||sf_jag_reward_count(0)!=0)sf_fail("terminal actual defeat failed to release exactly three rewards","JUNGBOS0");
+ fprintf(f,"PASS terminal native defeat: exactly 3 reward chests visible, gate record persisted, no boss\n");fflush(f);
+ snprintf(shot,sizeof shot,"%s-released",path);sf_view(shot);
+ sf_jag_save_roundtrip(12,1);
+ if(sf_jag_reward_count(1)!=3||sf_jag_count()!=0)sf_fail("post-defeat save/load wrong","JUNGBOS0");
+ sf_jag_reenter();
+ if(sf_jag_count()!=0||sf_jag_gate_count()!=0||sf_jag_reward_count(1)!=3||!sf_jag_mask())sf_fail("defeated arena reentry resurrected boss or lost reward","JUNGBOS0");
+ sf_hazard_origin_x=sf_hazard_origin_y=0;sf_jhero=sf_jag_hero(0,-13,TEAM_GOOD);sf_jother=NULL;sf_jag_set_locals();
+ q=sf_jag_reward(1);if(!q)sf_fail("missing native reward after revisit","CELCHEST");unsigned char record=q[249];
+ keyargs[0]=(intptr_t)sf_jhero;sf_jag_bridge("KEYS",2,keyargs,sf_jhero);openargs[0]=(intptr_t)q;openargs[1]=(intptr_t)sf_jhero;openargs[2]=1;
+ if(!sf_jag_bridge("OPEN",3,openargs,q))sf_fail("native reward failed to open after terminal defeat","CELCHEST");
+ harg[0]=(intptr_t)sf_jhero;if(sf_jag_bridge("GETKEYS",1,harg,sf_jhero)!=2)sf_fail("native reward key cost mismatch","CELCHEST");
+ sf_jag_reenter();
+ if(sf_jag_gate_count()||sf_jag_count()||sf_jag_reward_count(1)!=2||!sf_jag_mask())sf_fail("opened reward duplicated on revisit","JUNGBOS0");
+ if(!(map_room_data[map_current_room][32+(record>>3)]&(1<<(record&7))))sf_fail("opened reward native bit not recorded","CELCHEST");
+ sf_hazard_origin_x=sf_hazard_origin_y=0;sf_jhero=sf_jag_hero(0,-13,TEAM_GOOD);sf_jother=NULL;sf_jag_set_locals();
+ sf_jag_save_roundtrip(12,1);
+ if(sf_jag_count()||sf_jag_gate_count()||sf_jag_reward_count(1)!=2)sf_fail("opened reward duplicated after save/load","CELCHEST");
+ fprintf(f,"PASS actual KZS3 post-defeat persistence and revisit; one normal native chest open consumes one key; exactly two left after another save/load\n");fflush(f);fclose(f);
+}
+static void sf_jag_intro_real_test(const char *path){
+ FILE *f=fopen(path,"w");if(!f)sf_fail("cannot write rotated intro",path);
+ sf_jag_initial(2);sf_jag_trigger_real();sf_jag_wait_intro();
+ fprintf(f,"PASS rotated native gate/intro, rotation %u, one real boss harmless landing\n",kz_tame_u16(map_room_data[map_current_room]+8));fclose(f);
+}
+static void sf_jag_intro_capture(const char *prefix){
+ sf_jag_initial(2);
+ char p[1200];sf_eye[0]=12;sf_eye[1]=-31;sf_eye[2]=24;sf_eye_target[0]=0;sf_eye_target[1]=0;sf_eye_target[2]=2.5;
+ snprintf(p,sizeof p,"%s-before",prefix);sf_view(p);sf_jag_trigger_real();
+ for(int i=0;i<166;i++){if(i%6==0){snprintf(p,sizeof p,"%s-%02d",prefix,i/6);sf_view(p);}sf_tick(1);}
+}
+
 static void sf_mob_placement_state(const char *path) {
     const char *names[8]={"CJPFROG","CJPCENT","CJPJAG","CJPPLANT","CJPGOLEM","CJPMONK","CJPDRAG","CJPTATU"};
     const char *models[8]={"JGFROG","JGCENTI","JGJAGUAR","JGPLANT","JGGOLEM","JGMONKEY","JGDRAGON","JGTATU"};
@@ -984,6 +1259,16 @@ static void sf_preview(void) {
             sf_frog_test(word[0]);
         } else if(sscanf(line,"integrationmix %d %d %1023s",&a,&b,word[0])==3) {
             sf_mix_test(a,word[0],b);
+        } else if(sscanf(line,"jagpersistent %1023s",word[0])==1) {
+            sf_jag_persist_test(word[0]);
+        } else if(sscanf(line,"jagrotated %1023s",word[0])==1) {
+            sf_jag_intro_real_test(word[0]);
+        } else if(sscanf(line,"jagintrocap %1023s",word[0])==1) {
+            sf_jag_intro_capture(word[0]);
+        } else if(sscanf(line,"jagtest %1023s",word[0])==1) {
+            sf_jag_test(word[0]);
+        } else if(sscanf(line,"jagscene %d %1023s",&a,word[0])==2) {
+            sf_jag_scene(a,word[0]);
         } else if(sscanf(line,"mobplacementstate %1023s",word[0])==1) {
             sf_mob_placement_state(word[0]);
         } else if(sscanf(line,"mobplacementhero %f %f %d",&yaw,&pitch,&a)==3) {
