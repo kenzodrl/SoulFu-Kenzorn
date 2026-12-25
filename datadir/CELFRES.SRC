@@ -1,0 +1,391 @@
+// Ambient human-form Elf and Druid residents of The Verdant Ruins.
+// The native room subtype stores the work role, KZNPC owns the post.
+// No item pickup/drop, attacks, XP, pets, quest state or purchase actions.
+#define who self.stat00w
+#define after self.stat06l
+
+// Resident post uses bytes 219..222. Byte 218 is reserved for Druid form.
+// Store signed 12-bit world coordinates at 1/16 unit precision.
+int Home(int self)
+  int n,m
+  if(self.aimode)
+    return TRUE
+  n = (self.x*16.0)+2048.0
+  m = (self.y*16.0)+2048.0
+  FileWriteByte(self, 219, n>>4)
+  FileWriteByte(self, 220, ((n&15)<<4)|(m>>8))
+  FileWriteByte(self, 221, m&255)
+  FileWriteByte(self, 218, 0)
+  n = self.spin
+  FileWriteByte(self, 222, ((n+128)>>8)&255)
+  self.aimode = 1
+  return TRUE
+
+float HomeX(int self)
+  int n
+  n = (FileReadByte(self,219)<<4)|(FileReadByte(self,220)>>4)
+  return ((n-2048)*0.0625)
+
+float HomeY(int self)
+  int n
+  n = ((FileReadByte(self,220)&15)<<8)|FileReadByte(self,221)
+  return ((n-2048)*0.0625)
+
+//-----------------------------------------------------------------------
+// Walk to a place, in feet in front of the post and to its right.  Gives up
+// after some ticks, so nobody pushes against a wall forever...
+int Walk(int self, float front, float right, int ticks, int step)
+  float angle, c, s, tx, ty, dx, dy, dist, h,forward,side
+  angle = FileReadByte(self, 222)*1.40625
+  s = sin(angle)
+  c = sin(angle+90.0)
+  tx = HomeX(self) + (c*front) + (s*right)
+  ty = HomeY(self) + (s*front) - (c*right)
+  dx = tx-self.x
+  dy = ty-self.y
+  dist = dx*dx + dy*dy
+  self.charge = self.charge+1
+  if(dist < 0.6 || self.charge > ticks)
+    KZNPC.Next(self, step)
+    return TRUE
+  // Look one step ahead: no pits, ledges, water or lava...
+  dist = sqrt(dist)
+  h = RoomHeightXY(self.x+(dx/dist*1.5), self.y+(dy/dist*1.5))
+  if(h > self.floorz+0.9 || h < self.floorz-0.9)
+    KZNPC.Next(self, step)
+    return TRUE
+  // The native engine moves forward while turning; turn in place first to
+  // avoid moving off a terrace when reversing the direction of a patrol.
+  forward = (self.frontx*dx+self.fronty*dy)/dist
+  side = self.frontx*dy-self.fronty*dx
+  if(forward < 0.82)
+    self.gotox = self.x
+    self.gotoy = self.y
+    self.daction = ACTION_STAND
+    if(side < 0.0)
+      self.spin = self.spin-768
+    else
+      self.spin = self.spin+768
+    self.aitimer = 1
+    return TRUE
+  self.daction = ACTION_STAND
+  self.gotox = tx
+  self.gotoy = ty
+  self.aitimer = 3
+  return TRUE
+
+// Turn on the spot.  0 is the direction of the post, 64 is a quarter left.
+// TRUE when it is done...
+int Turn(int self, int turn, int step)
+  int n
+  n = ((FileReadByte(self, 222)+turn)<<8)-self.spin
+  n = n&65535
+  self.gotox = self.x
+  self.gotoy = self.y
+  if(n < 900 || n > 64636)
+    self.spin = self.spin+n
+    KZNPC.Next(self, step)
+    return TRUE
+  if(n < 32768)
+    self.spin = self.spin+768
+  else
+    self.spin = self.spin-768
+  self.aitimer = 1
+  return FALSE
+
+
+int Woman(int self,int style,int skin,int tint)
+  ModelAssign(self+MODEL_HEAD_FILE,"FILE:PLRHEAD8.RDY")
+  ModelAssign(self+MODEL_HEAD_TEX0,skin)
+  ModelAssign(self+MODEL_HEAD_TEX1,"FILE:HAIR1.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX2,"FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HEAD_TEX3,"FILE:HAIRSHIN.RGB")
+  ModelAssign(self+MODEL_HEAD_COLOR,tint)
+  if(style==0)
+    ModelAssign(self+MODEL_HAIR_FILE,"FILE:PLRHAIR0.RDY")
+  if(style==1)
+    ModelAssign(self+MODEL_HAIR_FILE,"FILE:PLRHAIR1.RDY")
+  if(style==2)
+    ModelAssign(self+MODEL_HAIR_FILE,"FILE:PLRHAIR2.RDY")
+  if(style==3)
+    ModelAssign(self+MODEL_HAIR_FILE,"FILE:PLRHAIR3.RDY")
+  ModelAssign(self+MODEL_HAIR_TEX0,"FILE:DGREEN.RGB")
+  ModelAssign(self+MODEL_HAIR_TEX1,"FILE:HAIR1.RGB")
+  ModelAssign(self+MODEL_HAIR_TEX2,"FILE:DBLACK.RGB")
+  ModelAssign(self+MODEL_HAIR_TEX3,"FILE:HAIRSHIN.RGB")
+  ModelAssign(self+MODEL_HAIR_COLOR,tint)
+  return TRUE
+
+int Quiver(int self)
+  ModelAssign(self+MODEL_LEFT2_FILE,"FILE:QUIVER.RDY")
+  ModelAssign(self+MODEL_LEFT2_TEX0,"FILE:DYELLOW.RGB")
+  ModelAssign(self+MODEL_LEFT2_TEX1,"FILE:SHADCIR.RGB")
+  ModelAssign(self+MODEL_LEFT2_TEX2,"FILE:=QUIVER.RGB")
+  ModelAssign(self+MODEL_LEFT2_TEX3,"FILE:=ARROW.RGB")
+  ModelAssign(self+MODEL_LEFT2_COLOR,WHITE)
+  return TRUE
+
+int Book(int self)
+  ModelAssign(self+MODEL_RIGHT_FILE,"FILE:KZBOOKPR.RDY")
+  ModelAssign(self+MODEL_RIGHT_TEX0,"FILE:WOODSHIN.RGB")
+  ModelAssign(self+MODEL_RIGHT_TEX1,"FILE:=PAPER0.RGB")
+  ModelAssign(self+MODEL_RIGHT_TEX2,"FILE:DYELLOW.RGB")
+  ModelAssign(self+MODEL_RIGHT_TEX3,"FILE:WHITE.RGB")
+  ModelAssign(self+MODEL_RIGHT_COLOR,WHITE)
+  return TRUE
+
+int ModelSetup()
+  int self,role,room,skin
+  float angle,xx,yy,lx,ly
+  self=FindSelf()
+  role=FileReadByte(self,223)
+  room=MAPGEN.GetCurrentRoom()
+  angle=SystemGet(SYS_MAPROOM,room,MAP_ROOM_ROTATION)*360.0/65536.0
+  xx=self.x
+  yy=self.y
+  if(self.aimode)
+    xx=HomeX(self)
+    yy=HomeY(self)
+  lx=xx*sin(angle+90.0)+yy*sin(angle)
+  ly=yy*sin(angle+90.0)-xx*sin(angle)
+  self.class=CLASS_ELF
+  self.eqcol01=2+role*16
+  self.eqcol23=66+role*17
+  self.eqleft=ITEM_NONE
+  self.eqright=ITEM_NONE
+  self.eqspec1=ITEM_NONE
+  self.eqspec2=ITEM_NONE
+  self.eqhelm=ITEM_NONE
+  self.eqbody=ITEM_NONE
+  self.eqlegs=ITEM_NONE
+  if(role==0)
+    self.eqcol01=4
+    self.eqcol23=49
+    if(lx>-30.0)
+      self.eqcol01=52
+      self.eqcol23=162
+  if(role==1)
+    self.eqcol01=5
+    self.eqcol23=34
+    self.eqleft=ITEM_BOW
+  if(role==2)
+    self.eqcol01=51
+    self.eqcol23=83
+    self.eqleft=ITEM_BOW
+    if(lx>0.0)
+      self.eqcol01=135
+      self.eqcol23=99
+  if(role==3)
+    self.eqcol01=35
+    self.eqcol23=92
+    self.eqright=ITEM_HAMMER
+    self.eqbody=ITEM_BODY_1
+  if(role==4)
+    self.class=CLASS_DRUID
+    self.eqcol01=140
+    self.eqcol23=51
+  if(role==5)
+    self.class=CLASS_DRUID
+    self.eqcol01=4
+    self.eqcol23=114
+  if(role==6)
+    self.class=CLASS_DRUID
+    self.eqcol01=223
+    self.eqcol23=98
+    self.eqbody=ITEM_BODY_1
+  if(role==7)
+    self.eqcol01=18
+    self.eqcol23=70
+    self.eqbody=ITEM_BODY_2
+    self.eqlegs=ITEM_LEGS_2
+    self.eqleft=ITEM_BOW
+    if(ly>0.0)
+      self.eqcol01=5
+      self.eqcol23=98
+  // Druid residents keep the real human-form byte clear at all times.
+  FileWriteByte(self,218,0)
+  CPLAYER.ModelSetup()
+  skin="FILE:FLESH.RGB"
+  if(self.eqcol01>=128)
+    skin="FILE:DBLUE.RGB"
+  if(role==0)
+    if(lx < -30.0)
+      Woman(self,2,skin,10519140)
+  if(role==1)
+    Woman(self,0,skin,7818767)
+  if(role==4)
+    Woman(self,3,skin,WHITE)
+  if(role==5)
+    Woman(self,1,skin,544124)
+    Book(self)
+  if(role==7 && ly>0.0)
+    Woman(self,0,skin,7818767)
+  if(role==1 || role==2 || role==7)
+    Quiver(self)
+  return TRUE
+
+int Spawn()
+  int self
+  self=FindSelf()
+  KZNPC.Setup(self)
+  self.boxsize=0.8
+  self.height=4.7
+  if(FileReadByte(self,223)==7 || FileReadByte(self,223)==5)
+    self.vspin=0
+  ModelSetup()
+  return TRUE
+
+int AIScript()
+  int self,role,step
+  self=FindSelf()
+  role=FileReadByte(self,223)
+  if(!self.aimode)
+    ModelSetup()
+  Home(self)
+  step=self.aistate
+  if(role==7 || role==5)
+    // Guards keep their exact post. Reader holds the book, no odd gestures.
+    self.gotox=self.x
+    self.gotoy=self.y
+    self.action=ACTION_STAND
+    self.daction=ACTION_STAND
+    self.aitimer=30
+    return TRUE
+  if(role==1)
+    // Native bow animation at the authored practice targets. No FrameEvent
+    // dispatch, arrow particle, actual ammo, damage or player-based targeting.
+    self.gotox=self.x
+    self.gotoy=self.y
+    if(step==0)
+      Turn(self,0,1)
+    if(step==1)
+      KZNPC.Act(self,ACTION_BOW_LEFT,74,2,2)
+    if(step==2)
+      KZNPC.Wait(self,100,0)
+    return TRUE
+  if(role==6)
+    if(step==0)
+      Walk(self,1.2,0.0,50,1)
+    if(step==1)
+      KZNPC.Act(self,ACTION_SPECIAL_1,90,1,2)
+    if(step==2)
+      Walk(self,0.0,0.0,50,3)
+    if(step==3)
+      KZNPC.Wait(self,180,0)
+    return TRUE
+  if(role==0 || role==3 || role==4)
+    // Sorting provisions, tending a work bench and tending herbs are
+    // short bounded motions in their districts, not merchant collision.
+    if(step==0)
+      Walk(self,0.8,0.9,45,1)
+    if(step==1)
+      Turn(self,0,2)
+    if(step==2)
+      if(role==3)
+        KZNPC.Act(self,ACTION_THRUST_RIGHT,74,2,3)
+      if(role==0)
+        KZNPC.Act(self,ACTION_SPECIAL_4,74,2,3)
+      if(role==4)
+        KZNPC.Act(self,ACTION_SPECIAL_1,74,2,3)
+    if(step==3)
+      Walk(self,0.0,0.0,65,4)
+    if(step==4)
+      KZNPC.Wait(self,110+RollDice(1,55),0)
+    return TRUE
+  // Hunters/residents walk a short safe circuit, returning home.
+  if(step==0)
+    Walk(self,0.9,1.2,55,1)
+  if(step==1)
+    KZNPC.Wait(self,60,2)
+  if(step==2)
+    Walk(self,0.0,0.0,80,3)
+  if(step==3)
+    KZNPC.Wait(self,45,4)
+  if(step==4)
+    KZNPC.Wait(self,40,5)
+  if(step==5)
+    Turn(self,0,6)
+  if(step==6)
+    KZNPC.Wait(self,85,0)
+  return TRUE
+
+int Refresh()
+  int self
+  self=FindSelf()
+  self.timer=1
+  KZNPC.Keep(self)
+  KZNPC.Watch(self,0,8)
+  return TRUE
+
+int Event()
+  int self
+  self=FindSelf()
+  if(self.event==EVENT_DAMAGED)
+    KZNPC.Shrug(self)
+  return TRUE
+
+int FrameEvent()
+  return TRUE
+
+int ButtonEvent()
+  ButtonHandled()
+  return TRUE
+
+int RoleName(int role)
+  if(role==0)
+    return "Provisioner"
+  if(role==1)
+    return "Archery Instructor"
+  if(role==2)
+    return "Forest Scout"
+  if(role==3)
+    return "Armorer"
+  if(role==4)
+    return "Herbalist"
+  if(role==5)
+    return "Druid Reader"
+  if(role==6)
+    return "Grove Elder"
+  return "Grove Guard"
+
+int GetName()
+  int self
+  self=FindSelf()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,RoleName(FileReadByte(self,223)),64)
+  return TRUE
+
+int Setup()
+  int self,actor,role
+  self=FindSelf()
+  actor=FindByIndex(who)
+  if(!actor)
+    return FALSE
+  role=FileReadByte(actor,223)
+  KZNPC.Page(self,RoleName(role))
+  if(role==0)
+    KZNPC.Say(self,"Fresh provisions for travelers.")
+    KZNPC.Say(self,"Find the supplies door.")
+  if(role==1)
+    KZNPC.Say(self,"A steady hand makes a good shot.")
+    KZNPC.Say(self,"Bows and arrows are at our arch.")
+  if(role==2)
+    KZNPC.Say(self,"Watch the trails and the treetops.")
+    KZNPC.Say(self,"Not all creatures are hostile.")
+  if(role==3)
+    KZNPC.Say(self,"Leather and steel protect the grove.")
+    KZNPC.Say(self,"Our armor is sold through the door.")
+  if(role==4)
+    KZNPC.Say(self,"The forest yields medicine.")
+    KZNPC.Say(self,"Our sanctuary welcomes travelers.")
+  if(role==5)
+    KZNPC.Say(self,"Nature asks for patience.")
+    KZNPC.Say(self,"A druid learns from living things.")
+  if(role==6)
+    KZNPC.Say(self,"Compassion is a strength.")
+    KZNPC.Say(self,"Care for the roots and each other.")
+  if(role==7)
+    KZNPC.Say(self,"Take care on the forest paths.")
+    KZNPC.Say(self,"The grove is a place of refuge.")
+  after=255
+  return TRUE

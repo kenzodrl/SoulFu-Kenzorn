@@ -6,6 +6,8 @@ import math,struct
 import numpy as np
 def masonry_edges(room,city=False):
     stone={3,4,6,7,25,26,27,29} if city else {4,26,27,29}
+    # The forest city sign panels are decorative; retain original masonry edges.
+    if city and room.texture(25)=="ELRSIGN":stone.discard(25)
     stairs={22} if city else {10}
     vv=room.verts.astype(float)/256.;adj={};planes={};face_id=0
     for slot,ts in enumerate(room.tris[:30]):

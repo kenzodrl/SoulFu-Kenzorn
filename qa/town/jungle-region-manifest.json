@@ -7,9 +7,223 @@
       "title": "The Verdant Ruins",
       "batch": "varied-special",
       "role": "city",
-      "sha": "9fc8f7637d658de1e26b1bc343565247abfbe921e251ecfb1dd6d005a591d9ab",
-      "tri": 59427,
-      "vert": 42653,
+      "city_interactions": [
+        {
+          "name": "PSHOP.RUN",
+          "recordIndex": 4,
+          "kind": 0,
+          "caption": "SUPPLIES",
+          "detail": 240,
+          "team": 2,
+          "facing": 128,
+          "pos": [
+            -31.3984375,
+            -1.80078125,
+            1.8515625
+          ]
+        },
+        {
+          "name": "PSHOP.RUN",
+          "recordIndex": 5,
+          "kind": 1,
+          "caption": "ARCHERY",
+          "detail": 241,
+          "team": 2,
+          "facing": 128,
+          "pos": [
+            -32.5,
+            19.5,
+            4
+          ]
+        },
+        {
+          "name": "PSHOP.RUN",
+          "recordIndex": 6,
+          "kind": 2,
+          "caption": "ARMOR",
+          "detail": 242,
+          "team": 2,
+          "facing": 128,
+          "pos": [
+            25.80078125,
+            1,
+            2.3515625
+          ]
+        },
+        {
+          "name": "PSHOP.RUN",
+          "recordIndex": 7,
+          "kind": 3,
+          "caption": "SANCTUARY",
+          "detail": 243,
+          "team": 2,
+          "facing": 128,
+          "pos": [
+            27.3984375,
+            26.6015625,
+            6.75
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 8,
+          "role": 0,
+          "caption": "Provisioner",
+          "detail": 248,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            -37,
+            -4.5,
+            0.64453125
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 9,
+          "role": 1,
+          "caption": "Archery Instructor",
+          "detail": 249,
+          "team": 0,
+          "facing": 156,
+          "pos": [
+            -36.69921875,
+            19,
+            4
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 10,
+          "role": 2,
+          "caption": "Forest Scout",
+          "detail": 250,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -23.5,
+            18.5,
+            4
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 11,
+          "role": 3,
+          "caption": "Armorer",
+          "detail": 251,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            34,
+            -2.5,
+            1.0625
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 12,
+          "role": 4,
+          "caption": "Herbalist",
+          "detail": 252,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            18.5,
+            26,
+            5.1015625
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 13,
+          "role": 5,
+          "caption": "Druid Reader",
+          "detail": 253,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            31,
+            24,
+            5.1015625
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 14,
+          "role": 6,
+          "caption": "Grove Elder",
+          "detail": 254,
+          "team": 0,
+          "facing": 128,
+          "pos": [
+            -14,
+            12,
+            5.05078125
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 15,
+          "role": 7,
+          "caption": "Grove Guard",
+          "detail": 255,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -11,
+            -34,
+            0.171875
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 16,
+          "role": 0,
+          "caption": "Provisioner",
+          "detail": 248,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            -18,
+            5,
+            0.88671875
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 17,
+          "role": 2,
+          "caption": "Forest Scout",
+          "detail": 250,
+          "team": 0,
+          "facing": 0,
+          "pos": [
+            17,
+            5,
+            2.3515625
+          ]
+        },
+        {
+          "name": "CELFRES.RUN",
+          "recordIndex": 18,
+          "role": 7,
+          "caption": "Grove Guard",
+          "detail": 255,
+          "team": 0,
+          "facing": 192,
+          "pos": [
+            10,
+            39,
+            4.5234375
+          ]
+        }
+      ],
+      "city_sign_slot": 25,
+      "city_sign_sha": "7642f2f7feb24807c18900a6405eb279d4040a7ad2a80040222990c7c8cf6814",
+      "sha": "b17f4e1a4d8d3b9ecb6ecf39bc5fe30523a0c37848c34b60f9dadd65d6114115",
+      "tri": 59435,
+      "vert": 42669,
       "gate": 2,
       "spawns": [],
       "water": 224,

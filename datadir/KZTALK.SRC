@@ -1,0 +1,330 @@
+// The conversation of one player with one resident.  "binding" is the
+// character of the player.  Page, choice and buttons live in this window, so
+// every player has a conversation of their own.  It never writes a slot, a
+// quest state or a property of the player: that is the job of Setup() in the
+// script of the resident, which this window calls with itself as the object.
+#define who       self.stat00w   // Index of the resident
+#define state     self.stat01h
+#define page      self.stat01l
+#define player    self.stat02h
+#define row       self.stat02l
+#define order     self.stat03h
+#define lines     self.stat03l
+#define rows      self.stat04h
+#define picked    self.stat04l
+#define open      self.stat05h
+#define range     self.stat05l
+#define age       self.stat06h
+#define after     self.stat06l   // Page that follows one without choices
+#define quiet     self.stat07h   // TRUE when the page leaves the player free
+#define choice0   self.stat07l
+#define choice1   self.stat08h
+#define choice2   self.stat08l
+#define choice3   self.stat09h
+#define script    self.int2829
+
+#define STATE_ASK    0
+#define STATE_TALK   1
+#define STATE_DONE   2          // Said everything, waits until the player leaves
+
+#define ORDER_SHOW   1
+#define ORDER_PICK   2
+
+#define PAGE_FIRST   0
+#define PAGE_CLOSE   255
+
+// The strings that Setup() fills
+#define LINE_NAME    0
+#define LINE_TEXT    1          // to 5
+#define LINE_CHOICE  6          // to 9
+#define LINE_HELP    10
+
+//-----------------------------------------------------------------------
+int Spawn()
+  int self
+  self = FindSelf()
+  who = 65535
+  state = STATE_DONE
+  page = PAGE_FIRST
+  row = 0
+  age = 0
+  order = 0
+  script = NULL
+  return TRUE
+
+int Start(int self, int actor, int number, int index, int open_mode, int reach)
+  self.binding = index
+  who = FindIndex(actor)
+  script = SystemGet(SYS_CHARACTERSCRIPTFILE, 0, who)
+  player = number
+  open = open_mode
+  range = reach
+  page = PAGE_FIRST
+  row = 0
+  age = 0
+  state = STATE_ASK
+  if(open)
+    state = STATE_TALK
+  return TRUE
+
+// Nobody is interrupted, but a prompt goes to a resident that is clearly
+// nearer than the one that it belongs to...
+int Yields(int self, int hero, int other)
+  int actor
+  float ax, ay, bx, by
+  if(state == STATE_TALK)
+    return FALSE
+  actor = FindByIndex(who)
+  if(!actor || actor == other)
+    return FALSE
+  ax = hero.x-actor.x
+  ay = hero.y-actor.y
+  bx = hero.x-other.x
+  by = hero.y-other.y
+  return ((bx*bx + by*by + 1.0) < (ax*ax + ay*ay))
+
+//-----------------------------------------------------------------------
+int Press(int self, int action)
+  return SystemGet(SYS_UINAV, UI_PLAYER, (player<<4)|action)
+
+// Enter and Backspace belong to the first player on a keyboard.  A second one
+// chooses with the direction keys...
+int SecondKeyboard(int self)
+  int i
+  if(SystemGet(SYS_UINAV, UI_ONLINE, player) != 1)
+    return FALSE
+  i = 0
+  while(i < player)
+    if(SystemGet(SYS_UINAV, UI_ONLINE, i) == 1)
+      return TRUE
+    i++
+  return FALSE
+
+// The Talk item, by its action or by the button: the action can be over before
+// this window looks...
+int Talks(int self, int hero)
+  if(hero.action == ACTION_SPECIAL_4 || hero.daction == ACTION_SPECIAL_4)
+    return TRUE
+  if(hero.eqspec1 == ITEM_TALK)
+    if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL1))
+      return TRUE
+  if(hero.eqspec2 == ITEM_TALK)
+    if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_SPECIAL2))
+      return TRUE
+  return FALSE
+
+int NumPlayers()
+  int i, n
+  i = 0
+  n = 0
+  while(i < 4)
+    if(FindByIndex(SystemGet(SYS_LOCALPLAYER, i, 0)))
+      n++
+    i++
+  return n
+
+int NumBefore(int self)
+  int i, n
+  i = 0
+  n = 0
+  while(i < player)
+    if(FindByIndex(SystemGet(SYS_LOCALPLAYER, i, 0)))
+      n++
+    i++
+  return n
+
+//-----------------------------------------------------------------------
+int Call(int self, int what)
+  order = what
+  SystemSet(SYS_FASTFUNCTION, self, script, FAST_FUNCTION_SETUP)
+  order = 0
+  return TRUE
+
+int GoTo(int self, int next)
+  row = 0
+  age = 0
+  if(next == PAGE_CLOSE)
+    page = PAGE_FIRST
+    state = STATE_DONE
+  else
+    page = next
+  return TRUE
+
+//-----------------------------------------------------------------------
+int Refresh()
+  int self, hero, actor, panel, i, n, second, go, scaling, size
+  float dx, dy, reach, wide, scale, y, x
+  self = FindSelf()
+  // A variable keeps what the window of another player left in it...
+  go = 0
+
+  // Everything that ends a conversation...
+  hero = FindByIndex(self.binding)
+  actor = FindByIndex(who)
+  panel = FindWindow(self.binding, "FILE:WSTATUS.RUN")
+  if(!hero || !actor || !panel || script == NULL)
+    GoPoof(POOF_SELF)
+    return FALSE
+  if(SystemGet(SYS_CHARACTERSCRIPTFILE, 0, who) != script || SystemGet(SYS_LOCALPLAYER, player, 0) != self.binding || hero.hits < 1)
+    GoPoof(POOF_SELF)
+    return FALSE
+  dx = hero.x-actor.x
+  dy = hero.y-actor.y
+  reach = (range*0.5)+1.0
+  if((dx*dx + dy*dy) > (reach*reach))
+    GoPoof(POOF_SELF)
+    return FALSE
+
+  // The bag and the shop of this player go first...
+  if(FileReadByte(panel, 43) || FileReadByte(panel, 23))
+    state = STATE_DONE
+  if(state == STATE_DONE)
+    if(open == 0)
+      if(age < 20)
+        age++
+      else
+        if(!FileReadByte(panel, 43) && !FileReadByte(panel, 23))
+          state = STATE_ASK
+          page = PAGE_FIRST
+    return TRUE
+
+  // One or two players: over their own panel.  Three or four: two rows...
+  n = NumPlayers()
+  wide = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  self.x = panel.x
+  self.y = 262.0
+  if(SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, player))
+    self.x = wide*0.5
+    self.y = SystemGet(SYS_UINAV, UI_HEIGHT, player)-38.0
+  else
+    if(n > 2)
+      i = NumBefore(self)
+      self.x = (wide*0.25)
+      if(i&1)
+        self.x = (wide*0.75)
+      if(i < 2)
+        self.y = 130.0
+    if(n > 1)
+      wide = wide*0.5
+  scale = (wide-12.0)/36.0
+  if(scale > 9.0)
+    scale = 9.0
+  size = ((scale-6.0)*600.0)
+  SystemSet(SYS_WINDOWSCALE, 0, 0, size)
+  second = SecondKeyboard(self)
+
+  if(state == STATE_ASK)
+    go = Talks(self, hero)
+    StringClear(String(LINE_HELP))
+    StringAppend(String(LINE_HELP), "Talk", 64)
+    if(second)
+      StringAppend(String(LINE_HELP), ": use your Talk item", 64)
+    else
+      StringAppend(String(LINE_HELP), " [", 64)
+      StringAppend(String(LINE_HELP), SystemGet(SYS_UINAV, UI_NAME, (player<<4)|ACT_NEXT), 64)
+      StringAppend(String(LINE_HELP), "]", 64)
+      if(Press(self, ACT_NEXT))
+        go = TRUE
+    size = StringLength(String(LINE_HELP))
+    WindowBorder(FALSE, (size*(-0.5))-0.5, -2.6, size+1, 1, BORDER_BOX)
+    WindowString(WHITE, 0.5, 0.1, String(LINE_HELP))
+    if(go)
+      ButtonSound()
+      state = STATE_TALK
+      GoTo(self, PAGE_FIRST)
+  else
+    // What does the resident say?  Asked again in every frame, because
+    // another player may have changed what is true...
+    Call(self, ORDER_SHOW)
+    if(page == PAGE_CLOSE)
+      GoTo(self, PAGE_CLOSE)
+    if(row >= rows)
+      row = 0
+    KZNPC.Listen(actor, hero)
+    if(!quiet)
+      SystemSet(SYS_UINAV, UI_HOLD, 0, player)
+
+    // Bubble with the name on top...
+    size = lines+rows+2
+    if(!quiet)
+      size++
+    y = (0.0-size)-0.5
+    WindowBorder(FALSE, -16.5, y, 33, size, BORDER_FULL)
+    WindowString(YELLOW, 1.0, 0.1, String(LINE_NAME))
+    i = 0
+    while(i < lines)
+      WindowString(WHITE, 1.0, i+1.4, String(LINE_TEXT+i))
+      i++
+    i = 0
+    while(i < rows)
+      y = lines+i+1.6
+      if(i == row)
+        WindowString(YELLOW, 1.0, y, ">")
+        WindowString(YELLOW, 2.5, y, String(LINE_CHOICE+i))
+      else
+        WindowString(WHITE, 2.5, y, String(LINE_CHOICE+i))
+      if(SystemGet(SYS_UINAV, UI_ONLINE, player) == 1 && !second && age > 8)
+        if(WindowImage(1.5, y, 30.0, 1.0, NULL, 0, 0) == 255)
+          row = i
+          go = TRUE
+      i++
+    StringClear(String(LINE_HELP))
+    if(!quiet)
+      if(second)
+        StringAppend(String(LINE_HELP), "Right: OK  Left: leave", 64)
+      else
+        StringAppend(String(LINE_HELP), SystemGet(SYS_UINAV, UI_NAME, (player<<4)|ACT_CONFIRM), 64)
+        StringAppend(String(LINE_HELP), ": OK  ", 64)
+        StringAppend(String(LINE_HELP), SystemGet(SYS_UINAV, UI_NAME, (player<<4)|ACT_BACK), 64)
+        StringAppend(String(LINE_HELP), ": leave", 64)
+      x = 31.5-StringLength(String(LINE_HELP))
+      WindowString(WHITE, x, size-1.35, String(LINE_HELP))
+
+    // The buttons of this player only...
+    if(age < 250)
+      age++
+    if(!quiet)
+      if(Press(self, ACT_UP))
+        if(rows)
+          if(row == 0)
+            row = rows
+          row--
+      if(Press(self, ACT_DOWN))
+        if(rows)
+          row++
+          if(row >= rows)
+            row = 0
+      if(second)
+        if(Press(self, ACT_RIGHT))
+          go = TRUE
+        if(Press(self, ACT_LEFT))
+          go = 2
+      else
+        if(Press(self, ACT_CONFIRM))
+          go = TRUE
+        if(Press(self, ACT_BACK))
+          go = 2
+      // The press that opened the window does not answer it...
+      if(age > 8)
+        if(go == 2)
+          ButtonSound()
+          GoTo(self, PAGE_CLOSE)
+        if(go == 1)
+          ButtonSound()
+          if(rows)
+            picked = choice0
+            if(row == 1)
+              picked = choice1
+            if(row == 2)
+              picked = choice2
+            if(row == 3)
+              picked = choice3
+            Call(self, ORDER_PICK)
+            GoTo(self, page)
+          else
+            GoTo(self, after)
+
+  // Back to the size that the player chose...
+  scaling = FileReadByte("FILE:CONFIG.DAT", 64)<<8
+  SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
+  return TRUE
