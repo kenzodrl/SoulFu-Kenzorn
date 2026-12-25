@@ -709,6 +709,7 @@ static void sf_prop_shadow_stage(const char *path) {
 
 
 
+
 // Native forest quest evidence: four real SRFs in a PRIVATE disconnected
 // staging map. CDOOR.ChangeRoom's respawn path executes normal native
 // MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
@@ -892,7 +893,7 @@ static void sf_core_combat(FILE *f){
     for(int t=0;t<100;t++){
         sf_tick(1);int live=sf_hazard_particles("PATTACK");
         if(g[65]==ACTION_BASH_RIGHT&&act<0)act=t;
-        if(live&&!previous){shots++;if(first<0)first=t;}
+        if(live&&!previous){shots++;if(first<0)first=t;for(int i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i]&&!strncmp((const char*)main_particle_script_name[i],"PATTACK",8)){float *q=(float*)main_particle_data[i],*hp=(float*)h;fprintf(f,"particle %.2f %.2f %.2f hero %.2f %.2f %.2f height %u timer %u/%u flags %u team %u/%u\n",q[0],q[1],q[2],hp[0],hp[1],hp[2],h[175],kz_tame_u16(h+166),kz_tame_u16(h+170),kz_tame_u16(h+60),main_particle_data[i][66],h[78]);fflush(f);}}
         if(live>peak)peak=live;previous=live;
         if(first>=0 && !live && h[82]<50)break;
     }
@@ -904,10 +905,10 @@ static void sf_core_combat(FILE *f){
     // Freeze-position evasion: leave the actual fist's collision volume
     // before its sole frame event. No forced mock damage.
     sf_core_init(1);g=sf_core_find("CJPGOLEM",0);h=sf_core_hero(0);
-    sf_core_pose(g,x0,y0);sf_guardian_facing(g,0);sf_core_pose(h,x0+4.6f,y0);kz_tame_put16(g+176,1);
+    sf_core_pose(g,x0,y0);sf_guardian_facing(g,0);sf_core_pose(h,x0+4.2f,y0);kz_tame_put16(g+176,1);
     sf_tick(7);
     if(g[65]!=ACTION_BASH_RIGHT)sf_fail("guardian dodge fixture did not start punch","jade core");
-    sf_core_pose(h,x0+4.6f,y0+5.f);sf_tick(25);
+    sf_core_pose(h,x0+4.2f,y0+5.f);sf_tick(25);
     if(h[82]!=50)sf_fail("native guardian fist hit outside its reach","jade core");
     fprintf(f,"PASS hero moved out of strike volume before contact, no damage\n");
 }

@@ -1,6 +1,6 @@
 // Only the three authored forest sentinels use this hostile actor.
 // Jade core progress is authoritative in the native campaign quest state.
-#define CORE_PUNCH_RANGE 5.1
+#define CORE_PUNCH_RANGE 4.65
 #define CORE_PUNCH_COOLDOWN 100
 #define CORE_PUNCH_DAMAGE 5
 
@@ -88,7 +88,7 @@ int FrameEvent()
     // Exact approved DDD contact frame 17 (absolute 148), stone fist
     // centered near local x=-1.8,y=3.3,z=3.7. Native attack collision
     // provides blocking, armor, friendly zero and real impact feedback.
-    PATTACK.Effect(self.x+self.frontx*3.3-self.sidex*1.8,self.y+self.fronty*3.3-self.sidey*1.8,self.z+3.4,0.0,0.0,0.0,DAMAGE_BASH,CORE_PUNCH_DAMAGE,0,2.0,0.0,3,0)
+    PATTACK.Effect(self.x+self.frontx*3.3-self.sidex*1.8,self.y+self.fronty*3.3-self.sidey*1.8,self.z+3.4,0.0,0.0,0.0,DAMAGE_BASH,CORE_PUNCH_DAMAGE,0,2.75,0.0,3,0)
   return TRUE
 
 int Event()
