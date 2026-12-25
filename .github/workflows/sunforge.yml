@@ -1,0 +1,47 @@
+name: Sunforged native art review
+on:
+  push:
+    branches: ['preview/desert-gear-astra']
+permissions:
+  contents: read
+jobs:
+  art:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 8
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash tools/asset-pipeline/setup.sh engine
+      - run: |
+          mkdir -p proof ../stage
+          cp -r qa ../stage/
+          PYTHONPATH=tools/asset-pipeline python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          from sfpipe import ddd,textures
+          base='fd18dc8aab14478cb5090d236180b081c0101523'
+          existing={Path(x).stem.upper() for x in subprocess.check_output(['git','ls-tree','-r','--name-only',base,'datadir'],text=True).splitlines()}
+          for f in Path('datadir').glob('*DV*.*'):
+              if not f.stem.startswith(('DV','=DV')) or f.stem in existing:continue
+              assert len(f.stem)<=8
+              if f.suffix=='.DDD':ddd.check(ddd.decode(f.read_bytes()),f.name)
+              else:textures.decode(f.read_bytes(),f.name)
+          for f in subprocess.check_output(['git','diff','--name-only',base,'HEAD','--','datadir'],text=True).splitlines():
+              assert Path(f).stem.upper() not in existing,f
+          p=Path('tools/asset-pipeline/native/preview.c')
+          s=p.read_text();a='static void sf_preview(void) {';b='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
+          assert a in s and b in s
+          p.write_text(s.replace(a,Path('qa/sunforge/preview.h').read_text()+'\n'+a).replace(b,'        } else if(sscanf(line,"fit %d %1023s",&a,word[0])==2){ dv_fit(a,word[0]);\n        } else if(sscanf(line,"icons %d %1023s",&a,word[0])==2){ dv_icons(a,word[0]);\n        } else if(sscanf(line,"vfx %d %d %1023s",&a,&b,word[0])==3){ sf_magic_preview(a,b,word[0]);\n'+b))
+          PY
+          python build/stage.py ../stage/source-tree
+          python tools/asset-pipeline/native/build.py ../stage --renderer-only --preview-only || { grep -E "error:|undefined reference" ../stage/build.log; exit 1; }
+          make -C ../stage/source-tree data
+          PYTHONPATH=tools/asset-pipeline python qa/sunforge/render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sunforge
+          path: proof/*.png
