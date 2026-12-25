@@ -1,0 +1,29 @@
+name: Representative region native screenshots
+on:
+  push:
+    branches: ['preview/region-catalog-native']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Compile real native renderer only
+        run: python tools/asset-pipeline/native/build.py ../region-catalog --renderer-only
+      - name: Representative authentic room captures
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/native-region-catalog.py ../region-catalog/source-tree region-catalog
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-region-screenshots
+          path: |
+            region-catalog/*.png
+            region-catalog/*.json
+          retention-days: 30
