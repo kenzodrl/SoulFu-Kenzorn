@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch exact approved bite model
+        run: git fetch --depth=1 origin 1442bf9b0b6df69e47ad5034095b60395fe48e6d
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -27,7 +29,6 @@ jobs:
           name: native-jaguar-joint-polish
           path: |
             joint-results/*.png
-            joint-results/*.DDD
             joint-results/*.json
             joint-results/*.txt
           retention-days: 30
