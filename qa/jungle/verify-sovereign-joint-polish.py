@@ -19,7 +19,7 @@ assert all(x.mode==y.mode and x.flags==y.flags and x.alpha==y.alpha and np.array
 assert len(m.frames)==len(n.frames)==330 and m.runs()==n.runs()
 assert all(x.action==y.action and x.events==y.events and x.base==y.base and np.array_equal(x.joints,y.joints) and np.array_equal(x.fronts,y.fronts) and np.array_equal(x.offset,y.offset) for x,y in zip(m.frames,n.frames))
 for path in ['JSOVJAT.PCX','CSOVJAG.SRC','CJAGGAT.SRC','CELTRAP.SRC']:
- assert src.read(path)==subprocess.check_output(['git','show','1442bf9b0b6df69e47ad5034095b60395fe48e6d:datadir/'+path]),path
+ assert Path('datadir',path).read_bytes()==subprocess.check_output(['git','show','1442bf9b0b6df69e47ad5034095b60395fe48e6d:datadir/'+path]),path
 (out/'joint-report.json').write_text(json.dumps(dict(report,sha256=hashlib.sha256(new).hexdigest(),changed_vertices=expected,exact_frames=330),indent=2))
 oldarc=out/'before.sdf';sdf.write_archive(patch.Overlay(src,{'JSOVJAG.DDD':old}),oldarc)
 paths={'before':oldarc,'after':src.path}
