@@ -48,9 +48,9 @@ static void sf_boss_trial(int players,int kind,const char *mode,const char *stem
     sf_boss_stage(players,full);
     unsigned char *boss=sf_core_find("CJROOTBS",-1);
     unsigned bi=sf_hazard_index(boss);
-    int walk=!strcmp(mode,"walk"),death=full,neutral=!strcmp(mode,"neutral");
+    int cycle=!strcmp(mode,"cycle"),walk=!strcmp(mode,"walk"),death=full,neutral=!strcmp(mode,"neutral");
     int dodge=!strcmp(mode,"dodge"),jump=!strcmp(mode,"jump"),interrupt=!strcmp(mode,"interrupt");
-    int capture=!strcmp(mode,"capture")||death;
+    int capture=!strcmp(mode,"capture")||death||walk;
     sf_boss_prepare(boss,players,walk?12.3f:5.1f);
     if(neutral)sf_core_hero(0)[78]=TEAM_NEUTRAL;
     char path[1200];snprintf(path,sizeof path,"%s.csv",stem);FILE *f=fopen(path,"w");if(!f)sf_fail("csv",path);
@@ -58,7 +58,7 @@ static void sf_boss_trial(int players,int kind,const char *mode,const char *stem
     int attack=kind==1?ACTION_BASH_LEFT:kind==2?ACTION_BASH_RIGHT:ACTION_SLASH_RIGHT;
     int contact=kind==1?116:kind==2?168:437;
     int expect=kind==1?8:kind==2?6:5;
-    if(walk){
+    if(walk||cycle){
         kz_tame_put16(boss+176,1);
     }else if(death){
         global_attacker=local_player_character[0];
@@ -71,10 +71,17 @@ static void sf_boss_trial(int players,int kind,const char *mode,const char *stem
         sf_core_call("CJROOTAI","START",boss,2,args);
     }
     int hits[4]={0},old[4]={50,50,50,50},first=-1,frame_before=-1,started=0,evaded=0,reward=-1;
-    float maxmove=0;int walkframes=0,shot=0;
-    for(int t=0;t<(walk?210:death?120:90);t++){
+    float maxmove=0;int walkframes=0,shot=0,mask=0,attack_mask=0,prior_action=0;
+    for(int t=0;t<(cycle?470:walk?260:death?120:90);t++){
         int fr=kz_tame_u16(boss+178);
         if(boss[65]==attack)started=1;
+        int action_now=boss[65];
+        if(action_now!=prior_action){
+            if(action_now==ACTION_BASH_LEFT)attack_mask|=1;
+            if(action_now==ACTION_BASH_RIGHT)attack_mask|=2;
+            if(action_now==ACTION_SLASH_RIGHT)attack_mask|=4;
+            prior_action=action_now;
+        }
         if(!evaded && started && fr>=contact-11 && (dodge||interrupt||jump)){
             unsigned char *h=sf_core_hero(0);
             if(dodge)sf_core_pose(h,-11,-1);
@@ -105,12 +112,20 @@ static void sf_boss_trial(int players,int kind,const char *mode,const char *stem
             fprintf(f,",%d",hp);
             if(i<players&&hp<old[i]){
                 hits[i]++;old[i]=hp;if(first<0)first=frame_before;
+                if(frame_before==116)mask|=1;if(frame_before==168)mask|=2;if(frame_before==437)mask|=4;
             }
         }
         int permission=kz_forest_read(6,0);
         if(permission&&reward<0)reward=t;
         fprintf(f,",%d,%d\n",boss[82],permission);fflush(f);
-        if(capture&&t%4==0){sf_boss_shot(stem,t);shot++;}
+        if(capture&&t%(walk?8:4)==0){sf_boss_shot(stem,t);shot++;}
+        if(cycle && ((mask&7)==7))break;
+        if(cycle && mask && t%20==0){
+            /* Re-stage the local hero ahead of the boss once per recovery,
+               not the boss or action state. All choices remain native AI. */
+            unsigned char *h=sf_core_hero(0);
+            if(boss[65]==ACTION_STAND) sf_core_pose(h,((float*)boss)[0]+5.1f,((float*)boss)[1]);
+        }
     }
     fprintf(f,"RESULT mode=%s players=%d attack=%d firstframe=%d hp=%d,%d,%d,%d hits=%d,%d,%d,%d walkframes=%d moved=%.3f rewardTick=%d captures=%d\n",mode,players,kind,first,old[0],old[1],old[2],old[3],hits[0],hits[1],hits[2],hits[3],walkframes,maxmove,reward,shot);fclose(f);
     if(death){
@@ -122,6 +137,10 @@ static void sf_boss_trial(int players,int kind,const char *mode,const char *stem
         sf_core_save_restore(4);sf_core_room(0);sf_core_room(3);
         if(!kz_forest_read(6,0)||kz_forest_actor_count("CJROOTBS",-1)||kz_forest_actor_count("CELCHEST",-1)!=6)
             sf_fail("defeat/chests failed persistence/no-respawn","root combat");
+        return;
+    }
+    if(cycle){
+        if(mask!=7||attack_mask!=7)sf_fail("native AI did not select and contact all three attacks","root combat");
         return;
     }
     if(walk){

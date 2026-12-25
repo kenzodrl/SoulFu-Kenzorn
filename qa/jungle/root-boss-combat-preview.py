@@ -21,7 +21,7 @@ print("Exact approved mesh/UV/456 poses; only five event bytes and 48 gait offse
 errors=[];results={}
 cases=[(n,k,"capture" if n==1 else "hit")for n in (1,2,4)for k in (1,2,3)]
 cases +=[(1,k,m)for k in (1,2,3)for m in ("dodge","interrupt","neutral")]
-cases +=[(1,3,"jump"),(1,1,"walk"),(1,1,"death")]
+cases +=[(1,3,"jump"),(1,1,"walk"),(1,1,"cycle"),(1,1,"death")]
 for n,k,m in cases:
     stem=out/f"root-{n}-{k}-{m}"
     try:
@@ -33,13 +33,13 @@ for n,k,m in cases:
         lines=f.read_text().splitlines()
         if lines and lines[-1].startswith("RESULT"):results[stem.name]=lines[-1];print(lines[-1],flush=True)
 for n,k,m in cases:
-    if m not in ("capture","death"):continue
+    if m not in ("capture","death","walk"):continue
     stem=f"root-{n}-{k}-{m}"
     ims=[]
     for p in sorted(out.glob(stem+"-*.raw")):
         im=native.picture(p.with_suffix("")).convert("RGB");im.thumbnail((480,360));ims.append(im.quantize(colors=160))
     if ims:
-        ims[0].save(out/(stem+".gif"),save_all=True,append_images=ims[1:],duration=[67]*(len(ims)-1)+[700],loop=0,optimize=True,disposal=2)
+        ims[0].save(out/(stem+".gif"),save_all=True,append_images=ims[1:],duration=[133 if m=="walk" else 67]*(len(ims)-1)+[700],loop=0,optimize=True,disposal=2)
 (out/"boss-results.json").write_text(json.dumps(results,indent=2))
 (out/"boss-errors.json").write_text(json.dumps(errors,indent=2))
 assert not errors,errors

@@ -44,7 +44,7 @@ int InArea(int self,int target,int attack)
   float dx,dy,d,f,s,r,h,t,z
   if(!target)
     return FALSE
-  if(target.team != TEAM_GOOD || !target.hits || target.daction == ACTION_KNOCK_OUT || target.intimer)
+  if(target.team != TEAM_GOOD || !target.hits || target.daction == ACTION_KNOCK_OUT)
     return FALSE
   dx=target.x-self.x
   dy=target.y-self.y
@@ -117,7 +117,7 @@ int Strike(int kind)
   while(i < MAX_CHARACTER)
     q=FindByIndex(i)
     if(q)
-      if(InArea(self,q,kind))
+      if(!q.intimer && InArea(self,q,kind))
         dx=self.x-q.x
         dy=self.y-q.y
         if(q.daction != ACTION_BLOCK || q.pttimer || dx*q.frontx+dy*q.fronty <= 0.0)
@@ -181,7 +181,14 @@ int Hunt()
   kind=self.combo+1
   if(kind>3)
     kind=1
-  if(d <= 7.8 && (kind==ROOT_STOMP || f > d*0.78))
+  // Do not commit the attack merely because its target is near. The
+  // exact same contact footprint must contain the stationary target at start.
+  // A hero can still leave or jump during the telegraph.
+  if(kind==ROOT_SLAM && d<4.0 && !InArea(self,q,kind))
+    kind=ROOT_SWEEP
+  if(kind==ROOT_SWEEP && d<3.0 && !InArea(self,q,kind))
+    kind=ROOT_STOMP
+  if(d <= 7.8 && (kind==ROOT_STOMP || f > d*0.78) && InArea(self,q,kind))
     Stop(self)
     if(!self.rltimer)
       Start(self,kind)
