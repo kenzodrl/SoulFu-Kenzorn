@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 root=Path('../stage/source-tree').resolve();out=Path('proof').resolve();out.mkdir(exist_ok=True)
 base=['byte 240 8','setup CZOMBI']
-new=base+['slot 2 KZ3BODY KZ3BODY KZ3BODY KZ3BODY KZ3BODY 16777215','slot 6 KZ4HEAD KZ4FACE KZ3PAL KZ3PAL KZ3PAL 16777215']
+new=base+['slot 2 KZ5BODY KZ5BODY KZ5BODY KZ5BODY KZ5BODY 16777215','slot 6 KZ4HEAD KZ4FACE KZ3PAL KZ3PAL KZ3PAL 16777215']
 def neutral(stem):
  a=stem.with_suffix('.png')
  if a.exists():return Image.open(a).convert('RGB')
@@ -24,7 +24,7 @@ def sheet(cases,title,filename):
  for i,(a,(_,_,label)) in enumerate(zip(ims,cases)):
   a=a.crop((l,t,r,b));a.thumbnail((w-10,h-90));c.paste(a,(i*w+(w-a.width)//2,50));d.text((i*w+10,h-30),label,font=small,fill='#ffe2af')
  c.save(out/filename)
-sheet([('old',32,'Original'),('new',32,'Kenzorn'),('old',328,'Original'),('new',328,'Remaster')],'Zumbi Kenzorn: redesign com rig original','comparison.png')
+sheet([('old',32,'Original'),('new',32,'Kenzorn'),('old',328,'Original'),('new',328,'Remaster')],'Zumbi Kenzorn: roupas rasgadas e pes descalcos','comparison.png')
 sheet([('new',0,'Frente'),('new',32,'3/4'),('new',90,'Lateral'),('new',180,'Costas')],'Zumbi Kenzorn | 4 vistas nativas','views.png')
 # Use exactly ZOMBANIM.DDD frames 2..53, no retimed or regenerated motion.
 cmd=[]
@@ -40,16 +40,15 @@ for i in range(2,54,2):
  ims.append(c)
 ims[0].save(out/'walk-comparison.gif',save_all=True,append_images=ims[1:],duration=34,loop=0)
 
-# Sculpt close-up: preserve identical body bone frame; hide the chest so the native head can fill the image.
+# Close native view of clothing and feet in the same original pose.
 cmd=[]
-for name,head_model,face in [('flat','KZ3HEAD','KZ3FACE'),('sculpt','KZ4HEAD','KZ4FACE')]:
+for name,mdl,tx in [('before','KZ3BODY','KZ3BODY'),('ragged','KZ5BODY','KZ5BODY')]:
  for yaw in [0,32,90,328]:
-  cmd+=['clear','slot 0 ZOMBANIM WHITE WHITE WHITE WHITE 16777215',f'slot 6 {head_model} {face} KZ3PAL KZ3PAL KZ3PAL 16777215','frames 1 0 0 0 0','measure',f'aim {yaw} 10 .83',f'shot {out}/head-{name}-{yaw}']
+  cmd+=['clear','slot 0 ZOMBANIM WHITE WHITE WHITE WHITE 16777215',f'slot 2 {mdl} {tx} {tx} {tx} {tx} 16777215','frames 1 0 0 0 0','measure',f'aim {yaw} 12 .86',f'shot {out}/body-{name}-{yaw}']
 native.run(root/'sfpreview',root/'datafile.sdf',cmd,(500,500),timeout=240)
-im=Image.new('RGB',(1440,830),(35,31,26));d=ImageDraw.Draw(im)
-d.text((20,12),'Zumbi Kenzorn | rosto anterior e rosto esculpido',font=font,fill='#ffe2af')
-for row,name in enumerate(['flat','sculpt']):
+im=Image.new('RGB',(1440,830),(35,31,26));d=ImageDraw.Draw(im);d.text((20,12),'Zumbi Kenzorn | antes e depois das roupas e dos pes',font=font,fill='#ffe2af')
+for row,name in enumerate(['before','ragged']):
  for col,yaw in enumerate([0,32,90,328]):
-  a=neutral(out/f'head-{name}-{yaw}');a.thumbnail((345,345));im.paste(a,(col*360+7,65+row*382))
-  d.text((col*360+9,43+row*382),('Anterior' if row==0 else 'Esculpido')+f' | {yaw}°',font=small,fill='#ffe2af')
-im.save(out/'face-compare.png')
+  a=neutral(out/f'body-{name}-{yaw}');a.thumbnail((345,345));im.paste(a,(col*360+7,65+row*382))
+  d.text((col*360+9,43+row*382),('Antes' if row==0 else 'Depois')+f' | {yaw}°',font=small,fill='#ffe2af')
+im.save(out/'body-compare.png')
