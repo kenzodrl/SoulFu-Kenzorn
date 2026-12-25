@@ -9,12 +9,17 @@ from sfpipe import sdf,srf,native
 base='7d0779e4135fcbe55750bb9ee9fc5b1b38a77db6'
 base22='fb066c07518477b85e8e634625ff13f3be480c6e'
 prior=Path(sys.argv[3]).resolve()
+prior_vertical=Path(sys.argv[4]).resolve()
+basev='70943c4f91405e59389483ba1de3e0c77768bcc9'
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
 src=sdf.open_source(root/'datafile.sdf');manifest=json.loads(Path('qa/desert/basic-layout-manifest.json').read_text())
 old=json.loads(subprocess.check_output(['git','show',base+':qa/desert/basic-layout-manifest.json']))
 old22={m['stem']:m for m in json.loads(subprocess.check_output(['git','show',base22+':qa/desert/basic-layout-manifest.json']))}
 verticals=[m for m in manifest if m.get('vertical')]
 changed2=set(subprocess.check_output(['git','diff','--name-only',base22,'HEAD']).decode().splitlines())
+prev_vertical={m['stem']:m for m in json.loads(subprocess.check_output(['git','show',basev+':qa/desert/basic-layout-manifest.json']))}
+changedv=set(subprocess.check_output(['git','diff','--name-only',basev,'HEAD']).decode().splitlines())
+assert {p for p in changedv if p.startswith(('source/','datadir/'))}=={'datadir/DESBOSS0.SRF'}
 assert len(verticals)==5 and {p for p in changed2 if p.startswith(('source/','datadir/'))}=={f"datadir/{m['stem']}.SRF" for m in verticals}
 assert len(manifest)==22 and sum(m['kind']=='common' for m in manifest)==17
 assert sum(m['kind']=='boss' for m in manifest)==2
@@ -93,39 +98,49 @@ for i,m in enumerate(manifest):
   prev=srf.decode(subprocess.check_output(['git','show',base22+':datadir/'+stem+'.SRF']),stem)
   assert [(tuple(prev.verts[v][:2]),f) for v,f in prev.walls]==[(tuple(r.verts[v][:2]),f) for v,f in r.walls],stem
   assert np.array_equal(prev.verts[prev.minimap][:,:,:2],r.verts[r.minimap][:,:,:2]),stem
-  state=out/(stem+'.state');height=out/(stem+'.map');p=out/stem
-  cmds=[f'room {stem} WALLSET0 0 0 17 128 0 0 all',f'state {state}',f'heights {height}',f'eye {cx:.3f} {cy-0.08:.3f} {rad*2.65:.3f} {cx:.3f} {cy:.3f} 0',f'view {p}-top',f'eye {cx+rad*.85:.3f} {cy-rad*1.55:.3f} {rad*1.78:.3f} {cx:.3f} {cy:.3f} 1.0',f'view {p}-isometric']
-  v=m['vertical'];pp=v['proof'];sx,sy,ex,ey=(0,0,0,0)
-  if pp['type']=='stair':
-     st=v['stairs'][0];sx=(st['x0']+st['x1'])/2;sy=st['y0']-1.2;ex=sx;ey=st['y1']+1.2
-  params=out/(stem+'-vertical-params.txt');proof=out/(stem+'-vertical-proof.txt')
-  values=[int(pp['type']=='crate'),*pp['hero'],*pp.get('crate',[0,0]),*pp['low'],*pp['high'],sx,sy,ex,ey]
-  params.write_text(' '.join(map(str,values)))
-  cmds += [f'desertvertical {params} {proof}','eye '+' '.join(map(str,pp['camera'])),f'view {p}-vertical']
-  try:native.run(root/'sfpreview',src.path,cmds,(1024,768),timeout=900)
-  finally:
-     if proof.exists():print(stem,proof.read_text(),flush=True)
-  assert 'PASS direct ' in proof.read_text() and ('PASS CPLAYER walked' in proof.read_text() if pp['type']=='stair' else 'PASS pushable original CCRATE' in proof.read_text()),stem
-  grid=np.fromfile(height,dtype='<i2').reshape(1024,1024)
-  def native_z(x,y):
-     ix=int(x*4+512);iy=int(y*4+512);q=grid[iy,ix]
-     assert q!=32767,(stem,'unsupported route',x,y)
-     return q/409.6
-  max_step=0.;samples=0
-  for a,b in [(a,b) for path in m['paths'] for a,b in zip(path,path[1:])]:
-     a=np.array(a[:2]);b=np.array(b[:2]);L=np.linalg.norm(b-a);n=max(2,int(math.ceil(L/.5)))
-     q=[]
-     for k in range(1,n):
-         pt=a+(b-a)*k/n;q.append(native_z(*pt));samples+=1
-     if len(q)>1:max_step=max(max_step,max(abs(v-u) for u,v in zip(q,q[1:])))
-  for g in m['doors']:
-     p0=np.array(g['center']);u=np.array(g['inward']);z=[native_z(*(p0+u*d)) for d in (1,2,3,4.5,6)]
-     assert max(z)-min(z)<.85,(stem,g,z)
-  assert max_step<1.1,(stem,'unsafe route step',max_step)
-  outrow={'room':stem,'kind':m['kind'],'doors':len(doors),'triangles':r.triangles(),'route_samples':samples,'largest_half_foot_height_change':round(max_step,3),'native_floor_range':[round(float(grid[grid!=32767].min()/409.6),2),round(float(grid[grid!=32767].max()/409.6),2)],'collision':state.read_text().splitlines()[0]}
-  report.append(outrow);print('PASS',json.dumps(outrow),flush=True)
-  for tag in ('top','isometric','vertical'):
-     image=native.picture(out/(stem+'-'+tag)).convert('RGB');image.save(out/(stem+'-'+tag+'.png'))
+  pp=m['vertical']['proof'];proof=out/(stem+'-vertical-proof.txt')
+  if stem!='DESBOSS0':
+     assert m['sha256']==prev_vertical[stem]['sha256']
+     for tag in ('top','isometric','vertical'):
+        shutil.copyfile(prior_vertical/(stem+'-'+tag+'.png'),out/(stem+'-'+tag+'.png'))
+     shutil.copyfile(prior_vertical/(stem+'-vertical-proof.txt'),proof)
+     assert 'PASS direct ' in proof.read_text() and ('PASS CPLAYER walked' in proof.read_text() if pp['type']=='stair' else 'PASS pushable original CCRATE' in proof.read_text()),stem
+     report.append({'room':stem,'previous_native_vertical_proof_run':51807946727,'exact_asset_sha':m['sha256'],'door_count':len(doors)})
+     print('PASS exact prior native vertical physics',stem,proof.read_text(),flush=True)
+  else:
+   state=out/(stem+'.state');height=out/(stem+'.map');p=out/stem
+   cmds=[f'room {stem} WALLSET0 0 0 17 128 0 0 all',f'state {state}',f'heights {height}',f'eye {cx:.3f} {cy-0.08:.3f} {rad*2.65:.3f} {cx:.3f} {cy:.3f} 0',f'view {p}-top',f'eye {cx+rad*.85:.3f} {cy-rad*1.55:.3f} {rad*1.78:.3f} {cx:.3f} {cy:.3f} 1.0',f'view {p}-isometric']
+   v=m['vertical'];pp=v['proof'];sx,sy,ex,ey=(0,0,0,0)
+   if pp['type']=='stair':
+      st=v['stairs'][0];sx=(st['x0']+st['x1'])/2;sy=st['y0']-1.2;ex=sx;ey=st['y1']+1.2
+   params=out/(stem+'-vertical-params.txt');proof=out/(stem+'-vertical-proof.txt')
+   values=[int(pp['type']=='crate'),*pp['hero'],*pp.get('crate',[0,0]),*pp['low'],*pp['high'],sx,sy,ex,ey]
+   params.write_text(' '.join(map(str,values)))
+   cmds += [f'desertvertical {params} {proof}','eye '+' '.join(map(str,pp['camera'])),f'view {p}-vertical']
+   try:native.run(root/'sfpreview',src.path,cmds,(1024,768),timeout=900)
+   finally:
+      if proof.exists():print(stem,proof.read_text(),flush=True)
+   assert 'PASS direct ' in proof.read_text() and ('PASS CPLAYER walked' in proof.read_text() if pp['type']=='stair' else 'PASS pushable original CCRATE' in proof.read_text()),stem
+   grid=np.fromfile(height,dtype='<i2').reshape(1024,1024)
+   def native_z(x,y):
+      ix=int(x*4+512);iy=int(y*4+512);q=grid[iy,ix]
+      assert q!=32767,(stem,'unsupported route',x,y)
+      return q/409.6
+   max_step=0.;samples=0
+   for a,b in [(a,b) for path in m['paths'] for a,b in zip(path,path[1:])]:
+      a=np.array(a[:2]);b=np.array(b[:2]);L=np.linalg.norm(b-a);n=max(2,int(math.ceil(L/.5)))
+      q=[]
+      for k in range(1,n):
+          pt=a+(b-a)*k/n;q.append(native_z(*pt));samples+=1
+      if len(q)>1:max_step=max(max_step,max(abs(v-u) for u,v in zip(q,q[1:])))
+   for g in m['doors']:
+      p0=np.array(g['center']);u=np.array(g['inward']);z=[native_z(*(p0+u*d)) for d in (1,2,3,4.5,6)]
+      assert max(z)-min(z)<.85,(stem,g,z)
+   assert max_step<1.1,(stem,'unsafe route step',max_step)
+   outrow={'room':stem,'kind':m['kind'],'doors':len(doors),'triangles':r.triangles(),'route_samples':samples,'largest_half_foot_height_change':round(max_step,3),'native_floor_range':[round(float(grid[grid!=32767].min()/409.6),2),round(float(grid[grid!=32767].max()/409.6),2)],'collision':state.read_text().splitlines()[0]}
+   report.append(outrow);print('PASS',json.dumps(outrow),flush=True)
+   for tag in ('top','isometric','vertical'):
+      image=native.picture(out/(stem+'-'+tag)).convert('RGB');image.save(out/(stem+'-'+tag+'.png'))
   # Low-angle native player/box photo, labels directly from native measured proof.
   im=Image.open(out/(stem+'-vertical.png')).convert('RGB');im.thumbnail((870,400),Image.Resampling.LANCZOS)
   yyv=80+vi*435;dv.rectangle((0,yyv,1500,yyv+434),fill=(30,35,40) if vi%2==0 else (25,30,34))

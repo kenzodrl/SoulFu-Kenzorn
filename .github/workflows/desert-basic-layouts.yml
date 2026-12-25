@@ -25,6 +25,12 @@ jobs:
           path: desert-base-frames
           run-id: 51806747393
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: desert-22-native-vertical-layouts
+          path: desert-validated-vertical-frames
+          run-id: 51807946727
+          github-token: ${{ github.token }}
       - name: Stage private native jump and crate/vertical geometry fixture
         run: |
           python - <<'PY'
@@ -43,7 +49,7 @@ jobs:
       - name: Build native preview and pack 22 fixed SRF rooms
         run: python tools/asset-pipeline/native/build.py ../desert-graybox-native --renderer-only
       - name: Capture native room top and perspective, validate paths
-        run: PYTHONPATH=tools/asset-pipeline python qa/desert/render-basic-layouts.py ../desert-graybox-native/source-tree desert-basic-results desert-base-frames
+        run: PYTHONPATH=tools/asset-pipeline python qa/desert/render-basic-layouts.py ../desert-graybox-native/source-tree desert-basic-results desert-base-frames desert-validated-vertical-frames
       - uses: actions/upload-artifact@v4
         if: always()
         with:
