@@ -20,8 +20,8 @@ assert abs(heights['mummy']['height']-heights['zombi']['height']) < .015, height
 (out/'scale.txt').write_text(json.dumps(heights,indent=2))
 font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',25)
 small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',19)
-im=Image.new('RGB',(1320,485),(35,31,26));d=ImageDraw.Draw(im);d.text((22,12),'KENZORN | Comparativo na mesma escala',font=font,fill='#f6e0ac')
+im=Image.new('RGB',(1320,535),(35,31,26));d=ImageDraw.Draw(im);d.text((22,12),'KENZORN | Comparativo na mesma escala',font=font,fill='#f6e0ac')
 for i,(name,label) in enumerate(zip([x[0] for x in cases],['Mumia do deserto','Zumbi original','Mumia original','Jogador'])):
  a=native.picture(out/name).convert('RGBA'); bg=Image.new('RGBA',a.size,(116,111,104,255)); a=Image.alpha_composite(bg,a).convert('RGB')
- a=a.crop((85,60,415,420));im.paste(a,(i*330,65));d.text((i*330+12,431),label,font=small,fill='#fff0bd');d.text((i*330+12,456),f"Altura: {heights[name]['height']:.2f}",font=small,fill='#fff0bd')
+ w,h=a.size; a=a.crop((int(.20*w),int(.16*h),int(.80*w),int(.87*h)));a.thumbnail((330,390));im.paste(a,(i*330+(330-a.width)//2,65));d.text((i*330+12,465),label,font=small,fill='#fff0bd');d.text((i*330+12,492),f"Altura: {heights[name]['height']:.2f}",font=small,fill='#fff0bd')
 im.save(out/'scale.png')
