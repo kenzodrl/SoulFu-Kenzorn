@@ -763,7 +763,7 @@ static unsigned char *sf_frog_player(unsigned team,float x,float y){
     unsigned char *p=sf_hazard_actor("CPLAYER",team,0,x,y);
     sf_hidden_class(p,0,0);
     p[78]=team;p[80]=p[82]=50;p[81]=0;
-    p[97+DAMAGE_ACID]=0;p[205]&=~SCRIPT_NO_POISON;
+    p[97+DAMAGE_ACID]=0;p[205]&=~8 /* native sflags poison immunity bit */;
     kz_tame_put16(p+40,0);kz_tame_put16(p+56,32768);
     sf_frog_hold(p,x,y);
     return p;
@@ -784,7 +784,7 @@ static void sf_frog_setup(int mode) {
         sf_frog_hero[1][80]=sf_frog_hero[1][82]=50;
         sf_frog_hold(sf_frog_hero[1],4.0f,0);
     }
-    if(mode==3)sf_frog_hero[0][205]|=SCRIPT_NO_POISON;
+    if(mode==3)sf_frog_hero[0][205]|=8 /* native sflags poison immunity bit */;
     if(mode==5)sf_frog_hero[0][97+DAMAGE_ACID]=8;
     sf_hidden_local_slots(sf_frog_hero[0],mode==1?sf_frog_hero[1]:NULL);
     sf_tick(2);
