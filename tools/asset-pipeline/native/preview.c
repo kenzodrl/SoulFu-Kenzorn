@@ -2165,8 +2165,11 @@ static unsigned char *sf_shrine_panel(int n){
 }
 static void sf_shrine_panels(void){
     obj_poof_all(WINDOW);
+    // Exact WLOADER native positions, including the real message window.
+    obj_spawn(WINDOW,virtual_x/2.f,150.f,1.f,sf_find("WMESSAGE",SDF_FILE_IS_RUN),MAX_CHARACTER);
+    float xadd=virtual_x/sf_core_players,ypos=300.f-3.f*script_window_scale;
     for(int n=0;n<sf_core_players;n++){
-        unsigned char *w=obj_spawn(WINDOW,1+n*18,1,n,sf_find("WSTATUS",SDF_FILE_IS_RUN),MAX_CHARACTER);
+        unsigned char *w=obj_spawn(WINDOW,xadd*(n+.5f),ypos,n,sf_find("WSTATUS",SDF_FILE_IS_RUN),MAX_CHARACTER);
         if(!w)sf_fail("native WSTATUS spawn refused","Compassion");
         w[51]=w[43]=w[23]=0;
         player_device_controls_active[n]=TRUE;
@@ -2174,6 +2177,8 @@ static void sf_shrine_panels(void){
     }
 }
 static void sf_shrine_position(float x,float y){
+    // Solo screenshot/player stands beside the pedestal, not over its gem.
+    if(sf_core_players==1 && x==-8.5f && y==9.5f){x=-7.f;y=11.f;}
     float sn=sinf(sf_turn),cs=cosf(sf_turn);
     for(int n=0;n<sf_core_players;n++){
         float px=x+(n%2)*.55f,py=y+(n/2)*.55f;
@@ -2205,7 +2210,7 @@ static void sf_shrine_apply_window(int n,int input){
 }
 static void sf_shrine_capture(const char *prefix,const char *name){
     char path[1200];snprintf(path,sizeof path,"%s-%s",prefix,name);
-    sf_eye[0]=5;sf_eye[1]=-16;sf_eye[2]=15;
+    sf_eye[0]=8;sf_eye[1]=-12;sf_eye[2]=16;
     sf_eye_target[0]=-10;sf_eye_target[1]=12;sf_eye_target[2]=4.4;
     sf_shrine_show_ui=1;sf_view(path);sf_shrine_show_ui=0;
 }
@@ -2263,6 +2268,11 @@ static void sf_shrine_test(int players,const char *prefix){
     marker=sf_core_find("CJSHRINE",-1);if(!marker||marker[249]!=0)sf_fail("legacy shrine marker identity missing","Compassion");
     sf_tick(6);if(marker[79]!=255)sf_fail("defeat did not reveal actual shrine ornament","Compassion");
     if(players==1)sf_shrine_capture(prefix,"ready");
+    // WSTATUS normally performs this legacy level-floor initialization
+    // every frame. Run every co-op panel once without any input before
+    // taking stats baseline; otherwise unrendered fixture heroes stay level0.
+    for(int n=0;n<players;n++)sf_shrine_apply_window(n,0);
+    if(kz_forest_shrine_claimed())sf_fail("ready shrine auto-claimed without input","Compassion");
     unsigned char stats[4][24];unsigned short goal[4];
     for(int n=0;n<players;n++){
         unsigned char *h=sf_core_hero(n);memcpy(stats[n],h+70,24);
