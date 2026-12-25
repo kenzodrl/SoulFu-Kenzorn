@@ -58,7 +58,7 @@ for phase in archives:
         if i == 7:
             orders += [new_slot,'aim 145 15 0.81',f'shot {out}/{phase}-angle']
     run(phase,orders,(600,600))
-    poses = [2,3,4,5,6,37,8,39,7,9]
+    poses = [2,3,4,5,6,7,8,39,9]
     run(phase,[room]+[f'fgear {v} {out}/{phase}-held{v}' for v in poses],(560,560))
     orders = [room]
     if phase == 'before':
