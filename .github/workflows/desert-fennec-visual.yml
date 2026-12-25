@@ -1,0 +1,29 @@
+name: Desert fennec native visual
+on:
+  push:
+    branches: ['preview/desert-fennec-visual']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash tools/asset-pipeline/setup.sh engine
+      - run: |
+          mkdir -p proof ../stage
+          cp -r qa ../stage/
+          python build/stage.py ../stage/source-tree
+          python tools/asset-pipeline/native/build.py ../stage --renderer-only --preview-only || { grep -E "error:|undefined reference" ../stage/build.log; exit 1; }
+          make -C ../stage/source-tree data
+          PYTHONPATH=tools/asset-pipeline python qa/desert-fennec/render.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desert-fennec-visual
+          path: |
+            proof/*.png
+            proof/*.gif
+            proof/*.txt
