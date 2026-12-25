@@ -1,4 +1,4 @@
-"""Actual SRF Jaguar encounter, reward and KZS3 proof."""
+"""Actual SRF Jaguar encounter, reward and KZS2 proof."""
 from pathlib import Path
 import sys,subprocess,hashlib,json
 from PIL import Image

@@ -801,8 +801,7 @@ static void sf_mix_test(int party,const char *prefix,int capture){
 
 static unsigned char *sf_jag,*sf_jhero,*sf_jother,*sf_jally;
 static void sf_jag_clear(void){
-    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
-    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+    obj_poof_all(CHARACTER);obj_poof_all(PARTICLE);
 }
 static void sf_jag_place(unsigned char *a,float x,float y){
     sf_hazard_pose(a,x,y);
@@ -955,8 +954,8 @@ static intptr_t sf_jag_bridge(const char *name,unsigned argc,intptr_t *args,unsi
 }
 static void sf_jag_set_locals(void){
  for(unsigned k=0;k<MAX_LOCAL_PLAYER;k++){local_player_character[k]=65535;player_device_type[k]=0;}
- if(sf_jhero){local_player_character[0]=sf_hazard_index(sf_jhero);player_device_type[0]=PLAYER_DEVICE_KEYBOARD;}
- if(sf_jother){local_player_character[1]=sf_hazard_index(sf_jother);player_device_type[1]=PLAYER_DEVICE_KEYBOARD;}
+ if(sf_jhero){local_player_character[0]=sf_hazard_index(sf_jhero);main_character_reserve_on[local_player_character[0]]=TRUE;player_device_type[0]=PLAYER_DEVICE_KEYBOARD;}
+ if(sf_jother){local_player_character[1]=sf_hazard_index(sf_jother);main_character_reserve_on[local_player_character[1]]=TRUE;player_device_type[1]=PLAYER_DEVICE_KEYBOARD;}
 }
 static void sf_jag_initial(int party){
  if(sf_jag_gate_count()!=1||sf_jag_count()!=0||sf_jag_mask())sf_fail("actual arena gate not live exactly once","JUNGBOS0");
@@ -1007,10 +1006,13 @@ static void sf_jag_reenter(void) {
  global_room_changed=TRUE;character_bone_frame_all();
 }
 static void sf_jag_save_roundtrip(int slot,int expected) {
- if(!kz_save_game(slot))sf_fail("native KZS3 save rejected fixture","JUNGBOS0");
+ if(!kz_save_game(slot)){
+   fprintf(stderr,"save fixture diag valid=%d resources=%d room=%u count=%u p0=%u p1=%u path=%s\n",kz_valid(&kz_staged),kz_resources(&kz_staged),map_current_room,num_map_room,local_player_character[0],local_player_character[1],kz_path(slot));
+   sf_fail("native save rejected fixture","JUNGBOS0");
+ }
  // Prove the value comes back from actual serialized room properties.
  map_room_data[map_current_room][33]^=8;
- if(!kz_prepare(slot,0)||!kz_load_game(slot))sf_fail("native KZS3 load rejected fixture","JUNGBOS0");
+ if(!kz_prepare(slot,0)||!kz_load_game(slot))sf_fail("native KZS2 load rejected fixture","JUNGBOS0");
  if(sf_jag_mask()!=expected||sf_jag_bridge("DEFEATED",0,NULL,sf_object)!=expected)sf_fail("native save did not restore Jaguar bit","JUNGBOS0");
  sf_jhero=local_player_character[0]<MAX_CHARACTER?main_character_data[local_player_character[0]]:NULL;
  sf_jother=local_player_character[1]<MAX_CHARACTER?main_character_data[local_player_character[1]]:NULL;
@@ -1035,7 +1037,7 @@ static void sf_jag_persist_test(const char *path){
  // Mid-fight save preserves the live gate and boss exactly; no duplicate or reward.
  sf_jag_save_roundtrip(12,0);
  if(sf_jag_count()!=1||sf_jag_gate_count()!=1||sf_jgate[240]!=1||sf_jag_reward_count(0)!=3)sf_fail("mid-fight reload duplicated or skipped gate","JUNGBOS0");
- fprintf(f,"PASS actual KZS3 save/load before defeat: one live boss, one spent-this-visit gate, rewards hidden\n");fflush(f);
+ fprintf(f,"PASS actual KZS2 save/load before defeat: one live boss, one spent-this-visit gate, rewards hidden\n");fflush(f);
  sf_jag_reenter();sf_jag_initial(2);sf_jag_trigger_real();sf_jag_wait_intro();
  fprintf(f,"PASS pre-defeat reentry re-arms one encounter; no chest visible, no duplicate\n");fflush(f);
  unsigned int ix=sf_hazard_index(sf_jag);global_attacker=sf_hazard_index(sf_jhero);global_attack_spin=0;
@@ -1060,7 +1062,7 @@ static void sf_jag_persist_test(const char *path){
  sf_hazard_origin_x=sf_hazard_origin_y=0;sf_jhero=sf_jag_hero(0,-13,TEAM_GOOD);sf_jother=NULL;sf_jag_set_locals();
  sf_jag_save_roundtrip(12,1);
  if(sf_jag_count()||sf_jag_gate_count()||sf_jag_reward_count(1)!=2)sf_fail("opened reward duplicated after save/load","CELCHEST");
- fprintf(f,"PASS actual KZS3 post-defeat persistence and revisit; one normal native chest open consumes one key; exactly two left after another save/load\n");fflush(f);fclose(f);
+ fprintf(f,"PASS actual KZS2 post-defeat persistence and revisit; one normal native chest open consumes one key; exactly two left after another save/load\n");fflush(f);fclose(f);
 }
 static void sf_jag_intro_real_test(const char *path){
  FILE *f=fopen(path,"w");if(!f)sf_fail("cannot write rotated intro",path);
