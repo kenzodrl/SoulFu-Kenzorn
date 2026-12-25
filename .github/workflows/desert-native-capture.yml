@@ -1,0 +1,59 @@
+name: Desert native Rust preview
+on:
+  push:
+    branches: [lab/desert-native-capture]
+permissions:
+  contents: read
+concurrency:
+  group: desert-native-capture
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the isolated lab
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out the exact Rust base
+        uses: actions/checkout@v4
+        with:
+          repository: rytix/soulfu
+          ref: af9078e7466257d9bc6d0ffe55e56f8d49315a29
+          path: rust
+          persist-credentials: false
+      - name: Apply the reviewed local Desert assets and Rust test
+        shell: pwsh
+        run: |
+          $zip = Join-Path $PWD 'lab/desert-rust-overlay.zip'
+          $expected = 'aaca9836a4eb90f57b8c02c277d3283d091379e863acedbb0ace90767509e1a9'
+          if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant() -ne $expected) { throw 'Unexpected overlay hash' }
+          Expand-Archive -LiteralPath $zip -DestinationPath rust -Force
+      - name: Set up Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: Capture native arena frames without a game window
+        working-directory: rust
+        shell: pwsh
+        env:
+          RUST_BACKTRACE: '1'
+          CARGO_TERM_COLOR: never
+        run: |
+          cargo test --locked --bin soulfu capture_desert_arenas_native -- --ignored --nocapture --test-threads=1 2>&1 | Tee-Object -FilePath capture.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path target/desert-native-preview/DESBOSS0.bmp) -or !(Test-Path target/desert-native-preview/DESBOSS1.bmp)) { throw 'Both native pictures are required' }
+      - name: Preserve captures and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desert-native-capture
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            rust/target/desert-native-preview/**
+            rust/capture.log
+            rust/LOGFILE.TXT
