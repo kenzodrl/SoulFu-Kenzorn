@@ -1,0 +1,52 @@
+// Visual-only native ground warning/impact. No damage or collision in this particle.
+int Ring(float x,float y,float radius,int kind,int impact)
+  int p,self
+  self=FindSelf()
+  p=Spawn(PARTICLE,x,y,RoomHeightXY(x,y)+0.08,"FILE:PJROOTFX.RUN")
+  if(p)
+    p.owner=FindIndex(self)
+    p.width=radius*2.0
+    p.length=p.width
+    p.misc1=kind
+    p.misc2=impact
+    p.misc3=0
+    p.red=255
+    p.green=165
+    p.blue=60
+    p.alpha=125
+    if(impact)
+      p.red=231
+      p.green=205
+      p.blue=155
+      p.alpha=200
+    p.timer=1
+  return p
+
+int Spawn()
+  int self
+  self=FindSelf()
+  self.image="FILE:LITERIPP.RGB"
+  self.flags=PART_FLAT_ON|PART_LIGHT_ON
+  self.timer=1
+  return TRUE
+
+int Refresh()
+  int self,q
+  self=FindSelf()
+  self.timer=1
+  self.misc3++
+  if(self.misc2)
+    if(self.misc3>17)
+      GoPoof(POOF_SELF)
+      return TRUE
+    self.alpha=200-self.misc3*11
+    return TRUE
+  q=FindByIndex(self.owner)
+  if(!q)
+    GoPoof(POOF_SELF)
+    return TRUE
+  if(q.charge != self.misc1 || q.hits==0 || self.misc3>65)
+    GoPoof(POOF_SELF)
+    return TRUE
+  self.alpha=110+(sin(self.misc3*15.0)+1.0)*45.0
+  return TRUE

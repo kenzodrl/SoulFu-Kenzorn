@@ -1,0 +1,51 @@
+name: Jungle Root Guardian native combat and defeat
+on:
+  push:
+    branches: ['preview/jungle-root-guardian-native-combat']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native engine dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Compile isolated native renderer and fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tools/asset-pipeline/native/preview.c")
+          s=p.read_text()
+          s=s.replace("static void sf_preview(void) {",Path("qa/jungle/root-boss-combat-fixture.h").read_text()+"\nstatic void sf_preview(void) {",1)
+          anchor='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
+          new='        } else if(sscanf(line,"bosstrial %d %d %15s %1023s",&a,&b,word[0],word[1])==4) {\n            sf_boss_trial(a,b,word[0],word[1]);\n'+anchor
+          assert anchor in s
+          p.write_text(s.replace(anchor,new,1))
+          PY
+          python tools/asset-pipeline/native/build.py ../boss-build --renderer-only
+      - name: Actual guardian combat and reward integration
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/root-boss-combat-preview.py ../boss-build/source-tree boss-results
+      - name: Copy logs
+        if: always()
+        run: |
+          mkdir -p boss-results
+          cp ../boss-build/build.log boss-results/build.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jungle-root-guardian-native-combat
+          path: |
+            boss-results/*.json
+            boss-results/*.csv
+            boss-results/*.gif
+            boss-results/build.log
+          retention-days: 30
