@@ -53,6 +53,7 @@ int Complete(int self)
     STANDARD.GiveExperience()
     self.expgive=0
     self.sflags=self.sflags|SCRIPT_BOSS_DEFEAT
+    PGAMEMUS.ForestMusic(MAPGEN.GetCurrentRoom())
     LocalMessage("Sanctuary","The Guardian of the Roots has fallen.")
     return TRUE
   return FALSE

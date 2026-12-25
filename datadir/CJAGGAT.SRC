@@ -59,6 +59,7 @@ int Refresh()
             boss.timer = 60
             // Accepted reveal only, once at the encounter gate.
             PlaySound("FILE:JAGROAR.RAW",256,120)
+            PGAMEMUS.ForestMusic(MAPGEN.GetCurrentRoom())
           else
             // Retry safely if no character slot was available.
             self.eqcol01 = 0

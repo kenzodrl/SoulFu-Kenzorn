@@ -93,6 +93,7 @@ unsigned char* music_instrument_table[MAX_INSTRUMENT];
 // retain separate channels, as do changes of direction, pitch or volume.
 static unsigned char kz_one_shot[MAX_CHANNEL];
 static unsigned char kz_origin_pan[MAX_CHANNEL], kz_origin_volume[MAX_CHANNEL];
+#include "kz_pcm_music.h"
 
 void play_sound(unsigned int start_delay, unsigned char* sound_file_start, unsigned char volume, unsigned char pan, unsigned short pitch_skip, unsigned char* loop_data)
 {
@@ -128,6 +129,7 @@ void play_sound(unsigned int start_delay, unsigned char* sound_file_start, unsig
         kz_one_shot[channel]=(!loop_data && !start_delay);
         kz_origin_pan[channel]=pan;
         kz_origin_volume[channel]=volume;
+        kz_tracker_channel[channel]=kz_tracker_note_active;
 
 
         // Flip left & right speakers...
@@ -288,7 +290,7 @@ void copy_sound_buffer_to_sdl(void *udata, Uint8 *stream, int len)
         // Normal operations...
         while(count > 0)
         {
-            value = sound_buffer[read];
+            value = sound_buffer[read]+kz_tracker_buffer[read]+kz_pcm_music_sample();
             value = kz_limit_sample(value);
             *write = (signed short) value;
             write++;
@@ -301,7 +303,7 @@ void copy_sound_buffer_to_sdl(void *udata, Uint8 *stream, int len)
         // Fading in or out...
         while(count > 0)
         {
-            value = sound_buffer[read];
+            value = sound_buffer[read]+kz_tracker_buffer[read]+kz_pcm_music_sample();
             value = kz_limit_sample(value);
             value = (value*main_volume)>>8;
             *write = (signed short) value;
@@ -320,6 +322,11 @@ void copy_sound_buffer_to_sdl(void *udata, Uint8 *stream, int len)
 void sound_reset_channels(void)
 {
     // <ZZ> Stops all currently playing sounds
+    kz_music_lock();
+    kz_pcm_music_clear_locked();
+    memset(kz_tracker_buffer,0,sizeof kz_tracker_buffer);
+    memset(kz_tracker_channel,0,sizeof kz_tracker_channel);
+    kz_music_unlock();
     repeat(unused_channel_count, MAX_CHANNEL)
     {
         channel_active[unused_channel_count] = FALSE;
@@ -346,6 +353,7 @@ void sound_setup(void)
     }
 
 
+    kz_music_audio_ready=TRUE;
     // Clear out the currently playing sounds...
     sound_buffer_read = 0;
     sound_buffer_advancement = 0;
@@ -390,6 +398,7 @@ void fill_sound_buffer(void)
     while(write != value)
     {
         sound_buffer[write] = 0;
+        kz_tracker_buffer[write] = 0;
         write++;
     }
 
@@ -471,6 +480,7 @@ void fill_sound_buffer(void)
                 if(left_volume > 0 || right_volume > 0)
                 {
                     // Make stuff easier to type...
+                    signed int *mix=kz_tracker_channel[channel]?kz_tracker_buffer:sound_buffer;
                     read_data = channel_data[channel];
                     position = channel_position[channel];
                     position_add = channel_position_add[channel];
@@ -513,11 +523,11 @@ void fill_sound_buffer(void)
 
 
                                 // Write the left sample...
-                                sound_buffer[write] += ((value*left_volume)>>8);
+                                mix[write] += ((value*left_volume)>>8);
                                 write++;
 
                                 // Write the right sample...
-                                sound_buffer[write] += ((value*right_volume)>>8);
+                                mix[write] += ((value*right_volume)>>8);
                                 write++;
 
 
@@ -568,11 +578,11 @@ void fill_sound_buffer(void)
                                 value = value>>2;
 
                                 // Write the left sample...
-                                sound_buffer[write] += ((value*left_volume)>>8);
+                                mix[write] += ((value*left_volume)>>8);
                                 write++;
 
                                 // Write the right sample...
-                                sound_buffer[write] += ((value*right_volume)>>8);
+                                mix[write] += ((value*right_volume)>>8);
                                 write++;
 
                                 length--;
@@ -660,7 +670,9 @@ void fill_music(void)
 
 
             // Play the note...
+            kz_tracker_note_active=TRUE;
             play_sound(8192 + note_time - time, music_instrument_table[instrument], (unsigned char) ((volume*master_music_volume)>>8), pan, pitch_table[pitch&(MAX_PITCH-1)], loop_data);
+            kz_tracker_note_active=FALSE;
 
 
             // Read the next note's time...
@@ -698,6 +710,15 @@ void play_music(unsigned char* filedata, unsigned short start_time, unsigned cha
     unsigned short time;
 
 
+    // Only the four known user-supplied stereo RAW assets use PCM playback.
+    // The original MUS parser and its note scheduler remain the legacy path.
+    int pcm_id=kz_pcm_music_id(filedata);
+    if(pcm_id>0&&mode){
+        kz_pcm_music_select(filedata,pcm_id,mode);
+        return;
+    }
+    kz_pcm_music_leave();
+    if(pcm_id!=0)filedata=NULL; // never parse RAW as a legacy MUS note table
     music_file_instrument = NULL;
     music_file_note = NULL;
     music_mode = MUSIC_STOP;

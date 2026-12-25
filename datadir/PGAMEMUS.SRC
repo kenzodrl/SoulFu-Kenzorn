@@ -15,13 +15,40 @@ int LegacyLevel(int room)
       i++
   return level
 
+// Four supplied Forest recordings use the native stereo PCM music path.
+int ForestMusic(int room)
+  int file, i, actor
+  if(SystemGet(SYS_MAPROOM,room,MAP_ROOM_AREA) != AREA_FOREST)
+    return FALSE
+  file = SystemGet(SYS_MAPROOM,room,MAP_ROOM_SRF)
+  if(file == "FILE:ELFTWN0.SRF")
+    PlayMusic("FILE:ELFRUINS.RAW",0,MUSIC_PLAY)
+    return TRUE
+  // The Jaguar's reveal gate creates one live encounter. Keep its soundtrack
+  // until the existing terminal gate bit is written, including collapse.
+  // Re-entering before reveal or after victory is ordinary exploration.
+  if(file == "FILE:JUNGBOS0.SRF" && room == MAPGEN.GetCurrentRoom() && !JAGARENA.Defeated())
+    i = 0
+    while(i < MAX_CHARACTER)
+      actor = FindByIndex(i)
+      if(actor)
+        if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) == "FILE:CJAGGAT.RUN" && actor.eqcol01 == 1)
+          PlayMusic("FILE:JAGMUSIC.RAW",0,MUSIC_PLAY)
+          return TRUE
+      i++
+  // Quest state changes atomically on the third altar and terminal defeat.
+  if(file == "FILE:JUNGBOS1.SRF" && SystemGet(SYS_FORESTCORE,3,0) && !SystemGet(SYS_FORESTCORE,9,0))
+    PlayMusic("FILE:ROOTMUS.RAW",0,MUSIC_PLAY)
+    return TRUE
+  PlayMusic("FILE:FREXPLOR.RAW",0,MUSIC_PLAY)
+  return TRUE
+
 int Music(int cur_room, int next_room)
   int cur_level, next_level, cur_flags, next_flags
 
-  // No track assigned to the new Forest. Stop the previous track, do not select another.
+  // Forest selector is separate; every legacy floor and role remains below.
   if(SystemGet(SYS_MAPROOM,next_room,MAP_ROOM_AREA) == AREA_FOREST)
-    PlayMusic(NULL, 0, MUSIC_STOP)
-    return TRUE
+    return ForestMusic(next_room)
   cur_level  = LegacyLevel(cur_room)
   next_level = LegacyLevel(next_room)
   cur_flags  = MAPGEN.GetRoomFlags(cur_room)

@@ -1,0 +1,67 @@
+name: Native Forest four supplied soundtracks
+on:
+  push:
+    branches: ['preview/jungle-native-music-four-tracks']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Stage prior MAPGEN and private no-legacy-playback test fixture
+        run: |
+          git show e61b97c37c22d10fe4dbb402950530fb456c79c0:datadir/MAPGEN.SRC > datadir/KZOLDMAP.SRC
+          git add -f datadir/KZOLDMAP.SRC
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('source/sound.c');s=p.read_text()
+          anchor='void play_music(unsigned char* filedata, unsigned short start_time, unsigned char mode)'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'static char kz_qa_legacy_music[16];\n'+anchor,1)
+          anchor='    if(filedata && mode && master_music_volume > 2)'
+          assert s.count(anchor)==1
+          # Verify the actual selected original filename, never play its notes.
+          s=s.replace(anchor,'''    if(filedata&&mode){
+                  unsigned short index=sdf_find_index_by_data(filedata);
+                  unsigned char type;
+                  if(index!=65535)sdf_get_filename(index,kz_qa_legacy_music,&type);
+                  else strcpy(kz_qa_legacy_music,"UNKNOWN");
+                  return;
+              }
+          '''+anchor,1)
+          p.write_text(s)
+          p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text()
+          anchor='static void sf_preview(void) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,Path('qa/jungle/forest-native-music-fixture.h').read_text()+'\n'+anchor,1)
+          anchor='        } else if(sscanf(line,"campaignroute %d %1023s",&a,word[0])==2) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'''        } else if(sscanf(line,"forestmusicassets %1023s",word[0])==1) {
+                      sf_music_assets(word[0]);
+                  } else if(sscanf(line,"forestmusicroute %1023s",word[0])==1) {
+                      sf_music_native_route(word[0]);
+                  } else if(sscanf(line,"forestmusicold %1023s",word[0])==1) {
+                      sf_music_old_world(word[0]);
+          '''+anchor,1)
+          p.write_text(s)
+          PY
+      - name: Compile native game and SSC, decode user OGG into stereo RAW
+        run: python tools/asset-pipeline/native/build.py ../forest-music-native-build --renderer-only
+      - name: Native PCM loop, volume and encounter/door selection
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-native-music.py ../forest-music-native-build/source-tree forest-music-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-four-track-proof
+          path: forest-music-results/*.txt
+          retention-days: 30

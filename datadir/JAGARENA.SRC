@@ -65,6 +65,7 @@ int TerminalDefeat()
           if(Defeated())
             gate.eqcol01 = 2
             gate.timer = 0
+            PGAMEMUS.ForestMusic(MAPGEN.GetCurrentRoom())
             return TRUE
     i++
   return FALSE

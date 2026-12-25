@@ -1564,7 +1564,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         master_sfx_volume = m;
                         break;
                     case SYS_MUSICVOLUME:
-                        master_music_volume = m;
+                        kz_music_set_volume((unsigned char)m);
                         break;
                     case SYS_USERLANGUAGE:
                         if(m < LANGUAGE_MAX) user_language = m;
