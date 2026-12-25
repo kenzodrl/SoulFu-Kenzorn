@@ -39,6 +39,7 @@ jobs:
         run: |
           set +e
           test -x ../core-build/source-tree/sfpreview || exit 0
+          cat core-results/native-core-quest-tests.txt 2>/dev/null
           command -v gdb >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq gdb)
           b=$(realpath ../core-build/source-tree)
           (cd "$b" && rm -f sfpreview && make TARGET=sfpreview SRC=source/sfpipe-main.c FLAGS="-O0 -g" sfpreview) > core-results/native-debug-build.txt 2>&1

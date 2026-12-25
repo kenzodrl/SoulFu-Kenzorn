@@ -710,6 +710,7 @@ static void sf_prop_shadow_stage(const char *path) {
 
 
 
+
 // Native forest quest evidence: four real SRFs in a PRIVATE disconnected
 // staging map. CDOOR.ChangeRoom's respawn path executes normal native
 // MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
@@ -889,17 +890,17 @@ static void sf_core_combat(FILE *f){
     if(!found)sf_fail("no flat native guardian combat fixture","jade core");
     sf_core_pose(g,x0,y0);sf_guardian_facing(g,0);sf_core_pose(h,x0+7.0f,y0);
     sf_guardian_facing(h,32768);kz_tame_put16(g+176,1);
-    int first=-1,act=-1,shots=0,previous=0,peak=0;
+    int first=-1,act=-1,shots=0,previous=0,peak=0,impact=-1,hits=0,oldhp=50;
     for(int t=0;t<100;t++){
         sf_tick(1);int live=sf_hazard_particles("PATTACK");
         if(g[65]==ACTION_BASH_RIGHT&&act<0)act=t;
         if(live&&!previous){shots++;if(first<0)first=t;for(int i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i]&&!strncmp((const char*)main_particle_script_name[i],"PATTACK",8)){float *q=(float*)main_particle_data[i],*hp=(float*)h;fprintf(f,"particle %.2f %.2f %.2f hero %.2f %.2f %.2f height %u timer %u/%u flags %u team %u/%u\n",q[0],q[1],q[2],hp[0],hp[1],hp[2],h[175],kz_tame_u16(h+166),kz_tame_u16(h+170),kz_tame_u16(h+60),main_particle_data[i][66],h[78]);fflush(f);}}
         if(live>peak)peak=live;previous=live;
-        if(first>=0 && !live && h[82]<50)break;
+        if(h[82]!=oldhp){hits++;if(impact<0)impact=t;oldhp=h[82];}
     }
     float move=((float*)g)[0]-x0;
-    fprintf(f,"combat x %.2f y %.2f movement %.3f attack=%d firstParticle=%d HP=%u shots=%d peak=%d\n",x0,y0,move,act,first,h[82],shots,peak);fflush(f);
-    if(move<.5f||act<0||first-act<15||first-act>21||shots!=1||peak!=1||h[82]>=50)
+    fprintf(f,"combat x %.2f y %.2f movement %.3f attack=%d firstParticle=%d HP=%u shots=%d peak=%d impact=%d hits=%d\n",x0,y0,move,act,first,h[82],shots,peak,impact,hits);fflush(f);
+    if(move<.5f||act<0||impact-act<15||impact-act>21||shots>1||peak>1||hits!=1||h[82]!=45)
         sf_fail("native guardian approach/contact damage not proven","jade core");
     fprintf(f,"PASS real heavy walk, native frame17 punch, one physical collision damage\n");
     // Freeze-position evasion: leave the actual fist's collision volume

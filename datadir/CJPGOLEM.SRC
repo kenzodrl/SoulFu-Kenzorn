@@ -88,7 +88,7 @@ int FrameEvent()
     // Exact approved DDD contact frame 17 (absolute 148), stone fist
     // centered near local x=-1.8,y=3.3,z=3.7. Native attack collision
     // provides blocking, armor, friendly zero and real impact feedback.
-    PATTACK.Effect(self.x+self.frontx*3.3-self.sidex*1.8,self.y+self.fronty*3.3-self.sidey*1.8,self.z+3.4,0.0,0.0,0.0,DAMAGE_BASH,CORE_PUNCH_DAMAGE,0,2.75,0.0,3,0)
+    PATTACK.Effect(self.x+self.frontx*3.3-self.sidex*1.8,self.y+self.fronty*3.3-self.sidey*1.8,self.z+3.4,self.frontx*0.03,self.fronty*0.03,0.0,DAMAGE_BASH,CORE_PUNCH_DAMAGE,0,2.75,0.0,3,0)
   return TRUE
 
 int Event()
