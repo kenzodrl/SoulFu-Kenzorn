@@ -1,0 +1,48 @@
+name: Jungle centipede native motion
+on:
+  push:
+    branches: ['preview/jungle-centipede-native-motion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce rig and native motion
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cent jungle-results
+          git show d4d6b2e7a0591bd14362ce6af56cc3beb8c8a666:datadir/JGCENTI.DDD > /tmp/cent/JGCENTI.DDD
+          cp datadir/TRANCH.DDD datadir/SNAKE.DDD datadir/GRUBBUG.DDD /tmp/cent/
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/centipede-native-motion.py --data /tmp/cent --out /tmp/cent/regenerated
+          cmp /tmp/cent/regenerated/JGCENTI.DDD datadir/JGCENTI.DDD
+          cp /tmp/cent/regenerated/centipede-motion-report.json jungle-results/
+          test "$(sha256sum datadir/JGCENTT.JPG | cut -d' ' -f1)" = b1e1d8e8eb15fb1a3ac0e42b1f5da1ee37dd4706d60c6c48f5f7c1f38853483a
+          cp /tmp/cent/JGCENTI.DDD datadir/JGCENOLD.DDD
+          git add -f datadir/JGCENOLD.DDD
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Native animation previews
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/centipede-native-motion-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native motion proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-centipede-native-motion
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30
