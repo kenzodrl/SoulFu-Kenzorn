@@ -21,15 +21,15 @@ assert bo==subprocess.check_output(["git","show","79b9b0b2ef98302cd2b6fede216735
 m=ddd.decode(src.read("JCORE.DDD"));ddd.check(m,"jade core")
 print("Exact guardian assets; 13 normal and all arena SRFs unchanged; seven preview actor scripts unchanged.")
 try:
-    native.run(program,archive,[f"coretest {out}/native-core-quest-tests.txt"],(440,330),timeout=120)
+    native.run(program,archive,[f"coretest {out}/native-core-quest-tests.txt"],(440,330),timeout=300)
 except subprocess.TimeoutExpired as exc:
     print("Native core fixture timeout; last native progress:",exc.stderr)
     raise
 print((out/"native-core-quest-tests.txt").read_text())
 orders=["coreinit 1"]
 for i in range(3):
-    orders +=[f"coregoto {i}",f"corekill {i}",f"corestate {out}/drop-{i}.txt",f"coreview 0 {i} {out}/drop-{i}",
-        f"corepickup {i}",f"corestate {out}/pickup-{i}.txt",f"coreview 0 {i} {out}/pickup-{i}"]
+    orders +=[f"coregoto {i}",f"corekill {i}","tick 50",f"corestate {out}/drop-{i}.txt",f"coreview 0 {i} {out}/drop-{i}",
+        f"corepickup {i}",f"corestate {out}/pickup-{i}.txt",f"coreview 4 {i} {out}/pickup-{i}"]
 orders +=["coregoto 3",f"corestate {out}/arena-empty.txt",f"coreview 3 0 {out}/arena-empty"]
 for i in (2,0,1):
     orders +=[f"coredeposit {i}",f"corestate {out}/altar-{i}.txt",f"coreview 1 {i} {out}/altar-{i}",f"coreview 3 0 {out}/arena-{i}"]

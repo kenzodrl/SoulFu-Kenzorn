@@ -28,6 +28,9 @@ int Refresh()
   self.timer = 1
   self.spin = self.spin+500
   self.z = RoomHeightXY(self.x,self.y)+0.18+0.08*sin((SystemGet(SYS_MAINGAMEFRAME,0,0)%120)*3.0)
+  // Give the physical core a brief visible settling period before pickup.
+  if(self.setimer)
+    return TRUE
   k = 0
   while(k < 4)
     hero = SystemGet(SYS_LOCALPLAYER,k,0)
@@ -71,6 +74,7 @@ int Spawn()
   self.nctimer = 65535
   self.aitimer = 65535
   self.timer = 1
+  self.setimer = 12
   self.action = ACTION_STAND
   self.daction = ACTION_STAND
   self.frame = 1

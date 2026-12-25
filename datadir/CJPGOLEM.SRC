@@ -29,7 +29,7 @@ int GetName()
 
 int DropCore(int self)
   int i,q,id,room,child
-  float x,y,z,ax,ay,angle
+  float x,y,z,ax,ay,angle,ox,oy,oz
   id = self.eqcol01>>6
   if(SystemGet(SYS_FORESTCORE,id,0) != 1)
     return FALSE
@@ -44,9 +44,35 @@ int DropCore(int self)
   x = self.x
   y = self.y
   z = RoomHeightXY(x,y)
+  // A living-sized stone body must not cover its unique drop. Try the
+  // front, then side, then back on dry supported terrain. If every
+  // approach is blocked, use the original guaranteed guardian anchor.
+  ox = x+self.frontx*3.25
+  oy = y+self.fronty*3.25
+  oz = RoomHeightXY(ox,oy)
+  if(oz >= RoomWaterLevel() && oz < z+0.7 && oz > z-0.8)
+    x = ox
+    y = oy
+    z = oz
+  else
+    ox = x+self.sidex*3.25
+    oy = y+self.sidey*3.25
+    oz = RoomHeightXY(ox,oy)
+    if(oz >= RoomWaterLevel() && oz < z+0.7 && oz > z-0.8)
+      x = ox
+      y = oy
+      z = oz
+    else
+      ox = x-self.frontx*3.25
+      oy = y-self.fronty*3.25
+      oz = RoomHeightXY(ox,oy)
+      if(oz >= RoomWaterLevel() && oz < z+0.7 && oz > z-0.8)
+        x = ox
+        y = oy
+        z = oz
   // A pit/water defeat cannot strand the sole required quest item.
   // Restore at its original, guaranteed dry guardian marker instead.
-  if(self.event == EVENT_FELL_IN_PIT || self.z < z-1.5 || z < RoomWaterLevel())
+  if(self.event == EVENT_FELL_IN_PIT || self.z < z-1.5 || z < RoomWaterLevel() || ((x-self.x)*(x-self.x)+(y-self.y)*(y-self.y)) < 6.25)
     ax = -8.75
     ay = -3.75
     if(id == 1)
