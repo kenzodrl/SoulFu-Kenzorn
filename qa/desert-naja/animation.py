@@ -3,7 +3,7 @@ from PIL import Image
 from pathlib import Path
 root=Path('../stage/source-tree').resolve();out=Path('proof').resolve();out.mkdir(exist_ok=True)
 cmd=[]
-clips=[('idle',1,30,2,45,.82),('walk',31,36,2,36,.72),('bite',150,36,2,54,.72),('spit',186,44,2,44,.79),('hurt',67,10,1,55,.80),('death',97,32,2,65,.63)]
+clips=[('idle',1,30,2,45,.82),('walk',31,36,2,36,.85),('bite',150,36,2,54,.72),('spit',186,44,2,44,.79),('hurt',67,10,1,55,.80),('death',97,32,2,65,.47)]
 for name,start,count,step,dur,zoom in clips:
  cmd+=['clear','slot 0 DNAJA DNAJA DNAJA DNAJA DNAJA 16777215',f'frames {start} 0 0 0 0','measure',f'aim 46 13 {zoom}']
  for k in range(0,count,step):cmd += [f'frames {start+k} 0 0 0 0',f'shot {out}/{name}-{k:03d}']

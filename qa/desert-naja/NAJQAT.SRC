@@ -7,9 +7,9 @@ int Venom(int x100, int y100, int z100)
   z = z100*0.01
   child = Spawn(PARTICLE, x, y, z, 0)
   if(child)
-    child.flags = PART_LIGHT_ON
+    child.flags = PART_LIGHT_ON | PART_SPIN_ON
     child.image = "FILE:POISON0.RGB"
-    child.length = 0.62
-    child.width = 0.62
+    child.length = 0.85
+    child.width = 0.85
     child.alpha = 255
   return 1

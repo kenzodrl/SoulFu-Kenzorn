@@ -30,6 +30,8 @@ static void naja_stage(const char *stem){
        if(!entry)sf_fail("missing native venom visual fixture","naja_stage");
        intptr_t args[3]={0,(intptr_t)((-.55f+4.70f*u)*100),(intptr_t)((room_heightmap_height(roombuffer,0,0)+2.37f-u*.9f)*100)};
        current_object_data=sc;run_script(run+sdf_read_unsigned_short(run+entry),run,3,args,0,NULL);
+       int shown=0;for(int j=0;j<MAX_PARTICLE;j++)if(main_particle_on[j]&&model_slot_get_ptr(main_particle_data[j]+44)==sf_find("POISON0",SDF_FILE_IS_RGB))shown++;
+       if(!shown)sf_fail("poison visual fixture did not instantiate sprite","naja_stage");
      }
    }else if(t<128){y=-2.f+3.2f*(t-92)/36.f;frame=31+((t-92)*4/3)%36;}
    else if(t<164){y=1.2f;frame=150+t-128;}
