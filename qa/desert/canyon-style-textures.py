@@ -29,12 +29,12 @@ def rocks(im,seed,count,palette,radius):
 def sandstone():
     z=Y+8*np.sin(a)+3*np.sin(3*a+.7)+2*np.cos(2*a+1.2)
     layers=(z/N*5.0)%1.0
-    base=color((185,108,65),19*noise(217)+12*np.sin(z*math.tau/N*2)+11*np.cos(z*math.tau/N*5))
+    base=color((185,108,65),15*noise(217)+14*np.sin(z*math.tau/N*2)+11*np.cos(z*math.tau/N*5))
     arr=np.array(base).astype(float)
     # Four broad sandstone beds, thin dark compressed seams and sunlit lips.
-    seam=np.exp(-((np.minimum(layers,1-layers))/.018)**2)
+    seam=np.exp(-((np.minimum(layers,1-layers))/.022)**2)
     lip=np.exp(-((layers-.045)/.024)**2)
-    arr-=seam[:,:,None]*np.array([46,30,20])
+    arr-=seam[:,:,None]*np.array([72,54,39])
     arr+=lip[:,:,None]*np.array([26,19,11])
     shadow=np.clip((layers-.78)/.22,0,1)
     arr-=shadow[:,:,None]*np.array([22,14,9])
@@ -57,14 +57,14 @@ def cap():
       wrap_line(d,p,(147,91,52),2);wrap_line(d,[(x+1,y+2)for x,y in p],(229,174,107),1)
     return im
 def grit():
-    return rocks(color((214,161,101),16*noise(490)),242,32,((150,94,55),(193,132,75),(232,181,115)),(3,7))
+    return rocks(color((225,179,112),13*noise(490)),242,32,((148,96,53),(201,148,87),(239,196,132)),(4,8))
 def ruin():
     im=color((187,133,78),14*noise(29));d=ImageDraw.Draw(im)
     for y in [0,128]:
-      wrap_line(d,[(0,y),(63,y+1),(131,y-3),(190,y+2),(256,y)],(125,81,49),3)
+      wrap_line(d,[(0,y),(63,y+1),(131,y-3),(190,y+2),(256,y)],(100,63,36),4)
       wrap_line(d,[(0,y+4),(63,y+5),(131,y+1),(190,y+6),(256,y+4)],(224,170,111),2)
     for x,y in [(75,0),(190,128)]:
-      wrap_line(d,[(x,y),(x-3,y+35),(x+3,y+87),(x,y+128)],(133,86,49),2)
+      wrap_line(d,[(x,y),(x-3,y+35),(x+3,y+87),(x,y+128)],(103,66,39),3)
       wrap_line(d,[(x+3,y),(x,y+35),(x+6,y+87),(x+3,y+128)],(222,166,106),1)
     return im
 def dry():

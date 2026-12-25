@@ -115,8 +115,8 @@ def style_room(before,cfg):
         theta=math.atan2(p[1],p[0]);h=16.4+3*math.sin(theta*3+.9)+2.4*math.sin(p[0]*.12+p[1]*.07)+1.6*math.cos(p[1]*.21)
         if flags[i]==5 or flags[(i+1)%count]==5:h=max(h,14.0)
         top=min(30.5,max(p[2]+10.0,h+p[2]*.37))
-        z=[p[2]-.17,p[2]+(top-p[2])*.25,p[2]+(top-p[2])*.52,p[2]+(top-p[2])*.79,top]
-        offsets=[-.10,.7+.35*math.cos(theta*9),1.55+.45*math.sin(theta*8+.5),1.2+.55*math.cos(theta*6),3.0+.8*math.sin(theta*7)]
+        z=[p[2]-.55,p[2]+(top-p[2])*.25,p[2]+(top-p[2])*.52,p[2]+(top-p[2])*.79,top]
+        offsets=[-.60,.7+.35*math.cos(theta*9),1.55+.45*math.sin(theta*8+.5),1.2+.55*math.cos(theta*6),3.0+.8*math.sin(theta*7)]
         inside=[tuple(p[:2]+out*d)+(float(zz),)for d,zz in zip(offsets,z)]
         far=tuple(p[:2]+out*(7.0+1.1*math.sin(theta*5)))+(top-2.2,)
         profiles.append((inside,far))
@@ -146,11 +146,11 @@ def style_room(before,cfg):
       def Q(x,y,z):return tuple(m+u*x+n*y)+(float(z),)
       # actual opening width ~11.4; remains aligned with the native flag-5 wall
       inner=[(-5.7,0),(5.7,0),(5.5,5.6),(3.5,7.5),(.3,8.2),(-3.3,7.4),(-5.6,5.6)]
-      outer=[(-L/2,0),(L/2,0),(L/2,7.7),(6.4,11.8),(0.2,14.2),(-6.2,11.5),(-L/2,7.4)]
+      outer=[(-L/2-.4,0),(L/2+.4,0),(L/2+.4,12.7),(7.1,17.8),(0.2,21.2),(-7.2,17.5),(-L/2-.4,12.4)]
       black=[Q(x,0,z)for x,z in inner];ctr=Q(0,0,3.9)
       for k in range(7):B.tri(20,[ctr,black[(k+1)%7],black[k]]);B.tri(20,[ctr,black[k],black[(k+1)%7]])
       for k in range(1,7):
-        q=[Q(*[inner[k][0],-.06,inner[k][1]]),Q(inner[(k+1)%7][0],-.06,inner[(k+1)%7][1]),Q(outer[(k+1)%7][0],-.35,outer[(k+1)%7][1]),Q(outer[k][0],-.35,outer[k][1])]
+        q=[Q(*[inner[k][0],-.06,inner[k][1]]),Q(inner[(k+1)%7][0],-.06,inner[(k+1)%7][1]),Q(outer[(k+1)%7][0],1.2,outer[(k+1)%7][1]),Q(outer[k][0],1.2,outer[k][1])]
         if k==6:pass
         B.quad(21,q,stone_uv(q,14.0))
         # stone thickness inward opening perimeter; keeps black exactly framed
@@ -163,8 +163,14 @@ def style_room(before,cfg):
         B.quad(21,q if sign<0 else q[::-1],stone_uv(q if sign<0 else q[::-1]))
         q=[Q(sign*5.0,-.35,11.8),Q(x,-.35,7.5),lo[3],lo[-1]]
         B.quad(21,q if sign<0 else q[::-1],stone_uv(q if sign<0 else q[::-1]))
-      B.quad(23,[Q(-6.2,-.35,11.5),Q(.2,-.35,14.2),Q(.2,-3.5,14.1),Q(-6.2,-3.5,11.6)],ground_uv([Q(-6.2,-.35,11.5),Q(.2,-.35,14.2),Q(.2,-3.5,14.1),Q(-6.2,-3.5,11.6)],14))
-      B.quad(23,[Q(.2,-.35,14.2),Q(6.4,-.35,11.8),Q(6.4,-3.5,11.7),Q(.2,-3.5,14.1)],ground_uv([Q(.2,-.35,14.2),Q(6.4,-.35,11.8),Q(6.4,-3.5,11.7),Q(.2,-3.5,14.1)],14))
+      # Thick sandstone lintel encloses the original rendered door prop on all sides.
+      for k in range(1,7):
+        x,z=outer[k];xx,zz=outer[(k+1)%7];q=[Q(x,1.2,z),Q(xx,1.2,zz),Q(xx,-6.0,zz-.5),Q(x,-6.0,z-.5)]
+        B.quad(21,q,ground_uv(q,16));B.quad(21,q[::-1],ground_uv(q[::-1],16))
+        if k in (2,3,4,5):ink(Q(x,1.2,z),Q(xx,1.2,zz),(0,0,.14))
+      for sign,idx in [(-1,j),(1,i)]:
+        lo,far=profiles[idx];x=sign*(L/2+.4);q=[Q(x,1.2,12.4),Q(sign*7.1,1.2,17.8),lo[-1],lo[2]]
+        B.quad(21,q,stone_uv(q));B.quad(21,q[::-1],stone_uv(q[::-1]))
       for k in range(1,7):
         a=np.asarray(black[k]);b=np.asarray(black[(k+1)%7]);d=(np.asarray(ctr)-(a+b)/2);d/=max(.01,np.linalg.norm(d));ink(tuple(a),tuple(b),tuple(d*.17))
       gate_info.append(dict(wall=i,center=list(m),span=float(L)))

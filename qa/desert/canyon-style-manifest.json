@@ -211,11 +211,11 @@
     ]
   ],
   "triangles_before": 8633,
-  "triangles_after": 33056,
-  "vertices": 18889,
+  "triangles_after": 33188,
+  "vertices": 18928,
   "approved_collision_unchanged": true,
-  "sha256": "d230a82d4b5b52718f1db218cc94cbcb09d14c4aafb097817082a52376f886d6",
-  "bytes": 585849,
+  "sha256": "1a44d163eacc9d9b83b56db84211c885bf83ea86b53ebbc9e5860374b831ecbd",
+  "bytes": 587795,
   "before_sha": "439b49795455916297c48c8de88f7ad4ed4bbd8b2e87299a45387880ecd55e44",
   "textures": [
     {
@@ -224,7 +224,7 @@
     },
     {
       "name": "DSROCK",
-      "sha": "e2bc132eee8f477176dcd6cb4bd3d27e28a646ea45dff5b8d388059d9b80df21"
+      "sha": "467e018b36412a4a44e485b8c2eef48cd9c16f04b781735d060ffef865a8a774"
     },
     {
       "name": "DSCAP",
@@ -232,11 +232,11 @@
     },
     {
       "name": "DSGRIT",
-      "sha": "cb5ae02b2c381ebdeb78d31a00d5cd8b195f82a99ba0fe23657ac8a9bb7dfdba"
+      "sha": "8a2b8f114178627b6928b823defe8dbfb9e4767081763ef4e12d9c273d6f7495"
     },
     {
       "name": "DSRUIN",
-      "sha": "615529030b2e20c2ee89523a1f94ef9582ff8056215ee98ac6bdea3f81111689"
+      "sha": "c225d07fcf253019b053fcfbd2a1af974ce76b7480254f62cbad93b0dd6b0250"
     },
     {
       "name": "DSDRY",
