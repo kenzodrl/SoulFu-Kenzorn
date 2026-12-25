@@ -1003,6 +1003,8 @@ static void sf_jag_reenter(void) {
  unsigned char *srf=model_slot_get_ptr(room);
  unsigned short rot=kz_tame_u16(room+8);
  if(!room_uncompress(srf,roombuffer,sf_find(room[11]?"WALLSET1":"WALLSET0",SDF_FILE_IS_DDD),rot,NULL,room+32,0,(unsigned short)room[10],0))sf_fail("native arena re-entry refused","JUNGBOS0");
+ unsigned char *mapgen=sf_find("MAPGEN",SDF_FILE_IS_RUN);int entry=src_find_function_entry(mapgen,"TEXTURESET");if(!entry)sf_fail("missing native texture set","MAPGEN");
+ intptr_t words[3]={(intptr_t)srf,room[11],FALSE};current_object_data=sf_object;run_script(mapgen+sdf_read_unsigned_short(mapgen+entry),mapgen,3,words,0,NULL);
  global_room_changed=TRUE;character_bone_frame_all();
 }
 static void sf_jag_save_roundtrip(int slot,int expected) {
