@@ -16,27 +16,35 @@ static void vulture_stage(const char *stem) {
  sf_guardian_host_index=sf_hazard_index(sc);
  sf_guardian_hero_index=sf_hazard_index(hero);
  sc[79]=255;
- /* High cruise, telegraphed dive, exactly 72 ticks of recovery at low
-    altitude, then vertical ascent and flight away. Real actor Z is used
-    (not offsetting the collision mesh); damage/AI are integration work. */
- for(int t=0;t<273;t+=2) {
-    float y=-7.f,h=15.5f;int frame=1;unsigned short facing=16384;
+ /* The actor uses world altitude above an open desert room, tucks the
+    feet while flying, dives with a single contact frame, lands, walks
+    a two-second arc within melee reach, then takes off. QA-only. */
+ for(int t=0;t<318;t+=2) {
+    float x=0.f,y=-7.f,h=15.5f;int frame=1;unsigned short facing=16384;
     if(t<68){y=-7.f+5.8f*t/60.f;frame=41+t%32;}
-    else if(t<227){
-      int k=t-68;frame=73+k;
-      float u=fminf(1.f,fmaxf(0.f,(k-15)/24.f));u=u*u*(3.f-2.f*u);
-      y=-.43f+3.25f*u;h=15.5f*(1.f-u);
-      if(k>=41){float b=fminf(1.f,(k-41)/9.f);b=b*b*(3.f-2.f*b);y-=.75f*b;}
-      if(k>=114){
-         float c=fminf(1.f,(k-114)/44.f);c=c*c*(3.f-2.f*c);
-         h=15.5f*c;y=2.07f-.67f*c;
-         facing=(unsigned short)(16384+32768*c);
-      }
+    else if(t<122){
+       int k=t-68;frame=73+k;
+       float u=fminf(1.f,fmaxf(0.f,(k-15)/24.f));u=u*u*(3.f-2.f*u);
+       y=-.43f+3.25f*u;h=15.5f*(1.f-u);
+       if(k>=40){float w=fminf(1.f,(k-40)/13.f);w=w*w*(3.f-2.f*w);y-=.75f*w;facing=(unsigned short)(16384*(1.f-w));}
     }
-    else {frame=41+(t-227)%32;y=1.40f-5.8f*(t-227)/60.f;h=15.5f;facing=49152;}
+    else if(t<242){
+       int k=t-122;float theta=1.8f*k/(60.f*2.13f);
+       frame=217+k%34;h=0.f;x=2.13f*sinf(theta);y=4.2f-2.13f*cosf(theta);
+       facing=(unsigned short)(theta*65536.f/(2.f*PI));
+    } else {
+       int k=t-242;float theta=1.8f*120/(60.f*2.13f);
+       float bx=2.13f*sinf(theta),by=4.2f-2.13f*cosf(theta);
+       float d;
+       facing=(unsigned short)(theta*65536.f/(2.f*PI));
+       if(k<42){frame=251+k;float u=fminf(1.f,fmaxf(0.f,(k-6)/35.f));u=u*u*(3.f-2.f*u);
+          h=15.5f*u;d=1.65f*u;}
+       else{frame=41+(k-42)%32;h=15.5f;d=1.65f+5.8f*(k-42)/60.f;}
+       x=bx+cosf(theta)*d;y=by+sinf(theta)*d;
+    }
     sf_hazard_pose(hero,0,4.2f);sf_guardian_facing(hero,49152);
-    sf_hazard_pose(sc,0,y);((float*)sc)[2]+=h;
-    kz_tame_put16(sc+60,kz_tame_u16(sc+60)&~CHAR_ON_GROUND);
+    sf_hazard_pose(sc,x,y);((float*)sc)[2]+=h;
+    if(h>.05f)kz_tame_put16(sc+60,kz_tame_u16(sc+60)&~CHAR_ON_GROUND);
     sf_guardian_facing(sc,facing);kz_tame_put16(sc+178,frame);
     character_bone_frame_all();character_refresh_items_all();
     sf_eye[0]=22;sf_eye[1]=-19;sf_eye[2]=room_heightmap_height(roombuffer,0,0)+27.0f;
