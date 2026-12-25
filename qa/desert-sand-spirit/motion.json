@@ -1,0 +1,46 @@
+{
+  "boning": {
+    "start": 0,
+    "frames": 1
+  },
+  "stand": {
+    "start": 1,
+    "frames": 48
+  },
+  "walk": {
+    "start": 49,
+    "frames": 42
+  },
+  "magic": {
+    "start": 91,
+    "frames": 54
+  },
+  "special_0": {
+    "start": 145,
+    "frames": 42
+  },
+  "stun_begin": {
+    "start": 187,
+    "frames": 10
+  },
+  "stun": {
+    "start": 197,
+    "frames": 1
+  },
+  "stun_end": {
+    "start": 198,
+    "frames": 10
+  },
+  "ko_begin": {
+    "start": 208,
+    "frames": 48
+  },
+  "ko": {
+    "start": 256,
+    "frames": 1
+  },
+  "ko_stun": {
+    "start": 257,
+    "frames": 1
+  }
+}
