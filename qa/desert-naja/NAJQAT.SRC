@@ -1,0 +1,15 @@
+// QA only: display the original native poison sprite. No collisions, damage or gameplay.
+int Venom(int x100, int y100, int z100)
+  int child
+  float x, y, z
+  x = x100*0.01
+  y = y100*0.01
+  z = z100*0.01
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.flags = PART_LIGHT_ON
+    child.image = "FILE:POISON0.RGB"
+    child.length = 0.62
+    child.width = 0.62
+    child.alpha = 255
+  return 1
