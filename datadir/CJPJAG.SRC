@@ -1,8 +1,7 @@
-// Native visual placement marker ONLY. No combat, loot, XP, collision,
-// quest flag or campaign integration. Replace with real approved actor at integration.
+// Native forest Shadow Jaguar. Replaces preview marker; no campaign changes.
 int ModelSetup()
   int self
-  self = FindSelf()
+  self=FindSelf()
   ModelAssign(self+MODEL_BASE_FILE, "FILE:JGJAGUAR.RDY")
   ModelAssign(self+MODEL_BASE_TEX0, "FILE:JGJAGUT.RGB")
   ModelAssign(self+MODEL_BASE_TEX1, "FILE:JGJAGUT.RGB")
@@ -10,46 +9,75 @@ int ModelSetup()
   ModelAssign(self+MODEL_BASE_TEX3, "FILE:JGJAGUT.RGB")
   ModelAssign(self+MODEL_BASE_COLOR, WHITE)
 
-int Spawn()
-  int self
-  self = FindSelf()
-  self.team = TEAM_NEUTRAL
-  self.z = RoomHeightXY(self.x,self.y)
-  self.gotox = self.x
-  self.gotoy = self.y
-  self.vx = 0.0
-  self.vy = 0.0
-  self.vz = 0.0
-  self.height = 2.29
-  self.boxsize = 0.1
-  self.flags = CHAR_NO_COLLISION | CHAR_NO_BACKSTAB | CHAR_NO_STUCK_PARTS
-  self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
-  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
-  self.hitsmax = 1
-  self.hits = self.hitsmax
-  self.intimer = 65535
-  self.nctimer = 65535
-  self.aitimer = 65535
-  self.action = ACTION_STAND
-  self.daction = ACTION_STAND
-  self.frame = 1
-  self.vspin = 0
-  self.timer = 65535
-  self.evtimer = 65535
-  self.alpha = 255
-  ModelSetup()
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,"Shadow Jaguar",256)
+  STANDARD.NameAppendHits()
 
-int AIScript()
-  int self
-  self = FindSelf()
-  self.aitimer = 65535
+int ButtonEvent()
+  ButtonHandled()
   return TRUE
 
-int Refresh()
+int AIScript()
+  CJHUNT.Hunt(ACTION_BASH_RIGHT,2.55,62)
+  return TRUE
+
+int FrameEvent()
+  int self
+  self=FindSelf()
+  if((self.event & 8) && self.action==ACTION_BASH_RIGHT && self.charge==1 && self.hits>0 && self.pttimer==0 && self.daction!=ACTION_STUN && self.daction!=ACTION_KNOCK_OUT)
+    self.charge=2
+    CJHUNT.Strike(2.6,DAMAGE_EDGE,2+(self.str>>3))
   return TRUE
 
 int Event()
   int self
-  self = FindSelf()
-  self.hits = self.hitsmax
+  self=FindSelf()
+  
+  if(self.event==EVENT_DAMAGED)
+    self.charge=0
+    self.vspin=1024
+  STANDARD.Event()
+  STANDARD.LevelUpEvent(3,0,0,2,0)
   return TRUE
+
+int Refresh()
+  STANDARD.Refresh()
+
+int Spawn()
+  int self,subtype
+  float difficulty
+  self=FindSelf()
+  subtype=self.eqcol01>>6
+  difficulty=STANDARD.SubtypeDifficulty(subtype,1.7)
+  self.team=TEAM_MONSTER
+  self.z=RoomHeightXY(self.x,self.y)
+  self.gotox=self.x
+  self.gotoy=self.y
+  self.boxsize=1.1
+  self.height=2.29
+  self.flags=CHAR_GRAVITY_ON
+  self.mflags=MORE_FLAG_FAST_TURN
+  self.vflags=VIRTUE_FLAG_EATS_TRIPE
+  self.timer=1
+  self.aitimer=1
+  self.aistate=STANDARD_AISTATE_ATTACK
+  self.target=65535
+  self.action=ACTION_STAND
+  self.daction=ACTION_STAND
+  self.frame=1
+  self.charge=0
+  self.intimer=0
+  self.nctimer=0
+  self.rltimer=0
+  self.alpha=255
+  self.vspin=1024
+  self.hitsmax=(5*difficulty)+6
+  self.hits=self.hitsmax
+  self.str=(3*difficulty)+6
+  self.dex=(5*difficulty)+6
+  self.int=4+difficulty
+  self.defedge=0
+  self.defbash=0
+  STANDARD.TreasureSetup(difficulty,7,0.0,ITEM_NONE,ITEM_MEAT)
+  ModelSetup()

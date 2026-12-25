@@ -1,0 +1,58 @@
+name: Jungle jaguar capuchin armadillo native combat
+on:
+  push:
+    branches: ['preview/jungle-hunt-native-combat']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native engine dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Verify root motion metadata only
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/hunt jungle-results
+          for file in JGJAGUAR.DDD JGTATU.DDD; do git show 08a361312382a5b95fe9a840761d1dadc9a5bdad:datadir/$file > /tmp/hunt/$file; done
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/hunt-root-motion.py --source /tmp/hunt --out /tmp/hunt/verified
+          cmp /tmp/hunt/verified/JGJAGUAR.DDD datadir/JGJAGUAR.DDD
+          cmp /tmp/hunt/verified/JGTATU.DDD datadir/JGTATU.DDD
+          cp /tmp/hunt/verified/root-motion-report.json jungle-results/
+      - name: Build private native engine and fixture only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/asset-pipeline/native/preview.c')
+          s=p.read_text()
+          s=s.replace('static void sf_preview(void) {',Path('qa/jungle/hunt-native-fixture.h').read_text()+'\nstatic void sf_preview(void) {',1)
+          anchor='        } else if(sscanf(line,"state %1023s",word[0])==1) {'
+          new='        } else if(sscanf(line,"hunt %15s %d %15s %1023s",word[0],&a,word[1],word[2])==4) {\n            hunt_test(word[0],a,word[1],word[2]);\n        } else if(sscanf(line,"huntspeed %1023s",word[0])==1) {\n            hunt_speed(word[0]);\n'+anchor
+          assert anchor in s
+          p.write_text(s.replace(anchor,new,1))
+          PY
+          python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Native forest encounters and multiplayer targeting
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/hunt-native-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive logs and native proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-hunt-native-combat
+          path: |
+            jungle-results/*.json
+            jungle-results/*.csv
+            jungle-results/*.txt
+            jungle-results/*.gif
+            ../jungle-build/build.log
+          retention-days: 30
