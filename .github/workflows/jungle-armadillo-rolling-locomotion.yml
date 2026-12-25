@@ -1,0 +1,48 @@
+name: Armadillo rolling locomotion native approach
+on:
+  push:
+    branches: ['preview/jungle-armadillo-rolling-locomotion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  renderer-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: |
+          bash setup.sh engine
+          python -m pip install 'scipy>=1.11,<2'
+      - name: Reproduce rolling locomotion and preserve all other actions
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/taturoll jungle-results
+          git show d574aa06483910fc9f55d083324dc54f7d7af114:datadir/JGTATU.DDD > /tmp/taturoll/current.DDD
+          git show 150d3090c4390b194a9d0e1819425725e3e66301:datadir/JGTATU.DDD > /tmp/taturoll/skin.DDD
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/armadillo-roll-locomotion.py --current /tmp/taturoll/current.DDD --skin /tmp/taturoll/skin.DDD --wuff datadir/WUFFANIM.DDD --out /tmp/taturoll/regenerated
+          cmp /tmp/taturoll/regenerated/JGTATU.DDD datadir/JGTATU.DDD
+          cp /tmp/taturoll/regenerated/armadillo-roll-report.json jungle-results/
+          test "$(sha256sum datadir/JGTATUT.JPG | cut -d' ' -f1)" = 6a979e17aa37155d1697fe6db7cfe2876b125e45a7fc34bdd0b24ae54903548a
+      - name: Native renderer only
+        run: python tools/asset-pipeline/native/build.py ../jungle-build --renderer-only
+      - name: Native visual approach, attack, and recovery
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/armadillo-roll-preview.py ../jungle-build/source-tree/sfpreview ../jungle-build/source-tree/datafile.sdf jungle-results
+      - name: Archive native proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jungle-armadillo-rolling-locomotion
+          path: |
+            jungle-results/*.png
+            jungle-results/*.gif
+            jungle-results/*.json
+          retention-days: 30

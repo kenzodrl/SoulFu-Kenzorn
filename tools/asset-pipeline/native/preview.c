@@ -26,6 +26,9 @@
 //   worlds FILE                      32 campaigns of qa/maps.h, checked
 //   heights FILE                     the collision map, 1024x1024 int16
 static unsigned char sf_object[CHARACTER_SIZE];
+static unsigned char sf_saved_object[CHARACTER_SIZE];
+static int sf_saved_frames[5], sf_actor_saved;
+static float sf_place[4], sf_saved_place[4];
 static int sf_frames[5];
 static float *sf_points;
 static int sf_point_count, sf_point_room;
@@ -79,6 +82,9 @@ static void sf_box(float *low,float *high) {
 
 static void sf_draw(FILE *dump,int measure) {
     script_matrix_clear();
+    float sa=sinf(sf_place[3]*PI/180.0f), ca=cosf(sf_place[3]*PI/180.0f);
+    script_matrix[0]=ca; script_matrix[1]=-sa; script_matrix[3]=sa; script_matrix[4]=ca;
+    script_matrix[9]=sf_place[0]; script_matrix[10]=sf_place[1]; script_matrix[11]=sf_place[2];
     for(int n=0;n<15;n++) {
         int part=sf_order[n];
         unsigned char *slot=sf_object+MODEL_BASE_FILE+24*part;
@@ -206,6 +212,7 @@ static void sf_aim(float yaw,float pitch,float zoom) {
 
 // ---- rooms
 
+static int sf_roommodel;
 static float sf_turn;
 static float sf_eye[3],sf_eye_target[3];
 
@@ -314,6 +321,24 @@ static void sf_view(const char *stem) {
     kz_town_light=!strcmp(name,"TOWN000");
 #endif
     room_draw(roombuffer);
+    if(sf_roommodel) {
+        drawing_world=FALSE;
+        global_render_light_color_rgb[0]=global_render_light_color_rgb[1]=global_render_light_color_rgb[2]=255;
+        global_render_light_offset_xy[X]=0.75f;
+        global_render_light_offset_xy[Y]=0.60f;
+        onscreen_joint_active=FALSE;
+        display_zbuffer_on(); display_depth_scene(); display_blend_trans(); display_cull_on(); display_texture_on();
+        display_look_at(camera_xyz,target_xyz);
+        sf_draw(NULL,0);
+        if(sf_actor_saved) {
+            unsigned char temp[CHARACTER_SIZE]; int frames[5]; float place[4];
+            memcpy(temp,sf_object,sizeof temp); memcpy(frames,sf_frames,sizeof frames); memcpy(place,sf_place,sizeof place);
+            memcpy(sf_object,sf_saved_object,sizeof temp); memcpy(sf_frames,sf_saved_frames,sizeof frames); memcpy(sf_place,sf_saved_place,sizeof place);
+            sf_draw(NULL,0);
+            memcpy(sf_object,temp,sizeof temp); memcpy(sf_frames,frames,sizeof frames); memcpy(sf_place,place,sizeof place);
+        }
+        drawing_world=TRUE;
+    }
     character_shadow_draw_all();
     character_draw_all_prime();
     character_draw_all(FALSE,FALSE);
@@ -404,6 +429,7 @@ static void sf_preview(void) {
         } else if(!strncmp(line,"clear",5)) {
             memset(sf_object,0,sizeof sf_object);
             memset(sf_frames,0,sizeof sf_frames);
+            memset(sf_place,0,sizeof sf_place);
             sf_point_count=0;
         } else if(sscanf(line,"byte %d %d",&a,&b)==2) {
             if(a<0 || a>=CHARACTER_SIZE) sf_fail("no such byte",line);
@@ -449,6 +475,16 @@ static void sf_preview(void) {
             fclose(out);
         } else if(sscanf(line,"room %15s %15s %d %d %d %d %d %d %63s",word[0],word[1],&a,&b,&c,&d,&e,&f,word[2])==9) {
             sf_room(word[0],word[1],a,b,c,d,e,f,word[2]);
+        } else if(sscanf(line,"place %f %f %f %f",&sf_place[0],&sf_place[1],&sf_place[2],&sf_place[3])==4) {
+            // Position a proof-only model, using native world matrix.
+        } else if(!strncmp(line,"saveactor",9)) {
+            memcpy(sf_saved_object,sf_object,sizeof sf_saved_object);
+            memcpy(sf_saved_frames,sf_frames,sizeof sf_saved_frames);
+            memcpy(sf_saved_place,sf_place,sizeof sf_saved_place);
+            sf_actor_saved=1;
+        } else if(sscanf(line,"roommodel %d",&a)==1) {
+            sf_roommodel=a;
+            if(a) { for(int i=0;i<MAX_CHARACTER;i++) main_character_on[i]=FALSE; for(int i=0;i<MAX_PARTICLE;i++) main_particle_on[i]=FALSE; }
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
