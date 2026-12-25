@@ -48,8 +48,8 @@ static int dz_fx(int slot,char *name,float x,float y,float z,float t,int alpha){
   dune.effects[slot]=i+1;
  }
  unsigned char*c=main_character_data[i];float*p=(float*)c;
- model_slot_set_ptr(c+MODEL_BASE_FILE,dz_file(name,SDF_FILE_IS_RDY));
- model_slot_set_ptr(c+MODEL_BASE_FILE+4,dz_file(name,SDF_FILE_IS_RGB));
+ model_slot_set_ptr(c+256,dz_file(name,SDF_FILE_IS_RDY));
+ model_slot_set_ptr(c+256+4,dz_file(name,SDF_FILE_IS_RGB));
  p[0]=x;p[1]=y;p[2]=z;c[79]=alpha;dz_face(c,t);
  memset(c+178,0,2);return i;
 }
