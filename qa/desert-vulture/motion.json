@@ -22,59 +22,60 @@
   },
   "bash_right": {
     "start": 73,
-    "frames": 128,
+    "frames": 159,
     "min_floor": 0.7962,
     "max_extent": 5.1,
     "max_step": 0.463,
     "low_window_ticks": 72,
-    "contact_tick": 26,
-    "stage_altitude_high": 4.25,
-    "stage_altitude_low": 0
+    "contact_tick": 39,
+    "stage_altitude_high": 15.5,
+    "stage_altitude_low": 0,
+    "climb_start_tick": 114
   },
   "thrust_right": {
-    "start": 201,
+    "start": 232,
     "frames": 32,
     "min_floor": 0.6397,
     "max_extent": 5.13,
     "max_step": 0.44
   },
   "stun_begin": {
-    "start": 233,
+    "start": 264,
     "frames": 10,
     "min_floor": 0.8502,
     "max_extent": 5.1,
     "max_step": 0.752
   },
   "stun": {
-    "start": 243,
+    "start": 274,
     "frames": 1,
     "min_floor": 0.8502,
     "max_extent": 4.821,
     "max_step": 0
   },
   "stun_end": {
-    "start": 244,
+    "start": 275,
     "frames": 9,
     "min_floor": 0.8502,
     "max_extent": 5.122,
     "max_step": 0.385
   },
   "ko_begin": {
-    "start": 253,
+    "start": 284,
     "frames": 36,
     "min_floor": 0.035,
     "max_extent": 5.1,
     "max_step": 0.548
   },
   "ko": {
-    "start": 289,
+    "start": 320,
     "frames": 1,
     "min_floor": 0.035,
     "max_extent": 5.02,
     "max_step": 0
   },
   "ko_stun": {
-    "start": 290,
+    "start": 321,
     "frames": 1,
     "min_floor": 0.035,
     "max_extent": 5.02,
