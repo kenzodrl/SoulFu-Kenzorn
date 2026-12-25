@@ -10,17 +10,18 @@ for name,setup in cases:
  cmd+=['clear',*setup.splitlines(),'frames 1 0 0 0 0','measure',f'bounds {out}/{name}.txt']
  # Fixed camera calibration box (same zoom and target for all models).
  cmd+=['forget','point -3 -3 0','point 3 3 7','aim 32 7 .82',f'shot {out}/{name}']
-native.run(root/'sfpreview',root/'datafile.sdf',cmd,(640,640),timeout=240)
+native.run(root/'sfpreview',root/'datafile.sdf',cmd,(1000,1000),timeout=240)
 heights={}
 for name,_ in cases:
  low,high=[list(map(float,l.split())) for l in (out/(name+'.txt')).read_text().splitlines()]
  heights[name]={'low':low,'high':high,'height':high[2]-low[2]}
+assert abs(heights['mummy']['height']-heights['zombi']['height']) < .015, heights
 (out/'scale.json').write_text(json.dumps(heights,indent=2))
 (out/'scale.txt').write_text(json.dumps(heights,indent=2))
 font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',25)
 small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',19)
-im=Image.new('RGB',(1280,725),(35,31,26));d=ImageDraw.Draw(im);d.text((22,12),'KENZORN | Comparativo na mesma escala',font=font,fill='#f6e0ac')
+im=Image.new('RGB',(1320,485),(35,31,26));d=ImageDraw.Draw(im);d.text((22,12),'KENZORN | Comparativo na mesma escala',font=font,fill='#f6e0ac')
 for i,(name,label) in enumerate(zip([x[0] for x in cases],['Mumia do deserto','Zumbi original','Mumia original','Jogador'])):
  a=native.picture(out/name).convert('RGBA'); bg=Image.new('RGBA',a.size,(116,111,104,255)); a=Image.alpha_composite(bg,a).convert('RGB')
- a.thumbnail((320,640));im.paste(a,(i*320,65));d.text((i*320+12,410),label,font=small,fill='#fff0bd');d.text((i*320+12,438),f"Altura: {heights[name]['height']:.2f}",font=small,fill='#fff0bd')
-im=im.crop((0,0,1280,478));im.save(out/'scale.png')
+ a=a.crop((85,60,415,420));im.paste(a,(i*330,65));d.text((i*330+12,431),label,font=small,fill='#fff0bd');d.text((i*330+12,456),f"Altura: {heights[name]['height']:.2f}",font=small,fill='#fff0bd')
+im.save(out/'scale.png')

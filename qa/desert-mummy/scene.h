@@ -14,18 +14,18 @@ static void mummy_stage(const char *stem) {
  for(int k=0;k<4;k++)model_slot_set_ptr(sc+MODEL_BASE_FILE+4+k*4,sf_find("DMUMMY",SDF_FILE_IS_RGB));
  *(unsigned int*)(sc+MODEL_BASE_FILE+20)=0xffffff;
  sf_guardian_host_index=sf_hazard_index(sc);sf_guardian_hero_index=sf_hazard_index(hero);sc[79]=255;
- for(int t=0;t<270;t+=2){
+ for(int t=0;t<206;t+=2){
    float y=-2.8f;int frame=1;
-   if(t<128){frame=53+t%42;y=-2.8f+2.5f*t/60.f;}
-   else if(t<171){frame=95+t-128;y=2.53f;}
-   else if(t<214){frame=138+t-171;y=2.53f;}
-   else if(t<257){int k=t-214;frame=205+k;y=2.53f-.8f*fminf(1.f,k/22.f);}
-   else{frame=248;y=1.73f;}
+   if(t<64){frame=53+t%42;y=-2.8f+4.299f*t/60.f;}
+   else if(t<107){frame=95+t-64;y=1.7856f;}
+   else if(t<150){frame=138+t-107;y=1.7856f;}
+   else if(t<193){int k=t-150;frame=205+k;y=1.7856f-1.3756f*fminf(1.f,k/22.f);}
+   else{frame=248;y=.41f;}
    sf_hazard_pose(hero,0,4.2f);sf_guardian_facing(hero,49152);
    sf_hazard_pose(sc,0,y);sf_guardian_facing(sc,16384);kz_tame_put16(sc+178,frame);
    character_bone_frame_all();character_refresh_items_all();
    sf_eye[0]=11;sf_eye[1]=-8;sf_eye[2]=room_heightmap_height(roombuffer,0,0)+10;
-   sf_eye_target[0]=0;sf_eye_target[1]=1.0f;sf_eye_target[2]=room_heightmap_height(roombuffer,0,0)+1.5f;
+   sf_eye_target[0]=0;sf_eye_target[1]=1.0f;sf_eye_target[2]=room_heightmap_height(roombuffer,0,0)+2.3f;
    snprintf(path,sizeof path,"%s-%03d",stem,t);sf_view(path);
  }
 }
