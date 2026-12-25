@@ -34,17 +34,23 @@ def run(phase, orders, size):
 def slot(name, tex):
     return f'slot 0 {name} {tex} 16777215'
 
+# Gather positions without taking extra shots. Use the same set of points for both archives.
+for phase in archives:
+    orders = []
+    for i,(new,old,_) in enumerate(catalog):
+        orders += ['clear', slot(new, ' '.join([new]*4)), 'frames 0 0 0 0 0',
+                   f'dump {out}/{phase}-{i}.txt']
+    run(phase,orders,(300,300))
+
 # One shared target and distance for all three versions in each family.
 for phase in archives:
     orders = []
     for i,(new,old,_) in enumerate(catalog):
         new_slot = slot(new, ' '.join([new]*4))
         old_slot = slot(old, origtex[i])
-        orders += ['clear','frames 0 0 0 0 0',old_slot,'measure',new_slot,'measure']
-        if phase == 'before':
-            orders += [f'dump {out}/base{i}.txt']
-        else:
-            points = (out/f'base{i}.txt').read_text().splitlines()[1:]
+        orders += ['clear','frames 0 0 0 0 0',old_slot,'measure',new_slot]
+        for variant in archives:
+            points = (out/f'{variant}-{i}.txt').read_text().splitlines()[1:]
             orders += ['point '+p for p in points if p.strip()]
         orders += ['aim 180 8 0.81',f'shot {out}/{phase}-model{i}']
         if phase == 'after':
