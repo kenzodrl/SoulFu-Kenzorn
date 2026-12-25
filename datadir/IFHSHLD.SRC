@@ -1,0 +1,30 @@
+// Guardian Shield: ordinary native shield mechanics, distinct approved art and defense.
+int GetName()
+  STANDARD.ItemName("GUARDIAN SHIELD", "LEFT HAND", 255, 0, 0, 0, 0)
+
+int ModelSetup()
+  int grip, self
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  if(grip == MODEL_LEFT_FILE || grip == MODEL_RIGHT_FILE)
+    self = FindSelf()
+    ModelAssign(self+grip, "FILE:FHSHLD.RDY")
+    ModelAssign(self+grip+4, "FILE:FHSHLD.RGB")
+    ModelAssign(self+grip+8, "FILE:FHSHLD.RGB")
+    ModelAssign(self+grip+12, "FILE:FHSHLD.RGB")
+    ModelAssign(self+grip+16, "FILE:FHSHLD.RGB")
+    ModelAssign(self+grip+20, WHITE)
+
+int Event()
+  ISHIELD.Event()
+
+int Unpressed()
+  ISHIELD.Unpressed()
+
+int DefenseRating()
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_EDGE, 1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_BASH, 1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ACID, 1)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_FIRE, 0)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_ICE, 0)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_VOLT, 0)
+  SystemSet(SYS_DEFENSERATING, 0, DAMAGE_WOUND, 0)

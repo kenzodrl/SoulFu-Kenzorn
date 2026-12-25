@@ -1,0 +1,50 @@
+name: Native Forest gear shop and equipment test
+on:
+  push:
+    branches: ['preview/forest-gear-native-shop-test']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Stage private fixture (never shipped; no legacy music playback)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('source/sound.c');s=p.read_text()
+          anchor='    if(filedata && mode && master_music_volume > 2)'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'    if(filedata&&mode)return; /* QA never plays legacy MUS */\n'+anchor,1)
+          p.write_text(s)
+          p=Path('tools/asset-pipeline/native/preview.c');s=p.read_text()
+          anchor='static void sf_preview(void) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,Path('qa/forest-gear/native-shop-fixture.h').read_text()+'\n'+Path('qa/forest-gear/spell-fixture.h').read_text()+'\n'+anchor,1)
+          anchor='        } else if(sscanf(line,"campaignroute %d %1023s",&a,word[0])==2) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'        } else if(sscanf(line,"forestgear %d %1023s",&a,word[0])==2) {\n                    sf_fg_shop(a,word[0]);\n        } else if(sscanf(line,"forestspelltest %1023s",word[0])==1) {\n                    sf_fspell_test(word[0]);\n'+anchor,1)
+          p.write_text(s)
+          PY
+      - name: Native build / SSC compiler
+        run: python tools/asset-pipeline/native/build.py ../forest-gear-shop-build --renderer-only
+      - name: Focused shop / item IDs / equipment / save checks
+        run: |
+          mkdir -p forest-gear-results
+          PYTHONPATH=tools/asset-pipeline python qa/forest-gear/verify-native-shop.py ../forest-gear-shop-build/source-tree forest-gear-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-gear-shop-proof
+          path: forest-gear-results/
+          retention-days: 30

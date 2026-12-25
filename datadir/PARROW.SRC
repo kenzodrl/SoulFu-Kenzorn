@@ -45,7 +45,10 @@ int Event()
     if(target)
       // Calculate the damage bonus for different arrow types...
       damage_type = DAMAGE_EDGE
-      damage = RollDice(1, 3)
+      if(self.misc6 & 32)
+        damage = RollDice(1, 4)
+      else
+        damage = RollDice(1, 3)
       owner = FindOwner()
       if(owner)
         if(self.misc6)
@@ -364,7 +367,7 @@ int Effect(int type, float vx, float vy, float vz, int cost_arrow)
     child.lastx = self.x-self.vx
     child.lasty = self.y-self.vy
     child.lastz = self.z-self.vz
-    child.misc6 = type & 24
+    child.misc6 = type & 56
     child.misc7 = type & 7
   return child
 

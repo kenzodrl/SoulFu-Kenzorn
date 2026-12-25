@@ -628,6 +628,9 @@ int AddEquipHint(int actor, int need_str, int need_dex, int need_int, int need_m
 
 //-----------------------------------------------------------------------
 int ArmorRatings(int item)
+  // Forest pieces: edge +2, acid +1. Other channels zero.
+  if(item == ITEM_FOREST_HELM || item == ITEM_FOREST_BODY || item == ITEM_FOREST_LEGS)
+    return 143165834
   item = SystemGet(SYS_ITEMFAMILY, item, 0)
   if(item == ITEM_HELM_1)
     return 143235465
@@ -842,6 +845,14 @@ int DrawArmorPreview(int actor, int item, float top)
 
 //-----------------------------------------------------------------------
 int MeleeRating(int item, int field)
+  if(IFHWEAP.IsMelee(item))
+    if(field == 1)
+      return IFHWEAP.Low(item)
+    if(field == 2)
+      return IFHWEAP.High(item)
+    if(field == 3)
+      return IFHWEAP.Kind(item)
+    return TRUE
   item = SystemGet(SYS_ITEMFAMILY, item, 0) & 248
   if(item == ITEM_DAGGER)
     if(field == 1)
@@ -1112,6 +1123,8 @@ int RangedHigh(int actor, int item)
   if(item == ITEM_GONNE)
     return 4
   high = RangedLow(actor, item)
+  if(item == ITEM_FOREST_BOW)
+    return high+3
   if(high)
     high = high + 2
   return high

@@ -1,9 +1,9 @@
 // Mid/endgame STR weapons with shared reusable throwing action.
 int IsAxe(int item)
-  return (item == ITEM_THROW_AXE || item == ITEM_GREAT_THROW_AXE)
+  return (item == ITEM_THROW_AXE || item == ITEM_GREAT_THROW_AXE || item == ITEM_FOREST_HATCHET)
 
 int IsSpear(int item)
-  return (item == ITEM_SPEAR || item == ITEM_WAR_SPEAR)
+  return (item == ITEM_SPEAR || item == ITEM_WAR_SPEAR || item == ITEM_FOREST_SPEAR)
 
 int IsNew(int item)
   return (IsAxe(item) || IsSpear(item))
@@ -12,6 +12,8 @@ int Late(int item)
   return (item == ITEM_GREAT_THROW_AXE || item == ITEM_WAR_SPEAR)
 
 int ShotBase(int item)
+  if(item == ITEM_FOREST_HATCHET || item == ITEM_FOREST_SPEAR)
+    return 1
   if(Late(item))
     return 4
   return 2
@@ -23,6 +25,12 @@ int GetName()
   raw = ShotBase(item)
   if(binding)
     raw = raw + (binding.str/10)
+  if(item == ITEM_FOREST_HATCHET)
+    STANDARD.ItemName("SPLITSEED HATCHET",NULL,DAMAGE_EDGE,raw,raw,1,1)
+    return TRUE
+  if(item == ITEM_FOREST_SPEAR)
+    STANDARD.ItemName("GLASSLEAF SPEAR","THROWN",DAMAGE_EDGE,raw,raw,1,1)
+    return TRUE
   if(item == ITEM_THROW_AXE)
     STANDARD.ItemName("THROWING AXE",NULL,DAMAGE_EDGE,raw,raw,1,1)
   else
@@ -68,6 +76,8 @@ int FrameEvent()
   if(mode == 0)
     if(IsSpear(item))
       raw = 2 + RollDice(1,3) - 1
+      if(item == ITEM_FOREST_SPEAR)
+        raw = RollDice(1,3)
       if(Late(item))
         raw = raw + 2
       PATTACK.FrameEvent(DAMAGE_EDGE,raw,1,grip,148,WEAPON_RADIUS_MEDIUM,0,0)
@@ -109,6 +119,8 @@ int FrameEvent()
         pen = 4
     if(pen > str/10)
       pen = str/10
+    if(item == ITEM_FOREST_HATCHET || item == ITEM_FOREST_SPEAR)
+      pen = 0
     child.misc7 = pen
     child.vx = vx
     child.vy = vy
@@ -156,6 +168,17 @@ int ModelSetup()
       ModelAssign(self+grip+8,"FILE:WHITE.RGB")
       ModelAssign(self+grip+12,"FILE:WHITE.RGB")
       ModelAssign(self+grip+16,"FILE:WHITE.RGB")
+    if(item == ITEM_FOREST_SPEAR || item == ITEM_FOREST_HATCHET)
+      model = "FILE:FHSPEAR.RDY"
+      tex = "FILE:FHSPEAR.RGB"
+      if(item == ITEM_FOREST_HATCHET)
+        model = "FILE:FHHATCH.RDY"
+        tex = "FILE:FHHATCH.RGB"
+      ModelAssign(self+grip,model)
+      ModelAssign(self+grip+4,tex)
+      ModelAssign(self+grip+8,tex)
+      ModelAssign(self+grip+12,tex)
+      ModelAssign(self+grip+16,tex)
     ModelAssign(self+grip+20,WHITE)
   return TRUE
 

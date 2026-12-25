@@ -1,0 +1,81 @@
+// Native attached attack particles and stock animation for Forest melee.
+int IsMelee(int item)
+  return (item == ITEM_FOREST_FANG || item == ITEM_FOREST_SWORD || item == ITEM_FOREST_AXE || item == ITEM_FOREST_MACE)
+
+int Low(int item)
+  if(item == ITEM_FOREST_SWORD)
+    return 2
+  return 1
+
+int High(int item)
+  if(item == ITEM_FOREST_SWORD || item == ITEM_FOREST_MACE)
+    return 3
+  return 2
+
+int Kind(int item)
+  if(item == ITEM_FOREST_MACE)
+    return DAMAGE_BASH
+  return DAMAGE_EDGE
+
+int GetName()
+  int item, name
+  item = SystemGet(SYS_ITEMINDEX, 0, 0)
+  name = "JAGUAR FANG"
+  if(item == ITEM_FOREST_SWORD)
+    name = "LEAFSTEEL SWORD"
+  if(item == ITEM_FOREST_AXE)
+    name = "COPPERROOT AXE"
+  if(item == ITEM_FOREST_MACE)
+    name = "KNOTTED STONE MACE"
+  STANDARD.ItemName(name, NULL, Kind(item), Low(item), High(item), 1, 1)
+
+int FrameEvent()
+  int item, grip, damage
+  item = SystemGet(SYS_ITEMINDEX, 0, 0)
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  damage = Low(item) + RollDice(1, High(item)-Low(item)+1)-1
+  if(item == ITEM_FOREST_FANG)
+    PATTACK.FrameEvent(DAMAGE_EDGE, damage, 1, grip, WEAPON_RANGE_EXTRA_SHORT, WEAPON_RADIUS_MEDIUM, SPECIAL_FLAG_BACKSTAB, 0)
+  else
+    if(item == ITEM_FOREST_SWORD)
+      PATTACK.FrameEvent(DAMAGE_EDGE, damage, 1, grip, WEAPON_RANGE_MEDIUM, WEAPON_RADIUS_LARGE, SPECIAL_FLAG_CHOP_THROUGH, 0)
+    else
+      PATTACK.FrameEvent(Kind(item), damage, 1, grip, WEAPON_RANGE_SHORT, WEAPON_RADIUS_LARGE, 0, 0)
+  PlaySound("FILE:SWIPE.RAW", 225 + RollDice(1, 50), 255)
+
+int Event()
+  int item
+  item = SystemGet(SYS_ITEMINDEX, 0, 0)
+  if(item == ITEM_FOREST_FANG)
+    STANDARD.WeaponAttackStart(WEAPON_RELOAD_SHORT, WEAPON_ATTACK_THRUST)
+  else
+    if(item == ITEM_FOREST_SWORD)
+      STANDARD.WeaponAttackStart(WEAPON_RELOAD_MEDIUM, WEAPON_ATTACK_SLASH)
+    else
+      STANDARD.WeaponAttackStart(WEAPON_RELOAD_MEDIUM, WEAPON_ATTACK_BASH)
+
+int ModelSetup()
+  int self, grip, item, model, tex
+  grip = SystemGet(SYS_WEAPONGRIP, 0, 0)
+  if(grip != MODEL_LEFT_FILE && grip != MODEL_RIGHT_FILE)
+    return FALSE
+  self = FindSelf()
+  item = SystemGet(SYS_ITEMINDEX, 0, 0)
+  model = "FILE:FHDAGR.RDY"
+  tex = "FILE:FHDAGR.RGB"
+  if(item == ITEM_FOREST_SWORD)
+    model = "FILE:FHSWORD.RDY"
+    tex = "FILE:FHSWORD.RGB"
+  if(item == ITEM_FOREST_AXE)
+    model = "FILE:FHAXE.RDY"
+    tex = "FILE:FHAXE.RGB"
+  if(item == ITEM_FOREST_MACE)
+    model = "FILE:FHMACE.RDY"
+    tex = "FILE:FHMACE.RGB"
+  ModelAssign(self+grip, model)
+  ModelAssign(self+grip+4, tex)
+  ModelAssign(self+grip+8, tex)
+  ModelAssign(self+grip+12, tex)
+  ModelAssign(self+grip+16, tex)
+  ModelAssign(self+grip+20, WHITE)
+  return TRUE

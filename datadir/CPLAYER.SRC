@@ -954,6 +954,36 @@ int ModelSetup()
 
 
 
+  // Forest equipment uses the same fitted player bones as chain armor.
+  // Model and texture slots match the approved native visual fixture exactly.
+  if(self.eqhelm == ITEM_FOREST_HELM)
+    ModelAssign(self+MODEL_HEAD_FILE, "FILE:FHHELM.RDY")
+    ModelAssign(self+MODEL_HEAD_TEX1, "FILE:FHHELM.RGB")
+    ModelAssign(self+MODEL_HEAD_TEX2, "FILE:FHHELM.RGB")
+    ModelAssign(self+MODEL_HEAD_TEX3, "FILE:FHHELM.RGB")
+  if(self.eqbody == ITEM_FOREST_BODY)
+    ModelAssign(self+MODEL_CHEST_FILE, "FILE:FHBODY.RDY")
+    ModelAssign(self+MODEL_CHEST_TEX0, "FILE:FHBODY.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX1, "FILE:FHBODY.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX2, "FILE:FHBODY.RGB")
+    ModelAssign(self+MODEL_CHEST_TEX3, "FILE:FHBODY.RGB")
+    ModelAssign(self+MODEL_ARMS_FILE, "FILE:FHARMS.RDY")
+    ModelAssign(self+MODEL_ARMS_TEX1, "FILE:FHARMS.RGB")
+    ModelAssign(self+MODEL_ARMS_TEX2, "FILE:FHARMS.RGB")
+    ModelAssign(self+MODEL_ARMS_TEX3, "FILE:FHARMS.RGB")
+  if(self.eqlegs == ITEM_FOREST_LEGS)
+    ModelAssign(self+MODEL_LEGS_FILE, "FILE:FHLEGS.RDY")
+    ModelAssign(self+MODEL_LEGS_TEX0, "FILE:FHLEGS.RGB")
+    ModelAssign(self+MODEL_LEGS_TEX1, "FILE:FHLEGS.RGB")
+    ModelAssign(self+MODEL_LEGS_TEX2, "FILE:FHLEGS.RGB")
+    ModelAssign(self+MODEL_LEGS_TEX3, "FILE:FHLEGS.RGB")
+    ModelAssign(self+MODEL_FEET_FILE, "FILE:FHFEET.RDY")
+    ModelAssign(self+MODEL_FEET_TEX0, "FILE:FHFEET.RGB")
+    ModelAssign(self+MODEL_FEET_TEX1, "FILE:FHFEET.RGB")
+    ModelAssign(self+MODEL_FEET_TEX2, "FILE:FHFEET.RGB")
+    ModelAssign(self+MODEL_FEET_TEX3, "FILE:FHFEET.RGB")
+
+
   // Put weapons in the character's hands...
   if(self.class != CLASS_DRUID || !KZDRUID.Shield(self.eqleft))
     STANDARD.ItemModelSetup(MODEL_LEFT_FILE)

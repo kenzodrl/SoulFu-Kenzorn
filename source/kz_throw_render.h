@@ -18,7 +18,10 @@ static unsigned char *kz_thrown_script(void) {
 }
 static int kz_throw_visual_assets(unsigned item,unsigned char **model,unsigned char **tex) {
     char *model_name, *texture_name;
-    if(item==30 || item==31) {
+    if(item==1584 || item==1592) {
+        model_name=item==1584?"FHSPEAR":"FHHATCH";
+        tex[0]=tex[1]=tex[2]=tex[3]=kz_thrown_resource(model_name,SDF_FILE_IS_RGB);
+    } else if(item==30 || item==31) {
         model_name=item==31?"BAXE":"HATCHET";
         texture_name=item==31?"RED":"ORANGE";
         tex[0]=kz_thrown_resource("STEEL",SDF_FILE_IS_RGB);
@@ -57,8 +60,8 @@ static int kz_throw_pitch_target(const unsigned char *p) {
     return pitch;
 }
 static void kz_throw_pose_tick(unsigned char *p,unsigned item) {
-    const int axe=item==30 || item==31;
-    if(!axe && item!=32 && item!=4)return;
+    const int axe=item==30 || item==31 || item==1592;
+    if(!axe && item!=32 && item!=4 && item!=1584)return;
     if(!p[70]) {
         float yaw=kz_throw_angle(p);
         unsigned short heading=(unsigned short)(int)(yaw*65536.0f/(2.0f*PI));
@@ -82,7 +85,7 @@ static void kz_throw_pose_tick(unsigned char *p,unsigned item) {
 static void kz_throw_visual_matrix(const unsigned char *p,unsigned item,float m[12]) {
     const float *pos=(const float*)p;
     float yaw=kz_throw_angle(p),fx=cosf(yaw),fy=sinf(yaw);
-    const int axe=item==30 || item==31;
+    const int axe=item==30 || item==31 || item==1592;
     float horizontal,vertical;
     if(axe) {
         unsigned short phase;memcpy(&phase,p+56,2);
@@ -151,7 +154,7 @@ static int kz_throw_draw_3d(unsigned char *p) {
     float m[12];kz_throw_visual_matrix(p,item,m);kz_throw_grip_scale(p,m);
     // Same native axe asset/material, with a modest 18% reduction in
     // flight only. Spears retain their original held dimensions.
-    if(item==30 || item==31){for(int d=0;d<9;d++)m[d]*=0.82f;}
+    if(item==30 || item==31 || item==1592){for(int d=0;d<9;d++)m[d]*=0.82f;}
     else kz_throw_floor_clearance(item,m);
     unsigned char *old=onscreen_joint_character_data;
     unsigned char old_active=onscreen_joint_active;

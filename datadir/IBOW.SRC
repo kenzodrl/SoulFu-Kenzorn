@@ -23,6 +23,11 @@ int GetName()
     damage_low = 4
     damage_high = 6
     enchantment = WEAPON_VARIANT_NONE
+  if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_FOREST_BOW)
+    name = "VINEBOW"
+    damage_low = 1
+    damage_high = 4
+    enchantment = WEAPON_VARIANT_NONE
   if(enchantment == WEAPON_VARIANT_MAGIC)
     damage_low++
     damage_high++
@@ -71,6 +76,13 @@ int ModelSetup()
         ModelAssign(self+grip+4, "FILE:KZWILD.RGB")
 
 
+    // The approved Vinebow DDD keeps all three native BOW poses.
+    if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_FOREST_BOW)
+      ModelAssign(self+grip, "FILE:FHBOW.RDY")
+      ModelAssign(self+grip+4, "FILE:FHBOW.RGB")
+      ModelAssign(self+grip+8, "FILE:FHBOW.RGB")
+      ModelAssign(self+grip+16, "FILE:=ARROW.RGB")
+
     // See if we've got a quiver somewhere...
     IQUIVER.ModelTweak()
 
@@ -105,7 +117,10 @@ int FrameEvent()
   if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_WILDWOOD_BOW)
     PARROW.Effect(4|8|16, vx, vy, vz, TRUE)
   else
-    PARROW.Effect(type|8, vx, vy, vz, TRUE)
+    if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_FOREST_BOW)
+      PARROW.Effect(32|8, vx, vy, vz, TRUE)
+    else
+      PARROW.Effect(type|8, vx, vy, vz, TRUE)
 
 //-----------------------------------------------------------------------
 // Called when item is first used, to start proper animation
@@ -164,7 +179,7 @@ int Refresh()
 
 
   if(SystemGet(SYS_MAINGAMEFRAME, 0, 0) & 1)
-    if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_WILDWOOD_BOW)
+    if(SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_WILDWOOD_BOW || SystemGet(SYS_ITEMINDEX, 0, 0) == ITEM_FOREST_BOW)
       return FALSE
     enchantment = SystemGet(SYS_ITEMINDEX, 0, 0)&3
     if(enchantment == WEAPON_VARIANT_MAGIC)

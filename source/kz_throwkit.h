@@ -1,6 +1,6 @@
 // Local-player gesture adapter for STR weapons. Keep the original
 // inventory and stock ButtonEvent/FrameEvent/weapon animation execution.
-enum { KZ_AXE1=30, KZ_AXE2=31, KZ_SPEAR1=32, KZ_SPEAR2=4, KZ_THROW_HOLD=30 };
+enum { KZ_AXE1=30, KZ_AXE2=31, KZ_SPEAR1=32, KZ_SPEAR2=4, KZ_FOREST_SPEAR=1584, KZ_FOREST_HATCHET=1592, KZ_THROW_HOLD=30 };
 typedef struct {
     unsigned actor,room,generation,last_throw,cooldown;
     unsigned pressed[2];
@@ -10,9 +10,9 @@ typedef struct {
 } KzThrowInput;
 static KzThrowInput kz_throw_p[MAX_LOCAL_PLAYER];
 static int kz_throw_item(unsigned item){
-    return item==KZ_AXE1 || item==KZ_AXE2 || item==KZ_SPEAR1 || item==KZ_SPEAR2;
+    return item==KZ_AXE1 || item==KZ_AXE2 || item==KZ_SPEAR1 || item==KZ_SPEAR2 || item==KZ_FOREST_SPEAR || item==KZ_FOREST_HATCHET;
 }
-static int kz_throw_axe(unsigned item){return item==KZ_AXE1 || item==KZ_AXE2;}
+static int kz_throw_axe(unsigned item){return item==KZ_AXE1 || item==KZ_AXE2 || item==KZ_FOREST_HATCHET;}
 static int kz_throw_late(unsigned item){return item==KZ_AXE2 || item==KZ_SPEAR2;}
 static unsigned kz_throw_player(unsigned id){
     for(unsigned p=0;p<MAX_LOCAL_PLAYER;p++)if(local_player_character[p]==id)return p;
@@ -91,7 +91,7 @@ static void kz_throw_latch(unsigned char *a,unsigned button,unsigned axis){
     a[36+button]=1;
 }
 static int kz_throw_queue(KzThrowInput *s,unsigned char *a,unsigned b,unsigned axis,int ranged){
-    const unsigned item=kz_item_get(a,KZ_LEFT+b),req=kz_throw_late(item)?40:20;
+    const unsigned item=kz_item_get(a,KZ_LEFT+b),req=item_type_str[item];
     if(s->hidden[b] || a[86]<req || !kz_throw_stable(a) || kz_tame_u16(a+194+2*b))return 1;
     if(ranged){
         if(s->hidden[0] || s->hidden[1] || (s->cooling && main_game_frame-s->last_throw<s->cooldown))return 1;
