@@ -1,0 +1,45 @@
+name: Ancient Root Guardian death disassembly and stomp
+on:
+  push:
+    branches: ['preview/jungle-root-guardian-boss-disassembly-stomp']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch --depth=1 origin 38c9ef057be9e40524169e2907726767a325ce77
+          git fetch --depth=1 origin 4a730cf2460ba760f67b3bc1468504d0dac3d0f7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce new stomp and death-only articulation
+        run: |
+          git show 4a730cf2460ba760f67b3bc1468504d0dac3d0f7:datadir/JROOTBOS.DDD > /tmp/root-guardian-static.DDD
+          git show 38c9ef057be9e40524169e2907726767a325ce77:datadir/JROOTBOS.DDD > /tmp/root-guardian-approved.DDD
+          node qa/jungle/root-guardian-boss-stomp.mjs /tmp/root-guardian-static.DDD /tmp/root-guardian-stomp.DDD
+          node qa/jungle/root-guardian-boss-disassembly.mjs /tmp/root-guardian-stomp.DDD /tmp/root-guardian-debris.DDD
+          cmp /tmp/root-guardian-debris.DDD datadir/JROOTBOS.DDD
+          cp /tmp/root-guardian-approved.DDD datadir/JROOTOLD.DDD
+          git add -f datadir/JROOTOLD.DDD
+      - name: Actual native renderer
+        run: python tools/asset-pipeline/native/build.py ../guardian-boss-debris-build --renderer-only
+      - name: Verify exact old poses, stomp and scattered rubble
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-root-guardian-boss-disassembly.py ../guardian-boss-debris-build/source-tree guardian-boss-debris-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-root-guardian-boss-disassembly
+          path: |
+            guardian-boss-debris-results/*.gif
+            guardian-boss-debris-results/*.png
+            guardian-boss-debris-results/*.json
+            guardian-boss-debris-results/rubble-fit.txt
+          retention-days: 30

@@ -600,6 +600,23 @@ static void sf_guardian_pose(int frame,float bx,float by) {
     *(unsigned short*)(boss+178)=(unsigned short)frame;
     character_bone_frame_all();
 }
+static void sf_guardian_rubble_fit(const char *points,const char *report) {
+    FILE *in=fopen(points,"r");if(!in)sf_fail("rubble sample",points);
+    float a[500][2];int n=0;while(n<500&&fscanf(in,"%f %f",a[n],a[n]+1)==2)n++;fclose(in);
+    if(n<40)sf_fail("rubble contact samples missing",points);
+    unsigned short facing=43022;float sn=sine_table[facing>>4],cs=cosine_table[facing>>4];
+    float bx=0,by=0,best=1e9f,bh=0;
+    for(int y=-12;y<=12;y++)for(int x=-10;x<=10;x++){
+        float h=room_heightmap_height(roombuffer,x,y);if(h<room_water_level+.1f)continue;
+        float worst=0,sum=0;
+        for(int i=0;i<n;i++){float px=x+sn*a[i][0]+cs*a[i][1],py=y-cs*a[i][0]+sn*a[i][1];float z=room_heightmap_height(roombuffer,px,py);float e=fabsf(z-h);if(e>worst)worst=e;sum+=e;}
+        float score=worst*100+sum*.1f+.01f*(x*x+(y-2)*(y-2));
+        if(score<best){best=score;bx=x;by=y;bh=h;}
+    }
+    float worst=0;for(int i=0;i<n;i++){float px=bx+sn*a[i][0]+cs*a[i][1],py=by-cs*a[i][0]+sn*a[i][1];float e=fabsf(room_heightmap_height(roombuffer,px,py)-bh);if(e>worst)worst=e;}
+    FILE *f=fopen(report,"w");if(!f)sf_fail("rubble fit report",report);
+    fprintf(f,"%.3f %.3f %.6f %d\n",bx,by,worst,n);fclose(f);
+}
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -668,6 +685,8 @@ static void sf_preview(void) {
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
         } else if(sscanf(line,"guardianvisual %f %f %f %f %d %1023s",&yaw,&pitch,&hx,&hy,&a,word[0])==6) {
             sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
+        } else if(sscanf(line,"guardianrubblefit %1023s %1023s",word[0],word[1])==2) {
+            sf_guardian_rubble_fit(word[0],word[1]);
         } else if(sscanf(line,"guardianpose %d %f %f",&a,&yaw,&pitch)==3) {
             sf_guardian_pose(a,yaw,pitch);
         } else if(sscanf(line,"guardianface %d",&a)==1) {
