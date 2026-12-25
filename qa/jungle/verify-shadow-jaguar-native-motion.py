@@ -32,7 +32,7 @@ posed=native.read_dump(out/'ko-native-vertices.txt')[0]['vertices']
 body_min=float(posed[b.binds[:,0]==0,2].min());assert body_min<.45,body_min
 report=dict(vertices=len(b.verts),triangles=b.triangles,bones=len(b.bone_ids),frames=len(new.frames),native_bounds=[x.tolist()for x in B],final_ko_floor_min=float(B[135][0,2]),final_ko_body_min=body_min,all_frames_event_free=True,unchanged_model=True,sha256=hashlib.sha256(raw).hexdigest())
 (out/'native-shadow-jaguar-report.json').write_text(json.dumps(report,indent=2))
-clips=[('idle',list(range(1,21)),145,15,40),('walk',list(range(21,57)),145,15,33),('attack',list(range(57,75)),145,15,40),('damage',list(range(75,95)),145,15,33),('ko',list(range(95,135,2))+[135],145,14,33)]
+clips=[('idle',list(range(1,21)),35,15,40),('walk',list(range(21,57)),35,15,33),('attack',list(range(57,75)),35,15,40),('damage',list(range(75,95)),35,15,33),('ko',list(range(95,135,2))+[135],35,14,33)]
 for name,frames,yaw,pitch,ms in clips:
  lo=np.min([B[f][0]for f in frames],axis=0);hi=np.max([B[f][1]for f in frames],axis=0)
  lo[2]=min(lo[2],0.);pts=[f'point {x:.5f} {y:.5f} {z:.5f}'for x,y,z in itertools.product((lo[0],hi[0]),(lo[1],hi[1]),(lo[2],hi[2]))]

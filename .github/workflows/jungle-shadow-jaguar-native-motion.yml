@@ -24,6 +24,7 @@ jobs:
           PYTHONPATH=tools/asset-pipeline python qa/jungle/shadow-jaguar-native-motion.py /tmp/shadow-jaguar-base.DDD /tmp/shadow-jaguar-motion.DDD
           cmp /tmp/shadow-jaguar-motion.DDD datadir/JGJAGUAR.DDD
           cp /tmp/shadow-jaguar-base.DDD datadir/JGJAGOLD.DDD
+          git add -f datadir/JGJAGOLD.DDD
       - name: Actual native renderer
         run: python tools/asset-pipeline/native/build.py ../shadow-jaguar-native-build --renderer-only
       - name: Verify native poses and original room staging
