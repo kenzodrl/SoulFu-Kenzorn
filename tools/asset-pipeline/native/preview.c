@@ -449,7 +449,7 @@ static void sf_compare_setup(const char *report) {
         float h=room_heightmap_height(roombuffer,x,y);
         if(h<room_water_level+.3f||h<-12||h>20)continue;
         int good=1;
-        for(int dy=-3;dy<=12&&good;dy++)for(int dx=-6;dx<=6;dx++)
+        for(int dy=-3;dy<=18&&good;dy++)for(int dx=-6;dx<=6;dx++)
             if(fabsf(room_heightmap_height(roombuffer,x+dx,y+dy)-h)>.15f){good=0;break;}
         if(good){sf_compare_x=x;sf_compare_y=y;found=1;}
     }
@@ -484,8 +484,8 @@ static void sf_compare_setup(const char *report) {
     *(unsigned short*)(sf_compare_wuff+178)=2;
     *(unsigned short*)(sf_compare_jag+178)=21;
     sf_compare_wstart=*(float*)(sf_compare_wuff+4);sf_compare_jstart=y;sf_compare_ticks=0;
-    sf_eye[0]=sf_compare_x+13;sf_eye[1]=sf_compare_y+13;sf_eye[2]=wz+10;
-    sf_eye_target[0]=sf_compare_x;sf_eye_target[1]=sf_compare_y+3.6f;sf_eye_target[2]=wz+1.0f;
+    sf_eye[0]=sf_compare_x+8;sf_eye[1]=sf_compare_y+8;sf_eye[2]=wz+32;
+    sf_eye_target[0]=sf_compare_x;sf_eye_target[1]=sf_compare_y+8.0f;sf_eye_target[2]=wz+1.0f;
     character_bone_frame_all();
     FILE *f=fopen(report,"w");
     if(!f)sf_fail("comparison report",report);
