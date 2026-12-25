@@ -2,6 +2,7 @@ name: Native forest portal readiness
 on:
   push:
     branches: ['preview/jungle-portal-readiness']
+    paths: ['source/room.c','source/kz_forest_portals.h','datadir/ELFTWN0.SRF','tools/asset-pipeline/native/preview.c','qa/jungle/verify-forest-portals.py']
   workflow_dispatch:
 permissions:
   contents: read

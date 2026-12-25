@@ -1,0 +1,24 @@
+name: Forest portal static and native ownership validation
+on:
+  push:
+    branches: ['preview/jungle-portal-readiness']
+    paths: ['qa/town/verify-jungle-region.py','qa/town/verify-jungle-tree-occlusion.py','qa/town/jungle-region-manifest.json','.github/workflows/jungle-portal-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - run: python tools/asset-pipeline/native/build.py ../forest-portal-final --renderer-only
+      - name: Exact region geometry and authored edge resources
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-region.py ../forest-portal-final/source-tree/datafile.sdf
+      - name: Verify exact room hashes and unchanged tree ownership
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../forest-portal-final/source-tree/datafile.sdf
