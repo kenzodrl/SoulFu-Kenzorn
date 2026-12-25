@@ -49,6 +49,10 @@ def invoke(room,cmd,path,timeout=900):
   if path and path.exists():print(path.read_text(),flush=True)
 for p in (1,2,3,4):
  path=out/f'{mode}-party{p}-stats.txt';invoke('JUNGBOS0',f'balancestats {p} {path}',path)
+ if mode=='current':
+  for line in path.read_text().splitlines():
+   name,hp,xp=line.split()
+   assert int(xp)==targets[name] and (1<=int(hp)<=35 if name not in ('CSOVJAG','CJROOTBS') else 50<=int(hp)<=100),(p,line)
 for p in (1,2,4):
  path=out/f'{mode}-party{p}-mixed.txt';invoke('JUNGBOS0',f'balancemixed {p} {path}',path)
 if mode=='baseline':sys.exit(0)

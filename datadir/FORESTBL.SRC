@@ -10,6 +10,9 @@ int PartyCount()
   return n
 
 int ScaleHP(int base)
-  int n
+  int n,scale,scaled
   n = PartyCount()
-  return (base*(100+(n-1)*15)+50)/100
+  scale = 100+(n-1)*15
+  scaled = base*scale+50
+  scaled = scaled/100
+  return scaled
