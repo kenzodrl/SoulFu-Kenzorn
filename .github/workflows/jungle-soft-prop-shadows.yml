@@ -1,0 +1,89 @@
+name: Forest prop native soft contact shadows
+on:
+  push:
+    branches: ['preview/jungle-soft-prop-shadows']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin c7c098276880770257d31930d71bd3d0e8e48835
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce shadow-only model changes and old comparison aliases
+        run: |
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELCRATE.DDD > /tmp/ELCRATE-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELCRATE-old.DDD ELCRATE /tmp/ELCRATE-new.DDD
+          cmp /tmp/ELCRATE-new.DDD datadir/ELCRATE.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELBARREL.DDD > /tmp/ELBARREL-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELBARREL-old.DDD ELBARREL /tmp/ELBARREL-new.DDD
+          cmp /tmp/ELBARREL-new.DDD datadir/ELBARREL.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELCLAY.DDD > /tmp/ELCLAY-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELCLAY-old.DDD ELCLAY /tmp/ELCLAY-new.DDD
+          cmp /tmp/ELCLAY-new.DDD datadir/ELCLAY.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELURN.DDD > /tmp/ELURN-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELURN-old.DDD ELURN /tmp/ELURN-new.DDD
+          cmp /tmp/ELURN-new.DDD datadir/ELURN.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELCHEST.DDD > /tmp/ELCHEST-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELCHEST-old.DDD ELCHEST /tmp/ELCHEST-new.DDD
+          cmp /tmp/ELCHEST-new.DDD datadir/ELCHEST.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELCHSPC.DDD > /tmp/ELCHSPC-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELCHSPC-old.DDD ELCHSPC /tmp/ELCHSPC-new.DDD
+          cmp /tmp/ELCHSPC-new.DDD datadir/ELCHSPC.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/CHEST.DDD > /tmp/ELCHBASE-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELCHBASE-old.DDD ELCHBASE /tmp/ELCHBASE-new.DDD
+          cmp /tmp/ELCHBASE-new.DDD datadir/ELCHBASE.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELCRATBK.DDD > /tmp/ELCRATBK-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELCRATBK-old.DDD ELCRATBK /tmp/ELCRATBK-new.DDD
+          cmp /tmp/ELCRATBK-new.DDD datadir/ELCRATBK.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELBARBK.DDD > /tmp/ELBARBK-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELBARBK-old.DDD ELBARBK /tmp/ELBARBK-new.DDD
+          cmp /tmp/ELBARBK-new.DDD datadir/ELBARBK.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELCLAYBK.DDD > /tmp/ELCLAYBK-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELCLAYBK-old.DDD ELCLAYBK /tmp/ELCLAYBK-new.DDD
+          cmp /tmp/ELCLAYBK-new.DDD datadir/ELCLAYBK.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELURNBK.DDD > /tmp/ELURNBK-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELURNBK-old.DDD ELURNBK /tmp/ELURNBK-new.DDD
+          cmp /tmp/ELURNBK-new.DDD datadir/ELURNBK.DDD
+          git show c7c098276880770257d31930d71bd3d0e8e48835:datadir/ELCHSTBK.DDD > /tmp/ELCHSTBK-old.DDD
+          node qa/jungle/forest-prop-soft-shadows.mjs /tmp/ELCHSTBK-old.DDD ELCHSTBK /tmp/ELCHSTBK-new.DDD
+          cmp /tmp/ELCHSTBK-new.DDD datadir/ELCHSTBK.DDD
+          cp /tmp/ELCRATE-old.DDD datadir/OLCRATE.DDD
+          git add -f datadir/OLCRATE.DDD
+          cp /tmp/ELBARREL-old.DDD datadir/OLBARREL.DDD
+          git add -f datadir/OLBARREL.DDD
+          cp /tmp/ELCLAY-old.DDD datadir/OLCLAY.DDD
+          git add -f datadir/OLCLAY.DDD
+          cp /tmp/ELURN-old.DDD datadir/OLURN.DDD
+          git add -f datadir/OLURN.DDD
+          cp /tmp/ELCRATBK-old.DDD datadir/OLCRATBK.DDD
+          git add -f datadir/OLCRATBK.DDD
+          cp /tmp/ELBARBK-old.DDD datadir/OLBARBK.DDD
+          git add -f datadir/OLBARBK.DDD
+          cp /tmp/ELCLAYBK-old.DDD datadir/OLCLAYBK.DDD
+          git add -f datadir/OLCLAYBK.DDD
+          cp /tmp/ELURNBK-old.DDD datadir/OLURNBK.DDD
+          git add -f datadir/OLURNBK.DDD
+          cp /tmp/ELCHSTBK-old.DDD datadir/OLCHSTBK.DDD
+          git add -f datadir/OLCHSTBK.DDD
+      - name: Actual native renderer and scripts
+        run: python tools/asset-pipeline/native/build.py ../forest-shadow-build --renderer-only
+      - name: Compare actual forest prop shadows and arena placement
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-prop-soft-shadows.py ../forest-shadow-build/source-tree forest-shadow-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-prop-shadows
+          path: |
+            forest-shadow-results/*.png
+            forest-shadow-results/*.json
+            forest-shadow-results/native-prop-actors.txt
+          retention-days: 30

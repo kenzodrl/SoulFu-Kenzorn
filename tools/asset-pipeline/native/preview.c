@@ -207,7 +207,7 @@ static void sf_aim(float yaw,float pitch,float zoom) {
 // ---- rooms
 
 static float sf_turn;
-static int sf_guardian_host_index=-1,sf_guardian_hero_index=-1,sf_guardian_keep_rewards=0;
+static int sf_guardian_host_index=-1,sf_guardian_hero_index=-1,sf_guardian_keep_rewards=0,sf_prop_shadow_mode=1;
 static float sf_eye[3],sf_eye_target[3];
 
 static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags,int area,int level,char *doors) {
@@ -285,6 +285,10 @@ static void sf_with_room(const float *in,float *out) {
 }
 
 // The same order as the main loop in soulfu.c.
+static int sf_forest_prop_shadow(unsigned i) {
+    const char *s=(const char*)main_character_script_name[i];
+    return !strncmp(s,"CELCRATE",8)||!strncmp(s,"CELBARR",7)||!strncmp(s,"CELCLAY",7)||!strncmp(s,"CELURN",6)||!strncmp(s,"CELCHEST",8);
+}
 static void sf_view(const char *stem) {
     char path[1200];
     int w=(int)screen_x,h=(int)screen_y,outside=map_room_data[0][13]&4;
@@ -319,7 +323,10 @@ static void sf_view(const char *stem) {
     /* This concept still inherits CRATE square shadow geometry. Omit it
        only in the static visual harness; do not change model or game shadows. */
     if(sf_guardian_host_index>=0)main_character_on[sf_guardian_host_index]=FALSE;
+    unsigned char shadow_hidden[MAX_CHARACTER];memset(shadow_hidden,0,sizeof shadow_hidden);
+    if(sf_prop_shadow_mode==2)for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&sf_forest_prop_shadow(i)){main_character_on[i]=FALSE;shadow_hidden[i]=TRUE;}
     character_shadow_draw_all();
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(shadow_hidden[i])main_character_on[i]=TRUE;
     if(sf_guardian_host_index>=0)main_character_on[sf_guardian_host_index]=TRUE;
     character_draw_all_prime();
     character_draw_all(FALSE,FALSE);
@@ -629,6 +636,44 @@ static void sf_guardian_groundprobe(const char *path) {
         fprintf(f,"%d %d %.6f\n",x,y,room_heightmap_height(roombuffer,x,y));
     fclose(f);
 }
+/* QA-only switch: real forest actors retain the same native geometry and
+   animation. Only base model shadow metadata changes; mode 2 skips their
+   shadows alone. Original vanilla actors are never affected. */
+static void sf_prop_shadow_switch(int mode) {
+    sf_prop_shadow_mode=mode;volumetric_shadows_on=FALSE;
+    const char *fixed[]={"ELCRATE","ELBARREL","ELCLAY","ELURN","ELCHBASE","ELCRATBK","ELBARBK","ELCLAYBK","ELURNBK","ELCHSTBK"};
+    const char *before[]={"OLCRATE","OLBARREL","OLCLAY","OLURN","CHEST","OLCRATBK","OLBARBK","OLCLAYBK","OLURNBK","OLCHSTBK"};
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&sf_forest_prop_shadow(i)){
+        unsigned char *c=main_character_data[i];unsigned char *model=model_slot_get_ptr(c+MODEL_BASE_FILE);
+        for(int j=0;j<10;j++){
+            unsigned char *a=sf_find((char*)fixed[j],SDF_FILE_IS_RDY),*b=sf_find((char*)before[j],SDF_FILE_IS_RDY);
+            if(model==a||model==b){model_slot_set_ptr(c+MODEL_BASE_FILE,mode==0?b:a);break;}
+        }
+    }
+    character_bone_frame_all();
+}
+static void sf_prop_shadow_stage(const char *path) {
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
+    for(unsigned i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i])obj_destroy(main_particle_data[i]);
+    sf_guardian_host_index=-1;sf_hazard_origin_x=sf_hazard_origin_y=0;
+    const char *names[]={"CELCRATE","CELBARR","CELCLAY","CELURN","CELCHEST","CELCHEST"};
+    const char *models[]={"ELCRATE","ELBARREL","ELCLAY","ELURN","ELCHBASE","ELCHBASE"};
+    unsigned char *actors[6];float xs[]={-5.6f,0,5.6f,-5.6f,0,5.6f},ys[]={-3,-3,-3,3.5f,3.5f,3.5f};
+    for(int j=0;j<6;j++){
+        unsigned char *c=sf_hazard_actor(names[j],TEAM_NEUTRAL,j==4?4:(j==5?7:0),xs[j],ys[j]);actors[j]=c;
+        if(j>=4){c[240]=(c[240]&15)|(j==5?192:0);fast_run_script(main_character_script_start[sf_hazard_index(c)],FAST_FUNCTION_MODELSETUP,c);}
+        sf_hazard_pose(c,xs[j],ys[j]);sf_guardian_facing(c,49152);
+    }
+    sf_tick(1);
+    FILE *f=fopen(path,"w");if(!f)sf_fail("shadow proof report",path);
+    for(int j=0;j<6;j++){
+        unsigned char *c=actors[j];sf_hazard_pose(c,xs[j],ys[j]);sf_guardian_facing(c,49152);
+        if(model_slot_get_ptr(c+MODEL_BASE_FILE)!=sf_find((char*)models[j],SDF_FILE_IS_RDY))sf_fail("unexpected forest base model",models[j]);
+        if(j>=4&&model_slot_get_ptr(c+MODEL_CHEST_FILE)!=sf_find(j==5?"ELCHSPC":"ELCHEST",SDF_FILE_IS_RDY))sf_fail("unexpected attached chest model",models[j]);
+        fprintf(f,"%s %s %.4f %.4f %.4f\n",names[j],models[j],xs[j],ys[j],*(float*)(c+8));
+    }
+    fclose(f);sf_prop_shadow_switch(1);
+}
 static void sf_preview(void) {
     const char *job=getenv("SFPIPE_JOB");
     FILE *in=job?fopen(job,"r"):NULL;
@@ -697,6 +742,10 @@ static void sf_preview(void) {
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
         } else if(sscanf(line,"guardianvisual %f %f %f %f %d %1023s",&yaw,&pitch,&hx,&hy,&a,word[0])==6) {
             sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
+        } else if(sscanf(line,"propshadowstage %1023s",word[0])==1) {
+            sf_prop_shadow_stage(word[0]);
+        } else if(sscanf(line,"propshadowmode %d",&a)==1) {
+            sf_prop_shadow_switch(a);
         } else if(sscanf(line,"guardianrewardlayout %d",&a)==1) {
             sf_guardian_keep_rewards=(a!=0);
         } else if(sscanf(line,"guardianhero %f %f %d",&yaw,&pitch,&a)==3) {

@@ -95,6 +95,8 @@ int ModelSetup()
 
   ModelClear()
   ModelAssign(self+MODEL_BASE_FILE, "FILE:CHEST.RDY")
+  if(forest)
+    ModelAssign(self+MODEL_BASE_FILE, "FILE:ELCHBASE.RDY")
   ModelAssign(self+MODEL_BASE_TEX0, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_BASE_TEX1, "FILE:WHITE.RGB")
   ModelAssign(self+MODEL_BASE_TEX2, "FILE:WHITE.RGB")
