@@ -17,8 +17,8 @@ int Spawn()
   self.flags=CHAR_GRAVITY_ON|CHAR_NO_BACKSTAB|CHAR_FINISH_ACTION
   self.sflags=SCRIPT_NO_POISON|SCRIPT_NO_PETRIFY|SCRIPT_NO_KNOCK_OUT
   self.oflags=OTHER_FLAG_NO_MORPH|OTHER_FLAG_NO_HEARTS
-  self.height=5
-  self.boxsize=2.1
+  self.height=6
+  self.boxsize=2.55
   self.team=TEAM_MONSTER
   self.hits=52
   self.hitsmax=52

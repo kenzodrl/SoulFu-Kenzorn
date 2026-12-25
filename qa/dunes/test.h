@@ -12,7 +12,7 @@ static void dunes_review(int b,int n,const char *stem){
  if(!kz_jungle_actor(dune.id,b?"CDTOMB":"CDWEAVE"))sf_fail("activation",stem);
  unsigned char*c=main_character_data[dune.id];float*p=(float*)c;
  unsigned char*h=main_character_data[local_player_character[0]];
- fprintf(f,"state,tick,action,frame,hp,hero,x,y,z,mask\n");
+ fprintf(f,"state,tick,action,frame,hp,hero,x,y,z,resistance,mask\n");
  for(int s=0;s<=11;s++){
   if(s==0&&n!=1)continue;
   if(s==1){
@@ -30,9 +30,9 @@ static void dunes_review(int b,int n,const char *stem){
   int stage=s==0?3:s==3?2:s;
   if(s==10)stage=1;
   if(s==11)stage=10;
-  float dist=s==2?12:s==6?4:s==5?2.9:3.9;
+  float dist=s==2?12:s==6?4.4:s==5?(b?3.8:2.9):s==10?4.4:3.9;
   sf_hazard_pose(c,0,0);dune.angle=s==3?1.55:-1.57;c[79]=255;
-  for(int k=0;k<n;k++){unsigned char*u=main_character_data[local_player_character[k]];sf_hazard_pose(u,k*1.7,-dist);u[82]=200;u[78]=TEAM_GOOD;kz_tame_put16(u+166,0);}
+  for(int k=0;k<n;k++){unsigned char*u=main_character_data[local_player_character[k]];sf_hazard_pose(u,k*1.7+((s==6||s==10)&&b?1.5:0),-dist);u[82]=200;u[78]=TEAM_GOOD;kz_tame_put16(u+166,0);}
   dz_begin(stage,-.0,-dist);
   if(s==8||s==9||s==11){
     dz_begin(1,0,0);dune.hurt=0;global_attacker=local_player_character[0];global_attack_spin=16384;kz_tame_put16(c+166,0);
@@ -40,8 +40,19 @@ static void dunes_review(int b,int n,const char *stem){
   }
   int count=s==10?525:s==11?96:s==0?78:s<4?78:s<8?132:s==8?26:70;
   for(int t=0;t<count;t++){
+    if(s==10&&((b&&dune.state==6&&dune.age==94)||(!b&&t==181))){
+     global_attacker=local_player_character[0];global_attack_spin=16384;
+     damage_character(dune.id,DAMAGE_BASH,4,0,TEAM_GOOD);
+    }
+    if(s==7&&!b&&t==51)sf_hazard_pose(h,p[0]+2.85,p[1]);
     sf_tick(1);
-    fprintf(f,"%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d\n",s,t,dune.state,kz_tame_u16(c+178),c[82],h[82],p[0],p[1],p[2],dune.hit);
+    if(n>1&&s==6&&t==69)for(int k=0;k<n;k++){
+     float*u=(float*)main_character_data[local_player_character[k]];
+     sf_eye[0]=u[0]+7;sf_eye[1]=u[1]-16;sf_eye[2]=u[2]+12;
+     sf_eye_target[0]=u[0];sf_eye_target[1]=u[1]+2;sf_eye_target[2]=u[2]+2;
+     snprintf(path,sizeof path,"%s-p%d",stem,k);sf_view(path);
+    }
+    fprintf(f,"%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%d\n",s,t,dune.state,kz_tame_u16(c+178),c[82],h[82],p[0],p[1],p[2],c[97],dune.hit);
     if(s>=4&&s<=7&&t<66&&dune.hit)sf_fail("early hit",stem);
     if(n==1&&t%(s==10?9:6)==0){
      sf_eye[0]=9;sf_eye[1]=-19;sf_eye[2]=dz_floor(0,0)+12;
@@ -50,6 +61,10 @@ static void dunes_review(int b,int n,const char *stem){
     }
   }
  }
+ if(!(map_room_data[0][39]&128)||dz_path(0,0,100,100,1))sf_fail("room state",stem);
+ if(b)obj_destroy(c);
+ sf_tick(3);
+ for(int j=0;j<MAX_CHARACTER;j++)if(kz_jungle_actor(j,b?"CDTOMB":"CDWEAVE"))sf_fail("duplicate",stem);
  fprintf(f,"terminal,%d,blocked,%d\n",!!(map_room_data[0][39]&128),!dz_path(0,0,100,100,1));
  fclose(f);
 }

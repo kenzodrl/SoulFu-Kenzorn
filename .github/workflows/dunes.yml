@@ -26,12 +26,13 @@ jobs:
           python build/stage.py ../stage/source-tree
           python tools/asset-pipeline/native/build.py ../stage --renderer-only --preview-only || { grep -E "error:|undefined reference" ../stage/build.log; exit 1; }
           make -C ../stage/source-tree data
+          PYTHONPATH=tools/asset-pipeline python qa/dunes/render.py 0
+          mkdir proof/Weaver
+          mv proof/*.* proof/Weaver/
           PYTHONPATH=tools/asset-pipeline python qa/dunes/render.py 1
+          mkdir proof/Tomb
+          mv proof/*.* proof/Tomb/
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: dunes
-          path: |
-            proof/*.png
-            proof/*.gif
-            proof/*.csv
+          path: proof/

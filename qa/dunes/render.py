@@ -16,7 +16,9 @@ for n in [1,2,4]:
  p=out/f'test{n}'
  run([f'room DESBOSS{b} WALLSET0 0 0 17 128 0 0 all',f'dunes {b} {n} {p}'],(420,328))
  get(str(p)+'-scale').save(out/f'scale{n}.png')
- if n!=1:continue
+ if n!=1:
+  for k in range(n):get(str(p)+f"-p{k}").save(out/f"camera{n}-{k}.png")
+  continue
  for s,lab in enumerate(['Reveal','Scale','Move','Turn','Sweep','Circle','Vortex','Burst','Hurt','Stun','Combat','Death']):
   if s==1:continue
   if b and 4<=s<=7:lab=['Charge','Slam','Grasp','Relics'][s-4]

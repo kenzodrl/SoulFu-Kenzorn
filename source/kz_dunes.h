@@ -160,7 +160,7 @@ static void dunes_update(void){
    if(t<89)dz_fx(0,"DDUST",p[0],p[1],p[2],t*.12f,t<66?178:255);
    if(t==66)dz_hit(x,y,3,6,2);
   }
-  if(t>=105)dz_clear();
+  if(t>=105||(s==7&&t>=89))dz_clear();
  }
  if(b){
   int open=(s==6||s==7)&&t>=35&&t<=107;
@@ -169,20 +169,20 @@ static void dunes_update(void){
    if(t<66)dz_fx(0,"DDUST",x,y,p[2],t*.08f,156);
    if(t>=66&&t<106){
     float speed=.39f*fminf(1,(106-t)/17.f);
-    if(dz_path(x,y,x+dx*speed*2,y+dy*speed*2,2.15f)){p[6]=dx*speed;p[7]=dy*speed;}
-    dz_hit(x+dx*1.9f,y+dy*1.9f,2.24f,6,3);
+    if(dz_path(x,y,x+dx*speed*2,y+dy*speed*2,2.65f)){p[6]=dx*speed;p[7]=dy*speed;}
+    dz_hit(x+dx*2.55f,y+dy*2.55f,2.24f,6,3);
     dz_clear();
    }
   }
   if(s==5){
    if(t<83)dz_fx(0,"DDUST",x,y,p[2],.04f*t,t<66?124:255);
    else dz_clear();
-   if(t>=66&&t<77)dz_hit(x,y,3.25f,6,.94f);
+   if(t>=66&&t<77)dz_hit(x,y,4.05f,6,.94f);
   }
   if(s==6&&frame>=6&&frame<=7){
    // Hand joints in the plate's local frame, using the same extension as the mesh.
    float reach=frame==6?1:.999f;
-   for(int j=-1;j<=1;j+=2)dz_hit(x+dx*3.41f*reach+dy*j*1.21f,y+dy*3.41f*reach-dx*j*1.21f,1.06f,5,3.4f);
+   for(int j=-1;j<=1;j+=2)dz_hit(x+dx*4.34f*reach+dy*j*1.54f,y+dy*4.34f*reach-dx*j*1.54f,1.28f,5,4.3f);
   }
   if(s==7){
    for(int j=-1;j<=1;j++){
@@ -201,7 +201,7 @@ static void dunes_update(void){
 
  if(t+1>=duration){
   if(s==1||s==2){
-   int pick=range>8?(b?4:6):range<4?(b?6:4):5;
+   int pick=range>8?(b?4:6):range<5?(b?6:4):5;
    for(int j=0;j<4;j++){
     int a=4+(pick-4+j)%4;
     if(a==dune.last||dune.cd[a-4]||(range>7&&((!b&&a<=5)||(b&&(a==5||a==6)))))continue;
