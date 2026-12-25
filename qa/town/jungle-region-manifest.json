@@ -6014,10 +6014,10 @@
       "role": "boss-arena",
       "w": 90,
       "h": 82,
-      "description": "monumental guardian temple and open broad stone arena",
-      "sha": "02a2d4c771bd738ab4a37a82617028f5d1515ea4c4add47cf48dee0ce324d881",
-      "tri": 36088,
-      "vert": 23338,
+      "description": "ancestral circular sanctuary, monumental rooted ruin wings and three visual jade altars",
+      "sha": "137be9b60d6df5e88fd6d6fe2d08a33b602a2ed77a0b0a079e76868f324b6ecc",
+      "tri": 41271,
+      "vert": 26833,
       "gate": 2,
       "actors": [],
       "spawns": [],
@@ -6304,7 +6304,46 @@
           "native_rise": 0.0732421875,
           "native_span": 0.12939453125
         }
-      ]
+      ],
+      "visual_altars": [
+        {
+          "id": 1,
+          "x": -24,
+          "y": -6,
+          "terrain": 0.3105109370420501,
+          "base": 0.6503792021921883,
+          "crystal_z": 3.4003792021921884,
+          "approach": [
+            -20.4,
+            -6.000000000000001
+          ]
+        },
+        {
+          "id": 2,
+          "x": 24,
+          "y": -6,
+          "terrain": 0.20089072572039882,
+          "base": 0.5088304912042497,
+          "crystal_z": 3.25883049120425,
+          "approach": [
+            20.4,
+            -6
+          ]
+        },
+        {
+          "id": 3,
+          "x": -19,
+          "y": 20,
+          "terrain": 5.999999999999999,
+          "base": 6.26,
+          "crystal_z": 9.01,
+          "approach": [
+            -19,
+            16.4
+          ]
+        }
+      ],
+      "design_only": true
     },
     {
       "stem": "JUNGSHRN",
