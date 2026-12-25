@@ -1,6 +1,6 @@
 // Standalone visual fixture; never linked by the production game.
 static void dv_fit(int choice, const char *path){
- int original=choice==13,alt=choice>=30;if(alt)choice-=30;if(choice<0||choice>13)sf_fail("desert weapon choice",path);
+ int ready=choice==17;if(ready)choice=7;int original=choice==13,alt=choice>=30;if(alt)choice-=30;if(choice<0||choice>13)sf_fail("desert weapon choice",path);
  int ids[]={0,0,136,160,216,208,32,60,30,48,0,0,0,0};
  char *weps[14]={"","","DVFANG","DVKHOP","DVAXE","DVMAUL","DVFORK","DVBOW","DVHATCH","DVAEGIS"};
  for(unsigned j=0;j<MAX_CHARACTER;j++)if(main_character_on[j])obj_destroy(main_character_data[j]);
@@ -34,12 +34,13 @@ static void dv_fit(int choice, const char *path){
    if(choice==7&&alt){
     if(f[1]&FRAME_EVENT_LEFT)score=f[0]==ACTION_FIRE_READY?5:f[0]==ACTION_FIRE?4:f[0]==ACTION_FIRE_BEGIN?3:0;
    }else if((f[1]&176)==128)score=f[0]==ACTION_STAND?5:f[0]==ACTION_WALK?4:f[0]==ACTION_BLOCK?2:0;
+   if(ready&&(f[1]&144)==128)score=f[0]==ACTION_FIRE_BEGIN?9:f[0]==ACTION_FIRE_READY?8:score;
    if(score>best||(alt&&choice==7&&score>0&&score==best)){a[65]=f[0];kz_tame_put16(a+178,j);best=score;}
   }
  }
  character_bone_frame_all();float z=room_heightmap_height(roombuffer,0,0);
  sf_eye[0]=alt?(choice==7?-1.9f:4.8f):(left?4.25f:-3.9f);sf_eye[1]=alt?(choice==7?-9.4f:-7.3f):-6.9f;sf_eye[2]=z+4.05f;
- if(choice==7&&!alt){sf_eye[0]=7.9;sf_eye[1]=-3.55f;} if(choice<2||original){sf_eye[0]=0;sf_eye[1]=-7.9;sf_eye[2]=z+3.1;} sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=z+2.3f;sf_view(path);
+ if(choice==7&&!alt){sf_eye[0]=7.9;sf_eye[1]=-3.55f;} if(ready){sf_guardian_facing(a,0);character_bone_frame_all();sf_eye[0]=4;sf_eye[1]=-8;} if(choice<2||original){sf_eye[0]=0;sf_eye[1]=-7.9;sf_eye[2]=z+3.1;} sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=z+2.3f;sf_view(path);
 }
 
 static void dv_icons(int desert,const char *path){
@@ -56,7 +57,7 @@ static void dv_icons(int desert,const char *path){
     sf_core_players=1;sf_shrine_panels();unsigned char *w=sf_shrine_panel(0);intptr_t params[]={ (intptr_t)w };sf_core_call("WSTATUS","CENTERVERTICAL",w,1,params);
     sf_eye[0]=-7;sf_eye[1]=-14;sf_eye[2]=9.0f+room_heightmap_height(roombuffer,0,0);
      sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=2.0f+room_heightmap_height(roombuffer,0,0);
-    sf_shrine_show_ui=1;sf_view(path);sf_shrine_show_ui=0;
+    sf_hazard_pose(hero,0,24);character_bone_frame_all();sf_shrine_show_ui=1;sf_view(path);sf_shrine_show_ui=0;
     for(int j=0;j<14;j++)item_type_icon[ids[j]]=saved[j];
 }
 
@@ -103,9 +104,9 @@ static void sf_magic_preview(int kind,int frame,const char *path){
  if(kind==0&&f>0){
   float x=1+6.25f*f,h=z+2.14f;
   sf_fx_particle("=DVSAND",x,0,h,x-1.1f,0,h,2.37f*grow,.96f*grow,0,0,255*fade);
-  for(int i=1;i<=12;i++){
+  for(int i=1;i<=15;i++){
    float u=x-i*.206f;
-   if(u>.65f)sf_fx_particle("=DVCHIP",u,.21f*sinf(i*3.7f),h+.22f*sinf(i*7+f*11)-.043f*i,0,0,0,.245f,.21f,PART_SPIN_ON,(int)(i*12012+t*55000),power*(245-i*13));
+   if(u>.65f)sf_fx_particle("=DVCHIP",u,.21f*sinf(i*3.7f),h+.22f*sinf(i*7+f*11)-.062f*i,0,0,0,.32f,.26f,PART_SPIN_ON,(int)(i*12012+t*55000),power*(245-i*13));
   }
  }
  if(kind==1){
@@ -118,6 +119,10 @@ static void sf_magic_preview(int kind,int frame,const char *path){
    for(int j=0;j<15;j++)*(unsigned int*)(b+276+j*24)=0x69d3df;
   }
   character_bone_frame_all();
+  if(power>0)for(int i=0;i<3;i++){
+   float u=x-.65f-i*1.12f;
+   sf_fx_particle("=DVWAVE",u,-.52,z+3.3+.22*sinf(f*14+i),u+.28,-.52,z+.18,1,1.16,PART_LIGHT_ON,0,136*power);
+  }
   if(f>0)for(int i=0;i<16;i++){
    float v=i/16.f,u=x-3.3f*v;
    sf_fx_particle("=DVCHIP",u,.34f*cosf(i*3),z+.22f+.36f*sinf(v*3.14),0,0,0,.15,.12,PART_SPIN_ON,i*4521,power*150);
@@ -129,16 +134,15 @@ static void sf_magic_preview(int kind,int frame,const char *path){
   sf_fx_particle("=DVSUN",0,0,z+.09,0,0,0,r,r,PART_FLAT_ON|PART_SPIN_ON,(int)(f*9000),255*fade);
   for(int j=0;j<8;j++){
    float th=j*.7854f+f*1.1f,x=1.51f*cosf(th),y=1.51f*sinf(th);
-   sf_fx_particle("SPARK2",x,y,z+power*(2.25f+.71*sinf(j*3+f*4)),x,y,z,.36f+power*3.6f,.49f,PART_LIGHT_ON,0,210*power);
+   sf_fx_particle("=DVRAY",x,y,z+power*(2.25f+.71*sinf(j*3+f*4)),x,y,z,1,.62f,PART_LIGHT_ON,0,210*power);
   }
-  sf_fx_particle("SPARK2",0,0,z+3.9f*power,0,0,z,5.5f*power,2.1f,PART_LIGHT_ON,0,196*power);
+  sf_fx_particle("=DVRAY",0,0,z+5.6f*power,0,0,z,1,2.6f,PART_LIGHT_ON,0,196*power);
  }
  if(kind==3||kind==4){
-  float x=1+6.4f*(kind==3?sinf(t*3.14159f):t),zz=z+1.8f+.6f*sinf(t*3.14f);
+  float x=kind==3?1+6.4f*sinf(t*3.14159f):3.2f+5.2f*t,zz=z+1.8f+.6f*sinf(t*3.14f);
   if(kind==3)sf_fx_particle("=DVFLAX",x,0,zz,0,0,0,1.4,1.4,PART_SPIN_ON,frame*8192,255);
   else sf_fx_particle("=DVFLSP",x,0,zz,x-3,0,zz,3,.65,PART_FIT_LENGTH_ON,0,255);
   cx=3.65f;
  }
- if(kind==2)for(int i=1;i<sf_fx_count;i++){unsigned char*p=main_particle_data[i];p[49]=161;p[50]=38;}
  sf_eye[0]=cx+1;sf_eye[1]=-10.7f;sf_eye[2]=z+7.2f;sf_eye_target[0]=cx;sf_eye_target[1]=0;sf_eye_target[2]=z+1.65f;sf_view(path);
 }
