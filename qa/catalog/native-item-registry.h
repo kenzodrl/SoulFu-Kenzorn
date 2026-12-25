@@ -23,3 +23,24 @@ static void sf_catalog_registry(const char *path){
     }
     main_character_on[0]=FALSE;current_object_data=old;fclose(f);
 }
+
+static void sf_catalog_model(int id,const char *path){
+    if(id<0||id>=MAX_ITEM_TYPE||!item_type_script[id])sf_fail("item model ID",path);
+    // Actual game character spawn and pose. No detached skeleton pieces.
+    for(unsigned j=0;j<MAX_CHARACTER;j++)if(main_character_on[j])obj_destroy(main_character_data[j]);
+    for(unsigned j=0;j<MAX_PARTICLE;j++)main_particle_on[j]=FALSE;
+    sf_hazard_origin_x=sf_hazard_origin_y=0;
+    unsigned char *a=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,0,0);
+    a[204]=(id==8||id==33||id==132||id==133)?3:0;a[73]=12;a[86]=a[87]=a[88]=50;a[83]=30;
+    for(int i=242;i<=248;i++)kz_item_set(a,i,0);
+    int flags=item_type_flags[id],slot=(flags&8)?246:(flags&16)?247:(flags&32)?248:(flags&2)?242:(flags&(1|128))?243:0;
+    if(!slot)sf_fail("not native equipment",path);
+    kz_item_set(a,slot,id);
+    fast_run_script(main_character_script_start[sf_hazard_index(a)],FAST_FUNCTION_MODELSETUP,a);
+    sf_hazard_pose(a,0,0);sf_guardian_facing(a,32768);character_bone_frame_all();
+    sf_tick(2);sf_hazard_pose(a,0,0);sf_guardian_facing(a,32768);character_bone_frame_all();
+    float z=room_heightmap_height(roombuffer,0,0),height=*(float*)(a+0);(void)height;
+    sf_eye[0]=-3.6f;sf_eye[1]=-8.8f;sf_eye[2]=z+5.0f;
+    sf_eye_target[0]=0;sf_eye_target[1]=0;sf_eye_target[2]=z+2.25f;
+    sf_view(path);
+}

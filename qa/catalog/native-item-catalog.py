@@ -39,16 +39,13 @@ for i in selected:
   if over:im.alpha_composite(over.resize((96,96),Image.Resampling.NEAREST))
   im.save(out/f'icon-{i:04d}.png')
  else:print('ICON MISSING',i,r['icon'],flush=True)
-# Native CPLAYER ModelSetup resolves exact equipped DDD/texture, not approximate art.
-orders=[]
+# Render actual actor in the game's room draw path; no separated skeletal parts.
+orders=['room CELLR003 WALLSET0 0 0 17 0 1 1 all']
 for i in selected:
- r=records[i];f=r['flags'];slot=246 if f&8 else 247 if f&16 else 248 if f&32 else 242 if f&2 else 243 if f&(1|128) else None
- if slot is None:continue
- klass=3 if i in (8,33,132,133) else 0
- orders+=['clear','byte 78 2','byte 73 12','byte 86 50','byte 87 50','byte 88 50','byte 83 30',f'byte 204 {klass}',f'byte {slot} {i&255}']
- if i>255:orders.append(f'byte {616+slot-224} {i>>8}')
- orders+=['setup CPLAYER','frames 0 0 0 0 0','forget','measure','aim 35 10 1.18',f'shot {out}/model-{i:04d}',f'dump {out}/model-{i:04d}.txt']
-native.run(root/'sfpreview',src.path,orders,(320,360),timeout=420)
+ r=records[i]
+ if r['flags']&(1|2|8|16|32|128):
+  orders.append(f'catalogmodel {i} {out}/model-{i:04d}')
+native.run(root/'sfpreview',src.path,orders,(420,420),timeout=420)
 for p in out.glob('model-*.raw'):
  im=native.picture(p.with_suffix(''));im.save(p.with_suffix('.png'))
 print('ICONS',len(list(out.glob('icon-*.png'))),'MODELS',len(list(out.glob('model-*.png'))),flush=True)
