@@ -117,7 +117,9 @@ static int kz_forest_region_attempt(KzForestRng *rng,unsigned short start,unsign
    new rooms. Bound all attempts; never accept a partial region. */
 static int kz_map_add_forest(unsigned char players,unsigned char flags){
  unsigned short base=num_map_room;if(!base || base+KZ_FOREST_ROOMS>255 || !kz_forest_room_named(base-1,"SEWERST0"))return FALSE;
- unsigned int sa=random_number,sb=random_number;
+ unsigned int sa,sb;
+ sa=random_number;
+ sb=random_number;
  KzForestRng rng={((unsigned int)next_random<<16)^(sa<<8)^sb^0x9e3779b9u};
  if(players<1)players=1;if(players>4)players=4;
  if(map_room_data[base-1][12]!=2 || !(map_room_data[base-1][13]&MAP_ROOM_FLAG_DUAL_LEVEL))return FALSE;
