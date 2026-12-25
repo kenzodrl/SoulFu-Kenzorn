@@ -1,9 +1,10 @@
-name: Native item registry catalog assets
+name: Final native item Word catalog
 on:
   push:
     branches: ['preview/item-visual-catalog']
 permissions:
   contents: read
+  actions: read
 jobs:
   native:
     runs-on: ubuntu-24.04
@@ -30,14 +31,38 @@ jobs:
           PY
       - name: Native renderer only
         run: python tools/asset-pipeline/native/build.py ../item-catalog-build --renderer-only
-      - name: Actual item registry, original icons and equipment renders
-        run: PYTHONPATH=tools/asset-pipeline python qa/catalog/native-item-catalog.py ../item-catalog-build/source-tree item-catalog
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-item-catalog-assets
+          run-id: 51782401741
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: item-catalog
+      - name: Only missing native quiver model
+        run: |
+          PYTHONPATH=tools/asset-pipeline python - <<'PY'
+          from pathlib import Path
+          from sfpipe import native
+          root=Path('../item-catalog-build/source-tree').resolve();out=Path('item-catalog').resolve()
+          native.run(root/'sfpreview',root/'datafile.sdf',['room CELLR003 WALLSET0 0 0 17 0 1 1 all',f'catalogmodel 10 {out}/model-0010'],(420,420),timeout=180)
+          native.picture(out/'model-0010').save(out/'model-0010.png')
+          PY
+      - name: Word authoring dependencies
+        run: |
+          pip install python-docx
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-writer poppler-utils
+      - name: Generate editable Word document and verify ZIP opening
+        run: python qa/catalog/make-item-catalog-docx.py item-catalog final-catalog
+      - name: Render actual Word output to inspect representative pages
+        run: |
+          libreoffice -env:UserInstallation=file:///tmp/kz-lo-profile --headless --convert-to pdf --outdir /tmp final-catalog/SoulFu-Kenzorn-Catalogo-Visual-Itens.docx
+          pdfinfo /tmp/SoulFu-Kenzorn-Catalogo-Visual-Itens.pdf | tee final-catalog/pdf-verify.txt
+          pdftoppm -f 1 -l 1 -scale-to 900 -png -singlefile /tmp/SoulFu-Kenzorn-Catalogo-Visual-Itens.pdf final-catalog/preview-cover
+          pdftoppm -f 8 -l 8 -scale-to 900 -png -singlefile /tmp/SoulFu-Kenzorn-Catalogo-Visual-Itens.pdf final-catalog/preview-items
+          pdftoppm -f 18 -l 18 -scale-to 900 -png -singlefile /tmp/SoulFu-Kenzorn-Catalogo-Visual-Itens.pdf final-catalog/preview-mid
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-item-catalog-assets
-          path: |
-            item-catalog/*.png
-            item-catalog/*.json
-            item-catalog/registry.tsv
+          name: SoulFu-Kenzorn-visual-item-catalog
+          path: final-catalog
           retention-days: 30

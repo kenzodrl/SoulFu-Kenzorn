@@ -34,13 +34,13 @@ static void sf_catalog_model(int id,const char *path){
     a[204]=(id==8||id==33||id==132||id==133)?3:0;a[73]=12;a[86]=a[87]=a[88]=50;a[83]=30;
     for(int i=242;i<=248;i++)kz_item_set(a,i,0);
     int flags=item_type_flags[id],slot=(flags&8)?246:(flags&16)?247:(flags&32)?248:(flags&2)?242:(flags&(1|128))?243:0;
-    if(!slot)sf_fail("not native equipment",path);
-    kz_item_set(a,slot,id);
+    if(id==10){slot=242;kz_item_set(a,slot,56);kz_item_set(a,224,10);}else{if(!slot)sf_fail("not native equipment",path);kz_item_set(a,slot,id);}
     fast_run_script(main_character_script_start[sf_hazard_index(a)],FAST_FUNCTION_MODELSETUP,a);
     sf_hazard_pose(a,0,0);sf_guardian_facing(a,32768);character_bone_frame_all();
     sf_tick(2);sf_hazard_pose(a,0,0);sf_guardian_facing(a,32768);character_bone_frame_all();
     float z=room_heightmap_height(roombuffer,0,0),height=*(float*)(a+0);(void)height;
     sf_eye[0]=-3.6f;sf_eye[1]=-8.8f;sf_eye[2]=z+5.0f;
     sf_eye_target[0]=0;sf_eye_target[1]=0;sf_eye_target[2]=z+2.25f;
+    if(id==10){sf_eye[0]=6.5f;sf_eye[1]=8.0f;}
     sf_view(path);
 }
