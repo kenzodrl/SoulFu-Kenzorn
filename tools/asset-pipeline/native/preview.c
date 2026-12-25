@@ -2276,8 +2276,12 @@ static void sf_shrine_test(int players,const char *prefix){
     sf_shrine_apply_window(0,1);
     for(int n=0;n<players;n++){
         unsigned char *h=sf_core_hero(n);
-        if(memcmp(stats[n],h+70,24)||goal[n]!=experience_function_character(local_player_character[n],EXPERIENCE_GET_NEEDED,1,FALSE))
-            sf_fail("Compassion changed XP/level/legacy virtue or actor stats","Compassion");
+        unsigned short after=experience_function_character(local_player_character[n],EXPERIENCE_GET_NEEDED,1,FALSE);
+        if(memcmp(stats[n],h+70,24)||goal[n]!=after){
+            fprintf(f,"STAT DIAG hero%d goal %u->%u\n",n,goal[n],after);
+            for(int k=0;k<24;k++)if(stats[n][k]!=h[70+k])fprintf(f,"actor byte %d %u->%u\n",70+k,stats[n][k],h[70+k]);
+            fflush(f);sf_fail("Compassion changed XP/level/legacy virtue or actor stats","Compassion");
+        }
     }
     fprintf(f,"PASS %d local heroes, actual %s interaction, shared one-time claim; unchanged XP, level and personal virtue bytes\n",players,players==2?"START":"Items");fflush(f);
     sf_tick(7);if(players==1)sf_shrine_capture(prefix,"achieved");
