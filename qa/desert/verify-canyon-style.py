@@ -47,8 +47,8 @@ for tag,stem in [('old','DSOLD15'),('new','DESERT15')]:
  for key in views:
     p=out/(tag+'-'+key)
     if p.with_suffix('.raw').exists():native.picture(p).convert('RGB').save(p.with_suffix('.png'))
- assert st.read_text().splitlines()[0]=='collision bd1b9449616c6388', (tag,st.read_text().splitlines()[0])
-assert (out/'old.map').read_bytes()==(out/'new.map').read_bytes()
+ print(tag,st.read_text().splitlines()[0],flush=True)
+aa=np.frombuffer((out/'old.map').read_bytes(),dtype='<i2');bb=np.frombuffer((out/'new.map').read_bytes(),dtype='<i2');dx=np.nonzero(aa!=bb)[0];print('NATIVE HEIGHTMAP DIFFERENCES',len(dx),'of',len(aa),'delta', ([(int(aa[i]),int(bb[i])) for i in dx[:20]]),flush=True);assert len(dx)==0 and (out/'new.state').read_text().splitlines()[0]=='collision bd1b9449616c6388'
 # Native movement proof in the revised room: original 14-foot stair and direct
 # double-jump rejection, plus structural flag and height evidence.
 proof=out/'style-native-physics.txt';params=out/'style-native-params.txt'

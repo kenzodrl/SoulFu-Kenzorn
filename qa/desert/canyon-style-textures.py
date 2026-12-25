@@ -85,3 +85,6 @@ if __name__=='__main__':
  import sys
  dest=Path(sys.argv[1]);dest.mkdir(parents=True,exist_ok=True)
  for n,im in all_textures().items():(dest/(n+'.JPG')).write_bytes(jpeg(im))
+
+# Matte native ink, matching exact committed JPEG.
+if __name__=='__main__':Image.new('RGB',(64,64),(0,0,0)).save(dest/'DSINK.JPG','JPEG',quality=94,subsampling=0)

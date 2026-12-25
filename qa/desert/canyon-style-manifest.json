@@ -211,11 +211,11 @@
     ]
   ],
   "triangles_before": 8633,
-  "triangles_after": 32523,
-  "vertices": 14093,
+  "triangles_after": 33056,
+  "vertices": 18889,
   "approved_collision_unchanged": true,
-  "sha256": "dfc2ed2e5acea3ca16e4c02c3f40ea28f0180f375ba96cfdce1a3d5ce1e3cf2e",
-  "bytes": 541285,
+  "sha256": "d230a82d4b5b52718f1db218cc94cbcb09d14c4aafb097817082a52376f886d6",
+  "bytes": 585849,
   "before_sha": "439b49795455916297c48c8de88f7ad4ed4bbd8b2e87299a45387880ecd55e44",
   "textures": [
     {
@@ -245,6 +245,10 @@
     {
       "name": "DSLEAF",
       "sha": "0daf0cfa74eb4075a412bd99372f1b9f3c585bc09ab31bda0b92d2341173ba1a"
+    },
+    {
+      "name": "DSINK",
+      "sha": "ee5f60e25fe25f00db17034caa17bd028171b82dfafd1332b4633df9448aeb36"
     }
   ]
 }

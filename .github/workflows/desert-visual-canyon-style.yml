@@ -50,4 +50,5 @@ jobs:
             desert-style-results/*.json
             desert-style-results/*.txt
             desert-style-results/*.state
+            desert-style-results/*.map
           retention-days: 30

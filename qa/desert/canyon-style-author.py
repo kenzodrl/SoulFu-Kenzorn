@@ -11,7 +11,7 @@ class StyleMesh:
     def __init__(self,r):
         self.r=r;self.v=[tuple(map(int,p)) for p in r.verts];self.uv=[tuple(map(int,p)) for p in r.uvs]
         self.t=[list(map(lambda t:[tuple(map(int,k)) for k in t],slot))for slot in r.tris]
-        self.vm={p:i for i,p in enumerate(self.v)};self.um={p:i for i,p in enumerate(self.uv)}
+        self.vm={};self.um={} # never weld visual overlays to physical collision vertices
     def vtx(self,p):
         q=tuple(round(float(x)*256) for x in p)
         if q not in self.vm:self.vm[q]=len(self.v);self.v.append(q)
@@ -37,8 +37,8 @@ class StyleMesh:
 def style_room(before,cfg):
     r=copy.deepcopy(before);B=StyleMesh(r)
     # Keep native physics faces byte-for-byte; hide their placeholder skins.
-    for s in (7,8,9,10,11,12,25,28):r.flags[s]|=8
-    for s,name,f in [(13,'DSSAND',7),(14,'DSGRIT',7),(15,'DSROCK',2),(16,'DSCAP',7),(17,'DSRUIN',3),(18,'DSDRY',2),(19,'DSLEAF',2),(20,'GBLACK',35),(21,'DSROCK',2),(22,'DSRUIN',2),(23,'DSCAP',2),(24,'DSGRIT',7)]:
+    for s in (0,1,2,3,4,5,6,7,8,9,10,11,12,25,28,29):r.flags[s]|=8
+    for s,name,f in [(13,'DSSAND',7),(14,'DSGRIT',7),(15,'DSROCK',2),(16,'DSCAP',7),(17,'DSRUIN',3),(18,'DSDRY',2),(19,'DSLEAF',2),(20,'DSINK',35),(21,'DSROCK',2),(22,'DSRUIN',2),(23,'DSCAP',2),(24,'DSGRIT',7)]:
         r.names[s]=name.encode().ljust(8,b'\0');r.flags[s]=f
     P=[tuple(x)for x in cfg['poly']]
     gates={s:tuple((np.array(P[i])+np.array(P[(i+1)%len(P)]))/2)for s,i in cfg['doors'].items()}
@@ -50,6 +50,10 @@ def style_room(before,cfg):
             v=b-a;t=np.clip(np.dot(p-a,v)/np.dot(v,v),0,1)
             ans=min(ans,float(np.linalg.norm(p-a-v*t)))
         return ans
+    def ink(a,b,delta=(0,0,.12),width=.12):
+        a=np.asarray(a,float);b=np.asarray(b,float);d=np.asarray(delta,float)
+        B.quad(20,[tuple(a),tuple(b),tuple(b+d),tuple(a+d)])
+        B.quad(20,[tuple(a+d),tuple(b+d),tuple(b),tuple(a)])
     def ground_uv(p,scale=14):
         return [(x/scale,y/scale)for x,y,z in p]
     def stone_uv(p,scale=16):
@@ -132,6 +136,7 @@ def style_room(before,cfg):
         # Back face closes the outer rock volume, not a thin black billboard.
         q=[far0,far1,(far1[0],far1[1],ring[i][2]-3),(far0[0],far0[1],ring[j][2]-3)]
         B.quad(21,q[::-1],stone_uv(q[::-1],20))
+        ink(lo[-1],hi[-1],(0,0,.18))
         wallspans+=1
     # Recessed black exits integrated into uneven, layered sandstone fissures.
     gate_info=[]
@@ -143,7 +148,7 @@ def style_room(before,cfg):
       inner=[(-5.7,0),(5.7,0),(5.5,5.6),(3.5,7.5),(.3,8.2),(-3.3,7.4),(-5.6,5.6)]
       outer=[(-L/2,0),(L/2,0),(L/2,7.7),(6.4,11.8),(0.2,14.2),(-6.2,11.5),(-L/2,7.4)]
       black=[Q(x,0,z)for x,z in inner];ctr=Q(0,0,3.9)
-      for k in range(7):B.tri(20,[ctr,black[(k+1)%7],black[k]])
+      for k in range(7):B.tri(20,[ctr,black[(k+1)%7],black[k]]);B.tri(20,[ctr,black[k],black[(k+1)%7]])
       for k in range(1,7):
         q=[Q(*[inner[k][0],-.06,inner[k][1]]),Q(inner[(k+1)%7][0],-.06,inner[(k+1)%7][1]),Q(outer[(k+1)%7][0],-.35,outer[(k+1)%7][1]),Q(outer[k][0],-.35,outer[k][1])]
         if k==6:pass
@@ -160,6 +165,8 @@ def style_room(before,cfg):
         B.quad(21,q if sign<0 else q[::-1],stone_uv(q if sign<0 else q[::-1]))
       B.quad(23,[Q(-6.2,-.35,11.5),Q(.2,-.35,14.2),Q(.2,-3.5,14.1),Q(-6.2,-3.5,11.6)],ground_uv([Q(-6.2,-.35,11.5),Q(.2,-.35,14.2),Q(.2,-3.5,14.1),Q(-6.2,-3.5,11.6)],14))
       B.quad(23,[Q(.2,-.35,14.2),Q(6.4,-.35,11.8),Q(6.4,-3.5,11.7),Q(.2,-3.5,14.1)],ground_uv([Q(.2,-.35,14.2),Q(6.4,-.35,11.8),Q(6.4,-3.5,11.7),Q(.2,-3.5,14.1)],14))
+      for k in range(1,7):
+        a=np.asarray(black[k]);b=np.asarray(black[(k+1)%7]);d=(np.asarray(ctr)-(a+b)/2);d/=max(.01,np.linalg.norm(d));ink(tuple(a),tuple(b),tuple(d*.17))
       gate_info.append(dict(wall=i,center=list(m),span=float(L)))
     rng=random.Random(80881);props=[]
     def ringpts(x,y,z,rx,ry,n,phase,rough):
@@ -183,6 +190,7 @@ def style_room(before,cfg):
         c=ringpts(x-.3,y+.1,z+h*.82,rx*.72,ry*.76,n,p,.18)
         e=ringpts(x-.1,y-.2,z+h,rx*.45,ry*.52,n,p,.13)
         for lo,hi in [(a,b),(b,c),(c,e)]:shell(lo,hi)
+        for k in range(n):ink(e[k],e[(k+1)%n],(0,0,.12))
         topdisk(e,(x-.1,y-.2,z+h+.13))
         props.append(('rock',x,y,z,h));return True
     for x,y,rx,ry,h in [(-34,-23,5.2,4.0,7.8),(-25,-29,4.5,3.7,6.5),(-35,2,3.5,3.0,5.8),(-24,28,3.6,3.0,6.1),(40,19,3.4,2.8,6.8),(32,-27,4.7,3.7,5.5),(36,4,3.2,3.1,5.9),(-6,-31,3.3,2.8,4.7),(-3,23,2.8,2.5,4.0)]:
