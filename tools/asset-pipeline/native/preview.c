@@ -990,7 +990,7 @@ static void sf_jag_wait_intro(void){
  unsigned short rot=kz_tame_u16(map_room_data[map_current_room]+8);
  float sn=sine_table[rot>>4],cs=cosine_table[rot>>4];
  float x=*(float*)sf_jag,y=*(float*)(sf_jag+4);
- if(hypotf(x+sn*4.f,y-cs*4.f)>3.5f||sf_jhero[82]!=60||(sf_jother&&sf_jother[82]!=60)||sf_jag_count()!=1)sf_fail("rotated native intro landing or premature damage","JUNGBOS0");
+ if(hypotf(x+sn*4.f,y-cs*4.f)>3.5f||sf_jhero[82]!=60||(sf_jother&&sf_jother[82]!=60)||sf_jag_count()!=1){fprintf(stderr,"rotated landing actual %.3f %.3f expected %.3f %.3f rot %u HP %u %u gate %.3f %.3f\n",x,y,-sn*4.f,cs*4.f,rot,sf_jhero[82],sf_jother?sf_jother[82]:0,*(float*)sf_jgate,*(float*)(sf_jgate+4));sf_fail("rotated native intro landing or premature damage","JUNGBOS0");}
  sf_jag_wait(0,70);if(sf_jag_count()!=1)sf_fail("duplicate boss after intro","JUNGBOS0");
 }
 static void sf_jag_reenter(void) {

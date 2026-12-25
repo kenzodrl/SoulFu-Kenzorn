@@ -24,7 +24,7 @@ int Event()
 
 int Refresh()
   int self,hero,i,boss
-  float dx,dy,angle,x,y
+  float dx,dy,x,y
   self = FindSelf()
   if(self.eqcol01 || !JAGARENA.InArena() || JAGARENA.Defeated())
     self.timer = 0
@@ -44,14 +44,15 @@ int Refresh()
           SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_TEAM,TEAM_MONSTER)
           SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_SUBTYPE,0)
           SystemSet(SYS_GLOBALSPAWN,0,GLOBAL_SPAWN_OWNER,65535)
-          angle = JAGARENA.Rotation()
-          x = -sin(angle)*12.0
-          y = sin(angle+90.0)*12.0
+          // Real SRF rotation has already placed this gate at the south
+          // approach (distance13). Derive the opposite start in world XY.
+          x = -self.x*12.0/13.0
+          y = -self.y*12.0/13.0
           boss = Spawn(CHARACTER,x,y,RoomHeightXY(x,y),"FILE:CSOVJAG.RUN")
           if(boss)
             PBACKSTB.Effect("FILE:=TRAP.RGB",DAMAGE_EDGE,self.x,self.y,self.z+2.8)
             boss.eqcol01 = 5
-            boss.spin = 49152+angle*65536.0/360.0
+            boss.spin = self.spin+32768
             boss.intimer = 150
             boss.action = ACTION_EXTRA
             boss.daction = ACTION_STAND

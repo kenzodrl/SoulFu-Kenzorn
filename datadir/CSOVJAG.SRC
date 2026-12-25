@@ -140,7 +140,7 @@ int Warning(int self,float x,float y)
 
 int Refresh()
   int self,state,target,i
-  float dx,dy,dot,d,angle
+  float dx,dy,dot,d
   self = FindSelf()
   state = self.eqcol01
   self.timer = 1
@@ -159,9 +159,7 @@ int Refresh()
     self.action = ACTION_BLOCK_BEGIN
     self.daction = ACTION_BLOCK
     self.timer = 24
-    angle = JAGARENA.Rotation()
-    self.gotox = -sin(angle)*4.0
-    self.gotoy = sin(angle+90.0)*4.0
+    JAGARENA.IntroLanding(self)
     return TRUE
   if(state == JAG_INTRO_CROUCH)
     self.eqcol01 = JAG_INTRO_LEAP

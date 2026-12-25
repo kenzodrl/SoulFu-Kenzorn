@@ -18,10 +18,20 @@ int Defeated()
     return TRUE
   return FALSE
 
-float Rotation()
-  int room
-  room = SystemGet(SYS_MAPROOM,0,MAP_ROOM_CURRENT)
-  return SystemGet(SYS_MAPROOM,room,MAP_ROOM_ROTATION)*360.0/65536.0
+int IntroLanding(int self)
+  int i,gate
+  i = 0
+  while(i < MAX_CHARACTER)
+    gate = FindByIndex(i)
+    if(gate)
+      if(SystemGet(SYS_CHARACTERSCRIPTFILE,0,i) == "FILE:CJAGGAT.RUN")
+        self.gotox = -gate.x*4.0/13.0
+        self.gotoy = -gate.y*4.0/13.0
+        return TRUE
+    i++
+  self.gotox = self.x/3.0
+  self.gotoy = self.y/3.0
+  return FALSE
 
 int Locked(int self)
   if(!self)
