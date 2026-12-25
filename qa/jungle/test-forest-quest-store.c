@@ -100,6 +100,7 @@ static void forest(void){
     static KzGame2 v2,corrupt;
     remove(slot);remove("slot.dat.bak");remove("slot.dat.v2");
     game=original;
+    memcpy(game.map[0].name,"JUNGBOS0",8);game.map[0].properties[29]|=8; // exact historical Jaguar gate mask
     game.actor[0].item_high[0]=1;game.actor[0].item_high[24]=15;
     game.particle[3].active=1;memcpy(game.particle[3].script,"PDROP",5);game.particle[3].data[85]=9;
     kz_seal(&game);
@@ -114,9 +115,10 @@ static void forest(void){
     kz_fail_replace=1;assert(!kz_store(slot,&game,NULL)&&same(slot,&v2,sizeof v2));kz_fail_replace=0;
     assert(kz_store(slot,&game,NULL)&&kz_version(slot)==3&&same("slot.dat.v2",&v2,sizeof v2));
     assert(kz_read("slot.dat.bak",&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
-    const char *names[]={"JUNGLE01","JUNGLE03","JUNGLE10","JUNGBOS1"};
-    game.count=4;game.room=2;
-    for(int i=0;i<4;i++){memcpy(game.map[i].name,names[i],8);memset(game.map[i].properties+10,255,10);}
+    const char *names[]={"JUNGLE01","JUNGLE03","JUNGLE10","JUNGBOS1","JUNGBOS0"};
+    game.count=5;game.room=2;
+    for(int i=0;i<5;i++){memcpy(game.map[i].name,names[i],8);memset(game.map[i].properties+10,255,10);}
+    game.map[4].properties[29]|=8;
     game.forest.stage[0]=1;game.forest.stage[1]=2;game.forest.stage[2]=3;game.forest.awakened=0;
     kz_seal(&game);assert(kz_store(slot,&game,NULL)&&kz_load(slot,&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
     bad=game;bad.forest.stage[0]=4;kz_seal(&bad);assert(!kz_valid(&bad));
@@ -130,7 +132,7 @@ static void forest(void){
     bad=game;bad.forest.stage[1]=2;kz_seal(&bad);assert(!kz_valid(&bad));
     assert(same("slot.dat.v2",&v2,sizeof v2));
     remove(slot);remove("slot.dat.bak");remove("slot.dat.v2");
-    puts("PASS KZS2 exact migration/CRC/legacy recovery copy, all explicit quest stages, invalid states and awakening and terminal defeat persistence.");
+    puts("PASS KZS2 exact migration/CRC/legacy recovery copy, all explicit quest stages, invalid states and awakening and terminal defeat persistence, independent Jaguar record11 old mask.");
 }
 
 int main(void) {

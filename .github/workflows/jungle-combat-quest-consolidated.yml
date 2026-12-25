@@ -1,0 +1,65 @@
+name: Consolidated forest native common combat, both boss encounters and persistent quest
+on:
+  push:
+    branches: ['preview/jungle-combat-quest-consolidated']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Legacy KZS1 and KZS2 migration, exact KZS3, both quest and Jaguar native record
+        run: |
+          set -euo pipefail
+          mkdir -p integrated-results
+          cc -std=c11 -O2 -I source qa/jungle/test-forest-quest-store.c -o /tmp/integrated-forest-store
+          tmp=$(mktemp -d)
+          (cd "$tmp" && /tmp/integrated-forest-store) | tee integrated-results/kzs3-store-regression.txt
+      - name: Immutable exact room, gates, and production assets
+        run: |
+          set -euo pipefail
+          git diff --exit-code ff6dda0b76e65d31c6524e9b784e049a83b3bcd9 HEAD -- 'datadir/*.SRF' 'datadir/MAPGEN.SRC' 'datadir/JNGOCC*.DAT' 'qa/town/jungle-region-manifest.json'
+          node qa/jungle/jade-core-asset.mjs /tmp/JCORE.DDD
+          cmp /tmp/JCORE.DDD datadir/JCORE.DDD
+          for p in CJROOTAI.SRC CJROOTBS.SRC PJROOTFX.SRC JROOTBOS.DDD; do
+            git show 9bc0a851c6f9a25b08546ae4aa429ba92bc31db2:datadir/$p | cmp - datadir/$p
+          done
+          echo "Exact Jaguar/base 18 SRFs, MAPGEN, occlusion metadata, approved four boss files and reproducible core mesh" > integrated-results/static-proof.txt
+      - name: Native renderer dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Build actual native C engine and SSC scripts, isolated renderer only
+        run: |
+          cp qa/jungle/jaguar-encounter-fixture.SRC datadir/JAGQAT.SRC
+          git add -f datadir/JAGQAT.SRC
+          python tools/asset-pipeline/native/build.py ../integrated-forest-build --renderer-only
+      - name: Both actual boss defeat states together, native core quest and clean dormant views 1-2-4
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-consolidated-forest-quest.py ../integrated-forest-build/source-tree integrated-results/quest
+      - name: Both boss arenas and approved Guardian 24 native combat cases
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jaguar-native-encounter.py ../integrated-forest-build/source-tree integrated-results/jaguar
+          PYTHONPATH=tools/asset-pipeline python qa/jungle/root-boss-combat-preview.py ../integrated-forest-build/source-tree integrated-results/guardian
+      - name: All 13 actual normal rooms, all 96 markers across native seeds, mixed packs
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-consolidated-forest-population.py ../integrated-forest-build/source-tree integrated-results/population
+      - name: Verify exact 18 room tree occlusion geometry ownership and portals
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../integrated-forest-build/source-tree/datafile.sdf | tee integrated-results/occlusion.txt
+      - name: Collect production-only native proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrated-native-forest-combat-quest
+          path: |
+            integrated-results/**/*.png
+            integrated-results/**/*.gif
+            integrated-results/**/*.txt
+            integrated-results/**/*.json
+            integrated-results/**/*.csv
+          retention-days: 30
