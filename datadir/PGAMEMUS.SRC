@@ -55,7 +55,13 @@ int Music(int cur_room, int next_room)
     if(MAPGEN.GetRoomFlags(next_room) & MAP_ROOM_FLAG_TOWN)
       PlayMusic("FILE:TOWN.MUS", FileReadByte("FILE:TOWN.MUS", 26), MUSIC_PLAY)
     else
-      MusicBegin(LegacyLevel(next_room))
+      if(SystemGet(SYS_MAPROOM,next_room,MAP_ROOM_AREA) == AREA_CAVES)
+        PlayMusic("FILE:MINES.MUS", FileReadByte("FILE:MINES.MUS", 26), MUSIC_PLAY)
+      else
+        if(SystemGet(SYS_MAPROOM,next_room,MAP_ROOM_AREA) == AREA_SEWERS)
+          PlayMusic("FILE:FOREST.MUS", FileReadByte("FILE:FOREST.MUS", 26), MUSIC_PLAY)
+        else
+          MusicBegin(LegacyLevel(next_room))
     return TRUE
   cur_level  = LegacyLevel(cur_room)
   next_level = LegacyLevel(next_room)

@@ -8,8 +8,10 @@ static void sf_music_expect(int id,const char *label,FILE *f){
  fprintf(f,"PASS %s track=%s cursor=%u\n",label,kz_pcm_music_names[id-1],kz_pcm_music_current.pos);fflush(f);
 }
 static void sf_music_legacy_expect(const char *name,const char *label,FILE *f){
- if(kz_pcm_music_current.id||strcmp(kz_qa_legacy_music,name))
+ if(kz_pcm_music_current.id||strcmp(kz_qa_legacy_music,name)){
+   fprintf(f,"FAIL %s expected=%s actual=%s PCM id=%d\n",label,name,kz_qa_legacy_music,kz_pcm_music_current.id);fflush(f);
    sf_fail("wrong original MUS request or Forest stream left active",label);
+ }
  fprintf(f,"PASS %s legacy=%s (no playback)\n",label,kz_qa_legacy_music);fflush(f);
 }
 static void sf_music_select_room(int cur,int next){
