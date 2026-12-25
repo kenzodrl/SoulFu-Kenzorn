@@ -138,7 +138,7 @@ def main():
     # Its vertical ground joint and offset provide native hop cadence.
     sw=run(slime,"walk");jump=np.array([f.joints[2,2]*slime.unit for f in sw])
     impulse=np.array([max(0,int(f.offset[1])) for f in sw],float)
-    assert len(sw)==72 and max(jump)>1 and len(run(tranch,"bash_right"))==28
+    assert len(sw)==72 and max(jump)>1 and len(run(tranch,"bash_left"))==28
     # Compress only the anticipation pause, not the attack/flight silhouette.
     idle=track([(0,zero),(9,pose(z=.04,p=2)),(18,zero),(27,pose(z=-.025,p=-1)),(36,zero)],37)
     hop=track([(0,zero),(5,pose(z=-.17,y=-.08,p=-6,fx=.04,hx=.08)),(10,pose(z=-.25,y=-.10,p=-8,fx=.06,hx=.12)),

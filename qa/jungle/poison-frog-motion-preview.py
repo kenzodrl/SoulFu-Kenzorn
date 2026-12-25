@@ -16,7 +16,7 @@ def sample(seq,n=7):return [seq[round(i*(len(seq)-1)/(n-1))]for i in range(n)]
 font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",17)
 small=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",14)
 groups=[("idle",["stand"]),("hop",["walk"]),("pounce",["bash_right"]),("venom-release",["magic"]),("hurt",["stun_begin","stun","stun_end"]),("defeat",["ko_begin","ko"])]
-refs=[("Slime","CSLIME","SLIME",["walk"]),("Tranch","CTRANCH","TRANCH",["bash_right"]),("Grub Bug","CGRUBBUG","GRUBBUG",["stun_begin","stun","stun_end"])]
+refs=[("Slime","CSLIME","SLIME",["walk"]),("Tranch","CTRANCH","TRANCH",["bash_left"]),("Grub Bug","CGRUBBUG","GRUBBUG",["stun_begin","stun","stun_end"])]
 scenes={"frog":new_scene,"old":old_scene};models={"frog":frog,"old":old}
 for label,actor,base,acts in refs:
     models[label]=ddd.decode(source.read(base+".DDD"),base)
