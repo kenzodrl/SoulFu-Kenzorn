@@ -22,7 +22,7 @@ try:
 finally:
  if (out/'native-forest-route.txt').exists():print((out/'native-forest-route.txt').read_text(),flush=True)
 assert 'PASS actual generated campaign Sewers' in (out/'native-forest-route.txt').read_text()
-for n in ('city-arrival','jaguar-victory','guardian-awake','shrine','caves'):
+for n in ('city-arrival','jaguar-active','jaguar-victory','guardian-awake','shrine','caves'):
  p=out/f'native-forest-{n}'
  native.picture(p).convert('RGB').save(out/f'native-forest-{n}.png')
 path=out/'legacy-save-compatibility.txt'

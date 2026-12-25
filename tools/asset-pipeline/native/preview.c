@@ -1794,7 +1794,7 @@ static void sf_campaign_spawn_players(int players){
  sf_jhero=sf_core_hero(0);sf_jother=players>1?sf_core_hero(1):NULL;
 }
 static void sf_campaign_capture(const char *stem,int kind){
- float camera[5][6]={{-6,-40,12,-6,-53,3.8f},{0,-77,66,0,0,2},{18,-29,20,0,-1,5},{0,-46,42,0,0,3},{0,-45,35,0,0,2}};
+ float camera[6][6]={{-6,-40,12,-6,-53,3.8f},{0,-77,66,0,0,2},{18,-29,20,0,-1,5},{0,-46,42,0,0,3},{0,-45,35,0,0,2},{12,-24,14,0,3,2.7f}};
  memcpy(sf_eye,camera[kind],3*sizeof(float));memcpy(sf_eye_target,camera[kind]+3,3*sizeof(float));
  if(kind==0){
    int prev=sf_campaign_id("SEWERST0"),slot=sf_campaign_slot(map_current_room,prev);
@@ -1844,6 +1844,7 @@ static void sf_campaign_actual_route(unsigned int seed,const char *prefix){
  if(sf_jag_mask()||sf_jag_gate_count()!=1||sf_jag_reward_count(0)!=3)sf_fail("fresh Jaguar encounter missing or reward early","campaign");
  sf_jhero=sf_core_hero(0);sf_jother=sf_core_hero(1);
  sf_jag_trigger_real();sf_jag_wait_intro();
+ snprintf(path,sizeof path,"%s-jaguar-active",prefix);sf_campaign_capture(path,5);
  sf_campaign_step(forward,FALSE,f);
  int ji=sf_hazard_index(sf_jag);global_attacker=local_player_character[0];global_attack_spin=0;
  damage_character(ji,DAMAGE_EDGE,255,0,TEAM_GOOD);
@@ -1886,8 +1887,10 @@ static void sf_campaign_legacy(const char *path){
  FILE *f=fopen(path,"w");if(!f)sf_fail("legacy save proof",path);
  sf_campaign_party(1);sf_campaign_setup(2017,"KZOLDMAP");
  unsigned short count=num_map_room;for(int i=0;i<count;i++)if(map_room_data[i][31]==11)sf_fail("old source acquired forest","legacy");
- static unsigned char graph[255][40];memcpy(graph,map_room_data,count*40);
+ static unsigned char graph[255][40];
  sf_core_clear();intptr_t args[1]={0};sf_core_call("MAPGEN","SETCURRENTROOM",NULL,1,args);sf_campaign_spawn_players(1);
+ // Snapshot the graph actually saved, including the native first-visit flag.
+ memcpy(graph,map_room_data,count*40);
  if(!kz_save_game(10))sf_fail("native legacy graph staging save failed","legacy");
  static KzGame2 old2;memcpy(&old2,&kz_staged,offsetof(KzGame2,checksum));memcpy(old2.magic,"KZS2",4);
  unsigned int crc=kz_crc(&old2,offsetof(KzGame2,checksum));memcpy(old2.checksum,&crc,4);
@@ -1900,7 +1903,8 @@ static void sf_campaign_legacy(const char *path){
  v=fopen(kz_path(12),"wb");if(!v||fwrite(&old2,sizeof old2,1,v)!=1)sf_fail("cannot stage old KZS2","legacy");fclose(v);
  for(int slot=11;slot<=12;slot++){
    if(kz_version(kz_path(slot))!=slot-10||!kz_load_game(slot)||num_map_room!=count||map_current_room!=0)sf_fail("native old version failed load","legacy");
-   for(int i=0;i<count;i++)if(memcmp(graph[i]+4,map_room_data[i]+4,36)||model_slot_get_ptr(graph[i])!=model_slot_get_ptr(map_room_data[i]))sf_fail("old saved graph regenerated or modified","legacy");
+   for(int i=0;i<count;i++)if(memcmp(graph[i]+4,map_room_data[i]+4,36)||model_slot_get_ptr(graph[i])!=model_slot_get_ptr(map_room_data[i])){
+      fprintf(f,"legacy mismatch slot %d room %d: ",slot,i);for(int k=4;k<40;k++)if(graph[i][k]!=map_room_data[i][k])fprintf(f,"byte%d old=%u new=%u ",k,graph[i][k],map_room_data[i][k]);fprintf(f,"\n");fflush(f);sf_fail("old saved graph regenerated or modified","legacy");}
    if(kz_forest_quest.stage[0]||kz_forest_quest.stage[1]||kz_forest_quest.stage[2]||kz_forest_quest.awakened)sf_fail("old save got new quest state","legacy");
    fprintf(f,"PASS native KZS%d legacy original MAPGEN world %u rooms, exact saved graph/levels/areas, no new Forest\n",slot-10,count);fflush(f);
  }
