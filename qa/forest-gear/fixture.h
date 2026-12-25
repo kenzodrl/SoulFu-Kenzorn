@@ -1,6 +1,6 @@
 // Standalone visual fixture; never linked by the production game.
 static void sf_fgear(int choice, const char *path){
- if(choice<0||choice>13)sf_fail("forest gear choice",path);
+ if(choice<0||choice>13||(choice>=10&&choice<=12))sf_fail("forest gear choice",path);
  int ids[]={0,0,136,152,216,208,32,56,200,48,0,0,0,152};
  char *weps[]={"","","FHDAGR","FHSWORD","FHAXE","FHMACE","FHSPEAR","FHBOW","FHHATCH","FHSHLD","FHTHORN","FHBRIAR","FHSEED",""};
  for(unsigned j=0;j<MAX_CHARACTER;j++)if(main_character_on[j])obj_destroy(main_character_data[j]);
