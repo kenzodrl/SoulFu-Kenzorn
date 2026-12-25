@@ -77,7 +77,10 @@ static void dunes_update(void){
  if(!file)return;
  int b=file==dz_file("DESBOSS1",SDF_FILE_IS_SRF);
  if(!b&&file!=dz_file("DESBOSS0",SDF_FILE_IS_SRF))return;
- if(room[39]&128)return;
+ if(room[39]&128){
+  if(b&&dune.kind==1&&dune.state==10&&kz_jungle_actor(dune.id,"CDTOMB"))dz_pose(main_character_data[dune.id],10,12);
+  return;
+ }
  char *script=b?"CDTOMB":"CDWEAVE";
  int n=0,near=-1,id=-1;float range=1e6;
  for(int i=0;i<MAX_CHARACTER;i++)if(kz_jungle_actor(i,script)){id=i;break;}
@@ -86,7 +89,7 @@ static void dunes_update(void){
  if(id<0){
   if(!dz_file(script,SDF_FILE_IS_RUN))return;
   id=dz_spawn(script,0,0,TEAM_MONSTER);if(id<0)return;
-  memset(&dune,0,sizeof dune);dune.kind=b;dune.id=id;dune.angle=-1.570796f;
+  memset(&dune,0,sizeof dune);main_character_data[id][249]=63;dune.kind=b;dune.id=id;dune.angle=-1.570796f;
   dune.hp=main_character_data[id][80]=main_character_data[id][82]=52+14*(n-1)+8*b;
   dz_begin(3,0,0);
  }
@@ -104,7 +107,7 @@ static void dunes_update(void){
  else if(c[82]&&c[82]<dune.hp&&!dune.hurt){
   dune.hurt=110;dz_begin(dune.hp-c[82]>=7?9:8,0,0);
  }
- dune.hp=c[82];
+ dune.hp=c[82]; if(dune.state!=7&&dune.state!=10)c[79]=255;
  int s=dune.state,t=dune.age++,duration=s==1?52:s==2?80:s==3?78:s==8?26:s==9?70:s==10?96:132;
  int frame=t*12/(duration-1);if(frame>12)frame=12;
  dz_pose(c,s,frame);
@@ -121,7 +124,7 @@ static void dunes_update(void){
  dz_face(c,dune.angle);
  if(s==10){
   if(!b)c[79]=255-255*t/96;
-  if(t>=95){room[39]|=128;dz_clear();if(!b)obj_destroy(c);else dz_pose(c,10,12);}
+  if(t>=95){room[39]|=128;c[249]=255;dz_clear();if(!b)obj_destroy(c);else dz_pose(c,10,12);}
   return;
  }
  if(!b){
@@ -140,11 +143,11 @@ static void dunes_update(void){
      if(q>=0)dz_pose(main_character_data[q],s,frame);
     }
    }
-   if(t>=66&&t<78)dz_hit(x,y,3,4,3);
+   if(t>=66&&t<78)dz_hit(x,y,3.2f,4,3);
   }
   if(s==6&&t<105){
    float u=dune.tx,v=dune.ty;
-   for(int j=0;j<(t<66?1:4);j++)dz_fx(j,"DDUST",u,v,dz_floor(u,v)+j*.68f,j+t*.13f,200);
+   for(int j=0;j<(t<66?1:4);j++)dz_fx(j,j?"DSWIRL":"DDUST",u,v,dz_floor(u,v)+(j-1)*.94f+(j?0:.94f),j*2+t*.13f,200);
    if(t>=66)dz_hit(u,v,2.85f,5,3);
   }
   if(s==7){
@@ -159,7 +162,43 @@ static void dunes_update(void){
   }
   if(t>=105)dz_clear();
  }
- // TOMB
+ if(b){
+  int open=(s==6||s==7)&&t>=35&&t<=107;
+  for(int j=0;j<6;j++)c[97+j]=(open||s==9)?0:1;
+  if(s==4){
+   if(t<66)dz_fx(0,"DDUST",x,y,p[2],t*.08f,156);
+   if(t>=66&&t<106){
+    float speed=.39f*fminf(1,(106-t)/17.f);
+    if(dz_path(x,y,x+dx*speed*2,y+dy*speed*2,2.15f)){p[6]=dx*speed;p[7]=dy*speed;}
+    dz_hit(x+dx*1.9f,y+dy*1.9f,2.24f,6,3);
+    dz_clear();
+   }
+  }
+  if(s==5){
+   if(t<83)dz_fx(0,"DDUST",x,y,p[2],.04f*t,t<66?124:255);
+   else dz_clear();
+   if(t>=66&&t<77)dz_hit(x,y,3.25f,6,.94f);
+  }
+  if(s==6&&frame>=6&&frame<=7){
+   // Hand joints in the plate's local frame, using the same extension as the mesh.
+   float reach=frame==6?1:.999f;
+   for(int j=-1;j<=1;j+=2)dz_hit(x+dx*3.41f*reach+dy*j*1.21f,y+dy*3.41f*reach-dx*j*1.21f,1.06f,5,3.4f);
+  }
+  if(s==7){
+   for(int j=-1;j<=1;j++){
+    float a=dune.angle+.267f*j,r=2+fmaxf(0,t-66)*.22f;
+    float u=x+cosf(a)*r,v=y+sinf(a)*r;
+    if(t>=38&&t<=119&&dz_path(x,y,u,v,.32f)){
+     dz_fx(j+1,"DRELIC",u,v,dz_floor(u,v)+1.5f,a,t<66?150:255);
+     if(t>=66)dz_hit(u,v,.96f,4,2);
+    }else if(t>66&&dune.effects[j+1]){
+     int q=dune.effects[j+1]-1;
+     if(kz_jungle_actor(q,"CDSHADE"))obj_destroy(main_character_data[q]);dune.effects[j+1]=0;
+    }
+   }
+  }
+ }
+
  if(t+1>=duration){
   if(s==1||s==2){
    int pick=range>8?(b?4:6):range<4?(b?6:4):5;

@@ -16,17 +16,21 @@ static void dunes_review(int b,int n,const char *stem){
  for(int s=0;s<=11;s++){
   if(s==0&&n!=1)continue;
   if(s==1){
-    unsigned char *w=sf_hazard_actor("CWUFF",TEAM_MONSTER,0,-5,0);sf_guardian_facing(w,49152);
-    sf_hazard_pose(h,5,0);sf_guardian_facing(h,49152);
-    sf_hazard_pose(c,0,0);dz_pose(c,1,3);dz_face(c,-1.57);
+    unsigned char *w=sf_hazard_actor("CWUFF",TEAM_MONSTER,0,-5,0);sf_tick(3);sf_hazard_pose(w,-5,3);sf_guardian_facing(w,41000);w[79]=255;
+    unsigned char*r=sf_hazard_actor("CCRATE",TEAM_NEUTRAL,0,10,3);
+    memset(r+256,0,15*24);model_slot_set_ptr(r+256,sf_find("JROOTBOS",SDF_FILE_IS_RDY));
+    for(int q=0;q<4;q++)model_slot_set_ptr(r+260+4*q,sf_find("JROOTCOL",SDF_FILE_IS_RGB));
+    *(unsigned int*)(r+276)=0xffffff;sf_hazard_pose(r,10,3);dz_pose(r,1,0);dz_face(r,-1.57);r[79]=255;
+    sf_hazard_pose(h,5,3);sf_guardian_facing(h,49152);
+    sf_hazard_pose(c,0,3);dz_pose(c,1,3);dz_face(c,-1.57);
     character_bone_frame_all();character_refresh_items_all();
-    sf_eye[0]=0;sf_eye[1]=-19;sf_eye[2]=p[2]+6;sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=p[2]+3;
-    snprintf(path,sizeof path,"%s-scale",stem);sf_view(path);obj_destroy(w);continue;
+    sf_eye[0]=3;sf_eye[1]=-26;sf_eye[2]=p[2]+9;sf_eye_target[0]=3;sf_eye_target[1]=3;sf_eye_target[2]=p[2]+4;
+    snprintf(path,sizeof path,"%s-scale",stem);sf_view(path);obj_destroy(w);obj_destroy(r);continue;
   }
   int stage=s==0?3:s==3?2:s;
   if(s==10)stage=1;
   if(s==11)stage=10;
-  float dist=s==2?12:s==6?4:3.9;
+  float dist=s==2?12:s==6?4:s==5?2.9:3.9;
   sf_hazard_pose(c,0,0);dune.angle=s==3?1.55:-1.57;c[79]=255;
   for(int k=0;k<n;k++){unsigned char*u=main_character_data[local_player_character[k]];sf_hazard_pose(u,k*1.7,-dist);u[82]=200;u[78]=TEAM_GOOD;kz_tame_put16(u+166,0);}
   dz_begin(stage,-.0,-dist);

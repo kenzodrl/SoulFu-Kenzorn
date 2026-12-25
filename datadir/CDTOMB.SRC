@@ -1,0 +1,43 @@
+int ModelSetup()
+  int self
+  self=FindSelf()
+  ModelAssign(self+MODEL_BASE_FILE,"FILE:DTOMB.RDY")
+  ModelAssign(self+MODEL_BASE_TEX0,"FILE:DTOMB.RGB")
+  ModelAssign(self+MODEL_BASE_COLOR,WHITE)
+  return TRUE
+
+int GetName()
+  StringClear(NAME_STRING)
+  StringAppend(NAME_STRING,"Living Sarcophagus",256)
+  STANDARD.NameAppendHits()
+
+int Spawn()
+  int self
+  self=FindSelf()
+  self.flags=CHAR_GRAVITY_ON|CHAR_NO_BACKSTAB|CHAR_FINISH_ACTION
+  self.sflags=SCRIPT_NO_POISON|SCRIPT_NO_PETRIFY|SCRIPT_NO_KNOCK_OUT
+  self.oflags=OTHER_FLAG_NO_MORPH|OTHER_FLAG_NO_HEARTS
+  self.height=5
+  self.boxsize=2.1
+  self.team=TEAM_MONSTER
+  self.hits=52
+  self.hitsmax=52
+  self.vspin=0
+  self.action=ACTION_STAND
+  self.daction=ACTION_STAND
+  self.gotox=self.x
+  self.gotoy=self.y
+  ModelSetup()
+  self.frame=1
+  return TRUE
+
+int Event()
+  int self
+  self=FindSelf()
+  if(self.event==EVENT_DAMAGED)
+    self.intimer=12
+    if(!self.hits)
+      self.flags=CHAR_NO_COLLISION|CHAR_NO_BACKSTAB|CHAR_FINISH_ACTION
+      self.team=TEAM_NEUTRAL
+      self.intimer=65535
+  return TRUE
