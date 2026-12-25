@@ -544,7 +544,6 @@ static void sf_jag_clear(void){
 static void sf_jag_place(unsigned char *a,float x,float y){
     sf_hazard_pose(a,x,y);
     memcpy(a+12,a,8);
-    kz_tame_put16(a+86,65535);
     kz_tame_put16(a+170,0);
 }
 static void sf_jag_face(unsigned char *a){
@@ -579,6 +578,7 @@ static void sf_jag_setup(int mode){
     sf_jag=sf_hazard_actor("CSOVJAG",TEAM_MONSTER,0,0,0);
     fprintf(stderr,"jag actor created\n");fflush(stderr);
     sf_jag_place(sf_jag,0,0);sf_jag_face(sf_jag);
+    if(sf_jag[87]!=17)sf_fail("fixture must preserve production Jaguar dexterity","bite");
     fprintf(stderr,"jag placed\n");fflush(stderr);
     sf_jhero=sf_jag_hero((mode==1||mode==4)?4.0f:8.0f,0,TEAM_GOOD);
     sf_jother=NULL;sf_jally=NULL;
@@ -606,7 +606,7 @@ static void sf_jag_test(const char *path){
     sf_tick(10);
     if(sf_jhero[82]!=60||sf_jag[240]!=1)sf_fail("bite damaged during readable windup","bite");
     sf_jag_wait(4,10);
-    unsigned contact=kz_tame_u16(sf_jag+178);fprintf(out,"bite contact native frame %u\n",contact);fflush(out);
+    unsigned contact=kz_tame_u16(sf_jag+178);fprintf(out,"bite contact native frame %u, actual DEX %u\n",contact,sf_jag[87]);fflush(out);
     if(contact<314||contact>317)sf_fail("bite damage not synchronized with jaw closing","bite");
     int hp=sf_jhero[82];fprintf(out,"bite HP %d\n",hp);fflush(out);
     if(hp>=60||hp<53)sf_fail("bite missing or excessive damage","bite");

@@ -29,17 +29,17 @@ lo=np.min([x[0]for x in bb],axis=0);hi=np.max([x[1]for x in bb],axis=0)
 pts=[f'point {x:.5f} {y:.5f} {z:.5f}'for x,y,z in itertools.product((lo[0],hi[0]),(lo[1],hi[1]),(lo[2],hi[2]))]
 for name,yaw in [('threequarter',35),('side',90)]:
  orders=[]
- for f in frames:orders+=setup(f)+['measure']+pts+[f'aim {yaw} 12 1',f'shot {out}/{name}-{f}']
- native.run(root/'sfpreview',src.path,orders,(340,340))
+ for f in frames:orders+=setup(f)+['measure']+pts+[f'aim {yaw} 12 1.20',f'shot {out}/{name}-{f}']
+ native.run(root/'sfpreview',src.path,orders,(420,420))
  original={}
  for f in frames:original[f]=native.picture(out/f'{name}-{f}')
  pictures=[]
  for k,t in enumerate(times):
-  board=Image.new('RGB',(680,382),(60,66,72));d=ImageDraw.Draw(board)
+  board=Image.new('RGB',(840,462),(60,66,72));d=ImageDraw.Draw(board)
   for j,key in enumerate(('before','after')):
-   im=original[seq[key][k]];board.paste(im,(j*340,24),im)
-  d.text((8,6),'Previous 7-tick bite',fill='white');d.text((348,6),'New 28-tick bite',fill='white')
-  d.text((8,366),f'Native tick {t:02d} | new contact 14',fill='white')
+   im=original[seq[key][k]];board.paste(im,(j*420,24),im)
+  d.text((8,6),'Previous 7-tick bite',fill='white');d.text((428,6),'New 28-tick bite',fill='white')
+  d.text((8,446),f'Native tick {t:02d} | new contact 14',fill='white')
   pictures.append(board)
  pictures[0].save(out/f'bite-before-after-{name}.gif',save_all=True,append_images=pictures[1:],duration=33,loop=0)
  for t in (0,4,10,14,18,26):
