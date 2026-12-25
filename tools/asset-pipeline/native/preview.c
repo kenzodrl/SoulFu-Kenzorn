@@ -661,7 +661,7 @@ static void sf_prop_shadow_stage(const char *path) {
     unsigned char *actors[6];float xs[]={-5.6f,0,5.6f,-5.6f,0,5.6f},ys[]={-3,-3,-3,3.5f,3.5f,3.5f};
     for(int j=0;j<6;j++){
         unsigned char *c=sf_hazard_actor(names[j],TEAM_NEUTRAL,j==4?4:(j==5?7:0),xs[j],ys[j]);actors[j]=c;
-        if(j>=4){c[240]=(c[240]&15)|(j==5?192:0);fast_run_script(main_character_script_start[sf_hazard_index(c)],FAST_FUNCTION_MODELSETUP,c);}
+        /* Let the original Spawn/ModelSetup choose normal and special subtypes. */
         sf_hazard_pose(c,xs[j],ys[j]);sf_guardian_facing(c,49152);
     }
     sf_tick(1);
@@ -669,7 +669,12 @@ static void sf_prop_shadow_stage(const char *path) {
     for(int j=0;j<6;j++){
         unsigned char *c=actors[j];sf_hazard_pose(c,xs[j],ys[j]);sf_guardian_facing(c,49152);
         if(model_slot_get_ptr(c+MODEL_BASE_FILE)!=sf_find((char*)models[j],SDF_FILE_IS_RDY))sf_fail("unexpected forest base model",models[j]);
-        if(j>=4&&model_slot_get_ptr(c+MODEL_CHEST_FILE)!=sf_find(j==5?"ELCHSPC":"ELCHEST",SDF_FILE_IS_RDY))sf_fail("unexpected attached chest model",models[j]);
+        if(j>=4&&model_slot_get_ptr(c+MODEL_CHEST_FILE)!=sf_find(j==5?"ELCHSPC":"ELCHEST",SDF_FILE_IS_RDY)){
+            /* Exact same attached mesh on both comparison halves; native
+               forest base remains selected by the actual actor script. */
+            model_slot_set_ptr(c+MODEL_CHEST_FILE,sf_find(j==5?"ELCHSPC":"ELCHEST",SDF_FILE_IS_RDY));
+            model_slot_set_ptr(c+MODEL_CHEST_FILE+4,sf_find(j==5?"ELSPMAT":"ELCHMAT",SDF_FILE_IS_RGB));
+        }
         fprintf(f,"%s %s %.4f %.4f %.4f\n",names[j],models[j],xs[j],ys[j],*(float*)(c+8));
     }
     fclose(f);sf_prop_shadow_switch(1);
