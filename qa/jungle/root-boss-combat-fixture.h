@@ -43,7 +43,52 @@ static void sf_boss_shot(const char *stem,int t){
     sf_eye_target[0]=2;sf_eye_target[1]=-1;sf_eye_target[2]=4.4;
     sf_view(path);
 }
+static void sf_boss_stagger(int players,const char *stem){
+    sf_boss_stage(players,0);
+    unsigned char *boss=sf_core_find("CJROOTBS",-1);
+    unsigned bi=sf_hazard_index(boss);
+    sf_boss_prepare(boss,players,5.1f);
+    char path[1200];snprintf(path,sizeof path,"%s.csv",stem);FILE *f=fopen(path,"w");if(!f)sf_fail("csv",path);
+    int hp0=boss[82],hp1,hp2,hp3,hit=0;
+    intptr_t args[2]={(intptr_t)boss,1};
+    sf_core_call("CJROOTAI","START",boss,2,args);
+    for(int t=0;t<28;t++)sf_tick(1);
+    if(boss[65]!=ACTION_BASH_LEFT||boss[207]!=1)sf_fail("initial attack not armed","stagger");
+    global_attacker=local_player_character[0];global_attack_spin=32768;
+    damage_character(bi,DAMAGE_BASH,4,0,TEAM_GOOD);hp1=boss[82];
+    if(hp1>=hp0||boss[207]!=0||kz_tame_u16(boss+200)!=220||boss[65]!=ACTION_STUN_BEGIN)
+        sf_fail("first actual damage did not stagger","stagger");
+    fprintf(f,"first stagger hp %d -> %d window=%u\n",hp0,hp1,kz_tame_u16(boss+200));fflush(f);
+    sf_tick(35);
+    sf_boss_prepare(boss,players,5.1f);
+    args[1]=2;sf_core_call("CJROOTAI","START",boss,2,args);
+    sf_tick(19);
+    if(boss[65]!=ACTION_BASH_RIGHT||boss[207]!=2)sf_fail("second attack not armed","stagger");
+    for(int n=0;n<players;n++){
+        global_attacker=local_player_character[n];global_attack_spin=32768;
+        damage_character(bi,DAMAGE_BASH,2,0,TEAM_GOOD);
+    }
+    hp2=boss[82];
+    if(hp2>=hp1||boss[207]!=2||boss[65]!=ACTION_BASH_RIGHT||!kz_tame_u16(boss+200))
+        sf_fail("damage spam killed protected windup or no real damage applied","stagger");
+    sf_tick(24);
+    for(int n=0;n<players;n++)if(sf_core_hero(n)[82]==44)hit++;
+    if(hit!=players)sf_fail("protected strike failed actual contact","stagger");
+    fprintf(f,"protected attack survives %d real attacker callbacks hp %d -> %d; %d heroes took native damage\n",players,hp1,hp2,hit);fflush(f);
+    for(int t=0;t<224;t++)sf_tick(1);
+    if(kz_tame_u16(boss+200))sf_fail("stagger window failed to expire","stagger");
+    sf_boss_prepare(boss,players,5.1f);
+    args[1]=3;sf_core_call("CJROOTAI","START",boss,2,args);
+    sf_tick(23);
+    if(boss[65]!=ACTION_SLASH_RIGHT||boss[207]!=3)sf_fail("third attack not armed","stagger");
+    global_attacker=local_player_character[0];global_attack_spin=32768;
+    damage_character(bi,DAMAGE_BASH,4,0,TEAM_GOOD);hp3=boss[82];
+    if(hp3>=hp2||boss[207]!=0||kz_tame_u16(boss+200)!=220||boss[65]!=ACTION_STUN_BEGIN)
+        sf_fail("stagger did not return after cooldown","stagger");
+    fprintf(f,"RESULT mode=stagger players=%d first=%d->%d protected=%d->%d hits=%d window_expired=1 stagger_restored=%d->%d\n",players,hp0,hp1,hp1,hp2,hit,hp2,hp3);fclose(f);
+}
 static void sf_boss_trial(int players,int kind,const char *mode,const char *stem) {
+    if(!strcmp(mode,"stagger")){sf_boss_stagger(players,stem);return;}
     int full=!strcmp(mode,"death");
     sf_boss_stage(players,full);
     unsigned char *boss=sf_core_find("CJROOTBS",-1);

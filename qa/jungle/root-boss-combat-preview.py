@@ -21,7 +21,7 @@ print("Exact approved mesh/UV/456 poses; only five event bytes and 48 gait offse
 errors=[];results={}
 cases=[(n,k,"capture" if n==1 else "hit")for n in (1,2,4)for k in (1,2,3)]
 cases +=[(1,k,m)for k in (1,2,3)for m in ("dodge","interrupt","neutral")]
-cases +=[(1,3,"jump"),(1,1,"walk"),(1,1,"cycle"),(1,1,"death")]
+cases +=[(1,3,"jump"),(1,1,"walk"),(1,1,"cycle"),(1,1,"death"),(1,1,"stagger"),(4,1,"stagger")]
 for n,k,m in cases:
     stem=out/f"root-{n}-{k}-{m}"
     try:

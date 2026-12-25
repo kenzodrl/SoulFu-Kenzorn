@@ -97,7 +97,9 @@ int Event()
       return TRUE
     // The stone body resists ordinary stun/knock-out. Only a hit before contact
     // interrupts an armed attack; cooldown survives the interruption.
-    if(self.charge>=1 && self.charge<=3)
+    if(self.charge>=1 && self.charge<=3 && !self.setimer)
+      // Short stone composure window: co-op cannot cancel every windup.
+      self.setimer=220
       self.charge=0
       self.action=ACTION_STUN_BEGIN
       self.daction=ACTION_STAND
