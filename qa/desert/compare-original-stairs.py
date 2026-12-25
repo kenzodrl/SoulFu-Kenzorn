@@ -24,6 +24,7 @@ assert all(t in z for t in [-8.078125,-7.078125,-6.078125,-5.078125,-4.078125,-3
 # staircase descends in +Y, desert ascends in +Y).
 views={
  'original':('CELLR001','WALLSET0',1,(1.5,22.8,32768),(17.5,36,12,1.5,14,-4)),
+ 'original-alt':('CELLR001','WALLSET0',1,(1.5,20.9,32768),(17.5,32,12,1.5,14,-4)),
  'desert':('DESERT15','WALLSET0',0,(20,-28,16384),(35,-34,22,19,-12,6)),
 }
 for tag,(stem,wall,area,hero,cam) in views.items():
