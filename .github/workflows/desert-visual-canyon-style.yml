@@ -1,4 +1,4 @@
-name: Desert one-canyon visual style native
+name: Native desert two-stair refinement
 on:
   push:
     branches: ['preview/desert-visual-canyon-style']
@@ -20,7 +20,7 @@ jobs:
         run: bash setup.sh engine
       - name: Stage private exact graybox reference and native PLAYER marker
         run: |
-          git show bb96c991af0a0796c025246f174166495aee28cd:datadir/DESERT15.SRF > datadir/DSOLD15.SRF
+          git show 548cda666edabc86c87ffacdff585da8cda990e5:datadir/DESERT15.SRF > datadir/DSOLD15.SRF
           git add -f datadir/DSOLD15.SRF
           python - <<'PY'
           from pathlib import Path
@@ -39,12 +39,12 @@ jobs:
           PY
       - name: Build native engine preview, decode original and new materials
         run: python tools/asset-pipeline/native/build.py ../desert-style-native --renderer-only
-      - name: Capture and compare DESERT15, doors, native heights and physics
-        run: PYTHONPATH=tools/asset-pipeline python qa/desert/verify-canyon-style.py ../desert-style-native/source-tree desert-style-results
+      - name: Render original and revised native stairs, verify both physical climbs
+        run: PYTHONPATH=tools/asset-pipeline python qa/desert/verify-stair-refinement.py ../desert-style-native/source-tree desert-style-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desert-native-single-canyon-style
+          name: desert-native-two-stair-refinement
           path: |
             desert-style-results/*.png
             desert-style-results/*.json

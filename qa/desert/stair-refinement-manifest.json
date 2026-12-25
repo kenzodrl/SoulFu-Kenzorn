@@ -1,0 +1,47 @@
+{
+  "stairs": [
+    {
+      "id": "south",
+      "x0": 14,
+      "x1": 26,
+      "y0": -33,
+      "y1": -7,
+      "up": true,
+      "old_y0": -32,
+      "old_y1": -9
+    },
+    {
+      "id": "north",
+      "x0": 10,
+      "x1": 22,
+      "y0": 7.8,
+      "y1": 33,
+      "up": false,
+      "old_y0": 13,
+      "old_y1": 31
+    }
+  ],
+  "changed_triangle_counts": {
+    "7": 71,
+    "8": 0,
+    "9": 851,
+    "10": 756,
+    "13": 139,
+    "14": 30,
+    "15": 0,
+    "16": 75,
+    "17": 776,
+    "22": 756
+  },
+  "shifted_column_faces": 48,
+  "old_triangles": 33188,
+  "new_triangles": 31644,
+  "old_vertices": 18928,
+  "new_vertices": 21092,
+  "sha256": "b49c68f01c69c1faa2ed3b76c57e81c60c7707f757723ee188a8b733cedf0f1c",
+  "bytes": 583607,
+  "before_sha": "1a44d163eacc9d9b83b56db84211c885bf83ea86b53ebbc9e5860374b831ecbd",
+  "gray_before_sha": "439b49795455916297c48c8de88f7ad4ed4bbd8b2e87299a45387880ecd55e44",
+  "texture_sha": "4095eda88f0a5f604ed5453fe100f5d6f4888fbbd38e3005530feb8cfd302130",
+  "base": "548cda666edabc86c87ffacdff585da8cda990e5"
+}
