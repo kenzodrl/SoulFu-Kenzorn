@@ -31,17 +31,14 @@ static void sf_forest_icon_inventory(int forest,const char *path){
     static int ids[8]={136,152,216,208,32,56,200,48};
     static char *icons[8]={"=FG03","=FG04","=FG05","=FG06","=FG07","=FG08","=FG09","=FG10"};
     static unsigned char *saved[8];
-    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i])obj_destroy(main_character_data[i]);
-    memset(main_particle_on,0,sizeof main_particle_on);
-    sf_hazard_origin_x=sf_hazard_origin_y=0;
-    unsigned char *hero=sf_hazard_actor("CPLAYER",TEAM_GOOD,0,0,0);
-    unsigned hi=sf_hazard_index(hero);hero[204]=0;hero[73]=12;hero[86]=hero[87]=hero[88]=60;hero[83]=50;hero[78]=TEAM_GOOD;hero[80]=hero[82]=50;
-    local_player_character[0]=hi;main_character_reserve_on[hi]=TRUE;player_device_type[0]=PLAYER_DEVICE_KEYBOARD;
+    sf_core_init(1);
+    unsigned char *hero=sf_core_hero(0);unsigned hi=sf_hazard_index(hero);
+    hero[204]=0;hero[73]=12;hero[86]=hero[87]=hero[88]=60;hero[83]=50;hero[78]=TEAM_GOOD;hero[80]=hero[82]=50;
     for(int j=224;j<=248;j++)kz_item_set(hero,j,0);
     for(int j=0;j<8;j++){kz_item_set(hero,224+j,ids[j]);saved[j]=item_type_icon[ids[j]];if(forest)item_type_icon[ids[j]]=sf_find(icons[j],SDF_FILE_IS_RGB);}
     fast_run_script(main_character_script_start[hi],FAST_FUNCTION_MODELSETUP,hero);
     sf_hazard_pose(hero,0,0);sf_guardian_facing(hero,49152);character_bone_frame_all();
-    sf_core_players=1;sf_shrine_panels();sf_shrine_apply_window(0,1);
+    sf_core_players=1;sf_shrine_panels();unsigned char *w=sf_shrine_panel(0);intptr_t params[]={ (intptr_t)w };sf_core_call("WSTATUS","CENTERVERTICAL",w,1,params);
     sf_eye[0]=-4;sf_eye[1]=-8;sf_eye[2]=5.0f+room_heightmap_height(roombuffer,0,0);
     sf_eye_target[0]=sf_eye_target[1]=0;sf_eye_target[2]=2.0f+room_heightmap_height(roombuffer,0,0);
     sf_shrine_show_ui=1;sf_view(path);sf_shrine_show_ui=0;
