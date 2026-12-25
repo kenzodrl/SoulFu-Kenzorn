@@ -20,7 +20,11 @@ assert go==subprocess.check_output(["git","show","2f81562bbca0711f14c8eda69dd3ff
 assert bo==subprocess.check_output(["git","show","79b9b0b2ef98302cd2b6fede216735bedeaa709c:datadir/JROOTBOS.DDD"])
 m=ddd.decode(src.read("JCORE.DDD"));ddd.check(m,"jade core")
 print("Exact guardian assets; 13 normal and all arena SRFs unchanged; seven preview actor scripts unchanged.")
-native.run(program,archive,[f"coretest {out}/native-core-quest-tests.txt"],(440,330),timeout=900)
+try:
+    native.run(program,archive,[f"coretest {out}/native-core-quest-tests.txt"],(440,330),timeout=120)
+except subprocess.TimeoutExpired as exc:
+    print("Native core fixture timeout; last native progress:",exc.stderr)
+    raise
 print((out/"native-core-quest-tests.txt").read_text())
 orders=["coreinit 1"]
 for i in range(3):

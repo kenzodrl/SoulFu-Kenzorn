@@ -124,9 +124,13 @@ static void forest(void){
     bad=game;memcpy(bad.map[0].name,"JUNGLE03",8);kz_seal(&bad);assert(!kz_valid(&bad));
     game.forest.stage[0]=game.forest.stage[1]=3;game.forest.awakened=1;kz_seal(&game);
     assert(kz_store(slot,&game,NULL)&&kz_read(slot,&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
+    game.forest.awakened=2;kz_seal(&game);
+    assert(kz_store(slot,&game,NULL)&&kz_read(slot,&loaded,NULL)==KZ_VALID&&!memcmp(&loaded,&game,sizeof game));
+    bad=game;bad.forest.awakened=3;kz_seal(&bad);assert(!kz_valid(&bad));
+    bad=game;bad.forest.stage[1]=2;kz_seal(&bad);assert(!kz_valid(&bad));
     assert(same("slot.dat.v2",&v2,sizeof v2));
     remove(slot);remove("slot.dat.bak");remove("slot.dat.v2");
-    puts("PASS KZS2 exact migration/CRC/legacy recovery copy, all explicit quest stages, invalid states and awakening persistence.");
+    puts("PASS KZS2 exact migration/CRC/legacy recovery copy, all explicit quest stages, invalid states and awakening and terminal defeat persistence.");
 }
 
 int main(void) {

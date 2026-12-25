@@ -711,6 +711,7 @@ static void sf_prop_shadow_stage(const char *path) {
 
 
 
+
 // Native forest quest evidence: four real SRFs in a PRIVATE disconnected
 // staging map. CDOOR.ChangeRoom's respawn path executes normal native
 // MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
@@ -748,6 +749,7 @@ static void sf_core_clear(void){
     main_unused_character_count=MAX_CHARACTER;main_unused_particle_count=MAX_PARTICLE;
 }
 static void sf_core_room(int id){
+    fprintf(stderr,"core transition begin %d -> %d\n",map_current_room,id);fflush(stderr);
     if(id<0||id>3)sf_fail("invalid fixture room","jade core");
     unsigned char *door=sf_core_find("CDOOR",-1);
     // The staging rooms deliberately have no campaign graph. Use the same
@@ -760,6 +762,7 @@ static void sf_core_room(int id){
     if(!door)sf_fail("missing temporary native transition door","jade core");
     unsigned idx=sf_hazard_index(door);intptr_t args[2]={id,TRUE};
     sf_core_call("CDOOR","CHANGEROOM",door,2,args);
+    fprintf(stderr,"core transition complete %d\n",id);fflush(stderr);
     if(main_character_on[idx]&&!strncmp((const char*)main_character_script_name[idx],"CDOOR",8))obj_destroy(main_character_data[idx]);
     if(map_current_room!=id || kz_forest_current_kind()!=id)sf_fail("real native room transition failed","jade core");
     sf_turn=(*((unsigned short*)(map_room_data[id]+8)))*(2.0f*PI/65536.0f);
@@ -802,6 +805,7 @@ static void sf_core_safe_heroes(float x,float y){
     for(int n=0;n<sf_core_players;n++)sf_core_pose(sf_core_hero(n),x+(n-1)*1.2f,y);
 }
 static void sf_core_kill(int id){
+    fprintf(stderr,"core kill begin %d\n",id);fflush(stderr);
     if(kz_forest_current_kind()!=id||kz_forest_quest.stage[id]!=0)sf_fail("guardian must be alive in its room","jade core");
     unsigned char *g=sf_core_find("CJPGOLEM",id);
     if(!g||g[78]!=TEAM_MONSTER||g[82]!=20)sf_fail("mandatory hostile guardian missing","jade core");
@@ -863,6 +867,7 @@ static void sf_core_chest_lock(void){
         sf_fail("premature chest reward bypass","jade core");
 }
 static void sf_core_save_restore(int slot){
+    fprintf(stderr,"core save restore %d\n",slot);fflush(stderr);
     KzForestQuest before=kz_forest_quest;
     unsigned short room=map_current_room;
     if(!kz_save_game(slot))sf_fail("native KZS3 save failed in isolated HOME","jade core");

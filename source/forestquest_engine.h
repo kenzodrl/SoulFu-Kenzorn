@@ -33,12 +33,11 @@ static int kz_forest_close_hero(int actor,int hero,float radius,int altar) {
 static int kz_forest_read(int id,int sub) {
     if(sub)return 0;
     if(id>=0&&id<3)return kz_forest_quest.stage[id];
-    if(id==3)return kz_forest_quest.awakened;
+    if(id==3)return kz_forest_quest.awakened!=0;
     if(id==4){int k=kz_forest_current_kind();return k<0?255:k;}
     if(id==5)return kz_forest_current_kind()==3;
-    // Reward permission reserved for the actual boss-defeat implementation.
-    // Awakening is explicitly not a defeat, and never opens reward chests.
-    if(id==6)return 0;
+    // Terminal native boss defeat only; awakening does not grant rewards.
+    if(id==6)return kz_forest_quest.awakened==2 && kz_forest_current_kind()==3;
     return 0;
 }
 static int kz_forest_write(int id,int op,int who) {
@@ -49,6 +48,15 @@ static int kz_forest_write(int id,int op,int who) {
            !kz_forest_is_actor(who,"CJROOTBS")||kz_forest_actor_count("CJROOTBS",-1)!=1||
            kz_forest_quest.awakened||!kz_forest_complete(&kz_forest_quest))return 0;
         kz_forest_quest.awakened=1;
+        return 1;
+    }
+    if(op==5) {
+        // The boss calls this only when its terminal collapse completes.
+        // Reject premature or foreign writes and replays, even in co-op.
+        if(id!=3||room!=3||actor!=who||!kz_forest_is_actor(actor,"CJROOTBS")||
+           kz_forest_actor_count("CJROOTBS",-1)!=1||main_character_data[actor][82]||
+           kz_forest_quest.awakened!=1||!kz_forest_complete(&kz_forest_quest))return 0;
+        kz_forest_quest.awakened=2;
         return 1;
     }
     if(id<0||id>2||(main_character_data[actor][240]>>6)!=id)return 0;

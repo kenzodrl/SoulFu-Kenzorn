@@ -1902,7 +1902,7 @@ static void kz_forest_spawn_arena(float sine,float cosine) {
     }
     // After leaving an awakened sanctuary, restore ONE idle guardian.
     // A freshly completed quest is awakened by an altar only, never here.
-    if(kz_forest_quest.awakened && kz_forest_complete(&kz_forest_quest) && !kz_forest_actor_count("CJROOTBS",-1)){
+    if(kz_forest_quest.awakened==1 && kz_forest_complete(&kz_forest_quest) && !kz_forest_actor_count("CJROOTBS",-1)){
         float x=sine,y=-cosine,z=room_heightmap_height(roombuffer,x,y);
         kz_forest_spawn_named("CJROOTBS",64,x,y,z);
     }

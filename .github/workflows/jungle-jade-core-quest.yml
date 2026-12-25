@@ -47,7 +47,7 @@ jobs:
           mkdir -p "$t/home"
           ln -s "$b/datafile.sdf" "$t/datafile.sdf"
           printf 'size 640 480\ncoretest %s/core-debug-events.txt\n' "$GITHUB_WORKSPACE/core-results" > "$t/job"
-          (cd "$t" && HOME="$t/home" SFPIPE_JOB="$t/job" SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a gdb -batch -ex run -ex bt -ex "frame 2" -ex "info locals" -ex "p main_character_script_name[i]" -ex "frame 0" -ex "info locals" --args "$b/sfpreview") > core-results/native-crash-trace.txt 2>&1
+          (cd "$t" && HOME="$t/home" SFPIPE_JOB="$t/job" SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 timeout --signal=INT 45s xvfb-run -a gdb -batch -ex run -ex bt -ex "frame 2" -ex "info locals" -ex "p main_character_script_name[i]" -ex "frame 0" -ex "info locals" --args "$b/sfpreview") > core-results/native-crash-trace.txt 2>&1
           tail -100 core-results/native-crash-trace.txt
           find "$t" -name '*log*' -type f -exec cat {} \; > core-results/native-crash-engine-log.txt
           exit 0
