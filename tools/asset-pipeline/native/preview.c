@@ -207,7 +207,7 @@ static void sf_aim(float yaw,float pitch,float zoom) {
 // ---- rooms
 
 static float sf_turn;
-static int sf_guardian_host_index=-1,sf_guardian_hero_index=-1;
+static int sf_guardian_host_index=-1,sf_guardian_hero_index=-1,sf_guardian_keep_rewards=0;
 static float sf_eye[3],sf_eye_target[3];
 
 static void sf_room(char *name,char *walls,int turn,int group,int seed,int flags,int area,int level,char *doors) {
@@ -554,7 +554,7 @@ static void sf_guardian_facing(unsigned char *c,unsigned short facing) {
 static void sf_guardian_visual(float bx,float by,float hx,float hy,int facing,const char *path) {
     unsigned char *chest=sf_find("CELCHEST",SDF_FILE_IS_RUN);
     unsigned removed=0;
-    for(unsigned i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==chest&&((main_character_data[i][240]>>6)==3)){
+    for(unsigned i=0;i<MAX_CHARACTER;i++)if(!sf_guardian_keep_rewards&&main_character_on[i]&&main_character_script_start[i]==chest&&((main_character_data[i][240]>>6)==3)){
         obj_destroy(main_character_data[i]);removed++;
     }
     sf_hazard_origin_x=sf_hazard_origin_y=0;
@@ -625,7 +625,7 @@ static void sf_guardian_hero(float x,float y,int facing) {
 }
 static void sf_guardian_groundprobe(const char *path) {
     FILE *f=fopen(path,"w");if(!f)sf_fail("arena ground samples",path);
-    for(int y=-22;y<=20;y+=2)for(int x=-22;x<=22;x+=2)if(x*x+(y+1)*(y+1)<=14*14||(y>=-19&&y<=8&&abs(x)<=17))
+    for(int y=-22;y<=30;y+=2)for(int x=-22;x<=22;x+=2)if(x*x+(y+1)*(y+1)<=14*14||(y>=-19&&y<=8&&abs(x)<=17)||(y>=20&&y<=30&&(x==6||x==-6)))
         fprintf(f,"%d %d %.6f\n",x,y,room_heightmap_height(roombuffer,x,y));
     fclose(f);
 }
@@ -697,6 +697,8 @@ static void sf_preview(void) {
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
         } else if(sscanf(line,"guardianvisual %f %f %f %f %d %1023s",&yaw,&pitch,&hx,&hy,&a,word[0])==6) {
             sf_guardian_visual(yaw,pitch,hx,hy,a,word[0]);
+        } else if(sscanf(line,"guardianrewardlayout %d",&a)==1) {
+            sf_guardian_keep_rewards=(a!=0);
         } else if(sscanf(line,"guardianhero %f %f %d",&yaw,&pitch,&a)==3) {
             sf_guardian_hero(yaw,pitch,a);
         } else if(sscanf(line,"guardiangroundprobe %1023s",word[0])==1) {

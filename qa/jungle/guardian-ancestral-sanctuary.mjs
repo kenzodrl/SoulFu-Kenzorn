@@ -88,9 +88,12 @@ function design(raw){
  temple(-19,28.25,0);temple(19,28.25,1);
  // Three compact ceremonial pedestals outside the central combat disk.
  // Their repeated jade core language ties each unique ruin to the same quest.
- const altars=[];
+ const altarStartVertex=V.length,altarStartUV=UV.length,altarStartTriangles=T.map(x=>x.length);const altars=[];const arenaCenter=[0,-1],altarRadius=25;
+ const altarSites=[210,330,90].map(d=>{let t=d*Math.PI/180;return [arenaCenter[0]+altarRadius*Math.cos(t),arenaCenter[1]+altarRadius*Math.sin(t),t]});
+ // One shared top datum; the lower foundation alone conforms to the original terrain.
+ const altarBase=Math.ceil((Math.max(...altarSites.flatMap(([x,y,t])=>ring(x,y,0,2.6,2.6,10,t,.025).map(p=>ground(p[0],p[1]))))+.26)*256)/256;
  function altar(id,x,y,angle){
-  let R=2.6,zz=ground(x,y),foot=ring(x,y,0,R,R,10,angle,.025),lo=foot.map(p=>[p[0],p[1],ground(p[0],p[1])-.07]),base=Math.max(...lo.map(p=>p[2]))+.33;
+  let R=2.6,zz=ground(x,y),foot=ring(x,y,0,R,R,10,angle,.025),lo=foot.map(p=>[p[0],p[1],ground(p[0],p[1])-.07]),base=altarBase;
   let a=ring(x,y,base,R*.95,R*.95,10,angle,.025);shell(26,lo,a);disk(27,a,[x,y,base],2.8);
   // upper steps are smaller and physically supported, with a dark stone lip
   let b=ring(x,y,base+.42,R*.82,R*.82,10,angle,.025),c=ring(x,y,base+.87,R*.69,R*.69,10,angle,.025);
@@ -100,21 +103,31 @@ function design(raw){
   // number of small side stones, roots and chipped masonry.
   const plinth0=ring(x,y,base+.87,1.28,1.28,8,angle,.025),plinth1=ring(x,y,base+1.62,1.42,1.42,8,angle,.025);shell(26,plinth0,plinth1,2.0);disk(27,plinth1,[x,y,base+1.62],2.0);
   const band0=ring(x,y,base+1.43,1.40,1.40,8,angle,.025),band1=ring(x,y,base+1.53,1.43,1.43,8,angle,.025);shell(29,band0,band1,2.0);
-  const z=base+1.62,cr=ring(x,y,z+1.05,.87,.87,6,angle+.2,.06),peak=[x+.08,y-.05,z+2.65],bottom=[x,y,z+.18];
+  const z=base+1.62,cr=ring(x,y,z+1.05,.87,.87,6,angle+.2,.06),peak=[x,y,z+2.65],bottom=[x,y,z+.18];
   for(let i=0;i<cr.length;i++){let j=(i+1)%cr.length;tri(18,[cr[i],cr[j],peak],[[0,0],[1,0],[.5,1]]);tri(18,[cr[j],cr[i],bottom],[[0,0],[1,0],[.5,1]])}
   for(let k=0;k<3;k++){let t=angle+2*Math.PI*k/3,px=x+Math.cos(t)*1.33,py=y+Math.sin(t)*1.33;
-   let l=ring(px,py,z,.48,.48,6,t,.09),h=ring(px+Math.cos(t)*.10,py+Math.sin(t)*.10,z+1.10+.26*((id+k)%2),.38,.38,6,t,.09);shell(26,l,h,2);disk(27,h,[px+Math.cos(t)*.10,py+Math.sin(t)*.10,h[0][2]],2)
+   let l=ring(px,py,z,.48,.48,6,t,.09),h=ring(px+Math.cos(t)*.10,py+Math.sin(t)*.10,z+1.10+.26*(k%2),.38,.38,6,t,.09);shell(26,l,h,2);disk(27,h,[px+Math.cos(t)*.10,py+Math.sin(t)*.10,h[0][2]],2)
    let br=[px,py,z+.55],mid=[x+Math.cos(t)*1.86,y+Math.sin(t)*1.86,base+.35],end=[x+Math.cos(t)*2.62,y+Math.sin(t)*2.62,ground(x+Math.cos(t)*2.62,y+Math.sin(t)*2.62)+.09];rod(br,mid,.36,.24,6);rod(mid,end,.24,.045,6)
   }
   altars.push({id,x,y,terrain:zz,base,crystal_z:z+2.65,approach:[x+Math.cos(angle+Math.PI)*3.6,y+Math.sin(angle+Math.PI)*3.6]})
  }
- altar(1,-24,-6,Math.PI);altar(2,24,-6,0);altar(3,-19,20,Math.PI/2);
+ altarSites.forEach(([x,y,t],i)=>altar(i+1,x,y,t));
  if(V.length>60000||T.reduce((s,t)=>s+t.length,0)>60000)throw Error("native geometry limit");
  function u16(out,x){out.push((x>>8)&255,x&255)}
  let vb=[],ub=[],tb=[];u16(vb,V.length);for(let v of V)for(let x of v)u16(vb,x);u16(ub,UV.length);for(let v of UV)for(let x of v)u16(ub,x);for(let a of T){u16(tb,a.length);for(let t of a)for(let c of t)for(let x of c)u16(tb,x)}
- let head=Array.from(raw.slice(0,96)),wall=Array.from(raw.slice(A[3],A[4])),tail=Array.from(raw.slice(A[6]));let offs=A.slice(),z=96;offs[0]=z;z+=vb.length;offs[1]=z;z+=ub.length;offs[2]=z;z+=tb.length;offs[3]=z;z+=wall.length;offs[4]=z;z+=Q.length;let shift=z-A[6];for(let i of [6,7,8,9])offs[i]+=shift;
+ let head=Array.from(raw.slice(0,96)),wall=Array.from(raw.slice(A[3],A[4])),tail=Array.from(raw.slice(A[6]));
+ // Existing three guaranteed special reward chests only: move to the two
+ // already walkable raised terraces. Keep type/detail/team and all other
+ // object records bit-for-bit, no reward gating in this visual branch.
+ const rewardSites=[[-19,19.5],[16.5,19.5],[21.5,19.5]],rewards=[];let op=A[9]-A[6],ng=(tail[op]<<8)|tail[op+1];op+=2;
+ for(let g=0;g<ng;g++){let n=(tail[op]<<8)|tail[op+1];op+=2;for(let i=0;i<n;i++,op+=22){let name=String.fromCharCode(...tail.slice(op,op+13)).replace(/\0/g,"");if(name==="CELCHEST.RUN"&&tail[op+13]===247){
+  let [x,y]=rewardSites[rewards.length],z=ground(x,y)+.012;if(Math.abs(z-6)>.08)throw Error("reward terrace not supported");
+  tail[op+15]=192;let p=[x,y,z].map(v=>Math.round(v*256));for(let k=0;k<3;k++){tail[op+16+2*k]=(p[k]>>8)&255;tail[op+17+2*k]=p[k]&255}rewards.push({index:i,position:p.map(v=>v/256),facing:192,detail:247});
+ }}}
+ if(rewards.length!==3)throw Error("reward identity count");
+ let offs=A.slice(),z=96;offs[0]=z;z+=vb.length;offs[1]=z;z+=ub.length;offs[2]=z;z+=tb.length;offs[3]=z;z+=wall.length;offs[4]=z;z+=Q.length;let shift=z-A[6];for(let i of [6,7,8,9])offs[i]+=shift;
  let hd=new DataView(Uint8Array.from(head).buffer);for(let i=0;i<14;i++)hd.setUint32(40+i*4,offs[i]);let out=new Uint8Array(z+tail.length),at=0;for(let b of [new Uint8Array(hd.buffer),vb,ub,tb,wall,Q,tail]){out.set(b,at);at+=b.length}
- return {data:out,report:{oldVertices:oldV,newVertices:V.length,oldTriangles:oldT.reduce((a,b)=>a+b,0),newTriangles:T.reduce((a,b)=>a+b.length,0),changedFloorTriangles:changed,altars,pillars,slotCounts:T.map(t=>t.length)}};
+ return {data:out,report:{oldVertices:oldV,newVertices:V.length,oldTriangles:oldT.reduce((a,b)=>a+b,0),newTriangles:T.reduce((a,b)=>a+b.length,0),changedFloorTriangles:changed,altars,arenaCenter,altarRadius,altarBase,altarStartVertex,altarStartUV,altarStartTriangles,rewards,pillars,slotCounts:T.map(t=>t.length)}};
 }
 
 const r=design(readFileSync(process.argv[2]));writeFileSync(process.argv[3],r.data);console.log(JSON.stringify(r.report));

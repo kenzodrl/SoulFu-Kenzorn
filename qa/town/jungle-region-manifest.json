@@ -6015,9 +6015,9 @@
       "w": 90,
       "h": 82,
       "description": "ancestral circular sanctuary, monumental rooted ruin wings and three visual jade altars",
-      "sha": "37fa54a5dcc0bc00b1820e27faaff6d28e52e5a50619977deaf06113d6b35751",
+      "sha": "d0b608bf09d9a16b168eb22e4666c251ff8378e2aa8323a362c9f820b8fde946",
       "tri": 42238,
-      "vert": 27519,
+      "vert": 27513,
       "gate": 2,
       "actors": [],
       "spawns": [],
@@ -6071,52 +6071,52 @@
           "name": "CELCHEST.RUN",
           "detail": 247,
           "team": 0,
-          "facing": 128,
+          "facing": 192,
           "pos": [
-            6.25,
-            23.75,
-            0.18359375
+            -19,
+            19.5,
+            6.01171875
           ],
           "kind": "special",
           "theme": null,
-          "main_path_distance": 6.25,
+          "main_path_distance": 19,
           "gate_distance": 18.347,
           "edge_distance": 17.25,
-          "height_span": 0.045
+          "height_span": 0
         },
         {
           "name": "CELCHEST.RUN",
           "detail": 247,
           "team": 0,
-          "facing": 0,
+          "facing": 192,
           "pos": [
-            -16.25,
-            -18.75,
-            0.4296875
+            16.5,
+            19.5,
+            6.01171875
           ],
           "kind": "special",
           "theme": null,
-          "main_path_distance": 16.25,
+          "main_path_distance": 16.5,
           "gate_distance": 27.552,
           "edge_distance": 22.507,
-          "height_span": 0.176
+          "height_span": 0
         },
         {
           "name": "CELCHEST.RUN",
           "detail": 247,
           "team": 0,
-          "facing": 128,
+          "facing": 192,
           "pos": [
-            16.25,
-            -17.5,
-            0.26171875
+            21.5,
+            19.5,
+            6.01171875
           ],
           "kind": "special",
           "theme": null,
-          "main_path_distance": 16.25,
+          "main_path_distance": 21.5,
           "gate_distance": 28.571,
           "edge_distance": 23.744,
-          "height_span": 0.049
+          "height_span": 0
         },
         {
           "name": "CELCHEST.RUN",
@@ -6308,42 +6308,82 @@
       "visual_altars": [
         {
           "id": 1,
-          "x": -24,
-          "y": -6,
-          "terrain": 0.3105109370420501,
-          "base": 0.6503792021921883,
-          "crystal_z": 4.920379202192189,
+          "x": -21.650635094610966,
+          "y": -13.500000000000004,
+          "terrain": 0.3680835262573682,
+          "base": 0.75,
+          "crystal_z": 5.02,
           "approach": [
-            -20.4,
-            -6.000000000000001
+            -18.532943640986986,
+            -11.700000000000003
           ]
         },
         {
           "id": 2,
-          "x": 24,
-          "y": -6,
-          "terrain": 0.20089072572039882,
-          "base": 0.5088304912042497,
-          "crystal_z": 4.77883049120425,
+          "x": 21.65063509461096,
+          "y": -13.50000000000001,
+          "terrain": 0.24851953024456566,
+          "base": 0.75,
+          "crystal_z": 5.02,
           "approach": [
-            20.4,
-            -6
+            18.53294364098698,
+            -11.700000000000012
           ]
         },
         {
           "id": 3,
-          "x": -19,
-          "y": 20,
-          "terrain": 5.999999999999999,
-          "base": 6.26,
-          "crystal_z": 10.53,
+          "x": 1.5308084989341915e-15,
+          "y": 24,
+          "terrain": 0.25452935516464087,
+          "base": 0.75,
+          "crystal_z": 5.02,
           "approach": [
-            -19,
-            16.4
+            8.694992273946208e-16,
+            20.4
           ]
         }
       ],
-      "design_only": true
+      "design_only": true,
+      "visual_altar_triangle": {
+        "center": [
+          0,
+          -1
+        ],
+        "radius": 25,
+        "shared_base": 0.75
+      },
+      "visual_special_reward_layout": [
+        {
+          "index": 0,
+          "position": [
+            -19,
+            19.5,
+            6.01171875
+          ],
+          "facing": 192,
+          "detail": 247
+        },
+        {
+          "index": 1,
+          "position": [
+            16.5,
+            19.5,
+            6.01171875
+          ],
+          "facing": 192,
+          "detail": 247
+        },
+        {
+          "index": 2,
+          "position": [
+            21.5,
+            19.5,
+            6.01171875
+          ],
+          "facing": 192,
+          "detail": 247
+        }
+      ]
     },
     {
       "stem": "JUNGSHRN",
