@@ -500,6 +500,9 @@ static void sf_preview(void) {
         } else if(sscanf(line,"tick %d",&a)==1) {
             sf_tick(a);
         } else if(sscanf(line,"eye %f %f %f %f %f %f",sf_eye,sf_eye+1,sf_eye+2,sf_eye_target,sf_eye_target+1,sf_eye_target+2)==6) {
+        } else if(!strncmp(line,"flyoldroom",10)) {
+            sf_fly_room_setup();
+            model_slot_set_ptr(main_character_data[sf_fly_host]+MODEL_BASE_FILE,sf_find("JGJAGOLD",SDF_FILE_IS_RDY));
         } else if(!strncmp(line,"flyroom",7)) {
             sf_fly_room_setup();
         } else if(sscanf(line,"flypose %d %f %f %1023s",&a,&yaw,&pitch,word[0])==4) {
