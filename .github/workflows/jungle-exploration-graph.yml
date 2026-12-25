@@ -31,7 +31,11 @@ jobs:
           p=Path('source/map.c');s=p.read_text()
           anchor='#include "kz_forest_campaign.h"'
           assert s.count(anchor)==1
-          p.write_text(s.replace(anchor,anchor+'\n#include "kz_legacy_forest_campaign.h"\nstatic int kz_test_old_forest_generation=0;',1))
+          s=s.replace(anchor,anchor+'\n#include "kz_legacy_forest_campaign.h"',1)
+          guard='static int kz_forest_caves_entry_clear(unsigned char area,unsigned char level){'
+          assert s.count(guard)==1
+          s=s.replace(guard,'static int kz_test_old_forest_generation=0;\n'+guard+'\n    if(kz_test_old_forest_generation)return TRUE;',1)
+          p.write_text(s)
           p=Path('source/runsrc.c');s=p.read_text()
           anchor='                            kz_map_add_forest((unsigned char)m,(unsigned char)j);'
           assert s.count(anchor)==1

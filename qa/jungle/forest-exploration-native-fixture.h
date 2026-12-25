@@ -68,6 +68,12 @@ static void sf_exploration_legacy3(const char *path){
  kz_test_old_forest_generation=0;
  int city=sf_campaign_id("ELFTWN0"),stair=sf_campaign_id("SEWERST0");
  if(city!=stair+1||sf_campaign_degree(city)!=2)sf_fail("preceding native KZS3 graph was not the original two-door city","legacy3");
+ int last=sf_campaign_id("JUNGCAV0"),cave=sf_campaign_id("CAVES000"),edges=0,junctions=0;
+ for(int i=city;i<=last;i++){
+   if(sf_campaign_degree(i)>=3)junctions++;
+   for(int k=0;k<5;k++){int peer=kz_tame_u16(map_room_data[i]+14+2*k);if(peer>i&&peer<=last)edges++;}
+ }
+ fprintf(f,"BASELINE seed=142 party=2 citydist=%d citydegree=%d cycles=%d junctions=%d exitdist=%d\n",sf_campaign_distance(stair,city,-1),sf_campaign_degree(city),edges-18+1,junctions,sf_campaign_distance(stair,cave,-1));
  sf_core_clear();intptr_t args[1]={city};sf_core_call("MAPGEN","SETCURRENTROOM",NULL,1,args);
  sf_campaign_spawn_players(2);
  static unsigned char graph[255][40];unsigned short count=num_map_room;

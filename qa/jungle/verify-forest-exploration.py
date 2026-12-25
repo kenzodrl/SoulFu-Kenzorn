@@ -9,7 +9,7 @@ root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(paren
 archive=sdf.open_source(root/'datafile.sdf').path
 base='22c0d0ba627e01c59003dcff52132657b75cd02a'
 changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD']).decode().splitlines())
-assert {p for p in changed if p.startswith(('datadir/','source/'))}=={'source/kz_forest_campaign.h'},changed
+assert {p for p in changed if p.startswith(('datadir/','source/'))}=={'source/kz_forest_campaign.h','source/map.c'},changed
 print('PASS exact all assets, prior SFX, music, scripts, shops, quest, gates and save loader unchanged')
 
 def invoke(cmd,files=(),size=(64,48),timeout=1800):

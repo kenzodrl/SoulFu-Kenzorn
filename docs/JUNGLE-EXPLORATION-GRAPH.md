@@ -31,7 +31,7 @@ seeded. It reserves each required wall in actual native connection order,
 including the last merge and the city-specific bridge, and uses the engine's
 real wall-normal selection, native `map_add_room` / `map_connect_rooms` and
 hallway overlap checks. Geometry is quantized exactly as the native map records.
-Each edge is tested again after all rooms have been placed. Failed attempts roll
+Each edge is tested again after all rooms have been placed. The original Caves room-add loop now also rejects only a candidate whose footprint cuts the existing Forest Grotto-to-Caves link, since native hallway testing cannot anticipate later room placements. Failed attempts roll
 back the new region completely. Wider, deterministic fallback embeddings
 preserve both loops and the city leaf, rather than reverting to a spine.
 
@@ -44,8 +44,7 @@ generated KZS3 (including the original two-door city) keeps the saved graph.
 Retain the ordered graph topology and exact template IDs, native-ish wall
 compatibility/quantization and geometric overlap rules, city wall ID 13, two
 boss cuts and bounded rollback. Keep the save loader's preserved graphs. The
-new generator is confined to source/kz_forest_campaign.h; no other production
-source or data files need to be ported from this change.
+new generator is confined to source/kz_forest_campaign.h and a narrow candidate check in source/map.c for the existing Grotto-to-Caves hallway; no other production source or data files changed.
 
 ## Evidence
 Private native C renderer exports actual map_room_data (centre, rotation,

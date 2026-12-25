@@ -493,6 +493,30 @@ unsigned char map_rooms_overlap(unsigned short room_a, unsigned short room_b)
     return FALSE;
 }
 
+/* A later Caves room must not swallow the existing Forest-to-Caves hallway.
+   The normal map_add_room overlap test covers rooms, and map_connect_rooms
+   checks a hallway when created, but a subsequent room could cover it.
+   Restrict this extra check to the exact new Forest Grotto -> logical Caves
+   connection; the original generator and all saved maps retain their rules.
+   Called while the candidate room is staged but NOT connected. */
+static int kz_forest_caves_entry_clear(unsigned char area,unsigned char level){
+    if(area!=3 || level!=4 || num_map_room<2)return TRUE;
+    unsigned char *entry=sdf_find_filetype("JUNGCAV0",SDF_FILE_IS_SRF);
+    if(!entry)return TRUE;
+    unsigned char *srf=sdf_index_get_data(entry);
+    for(unsigned short a=0;a+1<num_map_room;a++){
+        if(map_room_data[a][31]!=11 || model_slot_get_ptr(map_room_data[a])!=srf)continue;
+        for(int j=0;j<5;j++){
+            unsigned short b=*((unsigned short*)(map_room_data[a]+14+2*j));
+            if(b>=num_map_room-1 || map_room_data[b][31]!=3 || map_room_data[b][12]!=4)continue;
+            unsigned char wa=map_room_data[a][24+j],wb=255;
+            for(int k=0;k<5;k++)if(*((unsigned short*)(map_room_data[b]+14+2*k))==a)wb=map_room_data[b][24+k];
+            if(wb==255 || map_doors_overlap(a,wa,b,wb))return FALSE;
+        }
+    }
+    return TRUE;
+}
+
 //-----------------------------------------------------------------------------------------------
 unsigned char*  map_add_srf_file;
 float           map_add_x;
@@ -557,6 +581,11 @@ unsigned char map_add_room(unsigned char* srf_file, float x, float y, unsigned s
         }
         i = num_map_room;
         num_map_room++;
+        if(!kz_forest_caves_entry_clear(area,level))
+        {
+            num_map_room--; // candidate was never linked; retry the native placement
+            return FALSE;
+        }
         connected = map_connect_rooms(from_room, i);
         if(multi_connect)
         {
