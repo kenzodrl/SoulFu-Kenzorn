@@ -193,7 +193,7 @@ int Refresh()
   wide = SystemGet(SYS_SCREENPARAMS, 0, 2)
   self.x = panel.x
   self.y = 262.0
-  if(SystemGet(SYS_UINAV, UI_SPLIT, player))
+  if(SystemGet(SYS_UINAV, UI_SPLIT_ACTIVE, player))
     self.x = wide*0.5
     self.y = SystemGet(SYS_UINAV, UI_HEIGHT, player)-38.0
   else
