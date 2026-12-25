@@ -1,0 +1,20 @@
+name: Forest spell native compile
+on:
+  push:
+    branches: ['preview/forest-gear-spells-work']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Compile native C and SSC
+        run: python tools/asset-pipeline/native/build.py ../forest-spells-build --renderer-only

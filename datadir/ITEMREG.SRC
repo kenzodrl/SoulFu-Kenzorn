@@ -180,3 +180,7 @@ int Setup()
 
 //-----------------------------------------------------------------------
 
+
+  RegisterItem(ITEM_FOREST_THORN,"FILE:IFOREST.RUN","FILE:=FG11.RGB",NULL,100,ITEM_FLAG_ITEM,0,0,20,2,0)
+  RegisterItem(ITEM_FOREST_BRIAR,"FILE:IFOREST.RUN","FILE:=FG12.RGB",NULL,100,ITEM_FLAG_ITEM,0,0,20,2,0)
+  RegisterItem(ITEM_FOREST_SEED,"FILE:IFOREST.RUN","FILE:=FG13.RGB",NULL,100,ITEM_FLAG_ITEM,0,0,20,2,0)

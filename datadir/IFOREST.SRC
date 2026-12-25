@@ -1,0 +1,37 @@
+// Forest spell items. No held model: the existing magic action and icon only.
+int GetName()
+  int item
+  item = SystemGet(SYS_ITEMINDEX,0,0)
+  if(item == ITEM_FOREST_THORN)
+    STANDARD.ItemName("SPELL ORB","THORN VOLLEY",255,0,0,0,0)
+  if(item == ITEM_FOREST_BRIAR)
+    STANDARD.ItemName("SPELL ORB","BRIAR RING",255,0,0,0,0)
+  if(item == ITEM_FOREST_SEED)
+    STANDARD.ItemName("SPELL ORB","SEED BURST",255,0,0,0,0)
+
+int Event()
+  int self, item
+  self = FindSelf()
+  item = SystemGet(SYS_ITEMINDEX,0,0)
+  ButtonHandled()
+  if(!self)
+    return FALSE
+  if(KZPRIEST.IsPriest(self) || KZPRIEST.NoWizardOrbsDruid(self))
+    BuzzerSound()
+    return FALSE
+  if(item != ITEM_FOREST_THORN && item != ITEM_FOREST_BRIAR && item != ITEM_FOREST_SEED)
+    return FALSE
+  if(self.hits == 0 || self.int < 20 || !MagicWillWork(self.manamax,self.mana,2))
+    BuzzerSound()
+    return FALSE
+  if(self.action != ACTION_WALK && self.action != ACTION_STAND && self.action != ACTION_JUMP && self.action != ACTION_DOUBLE)
+    return FALSE
+  if(self.rltimer > 0 || self.pttimer > 0)
+    return FALSE
+  if(!PFOREST.Cast(self,item))
+    return FALSE
+  self.rltimer = 30
+  self.mana = self.mana-2
+  self.action = ACTION_MAGIC
+  self.daction = ACTION_STAND
+  return TRUE

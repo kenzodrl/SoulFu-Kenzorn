@@ -1,0 +1,299 @@
+// Native Forest spells. Only particles carry pending effects; room transitions
+// dispose them as for original spells. No persisted cast state, held orb or AI change.
+#define F_WINDUP 1
+#define F_THORN 2
+#define F_SEED 3
+#define F_LEDGER 4
+#define F_VISUAL 5
+
+int Cast(int actor,int item)
+  int child,rank
+  SetSpawnOwner(FindIndex(actor))
+  SetSpawnTeam(actor.team)
+  child = Spawn(PARTICLE,actor.x,actor.y,actor.z+actor.height*0.5,0)
+  if(!child)
+    return FALSE
+  rank = actor.int/20
+  if(rank > 3)
+    rank = 3
+  child.misc0 = F_WINDUP
+  child.misc1 = item-ITEM_FOREST_THORN
+  child.misc2 = rank-1
+  child.owner = FindIndex(actor)
+  child.team = actor.team
+  child.flags = 0
+  child.image = NULL
+  child.evtimer = 20
+  child.timer = 1
+  PlaySound("FILE:-SPELL00.RAW",256,150)
+  return TRUE
+
+int ValidOwner(int part)
+  int actor
+  actor = FindByIndex(part.owner)
+  if(!actor)
+    return FALSE
+  return (actor.hits > 0 && actor.team == part.team)
+
+int Hostile(int part,int foe)
+  if(!foe)
+    return FALSE
+  return (foe.hits > 0 && foe.team != part.team && foe.team != TEAM_NEUTRAL)
+
+int Rootable(int index,int foe)
+  // All normal hostiles in a boss room still take damage; never add root
+  // to a boss, sentinel or immune creature's scripted action/timer.
+  if(SystemGet(SYS_MAPROOM,MAPGEN.GetCurrentRoom(),MAP_ROOM_FLAGS)&MAP_ROOM_FLAG_BOSS)
+    return FALSE
+  if(foe.sflags&(SCRIPT_NO_KNOCK_OUT|SCRIPT_NO_PETRIFY|SCRIPT_BOSS_DEFEAT))
+    return FALSE
+  if(CharacterScriptFile(index) == "FILE:CSOVJAG.RUN" || CharacterScriptFile(index) == "FILE:CJROOTBS.RUN")
+    return FALSE
+  if(foe.action >= ACTION_KNOCK_OUT_BEGIN && foe.action <= ACTION_KNOCK_OUT_END)
+    return FALSE
+  return TRUE
+
+int Visual(float x,float y,float z,int image,float width,float length,int spin,int flat,int duration)
+  int child
+  child = Spawn(PARTICLE,x,y,z,0)
+  if(child)
+    child.misc0 = F_VISUAL
+    child.image = image
+    child.width = width
+    child.length = length
+    child.flags = PART_SPIN_ON
+    if(flat)
+      child.flags = child.flags|PART_FLAT_ON
+    child.spin = spin
+    child.alpha = 240
+    child.timer = 1
+    child.evtimer = duration
+  return child
+
+int Burst(int self,int root,int bonus)
+  int i,foe,kind,damage,old,angle
+  float dx,dy,dz,radius,x,y,z
+  if(root)
+    radius = 3.0
+    kind = DAMAGE_EDGE
+  else
+    radius = 2.0
+    kind = DAMAGE_ACID
+  old = self.target
+  i = 0
+  while(i < MAX_CHARACTER)
+    foe = FindByIndex(i)
+    if(Hostile(self,foe))
+      dx = foe.x-self.x
+      dy = foe.y-self.y
+      dz = foe.z-self.z
+      if(dx*dx+dy*dy <= radius*radius && dz*dz <= 4.0)
+        damage = RollDice(1,2)+bonus
+        if(!root)
+          damage++
+        self.target = i
+        DamageTarget(kind,damage,0)
+        foe = FindByIndex(i)
+        if(root && Hostile(self,foe))
+          if(Rootable(i,foe))
+            foe.vx = 0.0
+            foe.vy = 0.0
+            foe.gotox = foe.x
+            foe.gotoy = foe.y
+            foe.action = ACTION_STUN_BEGIN
+            foe.daction = ACTION_STUN
+            if(foe.evtimer < 36)
+              foe.evtimer = 36
+    i++
+  self.target = old
+  i = 0
+  while(i < 15)
+    angle = i*24
+    x = self.x+sin(angle)*radius
+    y = self.y+sin(angle+90)*radius
+    z = RoomHeightXY(x,y)
+    dz = z-self.z
+    if(dz*dz < 4.0)
+      if(root)
+        Visual(x,y,z+0.16,"FILE:=FBRIAR.RGB",1.85,2.4,(i*4369),TRUE,36)
+      else
+        Visual(x,y,z+0.65,"FILE:=FFLEAF.RGB",0.95,0.9,(i*4369),FALSE,22)
+    i++
+  PSPARK.Effect(self.x,self.y,self.z+0.5,9,5)
+  return TRUE
+
+int Thorn(int actor,int ledger,int angle,int bonus)
+  int child,index
+  float dx,dy
+  dx = actor.frontx*sin(angle+90.0)-actor.fronty*sin(angle)
+  dy = actor.frontx*sin(angle)+actor.fronty*sin(angle+90.0)
+  SetSpawnOwner(FindIndex(actor))
+  SetSpawnTeam(actor.team)
+  child = Spawn(PARTICLE,actor.x+dx*0.8,actor.y+dy*0.8,actor.z+actor.height*0.5,0)
+  if(child)
+    index = FindIndex(ledger)
+    child.misc0 = F_THORN
+    child.misc1 = index&255
+    child.misc2 = index>>8
+    child.misc3 = bonus
+    child.owner = FindIndex(actor)
+    child.team = actor.team
+    child.flags = PART_WALL_COLLISION_ON|PART_CHAR_COLLISION_ON
+    child.image = "FILE:=FSPINE.RGB"
+    child.width = 1.0
+    child.length = 2.2
+    child.colsize = 0.24
+    child.alpha = 255
+    child.vx = dx*0.52
+    child.vy = dy*0.52
+    child.vz = 0.0
+    child.timer = 1
+    child.evtimer = 25
+  return child
+
+int Contact(int self)
+  int foe,ledger,index,hit,prior
+  foe = FindTarget()
+  if(!ValidOwner(self) || !Hostile(self,foe))
+    return FALSE
+  index = self.misc1|(self.misc2<<8)
+  ledger = FindParticle(index)
+  if(!ledger)
+    return FALSE
+  if(SystemGet(SYS_PARTICLESCRIPTFILE,0,index) != "FILE:PFOREST.RUN")
+    return FALSE
+  if(ledger.misc0 != F_LEDGER || ledger.owner != self.owner || ledger.team != self.team)
+    return FALSE
+  // With three projectiles and one consumed contact each, only two history
+  // entries are needed to forbid any third damage against the same target.
+  hit = self.target+1
+  if(ledger.misc4 == hit && ledger.misc5 == hit)
+    return FALSE
+  if(!ledger.misc4)
+    ledger.misc4 = hit
+  else
+    if(!ledger.misc5)
+      ledger.misc5 = hit
+  DamageTarget(DAMAGE_EDGE,RollDice(1,2)+self.misc3,0)
+  PSPARK.Effect(self.x,self.y,self.z,6,5)
+  return TRUE
+
+int Seed(int actor,int self,int bonus)
+  // A visible seed travels a short arc, then waits at the landing point
+  // until 42 native frames after release. Wall impacts stop it at the
+  // last safe position; water and floor contact stop motion, not the fuse.
+  self.misc0 = F_SEED
+  self.misc2 = bonus
+  self.misc3 = FALSE
+  self.x = actor.x+actor.frontx*0.7
+  self.y = actor.y+actor.fronty*0.7
+  self.z = actor.z+actor.height*0.5
+  self.vx = actor.frontx*0.25
+  self.vy = actor.fronty*0.25
+  self.vz = 0.17
+  self.flags = PART_SPIN_ON|PART_WALL_COLLISION_ON|PART_GRAVITY_ON
+  self.image = "FILE:=FSEED.RGB"
+  self.width = 0.95
+  self.length = 1.12
+  self.spin = actor.spin
+  self.vspin = 2300
+  self.colsize = 0.22
+  self.alpha = 255
+  self.evtimer = 42
+  self.timer = 1
+  return TRUE
+
+int StopSeed(int self)
+  self.x = self.lastx
+  self.y = self.lasty
+  self.z = RoomHeightXY(self.x,self.y)+0.25
+  self.vx = 0.0
+  self.vy = 0.0
+  self.vz = 0.0
+  self.flags = PART_SPIN_ON
+  self.vspin = 0
+  self.misc3 = TRUE
+  return TRUE
+
+int Event()
+  int self,actor,kind,bonus
+  self = FindSelf()
+  if(self.misc0 == F_WINDUP)
+    if(self.event == EVENT_TIMER)
+      actor = FindOwner()
+      if(!ValidOwner(self) || actor.action != ACTION_MAGIC || actor.pttimer)
+        GoPoof(POOF_SELF)
+        return FALSE
+      kind = self.misc1
+      bonus = self.misc2
+      if(kind == 0)
+        self.misc0 = F_LEDGER
+        self.misc4 = 0
+        self.misc5 = 0
+        self.evtimer = 30
+        self.timer = 1
+        Thorn(actor,self,-18,bonus)
+        Thorn(actor,self,0,bonus)
+        Thorn(actor,self,18,bonus)
+        return TRUE
+      if(kind == 1)
+        self.x = actor.x
+        self.y = actor.y
+        self.z = actor.z
+        Burst(self,TRUE,bonus)
+        GoPoof(POOF_SELF)
+        return TRUE
+      if(kind == 2)
+        return Seed(actor,self,bonus)
+      GoPoof(POOF_SELF)
+    return FALSE
+  if(self.misc0 == F_THORN)
+    if(self.event == EVENT_HIT_CHARACTER)
+      if(Contact(self))
+        GoPoof(POOF_SELF)
+      else
+        if(Hostile(self,FindTarget()))
+          GoPoof(POOF_SELF)
+      return TRUE
+    if(self.event == EVENT_TIMER || self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WATER || self.event == EVENT_BLOCKED)
+      GoPoof(POOF_SELF)
+    return TRUE
+  if(self.misc0 == F_SEED)
+    if(self.event == EVENT_TIMER)
+      if(ValidOwner(self))
+        self.z = RoomHeightXY(self.x,self.y)
+        Burst(self,FALSE,self.misc2)
+      GoPoof(POOF_SELF)
+      return TRUE
+    if(self.event == EVENT_HIT_WALL || self.event == EVENT_HIT_FLOOR || self.event == EVENT_HIT_WATER || self.event == EVENT_BLOCKED)
+      StopSeed(self)
+    return TRUE
+  if(self.event == EVENT_TIMER)
+    GoPoof(POOF_SELF)
+  return TRUE
+
+int Refresh()
+  int self,actor,alpha
+  self = FindSelf()
+  if(self.misc0 == F_VISUAL)
+    alpha = self.alpha-8
+    if(alpha < 0)
+      alpha = 0
+    self.alpha = alpha
+    self.timer = 1
+    return TRUE
+  if(!ValidOwner(self))
+    GoPoof(POOF_SELF)
+    return FALSE
+  if(self.misc0 == F_WINDUP)
+    actor = FindOwner()
+    if(actor.action != ACTION_MAGIC || actor.pttimer)
+      GoPoof(POOF_SELF)
+      return FALSE
+    self.x = actor.x+actor.frontx*0.8
+    self.y = actor.y+actor.fronty*0.8
+    self.z = actor.z+actor.height*0.55
+    if((self.evtimer&3)==0)
+      PEMBER.Effect(self.x,self.y,self.z,0.0,0.0,0.03,0.35,180,8,"FILE:SPARK2.RGB")
+  self.timer = 1
+  return TRUE

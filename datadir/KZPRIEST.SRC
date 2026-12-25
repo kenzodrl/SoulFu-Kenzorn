@@ -37,6 +37,8 @@ int MigrateRites(int actor)
   return TRUE
 
 int LegacyOrb(int item)
+  if(item >= ITEM_FOREST_THORN && item <= ITEM_FOREST_SEED)
+    return TRUE
   if(item < ITEM_SPELL_MISSILE)
     return FALSE
   if(item > ITEM_SPELL_ICE_BRAND)
