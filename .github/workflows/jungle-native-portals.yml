@@ -1,0 +1,31 @@
+name: Native forest portal readiness
+on:
+  push:
+    branches: ['preview/jungle-portal-readiness']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin ff6dda0b76e65d31c6524e9b784e049a83b3bcd9
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native renderer and SSC build
+        run: python tools/asset-pipeline/native/build.py ../forest-portal-build --renderer-only
+      - name: Real CDOOR transfer and closed portal renders
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-portals.py ../forest-portal-build/source-tree forest-portal-results
+      - name: Verify unchanged tree ownership
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../forest-portal-build/source-tree/datafile.sdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-portal-readiness
+          path: forest-portal-results
+          retention-days: 30

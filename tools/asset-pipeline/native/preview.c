@@ -1103,6 +1103,76 @@ static void sf_mob_placement_hero(float x,float y,int facing) {
     character_bone_frame_all();
 }
 
+
+/* Only native preview fixture. Production does not contain synthetic doors or heroes. */
+static unsigned char *sf_portal_door(int slot) {
+    unsigned char *door=sf_find("CDOOR",SDF_FILE_IS_RUN),*found=NULL;
+    for(int i=0;i<MAX_CHARACTER;i++)if(main_character_on[i]&&main_character_script_start[i]==door&&(main_character_data[i][240]&15)==slot){
+        if(found)sf_fail("duplicate native door","forest portal");
+        found=main_character_data[i];
+    }
+    if(!found)sf_fail("missing native door","forest portal");
+    return found;
+}
+static void sf_portal_enter(int room) {
+    unsigned char *mapgen=sf_find("MAPGEN",SDF_FILE_IS_RUN);int entry=src_find_function_entry(mapgen,"SETCURRENTROOM");
+    intptr_t argv[1]={room};current_object_data=sf_object;current_object_item=0;
+    run_script(mapgen+sdf_read_unsigned_short(mapgen+entry),mapgen,1,argv,0,NULL);
+    global_room_changed=TRUE;character_bone_frame_all();
+}
+static int sf_portal_link(int room,int dest){
+    for(int i=0;i<5;i++)if(kz_tame_u16(map_room_data[room]+14+2*i)==dest)return i;
+    sf_fail("missing reciprocal map edge","forest portal");return -1;
+}
+static void sf_portal_transfer(FILE *f,int dest,unsigned char *hero) {
+    int before=map_current_room,slot=sf_portal_link(before,dest);
+    unsigned char *door=sf_portal_door(slot);float *dp=(float*)door,*hp=(float*)hero;
+    float *df=(float*)(door+120);
+    sf_hazard_origin_x=sf_hazard_origin_y=0;
+    sf_jag_place(hero,dp[0],dp[1]);
+    hp[2]=dp[2];
+    /* Call the actual native CDOOR collision event with a valid facing player. */
+    ((float*)(hero+120))[0]=-df[0];((float*)(hero+120))[1]=-df[1];
+    global_bump_char=sf_hazard_index(hero);door[67]=3;
+    fast_run_script(main_character_script_start[sf_hazard_index(door)],FAST_FUNCTION_EVENT,door);
+    if(map_current_room!=dest)sf_fail("CDOOR collision event failed to change room","forest portal");
+    int reverse=sf_portal_link(dest,before);unsigned char *room=map_room_data[dest];
+    float center[3],inside[3],offset[3]={0,0,0};
+    unsigned char *srf=model_slot_get_ptr(room);unsigned short rotation=kz_tame_u16(room+8);
+    if(!room_find_wall_center(srf,rotation,room[24+reverse],center,offset,0.f)||
+       !room_find_wall_center(srf,rotation,room[24+reverse],inside,offset,8.f-*(float*)(hero+160)))sf_fail("no arrival marker","forest portal");
+    float h=room_heightmap_height(roombuffer,hp[0],hp[1]);
+    fprintf(f,"edge %d -> %d slot %d wall %d: player %.3f %.3f %.3f expected %.3f %.3f %.3f floor %.3f closed %u\n",before,dest,reverse,room[24+reverse],hp[0],hp[1],hp[2],inside[0],inside[1],inside[2],h,kz_closed_portal_count);fflush(f);
+    if(hypotf(hp[0]-inside[0],hp[1]-inside[1])>.08f||h>25||h<-8||h<room_water_level-.3f||fabsf(h-hp[2])>3.5f)sf_fail("arrival not grounded native trail","forest portal");
+    (void)sf_portal_door(reverse);
+}
+static void sf_portal_test(int rot,const char *path) {
+    FILE *f=fopen(path,"w");if(!f)sf_fail("cannot write portal report",path);
+    sf_jag_clear();map_clear();map_current_room=0;
+    for(int i=0;i<MAX_LOCAL_PLAYER;i++){local_player_character[i]=65535;player_device_type[i]=0;}
+    unsigned char *city=sf_find("ELFTWN0",SDF_FILE_IS_SRF),*south=sf_find("JUNGLE00",SDF_FILE_IS_SRF),*north=sf_find("JUNGLE01",SDF_FILE_IS_SRF);
+    float sn=sinf(rot*(2.f*PI/65536.f)),cs=cosf(rot*(2.f*PI/65536.f));
+    if(!map_add_room(city,0,0,rot,17,0,3,MAP_ROOM_FLAG_TOWN|MAP_ROOM_FLAG_OUTSIDE,0,11,65535,FALSE) || num_map_room!=1)sf_fail("city insert failed","portal");
+    if(!map_add_room(south,220*sn,-220*cs,rot,17,0,3,MAP_ROOM_FLAG_OUTSIDE,0,11,0,FALSE) || num_map_room!=2)sf_fail("south connect failed","portal");
+    if(!map_add_room(north,-220*sn,220*cs,rot,17,0,3,MAP_ROOM_FLAG_OUTSIDE,0,11,0,FALSE) || num_map_room!=3)sf_fail("north connect failed","portal");
+    int s=sf_portal_link(0,1),n=sf_portal_link(0,2);
+    if(map_room_data[0][24+s]!=13||map_room_data[0][24+n]!=55)sf_fail("city did not use exact authored openings","portal");
+    sf_portal_enter(0);if(kz_closed_portal_count)sf_fail("connected city gates hidden","portal");
+    sf_hazard_origin_x=sf_hazard_origin_y=0;
+    unsigned char *hero=sf_jag_hero(0,0,TEAM_GOOD);
+    sf_jhero=hero;sf_jother=NULL;sf_jag_set_locals();
+    sf_portal_transfer(f,1,hero);if(kz_closed_portal_count!=2)sf_fail("canopy sealed gate count","portal");
+    sf_portal_transfer(f,0,hero);if(kz_closed_portal_count!=0)sf_fail("city connected portal count","portal");
+    sf_portal_transfer(f,2,hero);if(kz_closed_portal_count!=2)sf_fail("terrace sealed gate count","portal");
+    sf_portal_transfer(f,0,hero);
+    fprintf(f,"PASS rotation %d, two city gates, 4 real CDOOR event transfers, reciprocal native links and grounded arrivals\n",rot);fclose(f);
+}
+static void sf_portal_status(const char *path){
+    FILE *f=fopen(path,"w");if(!f)sf_fail("closure status",path);
+    fprintf(f,"%u\n",kz_closed_portal_count);
+    for(unsigned int i=0;i<kz_closed_portal_count;i++)fprintf(f,"%d %.3f %.3f %.3f\n",kz_closed_portals[i].wall,kz_closed_portals[i].base[0],kz_closed_portals[i].base[1],kz_closed_portals[i].base[2]);
+    fclose(f);
+}
 static void sf_guardian_face(int facing) {
     if(sf_guardian_host_index<0)sf_fail("no preview guardian","guardianface");
     unsigned char *boss=main_character_data[sf_guardian_host_index];sf_guardian_facing(boss,(unsigned short)facing);
@@ -1295,6 +1365,12 @@ static void sf_preview(void) {
             sf_hazard_test(word[0]);
         } else if(sscanf(line,"foresttrapscene %f %f %d",&yaw,&pitch,&a)==3) {
             sf_scene_hazard_stage(yaw,pitch,a);
+        } else if(sscanf(line,"portaltest %d %1023s",&a,word[0])==2) {
+            sf_portal_test(a,word[0]);
+        } else if(sscanf(line,"portalclosure %d",&a)==1) {
+            kz_portal_closure_enabled=(a!=0);
+        } else if(sscanf(line,"portalstatus %1023s",word[0])==1) {
+            sf_portal_status(word[0]);
         } else if(sscanf(line,"treeocclusion %d",&a)==1) {
             kz_jungle_tree_occlusion_enabled=(a!=0);
         } else if(sscanf(line,"treeocclusionstate %1023s",word[0])==1) {
