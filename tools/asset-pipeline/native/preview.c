@@ -708,6 +708,7 @@ static void sf_prop_shadow_stage(const char *path) {
 }
 
 
+
 // Native forest quest evidence: four real SRFs in a PRIVATE disconnected
 // staging map. CDOOR.ChangeRoom's respawn path executes normal native
 // MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
@@ -768,6 +769,7 @@ static void sf_core_room(int id){
 }
 static void sf_core_init(int players){
     if(players!=1&&players!=2&&players!=4)sf_fail("invalid party size","jade core");
+    fprintf(stderr,"core init begin party %d\n",players);fflush(stderr);
     sf_core_clear();map_clear();map_current_room=0;sf_core_players=players;
     for(int i=0;i<4;i++){
         // Test second co-op party with the arena actually rotated.
@@ -775,7 +777,9 @@ static void sf_core_init(int players){
         if(!map_add_room(sf_find((char*)sf_core_rooms[i],SDF_FILE_IS_SRF),i*1300.f,0,turn,17,0,3,
              MAP_ROOM_FLAG_OUTSIDE|(i==3?MAP_ROOM_FLAG_BOSS:0),3,1,65535,FALSE))sf_fail("private quest room refused",sf_core_rooms[i]);
     }
+    fprintf(stderr,"core staged map populated %u\n",num_map_room);fflush(stderr);
     intptr_t first[1]={0};sf_core_call("MAPGEN","SETCURRENTROOM",NULL,1,first);sf_turn=0;
+    fprintf(stderr,"core room loaded\n");fflush(stderr);
     for(int n=0;n<players;n++){
         global_spawn_class=0;global_spawn_team=TEAM_GOOD;global_spawn_subtype=0;
         unsigned char *h=obj_spawn(CHARACTER,0,0,room_heightmap_height(roombuffer,0,0),sf_find("CPLAYER",SDF_FILE_IS_RUN),MAX_CHARACTER);
@@ -786,6 +790,7 @@ static void sf_core_init(int players){
         main_character_reserve_on[i]=TRUE;local_player_character[n]=i;player_device_type[n]=PLAYER_DEVICE_KEYBOARD;
         sf_core_pose(h,(n-1)*1.4f,0);
     }
+    fprintf(stderr,"core heroes spawned %d\n",players);fflush(stderr);
     global_room_changed=TRUE;pause_active=FALSE;play_game_active=TRUE;
     character_bone_frame_all();
     if(num_map_room!=4||kz_forest_quest.stage[0]||kz_forest_quest.stage[1]||kz_forest_quest.stage[2]||kz_forest_quest.awakened)
@@ -908,6 +913,7 @@ static void sf_core_combat(FILE *f){
 }
 static void sf_core_test(const char *path){
     FILE *f=fopen(path,"w");if(!f)sf_fail("cannot write",path);
+    fprintf(stderr,"core combat test enter\n");fflush(stderr);
     sf_core_combat(f);
     const int sizes[3]={1,2,4};
     for(int p=0;p<3;p++){

@@ -34,6 +34,21 @@ jobs:
         run: python tools/asset-pipeline/native/build.py ../core-build --renderer-only
       - name: Actual native guardian, room transitions, pickup/deposit 1-2-4 heroes and save/load
         run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-jade-core-quest.py ../core-build/source-tree core-results
+      - name: Native crash trace (isolated QA only)
+        if: failure()
+        run: |
+          set +e
+          test -x ../core-build/source-tree/sfpreview || exit 0
+          command -v gdb >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq gdb)
+          b=$(realpath ../core-build/source-tree)
+          t=$(mktemp -d)
+          mkdir -p "$t/home"
+          ln -s "$b/datafile.sdf" "$t/datafile.sdf"
+          printf 'size 640 480\ncoretest %s/core-debug-events.txt\n' "$GITHUB_WORKSPACE/core-results" > "$t/job"
+          (cd "$t" && HOME="$t/home" SFPIPE_JOB="$t/job" SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a gdb -batch -ex run -ex bt --args "$b/sfpreview") > core-results/native-crash-trace.txt 2>&1
+          tail -100 core-results/native-crash-trace.txt
+          find "$t" -name '*log*' -type f -exec cat {} \; > core-results/native-crash-engine-log.txt
+          exit 0
       - name: Archive proof only
         if: always()
         uses: actions/upload-artifact@v4
