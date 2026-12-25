@@ -92,6 +92,7 @@ static void sf_city_routines(FILE *f,const char *prefix,int capture){
             float *v=(float*)p;float floor=room_heightmap_height(roombuffer,v[0],v[1]);
             if(fabsf(v[2]-floor)>1.5f||floor<room_water_level-.1f||floor>18.f)sf_fail("resident routine left supported floor","elf city");
             m[i]=fmaxf(m[i],hypotf(v[0]-x[i],v[1]-y[i]));
+            if(t%60==0&&ro[i]!=7&&ro[i]!=5)fprintf(f,"ambient frame%d role%d ai timer=%u act=%u dact=%u xyz=%.2f,%.2f\n",t,ro[i],*(unsigned short*)(p+176),p[65],p[66],v[0],v[1]);
             if(ro[i]==1&&p[65]==27 /* SSC ACTION_BOW_LEFT, C uses native action index */)archer++;
             if((ro[i]==0||ro[i]==3||ro[i]==4)&&p[65]==ACTION_THRUST_RIGHT)work++;
         }
@@ -108,6 +109,7 @@ static void sf_city_routines(FILE *f,const char *prefix,int capture){
         else if(m[i]>.32f)moving++;
         fprintf(f,"role %d routine travel %.3f\n",ro[i],m[i]);
     }
+    fprintf(f,"ambient counters archer=%d work=%d arrows=%d moving=%d still=%d\n",archer,work,arrows,moving,still);fflush(f);
     if(archer<10||work<10||arrows||moving<4||still!=3)sf_fail("native ambient activity missing or emitted gameplay projectiles","elf city");
     fprintf(f,"PASS grounded routines 360 ticks; %d walkers, %d fixed guard/reader, %d bow frames and %d work frames, 0 projectile attack\n",moving,still,archer,work);fflush(f);
     if(capture){
@@ -187,7 +189,10 @@ static void sf_city_trial(int party,int capture,const char *prefix){
 }
 static void sf_city_old(const char *prefix){
     char path[1200];snprintf(path,sizeof path,"%s-report.txt",prefix);FILE *f=fopen(path,"w");if(!f)sf_fail("old shop report",path);
-    sf_core_clear();sf_room("TOWN000","WALLSET0",0,0,17,36,0,0,"all");sf_campaign_spawn_players(1);
+    sf_campaign_party(1);sf_campaign_setup(142,"MAPGEN");sf_core_clear();
+    int castle=sf_campaign_id("TOWN000");intptr_t castlearg[1]={castle};sf_core_call("MAPGEN","SETCURRENTROOM",NULL,1,castlearg);
+    sf_campaign_spawn_players(1);
+    fprintf(f,"old stock campaign current=%d castle=%d\n",map_current_room,castle);fflush(f);
     sf_city_windows(1);unsigned char *w=sf_city_panel[0];int on=sf_city_property("STAT05L");
     const int base[5][6]={{34,35,124,131,46,47},{56,10,48,136,144,152},{64,84,104,68,88,108},{232,236,237,239,241,240},{60,10,48,192,200,216}};
     for(int k=0;k<5;k++){

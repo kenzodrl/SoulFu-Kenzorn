@@ -23,7 +23,9 @@ int ForestDoorMarker(int kind)
   if(kind < SHOP_TYPE_GENERAL || kind > SHOP_TYPE_MAGIC)
     return FALSE
   room = MAPGEN.GetCurrentRoom()
-  return SystemGet(SYS_MAPROOM, room, MAP_ROOM_SRF) == "FILE:ELFTWN0.SRF"
+  if(SystemGet(SYS_MAPROOM, room, MAP_ROOM_SRF) == "FILE:ELFTWN0.SRF")
+    return TRUE
+  return FALSE
 
 // Stuff for interacting with WSTATUS...
 #define shop_x    wstatus_data.stat06w
