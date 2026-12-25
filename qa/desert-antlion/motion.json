@@ -1,0 +1,50 @@
+{
+  "boning": {
+    "start": 0,
+    "frames": 1
+  },
+  "stand": {
+    "start": 1,
+    "frames": 48
+  },
+  "walk": {
+    "start": 49,
+    "frames": 30
+  },
+  "bash_right": {
+    "start": 79,
+    "frames": 38
+  },
+  "special_0": {
+    "start": 117,
+    "frames": 32
+  },
+  "special_1": {
+    "start": 149,
+    "frames": 24
+  },
+  "stun_begin": {
+    "start": 173,
+    "frames": 10
+  },
+  "stun": {
+    "start": 183,
+    "frames": 1
+  },
+  "stun_end": {
+    "start": 184,
+    "frames": 8
+  },
+  "ko_begin": {
+    "start": 192,
+    "frames": 40
+  },
+  "ko": {
+    "start": 232,
+    "frames": 1
+  },
+  "ko_stun": {
+    "start": 233,
+    "frames": 1
+  }
+}

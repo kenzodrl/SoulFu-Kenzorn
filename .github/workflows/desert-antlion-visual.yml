@@ -17,12 +17,13 @@ jobs:
           mkdir -p proof ../stage
           cp -r qa ../stage/
           python build/stage.py ../stage/source-tree
+          python qa/desert-antlion/stage.py
           python tools/asset-pipeline/native/build.py ../stage --renderer-only --preview-only || { grep -E "error:|undefined reference" ../stage/build.log; exit 1; }
           make -C ../stage/source-tree data
-          PYTHONPATH=tools/asset-pipeline python qa/desert-antlion/render.py
+          PYTHONPATH=tools/asset-pipeline python qa/desert-antlion/motion_render.py
       - uses: actions/upload-artifact@v4
         with:
-          name: desert-antlion-visual
+          name: desert-antlion-motion
           path: |
             proof/*.png
             proof/*.gif
