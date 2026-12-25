@@ -172,7 +172,7 @@ def main():
       (20,pose(z=-.09,y=.20,p=-12,fy=.12,hy=-.07)),(25,pose(z=-.05,y=.07,p=-4)),(31,zero)],32)
     stun=track([(0,zero),(3,pose(z=.015,y=-.12,p=13,r=7,fy=-.08,fz=.06)),
       (7,pose(z=-.13,y=-.08,p=-7,r=-5,fx=.07,hx=.08)),(10,pose(z=-.08,p=2)),(14,zero)],15)
-    dead=pose(z=-.41,y=.10,p=-10,r=4,fy=.38,fx=.33,fa=-4,hy=-.30,hx=.36,ha=-1)
+    dead=pose(z=-.41,y=.10,p=-10,r=4,fy=.38,fz=-.08,fx=.33,fa=-4,hy=-.30,hz=-.08,hx=.36,ha=-1)
     fall=track([(0,zero),(4,pose(z=.02,y=-.13,p=12,r=8,fy=-.08,fz=.12)),
       (8,pose(z=-.04,y=-.09,p=8,r=12,fx=.14,hx=.15)),
       (13,pose(z=-.25,y=.04,p=-13,r=9,fy=.23,fx=.23,hy=-.14,hx=.25)),
@@ -211,10 +211,16 @@ def main():
     assert np.array_equal(frames[0].joints,np.rint(rig.rest/m.unit).astype(np.int16)) or np.max(np.abs(frames[0].joints-np.rint(rig.rest/m.unit)))<3
     assert metrics["walk"]["max_floor"]>.30 and metrics["bash_right"]["max_floor"]>.30
     assert metrics["ko"]["min_floor"]<.06
+    # All four feet remain supported at the final death pose; not only
+    # the lowest part of the body. Verify after native frame quantisation.
+    last=b.frames[-1]
+    qp=rig.pose(last.joints.astype(float)*m.unit,last.fronts.astype(float)/32767)
+    soles=[round(float(qp[rig.old_bind==i,2].min()),4)for i in range(1,5)]
+    assert max(soles)-min(soles)<.025 and max(soles)<.075,soles
     result={"source_sha256":sha(raw),"candidate_sha256":sha(out),
       "texture_sha256":sha((a.data/"JGFROGT.JPG").read_bytes()),"mesh_uv_materials_unchanged":True,
       "vertices":len(rig.s.verts),"triangles":rig.s.triangles,"bones":len(rig.bs),"joints":len(rig.rest),"frames":len(frames),
       "original_action_counts":{"SLIME":donor_report(slime),"TRANCH":donor_report(tranch),"GRUBBUG":donor_report(grub)},
-      "native_actions":actions,"metrics":metrics,"visual_only":True}
+      "native_actions":actions,"metrics":metrics,"final_ko_sole_heights":soles,"visual_only":True}
     a.out.mkdir(parents=True,exist_ok=True);(a.out/"JGFROG.DDD").write_bytes(out);(a.out/"frog-motion-report.json").write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2))
 if __name__=="__main__":main()
