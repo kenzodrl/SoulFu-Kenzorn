@@ -20,10 +20,10 @@ jobs:
           python qa/desert-mummy/stage.py
           python tools/asset-pipeline/native/build.py ../stage --renderer-only --preview-only || { grep -E "error:|undefined reference" ../stage/build.log; exit 1; }
           make -C ../stage/source-tree data
-          PYTHONPATH=tools/asset-pipeline python qa/desert-mummy/motion_render.py
+          PYTHONPATH=tools/asset-pipeline python qa/desert-mummy/scale_render.py
       - uses: actions/upload-artifact@v4
         with:
-          name: desert-mummy-motion
+          name: desert-mummy-scale
           path: |
             proof/*.png
             proof/*.gif
