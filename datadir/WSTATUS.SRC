@@ -1882,7 +1882,7 @@ Refresh()
   int    blue_green, alpha
   int    last_object, last_item, last_script, worked, item_type, target, index
   int    lowy, highy, mode, curroom, script_file, temp
-  int    statmax, level_xp_base, level_xp_goal, level_xp_current, recruit_near, recruit_open
+  int    statmax, level_xp_base, level_xp_goal, level_xp_current, recruit_near, recruit_open, shrine_near, shrine_interact
   float  disx, disy
   int rite_status
   float  x, y, ypos, size
@@ -2051,6 +2051,14 @@ Refresh()
     if(recruit_near)
       FileWriteByte(self, 69, recruit_near-1)
     recruit_open = FALSE
+    shrine_near = SystemGet(SYS_FORESTCORE, 8, self.binding)
+    shrine_interact = 0
+    if(shrine_near && !shop_on && !joy_mode && spawn_delay == 0)
+      shrine_interact = SystemSet(SYS_FORESTCORE, 7, 6, self.binding)
+      if(shrine_interact == 1)
+        LocalMessage("Forest Shrine", "Compassion achieved")
+      if(shrine_interact == 2)
+        LocalMessage("Forest Shrine", "Defeat the Guardian of the Roots first.")
     c = SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS)
     if((shop_on || recruit_near) && SystemGet(SYS_UINAV, UI_ONLINE, player) == 2)
       if(KZBAG.Press(self, ACT_MENU))
@@ -2078,7 +2086,7 @@ Refresh()
     // Ordinary inventory and shop interaction.
     if(KZBAG.Leave(self))
       c = TRUE
-    if(!recruit_open && c && spawn_delay == 0)
+    if(!recruit_open && !shrine_interact && c && spawn_delay == 0)
       KZBAG.Reset(self)
       if(shop_on && gem3)
         garbage_timer = 0
@@ -2901,6 +2909,18 @@ Refresh()
         MockText(8.5, 0.58, "Recruit Companions [Menu]")
       else
         MockText(8.5, 0.58, "Recruit Companions [Items]")
+    if(shrine_near && !shop_on && !joy_mode)
+      WindowBorder(FALSE, -8.5, -3.9, 17, 1.2, BORDER_BOX)
+      if(SystemGet(SYS_FORESTCORE, 7, 0))
+        MockText(8.5, 0.58, "Compassion achieved")
+      else
+        if(SystemGet(SYS_FORESTCORE, 9, 0))
+          if(SystemGet(SYS_UINAV, UI_ONLINE, player) == 2)
+            MockText(8.5, 0.58, "Claim Compassion [Menu]")
+          else
+            MockText(8.5, 0.58, "Claim Compassion [Items]")
+        else
+          MockText(8.5, 0.58, "The Guardian must fall")
     timer = timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)*900
 
 //-----------------------------------------------------------------------
