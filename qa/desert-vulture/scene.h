@@ -20,19 +20,20 @@ static void vulture_stage(const char *stem) {
     altitude, then vertical ascent and flight away. Real actor Z is used
     (not offsetting the collision mesh); damage/AI are integration work. */
  for(int t=0;t<242;t+=2) {
-    float y=-7.f,h=3.10f;int frame=1;unsigned short facing=16384;
+    float y=-7.f,h=4.25f;int frame=1;unsigned short facing=16384;
     if(t<68){y=-7.f+5.8f*t/60.f;frame=41+t%32;}
     else if(t<196){
       int k=t-68;frame=73+k;
       float u=fminf(1.f,fmaxf(0.f,(k-15)/13.f));u=u*u*(3.f-2.f*u);
-      y=-.43f+3.25f*u;h=3.1f*(1.f-u);
+      y=-.43f+3.25f*u;h=4.25f*(1.f-u);
+      if(k>=28){float b=fminf(1.f,(k-28)/9.f);b=b*b*(3.f-2.f*b);y-=.75f*b;}
       if(k>=101){
          float c=fminf(1.f,(k-101)/26.f);c=c*c*(3.f-2.f*c);
-         h=3.1f*c;y=2.82f-1.42f*c;
+         h=4.25f*c;y=2.07f-.67f*c;
          facing=(unsigned short)(16384+32768*c);
       }
     }
-    else {frame=41+(t-196)%32;y=1.40f-5.8f*(t-196)/60.f;h=3.10f;facing=49152;}
+    else {frame=41+(t-196)%32;y=1.40f-5.8f*(t-196)/60.f;h=4.25f;facing=49152;}
     sf_hazard_pose(hero,0,4.2f);sf_guardian_facing(hero,49152);
     sf_hazard_pose(sc,0,y);((float*)sc)[2]+=h;
     kz_tame_put16(sc+60,kz_tame_u16(sc+60)&~CHAR_ON_GROUND);

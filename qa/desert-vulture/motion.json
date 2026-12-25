@@ -28,7 +28,7 @@
     "max_step": 0.463,
     "low_window_ticks": 72,
     "contact_tick": 26,
-    "stage_altitude_high": 3.1,
+    "stage_altitude_high": 4.25,
     "stage_altitude_low": 0
   },
   "thrust_right": {
