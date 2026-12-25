@@ -27,7 +27,7 @@ jobs:
         shell: pwsh
         run: |
           $zip = Join-Path $PWD 'lab/desert-rust-overlay.zip'
-          $expected = 'aaca9836a4eb90f57b8c02c277d3283d091379e863acedbb0ace90767509e1a9'
+          $expected = 'c2682676f620d9c22f73e81c6e6a05dcaccf26090650e48a407a218bbb2aa548'
           if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant() -ne $expected) { throw 'Unexpected overlay hash' }
           Expand-Archive -LiteralPath $zip -DestinationPath rust -Force
       - name: Set up Rust
