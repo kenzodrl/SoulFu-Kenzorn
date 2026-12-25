@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -24,7 +24,7 @@ jobs:
           from pathlib import Path
           import subprocess
           from PIL import Image
-          base='3a79c4fd87dd165e97e1a6ff70f142b8167f0797'
+          base='b739a517be59b53eece3bcd1f589a8501c97a2ea'
           changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD','--','datadir']).decode().splitlines())
           assert changed=={'datadir/=FG00.PCX','datadir/=FG01.PCX','datadir/=FG02.PCX'},changed
           for path in changed: assert Image.open(path).size==(64,64)
