@@ -526,6 +526,9 @@ int MockText(float x, float y, int text)
 int KZRequest(int customer, int merchant, int confirm)
   int state, item, slot, label, click, self
   self = FindSelf()
+  // Mira and Bram belong only to Castle Town, not forest IDs 0/1.
+  if(SystemGet(SYS_MAPROOM, MAPGEN.GetCurrentRoom(), MAP_ROOM_SRF) != "FILE:TOWN000.SRF")
+    return 0
   if(merchant != 1 && merchant != 2)
     return 0
   if(CharacterScriptFile(FindIndex(customer)) != "FILE:CPLAYER.RUN")

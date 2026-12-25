@@ -1,0 +1,69 @@
+name: Native Elf town door shops and residents
+on:
+  push:
+    branches: ['preview/jungle-elf-town-native-functionality']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native engine dependencies
+        working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Reproduce city door resources
+        run: |
+          PYTHONPATH=tools/asset-pipeline python qa/town/elf-town-functional.py --out /tmp/elf-town
+          cmp /tmp/elf-town/ELFTWN0.SRF datadir/ELFTWN0.SRF
+          cmp /tmp/elf-town/JNGOCC00.DAT datadir/JNGOCC00.DAT
+          python - <<'PY'
+          from PIL import Image
+          import numpy as np
+          a=np.array(Image.open('/tmp/elf-town/ELRSIGN.JPG'),dtype=float)
+          b=np.array(Image.open('datadir/ELRSIGN.JPG'),dtype=float)
+          assert a.shape==b.shape==(256,512,3) and np.abs(a-b).mean()<2
+          PY
+      - name: Compile private native renderer and UI test fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/asset-pipeline/native/preview.c')
+          s=p.read_text()
+          s=s.replace('static void sf_view(const char *stem) {','static int sf_city_show_ui=0;\nstatic void sf_city_ui(void);\nstatic void sf_view(const char *stem) {',1)
+          anchor='    drawing_world=FALSE;\n    unsigned char *pixels=sf_pixels();'
+          assert anchor in s
+          s=s.replace(anchor,'    drawing_world=FALSE;\n    if(sf_city_show_ui)sf_city_ui();\n    unsigned char *pixels=sf_pixels();',1)
+          s=s.replace('static void sf_preview(void) {',Path('qa/town/elf-town-native-fixture.h').read_text()+'\nstatic void sf_preview(void) {',1)
+          anchor='        } else if(sscanf(line,"coretest %1023s",word[0])==1) {'
+          new='        } else if(sscanf(line,"citytrial %d %d %1023s",&a,&b,word[0])==3) {\n            sf_city_trial(a,b,word[0]);\n        } else if(sscanf(line,"cityold %1023s",word[0])==1) {\n            sf_city_old(word[0]);\n'+anchor
+          assert anchor in s
+          p.write_text(s.replace(anchor,new,1))
+          PY
+          python tools/asset-pipeline/native/build.py ../elf-town-build --renderer-only
+      - name: Exact native tree ownership
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-jungle-tree-occlusion.py ../elf-town-build/source-tree/datafile.sdf
+      - name: Native shop START, purchases, residents and reentry
+        run: PYTHONPATH=tools/asset-pipeline python qa/town/verify-elf-town-functional.py ../elf-town-build/source-tree elf-town-results
+      - name: Archive build logs
+        if: always()
+        run: |
+          mkdir -p elf-town-results
+          cp ../elf-town-build/build.log elf-town-results/build.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elf-town-native-functionality
+          path: |
+            elf-town-results/*.png
+            elf-town-results/*.txt
+            elf-town-results/*.json
+            elf-town-results/build.log
+          retention-days: 30

@@ -15,11 +15,11 @@ def canon(r,ex):
         h.update(bytes([i]))
         rows=[]
         # These two city slots were empty in the approved baseline; retain their empty hash contribution.
-        if i in (14,21):continue
+        if i in (14,21,25):continue
         for tr in t:
             rows.append(tuple(int(x)for x in np.concatenate((r.verts[tr[:,0]],r.uvs[tr[:,1]]),axis=1).reshape(-1)))
         for row in sorted(rows):h.update(np.asarray(row,np.int64).tobytes())
-    obj=b"".join(o.pack() for g in r.groups for o in g if not o.name.startswith("CEL"))
+    obj=b"".join(o.pack() for g in r.groups for o in g if not o.name.startswith("CEL") and o.name!="PSHOP.RUN")
     return dict(mesh=h.hexdigest(),objects=hashlib.sha256(obj).hexdigest(),walls=hashlib.sha256(np.asarray(r.walls,np.int64).tobytes()).hexdigest(),way=hashlib.sha256(r.waypoints.astype(np.int64).tobytes()+r.routes.astype(np.int64).tobytes()+np.asarray(r.links,np.int64).tobytes()+r.verts[r.minimap].astype(np.int64).tobytes()).hexdigest())
 
 for spec in m["rooms"]:
@@ -29,15 +29,21 @@ for spec in m["rooms"]:
     assert r.triangles()==spec["tri"] and len(r.verts)==spec["vert"],name
     assert len(r.verts)<65536 and r.triangles()<65536,name
     assert sum(1 for _,f in r.walls if f&15==5)==spec["gate"],name
-    assert len(r.groups[0])==len(spec["spawns"])+len(spec.get("props",[])),name
+    assert len(r.groups[0])==len(spec["spawns"])+len(spec.get("props",[]))+len(spec.get("city_interactions",[])),name
     if spec["role"]=="city":
         # City only changed the two existing forest trail apertures and exact native door markers, not any buildings,
         # routes, actual terrain or lake.
         assert len(r.tris[28])==spec["frame_gate_count"]*spec["black_tunnel_triangles_per_gate"] and r.flags[28]==35 and r.texture(28)=="ELRBLACK"
         assert hashlib.sha256(a.read(spec["edge"])).hexdigest()==spec["edge_sha"] and a.read(spec["edge"])==encode_edges(masonry_edges(r,True)),name
         assert canon(r,[8,9,10,11,12,13,23,28])=={"mesh":"c2bf9380bdcdd5431541f821a801ffa9f97bfd71607364302979a1e3a87d5665","objects":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","walls":"19eadb86393188070fca49076fad6db3bbd1039ec24ab690737e4a39cc8ff3bd","way":"9a7fab263a5a7ea489e7f6873834cd02186429a3b02099ec76926a2084656c34"},name
+        if spec.get("city_interactions"):
+            assert len(r.tris[25])==8 and r.flags[25]==35 and r.texture(25)=="ELRSIGN"
+            assert hashlib.sha256(a.read("ELRSIGN.JPG")).hexdigest()==spec["city_sign_sha"]
+            for m in spec["city_interactions"]:
+                o=r.groups[0][m["recordIndex"]]
+                assert o.name==m["name"] and o.detail==m["detail"] and o.team==m["team"] and o.facing==m["facing"] and list(np.array(o.place)/256)==m["pos"],m
         roomworld.check_loaded(a,r,name)
-        print(name,"city terrain, architecture, routes and water exact; two rooted shaded apertures")
+        print(name,"city terrain, architecture, routes and water exact; two rooted shaded apertures, separate decorative signs and interactions")
         continue
     assert r.flags[0]&8 and not r.flags[0]&2,(name,"native outward doorway floor hidden visually but remains physical")
     assert r.flags[1:4]==[43,43,43] and r.flags[25]==35 and r.texture(25)=="ELRBLACK",name

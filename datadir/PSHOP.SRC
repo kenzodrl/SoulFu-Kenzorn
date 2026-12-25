@@ -16,6 +16,15 @@
 #define SHOP_TYPE_SQUIRE       14
 #define SHOP_TYPE_PET          15
 
+// The four existing 4-bit identifiers are local to the forest city.
+// No change to the original city, elevated roofs or merchant tables.
+int ForestDoorMarker(int kind)
+  int room
+  if(kind < SHOP_TYPE_GENERAL || kind > SHOP_TYPE_MAGIC)
+    return FALSE
+  room = MAPGEN.GetCurrentRoom()
+  return SystemGet(SYS_MAPROOM, room, MAP_ROOM_SRF) == "FILE:ELFTWN0.SRF"
+
 // Stuff for interacting with WSTATUS...
 #define shop_x    wstatus_data.stat06w
 #define shop_y    wstatus_data.stat07w
@@ -56,7 +65,8 @@ SetupShopInventory(int wstatus_data, int shop_type)
 
 
       if(shop_type == SHOP_TYPE_GENERAL)
-        PlayCenterSound("FILE:SHOPGEN.RAW", 256, 255)
+        if(!ForestDoorMarker(shop_type))
+          PlayCenterSound("FILE:SHOPGEN.RAW", 256, 255)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 140, ITEM_HEAL)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 141, ITEM_MANA)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 142, ITEM_FISH)
@@ -65,7 +75,8 @@ SetupShopInventory(int wstatus_data, int shop_type)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 145, ITEM_ONE_UP)
 
       if(shop_type == SHOP_TYPE_WEAPON)
-        PlayCenterSound("FILE:SHOPWEP.RAW", 256, 255)
+        if(!ForestDoorMarker(shop_type))
+          PlayCenterSound("FILE:SHOPWEP.RAW", 256, 255)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 140, ITEM_BOW)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 141, ITEM_QUIVER_10)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 142, ITEM_SHIELD)
@@ -74,7 +85,8 @@ SetupShopInventory(int wstatus_data, int shop_type)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 145, ITEM_SWORD)
 
       if(shop_type == SHOP_TYPE_ARMOR)
-        PlayCenterSound("FILE:SHOPARM.RAW", 256, 255)
+        if(!ForestDoorMarker(shop_type))
+          PlayCenterSound("FILE:SHOPARM.RAW", 256, 255)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 140, ITEM_HELM_1)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 141, ITEM_BODY_1)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 142, ITEM_LEGS_1)
@@ -83,13 +95,22 @@ SetupShopInventory(int wstatus_data, int shop_type)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 145, ITEM_LEGS_2)
 
       if(shop_type == SHOP_TYPE_MAGIC)
-        PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
+        if(!ForestDoorMarker(shop_type))
+          PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 140, ITEM_SPELL_MISSILE)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 141, ITEM_SPELL_DISENCHANT)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 142, ITEM_SPELL_KNOCK)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 143, ITEM_SPELL_LIGHTNING_BOLT)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 144, ITEM_SPELL_ENCHANT)
         SystemSet(SYS_ITEMSLOT, wstatus_data, 145, ITEM_SPELL_TELEPORT)
+        // Low-tier nature orbs already registered in the original item table.
+        if(ForestDoorMarker(shop_type))
+          SystemSet(SYS_ITEMSLOT, wstatus_data, 140, ITEM_SPELL_MISSILE)
+          SystemSet(SYS_ITEMSLOT, wstatus_data, 141, ITEM_SPELL_POISON_CLOUD)
+          SystemSet(SYS_ITEMSLOT, wstatus_data, 142, ITEM_SPELL_ENTANGLE)
+          SystemSet(SYS_ITEMSLOT, wstatus_data, 143, ITEM_SPELL_DISENCHANT)
+          SystemSet(SYS_ITEMSLOT, wstatus_data, 144, ITEM_SPELL_KNOCK)
+          SystemSet(SYS_ITEMSLOT, wstatus_data, 145, ITEM_SPELL_LIGHTNING_BOLT)
 
       if(shop_type == SHOP_TYPE_GNOME_GENERAL)
         PlayCenterSound("FILE:SHOPGEN.RAW", 256, 255)
@@ -241,7 +262,7 @@ int Event()
 
   self = FindSelf()
   // The indoor recruitment board is not a roof or a collision shop.
-  if(self.misc7 == SHOP_TYPE_SQUIRE)
+  if(self.misc7 == SHOP_TYPE_SQUIRE || ForestDoorMarker(self.misc7))
     return FALSE
   if(self.event == EVENT_HIT_CHARACTER || self.event == EVENT_BLOCKED || self.event == EVENT_DEFLECTED)
     target = FindTarget()
@@ -294,6 +315,25 @@ int Refresh()
   int self, i, idx, actor, panel
   float dx, dy, dz
   self = FindSelf()
+  if(ForestDoorMarker(self.misc7))
+    self.image = NULL
+    self.flags = 0
+    self.timer = 1
+    i = 0
+    while(i < 4)
+      idx = SystemGet(SYS_LOCALPLAYER, i, 0)
+      actor = FindByIndex(idx)
+      if(actor)
+        if(actor.hits)
+          dx = actor.x-self.x
+          dy = actor.y-self.y
+          dz = actor.z-self.z
+          if(dx*dx+dy*dy < 12.25 && dz > -1.0 && dz < 1.65)
+            panel = FindWindow(idx, "FILE:WSTATUS.RUN")
+            if(panel)
+              SetupShopInventory(panel, self.misc7)
+      i++
+    return TRUE
   if(self.misc7 == SHOP_TYPE_SQUIRE)
     self.image = NULL
     self.flags = 0
@@ -327,6 +367,8 @@ int Spawn()
   self.length = 18.0
   self.width = 18.0
   self.flags = PART_SPIN_ON | PART_CHAR_COLLISION_ON
+  if(ForestDoorMarker(self.misc7))
+    self.flags = 0
   self.timer = 1
 
   // Self.misc7 should be set on spawn to the type of shop...

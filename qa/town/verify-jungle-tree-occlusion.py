@@ -11,8 +11,8 @@ expected=[
     "full_tree_faces": 27644,
     "partial_faces": 0,
     "mean_match": 1,
-    "room_sha256": "9fc8f7637d658de1e26b1bc343565247abfbe921e251ecfb1dd6d005a591d9ab",
-    "metadata_sha256": "4cd82f1548c5183e814034f8350128ba15e75c1a4be555956b4fb2dd4c5e7203",
+    "room_sha256": "b17f4e1a4d8d3b9ecb6ecf39bc5fe30523a0c37848c34b60f9dadd65d6114115",
+    "metadata_sha256": "7730e1083ccc7a4a27f9f26055f2fe854590e9bd5ae86dca8ebcdf34f09c6537",
     "protected_vertices": 2256,
     "protected_frame_faces": 4224,
     "frame_vertex_floor": 40397,
@@ -376,4 +376,4 @@ for x in expected:
     for sl,base in x["frame_slot_triangle_base"].items():
         appended=actual.tris[int(sl)][base:]
         assert not np.any(owner[appended[:,:,0]]),(x["room"],sl,"portal frame ownership")
-print(json.dumps({"rooms":len(expected),"groups":sum(x["groups"]for x in expected),"protected_portal_faces":sum(x["protected_frame_faces"]for x in expected),"native_room_geometry_unchanged":True},indent=2))
+print(json.dumps({"rooms":len(expected),"groups":sum(x["groups"]for x in expected),"protected_portal_faces":sum(x["protected_frame_faces"]for x in expected),"native_tree_ownership_preserved_and_sign_vertices_unowned":True},indent=2))
