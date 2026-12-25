@@ -715,6 +715,7 @@ static void sf_prop_shadow_stage(const char *path) {
 
 
 
+
 // Native forest quest evidence: four real SRFs in a PRIVATE disconnected
 // staging map. CDOOR.ChangeRoom's respawn path executes normal native
 // MapObjectRecord, player carry, MAPGEN.SetCurrentRoom and room spawning.
@@ -885,7 +886,7 @@ static void sf_core_save_restore(int slot){
     for(int n=0;n<sf_core_players;n++)sf_core_hero(n);
     character_bone_frame_all();
 }
-static void sf_core_terminal_gate(int slot){
+static void sf_core_terminal_gate(int slot,FILE *f){
     unsigned char *boss=sf_core_find("CJROOTBS",-1),*old=current_object_data;
     if(!boss)sf_fail("terminal gate actor absent","jade core");
     int i=sf_hazard_index(boss);
@@ -902,10 +903,10 @@ static void sf_core_terminal_gate(int slot){
     if(!kz_forest_write(3,5,i)||kz_forest_write(3,5,i)||!kz_forest_read(6,0))sf_fail("terminal callback gate failed or replay accepted","jade core");
     current_object_data=old;obj_destroy(boss);
     unsigned char *pre=sf_core_find("CELCHEST",-1);
-    fprintf(stderr,"reward before refresh eqcol23=%u timer=%u intimer=%u permission=%d\n",pre[241],kz_tame_u16(pre+52),kz_tame_u16(pre+170),kz_forest_read(6,0));fflush(stderr);
+    fprintf(f,"reward before refresh eqcol23=%u timer=%u intimer=%u permission=%d\n",pre[241],kz_tame_u16(pre+52),kz_tame_u16(pre+170),kz_forest_read(6,0));fflush(f);
     sf_tick(15);
     unsigned char *ch=sf_core_find("CELCHEST",-1);
-    if(ch){fprintf(stderr,"reward after refresh eqcol23=%u timer=%u intimer=%u permission=%d\n",ch[241],kz_tame_u16(ch+52),kz_tame_u16(ch+170),kz_forest_read(6,0));fflush(stderr);}
+    if(ch){fprintf(f,"reward after refresh eqcol23=%u timer=%u intimer=%u permission=%d\n",ch[241],kz_tame_u16(ch+52),kz_tame_u16(ch+170),kz_forest_read(6,0));fflush(f);}
     if(!ch||ch[241]==255||kz_tame_u16(ch+170)==65535)sf_fail("real chest did not release its seal","jade core");
     sf_core_save_restore(slot);
     if(kz_forest_quest.awakened!=2||!kz_forest_read(6,0)||kz_forest_actor_count("CJROOTBS",-1))sf_fail("terminal reward state lost on load","jade core");
@@ -1012,7 +1013,7 @@ static void sf_core_test(const char *path){
         if(!boss||kz_forest_actor_count("CJROOTBS",-1)!=1||boss[65]==ACTION_EXTRA)sf_fail("reentry replayed or duplicated awakening","jade core");
         for(int id=0;id<3;id++)if(kz_forest_quest.stage[id]!=3||sf_core_find("CJALTAR",id)[79]!=255)sf_fail("placed altar lost on revisit","jade core");
         sf_core_chest_lock();
-        sf_core_terminal_gate(5);
+        sf_core_terminal_gate(5,f);
         fprintf(f,"PASS %d local heroes, three distinct real deaths/drops/pickups, different order, native room transitions, save/load dropped/carried/placed/awakened, no duplicates, exactly one non-damaging awakening and six sealed chests; terminal callback gate rejects living/foreign/repeated, persists, unlocks native reward\n",sizes[p]);fflush(f);
     }
     sf_core_init(1);if(kz_forest_quest.awakened||kz_forest_quest.stage[0]||kz_forest_quest.stage[1]||kz_forest_quest.stage[2])sf_fail("fresh campaign quest dirty","jade core");

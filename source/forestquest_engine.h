@@ -61,10 +61,17 @@ static int kz_forest_write(int id,int op,int who) {
         if(boss[207]!=9 || !((boss[65]==ACTION_KNOCK_OUT_BEGIN && frame==304)||
            (boss[65]==ACTION_KNOCK_OUT && frame==305)))return 0;
         kz_forest_quest.awakened=2;
-        // Schedule each already-spawned sealed reward's native SSC Refresh
-        // on the next tick. Do not reenter the VM while boss death callback runs.
+        // One atomic transition releases existing exact sanctuary actors.
+        // Restore only the native fields modified by Hold; do not reroll
+        // subtype/loot or reenter the VM inside the death callback.
         for(int i=0;i<MAX_CHARACTER;i++)if(kz_forest_is_actor(i,"CELCHEST")){
-            unsigned short next=1;memcpy(main_character_data[i]+52,&next,2);
+            unsigned char *c=main_character_data[i];
+            unsigned short next=1,zero=0;
+            c[241]=0;
+            c[104]|=MORE_FLAG_PUSHABLE|MORE_FLAG_FAST_TURN;
+            memcpy(c+52,&next,2);
+            memcpy(c+176,&next,2);
+            memcpy(c+170,&zero,2);
         }
         return 1;
     }
