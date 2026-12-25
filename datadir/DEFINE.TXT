@@ -40,6 +40,7 @@
 #define AREA_ABYSS_2 8
 #define AREA_ABYSS_3 9
 #define AREA_ABYSS_4 10
+#define AREA_FOREST  11
 
 
 // For ButtonPress()...
@@ -615,6 +616,7 @@
 #define MAP_ROOM_LAST_TOWN           21
 #define MAP_ROOM_TWINS               22
 #define MAP_ROOM_REMOVE             128
+#define MAP_ROOM_ADD_FOREST         253
 #define MAP_ROOM_UPDATE_FLAGS       254
 #define MAP_ROOM_ADD                255
 

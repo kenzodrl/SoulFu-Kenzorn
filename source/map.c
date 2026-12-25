@@ -609,6 +609,8 @@ void map_remove_room(void)
     }
 }
 
+#include "kz_forest_campaign.h"
+
 //-----------------------------------------------------------------------------------------------
 unsigned char automap_prime_level;
 void map_automap_prime(float centerx, float centery, unsigned char level, float tolerance)

@@ -1592,6 +1592,143 @@ static void sf_core_test(const char *path){
     fprintf(f,"PASS new campaign resets quest independently of previous slot\n");
     fclose(f);
 }
+
+/* Native full-campaign and focused forest generation checks, fixture only. */
+static int sf_campaign_id(const char *name) {
+    int found=-1;
+    for(int i=0;i<num_map_room;i++)if(kz_forest_room_named(i,name)){
+       if(found>=0)sf_fail("duplicate room",name);found=i;
+    }
+    if(found<0)sf_fail("missing campaign room",name);
+    return found;
+}
+static int sf_campaign_degree(int id){
+    int n=0;for(int j=0;j<5;j++)if(kz_tame_u16(map_room_data[id]+14+2*j)<num_map_room)n++;return n;
+}
+static int sf_campaign_reach(int from,int to,int omitted){
+    unsigned char seen[255]={0};unsigned short q[255];int head=0,tail=0;
+    if(from==omitted||to==omitted)return FALSE;
+    seen[from]=1;q[tail++]=from;
+    while(head<tail){
+      int now=q[head++];if(now==to)return TRUE;
+      for(int d=0;d<5;d++){
+       int p=kz_tame_u16(map_room_data[now]+14+2*d);
+       if(p<num_map_room&&p!=omitted&&!seen[p]){seen[p]=1;q[tail++]=p;}
+      }
+    }return FALSE;
+}
+static unsigned int sf_campaign_validate(int full,int players,FILE *trace){
+    int first=sf_campaign_id("ELFTWN0"),last=sf_campaign_id("JUNGCAV0");
+    int jag=sf_campaign_id("JUNGBOS0"),root=sf_campaign_id("JUNGBOS1"),shrine=sf_campaign_id("JUNGSHRN");
+    int stair=sf_campaign_id("SEWERST0"),cave=full?sf_campaign_id("CAVES000"):-1;
+    if(num_map_room>255||first!=stair+1||last!=first+17||shrine!=root+1||last!=shrine+1||
+       (full&&cave!=last+1)||(!full&&last!=num_map_room-1))sf_fail("forest order/count invariant","campaign");
+    if(!(map_room_data[first][13]&MAP_ROOM_FLAG_TOWN)||!(map_room_data[last][13]&MAP_ROOM_FLAG_DUAL_LEVEL)||
+       !(map_room_data[jag][13]&MAP_ROOM_FLAG_BOSS)||!(map_room_data[root][13]&MAP_ROOM_FLAG_BOSS)||
+       !(map_room_data[shrine][13]&MAP_ROOM_FLAG_VIRTUE))sf_fail("forest role flags","campaign");
+    if(sf_campaign_degree(first)!=2||sf_campaign_degree(jag)!=2||sf_campaign_degree(root)!=2||
+       sf_campaign_degree(shrine)!=2||sf_campaign_degree(last)!=(full?2:1))sf_fail("mandatory gate degree","campaign");
+    int n=0,internal=0,enter=0,exit=0;
+    unsigned int signature=2166136261u;
+    for(int i=0;i<num_map_room;i++){
+      unsigned char *r=map_room_data[i],*srf=model_slot_get_ptr(r);
+      unsigned char *w=srf+sdf_read_unsigned_int(srf+SRF_EXTERIOR_WALL_OFFSET);int nw=sdf_read_unsigned_short(w);
+      if(r[31]==11){
+       if(i<first||i>last||r[12]!=3||!(r[13]&MAP_ROOM_FLAG_OUTSIDE)||r[11])sf_fail("forest level/area/texture invariant","campaign");
+       if(i!=first&&(r[30]<42*(players-1)+1||r[30]>42*(players-1)+50))sf_fail("native party difficulty not applied","campaign");
+       n++;unsigned char name[9]={0};if(!kz_name(r,name,SDF_FILE_IS_SRF))sf_fail("unknown room","campaign");
+       for(int k=0;k<8;k++)signature=(signature^name[k])*16777619u;
+      }
+      if(full&&i>last){
+       int expected=r[31]+1;
+       if(kz_forest_room_named(i,"ABYSSST0"))expected=7;
+       if(r[31]<3||r[31]>7||r[12]!=expected)sf_fail("legacy area IDs or shifted level incorrect","campaign");
+      }
+      for(int d=0;d<5;d++){
+       int peer=kz_tame_u16(r+14+d*2),wall=r[24+d];
+       if(peer==65535){if(wall!=255)sf_fail("unused wall has id","campaign");continue;}
+       if(peer>=num_map_room||peer==i||wall>=nw||(w[4+3*wall]&15)<3)sf_fail("bad native mapped wall","campaign");
+       int reverse=0;for(int k=0;k<5;k++)if(kz_tame_u16(map_room_data[peer]+14+2*k)==i)reverse++;
+       if(reverse!=1)sf_fail("nonreciprocal native door","campaign");
+       for(int k=0;k<d;k++)if(r[24+k]==wall||kz_tame_u16(r+14+2*k)==peer)sf_fail("duplicate wall/edge","campaign");
+       if(r[31]==11){
+         signature=(signature^(unsigned int)(peer-first+1))*16777619u;
+         if(peer>=first&&peer<=last)internal++;
+         else if(i==first&&peer==stair)enter++;
+         else if(i==last&&peer==cave)exit++;
+         else sf_fail("unapproved forest cross-component exit","campaign");
+       }
+      }
+      if(!sf_campaign_reach(0,i,-1))sf_fail("disconnected generated world","campaign");
+    }
+    if(n!=18||internal!=34||enter!=1||exit!=(full?1:0))sf_fail("mandatory forest tree/external edges","campaign");
+    for(int i=0;i<13;i++){int id=sf_campaign_id(kz_forest_normal_names[i]);if(id<first||id>last)sf_fail("normal template not in forest","campaign");}
+    if(sf_campaign_reach(stair,root,jag)||sf_campaign_reach(stair,shrine,root)||
+       (full&&(sf_campaign_reach(stair,cave,jag)||sf_campaign_reach(stair,cave,root))))sf_fail("boss bypass in native graph","campaign");
+    for(int i=0;i<3;i++){int id=sf_campaign_id(sf_core_rooms[i]);
+      if(id<=jag||id>=root||!sf_campaign_reach(jag,id,root)||sf_campaign_reach(stair,id,jag))sf_fail("quest seal unreachable before Guardian","campaign");}
+    if(full){
+       (void)sf_campaign_id("CAVESTN0");(void)sf_campaign_id("MINESTN0");(void)sf_campaign_id("BOSS000");
+    }
+    if(trace)fprintf(trace,"rooms=%u forest=%d..%d sig=%08x jag=%d guardian=%d shrine=%d cave=%d\n",num_map_room,first,last,signature,jag,root,shrine,cave);
+    return signature;
+}
+static void sf_campaign_party(int players){
+    sf_core_clear();sf_core_players=players;
+    sf_hazard_origin_x=sf_hazard_origin_y=0;
+    for(int n=0;n<players;n++){
+      unsigned char *h=sf_jag_hero((n-1)*1.4f,0,TEAM_GOOD);unsigned int id=sf_hazard_index(h);
+      local_player_character[n]=id;main_character_reserve_on[id]=TRUE;player_device_type[n]=PLAYER_DEVICE_KEYBOARD;
+    }
+    sf_jhero=sf_core_hero(0);sf_jother=players>1?sf_core_hero(1):NULL;
+}
+static void sf_campaign_setup(unsigned int seed,const char *name) {
+    unsigned char *gen=sf_find((char*)name,SDF_FILE_IS_RUN);
+    main_video_frame=seed;map_current_room=0;map_clear();
+    fast_run_script(gen,FAST_FUNCTION_SETUP,mainbuffer);
+    if(!num_map_room||num_map_room>255)sf_fail("native MAPGEN returned partial/invalid map",name);
+}
+static void sf_campaign_graph(int players,int focused,const char *path){
+    FILE *f=fopen(path,"w");if(!f)sf_fail("campaign graph report",path);
+    sf_campaign_party(players);
+    unsigned int sig[256];int variants=0;
+    for(int i=0;i<4;i++){
+       unsigned int seed=(unsigned)(i*2017+players*71);
+       sf_campaign_setup(seed,"MAPGEN");
+       fprintf(f,"FULL party=%d seed=%u ",players,seed);sig[i]=sf_campaign_validate(TRUE,players,f);fflush(f);
+       if(i==0){
+          static unsigned char original[255][40];unsigned short count=num_map_room;
+          memcpy(original,map_room_data,count*40);
+          sf_campaign_setup(seed,"MAPGEN");
+          if(num_map_room!=count||memcmp(original,map_room_data,count*40))sf_fail("native seed replay not deterministic","campaign graph");
+       }
+    }
+    /* Retain a genuine Sewer prefix generated by MAPGEN (including its
+       real incoming stair door); exercise hundreds of graph seeds on that prefix. */
+    unsigned short base=sf_campaign_id("ELFTWN0");
+    kz_forest_rollback(base);
+    static unsigned char prefix[255][40];memcpy(prefix,map_room_data,base*40);
+    for(int i=0;i<focused;i++){
+       num_map_room=base;memcpy(map_room_data,prefix,base*40);
+       next_random=(unsigned short)(i*239+players*3151);
+       if(!kz_map_add_forest(players,0))sf_fail("bounded native forest construction failed","campaign graph");
+       fprintf(f,"FOCUSED party=%d seed=%u ",players,(unsigned)(i*239+players*3151));sig[i]=sf_campaign_validate(FALSE,players,f);
+       if(i&&sig[i]!=sig[0])variants++;
+       if(i%8==0)fflush(f);
+    }
+    if(focused>1&&variants<focused/2)sf_fail("insufficient random topology variety","campaign graph");
+    /* Exercise the actual deterministic fallback, not merely the random success path. */
+    num_map_room=base;memcpy(map_room_data,prefix,base*40);
+    float axes[5];unsigned int count=kz_forest_open_walls(base-1,axes);int ok=0;
+    KzForestRng rng={0x12345678u};
+    for(unsigned int k=0;k<count&&!ok;k++)for(int j=0;j<3&&!ok;j++){
+      ok=kz_forest_region_attempt(&rng,base-1,0,players,TRUE,axes[k]+(j-1)*(PI/18.f));
+      if(!ok)kz_forest_rollback(base);
+    }
+    if(!ok)sf_fail("deterministic fallback geometry failed","campaign graph");
+    fprintf(f,"FALLBACK party=%d ",players);sf_campaign_validate(FALSE,players,f);
+    fprintf(f,"PASS native full MAPGEN and %d focused random maps, deterministic fallback, %d distinct vs initial\n",focused,variants);fclose(f);
+}
 static void sf_core_state(const char *p){
     FILE *f=fopen(p,"w");if(!f)sf_fail("cannot write",p);
     fprintf(f,"room=%d stages=%u,%u,%u awakened=%u golems=%d cores=%d altars=%d boss=%d dormant=%d\n",kz_forest_current_kind(),kz_forest_quest.stage[0],kz_forest_quest.stage[1],kz_forest_quest.stage[2],kz_forest_quest.awakened,kz_forest_actor_count("CJPGOLEM",-1),kz_forest_actor_count("CJCORE",-1),kz_forest_actor_count("CJALTAR",-1),kz_forest_actor_count("CJROOTBS",-1),kz_forest_actor_count("CJROOTSL",-1));fclose(f);
@@ -1943,6 +2080,8 @@ static void sf_preview(void) {
             sf_guardian_pose(a,yaw,pitch);
         } else if(sscanf(line,"guardianface %d",&a)==1) {
             sf_guardian_face(a);
+        } else if(sscanf(line,"campaigngraph %d %d %1023s",&a,&b,word[0])==3) {
+            sf_campaign_graph(a,b,word[0]);
         } else if(sscanf(line,"foresttraptest %1023s",word[0])==1) {
             sf_hazard_test(word[0]);
         } else if(sscanf(line,"foresttrapscene %f %f %d",&yaw,&pitch,&a)==3) {

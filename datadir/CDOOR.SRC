@@ -12,6 +12,11 @@ int ChangeRoom(int next_room, int respawn)
   self = FindSelf()
   old_target = self.target
   current_room = MAPGEN.GetCurrentRoom()
+  if(!FORESTGT.Allowed(current_room,next_room,respawn))
+    if(self.rrtimer == 0)
+      LocalMessage("Forest", "Defeat the guardian before continuing.")
+      self.rrtimer = 120
+    return FALSE
 
 
   if(respawn)
@@ -146,6 +151,16 @@ int ChangeRoom(int next_room, int respawn)
       target.cdtimer = 60
     i++
   MAPGEN.SetCurrentRoom(next_room)
+  if(respawn && SystemGet(SYS_MAPROOM,next_room,MAP_ROOM_SRF) == "FILE:ELFTWN0.SRF")
+    i = 0
+    while(i < MAX_CHARACTER)
+      target = FindByIndex(i)
+      if(target)
+        if(target.team == TEAM_GOOD)
+          target.z = RoomHeightXY(target.x,target.y)
+          target.floorz = target.z
+          target.hoverz = target.z+1.0
+      i++
   self.target = old_target
 
 
@@ -157,6 +172,7 @@ int ChangeRoom(int next_room, int respawn)
       SystemSet(SYS_CHARFASTFUNCTION, i, 0, FAST_FUNCTION_MODELSETUP)
       SystemSet(SYS_CHARFASTFUNCTION, i, 0, FAST_FUNCTION_DEFENSERATING)
     i++
+  return TRUE
 
 
 
@@ -214,10 +230,10 @@ int Event()
               if(MAPGEN.GetNumberOfRooms() > 1)
                 current_room = MAPGEN.GetCurrentRoom()
                 next_room = MAPGEN.GetRoomDoorDestination(current_room, door)
-                ChangeRoom(next_room, FALSE)
-                //StopMusic()
-                PGAMEMUS.Music(current_room, next_room)
-                GoPoof(POOF_SELF)
+                if(ChangeRoom(next_room, FALSE))
+                  //StopMusic()
+                  PGAMEMUS.Music(current_room, next_room)
+                  GoPoof(POOF_SELF)
 
 
 

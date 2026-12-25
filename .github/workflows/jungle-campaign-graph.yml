@@ -1,0 +1,28 @@
+name: Native mandatory Forest campaign generation
+on:
+  push:
+    branches: ['preview/jungle-campaign-integrated']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: tools/asset-pipeline
+        run: bash setup.sh engine
+      - name: Native renderer and SSC
+        run: python tools/asset-pipeline/native/build.py ../forest-campaign-build --renderer-only
+      - name: Actual full MAPGEN and 256 forest worlds
+        run: PYTHONPATH=tools/asset-pipeline python qa/jungle/verify-forest-campaign-graph.py ../forest-campaign-build/source-tree forest-campaign-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-forest-campaign-graphs
+          path: forest-campaign-results
+          retention-days: 30

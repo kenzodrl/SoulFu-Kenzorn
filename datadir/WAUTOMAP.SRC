@@ -70,7 +70,10 @@ Refresh()
     // Only the floating map itself; zero visual border, zero title.
     WindowBorder(FALSE,-7.5, 0.0, 15, 15, BORDER_NONE)
   else
-    TitleBar(TRUE, 0.0, 1.5, StringLanguage(6))
+    if(MAPGEN.GetCurrentArea() == AREA_FOREST)
+      TitleBar(TRUE, 0.0, 1.5, "Forest")
+    else
+      TitleBar(TRUE, 0.0, 1.5, StringLanguage(6))
     WindowBorder(FALSE,-7.5, 1.5, 15, 15, BORDER_FULL)
 
 

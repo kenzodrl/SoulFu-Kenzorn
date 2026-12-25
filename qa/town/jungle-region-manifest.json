@@ -7,10 +7,10 @@
       "title": "The Verdant Ruins",
       "batch": "varied-special",
       "role": "city",
-      "sha": "f021d4ea8339bc99e31e11bd0b5180f4143215bb6ff472e8abe9701fcfe430fd",
+      "sha": "9fc8f7637d658de1e26b1bc343565247abfbe921e251ecfb1dd6d005a591d9ab",
       "tri": 59427,
       "vert": 42653,
-      "gate": 0,
+      "gate": 2,
       "spawns": [],
       "water": 224,
       "overview": "0,-100,87,0,4,5",
@@ -191,7 +191,12 @@
           "native_rise": 0.18310546875,
           "native_span": 0.43212890625
         }
-      ]
+      ],
+      "native_portal_walls": [
+        13,
+        55
+      ],
+      "native_portal_source": "Original authored tunnel front foot vertices, exterior markers only. No mesh, object, texture, or tree ownership changes."
     },
     {
       "stem": "JUNGLE00",

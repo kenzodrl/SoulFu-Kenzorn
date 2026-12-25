@@ -31,11 +31,11 @@ for spec in m["rooms"]:
     assert sum(1 for _,f in r.walls if f&15==5)==spec["gate"],name
     assert len(r.groups[0])==len(spec["spawns"])+len(spec.get("props",[])),name
     if spec["role"]=="city":
-        # City only changed the two existing forest trail apertures, not any buildings,
+        # City only changed the two existing forest trail apertures and exact native door markers, not any buildings,
         # routes, actual terrain or lake.
         assert len(r.tris[28])==spec["frame_gate_count"]*spec["black_tunnel_triangles_per_gate"] and r.flags[28]==35 and r.texture(28)=="ELRBLACK"
         assert hashlib.sha256(a.read(spec["edge"])).hexdigest()==spec["edge_sha"] and a.read(spec["edge"])==encode_edges(masonry_edges(r,True)),name
-        assert canon(r,[8,9,10,11,12,13,23,28])=={"mesh":"c2bf9380bdcdd5431541f821a801ffa9f97bfd71607364302979a1e3a87d5665","objects":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","walls":"d78fbfac18857dad997a07e2ea632338b4af8ba7ee1a11db2cb54db7f6f68f9c","way":"9a7fab263a5a7ea489e7f6873834cd02186429a3b02099ec76926a2084656c34"},name
+        assert canon(r,[8,9,10,11,12,13,23,28])=={"mesh":"c2bf9380bdcdd5431541f821a801ffa9f97bfd71607364302979a1e3a87d5665","objects":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","walls":"19eadb86393188070fca49076fad6db3bbd1039ec24ab690737e4a39cc8ff3bd","way":"9a7fab263a5a7ea489e7f6873834cd02186429a3b02099ec76926a2084656c34"},name
         roomworld.check_loaded(a,r,name)
         print(name,"city terrain, architecture, routes and water exact; two rooted shaded apertures")
         continue
@@ -69,7 +69,15 @@ for spec in m["rooms"]:
         for o,actor in zip(r.groups[0],expected):
             assert o.name==actor[0] and o.team==1 and o.detail&240==240 and o.name in a.names(),name
             assert all(abs(v/256-z)<.004 for v,z in zip(o.place,actor[1:])),name
-    ed=a.read(spec["edge"]);assert hashlib.sha256(ed).hexdigest()==spec["edge_sha"] and ed==encode_edges(masonry_edges(r)),name
+    ed=a.read(spec["edge"]);assert hashlib.sha256(ed).hexdigest()==spec["edge_sha"],name
+    if name=="JUNGBOS1.SRF":
+        # Guardian arena has approved hand-authored extra structural accents.
+        # Verify its exact pinned native edge resource and index ranges, rather
+        # than requiring the older generic masonry generator to reproduce it.
+        assert len(ed)==2+4*spec["edge_count"] and int.from_bytes(ed[:2],"big")==spec["edge_count"],name
+        assert all(int.from_bytes(ed[i:i+2],"big")<len(r.verts) for i in range(2,len(ed),2)),name
+    else:
+        assert ed==encode_edges(masonry_edges(r)),name
     seen=set()
     for s in (4,6,9,10,26,27):
         if len(r.tris[s]):assert r.flags[s]&1,(name,s)

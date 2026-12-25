@@ -320,7 +320,7 @@ AddRoom(float x, float y, int level, int area, int difficulty, int rotation, int
 //-----------------------------------------------------------------------
 // This function is supposed to build the whole world map...
 Setup()
-  int seed, i, flags, difficulty, mine_fork_room, fail
+  int seed, i, flags, difficulty, mine_fork_room, fail, forest_base, cave_base, retries
 
 
   // Set the game seed...
@@ -409,39 +409,56 @@ Setup()
         ClearLevel()
 
 
-  // Caves
+  // Mandatory Forest, between Sewers and Caves. Strict native bounded transaction.
   if(START_LEVEL <= 2)
+    forest_base = GetNumberOfRooms()
+    SystemSet(SYS_MAPROOM, flags, MAP_ROOM_ADD_FOREST, NumLocalPlayer())
+    if(GetNumberOfRooms() != forest_base+18)
+      Clear()
+      LocalMessage("Map", "Could not generate the Forest. Start a new game.")
+      return FALSE
+
+  // Caves
+  if(START_LEVEL <= 3)
+    cave_base = GetNumberOfRooms()
+    retries = 0
     fail = TRUE
-    while(fail)
-      fail = FALSE
-      fail = fail | SuperPlopRoom("FILE:CAVES000.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES002.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES004.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES006.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES008.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES005.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES010.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES012.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES014.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES016.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES001.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES003.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES007.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES009.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES011.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES013.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVES015.SRF", AREA_CAVES, -1, FALSE, flags)
-      fail = fail | SuperPlopRoom("FILE:CAVESTN0.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_TOWN)
-      fail = fail | SuperPlopRoom("FILE:CAVESVR0.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_VIRTUE)
-      fail = fail | SuperPlopRoom("FILE:CAVESBS0.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_BOSS)
-      fail = fail | SuperPlopRoom("FILE:CAVESBS1.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_BOSS)
-      fail = fail | SuperPlopRoom("FILE:CAVESST0.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_DUAL_LEVEL)
+    while(fail && retries < 64)
+      fail = SuperPlopRoom("FILE:CAVES000.SRF", AREA_CAVES, cave_base-1, FALSE, flags)
+      if(!fail)
+        fail = fail | SuperPlopRoom("FILE:CAVES002.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES004.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES006.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES008.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES005.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES010.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES012.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES014.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES016.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES001.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES003.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES007.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES009.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES011.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES013.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVES015.SRF", AREA_CAVES, -1, FALSE, flags)
+        fail = fail | SuperPlopRoom("FILE:CAVESTN0.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_TOWN)
+        fail = fail | SuperPlopRoom("FILE:CAVESVR0.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_VIRTUE)
+        fail = fail | SuperPlopRoom("FILE:CAVESBS0.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_BOSS)
+        fail = fail | SuperPlopRoom("FILE:CAVESBS1.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_BOSS)
+        fail = fail | SuperPlopRoom("FILE:CAVESST0.SRF", AREA_CAVES, -1, FALSE, flags | MAP_ROOM_FLAG_DUAL_LEVEL)
       if(fail)
-        ClearLevel()
+        while(GetNumberOfRooms() > cave_base)
+          SystemSet(SYS_MAPROOM,0,MAP_ROOM_REMOVE,0)
+      retries++
+    if(fail)
+      Clear()
+      LocalMessage("Map", "Could not generate a complete dungeon. Start a new game.")
+      return FALSE
 
 
   // Upper Dungeon
-  if(START_LEVEL <= 3)
+  if(START_LEVEL <= 4)
     fail = TRUE
     while(fail)
       fail = FALSE
@@ -474,7 +491,7 @@ Setup()
 
 
   // Lower Dungeon
-  if(START_LEVEL <= 4)
+  if(START_LEVEL <= 5)
     fail = TRUE
     while(fail)
       fail = FALSE
@@ -503,7 +520,7 @@ Setup()
 
 
   // D'warven Mines
-  if(START_LEVEL <= 5)
+  if(START_LEVEL <= 6)
     fail = TRUE
     while(fail)
       fail = FALSE
@@ -546,7 +563,7 @@ Setup()
 
 
   // Abyss Level 1
-  if(START_LEVEL <= 6)
+  if(START_LEVEL <= 7)
     fail = TRUE
     while(fail)
       fail = FALSE

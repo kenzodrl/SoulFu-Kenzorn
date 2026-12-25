@@ -1,0 +1,17 @@
+// Forward campaign gates are scoped to the new Forest only. Existing saves and staging rooms keep original transitions.
+int Allowed(int current_room,int next_room,int respawn)
+  int file
+  if(respawn)
+    return TRUE
+  if(SystemGet(SYS_MAPROOM,current_room,MAP_ROOM_AREA) != AREA_FOREST)
+    return TRUE
+  if(next_room <= current_room)
+    return TRUE
+  file = SystemGet(SYS_MAPROOM,current_room,MAP_ROOM_SRF)
+  if(file == "FILE:JUNGBOS0.SRF")
+    if(!JAGARENA.Defeated())
+      return FALSE
+  if(file == "FILE:JUNGBOS1.SRF")
+    if(!SystemGet(SYS_FORESTCORE,6,0))
+      return FALSE
+  return TRUE

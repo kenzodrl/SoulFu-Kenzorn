@@ -757,6 +757,8 @@ log_message("INFO:     Plopping pillar %d", i);
 
 //-----------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------
+#include "kz_forest_portals.h"
+
 unsigned char* room_wall_segment_function(unsigned char function, unsigned char* srf_file, unsigned char* write, unsigned char* vertex_data, unsigned char* tex_vertex_data, unsigned short segment, unsigned short num_segment, unsigned short vertex, unsigned short last_vertex, unsigned char* ddd_wall_door_file, unsigned char base_model, float wall_texture_offset, float wall_texture_scale, unsigned short rotation)
 {
     // <ZZ> This function is a helper that handles a wall segment between two specific vertices...
@@ -813,6 +815,8 @@ unsigned char* room_wall_segment_function(unsigned char function, unsigned char*
 //if(function == EXTERIOR_TRIANGLE)    log_message("INFO:     Function is EXTERIOR_TRIANGLE function");
 
 
+    // The city portals already have full authored organic frames; do not add a second stock masonry wallset.
+    if(kz_forest_portal_room(srf_file)==1 && ((segment==13)||(segment==55))) return write;
     // Do some error checks...
     read = srf_file + sdf_read_unsigned_int(srf_file+SRF_VERTEX_OFFSET);
     num_vertex = sdf_read_unsigned_short(read);  read+=2;
@@ -3001,6 +3005,8 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
 
+    // Selected native door walls are the sole source of route availability.
+    kz_forest_portals_prepare(srf_file, rotation, door_wall_list);
     // Now spawn all of the objects...
     room_spawn_all(srf_file, rotation, door_wall_list, object_defeated_list, difficulty, seed, object_group);
 
@@ -6229,6 +6235,7 @@ unsigned char room_find_wall_center(unsigned char* data, unsigned short rotation
     unsigned char* exterior_wall_data;
     float x, y, z;
 
+    unsigned short forest_wall = wall;
     // Generate the rotation information...
     angle = rotation * (2.0f * PI / 65536.0f);
     sine = (float) sin(angle);
@@ -6272,8 +6279,20 @@ unsigned char room_find_wall_center(unsigned char* data, unsigned short rotation
             center_xyz[X] *= 0.5f;
             center_xyz[Y] *= 0.5f;
             center_xyz[Z] *= 0.5f;
-            center_xyz[X]+=(side_xy[X]*normal_add);
-            center_xyz[Y]+=(side_xy[Y]*normal_add);
+            // Forest paths lie inside the authored boundary; native transfer pushback
+            // must land on the trail, not behind the recessed black tunnel.
+            int forest_kind=kz_forest_portal_room(data);
+            float push_sign=forest_kind ? -1.f : 1.f;
+            // The approved city's north trail has an ancient masonry pier at
+            // x13.65,y46. Land on the open west side of that pier, without
+            // changing the visual portal center or arch or putting heroes on its roof.
+            if(forest_kind==1 && forest_wall==55 && normal_add*distance>1.f) {
+                normal_add=fminf(normal_add,3.5f/distance);
+                center_xyz[X]-=side_xy[Y]*2.8f/distance;
+                center_xyz[Y]+=side_xy[X]*2.8f/distance;
+            }
+            center_xyz[X]+=(side_xy[X]*normal_add*push_sign);
+            center_xyz[Y]+=(side_xy[Y]*normal_add*push_sign);
             map_room_door_spin = ((unsigned short)(short) (atan2(side_xy[Y], side_xy[X])*10430.37835047f)) + 32768;
             return TRUE;
         }
@@ -7309,6 +7328,7 @@ void room_draw(unsigned char* data)
 
 
 
+    kz_forest_portals_draw(texture_data);
     // Draw the triangle strips...  Last two textures are used for water...  Drawn later...
     // Second pass is for transparent textures...
     triangle_data = data + (*((unsigned int*) (data+SRF_TRIANGLE_OFFSET)));

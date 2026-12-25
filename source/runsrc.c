@@ -360,6 +360,7 @@ unsigned short global_luck_timer = 0;
 #define MAP_ROOM_LAST_TOWN           21
 #define MAP_ROOM_TWINS               22
 #define MAP_ROOM_REMOVE             128
+#define MAP_ROOM_ADD_FOREST         253
 #define MAP_ROOM_UPDATE_FLAGS       254
 #define MAP_ROOM_ADD                255
 
@@ -3059,6 +3060,10 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             {
                                 map_room_data[j][13] = (unsigned char) m;
                             }
+                        }
+                        if(k == MAP_ROOM_ADD_FOREST)
+                        {
+                            kz_map_add_forest((unsigned char)m,(unsigned char)j);
                         }
                         if(k == MAP_ROOM_ADD)
                         {
