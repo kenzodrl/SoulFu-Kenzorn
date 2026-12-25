@@ -75,7 +75,7 @@ static void sf_city_collect(FILE *f,int party){
 static void sf_city_photo(const char *prefix,int kind,int ui){
     char path[1200];snprintf(path,sizeof path,"%s-shop%d-%s",prefix,kind,ui?"menu":"door");
     float x=sf_city_camera[kind][0],y=sf_city_camera[kind][1],z=sf_city_camera[kind][2];
-    sf_eye[0]=x+2;sf_eye[1]=y-16;sf_eye[2]=z+11;
+    sf_eye[0]=x+2;sf_eye[1]=y-8;sf_eye[2]=z+8;
     sf_eye_target[0]=x;sf_eye_target[1]=y+.7f;sf_eye_target[2]=z+4.3f;
     sf_city_show_ui=ui;sf_view(path);sf_city_show_ui=0;
 }
@@ -90,16 +90,16 @@ static void sf_city_routines(FILE *f,const char *prefix,int capture){
         for(int i=0;i<MAX_CHARACTER;i++)if(is[i]){
             unsigned char *p=main_character_data[i];if(!main_character_on[i]||p[78]!=TEAM_NEUTRAL||p[82]!=255||p[218]!=0)sf_fail("resident lost after routine","elf city");
             float *v=(float*)p;float floor=room_heightmap_height(roombuffer,v[0],v[1]);
-            if(fabsf(v[2]-floor)>1.5f||floor<room_water_level-.1f||floor>18.f)sf_fail("resident routine left supported floor","elf city");
+            if(fabsf(v[2]-floor)>1.5f||floor<room_water_level-.1f||floor>18.f){fprintf(f,"unsupported role%d at t%d action%d z%.2f floor%.2f water%.2f world%.2f,%.2f home%.2f,%.2f\n",ro[i],t,p[65],v[2],floor,room_water_level,v[0],v[1],x[i],y[i]);fflush(f);sf_fail("resident routine left supported floor","elf city");}
             m[i]=fmaxf(m[i],hypotf(v[0]-x[i],v[1]-y[i]));
             if(t%60==0&&ro[i]!=7&&ro[i]!=5)fprintf(f,"ambient frame%d role%d ai timer=%u act=%u dact=%u xyz=%.2f,%.2f\n",t,ro[i],*(unsigned short*)(p+176),p[65],p[66],v[0],v[1]);
             if(ro[i]==1&&p[65]==27 /* SSC ACTION_BOW_LEFT, C uses native action index */)archer++;
-            if((ro[i]==0||ro[i]==3||ro[i]==4)&&p[65]==ACTION_THRUST_RIGHT)work++;
+            if((ro[i]==0&&p[65]==36)||(ro[i]==3&&p[65]==ACTION_THRUST_RIGHT)||(ro[i]==4&&p[65]==33))work++;
         }
         arrows+=sf_hazard_particles("PARROW");
         if(capture&&(t==24||t==40||t==80||t==150||t==240)){
             char p[1200];snprintf(p,sizeof p,"%s-npc-archer-%03d",prefix,t);
-            sf_eye[0]=-38;sf_eye[1]=11.5f;sf_eye[2]=12;sf_eye_target[0]=-36.2f;sf_eye_target[1]=18.7f;sf_eye_target[2]=6.2f;
+            sf_eye[0]=-31;sf_eye[1]=15.0f;sf_eye[2]=10.5f;sf_eye_target[0]=-36.2f;sf_eye_target[1]=18.7f;sf_eye_target[2]=6.2f;
             sf_view(p);
         }
     }
@@ -133,7 +133,6 @@ static void sf_city_trial(int party,int capture,const char *prefix){
     if(map_last_town_room!=city)sf_fail("native last town","elf city");
     {int total=0,shops=0;unsigned char *p=sf_find("PSHOP",SDF_FILE_IS_RUN);for(int i=0;i<MAX_PARTICLE;i++)if(main_particle_on[i]){total++;if(main_particle_script_start[i]==p)shops++;}fprintf(f,"arrival before native tick: particles=%d shops=%d\n",total,shops);fflush(f);}
     sf_tick(3);sf_city_collect(f,party);
-    if(capture)sf_city_routines(f,prefix,1);
     sf_city_windows(party);sf_city_away(party);
     int shopon=sf_city_property("STAT05L"),gem3=sf_city_property("STAT01H");
     int code=sf_city_property("STAT08L"),money=sf_city_property("MONEY");
@@ -185,7 +184,8 @@ static void sf_city_trial(int party,int capture,const char *prefix){
     sf_campaign_step(sewer,TRUE,f);sf_campaign_step(city,TRUE,f);
     sf_tick(3);sf_city_collect(f,party);
     if(map_last_town_room!=city)sf_fail("city last-town changed","elf city");
-    fprintf(f,"PASS unmodified incoming CDOOR and return; 4 stores and 11 citizens restore on reentry; no auto panel\n");fclose(f);
+    fprintf(f,"PASS unmodified incoming CDOOR and return; 4 stores and 11 citizens restore on reentry; no auto panel\n");if(capture)sf_city_routines(f,prefix,1);
+    fclose(f);
 }
 static void sf_city_old(const char *prefix){
     char path[1200];snprintf(path,sizeof path,"%s-report.txt",prefix);FILE *f=fopen(path,"w");if(!f)sf_fail("old shop report",path);
